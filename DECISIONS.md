@@ -3,7 +3,7 @@
 
 This project holds the GT6 kernel work (stock-firmware RE and the Linux 6.18 port). The owner moved it out of GT6_capture_20261209 on 2026-12-14. The owner does not sync that old project to GitHub any more.
 
-Earlier decisions D1-D24 are in source/project_rules/DECISIONS.md. The owner moved that file, AGENTS.md and CLAUDE.md from GT6_capture_20261209 on 2026-12-14. The project rules are in AGENTS.md and CLAUDE.md in this folder. D24 sets the kernel target: ACK android17-6.18 (non-GKI, header v2 boot image).
+Earlier decisions D1-D24 are in source/project_rules/DECISIONS.md. The owner moved that file, AGENTS.md and CLAUDE.md from GT6_capture_20261209 on 2026-12-14. The project rules are in AGENTS.md and CLAUDE.md in this folder. These two files are local; they are not in the public repository (D42). D24 sets the kernel target: ACK android17-6.18 (non-GKI, header v2 boot image).
 
 ## D34 (owner, 2026-12-14)
 
@@ -73,4 +73,4 @@ The owner selected option A for D35. The owner told Claude to make the decisions
 
 | ID | Decision |
 |---|---|
-| D48 | For a publication of source/captures: keep the time zone region names and abbreviations; keep the Bluetooth module address that the unit sets at boot (set_bt_config SetAddr), because it is the unit's own address (D21); publish the camera images (PNG and raw frames), because their low quality does not show the location. Redact the home city name and weather city ID (all city names and IDs, also the second weather city), the global IPv6 addresses and prefix, the Bluetooth address of the phone (all forms, also "key:lastaddr value:"), the Bluetooth LE local keys and metrics salt, persist.netd.stable_secret, and the Google (Play Store) account identifier. The PII scan is work/pii_captures_20261215/. |
+| D48 | For a publication of source/captures: keep the time zone region names and abbreviations; keep the region (state) name in the weather path field; keep android_id (a unit identifier, as D21); keep the Bluetooth module address that the unit sets at boot (set_bt_config SetAddr), because it is the unit's own address (D21); publish the camera images (PNG and raw frames), because their low quality does not show the location. Redact the home city name and weather city ID (all city names and IDs, also the second weather city), the global IPv6 addresses and prefix, the Bluetooth address of the phone (all forms, also "key:lastaddr value:"), the Bluetooth LE local keys and metrics salt, persist.netd.stable_secret, and the Google (Play Store) account identifier. The PII scan is work/pii_captures_20261215/. |
