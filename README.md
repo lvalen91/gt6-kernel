@@ -75,6 +75,8 @@ The build runs in the Lima VM gt6-dev (aarch64). The project folder is not mount
 
 ```sh
 B=~/kernel/build-ack618-gt6min
+export KBUILD_BUILD_USER=gt6 KBUILD_BUILD_HOST=build   # neutral banner
+export KBUILD_BUILD_TIMESTAMP="Tue Dec 15 00:00:00 UTC 2026"
 make O=$B ARCH=arm64 LLVM=1 defconfig
 KCONFIG_CONFIG=$B/.config scripts/kconfig/merge_config.sh -m -O $B \
 	$B/.config $B/gt6_minimal.fragment
