@@ -25,7 +25,7 @@ The stock unit runs kernel 4.14.190-perf #54 with Android 13 (QSSI system) and a
 | Touch | Goodix GT9271 (I2C1 0x14) |
 | Video inputs | Techpoint PR2000, Lontium LT8918 (camss and CCI) |
 | Audio | WCD937x codec |
-| USB | One DWC3 host to a hub (1a40:0101), RTL8153 Ethernet |
+| USB | One DWC3 host to a hub (1a40:0101) |
 
 The full table with the evidence for each value is in re/hardware_spec/hw_spec.tsv.
 
