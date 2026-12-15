@@ -1,0 +1,174 @@
+ffffff800879b6e8: sub      sp, sp, #0x60                            
+ffffff800879b6ec: stp      x29, x30, [sp, #0x30]                    
+ffffff800879b6f0: add      x29, sp, #0x30                           
+ffffff800879b6f4: str      x21, [sp, #0x40]                         
+ffffff800879b6f8: stp      x20, x19, [sp, #0x50]                    
+ffffff800879b6fc: adrp     x8, #0xffffff800a00d000                  
+ffffff800879b700: ldr      x8, [x8, #0xf08]                         
+ffffff800879b704: stur     x8, [x29, #-8]                           
+ffffff800879b708: ldr      w8, [x0, #0x3d0]                         
+ffffff800879b70c: cbz      w8, #0xffffff800879b740                  
+ffffff800879b710: mov      w20, wzr                                 
+ffffff800879b714: adrp     x9, #0xffffff800a00d000                  
+ffffff800879b718: ldur     x8, [x29, #-8]                           
+ffffff800879b71c: ldr      x9, [x9, #0xf08]                         
+ffffff800879b720: cmp      x9, x8                                   
+ffffff800879b724: b.ne     #0xffffff800879b99c                      
+ffffff800879b728: mov      w0, w20                                  
+ffffff800879b72c: ldr      x21, [sp, #0x40]                         
+ffffff800879b730: ldp      x20, x19, [sp, #0x50]                    
+ffffff800879b734: ldp      x29, x30, [sp, #0x30]                    
+ffffff800879b738: add      sp, sp, #0x60                            
+ffffff800879b73c: ret                                               
+ffffff800879b740: ldr      w3, [x0, #0x490]                         
+ffffff800879b744: mov      x19, x0                                  
+ffffff800879b748: cmp      w3, #3                                   
+ffffff800879b74c: b.hi     #0xffffff800879b7f4                      
+ffffff800879b750: adrp     x8, #0xffffff80095a9000                  
+ffffff800879b754: mov      w21, w1                                  
+ffffff800879b758: add      x8, x8, #0x6b8                           ; =0xffffff80095a96b8 dsi_display_dt_match+0x210
+ffffff800879b75c: mov      w20, wzr                                 
+ffffff800879b760: adr      x9, #0xffffff800879b714                  
+ffffff800879b764: ldrb     w10, [x8, x3]                            
+ffffff800879b768: add      x9, x9, x10, lsl #2                      
+ffffff800879b76c: br       x9                                       
+ffffff800879b770: cbz      x19, #0xffffff800879b894                 
+ffffff800879b774: ldr      x0, [x19, #0x4c0]                        
+ffffff800879b778: cbz      x0, #0xffffff800879b8a4                  
+ffffff800879b77c: ldr      w8, [x19, #0x4cc]                        
+ffffff800879b780: mov      w9, #0x3e8                               
+ffffff800879b784: mul      w8, w8, w9                               
+ffffff800879b788: ldr      w9, [x19, #0x49c]                        
+ffffff800879b78c: mul      w10, w8, w21                             
+ffffff800879b790: udiv     w9, w10, w9                              
+ffffff800879b794: orr      w10, w9, w8                              
+ffffff800879b798: tbnz     w10, #0x1f, #0xffffff800879b8c4          
+ffffff800879b79c: ldp      x10, x11, [x0, #0x40]                    
+ffffff800879b7a0: sxtw     x9, w9                                   
+ffffff800879b7a4: ldp      x12, x13, [x0, #0x50]                    
+ffffff800879b7a8: ldr      x14, [x0, #0x38]                         
+ffffff800879b7ac: cmp      x10, x9                                  
+ffffff800879b7b0: stp      x10, x11, [sp, #8]                       
+ffffff800879b7b4: stp      x12, x13, [sp, #0x18]                    
+ffffff800879b7b8: str      x14, [sp]                                
+ffffff800879b7bc: b.ne     #0xffffff800879b7cc                      
+ffffff800879b7c0: ldr      x10, [sp]                                
+ffffff800879b7c4: cmp      x10, w8, sxtw                            
+ffffff800879b7c8: b.eq     #0xffffff800879b7e4                      
+ffffff800879b7cc: mov      x1, sp                                   
+ffffff800879b7d0: sxtw     x8, w8                                   
+ffffff800879b7d4: stp      x8, x9, [sp]                             
+ffffff800879b7d8: bl       #0xffffff800853a8f0                      ; pwm_apply_state+0x0
+ffffff800879b7dc: mov      w20, w0                                  
+ffffff800879b7e0: cbnz     w0, #0xffffff800879b8c8                  
+ffffff800879b7e4: ldrb     w8, [x19, #0x4c8]                        
+ffffff800879b7e8: cbz      w21, #0xffffff800879b8ec                 
+ffffff800879b7ec: cbnz     w8, #0xffffff800879b710                  
+ffffff800879b7f0: b        #0xffffff800879b930                      ; dsi_panel_set_backlight+0x248
+ffffff800879b7f4: adrp     x0, #0xffffff800999a000                  
+ffffff800879b7f8: adrp     x1, #0xffffff800999a000                  
+ffffff800879b7fc: add      x0, x0, #0x1b0                           ; =0xffffff800999a1b0 'msm-dsi-panel:[%s:%d] Backlight type(%d) not supported\n'
+ffffff800879b800: mov      w2, #0x324                               
+ffffff800879b804: add      x1, x1, #0x1ea                           ; =0xffffff800999a1ea 'dsi_panel_set_backlight'
+ffffff800879b808: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff800879b80c: mov      w20, #-0x20c                             
+ffffff800879b810: b        #0xffffff800879b714                      ; dsi_panel_set_backlight+0x2c
+ffffff800879b814: ldr      x0, [x19, #0x4d8]                        
+ffffff800879b818: mov      w1, w21                                  
+ffffff800879b81c: bl       #0xffffff800857e088                      ; backlight_device_set_brightness+0x0
+ffffff800879b820: mov      w20, w0                                  
+ffffff800879b824: b        #0xffffff800879b714                      ; dsi_panel_set_backlight+0x2c
+ffffff800879b828: cbz      x19, #0xffffff800879b87c                 
+ffffff800879b82c: cmp      w21, #0x10, lsl #12                      
+ffffff800879b830: b.hs     #0xffffff800879b87c                      
+ffffff800879b834: ldrb     w8, [x19, #0x4b4]                        
+ffffff800879b838: ubfiz    w9, w21, #8, #8                          
+ffffff800879b83c: orr      w9, w9, w21, lsr #8                      
+ffffff800879b840: add      x0, x19, #0x18                           
+ffffff800879b844: cmp      w8, #0                                   
+ffffff800879b848: csel     w19, w21, w9, eq                         
+ffffff800879b84c: mov      w1, w19                                  
+ffffff800879b850: bl       #0xffffff80086ec1e0                      ; mipi_dsi_dcs_set_display_brightness+0x0
+ffffff800879b854: mov      w20, w0                                  
+ffffff800879b858: tbz      w0, #0x1f, #0xffffff800879b714           
+ffffff800879b85c: adrp     x0, #0xffffff800999b000                  
+ffffff800879b860: adrp     x1, #0xffffff800999b000                  
+ffffff800879b864: add      x0, x0, #0xb80                           ; =0xffffff800999bb80 'msm-dsi-panel:[%s:%d] failed to update dcs backlight:%d\n'
+ffffff800879b868: mov      w2, #0x2d6                               
+ffffff800879b86c: add      x1, x1, #0xb65                           ; =0xffffff800999bb65 'dsi_panel_update_backlight'
+ffffff800879b870: mov      w3, w19                                  
+ffffff800879b874: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff800879b878: b        #0xffffff800879b714                      ; dsi_panel_set_backlight+0x2c
+ffffff800879b87c: adrp     x0, #0xffffff800999a000                  
+ffffff800879b880: adrp     x1, #0xffffff800999b000                  
+ffffff800879b884: add      x0, x0, #0xd31                           ; =0xffffff800999ad31 'msm-dsi-panel:[%s:%d] invalid params\n'
+ffffff800879b888: mov      w2, #0x2cb                               
+ffffff800879b88c: add      x1, x1, #0xb65                           ; =0xffffff800999bb65 'dsi_panel_update_backlight'
+ffffff800879b890: b        #0xffffff800879b8b8                      ; dsi_panel_set_backlight+0x1d0
+ffffff800879b894: adrp     x0, #0xffffff800999a000                  
+ffffff800879b898: mov      w2, #0x2e4                               
+ffffff800879b89c: add      x0, x0, #0x8cf                           ; =0xffffff800999a8cf 'msm-dsi-panel:[%s:%d] Invalid Params\n'
+ffffff800879b8a0: b        #0xffffff800879b8b0                      ; dsi_panel_set_backlight+0x1c8
+ffffff800879b8a4: adrp     x0, #0xffffff800999b000                  
+ffffff800879b8a8: mov      w2, #0x2ea                               
+ffffff800879b8ac: add      x0, x0, #0xbda                           ; =0xffffff800999bbda 'msm-dsi-panel:[%s:%d] pwm device not found\n'
+ffffff800879b8b0: adrp     x1, #0xffffff800999b000                  
+ffffff800879b8b4: add      x1, x1, #0xbbb                           ; =0xffffff800999bbbb 'dsi_panel_update_pwm_backlight'
+ffffff800879b8b8: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff800879b8bc: mov      w20, #-0x16                              
+ffffff800879b8c0: b        #0xffffff800879b714                      ; dsi_panel_set_backlight+0x2c
+ffffff800879b8c4: mov      w20, #-0x16                              
+ffffff800879b8c8: ldr      x3, [x19]                                
+ffffff800879b8cc: adrp     x0, #0xffffff800999b000                  
+ffffff800879b8d0: add      x0, x0, #0xc08                           ; =0xffffff800999bc08 'msm-dsi-panel:[%s:%d] [%s] failed to change pwm config, rc=%i\n'
+ffffff800879b8d4: mov      w2, #0x2f5                               
+ffffff800879b8d8: adrp     x1, #0xffffff800999b000                  
+ffffff800879b8dc: mov      w4, w20                                  
+ffffff800879b8e0: add      x1, x1, #0xbbb                           ; =0xffffff800999bbbb 'dsi_panel_update_pwm_backlight'
+ffffff800879b8e4: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff800879b8e8: b        #0xffffff800879b714                      ; dsi_panel_set_backlight+0x2c
+ffffff800879b8ec: cbz      w8, #0xffffff800879b930                  
+ffffff800879b8f0: ldr      x0, [x19, #0x4c0]                        
+ffffff800879b8f4: cbz      x0, #0xffffff800879b924                  
+ffffff800879b8f8: ldp      x10, x11, [x0, #0x50]                    
+ffffff800879b8fc: ldr      x12, [x0, #0x38]                         
+ffffff800879b900: ldp      x8, x9, [x0, #0x40]                      
+ffffff800879b904: tst      w11, #0xff                               
+ffffff800879b908: stp      x10, x11, [sp, #0x18]                    
+ffffff800879b90c: str      x12, [sp]                                
+ffffff800879b910: stp      x8, x9, [sp, #8]                         
+ffffff800879b914: b.eq     #0xffffff800879b924                      
+ffffff800879b918: mov      x1, sp                                   
+ffffff800879b91c: strb     wzr, [sp, #0x20]                         
+ffffff800879b920: bl       #0xffffff800853a8f0                      ; pwm_apply_state+0x0
+ffffff800879b924: mov      w20, wzr                                 
+ffffff800879b928: strb     wzr, [x19, #0x4c8]                       
+ffffff800879b92c: b        #0xffffff800879b714                      ; dsi_panel_set_backlight+0x2c
+ffffff800879b930: ldr      x0, [x19, #0x4c0]                        
+ffffff800879b934: cbz      x0, #0xffffff800879b968                  
+ffffff800879b938: ldp      x10, x11, [x0, #0x50]                    
+ffffff800879b93c: ldr      x12, [x0, #0x38]                         
+ffffff800879b940: ldp      x8, x9, [x0, #0x40]                      
+ffffff800879b944: tst      w11, #0xff                               
+ffffff800879b948: stp      x10, x11, [sp, #0x18]                    
+ffffff800879b94c: str      x12, [sp]                                
+ffffff800879b950: stp      x8, x9, [sp, #8]                         
+ffffff800879b954: b.eq     #0xffffff800879b970                      
+ffffff800879b958: mov      w8, #1                                   
+ffffff800879b95c: mov      w20, wzr                                 
+ffffff800879b960: strb     w8, [x19, #0x4c8]                        
+ffffff800879b964: b        #0xffffff800879b714                      ; dsi_panel_set_backlight+0x2c
+ffffff800879b968: mov      w20, #-0x16                              
+ffffff800879b96c: b        #0xffffff800879b988                      ; dsi_panel_set_backlight+0x2a0
+ffffff800879b970: mov      w8, #1                                   
+ffffff800879b974: mov      x1, sp                                   
+ffffff800879b978: strb     w8, [sp, #0x20]                          
+ffffff800879b97c: bl       #0xffffff800853a8f0                      ; pwm_apply_state+0x0
+ffffff800879b980: mov      w20, w0                                  
+ffffff800879b984: cbz      w0, #0xffffff800879b958                  
+ffffff800879b988: ldr      x3, [x19]                                
+ffffff800879b98c: adrp     x0, #0xffffff800999b000                  
+ffffff800879b990: add      x0, x0, #0xc49                           ; =0xffffff800999bc49 'msm-dsi-panel:[%s:%d] [%s] failed to enable pwm, rc=%i\n'
+ffffff800879b994: mov      w2, #0x303                               
+ffffff800879b998: b        #0xffffff800879b8d8                      ; dsi_panel_set_backlight+0x1f0
+ffffff800879b99c: bl       #0xffffff80080bd628                      ; __stack_chk_fail+0x0

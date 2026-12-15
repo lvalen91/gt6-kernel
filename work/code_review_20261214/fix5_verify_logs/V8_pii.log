@@ -1,0 +1,24 @@
+# V8 PII scan (bash, /usr/bin/grep). Roots: work/code_review_20261214/fix5, linux-6.18/drivers/media/i2c/generator, work/code_review_20261214/fix5_verify_logs. Matches are given as file:line only. The first run under zsh FAILED (root list not split); this is the final run; it also covers fix5_verify.tsv and all logs.
+[VM_account_name] grep exit=1 matches=0
+[host_user_name] grep exit=1 matches=0
+[upstream_person_name] grep exit=1 matches=0
+[home_paths] grep exit=0 matches=2
+work/code_review_20261214/fix5_verify_logs/V5a_rebuild_patchcheck_stubs.log:16
+work/code_review_20261214/fix5_verify.tsv:39
+  (email unique values)
+   7 gt6-port@example.org
+  email grep exit=0
+  (ipv4 unique values)
+  ipv4 grep exit=1
+[gps_coords] grep exit=1 matches=0
+[gps_words] grep exit=0 matches=2
+work/code_review_20261214/fix5_verify_logs/scripts/pii.sh:14
+work/code_review_20261214/fix5_verify.tsv:39
+[ssid_bssid] grep exit=0 matches=2
+work/code_review_20261214/fix5_verify_logs/scripts/pii.sh:15
+work/code_review_20261214/fix5_verify.tsv:39
+[mac_like] grep exit=1 matches=0
+[vin_17] grep exit=1 matches=0
+[person_trailers] grep exit=0 matches=1
+work/code_review_20261214/fix5_verify_logs/scripts/pii.sh:18
+# Self-references (not PII): scripts/pii.sh holds the search words (gps, nmea, ssid, Signed-off-by); fix5_verify.tsv row V7.2 names the search words. V5a_rebuild_patchcheck_stubs.log:16 "/home/x/kernel/review/wt" is a test input with the placeholder x. The upstream person name is passed as an argument and is not written in pii.sh.

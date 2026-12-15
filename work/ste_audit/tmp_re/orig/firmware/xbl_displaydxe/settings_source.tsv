@@ -1,0 +1,24 @@
+item	source	name	type/format	default when absent	code address	evidence	label
+ini storage	GPT partition, label "privdata2" (UTF-16 string 0x4e504)	privdata2	GetBlkIOHandles(filter 0x602, label, max 2) must return exactly 1 handle; ReadBlocks(MediaId, LBA 0, 0x4000 bytes) into a pool buffer, read once and cached at 0xd51e0/0xd55e8	all keys return 0 ("config_data invalid" print) when the partition read fails	FUN_00012c80 0x12cc4 (bl 0x16aec), 0x12d0c (ReadBlocks)	decompile FUN_00012c80; disasm 0x12c80-0x12d44	RAW
+parse window	privdata2 buffer	-	buffer[0x1ff] = 0 before each lookup: only the first 511 bytes are parsed	-	FUN_00012fa0 / FUN_0001304c	decompile	RAW
+ini syntax	privdata2	[zxw_Config]	text lines ending with LF; section line compared with "[zxw_Config]" (strncmp); in-section line must contain "=" and contain the key as a substring (strstr); lines that start with "//" or "#" are skipped; value = text after the first "=", leading spaces skipped, decimal digits only; overflow gives 0xffffffff; no test for a next "[" section	missing key -> pointer to empty string 0x44e60 -> 0	FUN_00012d58, FUN_00012f08	decompile FUN_00012d58 / FUN_00012f08; xxd 0x44e58	RAW
+key	privdata2 [zxw_Config]	ScreenChip	decimal int, stored as ChipType byte 0xd10e0 / 0xd10c4	0 (= LT8911EXB branch)	0x8498; also 0x13314 (logo select)	decompile FUN_00008460	RAW
+key	privdata2 [zxw_Config]	ScreenBitDepth	decimal int; flag = (value == 0)	0 -> flag 1	0x84b0; FUN_0001980c case 0	decompile	RAW
+key	privdata2 [zxw_Config]	PanelType	decimal int	0	0x84c8; 0x7cd8 (init_lt8911exb); 0x6d1c (LT8911EXB_init)	decompile/disasm	RAW
+key	privdata2 [zxw_Config]	ScreenWidth	decimal int	0; ScreenChip 0 branch then uses 1920 when width and height are both 0	0x84dc; 0x8650-0x86f8	decompile FUN_00008460 chip-0 branch	RAW
+key	privdata2 [zxw_Config]	ScreenHeight	decimal int	0 -> 1080 (with width 0)	0x84f0	decompile	RAW
+key	privdata2 [zxw_Config]	FrameRate	decimal int	0 -> LT8911 fps 60 (value < 15)	0x8504; FUN_0001980c case 0	disasm 0x7d5c-0x7d64	RAW
+key	privdata2 [zxw_Config]	isLandScreen	decimal int; used for ScreenRotation variable	0	0x8518	decompile	RAW
+key	privdata2 [zxw_Config]	EDPDriveStrength	decimal int; LT8911 Level = value when 1..9	0 -> Level 6	0x852c; 0x7ce0	disasm	RAW
+key	privdata2 [zxw_Config]	ScreenOrigin	decimal int; +2 to ScreenRotation; selects alternate built-in logo	0	0x8544; 0x13314	decompile	RAW
+key	privdata2 [zxw_Config]	NDebug	decimal int; copied to UEFI variable NDebug	0	0x8558	decompile	RAW
+key	privdata2 [zxw_Config]	PanelTiming	string (FUN_0001304c); used by the lt8912b path only	-	FUN_0000b998	grep FUN_0001304c callers	RAW
+logo storage	privdata2	BMP at byte offset 0x100000	BMP ("BM"), width and height <= 2048, size check; read as LBA 0x100000/BlockSize	fallback: built-in 200x200 24-bpp BMP in DisplayDxe (0xafe30 landscape default)	FUN_000130d4, FUN_00013314	decompile	RAW
+output variable	UEFI variable, GUID 882f8c2b-9646-435f-8de5-f208ff80c1bd (0x56038)	MipiConventerChip	1 byte, attributes 3 (NV+BS)	value = selected chip (0 for LT8911 branch)	0x8b38 (gRT+0x58 SetVariable)	decompile FUN_00008460 LAB_00008af4	RAW; INFERENCE: ABL may turn this into zxw.config_mipi_chip (ABL not analysed)
+output variable	same GUID	ScreenRotation	1 byte, attributes 3	computed: W<H and isLandScreen 0 -> 0; else 3 (isLandScreen 0) or 0; +2 when ScreenOrigin != 0; &3; 0 when chip 0x67	0x8bac (SetVariable)	decompile	RAW
+output variable	same GUID	NDebug	1 byte, attributes 3	ini NDebug	0x8bd0 (SetVariable)	decompile	RAW
+output variable	same GUID	DisplayPanelConfiguration	ASCII string, attributes 6 (BS+RT)	 msm_drm.dsi_display0=<panel name>  (id 0x1b -> "dsi_td4330_truly_vid_display:") + "config..."/":timing..."	0x125bc (bl 0x10c0c, name 0x4e4a6) in FUN_000123e0	decompile FUN_000123e0, FUN_0001158c; table 0x50bbc	RAW
+output variable	GUID 9042a9de-23dc-4a38-96fb-7aded080516a (0x4d5fc)	UEFIDisplayInfo	0x78 bytes, attributes 6	see splash_framebuffer.tsv	FUN_00010a80	decompile	RAW
+output variable	GUID 882f8c2b-9646-435f-8de5-f208ff80c1bd	DisplaySplashBufferInfo	12 bytes {1, FB base, Display Reserved size - 0x100000}, attributes 6	see splash_framebuffer.tsv	0x10f68 (bl 0x10c0c, name 0x4d6e4, size 0xc) in FUN_00010d7c	decompile	RAW
+input variable	UEFI variable (FUN_000110c8)	DISPLAYID	u32; bit31 set and index < 3 = panel override	absent -> no override	FUN_0001980c init block	decompile	RAW
+input variable	UEFI variable	EnableDisplayThread / EnableDisplayImageFv	u32 flags	-	FUN_00001600	decompile	RAW

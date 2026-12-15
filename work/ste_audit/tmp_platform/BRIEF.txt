@@ -1,0 +1,89 @@
+TASK: Rewrite the prose text cells of the TSV files in your assigned folder(s) under
+/Volumes/stuff/projects/GT6-Kernel/re/platform/ so that they comply with ASD-STE100 Simplified Technical
+English (Issue 8). Do NOT change technical content. You do NOT edit the TSV files directly. You write an
+edits file, and a tool rebuilds the TSV files from a frozen copy of the originals.
+
+TOOL (already written, tested): python3 /Volumes/stuff/projects/GT6-Kernel/work/ste_audit/tmp_platform/ste_tools.py
+  dump <folder|folder/file.tsv>   -> prints every editable prose cell as "L<line> id=<col1>" then "  C<col>\t<text>".
+                                     Columns marked [FROZEN] are not shown and the tool refuses edits to them.
+  apply <your folder(s) only>     -> rebuilds ONLY the named folders from orig/ + all edits/*.tsv. Never pass
+                                     another agent's folder. Ignore PROBLEM lines that cite another agent's edits file.
+  validate <your folder(s)>       -> exit 0 = OK; exit 1 = FAILED lines. Checks row/column counts, row ids,
+                                     frozen columns, per-cell numbers/hex/file:line tokens, digit runs, label words
+                                     (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN/NOT RUN/FAILED/CONFIRMED/REFUTED),
+                                     double-quoted and `backtick` strings, path/file names, and a file-level check
+                                     that every match of [0-9a-fA-Fx]{3,} (this includes plain English words made only
+                                     of letters a-f/x such as "added", "deface", "fed", "bad", "dead", "cafe") still
+                                     exists in the file.
+Your edits file: /Volumes/stuff/projects/GT6-Kernel/work/ste_audit/tmp_platform/edits/<YOUR_NAME>.tsv
+Format: first line is the header exactly: file<TAB>line<TAB>row_id<TAB>col<TAB>new<TAB>rule<TAB>flag
+  file   = path relative to re/platform, for example 03_backlight/method.tsv
+  line   = line number from the dump (L<n>); col = column number from the dump (C<n>)
+  row_id = the exact "id=" text from the dump (safety check; must match exactly)
+  new    = the complete new cell text (one line, no tab characters)
+  rule   = short note of the STE rule(s) applied. Use the STE section numbers:
+           S1 = words (unapproved word -> approved word, for example "S1 via->through"; abbreviations
+                e.g./i.e./etc.; contractions; phrasal verbs), S2 = noun clusters (>3 words),
+           S3 = verbs (active voice, simple tense, -ing form), S4 = sentences (articles, one fact per sentence),
+           S5 = procedural sentence length (>20 words, split), S6 = descriptive sentence length (>25 words, split),
+           S7 = safety (WARNING:/CAUTION: before the step), S9 = no opinion/narration.
+           Several: "S1 via->through; S6 split 31 words".
+  flag   = empty, or "meaning-check" when the old text is ambiguous (you kept its meaning but a human should look).
+Only list cells that you change. Do not list a cell whose new text equals the old text.
+Do not edit any other file (not the TSVs, not ste_tools.py, not orig/, not other edits files). No network.
+
+STE RULES:
+ - Approved words with approved meaning and part of speech. Technical names (register, signal, chip, file,
+   function, property, node, driver, macro names) and technical verbs (program, read, write, boot, load, map,
+   probe, mount, compile, flash, vote, configure where it is a technical verb) are permitted.
+   Replace unapproved words. Common cases: via -> through/with/by/from (choose the exact meaning);
+   utilize -> use; ensure -> make sure; perform -> do; obtain -> get; provide -> give/supply; require(d) ->
+   necessary / must / "X needs"; indicate -> show; determine -> find; locate -> find; contain is OK;
+   verify -> make sure / examine (keep "verification" only inside fixed names/quoted text); since/as (cause) ->
+   because; e.g. -> for example; i.e. -> that is; etc. -> remove it or end the list correctly;
+   approximately -> approximately is OK in STE? NO: use "about"; additional -> more; prior to -> before;
+   in order to -> to; whether -> if; present (exists) -> "is there"/"exists" is acceptable; currently -> now;
+   only use "should" for recommendations, "must" for requirements.
+ - Procedural sentences (instructions, "do X"): max 20 words. Descriptive sentences: max 25 words.
+   Split longer sentences; one instruction or one fact per sentence. Count words as in STE: a number, a
+   hex value, a path, a file:line, or a technical name counts as one word.
+ - Active voice. Passive is allowed only in descriptive text when the agent is unknown. Simple tenses
+   (present, simple past, future). No -ing forms as nouns/adjectives where avoidable. No contractions.
+ - Use articles "the"/"a" where English needs them, but do not add them inside fixed technical names.
+ - Noun clusters of more than 3 words: rewrite with "of"/"for" or hyphens, except fixed technical names.
+ - A warning/caution goes before the step it applies to; start with "WARNING:" (risk to persons/unit
+   damage) or "CAUTION:" (risk to equipment/data) only where such a risk exists in the text.
+ - No opinions, no narration.
+
+HARD CONSTRAINTS (validator enforces most of them; you must enforce all of them):
+ - Do not change: row ids, headers (line 1), column count, labels (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN/
+   NOT RUN/FAILED/CONFIRMED/REFUTED, also HAVE/MISSING/ADD/LINE/DECIDE kinds), numbers, hex values, units,
+   addresses, register names, file paths, file:line citations (also bare ":504" style citations), sha256
+   values (also short forms like 677aef07...1c04), command ids (C01, A03, U01, G01 ...), shell commands,
+   code snippets, DT node/property names and values (for example "qcom,foo = <0x1 0x2>", "status = okay"),
+   kernel config symbols, function/symbol names, and quoted strings from binaries or logs (keep the quotes
+   and the text verbatim even when the text is not STE).
+ - Keep the meaning exactly. Do not add facts, do not drop facts, do not change certainty ("probably",
+   "INFERENCE", "may" stay as weak as they were). If you are not sure what the old text means, keep the
+   meaning as well as you can and set flag = meaning-check.
+ - Many cells are terse table fragments or reference lists (for example "same dmesg line :504",
+   "vmlinux pmic_names VA 0x... (file off 0x...)"). Fragments in data/evidence columns are acceptable:
+   edit them only where they contain an unapproved word, an abbreviation (e.g./i.e./etc./via), a contraction,
+   passive voice with a known agent, a too-long sentence, or an opinion. Claim/note/content/reason/change/
+   decision/"what this item gives" cells are full sentences: make them comply fully.
+ - Method.tsv "note" columns: prose, edit them. The "command" column is frozen.
+ - Do not re-wrap content that already complies. Do not "improve" style beyond STE.
+EXTRA FOR 08_remoteprocs (under independent verification): do not change any value a verifier can check:
+   ids, addresses, sizes, numbers, file:line, hashes, firmware file names, pas-ids, smem ids, IRQ numbers,
+   service ids, versions. Prose words around them only.
+
+WORKFLOW:
+ 1. Run dump for each assigned folder (save the output to a file in
+    /Volumes/stuff/projects/GT6-Kernel/work/ste_audit/tmp_platform/ if it is long, then read it in parts).
+ 2. Write your edits file (Write tool or a python script that writes plain text; cells have no tabs).
+ 3. apply <your folders>; then validate <your folders>. Fix every PROBLEM and every FAILED line in your
+    edits file, re-apply, re-validate, until apply prints no PROBLEM for your file and validate exits 0.
+ 4. Re-read your own edits once for meaning drift and STE compliance (sentence length, unapproved words left).
+FINAL REPLY (short): number of edits; files changed with count each; the 5 most frequent rule codes with
+counts; every meaning-check row (file, line, one-line reason); last apply output; last validate output and
+its exit code. Do not end while a command still runs.

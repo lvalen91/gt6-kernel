@@ -1,0 +1,19 @@
+command id	command	output file	note
+LL	definition	work/work_abl/x/LinuxLoader_pe0.efi	sha256 76f01bac83e3d59b146130bfb5679561fab361a5912e426e2219ce4567c6b75f. "LL+0xN" is a file offset; "fn 0xN" is a function entry address; file offset = RVA.
+C01	python3 -I work/work_abl/extract_abl.py source/firmware/partbackup_20261210/abl_a.img work/work_abl/x; shasum -a 256 work/gpio124/abl_pe_b8.efi work/gpio124/abl_LinuxLoader.efi source/firmware/update13-2/extract/abl/LinuxLoader.efi	work/work_abl/C01_extract.log	exit 0. All three copies have sha256 76f01bac...
+C01b	python3 -I (PE header parse of LL)	work/work_abl/C01b_pe_header.log	exit 0
+C02	analyzeHeadless work/work_abl/gproj abl -import x/LinuxLoader_pe0.efi -postScript AblDecomp.java ll_decomp.c (Ghidra 12.2)	work/work_abl/C02_ghidra.log; work/work_abl/ll_decomp.c (sha256 5aca7fd7adf8146fca61d060b5538d400f4f7a7fcbb2ac52bf5b68fdb7366967)	exit 0, 1074 functions. Helpers: show.py, funcof.py.
+C03	unpack_bootimg --boot_img <image> --out work/work_abl/unpack/<name> (boot_a, recovery_a, twrp_v4, ml_v2)	work/work_abl/C03_unpack.log	exit 0 for all four
+C04	python3 -I work/work_abl/dtbinfo.py dtb unpack/<name>/dtb	work/work_abl/C04_dtb_tables.log	exit 0
+C05	python3 -I work/work_abl/dtbinfo.py dtbo unpack/<name>/recovery_dtbo and dtbo_a.img; cmp recovery_a vs twrp_v4 recovery_dtbo	work/work_abl/C05_dtbo_tables.log	exit 0; cmp equal
+C06	python3 -I work/work_abl/abl_contract_check.py <label> <image> (4 images)	work/work_abl/C06_contract_check.tsv	exit 0 for all four. Emulates the ABL checks; constants KernelBase 0x40000000, KernelEnd 0x45700000, platform 0x22, subtype 0, chip 0x1d3 are CALC from runtime.
+C07	fdtget -p on dtbo_a entry 2 /__fixups__, boot_a dtb idx0 /__symbols__, ml_v2 dtb /__symbols__, ml_v2 overlay /__fixups__; per-label lookup	work/work_abl/C07_fixups_symbols.log	ml_v2 lookups: FDT_ERR_NOTFOUND rc=1
+C08	llvm-objdump -d (text.elf from .text) ; python3 -I range print	work/work_abl/text.dis (sha256 eb943dd2...); work/work_abl/C08_disasm_excerpts.log	exit 0
+C09	grep -c -a <string> x/LinuxLoader_pe0.efi for rcu_nocbs, msm_drm.dsi_display0, bootonce-bootloader, selinux, earlycon, console=; grep MANIFEST for user_dtbo, privdata, vendor_boot	work/work_abl/C09_absence.log	each LL search exit=1 (no match); MANIFEST: privdata1, privdata2 only. Root: LL file and MANIFEST.tsv only.
+C10	avbtool info_image --image <file> (vbmeta_a, vbmeta_b, boot_a, recovery_a, TWRP v4, ml_v2)	work/work_abl/C10_avbtool.log	exit 0 for 4; exit 1 for TWRP v4 and ml_v2 (no footer)
+C11	python3 -I work/work_abl/strings_tsv.py x/LinuxLoader_pe0.efi	work/work_abl/ll_strings.tsv (sha256 7261822e...)	1960 strings with file offsets
+C12	xxd of misc.img (0x0, 0x1000, 0x8000) and devinfo.img	work/work_abl/C12_misc_devinfo.log	exit 0
+-	Runtime sources read (raw command output)	source/captures/aucar_runtime/field_20261213_mainline_v2_ra/*; field_20261211_mainline_probe/{proc_cmdline.txt,proc_iomem.txt,proc_device-tree.dts,dmesg.txt}; field_20261211_probe_07/01_cmdline.txt; field_20261211_twrp_v2_boot/state.txt; field_20261211_reboot_fastboot/*	no device access in this task
+-	Untrusted leads not used as evidence	source/firmware/update13-2/extract/abl/*.tsv; source/hardware/re_hw_support/abl/; work/abl/*.c (upstream-like source copies of unknown origin)	function names from upstream knowledge are INFERENCE
+V1	Independent verification agent: re-extraction, own disassembly of 0x282b8/0x28dd8/0x6b98, unpack and fdtget of ml_v2 and recovery_a, re-run of abl_contract_check.py, 7 file:line spot checks	agent report (not saved in the project)	All 7 items CONFIRMED. NOT RUN: AVB mask check at the 0x5bb8 call site. The 0x5c70 call site uses the same test (C08 range 0x5b5c-0x5c80: cmp w24,#5; bl 0x6b98).
+-	Not done	Full decode of the legacy DTB matcher fn 0x14a40; trace of fastboot app 0x2f15c; ABL UART log of the D23 attempt	UNKNOWN items in the tables

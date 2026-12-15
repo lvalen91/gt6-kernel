@@ -1,0 +1,121 @@
+  5540				pinctrl-0 = <0xa2>;
+  5541				pinctrl-1 = <0xa3>;
+  5542				qcom,wrapper-core = <0x9e>;
+  5543				status = "disabled";
+  5544				phandle = <0x24d>;
+  5545			};
+  5546	
+  5547			qupv3_se1_i2c: i2c@4a84000 {
+  5548				compatible = "qcom,i2c-geni";
+  5549				reg = <0x4a84000 0x4000>;
+  5550				interrupts = <0x00 0x148 0x00>;
+  5551				#address-cells = <0x01>;
+  5552				#size-cells = <0x00>;
+  5553				clock-names = "se-clk", "m-ahb", "s-ahb";
+  5554				clocks = <0x16 0x89 0x16 0xa1 0x16 0xa2>;
+  5555				dmas = <0xa1 0x00 0x01 0x03 0x40 0x00 0xa1 0x01 0x01 0x03 0x40 0x00>;
+  5556				dma-names = "tx", "rx";
+  5557				pinctrl-names = "default", "sleep";
+  5558				pinctrl-0 = <0xa4>;
+  5559				pinctrl-1 = <0xa5>;
+  5560				qcom,wrapper-core = <0x9e>;
+  5561				status = "ok";
+  5562				qcom,clk-freq-out = <0x186a0>;
+  5563				phandle = <0x24e>;
+  5564	
+  5565				pm8008_8: qcom,pm8008@8 {
+  5566					compatible = "qcom,i2c-pmic";
+  5567					reg = <0x08>;
+  5568					#address-cells = <0x01>;
+  5569					#size-cells = <0x00>;
+  5570					phandle = <0x24f>;
+  5571	
+  5572					pm8008_chip: qcom,pm8008-chip@900 {
+  5573						compatible = "qcom,pm8008-chip";
+  5574						reg = <0x900>;
+  5575						pinctrl-names = "default";
+  5576						pinctrl-0 = <0xa6>;
+  5577						phandle = <0x250>;
+  5578	
+  5579						PM8008_EN: qcom,pm8008-chip-en {
+  5580							regulator-name = "pm8008-chip-en";
+  5581							phandle = <0xa8>;
+  5582						};
+  5583					};
+  5584	
+  5585					qcom,revid@100 {
+  5586						compatible = "qcom,qpnp-revid";
+  5587						reg = <0x100>;
+  5588					};
+  5589	
+  5590					pm8008_gpios: pinctrl@c000 {
+  5591						compatible = "qcom,spmi-gpio";
+  5592						reg = <0xc000 0x200>;
+  5593						interrupts = <0x00 0xc0 0x00 0x00 0x00 0xc1 0x00 0x00>;
+  5594						interrupt-names = "pm8008_gpio1", "pm8008_gpio2";
+  5595						gpio-controller;
+  5596						#gpio-cells = <0x02>;
+  5597						phandle = <0x251>;
+  5598	
+  5599						gpio1_active {
+  5600	
+  5601							pm8008_gpio1_active: pm8008_gpio1_active {
+  5602								phandle = <0xa7>;
+  5603							};
+  5604						};
+  5605					};
+  5606				};
+  5607	
+  5608				pm8008_9: qcom,pm8008@9 {
+  5609					compatible = "qcom,i2c-pmic";
+  5610					reg = <0x09>;
+  5611					#address-cells = <0x01>;
+  5612					#size-cells = <0x00>;
+  5613					pinctrl-names = "default";
+  5614					pinctrl-0 = <0xa7>;
+  5615					phandle = <0x252>;
+  5616	
+  5617					pm8008_regulators: qcom,pm8008-regulator {
+  5618						compatible = "qcom,pm8008-regulator";
+  5619						pm8008_en-supply = <0xa8>;
+  5620						vdd_l1_l2-supply = <0xa9>;
+  5621						phandle = <0x253>;
+  5622	
+  5623						L1P: qcom,pm8008-l1@4000 {
+  5624							reg = "@";
+  5625							regulator-name = "pm8008_l1";
+  5626							regulator-min-microvolt = <0x80e80>;
+  5627							regulator-max-microvolt = <0x124f80>;
+  5628							qcom,min-dropout-voltage = <0x186a0>;
+  5629							qcom,hpm-min-load = <0x2710>;
+  5630							phandle = <0x254>;
+  5631						};
+  5632	
+  5633						L2P: qcom,pm8008-l2@4100 {
+  5634							reg = "A";
+  5635							regulator-name = "pm8008_l2";
+  5636							regulator-min-microvolt = <0x80e80>;
+  5637							regulator-max-microvolt = <0x10d880>;
+  5638							qcom,min-dropout-voltage = <0x186a0>;
+  5639							qcom,hpm-min-load = <0x2710>;
+  5640							phandle = <0x255>;
+  5641						};
+  5642	
+  5643						L3P: qcom,pm8008-l3@4200 {
+  5644							reg = "B";
+  5645							regulator-name = "pm8008_l3";
+  5646							regulator-min-microvolt = <0x2ab980>;
+  5647							regulator-max-microvolt = <0x2ab980>;
+  5648							qcom,min-dropout-voltage = <0x30d40>;
+  5649							qcom,hpm-min-load = <0x2710>;
+  5650							phandle = <0x256>;
+  5651						};
+  5652	
+  5653						L4P: qcom,pm8008-l4@4300 {
+  5654							reg = "C";
+  5655							regulator-name = "pm8008_l4";
+  5656							regulator-min-microvolt = <0x2ab980>;
+  5657							regulator-max-microvolt = <0x2ab980>;
+  5658							qcom,min-dropout-voltage = <0x30d40>;
+  5659							qcom,hpm-min-load = <0x2710>;
+  5660							phandle = <0x257>;

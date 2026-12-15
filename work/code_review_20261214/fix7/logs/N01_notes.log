@@ -1,0 +1,55 @@
+--- N01: python3 -I, int() with digits that are not ASCII and with spaces or underscores
+'\u0669\u0665' 10 -> 95
+' 95 ' 10 -> 95
+'9_5' 10 -> 95
+' 0x1_0 ' 16 -> 16
+'\u0661\u0660' 16 -> 16
+exit=0
+--- gen_cam_tables.py lines with int()
+70:        key = (r["device"], int(r["step"]))
+144:        reg = int(r["reg"], 16)
+180:by_step = {int(r["step"]): r for r in lt}
+exit=0
+--- comment_overrides.tsv evidence cell (not changed, sha256 equal: T05)
+2:spec_registers.tsv:96 (step 95: W 0x10 if FlagNormalMode; if not, W 0x0c)
+exit=0
+--- old project path of the sampler scripts
+ls: /Volumes/stuff/projects/GT6_capture_20261209/software/re_drivers: No such file or directory
+exit=1
+work/verify_p04/pick.py:2:D='/Volumes/stuff/projects/GT6_capture_20261209/software/re_drivers/platform/04_touch/'
+work/verify_camss/t5pick.py:2:R=open('/Volumes/stuff/projects/GT6_capture_20261209/software/re_drivers/linux-6.18/soc_camera/hw_inventory.tsv').read().split('\n
+work/verify_re/sample.py:2:R='/Volumes/stuff/projects/GT6_capture_20261209/software/re_drivers/'
+work/verify_p03/sample.py:2:D='/Volumes/stuff/projects/GT6_capture_20261209/software/re_drivers/platform/03_backlight/'
+work/work_cam_drv/rebuild.sh:4:P=/Volumes/stuff/projects/GT6_capture_20261209/software/re_drivers
+exit=0
+--- decisions.tsv: counts by class and decision
+  84 a	reverted
+   7 a+b	reverted
+   5 b	reverted
+1252 c	keep
+--- decisions.tsv: rows with a state check that is not EQUAL
+platform_changes.tsv:9	re/platform/01_i2c_pmic/part_identity.tsv	c	keep	NOT FOUND: NO LINE
+platform_changes.tsv:10	re/platform/01_i2c_pmic/part_identity.tsv	c	keep	NOT FOUND: NO LINE
+platform_changes.tsv:11	re/platform/01_i2c_pmic/part_identity.tsv	c	keep	NOT FOUND: NO LINE
+platform_changes.tsv:12	re/platform/01_i2c_pmic/part_identity.tsv	c	keep	NOT FOUND: NO LINE
+platform_changes.tsv:13	re/platform/01_i2c_pmic/part_identity.tsv	c	keep	NOT FOUND: NO LINE
+platform_changes.tsv:32	re/platform/01_i2c_pmic/xbl_crosscheck.tsv	c	keep	NOT FOUND: NO LINE
+platform_changes.tsv:33	re/platform/01_i2c_pmic/xbl_crosscheck.tsv	c	keep	NOT FOUND: NO LINE
+platform_changes.tsv:34	re/platform/01_i2c_pmic/xbl_crosscheck.tsv	c	keep	NOT FOUND: NO LINE
+platform_changes.tsv:72	re/platform/02_display_rails/method.tsv	c	keep	NOT EQUAL
+platform_changes.tsv:107	re/platform/03_backlight/linux618_mapping.tsv	c	keep	NOT EQUAL
+platform_changes.tsv:115	re/platform/04_touch/changes_needed.tsv	c	keep	NOT EQUAL
+platform_changes.tsv:194	re/platform/07_thermal_cpufreq/tsens.tsv	c	keep	NOT EQUAL
+platform_changes.tsv:196	re/platform/07_thermal_cpufreq/tsens_sensors.tsv	c	keep	NOT EQUAL
+platform_changes.tsv:201	re/platform/08_remoteprocs/feeds_next_items.tsv	c	keep	NOT EQUAL
+platform_changes.tsv:234	re/platform/08_remoteprocs/upstream_618.tsv	c	keep	NOT EQUAL
+platform_changes.tsv:238	re/platform/08_remoteprocs/upstream_618.tsv	c	keep	NOT EQUAL
+linux618_changes.tsv:222	linux-6.18/drivers/media/i2c/open_items.tsv	c	keep	NOT EQUAL
+linux618_changes.tsv:223	linux-6.18/drivers/media/i2c/open_items.tsv	c	keep	NOT EQUAL
+residual_changes.tsv:140	linux-6.18/drivers/media/i2c/open_items.tsv	c	keep	NOT EQUAL (the NEW text is not in the current cell)
+--- revert_rule_1_1.tsv rows by class
+  84 a
+   7 a+b
+   5 b
+--- audit rows outside the TSV target set
+excluded {('re_changes.tsv', 're/ C or H file'): 51, ('linux618_changes.tsv', 'source'): 97, ('linux618_changes.tsv', 'checksum-manifest'): 2, ('linux618_changes.tsv', 'patch-only (0004-0006 stage file)'): 5, ('linux618_changes.tsv', 'commit-message'): 25, ('linux618_changes.tsv', 'patch-rebuilt'): 6, ('residual_changes.tsv', 'document (.md)'): 1, ('docs_changes.tsv', 'document (.md)'): 37}

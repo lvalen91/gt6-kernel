@@ -1,0 +1,30 @@
+ffffff80085b4158: stp      x29, x30, [sp, #-0x20]!                  
+ffffff80085b415c: stp      x20, x19, [sp, #0x10]                    
+ffffff80085b4160: mov      x29, sp                                  
+ffffff80085b4164: bl       #0xffffff8008c7fd80                      ; cpufreq_cpu_get_raw+0x0
+ffffff80085b4168: cbz      x0, #0xffffff80085b41c4                  
+ffffff80085b416c: ldr      x8, [x0, #0x190]                         
+ffffff80085b4170: mov      x19, x0                                  
+ffffff80085b4174: mov      w0, #1                                   
+ffffff80085b4178: ldr      w9, [x8, #0x2c0]                         
+ffffff80085b417c: ldr      x8, [x8, #0x2a0]                         
+ffffff80085b4180: lsl      w9, w9, #2                               
+ffffff80085b4184: add      w9, w9, #0x920                           
+ffffff80085b4188: add      x20, x8, x9                              
+ffffff80085b418c: mov      x1, x20                                  
+ffffff80085b4190: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff80085b4194: b        #0xffffff80085b4198                      ; osm_cpufreq_get+0x40
+ffffff80085b4198: nop                                               
+ffffff80085b419c: b        #0xffffff80085b41a0                      ; osm_cpufreq_get+0x48
+ffffff80085b41a0: nop                                               
+ffffff80085b41a4: ldr      w8, [x20]                                
+ffffff80085b41a8: cbz      w0, #0xffffff80085b41b4                  
+ffffff80085b41ac: dsb      sy                                       
+ffffff80085b41b0: isb                                               
+ffffff80085b41b4: ldr      x9, [x19, #0x98]                         
+ffffff80085b41b8: mov      w10, #0xc                                
+ffffff80085b41bc: umaddl   x8, w8, w10, x9                          
+ffffff80085b41c0: ldr      w0, [x8, #8]                             
+ffffff80085b41c4: ldp      x20, x19, [sp, #0x10]                    
+ffffff80085b41c8: ldp      x29, x30, [sp], #0x20                    
+ffffff80085b41cc: ret                                               

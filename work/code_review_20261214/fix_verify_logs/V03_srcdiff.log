@@ -1,0 +1,384 @@
+--- /home/<VM-USER>.guest/kernel/review/patches/linux-6.18/drivers/media/i2c/pr2000.c	2026-12-14 03:37:06.000000000 -0900
++++ /home/<VM-USER>.guest/kernel/review/build-verify2/in/linux-6.18/drivers/media/i2c/pr2000.c	2026-12-14 21:00:16.716459165 -0900
+@@ -1092,8 +1092,12 @@
+ 		return ret;
+ 
+ 	mode = pr2000_find_mode(st);
++	/*
++	 * The subdev node calls this operation with *std = 0. A bridge driver
++	 * can call it with the standards that the bridge supports.
++	 */
+ 	if (mode && mode->std && pr2000_mode_supported(pr, mode))
+-		*std &= mode->std;
++		*std = *std ? (*std & mode->std) : mode->std;
+ 	else
+ 		*std = V4L2_STD_UNKNOWN;
+ 
+@@ -1119,6 +1123,7 @@
+ static int pr2000_s_std(struct v4l2_subdev *sd, v4l2_std_id std)
+ {
+ 	struct pr2000 *pr = to_pr2000(sd);
++	struct v4l2_subdev_state *state;
+ 	const struct pr2000_mode *mode;
+ 	int ret;
+ 
+@@ -1134,9 +1139,9 @@
+ 	if (!pr2000_mode_supported(pr, mode))
+ 		return -EINVAL;
+ 
+-	v4l2_subdev_lock_state(v4l2_subdev_get_unlocked_active_state(sd));
++	state = v4l2_subdev_lock_and_get_active_state(sd);
+ 	ret = pr2000_set_mode(pr, mode);
+-	v4l2_subdev_unlock_state(v4l2_subdev_get_unlocked_active_state(sd));
++	v4l2_subdev_unlock_state(state);
+ 
+ 	return ret;
+ }
+@@ -1192,6 +1197,7 @@
+ 			       struct v4l2_dv_timings *timings)
+ {
+ 	struct pr2000 *pr = to_pr2000(sd);
++	struct v4l2_subdev_state *state;
+ 	const struct pr2000_mode *mode;
+ 	int ret;
+ 
+@@ -1202,9 +1208,9 @@
+ 	if (!mode)
+ 		return -EINVAL;
+ 
+-	v4l2_subdev_lock_state(v4l2_subdev_get_unlocked_active_state(sd));
++	state = v4l2_subdev_lock_and_get_active_state(sd);
+ 	ret = pr2000_set_mode(pr, mode);
+-	v4l2_subdev_unlock_state(v4l2_subdev_get_unlocked_active_state(sd));
++	v4l2_subdev_unlock_state(state);
+ 	if (!ret)
+ 		*timings = mode->timings;
+ 
+@@ -1644,8 +1650,36 @@
+ 	pm_runtime_set_suspended(&client->dev);
+ }
+ 
+-static DEFINE_RUNTIME_DEV_PM_OPS(pr2000_pm_ops, pr2000_power_off,
+-				 pr2000_power_on, NULL);
++/*
++ * System resume. pr2000_power_on() pulses the reset, thus the chip loses its
++ * register values. If a stream was active at system suspend, write the stream
++ * tables again.
++ */
++static int pr2000_resume(struct device *dev)
++{
++	struct v4l2_subdev *sd = dev_get_drvdata(dev);
++	struct pr2000 *pr = to_pr2000(sd);
++	int ret;
++
++	ret = pm_runtime_force_resume(dev);
++	if (ret)
++		return ret;
++
++	mutex_lock(&pr->lock);
++	if (pr->streaming) {
++		ret = pr2000_start(pr);
++		if (ret)
++			dev_err(dev, "failed to restart streaming: %d\n", ret);
++	}
++	mutex_unlock(&pr->lock);
++
++	return ret;
++}
++
++static const struct dev_pm_ops pr2000_pm_ops = {
++	SYSTEM_SLEEP_PM_OPS(pm_runtime_force_suspend, pr2000_resume)
++	RUNTIME_PM_OPS(pr2000_power_off, pr2000_power_on, NULL)
++};
+ 
+ static const struct of_device_id pr2000_of_match[] = {
+ 	{ .compatible = "techpoint,pr2000" },
+## diff drivers/media/i2c/pr2000.c exit=1
+--- /home/<VM-USER>.guest/kernel/review/patches/linux-6.18/drivers/media/i2c/lt8918.c	2026-12-14 03:37:06.000000000 -0900
++++ /home/<VM-USER>.guest/kernel/review/build-verify2/in/linux-6.18/drivers/media/i2c/lt8918.c	2026-12-14 21:00:16.717002496 -0900
+@@ -1141,8 +1141,36 @@
+ 	pm_runtime_set_suspended(&client->dev);
+ }
+ 
+-static DEFINE_RUNTIME_DEV_PM_OPS(lt8918_pm_ops, lt8918_power_off,
+-				 lt8918_power_on, NULL);
++/*
++ * System resume. lt8918_power_on() pulses the reset, thus the chip loses its
++ * register values. If a stream was active at system suspend, run the stream
++ * start sequence again.
++ */
++static int lt8918_resume(struct device *dev)
++{
++	struct v4l2_subdev *sd = dev_get_drvdata(dev);
++	struct lt8918 *lt = to_lt8918(sd);
++	int ret;
++
++	ret = pm_runtime_force_resume(dev);
++	if (ret)
++		return ret;
++
++	mutex_lock(&lt->lock);
++	if (lt->streaming) {
++		ret = lt8918_start(lt);
++		if (ret)
++			dev_err(dev, "failed to restart streaming: %d\n", ret);
++	}
++	mutex_unlock(&lt->lock);
++
++	return ret;
++}
++
++static const struct dev_pm_ops lt8918_pm_ops = {
++	SYSTEM_SLEEP_PM_OPS(pm_runtime_force_suspend, lt8918_resume)
++	RUNTIME_PM_OPS(lt8918_power_off, lt8918_power_on, NULL)
++};
+ 
+ static const struct of_device_id lt8918_of_match[] = {
+ 	{ .compatible = "lontium,lt8918" },
+## diff drivers/media/i2c/lt8918.c exit=1
+--- /home/<VM-USER>.guest/kernel/review/patches/linux-6.18/drivers/input/misc/zxw-io.c	2026-12-14 03:36:37.000000000 -0900
++++ /home/<VM-USER>.guest/kernel/review/build-verify2/in/linux-6.18/drivers/input/misc/zxw-io.c	2026-12-14 21:00:16.717661328 -0900
+@@ -36,6 +36,7 @@
+ #include <linux/fs.h>
+ #include <linux/gpio.h>
+ #include <linux/gpio/consumer.h>
++#include <linux/gpio/driver.h>
+ #include <linux/input.h>
+ #include <linux/input/mt.h>
+ #include <linux/jiffies.h>
+@@ -1573,6 +1574,56 @@
+  * values. If a property is missing or bad, the driver disables only the
+  * related function.
+  */
++
++/*
++ * Tell if the GPIO controller of the specifier is registered. The controller
++ * node is the node after a gpio-map translation, as in gpiolib.
++ */
++static bool zxw_io_gpio_provider_ready(struct device_node *np, const char *prop)
++{
++	struct of_phandle_args spec;
++	struct gpio_device *gdev;
++
++	if (of_parse_phandle_with_args_map(np, prop, "gpio", 0, &spec))
++		return true;
++
++	gdev = gpio_device_find_by_fwnode(of_fwnode_handle(spec.np));
++	of_node_put(spec.np);
++	if (!gdev)
++		return false;
++
++	gpio_device_put(gdev);
++	return true;
++}
++
++/*
++ * of_get_named_gpio() returns -EPROBE_DEFER when no GPIO controller accepts
++ * the specifier. The cause is a controller that is not registered, or a
++ * specifier that a registered controller refuses (for example, a line number
++ * out of range). Keep -EPROBE_DEFER only for the first cause.
++ */
++static int zxw_io_of_get_gpio(struct device *dev, const char *prop)
++{
++	int gpio;
++
++	gpio = of_get_named_gpio(dev->of_node, prop, 0);
++	if (gpio != -EPROBE_DEFER)
++		return gpio;
++
++	if (!zxw_io_gpio_provider_ready(dev->of_node, prop))
++		return -EPROBE_DEFER;
++
++	/* The controller is registered. A second failure is a bad specifier. */
++	gpio = of_get_named_gpio(dev->of_node, prop, 0);
++	if (gpio == -EPROBE_DEFER) {
++		dev_warn(dev, "%s: the GPIO controller refuses the specifier\n",
++			 prop);
++		return -EINVAL;
++	}
++
++	return gpio;
++}
++
+ static int zxw_io_get_gpio(struct zxw_io *zxw, enum zxw_io_gpio_id id,
+ 			   enum zxw_io_gpio_init init)
+ {
+@@ -1581,7 +1632,7 @@
+ 	unsigned long flags;
+ 	int gpio, ret;
+ 
+-	gpio = of_get_named_gpio(dev->of_node, prop, 0);
++	gpio = zxw_io_of_get_gpio(dev, prop);
+ 	if (gpio == -EPROBE_DEFER)
+ 		return gpio;
+ 	if (gpio < 0) {
+## diff drivers/input/misc/zxw-io.c exit=1
+--- /home/<VM-USER>.guest/kernel/review/patches/linux-6.18/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi	2026-12-14 03:37:06.000000000 -0900
++++ /home/<VM-USER>.guest/kernel/review/build-verify2/in/linux-6.18/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi	2026-12-14 21:01:48.253326442 -0900
+@@ -6,76 +6,97 @@
+  *
+  * The vendor camera stack (boot argument CameraConfig=0) uses:
+  *  - PR2000 AHD/CVBS decoder: I2C address 0x5c on CCI master 1
+- *    (vendor node qcom,camera@1), CSIPHY 1, reset on TLMM 115.
++ *    (vendor node qcom,camera@1), CSIPHY 1 and CSID 1, reset on TLMM 115.
+  *  - LT8918 BT601 to CSI-2 bridge: I2C address 0x20 on CCI master 0
+- *    (vendor node qcom,camera@2), CSIPHY 2.
++ *    (vendor node qcom,camera@2), CSIPHY 2 and CSID 2.
+  *
+- * MISSING: sm6125.dtsi has no CCI node (vendor qcom,cci@5c0c000) and no
+- * CAMSS node (vendor CSIPHY 0x1628000/0x1629000/0x162a000, CSID
+- * 0x5c30000, ISPIF 0x5c31000, VFE 0x5c10000/0x5c14000). Until these
+- * nodes exist, the two devices are in disabled placeholder buses. When the
+- * SoC nodes are available, move each device node to the CCI I2C bus of its
+- * CCI master. Then connect its endpoint to the CSIPHY port of CAMSS.
++ * The CAMSS port number is the CSIPHY number. The CAMSS endpoints use
++ * physical data lanes 0 and 1 (vendor 2-lane mask 0x7: lane 0, clock
++ * lane, lane 1).
++ *
++ * Here, PR2000 uses two data lanes. The vendor stack uses two lanes for
++ * the CVBS and 720p modes and four lanes for the 1080p modes. But CAMSS
++ * reads the lane count from its endpoint only once. With two lanes, the
++ * PR2000 driver does not offer the 1080p modes.
++ *
++ * MISSING: the CSI receiver supply. The vendor CSID nodes use PM6125 L18
++ * at 1.232 V (vdd_sec-supply). Set vdda-supply in &camss in the board
++ * .dts to that regulator.
+  */
+ 
+ #include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/media/video-interfaces.h>
++
++&camss {
++	status = "okay";
++
++	ports {
++		port@1 {
++			reg = <1>;
++
++			camss_csiphy1_ep: endpoint {
++				data-lanes = <0 1>;
++				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
++				remote-endpoint = <&pr2000_out>;
++			};
++		};
++
++		port@2 {
++			reg = <2>;
++
++			camss_csiphy2_ep: endpoint {
++				data-lanes = <0 1>;
++				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
++				remote-endpoint = <&lt8918_out>;
++			};
++		};
++	};
++};
+ 
+-/ {
+-	/* Placeholder for CCI master 1 (missing node: cci i2c-bus@1) */
+-	i2c-cci-master1 {
+-		#address-cells = <1>;
+-		#size-cells = <0>;
+-		status = "disabled";
+-
+-		pr2000: video-decoder@5c {
+-			compatible = "techpoint,pr2000";
+-			reg = <0x5c>;
+-			/* Vendor: pr2000-reset-gpio = <&tlmm 115 1> */
+-			reset-gpios = <&tlmm 115 GPIO_ACTIVE_LOW>;
+-			pinctrl-0 = <&gt6_pr2000_reset_default>;
+-			pinctrl-names = "default";
+-			status = "disabled";
+-
+-			port {
+-				/*
+-				 * Missing: remote-endpoint to the CAMSS CSIPHY 1
+-				 * port. Vendor AIS configuration: 4 lanes,
+-				 * lane assignment 0x4320.
+-				 */
+-				pr2000_out: endpoint {
+-					data-lanes = <1 2 3 4>;
+-					link-frequencies = /bits/ 64 <297000000>;
+-				};
++&cci {
++	status = "okay";
++};
++
++/* CCI master 0: vendor qcom,camera@2, I2C standard mode */
++&cci_i2c0 {
++	clock-frequency = <100000>;
++
++	/*
++	 * The vendor reset line of this chip (camera2-reset-gpio,
++	 * TLMM 48) belongs to the zxw_io node in gt6-zxw-io.dtsi, so
++	 * this node has no reset-gpios property.
++	 */
++	lt8918: bridge@20 {
++		compatible = "lontium,lt8918";
++		reg = <0x20>;
++
++		port {
++			lt8918_out: endpoint {
++				data-lanes = <1 2>;
++				link-frequencies = /bits/ 64 <104755200>;
++				remote-endpoint = <&camss_csiphy2_ep>;
+ 			};
+ 		};
+ 	};
++};
+ 
+-	/* Placeholder for CCI master 0 (missing node: cci i2c-bus@0) */
+-	i2c-cci-master0 {
+-		#address-cells = <1>;
+-		#size-cells = <0>;
+-		status = "disabled";
+-
+-		/*
+-		 * The vendor reset line of this chip (camera2-reset-gpio,
+-		 * TLMM 48) belongs to the zxw_io node in gt6-zxw-io.dtsi, so
+-		 * this node has no reset-gpios property.
+-		 */
+-		lt8918: bridge@20 {
+-			compatible = "lontium,lt8918";
+-			reg = <0x20>;
+-			status = "disabled";
+-
+-			port {
+-				/*
+-				 * Missing: remote-endpoint to the CAMSS CSIPHY 2
+-				 * port. Vendor AIS configuration: 2 lanes,
+-				 * lane assignment 0x20.
+-				 */
+-				lt8918_out: endpoint {
+-					data-lanes = <1 2>;
+-					link-frequencies = /bits/ 64 <104755200>;
+-				};
++/* CCI master 1: vendor qcom,camera@1, I2C standard mode */
++&cci_i2c1 {
++	clock-frequency = <100000>;
++
++	pr2000: video-decoder@5c {
++		compatible = "techpoint,pr2000";
++		reg = <0x5c>;
++		/* Vendor: pr2000-reset-gpio = <&tlmm 115 1> */
++		reset-gpios = <&tlmm 115 GPIO_ACTIVE_LOW>;
++		pinctrl-0 = <&gt6_pr2000_reset_default>;
++		pinctrl-names = "default";
++
++		port {
++			pr2000_out: endpoint {
++				data-lanes = <1 2>;
++				link-frequencies = /bits/ 64 <297000000>;
++				remote-endpoint = <&camss_csiphy1_ep>;
+ 			};
+ 		};
+ 	};
+## diff arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi exit=1
+CHANGED-FILE ./arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi
+CHANGED-FILE ./drivers/input/misc/zxw-io.c
+CHANGED-FILE ./drivers/media/i2c/lt8918.c
+CHANGED-FILE ./drivers/media/i2c/pr2000.c
+NEW-FILE ./.DS_Store
+NEW-FILE ./Documentation/.DS_Store
+NEW-FILE ./arch/.DS_Store
+NEW-FILE ./drivers/.DS_Store

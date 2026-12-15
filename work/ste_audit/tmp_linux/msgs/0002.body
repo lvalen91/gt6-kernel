@@ -1,0 +1,27 @@
+
+The GT6-CAR head unit (QCM6125) has an Android user space that uses
+the interface of the vendor "zxw_io" driver: the /dev/zxw_io misc
+device, the /sys/touch_type and /sys/board_properties files, a
+KOBJ_CHANGE uevent on the misc device, and an input device with the
+name "TouchScreenZXW". Add a driver that gives this interface on a
+current kernel.
+
+In the vendor kernel, the private Goodix and FocalTech drivers did the
+touch orientation and the touch-key detection. This driver uses the
+upstream touchscreen drivers without changes. An input handler filters
+the events of the real touchscreen. It applies the swap and mirror
+settings of the board configuration and of the calibration code in
+/sys/touch_type/touch_type. Then it sends the result on the
+"TouchScreenZXW" virtual device. A touch outside the screen area gives
+a touch-key word. The read() call on /dev/zxw_io returns these words.
+
+The board configuration comes from the "zxw.config_addr=" argument in
+/chosen/bootargs. The driver also controls the board GPIOs of the
+vendor device tree. It uses the same suspend and resume sequence as the
+vendor driver.
+
+The driver keeps the top-level sysfs directories and the vendor GPIO
+property names for compatibility with the current user space. Thus
+this driver is not for upstream inclusion.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>

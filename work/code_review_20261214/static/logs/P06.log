@@ -1,0 +1,44 @@
+## P06
+## cmd: cd ~/kernel/review/static && for f in drivers/gpu/drm/bridge/lontium-lt8911exb.c drivers/input/misc/zxw-io.c drivers/media/i2c/pr2000.c drivers/media/i2c/lt8918.c drivers/media/platform/qcom/camss/camss.c drivers/media/platform/qcom/camss/camss-csiphy.c drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c drivers/media/platform/qcom/camss/camss-ispif.c drivers/media/platform/qcom/camss/camss-vfe.c; do echo "=== $f"; clang-tidy -p ~/kernel/review/build-static/llvm-y --checks=-*,clang-analyzer-* --header-filter=^$ ~/kernel/review/static/$f 2>&1 | grep -E "warning:|error:" ; echo "rc=${PIPESTATUS[0]}"; done
+## date: 2026-12-14T19:26:49-09:00
+=== drivers/gpu/drm/bridge/lontium-lt8911exb.c
+~/kernel/review/static/drivers/gpu/drm/bridge/lontium-lt8911exb.c:827:23: warning: The left operand of '&' is a garbage value [clang-analyzer-core.UndefinedBinaryOperatorResult]
+rc=0
+=== drivers/input/misc/zxw-io.c
+~/kernel/review/static/drivers/input/misc/zxw-io.c:158:8: warning: Excessive padding in 'struct zxw_io' (37 padding bytes, where 5 is optimal). Optimal fields order: dev, vdev, src, ts_np, wq, touch_kobj, bp_kobj, key_wait, frame_work, vdev_lock, gpio, misc, led_work, handler, touch_type, abs_x_max, abs_y_max, touch_debug, touch_config, touch_point, led_delay, key_exchange, key_lock, key_value, key_seq, tmp_value, pre_touch, num_ts_np, cur_slot, frame_lock, ring_head, ring_len, led_val, update_status, update_delay, cfg, cur, work_frame, ring, fts_mode, active, key_ready, down_status, pre_key, led_on_phase, led_status, consider reordering the fields or adding explicit padding members [clang-analyzer-optin.performance.Padding]
+~/kernel/review/static/drivers/input/misc/zxw-io.c:306:9: warning: Array subscript is undefined [clang-analyzer-core.uninitialized.ArraySubscript]
+~/kernel/review/static/drivers/input/misc/zxw-io.c:1013:2: warning: Call to function 'memset' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'memset_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+~/kernel/review/static/drivers/input/misc/zxw-io.c:1292:2: warning: Call to function 'memcpy' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'memcpy_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+~/kernel/review/static/include/asm-generic/bitops/generic-non-atomic.h:128:16: warning: Array access (from variable 'addr') results in a null pointer dereference [clang-analyzer-core.NullDereference]
+rc=0
+=== drivers/media/i2c/pr2000.c
+~/kernel/review/static/drivers/media/i2c/pr2000.c:634:8: warning: Excessive padding in 'struct pr2000_mode' (27 padding bytes, where 3 is optimal). Optimal fields order: name, pixel_rate, std, regs, start, stop, status, width, height, num_regs, num_start, num_stop, lanes, timings, consider reordering the fields or adding explicit padding members [clang-analyzer-optin.performance.Padding]
+rc=0
+=== drivers/media/i2c/lt8918.c
+rc=0
+=== drivers/media/platform/qcom/camss/camss.c
+rc=0
+=== drivers/media/platform/qcom/camss/camss-csiphy.c
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-csiphy.c:566:2: warning: Call to function 'snprintf' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'snprintf_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-csiphy.c:621:2: warning: Call to function 'snprintf' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'snprintf_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-csiphy.c:801:2: warning: Call to function 'snprintf' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'snprintf_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+rc=0
+=== drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c:794:2: warning: Value stored to 'hw_version' is never read [clang-analyzer-deadcode.DeadStores]
+rc=0
+=== drivers/media/platform/qcom/camss/camss-ispif.c
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-ispif.c:1167:2: warning: Call to function 'snprintf' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'snprintf_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-ispif.c:1397:3: warning: Call to function 'snprintf' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'snprintf_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+rc=0
+=== drivers/media/platform/qcom/camss/camss-vfe.c
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-vfe.c:432:6: warning: Value stored to 'gen' during its initialization is never read [clang-analyzer-deadcode.DeadStores]
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-vfe.c:433:6: warning: Value stored to 'rev' during its initialization is never read [clang-analyzer-deadcode.DeadStores]
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-vfe.c:434:6: warning: Value stored to 'step' during its initialization is never read [clang-analyzer-deadcode.DeadStores]
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-vfe.c:912:2: warning: Call to function 'snprintf' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'snprintf_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-vfe.c:913:2: warning: Call to function 'snprintf' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'snprintf_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-vfe.c:1838:2: warning: Call to function 'snprintf' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'snprintf_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-vfe.c:2043:4: warning: Call to function 'snprintf' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'snprintf_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-vfe.c:2046:4: warning: Call to function 'snprintf' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'snprintf_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+~/kernel/review/static/drivers/media/platform/qcom/camss/camss-vfe.c:2086:3: warning: Call to function 'snprintf' is insecure as it does not provide security checks introduced in the C11 standard. Replace with analogous functions that support length arguments or provides boundary checks such as 'snprintf_s' in case of C11 [clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling]
+rc=0
+## exit: 0

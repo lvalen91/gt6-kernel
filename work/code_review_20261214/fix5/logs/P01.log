@@ -1,0 +1,55 @@
+APPLY_CHECK_OK
+patch: /home/<VM-USER>/kernel/review/fix5-harness/pc/0003-media-i2c-add-pr2000-and-lt8918.patch
+checkpatch_exit=1
+WARNING: added, moved or deleted file(s), does MAINTAINERS need updating?
+#55: 
+new file mode 100644
+
+WARNING: DT binding docs and includes should be a separate patch. See: Documentation/devicetree/bindings/submitting-patches.rst
+
+WARNING: DT compatible string vendor "techpoint" appears un-documented -- check ./Documentation/devicetree/bindings/vendor-prefixes.yaml
+#299: FILE: arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi:31:
++			compatible = "techpoint,pr2000";
+
+WARNING: DT compatible string vendor "techpoint" appears un-documented -- check ./Documentation/devicetree/bindings/vendor-prefixes.yaml
+#3331: FILE: drivers/media/i2c/pr2000.c:1685:
++	{ .compatible = "techpoint,pr2000" },
+
+
+NOTE: If any of the errors are false positives, please report
+      them to the maintainer, see CHECKPATCH in MAINTAINERS.
+patch_check_exit=0
+== second run without a reset (the script must refuse)
+refused: the paths of the patch 0003 are not in the HEAD state
+index entries staged in fix5-gen: 0
+commits after base: 0
+a70805d6e771259892ed66571ce8890d221127efe298cedc3b064c98a5b6c45a  pc/0003-media-i2c-add-pr2000-and-lt8918.patch
+a14b552f0b6fbfc27da49376e29dfabe664aa695dc0ac37bc9ef827cb65d3f2a  pc/src/0003-media-i2c-add-pr2000-and-lt8918.patch
+== diff old patch, new patch
+434c434
+< index 000000000..fc9b41015
+---
+> index 000000000..1e6846cd2
+667c667
+< +	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode */
+---
+> +	LT8918_C(0x33, 95),	/* step 95: 0x10 pattern mode, 0x0c normal */
+diff_exit=1
+== git diff --stat=72 in fix5-gen with a temporary index (git read-tree HEAD; git add -N)
+ .../bindings/media/i2c/lontium,lt8918.yaml    |   93 +
+ .../bindings/media/i2c/techpoint,pr2000.yaml  |  104 +
+ .../boot/dts/qcom/gt6-camera-inputs.dtsi      |   92 +
+ drivers/media/i2c/Kconfig                     |   33 +
+ drivers/media/i2c/Makefile                    |    2 +
+ drivers/media/i2c/lt8918.c                    | 1203 ++++++++++++
+ drivers/media/i2c/pr2000.c                    | 1702 +++++++++++++++++
+ 7 files changed, 3229 insertions(+)
+== the diffstat lines of the new patch against git diff --stat=72
+diffstat_diff_exit=0
+git hash-object lt8918.c: 1e6846cd2336553358a8dd8a0cf453cb3fbb4c1f
+== header lines 1-44 and the last 3 lines, old patch against new patch
+header_diff_exit=0
+end_diff_exit=0
+  3351 src/0003-media-i2c-add-pr2000-and-lt8918.patch
+  3351 0003-media-i2c-add-pr2000-and-lt8918.patch
+  6702 total

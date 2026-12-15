@@ -1,0 +1,27 @@
+== sm6125.dtsi lines 1398, 1431 and the node lines (patched verify4 tree)
+1253:		camss: camss@5c00020 {
+1406:		cci: cci@5c0c000 {
+^I^I^Istatus = "disabled";$
+^I^I^Istatus = "disabled";$
+== board DTS grep cci|camss
+grep_exit=1
+== includes of the board DTS
+15:#include <dt-bindings/gpio/gpio.h>
+16:#include <dt-bindings/interrupt-controller/arm-gic.h>
+17:#include "sm6125.dtsi"
+18:#include "pm6125.dtsi"
+== image DTB (boot/minimal_recovery_a/sm6125-aucar-gt6.dtb)
+147c81f2c621bf87fd2f24345ec89cfe7b8dd4623b4a244a5630ee0184d5cfc2
+node camss@5c00020 { at dts line 1476
+1477: 			compatible = "qcom,sm6125-camss";
+1487: 			status = "disabled";
+node cci@5c0c000 { at dts line 1496
+1497: 			compatible = "qcom,sm6125-cci\0qcom,msm8996-cci";
+1510: 			status = "disabled";
+== pr2000 or lt8918 nodes in the image DTB
+0
+grep_exit=1
+first status after line 1253: 1398
+first status after line 1406: 1431
+== upstream HEAD sm6125.dtsi has camss/cci?
+0

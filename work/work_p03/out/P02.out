@@ -1,0 +1,210 @@
+  5585				pinctrl-1 = <&sdc2_clk_off>, <&sdc2_cmd_off>, <&sdc2_data_off>, <&sdc2_cd_off>;
+  5586				cd-gpios = <&tlmm>, <0x62 0x01>;
+  5587				status = "ok";
+  5588			};
+  5589		};
+  5590	
+  5591		fragment@17 {
+  5592			target = <&pm6125_gpios>;
+  5593	
+  5594			__overlay__ {
+  5595	
+  5596				key_vol_up {
+  5597	
+  5598					key_vol_up_default: key_vol_up_default {
+  5599						pins = "gpio5";
+  5600						function = "normal";
+  5601						input-enable;
+  5602						bias-pull-up;
+  5603						power-source = <0x00>;
+  5604						phandle = <0x4b>;
+  5605					};
+  5606				};
+  5607	
+  5608				pm6125_usbid_detect {
+  5609	
+  5610					pm6125_usbid_detect_default: pm6125_usbid_detect_default {
+  5611						pins = "gpio3";
+  5612						function = "normal";
+  5613						input-enable;
+  5614						bias-pull-up;
+  5615						qcom,pull-up-strength = <0x00>;
+  5616						output-disable;
+  5617						power-source = <0x00>;
+  5618						phandle = <0x65>;
+  5619					};
+  5620				};
+  5621	
+  5622				pm6125_vbus_detect {
+  5623	
+  5624					pm6125_vbus_detect_default: pm6125_vbus_detect_default {
+  5625						pins = "gpio9";
+  5626						function = "normal";
+  5627						input-enable;
+  5628						bias-disable;
+  5629						output-disable;
+  5630						power-source = <0x00>;
+  5631						phandle = <0x66>;
+  5632					};
+  5633				};
+  5634			};
+  5635		};
+  5636	
+  5637		fragment@18 {
+  5638			target = <&soc>;
+  5639	
+  5640			__overlay__ {
+  5641	
+  5642				gpio_keys {
+  5643					compatible = "gpio-keys";
+  5644					label = "gpio-keys";
+  5645					pinctrl-names = "default";
+  5646					pinctrl-0 = <&key_vol_up_default>;
+  5647	
+  5648					vol_up {
+  5649						label = "volume_up";
+  5650						gpios = <&pm6125_gpios>, <0x05 0x01>;
+  5651						linux,input-type = <0x01>;
+  5652						linux,code = <0x73>;
+  5653						linux,can-disable;
+  5654						debounce-interval = <0x0f>;
+  5655						gpio-key,wakeup;
+  5656					};
+  5657				};
+  5658			};
+  5659		};
+  5660	
+  5661		fragment@19 {
+  5662			target = <&tlmm>;
+  5663	
+  5664			__overlay__ {
+  5665	
+  5666				smb_int_default: smb_int_default {
+  5667					phandle = <0x67>;
+  5668	
+  5669					mux {
+  5670						pins = "gpio130";
+  5671						function = "gpio";
+  5672					};
+  5673	
+  5674					config {
+  5675						pins = "gpio130";
+  5676						bias-pull-up;
+  5677						input-enable;
+  5678					};
+  5679				};
+  5680			};
+  5681		};
+  5682	
+  5683		fragment@20 {
+  5684			target = <&ufsphy_mem>;
+  5685	
+  5686			__overlay__ {
+  5687				compatible = "qcom,ufs-phy-qmp-v3-660";
+  5688				vdda-phy-supply = <&pm6125_l4>;
+  5689				vdda-pll-supply = <&pm6125_l10>;
+  5690				vdda-phy-max-microamp = <0xc8c8>;
+  5691				vdda-pll-max-microamp = <0x3778>;
+  5692				status = "ok";
+  5693			};
+  5694		};
+  5695	
+  5696		fragment@21 {
+  5697			target = <&ufshc_mem>;
+  5698	
+  5699			__overlay__ {
+  5700				vdd-hba-supply = <&ufs_phy_gdsc>;
+  5701				vdd-hba-fixed-regulator;
+  5702				vcc-supply = <&pm6125_l24>;
+  5703				vcc-voltage-level = <0x2d0370 0x2d2a80>;
+  5704				vccq2-supply = <&pm6125_l11>;
+  5705				vcc-max-microamp = <0x927c0>;
+  5706				vccq2-max-microamp = <0x927c0>;
+  5707				qcom,vddp-ref-clk-supply = <&pm6125_l18>;
+  5708				qcom,vddp-ref-clk-max-microamp = <0x64>;
+  5709				qcom,vddp-ref-clk-min-uV = <0x124f80>;
+  5710				qcom,vddp-ref-clk-max-uV = <0x12cc80>;
+  5711				status = "ok";
+  5712			};
+  5713		};
+  5714	
+  5715		fragment@22 {
+  5716			target = <&pm6125_pwm>;
+  5717	
+  5718			__overlay__ {
+  5719				status = "ok";
+  5720			};
+  5721		};
+  5722	
+  5723		fragment@23 {
+  5724			target = <&qupv3_se2_i2c>;
+  5725	
+  5726			__overlay__ {
+  5727				status = "okay";
+  5728				qcom,clk-freq-out = <0x186a0>;
+  5729	
+  5730				gt9xx@14 {
+  5731					compatible = "goodix,gt9xx";
+  5732					reg = <0x14>;
+  5733					interrupt-parent = <&tlmm>;
+  5734					interrupts = <0x58 0x2008>;
+  5735					pinctrl-names = "default";
+  5736					pinctrl-0 = <&gt9xx_gpios>;
+  5737					touch-gpio = <&tlmm>, <0x58 0x2002>;
+  5738					reset-gpio = <&tlmm>, <0x57 0x01>;
+  5739					max-x = <0x600>;
+  5740					max-y = <0x800>;
+---
+  6180			};
+  6181		};
+  6182	
+  6183		fragment@28 {
+  6184			target = <&pm6125_gpios>;
+  6185	
+  6186			__overlay__ {
+  6187	
+  6188				dp_power_set {
+  6189	
+  6190					dp_power_default: dp_power_default {
+  6191						pins = "gpio2";
+  6192						function = "normal";
+  6193						power-source = <0x00>;
+  6194						output-low;
+  6195						bias-disable;
+  6196						input-disable;
+  6197						phandle = <0x41>;
+  6198					};
+  6199				};
+  6200			};
+  6201		};
+  6202	
+  6203		fragment@29 {
+  6204			target = <&sde_dp>;
+  6205	
+  6206			__overlay__ {
+  6207				status = "ok";
+  6208				qcom,dp-hpd-gpio = <&tlmm>, <0x5d 0x00>;
+  6209				qcom,dp-switch-gpio = <&tlmm>, <0x21 0x00>;
+  6210				qcom,dp-low-power-hw-hpd;
+  6211			};
+  6212		};
+  6213	
+  6214		fragment@30 {
+  6215			target = <&mdss_dp_pll>;
+  6216	
+  6217			__overlay__ {
+  6218				status = "ok";
+  6219			};
+  6220		};
+  6221	
+  6222		fragment@31 {
+  6223			target = <&mdss_mdp>;
+  6224	
+  6225			__overlay__ {
+  6226				connectors = <&sde_wb>, <&sde_dsi>, <&sde_dp>;
+  6227			};
+  6228		};
+  6229	
+  6230		__symbols__ {
+  6231			dsi_td4330_truly_cmd = "/fragment@2/__overlay__/qcom,mdss_dsi_td4330_truly_cmd";
+  6232			dsi_td4330_truly_video = "/fragment@3/__overlay__/qcom,mdss_dsi_td4330_truly_video";

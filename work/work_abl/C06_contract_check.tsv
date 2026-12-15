@@ -1,0 +1,123 @@
+# sha256 4515f71bdab5931736758aa74fea9fa6b1aee730fe9944f41579baec9b7ed7eb
+boot_a	H1_magic	PASS	ANDROID!	0x13b48
+boot_a	H2_header_version	PASS	2	0x13b48 (v<3 path) / 0x12030
+boot_a	H3_header_size_v2	PASS	1660	0x13b48 (recovery: v2 needs 0x67c, v1 needs 0x670)
+boot_a	H4_page_size	PASS	4096	0x13b48 "Invalid image pagesize"
+boot_a	H5_kernel_size_nonzero	PASS	35107328	0x13b48 "Invalid image Sizes"
+boot_a	H6_rec_dtbo_size_max_24MiB	PASS	0	0x13b48 "Recovery Dtbo Size too big"
+boot_a	H7_image_size_from_header	INFO	37538442	0x12030 (DtbOffset=(1+k+r+s+rdo pages)*page)
+boot_a	H8_image_fits_file	PASS	37538442<=67108864	CALC
+boot_a	H9_cmdline_len	INFO	327	header field 512 bytes; ABL copies header+0x40 (0x12030)
+boot_a	H10_os_version_field	INFO	0x16000159	0x4f2c reads header+0x2c (os_version/patch level) for KeyMaster
+boot_a	K1_kernel_format	PASS	raw arm64 Image	0x12030 (0x644d5241 at +0x38; gzip via 0x149c8)
+boot_a	K2_image_text_offset	INFO	0x80000	ABL ignores; loads at KernelBaseAddr+0x80000 (0x12030)
+boot_a	K3_ramdisk_load_addr	INFO	0x45596000	CALC 0x12030 formula
+boot_a	K4_dt_load_addr	INFO	0x45395000	CALC 0x12030 formula
+boot_a	K5_space_for_kernel_image_size	PASS	avail=0x5315000 image_size=0x22bc000	0x12030 "DTB header can get corrupted due to runtime kernel size"
+boot_a	K6_2MiB_aligned_load	INFO	load 0x40080000, 2MiB aligned=False	kernel-side requirement not checked by ABL
+boot_a	D1_rec_dtbo_table	INFO	recovery_dtbo_size=0 -> buffer=header, "Dtbo hdr magic mismatch" -> legacy DTB path	0x23da8 / 0x14a40
+boot_a	T1_dtb_count	PASS	5	0x16020 / 0x14a40
+boot_a	T2_soc_dtb_match	PASS	idx0,idx1,idx3	0x16020 (bit 53, msm-id low 16 bits == 0x1d3)
+boot_a	T3_soc_dtb_exact	INFO	platform_match=False subtype_match=True -> exact needs platform type 0x22 + subtype + foundry + pmic	0x16020 mask 0x35555555550000
+boot_a	T4_base_has___symbols__	PASS	True	0x282b8 "Bad main_symbols in ufdt_overlay_do_fixups"
+boot_a	T5_base_chosen	PASS	True	0x18608 "Could not find chosen node"
+boot_a	T6_base_memory	PASS	True	0x18608 "Could not find memory node"
+boot_a	T7_root_cells	PASS	(2,)/(2,)	0x18608 "Mismatch memory address cell and size cell size"
+boot_a	T8_base_bootargs	INFO	rcupdate.rcu_expedited=1 rcu_nocbs=0-7	0x3ac18 (ABL appends cmdline after existing bootargs, joined by a space)
+boot_a	T9_splash_region	INFO	False	0x18608 (missing = log only)
+# exit=0
+# sha256 e3f9e3e92e34382d5b33e3fa79a2138716285204c0fd3b437f53b19121b62fe0
+recovery_a	H1_magic	PASS	ANDROID!	0x13b48
+recovery_a	H2_header_version	PASS	2	0x13b48 (v<3 path) / 0x12030
+recovery_a	H3_header_size_v2	PASS	1660	0x13b48 (recovery: v2 needs 0x67c, v1 needs 0x670)
+recovery_a	H4_page_size	PASS	4096	0x13b48 "Invalid image pagesize"
+recovery_a	H5_kernel_size_nonzero	PASS	35080704	0x13b48 "Invalid image Sizes"
+recovery_a	H6_rec_dtbo_size_max_24MiB	PASS	471399	0x13b48 "Recovery Dtbo Size too big"
+recovery_a	H7_image_size_from_header	INFO	44964370	0x12030 (DtbOffset=(1+k+r+s+rdo pages)*page)
+recovery_a	H8_image_fits_file	PASS	44964370<=100663296	CALC
+recovery_a	H9_cmdline_len	INFO	327	header field 512 bytes; ABL copies header+0x40 (0x12030)
+recovery_a	H10_os_version_field	INFO	0x16000159	0x4f2c reads header+0x2c (os_version/patch level) for KeyMaster
+recovery_a	K1_kernel_format	PASS	raw arm64 Image	0x12030 (0x644d5241 at +0x38; gzip via 0x149c8)
+recovery_a	K2_image_text_offset	INFO	0x80000	ABL ignores; loads at KernelBaseAddr+0x80000 (0x12030)
+recovery_a	K3_ramdisk_load_addr	INFO	0x44eee000	CALC 0x12030 formula
+recovery_a	K4_dt_load_addr	INFO	0x44ced000	CALC 0x12030 formula
+recovery_a	K5_space_for_kernel_image_size	PASS	avail=0x4c6d000 image_size=0x22b4000	0x12030 "DTB header can get corrupted due to runtime kernel size"
+recovery_a	K6_2MiB_aligned_load	INFO	load 0x40080000, 2MiB aligned=False	kernel-side requirement not checked by ABL
+recovery_a	D1_rec_dtbo_table	PASS	magic=0xd7b7ab1e total=471399 hdr=32 esz=32 cnt=3	0x23da8
+recovery_a	T1_dtb_count	PASS	5	0x16020 / 0x14a40
+recovery_a	T2_soc_dtb_match	PASS	idx0,idx1,idx3	0x16020 (bit 53, msm-id low 16 bits == 0x1d3)
+recovery_a	T3_soc_dtb_exact	INFO	platform_match=False subtype_match=True -> exact needs platform type 0x22 + subtype + foundry + pmic	0x16020 mask 0x35555555550000
+recovery_a	T4_base_has___symbols__	PASS	True	0x282b8 "Bad main_symbols in ufdt_overlay_do_fixups"
+recovery_a	T5_base_chosen	PASS	True	0x18608 "Could not find chosen node"
+recovery_a	T6_base_memory	PASS	True	0x18608 "Could not find memory node"
+recovery_a	T7_root_cells	PASS	(2,)/(2,)	0x18608 "Mismatch memory address cell and size cell size"
+recovery_a	T8_base_bootargs	INFO	rcupdate.rcu_expedited=1 rcu_nocbs=0-7	0x3ac18 (ABL appends cmdline after existing bootargs, joined by a space)
+recovery_a	T9_splash_region	INFO	False	0x18608 (missing = log only)
+recovery_a	O1_board_dtbo_match	PASS	idx2	0x17390 (bit 52 platform type, subtype)
+recovery_a	O2_overlay_has___fixups__	PASS	True	0x282b8 "Bad overlay_fixups in ufdt_overlay_do_fixups"
+recovery_a	O3_fixup_labels_in_base	PASS	119 labels, 0 missing 	0x282b8 "Failed one fixup in ufdt_do_one_fixup" (INFERENCE: libufdt lookup)
+recovery_a	O4_target_path_exists	PASS	all	string 0x4e97f "failed to find target-path"
+# exit=0
+# sha256 ae2290a2aaa71f1c57d43e8938253cdc772362bb6907f9cab8a7608e6f51f2e3
+twrp_v4	H1_magic	PASS	ANDROID!	0x13b48
+twrp_v4	H2_header_version	PASS	2	0x13b48 (v<3 path) / 0x12030
+twrp_v4	H3_header_size_v2	PASS	1660	0x13b48 (recovery: v2 needs 0x67c, v1 needs 0x670)
+twrp_v4	H4_page_size	PASS	4096	0x13b48 "Invalid image pagesize"
+twrp_v4	H5_kernel_size_nonzero	PASS	35080704	0x13b48 "Invalid image Sizes"
+twrp_v4	H6_rec_dtbo_size_max_24MiB	PASS	471399	0x13b48 "Recovery Dtbo Size too big"
+twrp_v4	H7_image_size_from_header	INFO	50498066	0x12030 (DtbOffset=(1+k+r+s+rdo pages)*page)
+twrp_v4	H8_image_fits_file	PASS	50498066<=50499584	CALC
+twrp_v4	H9_cmdline_len	INFO	358	header field 512 bytes; ABL copies header+0x40 (0x12030)
+twrp_v4	H10_os_version_field	INFO	0x16000159	0x4f2c reads header+0x2c (os_version/patch level) for KeyMaster
+twrp_v4	K1_kernel_format	PASS	raw arm64 Image	0x12030 (0x644d5241 at +0x38; gzip via 0x149c8)
+twrp_v4	K2_image_text_offset	INFO	0x80000	ABL ignores; loads at KernelBaseAddr+0x80000 (0x12030)
+twrp_v4	K3_ramdisk_load_addr	INFO	0x449a7000	CALC 0x12030 formula
+twrp_v4	K4_dt_load_addr	INFO	0x447a6000	CALC 0x12030 formula
+twrp_v4	K5_space_for_kernel_image_size	PASS	avail=0x4726000 image_size=0x22b4000	0x12030 "DTB header can get corrupted due to runtime kernel size"
+twrp_v4	K6_2MiB_aligned_load	INFO	load 0x40080000, 2MiB aligned=False	kernel-side requirement not checked by ABL
+twrp_v4	D1_rec_dtbo_table	PASS	magic=0xd7b7ab1e total=471399 hdr=32 esz=32 cnt=3	0x23da8
+twrp_v4	T1_dtb_count	PASS	5	0x16020 / 0x14a40
+twrp_v4	T2_soc_dtb_match	PASS	idx0,idx1,idx3	0x16020 (bit 53, msm-id low 16 bits == 0x1d3)
+twrp_v4	T3_soc_dtb_exact	INFO	platform_match=False subtype_match=True -> exact needs platform type 0x22 + subtype + foundry + pmic	0x16020 mask 0x35555555550000
+twrp_v4	T4_base_has___symbols__	PASS	True	0x282b8 "Bad main_symbols in ufdt_overlay_do_fixups"
+twrp_v4	T5_base_chosen	PASS	True	0x18608 "Could not find chosen node"
+twrp_v4	T6_base_memory	PASS	True	0x18608 "Could not find memory node"
+twrp_v4	T7_root_cells	PASS	(2,)/(2,)	0x18608 "Mismatch memory address cell and size cell size"
+twrp_v4	T8_base_bootargs	INFO	rcupdate.rcu_expedited=1 rcu_nocbs=0-7	0x3ac18 (ABL appends cmdline after existing bootargs, joined by a space)
+twrp_v4	T9_splash_region	INFO	False	0x18608 (missing = log only)
+twrp_v4	O1_board_dtbo_match	PASS	idx2	0x17390 (bit 52 platform type, subtype)
+twrp_v4	O2_overlay_has___fixups__	PASS	True	0x282b8 "Bad overlay_fixups in ufdt_overlay_do_fixups"
+twrp_v4	O3_fixup_labels_in_base	PASS	119 labels, 0 missing 	0x282b8 "Failed one fixup in ufdt_do_one_fixup" (INFERENCE: libufdt lookup)
+twrp_v4	O4_target_path_exists	PASS	all	string 0x4e97f "failed to find target-path"
+# exit=0
+# sha256 e957c37d85052d708f3048dd15eeabec0245aa03cda410c678e26523a07326e1
+ml_v2	H1_magic	PASS	ANDROID!	0x13b48
+ml_v2	H2_header_version	PASS	2	0x13b48 (v<3 path) / 0x12030
+ml_v2	H3_header_size_v2	PASS	1660	0x13b48 (recovery: v2 needs 0x67c, v1 needs 0x670)
+ml_v2	H4_page_size	PASS	4096	0x13b48 "Invalid image pagesize"
+ml_v2	H5_kernel_size_nonzero	PASS	44341760	0x13b48 "Invalid image Sizes"
+ml_v2	H6_rec_dtbo_size_max_24MiB	PASS	2048	0x13b48 "Recovery Dtbo Size too big"
+ml_v2	H7_image_size_from_header	INFO	58373929	0x12030 (DtbOffset=(1+k+r+s+rdo pages)*page)
+ml_v2	H8_image_fits_file	PASS	58373929<=58376192	CALC
+ml_v2	H9_cmdline_len	INFO	401	header field 512 bytes; ABL copies header+0x40 (0x12030)
+ml_v2	H10_os_version_field	INFO	0x16000159	0x4f2c reads header+0x2c (os_version/patch level) for KeyMaster
+ml_v2	K1_kernel_format	PASS	raw arm64 Image	0x12030 (0x644d5241 at +0x38; gzip via 0x149c8)
+ml_v2	K2_image_text_offset	INFO	0x0	ABL ignores; loads at KernelBaseAddr+0x80000 (0x12030)
+ml_v2	K3_ramdisk_load_addr	INFO	0x449a7000	CALC 0x12030 formula
+ml_v2	K4_dt_load_addr	INFO	0x447a6000	CALC 0x12030 formula
+ml_v2	K5_space_for_kernel_image_size	PASS	avail=0x4726000 image_size=0x2b20000	0x12030 "DTB header can get corrupted due to runtime kernel size"
+ml_v2	K6_2MiB_aligned_load	INFO	load 0x40080000, 2MiB aligned=False	kernel-side requirement not checked by ABL
+ml_v2	D1_rec_dtbo_table	PASS	magic=0xd7b7ab1e total=367 hdr=32 esz=32 cnt=1	0x23da8
+ml_v2	T1_dtb_count	PASS	1	0x16020 / 0x14a40
+ml_v2	T2_soc_dtb_match	PASS	idx0	0x16020 (bit 53, msm-id low 16 bits == 0x1d3)
+ml_v2	T3_soc_dtb_exact	INFO	platform_match=False subtype_match=True -> exact needs platform type 0x22 + subtype + foundry + pmic	0x16020 mask 0x35555555550000
+ml_v2	T4_base_has___symbols__	FAIL	False	0x282b8 "Bad main_symbols in ufdt_overlay_do_fixups"
+ml_v2	T5_base_chosen	PASS	True	0x18608 "Could not find chosen node"
+ml_v2	T6_base_memory	PASS	True	0x18608 "Could not find memory node"
+ml_v2	T7_root_cells	PASS	(2,)/(2,)	0x18608 "Mismatch memory address cell and size cell size"
+ml_v2	T8_base_bootargs	INFO	-	0x3ac18 (ABL appends cmdline after existing bootargs, joined by a space)
+ml_v2	T9_splash_region	INFO	False	0x18608 (missing = log only)
+ml_v2	O1_board_dtbo_match	PASS	idx0	0x17390 (bit 52 platform type, subtype)
+ml_v2	O2_overlay_has___fixups__	FAIL	False	0x282b8 "Bad overlay_fixups in ufdt_overlay_do_fixups"
+ml_v2	O4_target_path_exists	PASS	all	string 0x4e97f "failed to find target-path"
+# exit=0

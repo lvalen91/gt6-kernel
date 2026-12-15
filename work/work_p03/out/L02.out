@@ -1,0 +1,197 @@
+58e1a36bc54cdd07a88ad6196c92340ba2797a9f
+19:#define LPG_SUBTYPE_REG		0x05
+20:#define  LPG_SUBTYPE_LPG	0x2
+21:#define  LPG_SUBTYPE_PWM	0xb
+22:#define  LPG_SUBTYPE_HI_RES_PWM	0xc
+23:#define  LPG_SUBTYPE_LPG_LITE	0x11
+27:#define  PWM_SIZE_SELECT_MASK	BIT(2)
+29:#define  PWM_SIZE_HI_RES_MASK	GENMASK(6, 4)
+56:#define LPG_RESOLUTION_9BIT	BIT(9)
+57:#define LPG_RESOLUTION_15BIT	BIT(15)
+93: * @lut_base:	base address of the LUT block (optional)
+100: * @triled_base: base address of the TRILED block (optional)
+105: * @num_channels: number of @channels
+117:	u32 lut_base;
+126:	u32 triled_base;
+132:	unsigned int num_channels;
+206: * @num_channels:	number of @channels
+215:	unsigned int num_channels;
+216:	struct lpg_channel *channels[] __counted_by(num_channels);
+233: * @lut_base:		base address of LUT block
+235: * @triled_base:	base address of TRILED
+238: * @num_channels:	number of channels in LPG
+242:	unsigned int lut_base;
+244:	unsigned int triled_base;
+247:	int num_channels;
+319:	if (!lpg->triled_base)
+322:	return regmap_update_bits(lpg->map, lpg->triled_base + TRI_LED_EN_CTL,
+382:		ret = regmap_bulk_write(lpg->map, lpg->lut_base + LPG_LUT_REG(idx + i),
+409:	if (!lpg->lut_base)
+412:	return regmap_write(lpg->map, lpg->lut_base + RAMP_CONTROL_REG, mask);
+415:static const unsigned int lpg_clk_rates[] = {0, 1024, 32768, 19200000};
+416:static const unsigned int lpg_clk_rates_hi_res[] = {0, 1024, 32768, 19200000, 76800000};
+417:static const unsigned int lpg_pre_divs[] = {1, 3, 5, 6};
+453:	if (chan->subtype == LPG_SUBTYPE_HI_RES_PWM) {
+454:		clk_rate_arr = lpg_clk_rates_hi_res;
+455:		clk_len = ARRAY_SIZE(lpg_clk_rates_hi_res);
+458:		max_res = LPG_RESOLUTION_15BIT;
+460:		clk_rate_arr = lpg_clk_rates;
+461:		clk_len = ARRAY_SIZE(lpg_clk_rates);
+464:		max_res = LPG_RESOLUTION_9BIT;
+492:			for (div = 0; div < ARRAY_SIZE(lpg_pre_divs); div++) {
+493:				u64 denominator = (u64)NSEC_PER_SEC * lpg_pre_divs[div] *
+534:	if (chan->subtype == LPG_SUBTYPE_HI_RES_PWM) {
+536:		clk_rate = lpg_clk_rates_hi_res[chan->clk_sel];
+539:		clk_rate = lpg_clk_rates[chan->clk_sel];
+543:			(u64)NSEC_PER_SEC * lpg_pre_divs[chan->pre_div_sel] * (1 << chan->pre_div_exp));
+560:	case LPG_SUBTYPE_LPG:
+563:	case LPG_SUBTYPE_PWM:
+564:		val |= FIELD_PREP(PWM_SIZE_SELECT_MASK, chan->pwm_resolution_sel);
+566:	case LPG_SUBTYPE_HI_RES_PWM:
+567:		val |= FIELD_PREP(PWM_SIZE_HI_RES_MASK, chan->pwm_resolution_sel);
+569:	case LPG_SUBTYPE_LPG_LITE:
+750:	} else if (count != lpg->data->num_channels * 2) {
+753:				     lpg->data->num_channels * 2);
+756:	for (i = 0; i < lpg->data->num_channels; i++) {
+814:	for (i = 0; i < led->num_channels; i++) {
+907:	for (i = 0; i < led->num_channels; i++) {
+925:	duty = div_u64(chan->pwm_value * chan->period, LPG_RESOLUTION_9BIT);
+1046:	if (lpg->lut_base) {
+1090:	if (lpg->lut_base || lpg->lut_sdam) {
+1101:	if (lpg->lut_base)
+1109:	for (i = 0; i < led->num_channels; i++) {
+1156:	for (i = 0; i < led->num_channels; i++)
+1181:	for (i = 0; i < led->num_channels; i++) {
+1275:	if (chan->subtype == LPG_SUBTYPE_HI_RES_PWM) {
+1278:		if (clk_idx >= ARRAY_SIZE(lpg_clk_rates_hi_res))
+1281:		refclk = lpg_clk_rates_hi_res[clk_idx];
+1282:		resolution = lpg_pwm_resolution_hi_res[FIELD_GET(PWM_SIZE_HI_RES_MASK, val)];
+1284:		refclk = lpg_clk_rates[FIELD_GET(PWM_CLK_SELECT_MASK, val)];
+1285:		resolution = lpg_pwm_resolution[FIELD_GET(PWM_SIZE_SELECT_MASK, val)];
+1293:		pre_div = lpg_pre_divs[FIELD_GET(PWM_FREQ_PRE_DIV_MASK, val)];
+1332:	lpg->pwm = chip = devm_pwmchip_alloc(lpg->dev, lpg->num_channels, 0);
+1355:	if (ret || !reg || reg > lpg->num_channels)
+1375:	struct led_init_data init_data = {};
+1380:	int num_channels;
+1391:		num_channels = of_get_available_child_count(np);
+1393:		num_channels = 1;
+1395:	led = devm_kzalloc(lpg->dev, struct_size(led, channels, num_channels), GFP_KERNEL);
+1400:	led->num_channels = num_channels;
+1403:		info = devm_kcalloc(lpg->dev, num_channels, sizeof(*info), GFP_KERNEL);
+1418:		led->mcdev.num_colors = num_channels;
+1425:		if (lpg->lut_base || lpg->lpg_chan_sdam) {
+1439:		if (lpg->lut_base || lpg->lpg_chan_sdam) {
+1450:		cdev->max_brightness = LPG_RESOLUTION_9BIT - 1;
+1478:	lpg->num_channels = data->num_channels;
+1479:	lpg->channels = devm_kcalloc(lpg->dev, data->num_channels,
+1484:	for (i = 0; i < data->num_channels; i++) {
+1493:		regmap_read(lpg->map, chan->base + LPG_SUBTYPE_REG, &chan->subtype);
+1505:	if (!lpg->data->triled_base)
+1508:	lpg->triled_base = lpg->data->triled_base;
+1521:		regmap_write(lpg->map, lpg->triled_base + TRI_LED_ATC_CTL, 0);
+1525:		regmap_write(lpg->map, lpg->triled_base + TRI_LED_SRC_SEL, lpg->triled_src);
+1528:	regmap_write(lpg->map, lpg->triled_base + TRI_LED_EN_CTL, 0);
+1541:	if (data->lut_base)
+1542:		lpg->lut_base = data->lut_base;
+1582:	for (i = 0; i < lpg->num_channels; i++) {
+1651:	for (i = 0; i < lpg->num_channels; i++)
+1657:static const struct lpg_data pm660l_lpg_data = {
+1658:	.lut_base = 0xb000,
+1661:	.triled_base = 0xd000,
+1665:	.num_channels = 4,
+1667:		{ .base = 0xb100, .triled_mask = BIT(5) },
+1668:		{ .base = 0xb200, .triled_mask = BIT(6) },
+1669:		{ .base = 0xb300, .triled_mask = BIT(7) },
+1670:		{ .base = 0xb400 },
+1674:static const struct lpg_data pm8916_pwm_data = {
+1675:	.num_channels = 1,
+1677:		{ .base = 0xbc00 },
+1681:static const struct lpg_data pm8941_lpg_data = {
+1682:	.lut_base = 0xb000,
+1685:	.triled_base = 0xd000,
+1689:	.num_channels = 8,
+1691:		{ .base = 0xb100 },
+1692:		{ .base = 0xb200 },
+1693:		{ .base = 0xb300 },
+1694:		{ .base = 0xb400 },
+1695:		{ .base = 0xb500, .triled_mask = BIT(5) },
+1696:		{ .base = 0xb600, .triled_mask = BIT(6) },
+1697:		{ .base = 0xb700, .triled_mask = BIT(7) },
+1698:		{ .base = 0xb800 },
+1702:static const struct lpg_data pmi8950_pwm_data = {
+1703:	.num_channels = 1,
+1705:		{ .base = 0xb000 },
+1709:static const struct lpg_data pm8994_lpg_data = {
+1710:	.lut_base = 0xb000,
+1713:	.num_channels = 6,
+1715:		{ .base = 0xb100 },
+1716:		{ .base = 0xb200 },
+1717:		{ .base = 0xb300 },
+1718:		{ .base = 0xb400 },
+1719:		{ .base = 0xb500 },
+1720:		{ .base = 0xb600 },
+1725:static const struct lpg_data pmi632_lpg_data = {
+1726:	.triled_base = 0xd000,
+1730:	.num_channels = 5,
+1732:		{ .base = 0xb300, .triled_mask = BIT(7), .sdam_offset = 0x48 },
+1733:		{ .base = 0xb400, .triled_mask = BIT(6), .sdam_offset = 0x56 },
+1734:		{ .base = 0xb500, .triled_mask = BIT(5), .sdam_offset = 0x64 },
+1735:		{ .base = 0xb600 },
+1736:		{ .base = 0xb700 },
+1740:static const struct lpg_data pmi8994_lpg_data = {
+1741:	.lut_base = 0xb000,
+1744:	.triled_base = 0xd000,
+1748:	.num_channels = 4,
+1750:		{ .base = 0xb100, .triled_mask = BIT(5) },
+1751:		{ .base = 0xb200, .triled_mask = BIT(6) },
+1752:		{ .base = 0xb300, .triled_mask = BIT(7) },
+1753:		{ .base = 0xb400 },
+1757:static const struct lpg_data pmi8998_lpg_data = {
+1758:	.lut_base = 0xb000,
+1761:	.triled_base = 0xd000,
+1763:	.num_channels = 6,
+1765:		{ .base = 0xb100 },
+1766:		{ .base = 0xb200 },
+1767:		{ .base = 0xb300, .triled_mask = BIT(5) },
+1768:		{ .base = 0xb400, .triled_mask = BIT(6) },
+1769:		{ .base = 0xb500, .triled_mask = BIT(7) },
+1770:		{ .base = 0xb600 },
+1774:static const struct lpg_data pm8150b_lpg_data = {
+1775:	.lut_base = 0xb000,
+1778:	.triled_base = 0xd000,
+1780:	.num_channels = 2,
+1782:		{ .base = 0xb100, .triled_mask = BIT(7) },
+1783:		{ .base = 0xb200, .triled_mask = BIT(6) },
+1787:static const struct lpg_data pm8150l_lpg_data = {
+1788:	.lut_base = 0xb000,
+1791:	.triled_base = 0xd000,
+1793:	.num_channels = 5,
+1795:		{ .base = 0xb100, .triled_mask = BIT(7) },
+1796:		{ .base = 0xb200, .triled_mask = BIT(6) },
+1797:		{ .base = 0xb300, .triled_mask = BIT(5) },
+1798:		{ .base = 0xbc00 },
+1799:		{ .base = 0xbd00 },
+1804:static const struct lpg_data pm8350c_pwm_data = {
+1805:	.triled_base = 0xef00,
+1809:	.num_channels = 4,
+1811:		{ .base = 0xe800, .triled_mask = BIT(7), .sdam_offset = 0x48 },
+1812:		{ .base = 0xe900, .triled_mask = BIT(6), .sdam_offset = 0x56 },
+1813:		{ .base = 0xea00, .triled_mask = BIT(5), .sdam_offset = 0x64 },
+1814:		{ .base = 0xeb00 },
+1818:static const struct lpg_data pmk8550_pwm_data = {
+1819:	.num_channels = 2,
+1821:		{ .base = 0xe800 },
+1822:		{ .base = 0xe900 },
+1827:	{ .compatible = "qcom,pm660l-lpg", .data = &pm660l_lpg_data },
+1828:	{ .compatible = "qcom,pm8150b-lpg", .data = &pm8150b_lpg_data },
+1829:	{ .compatible = "qcom,pm8150l-lpg", .data = &pm8150l_lpg_data },
+1830:	{ .compatible = "qcom,pm8350c-pwm", .data = &pm8350c_pwm_data },
+1831:	{ .compatible = "qcom,pm8916-pwm", .data = &pm8916_pwm_data },
+1832:	{ .compatible = "qcom,pm8941-lpg", .data = &pm8941_lpg_data },
+1833:	{ .compatible = "qcom,pm8994-lpg", .data = &pm8994_lpg_data },
+1834:	{ .compatible = "qcom,pmi632-lpg", .data = &pmi632_lpg_data },
+1835:	{ .compatible = "qcom,pmi8950-pwm", .data = &pmi8950_pwm_data },
+1836:	{ .compatible = "qcom,pmi8994-lpg", .data = &pmi8994_lpg_data },
+1837:	{ .compatible = "qcom,pmi8998-lpg", .data = &pmi8998_lpg_data },
+1838:	{ .compatible = "qcom,pmc8180c-lpg", .data = &pm8150l_lpg_data },
+1839:	{ .compatible = "qcom,pmk8550-pwm", .data = &pmk8550_pwm_data },

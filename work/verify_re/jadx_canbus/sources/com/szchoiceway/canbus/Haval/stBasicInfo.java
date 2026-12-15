@@ -1,0 +1,96 @@
+package com.szchoiceway.canbus.Haval;
+
+import android.util.Log;
+
+/* JADX INFO: loaded from: classes.dex */
+public class stBasicInfo {
+    public static final String TAG = "stBasicInfo";
+    public boolean bDoorFLeftOn = false;
+    public boolean bDoorFRightOn = false;
+    public boolean bDoorRLeftOn = false;
+    public boolean bDoorRRightOn = false;
+    public boolean bBCMCoverOn = false;
+    public boolean bFrontCoverOn = false;
+    public boolean bRadarSwitchOn = false;
+    public int iSpeedVal = 0;
+    public int iFollowGohomeDelayTime = 0;
+    public int iDomeLightDelayTimeSet = 0;
+    public int iSavingElecSet = 0;
+    public int iTuoCheGou = 0;
+    public int iLight = 0;
+    public int iLanguage = 0;
+    public boolean bHeadlightModeSetting = false;
+    public int iAntitheftSettings = 0;
+    public boolean bParkingSet = false;
+    public boolean bRearviewMirrorSetting = false;
+    public boolean bGatedSetting = false;
+    public boolean bSmartSeatMemoryFunction = false;
+    public boolean bElectricSideStepSystem = false;
+    public boolean bRoofMode = false;
+    public boolean bFullTerrainCover = false;
+    public int iAtmosphericPressure = 0;
+    public int iEngineWaterTemperature = 0;
+    public int iTransmissionOilTemperature = 0;
+    public int iBatteryVoltage = 0;
+    public int iFrontWheelTorqueRatio = 0;
+    public boolean bTrailer = false;
+    public boolean bLRInclination = false;
+    public int iLRSlope = 0;
+    public boolean bSteeringWheelSteeringAngle = false;
+    public int iSteeringAngle = 0;
+    public boolean bUpDownInclination = false;
+    public int bUpDownSlope = 0;
+    public int iLeftSeatHot = 0;
+    public int iLeftSeatVentilation = 0;
+    public int iLeftMassage = 0;
+    public int iLeftLumbarSupport = 0;
+    public int iRightSeatHot = 0;
+    public int iRightSeatVentilation = 0;
+    public int iRightMassage = 0;
+    public int iRightLumbarSupport = 0;
+    public int iMiddle = 0;
+    public int iVolumeSpeed = 0;
+    public int iSurroundSound = 0;
+    public int iFader = 0;
+    public int iBalance = 0;
+    public String sCoolingLiquidTemp = "--";
+    public String sTransmissionFuleTemp = "--";
+    public String sBatteryVoltage = "--";
+    public String sAirPressure = "--";
+    public int iCeilingLightDelay = 0;
+    public int iFollowHomeDelay = 0;
+    public int iPowerSavingSetting = 0;
+    public boolean bRainLightSensor = false;
+    public boolean bALS = false;
+    public boolean bRearViewMirrorAutomaticallyFolded = false;
+    public boolean bHeadlightMode = false;
+    public boolean bSeatMemory = false;
+    public boolean bParkingSetting = false;
+    public int iAntiTheftPrevention = 0;
+    public boolean bGateSetting = false;
+    public boolean bElectricSideSteppingSystem = false;
+    public boolean bAllTerrain = false;
+    public boolean bFrontCollisionWarningSystem = false;
+    public boolean bAutomaticEmergencyBrakingSystem = false;
+    public boolean bIntelligentStartAndStop = false;
+    public boolean bTrailerSetting = false;
+    public boolean bLanguageSettings = false;
+    public String sSlope = "--";
+    public String sFrontWheelTorqueRatio = "--";
+    public String sInclination = "--";
+    public String sAltitude = "--";
+    public int iVolume = 0;
+    public int iTreble = 0;
+    public int iMidrange = 0;
+    public int iBass = 0;
+    public int iLRBalance = 0;
+    public int iFRBalance = 0;
+    public int iStereo = 0;
+    public int iVolumeAsFast = 0;
+    public boolean bRightViewAfterReversing = false;
+    public boolean bRightLightRight = false;
+
+    public stBasicInfo() {
+        Log.i("stBasicInfo", "***stBasicInfo***");
+    }
+}

@@ -1,0 +1,42 @@
+category	item	value	details	evidence
+driver	platform_driver	xs9922b_driver	name "zxw_xs9922b"; probe xs9922b_probe; no remove; no pm	d 0xffffff800a14d310 (+0x00 reloc 0xffffff8008bb97c0; +0x28 reloc 0xffffff8009a31eec; +0x50 reloc 0xffffff80095ff160; +0x90 = 0)
+driver	of_match	"zxw,xs9922b"	single entry + sentinel; data NULL	r 0xffffff80095ff160 (+0x40)
+driver	initcall	xs9922b_init level 6	kzalloc(0x78) my_hello_dev; alloc_chrdev_region; cdev_init/cdev_add; class_create "hello_char_class"; device_create "xs9922b%d" (0); __platform_driver_register	0xffffff8009c5dde8; __initcall_xs9922b_init6 0xffffff8009ce0398
+driver	exit	xs9922b_exit	cdev_del; unregister_chrdev_region(devno,1); device_destroy; class_destroy	0xffffff8009c8cac0
+pm	none	-	driver.pm pointer (xs9922b_driver+0x90) is 0, no relocation	d 0xffffff800a14d3a0
+dt_prop	none	-	xs9922b_probe reads no DT property	0xffffff8008bb97c0
+gpio	none in this object	-	sysfs store '1' calls reset_camera2() (zxw_io, DT camera2-reset-gpio tlmm gpio 48, flags 1)	BL 0xffffff8008bb9a64; base_dtb0.dts line 14791
+regulator	none	-	no regulator_* call	method.tsv calls
+clock	none	-	no clk_* call	method.tsv calls
+delay	table write	setting.delay 60; per-entry delay byte (value 2 for all 503 INIT0 entries)	xs9922b_i2c_write_array	0xffffff8008bb91d8 (uStack_3c=0x3c); INIT0_REG_ARRAY 0xffffff800a14d3e0
+chardev	/dev/xs9922b0	dynamic major (alloc_chrdev_region, baseminor 0, count NUMBER_OF_DEVICES=1, name "xs9922b"); class "hello_char_class"; device name "xs9922b%d" with 0	printk "MAJOR IS %d"	0xffffff8009c5de4c; 0xffffff8009c5df14; 0xffffff8009c5df64; D 0xffffff800a14d218=1
+chardev	file_operations	read (prints, returns 0), write (prints, returns count), unlocked_ioctl = compat_ioctl = xs9922b_ioctl, open/release (print, return 0)	owner NULL	d 0xffffff800a14d220 (+0x10,+0x18,+0x48,+0x50,+0x60,+0x70)
+ioctl	type check	_IOC_TYPE(cmd) must be 'x' (0x78), else printk "%s: command type %c error!" and -ENOTTY	ubfx w2,w21,#8,#8; cmp #0x78	0xffffff8008bb93f4..0xffffff8008bb942c
+ioctl	nr check	_IOC_NR(cmd) <= 2, else printk "%s: command number %d exceeded!" and -ENOTTY	cmp #3	0xffffff8008bb9400..0xffffff8008bb9408
+ioctl	access check	_IOC_WRITE -> access_ok(arg, size); else _IOC_READ -> access_ok; neither (_IOC_NONE) -> -EFAULT	tbnz #30 then tbnz #31	0xffffff8008bb945c..0xffffff8008bb9468
+ioctl	0x80017800 (READ_REG)	in: struct {u16 reg; u8 val; u8 pad} 4 bytes; reads reg via CCI; out: same 4 bytes with val	copy_from_user 4, xs9922b_read_byte_data(g_xs9922b_ctrl, reg, &val), copy_to_user 4; 0 or -EFAULT	cmp 0xffffff8008bb9520; BL 0xffffff8008bb95a0; 0xffffff8008bb95fc
+ioctl	0x40017801 (WRITE_REG)	in: struct {u16 reg; u8 val; u8 pad}	copy_from_user 4, xs9922b_write_byte_data(g_xs9922b_ctrl, reg, val); returns 0 (write rc ignored) or -EFAULT	cmp 0xffffff8008bb9510; BL 0xffffff8008bb96f4
+ioctl	0x40017802	in: 4 bytes	copy_from_user only; returns -ENOTTY on success, -EFAULT on copy fault. Purpose UNKNOWN	cmp 0xffffff8008bb9500; 0xffffff8008bb9664..0xffffff8008bb9678
+ioctl	other 'x' cmds nr 0..2	-ENOTTY	b.ne to 0xffffff8008bb942c	0xffffff8008bb9524
+sysfs	/sys/xs9922b/xs9922b	0664; show: read reg 0x0001/0x1001/0x2001/0x3001, map codes, print "%d\n" (t0 if all equal and <=6; 7 if all in 1..6 but not equal; 8 otherwise); 0 bytes if g_xs9922b_ctrl==NULL	store: '0' read 0x40f0/0x40f1; '1' reset_camera2; '2' write INIT0_REG_ARRAY; '3' read 0x1000/0x1e10; 'r<hhhh>' read+print	d 0xffffff800a14d3c0; show 0xffffff8008bb9838; store 0xffffff8008bb99d0
+signal	get_sensor_signal_type	0x40/0x80->1, 0x41/0x81->2, 0x42/0x82->3, 0x43/0x83->4, 0x44/0x84->5, 0x45/0x85->6, else 0	meaning of 1..6 UNKNOWN (no string)	0xffffff8008bb9bd8
+init	mode	one table only: INIT0_REG_ARRAY (504 entries incl. terminator), written only on sysfs store '2'	no automatic init from probe or from init_sensor_xs9922b	0xffffff8008bb9a94
+init	reset	store '1' prints "write RESET_REG_ARRAY" but only calls reset_camera2(); no RESET_REG_ARRAY symbol in kallsyms	grep result in method.tsv	0xffffff8008bb9a64; string 0xffffff8009a32018
+bus	path	ALWAYS CCI: msm_camera_cci_i2c_read/write with init_cci_i2c_dev/release_cci_i2c_dev; no QUP branch	xs9922b_read_byte_data / xs9922b_write_byte_data	0xffffff8008bb901c; 0xffffff8008bb9154
+bus	binding to msm_sensor	init_sensor_xs9922b(s_ctrl) from msm_sensor_driver_probe when slave_info->sensor_id == 0x9999 (first time only, xs9922b_probe_times b 0xffffff800a2df600)	s_ctrl = g_sctrl[camera_id]	BL 0xffffff8008bad138; cmp 0xffffff8008bad0d8
+bus	sensor_name	"xs9922b0" (ID read, sets xs9922b0_match) ; "xs9922b1"/"xs9922b2"/"xs9922b3" (return 0 if xs9922b0_match else -EINVAL, no ID read)	msm_sensor_match_id	0xffffff8008baf170; strings 0xffffff8009a30bda, 0xffffff8009a30acc, 0xffffff8009a30ad5, 0xffffff8009a30ade
+bus	i2c slave address	UNKNOWN	userspace msm_camera_sensor_slave_info.slave_addr	msm_sensor_driver_probe 0xffffff8008bacb98
+bus	CCI master	UNKNOWN (qcom,camera@1 master 1 or qcom,camera@2 master 0)	selected by userspace camera_id	ov2.dts lines 5219-5285
+bus	register addr/data width	16-bit address, 8-bit data	single access: data_type BYTE (w3=1), addr_type from client (set by msm_sensor); table: addr_type WORD (2), data_type BYTE (1)	0xffffff8008bb9018; uStack_44=0x100000002 in xs9922b_i2c_write_array
+lock	xs9922b_i2c_operation	mutex around table write only (not around single accesses); on kzalloc failure the function returns -ENOMEM with the mutex held	__mutex_init in xs9922b_probe	0xffffff8008bb9814; 0xffffff8008bb9308
+external	alloc_chrdev_region / cdev_init / cdev_add / cdev_del / unregister_chrdev_region	1 each (+error paths)	0xffffff8009c5de4c / 0xffffff8009c5deb8 / 0xffffff8009c5ded0 / 0xffffff8009c8cad8 / 0xffffff8009c8cae8	init_xs.dis, exit_xs.dis
+external	__class_create / device_create / device_destroy / class_destroy	1 each	0xffffff8009c5df14 / 0xffffff8009c5df64 / 0xffffff8009c8cafc / 0xffffff8009c8cb04	init_xs.dis, exit_xs.dis
+external	kmem_cache_alloc_trace / __kmalloc / kfree	1 / 1 / 2 (+1 init error path 0xffffff8009c5dfb8)	0xffffff8009c5de10 / 0xffffff8008bb9258 / 0xffffff8008bb92f8	method.tsv calls
+external	__arch_copy_from_user / __arch_copy_to_user / memset	3 / 1 / 3	0xffffff8008bb9584 / 0xffffff8008bb95fc / 0xffffff8008bb9720	method.tsv calls
+external	msm_camera_cci_i2c_read / msm_camera_cci_i2c_write	1 / 1	0xffffff8008bb901c / 0xffffff8008bb9154	method.tsv calls
+external	init_cci_i2c_dev / release_cci_i2c_dev / i2c_func_tbl->i2c_write_table	1 / 1 / indirect	0xffffff8008bb92c0 / 0xffffff8008bb92e4	method.tsv calls
+external	mutex_lock / mutex_unlock / __mutex_init	1 / 1 / 1	0xffffff8008bb920c / 0xffffff8008bb92f0 / 0xffffff8008bb9814	method.tsv calls
+external	kobject_create_and_add / sysfs_create_file_ns / kobject_del / sprintf / strlen / printk	1 / 1 / 1 / 1 / 1 / 30	0xffffff8008bb97d8 / 97ec / 97f8 / 9980 / 9988 / 8fe8	method.tsv calls
+external	reset_camera2	1 (zxw_io)	0xffffff8008bb9a64	method.tsv calls
+external	__platform_driver_register	1	0xffffff8009c5dfdc	llvm-objdump 0xffffff8009c5df3c..dfe8
+external_global	xs9922b0_match	set/read by msm_sensor_match_id only	b 0xffffff800a2df66c	xref_data.tsv

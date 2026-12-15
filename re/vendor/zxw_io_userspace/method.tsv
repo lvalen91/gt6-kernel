@@ -1,0 +1,15 @@
+step	command	root	exit_code	result
+1	7z x -y -snl super_x/product_a.img (into re/work_apps/product_fs)	extracts/super_x	0	601 files, 207 folders; warning "data after the end of archive"
+2	grep -rlaF "/dev/zxw" (bk_fs/system/system, bk_fs/system_ext, vendor_fs, root init files)	scratchpad	0	1 file: system/etc/init/hw/init.rc
+3	grep -rlaF "zxw_io" (same roots)	scratchpad	0	1 file: init.rc
+4	unzip classes*.dex lib/* assets/* of 410 APK/JAR files into re/work_apps/unz	all trees	0	1.6 GB
+5	grep -rlaF "/dev/zxw" re/work_apps/unz	unz	1	FAILED (no match; EventCenter uses relative "dev/zxw_io")
+6	grep -rlaF "zxw_io" re/work_apps/unz	unz	0	1 file: EventCenter.apk classes.dex
+7	grep -rlaF "zxw_io" re/work_apps/product_fs	product	0	1 file: EventCenter.apk
+8	grep -rlaF "SND_PID" / "uevent_point" / "/sys/touch_type" over system, system_ext, vendor, unz	all	0	libaudiopolicyservice.so, audio.primary.trinket.so, init.rc, init.target.rc, 7 APK dex files
+9	jadx -q --show-bad-code (jadx 1.x, /opt/homebrew/bin/jadx) on EventCenter.apk	product	3	decompiled with some errors; sources used
+10	apktool d -f -r EventCenter.apk	product	0	smali used for SerialReadThread.parseRxData
+11	llvm-objdump -d (llvm 23.1.7_1) vmlinux54.elf ranges zxw_read/zxw_write/zxw_ioctl/setTouchKeyData/zxw_get_touch_swap	inputs	0	ABI rows in abi.tsv
+12	llvm-objdump -d -C libaudiopolicyservice.so; string xref by adrp/add page+offset	system	0	write_uevent @0x311dc, callers @0x33c80, @0x34204
+13	grep dev_attr_ kallsyms_54.map; strings vmlinux54.elf | grep -x {mmc_dummy,mic_switch,back_switch}	inputs	1 (no match) for these 3 names	paths absent in kernel
+14	No ioctl users: no userspace string "zxw_io" other than in init.rc and EventCenter (Java, no ioctl API); kernel zxw_ioctl returns -ENOTTY	all	-	no ioctl ABI

@@ -1,0 +1,37 @@
+line	node text (leading tabs written as \t)	status against linux-6.18/arch/arm64/boot/dts/qcom/gt6-zxw-io.dtsi
+1	&qupv3_id_0 {	unchanged
+2	\tstatus = "okay";	unchanged
+3	};	unchanged
+4		-
+5	/* Vendor: qupv3_se2_i2c, "qcom,clk-freq-out" = 100 kHz */	unchanged
+6	&i2c2 {	unchanged
+7	\tclock-frequency = <100000>;	unchanged; N.01
+8	\tstatus = "okay";	unchanged
+9		-
+10	\t/* Goodix GT9271, product ID "9271", firmware 0x1020, 1920x1080, 10 points */	CHANGED comment; RUNTIME 05_goodix_id.txt:3
+11	\tgt9xx_ts: touchscreen@14 {	unchanged
+12	\t\tcompatible = "goodix,gt9271";	CHANGED (was goodix,gt911); U.01
+13	\t\treg = <0x14>;	unchanged; N.02
+14	\t\tinterrupt-parent = <&tlmm>;	unchanged
+15	\t\tinterrupts = <88 IRQ_TYPE_EDGE_FALLING>;	CHANGED (was IRQ_TYPE_LEVEL_LOW); config cfg[6]&3 = 1; U.11
+16	\t\t/* The goodix driver drives these lines with physical levels */	unchanged
+17	\t\tirq-gpios = <&tlmm 88 GPIO_ACTIVE_HIGH>;	unchanged; U.08
+18	\t\treset-gpios = <&tlmm 87 GPIO_ACTIVE_HIGH>;	unchanged; U.08
+19	\t\tpinctrl-0 = <&gt6_ts_default>;	unchanged; N.08
+20	\t\tpinctrl-names = "default";	unchanged
+21	\t\t/* No AVDD28-supply/VDDIO-supply: rail UNKNOWN (dummy regulators) */	ADDED comment; N.13
+22	\t\t/* No touchscreen-* properties: zxw-io needs the raw chip frame */	ADDED comment; T.09
+23	\t};	unchanged
+24		-
+25	\t/* fts_ts: touchscreen@38 node unchanged, status = "disabled" */	unchanged (not repeated here)
+26	};	unchanged
+27		-
+28	&tlmm {	unchanged
+29	\t/* Vendor state "gt9xx_gpios" */	unchanged
+30	\tgt6_ts_default: gt6-ts-default-state {	unchanged
+31	\t\tpins = "gpio87", "gpio88";	unchanged; N.08
+32	\t\tfunction = "gpio";	unchanged
+33	\t\tdrive-strength = <2>;	unchanged
+34	\t\tbias-pull-up;	unchanged
+35	\t};	unchanged
+36	};	unchanged

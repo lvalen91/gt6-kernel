@@ -1,0 +1,77 @@
+card0
+opened device `GT6 simulation KMS (test only)` on driver `gt6sim` (version 1.0.0 at 0)
+Connectors:
+id	encoder	status		name		size (mm)	modes	encoders
+37	0	connected	eDP-1          	256x144		1	36
+  modes:
+	index name refresh (Hz) hdisp hss hse htot vdisp vss vse vtot
+  #0 1920x1080 60.00 1920 2008 2052 2200 1080 1084 1089 1125 148500 flags: ; type: preferred, driver
+  props:
+	1 EDID:
+		flags: immutable blob
+		blobs:
+
+		value:
+	2 DPMS:
+		flags: enum
+		enums: On=0 Standby=1 Suspend=2 Off=3
+		value: 0
+	5 link-status:
+		flags: enum
+		enums: Good=0 Bad=1
+connector=37
+modetest rc=0 time_ns=1184018448 stats: lt8911exb	0x29	90	153	117	63	27	63	12	0
+PERF lt8911exb enable_handoff: lt8911exb	0x29	90	153	117	63	27	63	12	0 time_ns=1184018448
+gt6sim MARK E06_handoff
+gt6sim-kms display: [drm] pipe enable 1920x1080
+lt8911exb 0-0029: DSI input: byte clock 65793, vtotal 1125, hact 1920, vact 1080
+lt8911exb 0-0029: DSI input: byte clock 65793, vtotal 1125, hact 1920, vact 1080
+lt8911exb 0-0029: PCR clock stable (10)
+lt8911exb 0-0029: handoff: kept boot firmware setup
+gt6sim-kms display: [drm] pipe disable
+RESULT E06_handoff PASS atomic_enable path handoff ran, 0 sanitizer
+modetest rc=0 time_ns=1575569664 stats: lt8911exb	0x29	457	690	681	233	224	233	45	0
+PERF lt8911exb enable_handoff_fail: lt8911exb	0x29	457	690	681	233	224	233	45	0 time_ns=1575569664
+gt6sim MARK E06_handoff_fail
+gt6sim-kms display: [drm] pipe enable 1920x1080
+lt8911exb 0-0029: handoff: TX PLL not locked (00)
+lt8911exb 0-0029: handoff failed (-67), fall back to soft reset
+lt8911exb 0-0029: TX PLL not locked
+lt8911exb 0-0029: eDP link up (3e): rate 0a, lanes 2
+lt8911exb 0-0029: DSI input: byte clock 65793, vtotal 1125, hact 1920, vact 1080
+lt8911exb 0-0029: PCR clock stable (10)
+gt6sim-kms display: [drm] pipe disable
+RESULT E06_handoff_fail PASS atomic_enable path handoff_fail ran, 0 sanitizer
+modetest rc=0 time_ns=1556362784 stats: lt8911exb	0x29	396	598	590	202	194	202	32	0
+PERF lt8911exb enable_soft-reset: lt8911exb	0x29	396	598	590	202	194	202	32	0 time_ns=1556362784
+gt6sim MARK E06_soft-reset
+gt6sim-dsi dsi-host: detach lt8911exb
+lt8911exb 0-0029: init mode soft-reset, tx swing level 6
+gt6sim-dsi dsi-host: attach lt8911exb: lanes 4 format 0 mode_flags 0x801
+[drm] Initialized gt6sim 1.0.0 for display on minor 0
+gt6sim-kms display: [drm] registered
+gt6sim-kms display: [drm] pipe enable 1920x1080
+lt8911exb 0-0029: eDP link up (3e): rate 0a, lanes 2
+lt8911exb 0-0029: DSI input: byte clock 65793, vtotal 1125, hact 1920, vact 1080
+lt8911exb 0-0029: PCR clock stable (10)
+gt6sim-kms display: [drm] pipe disable
+RESULT E06_soft-reset PASS atomic_enable path soft-reset ran, 0 sanitizer
+modetest rc=0 time_ns=1671069616 stats: lt8911exb	0x29	396	598	590	202	194	202	32	0
+PERF lt8911exb enable_gpio-reset: lt8911exb	0x29	396	598	590	202	194	202	32	0 time_ns=1671069616
+gt6sim MARK E06_gpio-reset
+gt6sim-dsi dsi-host: detach lt8911exb
+lt8911exb 0-0029: init mode gpio-reset, tx swing level 6
+gt6sim-dsi dsi-host: attach lt8911exb: lanes 4 format 0 mode_flags 0x801
+[drm] Initialized gt6sim 1.0.0 for display on minor 0
+gt6sim-kms display: [drm] registered
+gt6sim-kms display: [drm] pipe enable 1920x1080
+lt8911exb 0-0029: eDP link up (3e): rate 0a, lanes 2
+lt8911exb 0-0029: DSI input: byte clock 65793, vtotal 1125, hact 1920, vact 1080
+lt8911exb 0-0029: PCR clock stable (10)
+gt6sim-kms display: [drm] pipe disable
+RESULT E06_gpio-reset PASS atomic_enable path gpio-reset ran, 0 sanitizer
+E10 aux read: 00000000  12 0a 82 00 00 00 00 00  00 00 00 00 00 01 00 00  |................|
+00000010 time_ns=1976740288 stats: lt8911exb	0x29	768	1248	1056	480	288	480	64	0
+PERF lt8911exb aux_read16: lt8911exb	0x29	768	1248	1056	480	288	480	64	0 time_ns=1976740288
+E10 aux dead: rc=1 dd: /dev/drm_dp_aux0: Connection timed out time_ns=1995755840
+RESULT E10 PASS DPCD read 12 0a 82 from model; dead AUX gives an error

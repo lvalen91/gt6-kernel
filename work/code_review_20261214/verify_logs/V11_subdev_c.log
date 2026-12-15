@@ -1,0 +1,98 @@
+511:			state = v4l2_subdev_lock_and_get_active_state(sd); \
+623:static long subdev_do_ioctl(struct file *file, unsigned int cmd, void *arg,
+954:	case VIDIOC_SUBDEV_S_DV_TIMINGS:
+963:	case VIDIOC_SUBDEV_S_STD: {
+982:	case VIDIOC_SUBDEV_QUERYSTD:
+983:		return v4l2_subdev_call(sd, video, querystd, arg);
+1119:static long subdev_do_ioctl_lock(struct file *file, unsigned int cmd, void *arg)
+1153:	return video_usercopy(file, cmd, arg, subdev_do_ioctl_lock);
+1309:		state = v4l2_subdev_lock_and_get_active_state(sd);
+1336:		state = v4l2_subdev_lock_and_get_active_state(subdev);
+1549:	state = v4l2_subdev_lock_and_get_active_state(sd);
+2311:		state = v4l2_subdev_lock_and_get_active_state(sd);
+2412:		state = v4l2_subdev_lock_and_get_active_state(sd);
+2499:		state = v4l2_subdev_lock_and_get_active_state(sd);
+
+		if (v4l2_subdev_call(sd, video, g_tvnorms, &id))
+			return -EINVAL;
+
+		return v4l_video_std_enumstd(p, id);
+	}
+
+	case VIDIOC_SUBDEV_QUERYSTD:
+		return v4l2_subdev_call(sd, video, querystd, arg);
+
+	case VIDIOC_SUBDEV_G_ROUTING: {
+		struct v4l2_subdev_routing *routing = arg;
+		struct v4l2_subdev_krouting *krouting;
+
+		if (!(sd->flags & V4L2_SUBDEV_FL_STREAMS))
+			return -ENOIOCTLCMD;
+	ret = v4l_enable_media_source(vfd);
+	if (ret)
+		return ret;
+	/*
+	 * If no signal is detected, then the driver should return
+	 * V4L2_STD_UNKNOWN. Otherwise it should return tvnorms with
+	 * any standards that do not apply removed.
+	 *
+	 * This means that tuners, audio and video decoders can join
+	 * their efforts to improve the standards detection.
+	 */
+	*p = vfd->tvnorms;
+	return ops->vidioc_querystd(file, NULL, arg);
+}
+
+static int v4l_s_hw_freq_seek(const struct v4l2_ioctl_ops *ops,
+			      struct file *file, void *arg)
+{
+	struct video_device *vfd = video_devdata(file);
+3269:static int video_get_user(void __user *arg, void *parg,
+static int video_get_user(void __user *arg, void *parg,
+			  unsigned int real_cmd, unsigned int cmd,
+			  bool *always_copy)
+{
+	unsigned int n = _IOC_SIZE(real_cmd);
+	int err = 0;
+
+	if (!(_IOC_DIR(cmd) & _IOC_WRITE)) {
+		/* read-only ioctl */
+		memset(parg, 0, n);
+		return 0;
+	}
+
+	/*
+	 * In some cases, only a few fields are used as input,
+	 * i.e. when the app sets "index" and then the driver
+	 * fills in the rest of the structure for the thing
+	 * with that index.  We only need to copy up the first
+	 * non-input field.
+	 */
+	if (v4l2_is_known_ioctl(real_cmd)) {
+		u32 flags = v4l2_ioctls[_IOC_NR(real_cmd)].flags;
+
+		if (flags & INFO_FL_CLEAR_MASK)
+			n = (flags & INFO_FL_CLEAR_MASK) >> 16;
+		*always_copy = flags & INFO_FL_ALWAYS_COPY;
+	}
+
+	if (cmd == real_cmd) {
+		if (copy_from_user(parg, (void __user *)arg, n))
+			err = -EFAULT;
+	} else if (in_compat_syscall()) {
+		memset(parg, 0, n);
+		err = v4l2_compat_get_user(arg, parg, cmd);
+	} else {
+		memset(parg, 0, n);
+#if !defined(CONFIG_64BIT) && defined(CONFIG_COMPAT_32BIT_TIME)
+		switch (cmd) {
+		case VIDIOC_QUERYBUF_TIME32:
+		case VIDIOC_QBUF_TIME32:
+		case VIDIOC_DQBUF_TIME32:
+		case VIDIOC_PREPARE_BUF_TIME32: {
+			struct v4l2_buffer_time32 vb32;
+			struct v4l2_buffer *vb = parg;
+
+			if (copy_from_user(&vb32, arg, sizeof(vb32)))
+297:#define VIDIOC_SUBDEV_QUERYSTD			_IOR('V', 63, v4l2_std_id)
+2769:#define VIDIOC_QUERYSTD		 _IOR('V', 63, v4l2_std_id)

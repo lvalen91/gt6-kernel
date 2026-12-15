@@ -1,0 +1,31 @@
+total rows 51 random: ['K03', 'K05', 'K06', 'K11', 'K17', 'K21', 'K25', 'K48', 'K50']
+K03	SoC is Snapdragon 665 (SM6125)	/Volumes/stuff/cache/gt6/edl_port_search/kamilbrk_headunits/gt6.md "Qualcomm Snapdragon 665 (SM6125), 8-core 2.0GHz, Cortex-A73" (web source)	source/captures/aucar_runtime/field_20261213_hwscan/hwscan/01_soc0.txt:6,44	chip_name=QCM_NICOBAR, machine=TRINKET-IOT; no SM6125 or Snapdragon 665 string	CONTRADICTED (SKU name; the unit is the QCM variant)
+
+K05	CPU max frequency 1.8048 / 2.016 GHz	reports/GT6_firmware_report.md "4x part 0x801 (max 1.8048 GHz), 4x part 0x800 (max 2.016 GHz)"	source/captures/aucar_runtime/field_20261213_hwscan/hwscan/02_cpu.txt:77,81	cpu0-3 max 1804800; cpu4-7 max 2016000	SUPPORTED
+
+K06	GPU Adreno 610v1	reports/GT6_firmware_report.md "Adreno 610v1"	source/captures/aucar_runtime/field_20261213_hwscan/hwscan/17_display.txt:11	Adreno610v1	SUPPORTED
+
+K11	PM6125 on SPMI	reports/GT6_firmware_report.md "PM6125 on SPMI"	source/captures/aucar_runtime/field_20261213_hwscan/hwscan/07_spmi_pmic.txt:8-9; source/captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:239	spmi0-00 and spmi0-01 qcom,pm6125; "PM6125 v1.1"	SUPPORTED
+
+K12	I2C PMIC part not identified	reports/GT6_firmware_report.md "qcom,i2c-pmic at 0-0008/0-0009 (part not identified)"	source/captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:504-509; re/inputs/base_dtb0.dts:5565,5608	"PMIC@SID0: PM8008 v1.0"; pm8008_l2..l7; nodes qcom,pm8008@8 and @9	CONTRADICTED (the part is PM8008) [checked by the main agent]
+
+K17	LT8911EXB TX PLL lock 0x87:0x37 = 0x03	/Volumes/stuff/cache/gt6/kernel_re_20261213/cmd/lt8911exb/hardware_md_grep.txt "TX PLL lock live | 0x87:0x37 = 0x03"	source/captures/aucar_runtime/field_20261211_probe_lt8911exb/10_pass1_page_0x87.txt:60	"0x37 0x03"	SUPPORTED
+
+K21	Goodix touch at 1-0014	reports/GT6_firmware_report.md "Goodix gt9xx 1-0014, FocalTech fts 1-0038"	source/captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:798; source/captures/aucar_runtime/field_20261213_hwscan/hwscan/09_i2c_buses.txt:22; source/captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt:3	"ZXW GTP I2C Address: 0x14"; 0x8140 = "9271"	SUPPORTED (Goodix part)
+
+K22	FocalTech touch at 1-0038	same RPT text	source/captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:528; source/captures/aucar_runtime/field_20261213_touch/03_focaltech_regs.txt:3-14	"Touch Screen Configed is NOT focal!!!"; all reads at 0x38 fail with -107	CONTRADICTED (not present) [checked by the main agent]
+
+K24	touch IRQ is EDGE_FALLING	same HANDOFF.md text	re/inputs/ov2.dts:5734 (gt9xx <0x58 0x2008>), 5749 (focaltech <0x58 0x2002>); source/captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:796	"irq: type mismatch, failed to map hwirq-88 for /soc/pinctrl@400000!"; the stock driver takes the trigger from touch-gpio flags 0x2002 (DOC re/platform/04_touch/dt_nodes.tsv N.04)	NO EVIDENCE as a runtime fact (the two stock DT nodes do not agree); EDGE_FALLING is a design choice [line 796 checked by the main agent]
+
+K25	other bridges in DT, no driver bound	reports/GT6_firmware_report.md "lt6911 0-002b, gm8775 0-002c, lt9211c 0-002d, lt8912b 0-0048"	source/captures/aucar_runtime/field_20261213_hwscan/hwscan/09_i2c_buses.txt:18-21; source/captures/aucar_runtime/field_20261213_hwscan/hwscan/10_i2cdetect_all.txt:7-9; source/captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:520-523	no ACK at 0x2b, 0x2c, 0x2d, 0x48; probes fail -1	SUPPORTED (parts not present)
+
+K40	USB hub part is FE1.1s	AGENTS.md "The only SoC USB controller goes to the FE1.1s hub."	source/captures/aucar_runtime/field_20261213_hwscan/hwscan/12_usb.txt:8,13	"ID 1a40:0101 USB 2.0 Hub"; manufacturer empty; search for FE1.1 in source/captures exit 1	NO EVIDENCE (part name; VID:PID only)
+
+K48	factory config values	/Volumes/stuff/cache/gt6/edl_port_search/kamilbrk_headunits/zxw_factory_config.xml "Types of OEM screens - example values for BMW"	none	generic example file, not a dump from this unit	NO EVIDENCE
+
+K49	WDSP / WCD9340 CPE used for audio	re/platform/08_remoteprocs/feeds_next_items.tsv "WDSP (WCD9340 CPE) uses glink through SPI (remote-pid 10)"	source/captures/aucar_runtime/field_20261213_hwscan/hwscan/26_bound_drivers.txt (grep -c wcd934x = 0, command C13); source/captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:1071-1072	no wcd934x device bound; the codec that binds is WCD937x	NO EVIDENCE that a WCD9340 is on the unit (firmware WDSP.9340 in ver_info only) [main agent]
+
+K50	XS9922B and LT9211C "not used by this unit"	HANDOFF.md "XS9922B and LT9211C 6.18 drivers | Not started (this unit does not use them)"	source/captures/aucar_runtime/field_20261211_probe_05/13_logcat_all.txt:29227; source/captures/aucar_runtime/getprop.txt:1248	LT9211C chip ID 0x00 (not present); XS9922B path off (sys.xs9922.config = 0), no ID read	SUPPORTED for LT9211C; for XS9922B "not used" is SUPPORTED, presence of the chip NO EVIDENCE [main agent]
+
+K51	panel geometry 1920x720	UNVERIFIED (sister repo) CAR_API.md:257 "Panel geometry (1920x720)"	source/captures/aucar_runtime/field_20261213_hwscan/hwscan/17_display.txt:5; source/captures/aucar_runtime/field_20261213_hwscan/hwscan/04_memory.txt:284	"card0-DSI-1 status=connected modes=1920x1080x60x148500"; "ScreenHeight=1080"	CONTRADICTED (this unit is 1920x1080; do not use 1920x720 in the 6.18 panel or touch DT)
+

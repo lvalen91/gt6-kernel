@@ -1,0 +1,220 @@
+ffffff80086121b0: sub      sp, sp, #0x80                            
+ffffff80086121b4: stp      x29, x30, [sp, #0x20]                    
+ffffff80086121b8: add      x29, sp, #0x20                           
+ffffff80086121bc: stp      x28, x27, [sp, #0x30]                    
+ffffff80086121c0: stp      x26, x25, [sp, #0x40]                    
+ffffff80086121c4: stp      x24, x23, [sp, #0x50]                    
+ffffff80086121c8: stp      x22, x21, [sp, #0x60]                    
+ffffff80086121cc: stp      x20, x19, [sp, #0x70]                    
+ffffff80086121d0: adrp     x8, #0xffffff800a00d000                  
+ffffff80086121d4: mov      x21, x0                                  
+ffffff80086121d8: mov      x1, xzr                                  
+ffffff80086121dc: ldr      x8, [x8, #0xf08]                         
+ffffff80086121e0: stur     x8, [x29, #-8]                           
+ffffff80086121e4: ldr      x19, [x0, #0x288]                        
+ffffff80086121e8: mov      x0, x19                                  
+ffffff80086121ec: bl       #0xffffff8008cf5600                      ; of_get_next_available_child+0x0
+ffffff80086121f0: cbz      x0, #0xffffff80086124e4                  
+ffffff80086121f4: adrp     x22, #0xffffff8009957000                 
+ffffff80086121f8: adrp     x23, #0xffffff8009957000                 
+ffffff80086121fc: adrp     x27, #0xffffff8009957000                 
+ffffff8008612200: adrp     x25, #0xffffff8009957000                 
+ffffff8008612204: mov      w26, #0x80c0                             
+ffffff8008612208: mov      x20, x0                                  
+ffffff800861220c: add      x21, x21, #0x10                          
+ffffff8008612210: add      x22, x22, #0x6c1                         ; =0xffffff80099576c1 'label'
+ffffff8008612214: add      x23, x23, #0x6b6                         ; =0xffffff80099576b6 'qcom,glink-label'
+ffffff8008612218: add      x27, x27, #0x6c7                         ; =0xffffff80099576c7 '[%s]: no qcom,glink-label for %s\n'
+ffffff800861221c: add      x25, x25, #0x886                         ; =0xffffff8009957886 'probe_subsystem'
+ffffff8008612220: movk     w26, #0x140, lsl #16                     
+ffffff8008612224: str      x19, [sp, #8]                            
+ffffff8008612228: b        #0xffffff8008612254                      ; glink_probe+0xa4
+ffffff800861222c: mov      x2, x25                                  
+ffffff8008612230: bl       #0xffffff80081cda58                      ; ipc_log_string+0x0
+ffffff8008612234: mov      x0, x21                                  
+ffffff8008612238: mov      x1, x28                                  
+ffffff800861223c: bl       #0xffffff8008863250                      ; devm_kfree+0x0
+ffffff8008612240: mov      x0, x19                                  
+ffffff8008612244: mov      x1, x20                                  
+ffffff8008612248: bl       #0xffffff8008cf5600                      ; of_get_next_available_child+0x0
+ffffff800861224c: mov      x20, x0                                  
+ffffff8008612250: cbz      x0, #0xffffff80086124e4                  
+ffffff8008612254: mov      x0, x21                                  
+ffffff8008612258: mov      w1, #0x60                                
+ffffff800861225c: mov      w2, w26                                  
+ffffff8008612260: bl       #0xffffff8008862f28                      ; devm_kmalloc+0x0
+ffffff8008612264: cbz      x0, #0xffffff8008612240                  
+ffffff8008612268: add      x24, x0, #0x28                           
+ffffff800861226c: mov      x28, x0                                  
+ffffff8008612270: mov      x0, x20                                  
+ffffff8008612274: mov      x1, x22                                  
+ffffff8008612278: mov      x2, x24                                  
+ffffff800861227c: bl       #0xffffff8008cf8a40                      ; of_property_read_string+0x0
+ffffff8008612280: tbz      w0, #0x1f, #0xffffff800861228c           
+ffffff8008612284: ldr      x8, [x20]                                
+ffffff8008612288: str      x8, [x24]                                
+ffffff800861228c: add      x2, x28, #0x20                           
+ffffff8008612290: mov      x0, x20                                  
+ffffff8008612294: mov      x1, x23                                  
+ffffff8008612298: bl       #0xffffff8008cf8a40                      ; of_property_read_string+0x0
+ffffff800861229c: tbnz     w0, #0x1f, #0xffffff8008612348           
+ffffff80086122a0: adrp     x1, #0xffffff8009924000                  
+ffffff80086122a4: add      x2, sp, #0x10                            
+ffffff80086122a8: mov      x0, x20                                  
+ffffff80086122ac: add      x1, x1, #0x409                           ; =0xffffff8009924409 'transport'
+ffffff80086122b0: stp      x21, x20, [x28, #0x10]                   
+ffffff80086122b4: bl       #0xffffff8008cf8a40                      ; of_property_read_string+0x0
+ffffff80086122b8: tbnz     w0, #0x1f, #0xffffff8008612374           
+ffffff80086122bc: ldr      x0, [sp, #0x10]                          
+ffffff80086122c0: adrp     x1, #0xffffff8009948000                  
+ffffff80086122c4: add      x1, x1, #0xe25                           ; =0xffffff8009948e25 'smem'
+ffffff80086122c8: bl       #0xffffff80091d4eec                      ; strcmp+0x0
+ffffff80086122cc: cbz      w0, #0xffffff80086123a8                  
+ffffff80086122d0: ldr      x0, [sp, #0x10]                          
+ffffff80086122d4: adrp     x1, #0xffffff8009957000                  
+ffffff80086122d8: add      x1, x1, #0x8b2                           ; =0xffffff80099578b2 'spss'
+ffffff80086122dc: bl       #0xffffff80091d4eec                      ; strcmp+0x0
+ffffff80086122e0: cbz      w0, #0xffffff80086123c0                  
+ffffff80086122e4: ldr      x0, [sp, #0x10]                          
+ffffff80086122e8: adrp     x1, #0xffffff8009926000                  
+ffffff80086122ec: add      x1, x1, #0xdc9                           ; =0xffffff8009926dc9 'spi'
+ffffff80086122f0: bl       #0xffffff80091d4eec                      ; strcmp+0x0
+ffffff80086122f4: cbnz     w0, #0xffffff80086123d8                  
+ffffff80086122f8: mov      x0, x21                                  
+ffffff80086122fc: mov      x1, x20                                  
+ffffff8008612300: bl       #0xffffff8008e71fc0                      ; qcom_glink_spi_register+0x0
+ffffff8008612304: str      x0, [x28, #0x30]                         
+ffffff8008612308: cbz      x0, #0xffffff80086124b0                  
+ffffff800861230c: cmn      x0, #0xfff                               
+ffffff8008612310: b.hs     #0xffffff80086124b0                      
+ffffff8008612314: adrp     x2, #0xffffff800a0b3000                  
+ffffff8008612318: mov      x0, x28                                  
+ffffff800861231c: add      x2, x2, #0x2c0                           ; =0xffffff800a0b32c0 edge_infos+0x0
+ffffff8008612320: ldr      x24, [x2, #8]                            
+ffffff8008612324: mov      x1, x24                                  
+ffffff8008612328: bl       #0xffffff80084feb60                      ; __list_add_valid+0x0
+ffffff800861232c: tbz      w0, #0, #0xffffff8008612240              
+ffffff8008612330: adrp     x8, #0xffffff800a0b3000                  
+ffffff8008612334: add      x8, x8, #0x2c0                           ; =0xffffff800a0b32c0 edge_infos+0x0
+ffffff8008612338: str      x28, [x8, #8]                            
+ffffff800861233c: stp      x8, x24, [x28]                           
+ffffff8008612340: str      x28, [x24]                               
+ffffff8008612344: b        #0xffffff8008612240                      ; glink_probe+0x90
+ffffff8008612348: ldr      x3, [x24]                                
+ffffff800861234c: mov      x0, x21                                  
+ffffff8008612350: mov      x1, x27                                  
+ffffff8008612354: mov      x2, x25                                  
+ffffff8008612358: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800861235c: adrp     x8, #0xffffff800a2a5000                  
+ffffff8008612360: ldr      x0, [x8, #0x1d8]                         
+ffffff8008612364: cbz      x0, #0xffffff8008612234                  
+ffffff8008612368: ldr      x3, [x24]                                
+ffffff800861236c: mov      x1, x27                                  
+ffffff8008612370: b        #0xffffff800861222c                      ; glink_probe+0x7c
+ffffff8008612374: ldr      x3, [x24]                                
+ffffff8008612378: adrp     x1, #0xffffff8009957000                  
+ffffff800861237c: mov      x0, x21                                  
+ffffff8008612380: add      x1, x1, #0x896                           ; =0xffffff8009957896 '[%s]: %s missing transport\n'
+ffffff8008612384: mov      x2, x25                                  
+ffffff8008612388: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800861238c: adrp     x8, #0xffffff800a2a5000                  
+ffffff8008612390: ldr      x0, [x8, #0x1d8]                         
+ffffff8008612394: cbz      x0, #0xffffff8008612234                  
+ffffff8008612398: ldr      x3, [x24]                                
+ffffff800861239c: adrp     x1, #0xffffff8009957000                  
+ffffff80086123a0: add      x1, x1, #0x896                           ; =0xffffff8009957896 '[%s]: %s missing transport\n'
+ffffff80086123a4: b        #0xffffff800861222c                      ; glink_probe+0x7c
+ffffff80086123a8: adrp     x8, #0xffffff8008612000                  
+ffffff80086123ac: add      x8, x8, #0x520                           ; =0xffffff8008612520 glink_probe_smem_reg+0x0
+ffffff80086123b0: str      x8, [x28, #0x38]                         
+ffffff80086123b4: adrp     x8, #0xffffff8008612000                  
+ffffff80086123b8: add      x8, x8, #0x5c8                           ; =0xffffff80086125c8 glink_probe_smem_unreg+0x0
+ffffff80086123bc: b        #0xffffff80086123d4                      ; glink_probe+0x224
+ffffff80086123c0: adrp     x8, #0xffffff8008612000                  
+ffffff80086123c4: add      x8, x8, #0x618                           ; =0xffffff8008612618 glink_probe_spss_reg+0x0
+ffffff80086123c8: str      x8, [x28, #0x38]                         
+ffffff80086123cc: adrp     x8, #0xffffff8008612000                  
+ffffff80086123d0: add      x8, x8, #0x6a8                           ; =0xffffff80086126a8 glink_probe_spss_unreg+0x0
+ffffff80086123d4: str      x8, [x28, #0x40]                         
+ffffff80086123d8: adrp     x8, #0xffffff8008612000                  
+ffffff80086123dc: mov      x1, x28                                  
+ffffff80086123e0: add      x8, x8, #0x6e8                           ; =0xffffff80086126e8 glink_probe_ssr_cb+0x0
+ffffff80086123e4: str      x8, [x1, #0x48]!                         
+ffffff80086123e8: ldur     x0, [x1, #-0x20]                         
+ffffff80086123ec: bl       #0xffffff800860bdf0                      ; subsys_notif_register_notifier+0x0
+ffffff80086123f0: cbz      x0, #0xffffff800861247c                  
+ffffff80086123f4: cmn      x0, #0xfff                               
+ffffff80086123f8: b.hs     #0xffffff800861247c                      
+ffffff80086123fc: adrp     x2, #0xffffff800a0b3000                  
+ffffff8008612400: mov      w19, w26                                 
+ffffff8008612404: add      x2, x2, #0x2c0                           ; =0xffffff800a0b32c0 edge_infos+0x0
+ffffff8008612408: mov      x26, x25                                 
+ffffff800861240c: mov      x25, x23                                 
+ffffff8008612410: mov      x23, x22                                 
+ffffff8008612414: mov      x22, x27                                 
+ffffff8008612418: mov      x0, x28                                  
+ffffff800861241c: ldr      x27, [x2, #8]                            
+ffffff8008612420: mov      x1, x27                                  
+ffffff8008612424: bl       #0xffffff80084feb60                      ; __list_add_valid+0x0
+ffffff8008612428: tbz      w0, #0, #0xffffff8008612440              
+ffffff800861242c: adrp     x8, #0xffffff800a0b3000                  
+ffffff8008612430: add      x8, x8, #0x2c0                           ; =0xffffff800a0b32c0 edge_infos+0x0
+ffffff8008612434: str      x28, [x8, #8]                            
+ffffff8008612438: stp      x8, x27, [x28]                           
+ffffff800861243c: str      x28, [x27]                               
+ffffff8008612440: adrp     x8, #0xffffff800a2a5000                  
+ffffff8008612444: mov      x27, x22                                 
+ffffff8008612448: mov      x22, x23                                 
+ffffff800861244c: mov      x23, x25                                 
+ffffff8008612450: mov      x25, x26                                 
+ffffff8008612454: mov      w26, w19                                 
+ffffff8008612458: ldr      x0, [x8, #0x1d8]                         
+ffffff800861245c: ldr      x19, [sp, #8]                            
+ffffff8008612460: cbz      x0, #0xffffff8008612240                  
+ffffff8008612464: ldr      x3, [x24]                                
+ffffff8008612468: adrp     x1, #0xffffff8009957000                  
+ffffff800861246c: add      x1, x1, #0x8fa                           ; =0xffffff80099578fa '[%s]: probe successful for %s\n'
+ffffff8008612470: mov      x2, x25                                  
+ffffff8008612474: bl       #0xffffff80081cda58                      ; ipc_log_string+0x0
+ffffff8008612478: b        #0xffffff8008612240                      ; glink_probe+0x90
+ffffff800861247c: ldr      x3, [x24]                                
+ffffff8008612480: adrp     x1, #0xffffff8009957000                  
+ffffff8008612484: mov      x0, x21                                  
+ffffff8008612488: add      x1, x1, #0x8c8                           ; =0xffffff80099578c8 '[%s]: could not register for SSR notifier for %s\n'
+ffffff800861248c: mov      x2, x25                                  
+ffffff8008612490: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008612494: adrp     x8, #0xffffff800a2a5000                  
+ffffff8008612498: ldr      x0, [x8, #0x1d8]                         
+ffffff800861249c: cbz      x0, #0xffffff8008612234                  
+ffffff80086124a0: ldr      x3, [x24]                                
+ffffff80086124a4: adrp     x1, #0xffffff8009957000                  
+ffffff80086124a8: add      x1, x1, #0x8c8                           ; =0xffffff80099578c8 '[%s]: could not register for SSR notifier for %s\n'
+ffffff80086124ac: b        #0xffffff800861222c                      ; glink_probe+0x7c
+ffffff80086124b0: ldr      x3, [x24]                                
+ffffff80086124b4: adrp     x1, #0xffffff8009957000                  
+ffffff80086124b8: mov      x0, x21                                  
+ffffff80086124bc: add      x1, x1, #0x8b7                           ; =0xffffff80099578b7 '[%s]: %s failed\n'
+ffffff80086124c0: mov      x2, x25                                  
+ffffff80086124c4: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff80086124c8: adrp     x8, #0xffffff800a2a5000                  
+ffffff80086124cc: ldr      x0, [x8, #0x1d8]                         
+ffffff80086124d0: cbz      x0, #0xffffff8008612234                  
+ffffff80086124d4: ldr      x3, [x24]                                
+ffffff80086124d8: adrp     x1, #0xffffff8009957000                  
+ffffff80086124dc: add      x1, x1, #0x8b7                           ; =0xffffff80099578b7 '[%s]: %s failed\n'
+ffffff80086124e0: b        #0xffffff800861222c                      ; glink_probe+0x7c
+ffffff80086124e4: adrp     x9, #0xffffff800a00d000                  
+ffffff80086124e8: ldur     x8, [x29, #-8]                           
+ffffff80086124ec: ldr      x9, [x9, #0xf08]                         
+ffffff80086124f0: cmp      x9, x8                                   
+ffffff80086124f4: b.ne     #0xffffff800861251c                      
+ffffff80086124f8: ldp      x20, x19, [sp, #0x70]                    
+ffffff80086124fc: mov      w0, wzr                                  
+ffffff8008612500: ldp      x22, x21, [sp, #0x60]                    
+ffffff8008612504: ldp      x24, x23, [sp, #0x50]                    
+ffffff8008612508: ldp      x26, x25, [sp, #0x40]                    
+ffffff800861250c: ldp      x28, x27, [sp, #0x30]                    
+ffffff8008612510: ldp      x29, x30, [sp, #0x20]                    
+ffffff8008612514: add      sp, sp, #0x80                            
+ffffff8008612518: ret                                               
+ffffff800861251c: bl       #0xffffff80080bd628                      ; __stack_chk_fail+0x0

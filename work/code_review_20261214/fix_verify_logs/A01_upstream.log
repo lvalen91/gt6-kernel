@@ -1,0 +1,197 @@
+total 16
+drwxrwxr-x  3 <VM-USER> <VM-USER> 4096 Dec 14 21:26 .
+drwxrwxr-x 19 <VM-USER> <VM-USER> 4096 Dec 14 21:25 ..
+drwxrwxr-x  3 <VM-USER> <VM-USER> 4096 Dec 14 21:24 in
+-rw-r--r--  1 <VM-USER> <VM-USER>  232 Dec 14 21:26 up.sh
+### git show HEAD:drivers/base/power/runtime.c lines 2005-2130
+2005:  * change its runtime PM status field to RPM_SUSPENDED.  Also, if the device's
+2006:  * usage and children counters don't indicate that the device was in use before
+2007:  * the system-wide transition under way, decrement its parent's children counter
+2008:  * (if there is a parent).  Keep runtime PM disabled to preserve the state
+2009:  * unless we encounter errors.
+2010:  *
+2011:  * Typically this function may be invoked from a system suspend callback to make
+2012:  * sure the device is put into low power state and it should only be used during
+2013:  * system-wide PM transitions to sleep states.  It assumes that the analogous
+2014:  * pm_runtime_force_resume() will be used to resume the device.
+2015:  */
+2016: int pm_runtime_force_suspend(struct device *dev)
+2017: {
+2018: 	int (*callback)(struct device *);
+2019: 	int ret;
+2020: 
+2021: 	pm_runtime_disable(dev);
+2022: 	if (pm_runtime_status_suspended(dev) || dev->power.needs_force_resume)
+2023: 		return 0;
+2024: 
+2025: 	callback = GET_CALLBACK(dev, runtime_suspend);
+2026: 
+2027: 	dev_pm_enable_wake_irq_check(dev, true);
+2028: 	ret = callback ? callback(dev) : 0;
+2029: 	if (ret)
+2030: 		goto err;
+2031: 
+2032: 	dev_pm_enable_wake_irq_complete(dev);
+2033: 
+2034: 	/*
+2035: 	 * If the device can stay in suspend after the system-wide transition
+2036: 	 * to the working state that will follow, drop the children counter of
+2037: 	 * its parent and the usage counters of its suppliers.  Otherwise, set
+2038: 	 * power.needs_force_resume to let pm_runtime_force_resume() know that
+2039: 	 * the device needs to be taken care of and to prevent this function
+2040: 	 * from handling the device again in case the device is passed to it
+2041: 	 * once more subsequently.
+2042: 	 */
+2043: 	if (pm_runtime_need_not_resume(dev))
+2044: 		pm_runtime_set_suspended(dev);
+2045: 	else
+2046: 		dev->power.needs_force_resume = true;
+2047: 
+2048: 	return 0;
+2049: 
+2050: err:
+2051: 	dev_pm_disable_wake_irq_check(dev, true);
+2052: 	pm_runtime_enable(dev);
+2053: 	return ret;
+2054: }
+2055: EXPORT_SYMBOL_GPL(pm_runtime_force_suspend);
+2056: 
+2057: #ifdef CONFIG_PM_SLEEP
+2058: 
+2059: /**
+2060:  * pm_runtime_force_resume - Force a device into resume state if needed.
+2061:  * @dev: Device to resume.
+2062:  *
+2063:  * This function expects that either pm_runtime_force_suspend() has put the
+2064:  * device into a low-power state prior to calling it, or the device had been
+2065:  * runtime-suspended before the preceding system-wide suspend transition and it
+2066:  * was left in suspend during that transition.
+2067:  *
+2068:  * The actions carried out by pm_runtime_force_suspend(), or by a runtime
+2069:  * suspend in general, are reversed and the device is brought back into full
+2070:  * power if it is expected to be used on system resume, which is the case when
+2071:  * its needs_force_resume flag is set or when its smart_suspend flag is set and
+2072:  * its runtime PM status is "active".
+2073:  *
+2074:  * In other cases, the resume is deferred to be managed via runtime PM.
+2075:  *
+2076:  * Typically, this function may be invoked from a system resume callback.
+2077:  */
+2078: int pm_runtime_force_resume(struct device *dev)
+2079: {
+2080: 	int (*callback)(struct device *);
+2081: 	int ret = 0;
+2082: 
+2083: 	if (!dev->power.needs_force_resume && (!dev_pm_smart_suspend(dev) ||
+2084: 	    pm_runtime_status_suspended(dev)))
+2085: 		goto out;
+2086: 
+2087: 	callback = GET_CALLBACK(dev, runtime_resume);
+2088: 
+2089: 	dev_pm_disable_wake_irq_check(dev, false);
+2090: 	ret = callback ? callback(dev) : 0;
+2091: 	if (ret) {
+2092: 		pm_runtime_set_suspended(dev);
+2093: 		dev_pm_enable_wake_irq_check(dev, false);
+2094: 		goto out;
+2095: 	}
+2096: 
+2097: 	pm_runtime_mark_last_busy(dev);
+2098: 
+2099: out:
+2100: 	/*
+2101: 	 * The smart_suspend flag can be cleared here because it is not going
+2102: 	 * to be necessary until the next system-wide suspend transition that
+2103: 	 * will update it again.
+2104: 	 */
+2105: 	dev->power.smart_suspend = false;
+2106: 	/*
+2107: 	 * Also clear needs_force_resume to make this function skip devices that
+2108: 	 * have been seen by it once.
+2109: 	 */
+2110: 	dev->power.needs_force_resume = false;
+2111: 
+2112: 	pm_runtime_enable(dev);
+2113: 	return ret;
+2114: }
+2115: EXPORT_SYMBOL_GPL(pm_runtime_force_resume);
+2116: 
+2117: bool pm_runtime_need_not_resume(struct device *dev)
+2118: {
+2119: 	return atomic_read(&dev->power.usage_count) <= 1 &&
+2120: 		(atomic_read(&dev->power.child_count) == 0 ||
+2121: 		 dev->power.ignore_children);
+2122: }
+2123: 
+2124: #endif /* CONFIG_PM_SLEEP */
+32: * sleep, while DEFINE_RUNTIME_DEV_PM_OPS() uses pm_runtime_force_suspend()
+33: * and pm_runtime_force_resume() for its system sleep callbacks.
+39:	_DEFINE_DEV_PM_OPS(name, pm_runtime_force_suspend, \
+40:			   pm_runtime_force_resume, suspend_fn, \
+60:#ifdef CONFIG_PM
+70:extern int pm_runtime_force_suspend(struct device *dev);
+253:#else /* !CONFIG_PM */
+259:static inline int pm_runtime_force_suspend(struct device *dev) { return 0; }
+328:#endif /* !CONFIG_PM */
+330:#ifdef CONFIG_PM_SLEEP
+333:int pm_runtime_force_resume(struct device *dev);
+335:#else /* !CONFIG_PM_SLEEP */
+338:static inline int pm_runtime_force_resume(struct device *dev) { return -ENXIO; }
+340:#endif /* CONFIG_PM_SLEEP */
+811:#endif
+316:#define SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+340:#define RUNTIME_PM_OPS(suspend_fn, resume_fn, idle_fn) \
+373:#define _DEFINE_DEV_PM_OPS(name, \
+475:#define pm_ptr(_ptr) PTR_IF(IS_ENABLED(CONFIG_PM), (_ptr))
+476:#define pm_sleep_ptr(_ptr) PTR_IF(IS_ENABLED(CONFIG_PM_SLEEP), (_ptr))
+### git show HEAD:include/linux/pm.h lines 316-346
+316: #define SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+317: 	.suspend = pm_sleep_ptr(suspend_fn), \
+318: 	.resume = pm_sleep_ptr(resume_fn), \
+319: 	.freeze = pm_sleep_ptr(suspend_fn), \
+320: 	.thaw = pm_sleep_ptr(resume_fn), \
+321: 	.poweroff = pm_sleep_ptr(suspend_fn), \
+322: 	.restore = pm_sleep_ptr(resume_fn),
+323: 
+324: #define LATE_SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+325: 	.suspend_late = pm_sleep_ptr(suspend_fn), \
+326: 	.resume_early = pm_sleep_ptr(resume_fn), \
+327: 	.freeze_late = pm_sleep_ptr(suspend_fn), \
+328: 	.thaw_early = pm_sleep_ptr(resume_fn), \
+329: 	.poweroff_late = pm_sleep_ptr(suspend_fn), \
+330: 	.restore_early = pm_sleep_ptr(resume_fn),
+331: 
+332: #define NOIRQ_SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+333: 	.suspend_noirq = pm_sleep_ptr(suspend_fn), \
+334: 	.resume_noirq = pm_sleep_ptr(resume_fn), \
+335: 	.freeze_noirq = pm_sleep_ptr(suspend_fn), \
+336: 	.thaw_noirq = pm_sleep_ptr(resume_fn), \
+337: 	.poweroff_noirq = pm_sleep_ptr(suspend_fn), \
+338: 	.restore_noirq = pm_sleep_ptr(resume_fn),
+339: 
+340: #define RUNTIME_PM_OPS(suspend_fn, resume_fn, idle_fn) \
+341: 	.runtime_suspend = suspend_fn, \
+342: 	.runtime_resume = resume_fn, \
+343: 	.runtime_idle = idle_fn,
+344: 
+345: #ifdef CONFIG_PM_SLEEP
+346: #define SET_SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+### git show HEAD:include/linux/pm_runtime.h lines 26-43
+26: /*
+27:  * Use this for defining a set of PM operations to be used in all situations
+28:  * (system suspend, hibernation or runtime PM).
+29:  *
+30:  * Note that the behaviour differs from the deprecated UNIVERSAL_DEV_PM_OPS()
+31:  * macro, which uses the provided callbacks for both runtime PM and system
+32:  * sleep, while DEFINE_RUNTIME_DEV_PM_OPS() uses pm_runtime_force_suspend()
+33:  * and pm_runtime_force_resume() for its system sleep callbacks.
+34:  *
+35:  * If the underlying dev_pm_ops struct symbol has to be exported, use
+36:  * EXPORT_RUNTIME_DEV_PM_OPS() or EXPORT_GPL_RUNTIME_DEV_PM_OPS() instead.
+37:  */
+38: #define DEFINE_RUNTIME_DEV_PM_OPS(name, suspend_fn, resume_fn, idle_fn) \
+39: 	_DEFINE_DEV_PM_OPS(name, pm_runtime_force_suspend, \
+40: 			   pm_runtime_force_resume, suspend_fn, \
+41: 			   resume_fn, idle_fn)
+42: 
+43: #define EXPORT_RUNTIME_DEV_PM_OPS(name, suspend_fn, resume_fn, idle_fn) \

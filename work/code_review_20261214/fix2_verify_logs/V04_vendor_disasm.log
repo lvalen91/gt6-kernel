@@ -1,0 +1,158 @@
+sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04
+== program headers
+
+Elf file type is EXEC (Executable file)
+Entry point 0xffffff8009c005b8
+There are 3 program headers, starting at offset 40526441
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x000240 0xffffff8008080000 0xffffff8008080000 0x1c6e518 0x1c6e518 RWE 0
+  LOAD           0x1c6e758 0xffffff8009f51078 0xffffff8009f51078 0x2aa188 0x2aa188 RWE 0
+  LOAD           0x1f188e0 0xffffff800a1fb200 0xffffff800a1fb200 0x000000 0x1000000 RWE 0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .kernel 
+   01     .kernel2 
+   02     .bss 
+== section of 0xffffff80088b57e0
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+== reset_camera2 0xffffff80088b57e0-0xffffff80088b5838
+ffffff80088b57e0 <reset_camera2>:
+ffffff80088b57e0:	stp	x29, x30, [sp, #-32]!
+ffffff80088b57e4:	stp	x20, x19, [sp, #16]
+ffffff80088b57e8:	mov	x29, sp
+ffffff80088b57ec:	adrp	x20, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b57f0:	ldr	w0, [x20, #216]
+ffffff80088b57f4:	cmp	w0, #0x1
+ffffff80088b57f8:	b.lt	ffffff80088b582c <reset_camera2+0x4c>  // b.tstop
+ffffff80088b57fc:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b5800:	mov	w1, wzr
+ffffff80088b5804:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b5808:	mov	w19, #0x64                  	// #100
+ffffff80088b580c:	mov	w0, w19
+ffffff80088b5810:	bl	ffffff8008163100 <msleep>    ; -> msleep
+ffffff80088b5814:	ldr	w0, [x20, #216]
+ffffff80088b5818:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b581c:	mov	w1, #0x1                   	// #1
+ffffff80088b5820:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b5824:	mov	w0, w19
+ffffff80088b5828:	bl	ffffff8008163100 <msleep>    ; -> msleep
+ffffff80088b582c:	ldp	x20, x19, [sp, #16]
+ffffff80088b5830:	ldp	x29, x30, [sp], #32
+ffffff80088b5834:	ret
+== zxw_io_resume 0xffffff80088b6bc0-0xffffff80088b6c78
+ffffff80088b6bc0 <zxw_io_resume>:
+ffffff80088b6bc0:	stp	x29, x30, [sp, #-32]!
+ffffff80088b6bc4:	str	x19, [sp, #16]
+ffffff80088b6bc8:	mov	x29, sp
+ffffff80088b6bcc:	adrp	x8, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6bd0:	mov	w9, #0x1                   	// #1
+ffffff80088b6bd4:	ldr	w0, [x8, #212]
+ffffff80088b6bd8:	adrp	x8, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6bdc:	str	w9, [x8, #224]
+ffffff80088b6be0:	cmp	w0, #0x1
+ffffff80088b6be4:	b.lt	ffffff80088b6bf4 <zxw_io_resume+0x34>  // b.tstop
+ffffff80088b6be8:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b6bec:	mov	w1, #0x1                   	// #1
+ffffff80088b6bf0:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b6bf4:	adrp	x8, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6bf8:	ldr	w0, [x8, #216]
+ffffff80088b6bfc:	cmp	w0, #0x1
+ffffff80088b6c00:	b.lt	ffffff80088b6c10 <zxw_io_resume+0x50>  // b.tstop
+ffffff80088b6c04:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b6c08:	mov	w1, #0x1                   	// #1
+ffffff80088b6c0c:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b6c10:	adrp	x8, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6c14:	ldr	w0, [x8, #220]
+ffffff80088b6c18:	cmp	w0, #0x1
+ffffff80088b6c1c:	b.lt	ffffff80088b6c2c <zxw_io_resume+0x6c>  // b.tstop
+ffffff80088b6c20:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b6c24:	mov	w1, #0x1                   	// #1
+ffffff80088b6c28:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b6c2c:	adrp	x19, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6c30:	adrp	x0, ffffff80099bc000 <a6xx_gmu_dtcm_registers+0xb070>
+ffffff80088b6c34:	add	x0, x0, #0xd74
+ffffff80088b6c38:	mov	w2, #0x1                   	// #1
+ffffff80088b6c3c:	ldr	w1, [x19, #232]
+ffffff80088b6c40:	bl	ffffff8008142ee8 <printk>    ; -> printk
+ffffff80088b6c44:	ldr	w0, [x19, #232]
+ffffff80088b6c48:	cmp	w0, #0x1
+ffffff80088b6c4c:	b.lt	ffffff80088b6c5c <zxw_io_resume+0x9c>  // b.tstop
+ffffff80088b6c50:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b6c54:	mov	w1, #0x1                   	// #1
+ffffff80088b6c58:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b6c5c:	adrp	x0, ffffff80099bc000 <a6xx_gmu_dtcm_registers+0xb070>
+ffffff80088b6c60:	add	x0, x0, #0xee8
+ffffff80088b6c64:	bl	ffffff8008142ee8 <printk>    ; -> printk
+ffffff80088b6c68:	ldr	x19, [sp, #16]
+ffffff80088b6c6c:	mov	w0, wzr
+ffffff80088b6c70:	ldp	x29, x30, [sp], #32
+ffffff80088b6c74:	ret
+== zxw_io_suspend 0xffffff80088b6ad0-0xffffff80088b6bc0
+ffffff80088b6ad0 <zxw_io_suspend>:
+ffffff80088b6ad0:	stp	x29, x30, [sp, #-32]!
+ffffff80088b6ad4:	str	x19, [sp, #16]
+ffffff80088b6ad8:	mov	x29, sp
+ffffff80088b6adc:	adrp	x8, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6ae0:	ldr	w0, [x8, #208]
+ffffff80088b6ae4:	adrp	x8, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6ae8:	str	wzr, [x8, #224]
+ffffff80088b6aec:	cmp	w0, #0x1
+ffffff80088b6af0:	b.lt	ffffff80088b6b00 <zxw_io_suspend+0x30>  // b.tstop
+ffffff80088b6af4:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b6af8:	mov	w1, wzr
+ffffff80088b6afc:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b6b00:	adrp	x8, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6b04:	ldr	w0, [x8, #212]
+ffffff80088b6b08:	cmp	w0, #0x1
+ffffff80088b6b0c:	b.lt	ffffff80088b6b1c <zxw_io_suspend+0x4c>  // b.tstop
+ffffff80088b6b10:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b6b14:	mov	w1, wzr
+ffffff80088b6b18:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b6b1c:	adrp	x8, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6b20:	ldr	w0, [x8, #216]
+ffffff80088b6b24:	cmp	w0, #0x1
+ffffff80088b6b28:	b.lt	ffffff80088b6b38 <zxw_io_suspend+0x68>  // b.tstop
+ffffff80088b6b2c:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b6b30:	mov	w1, wzr
+ffffff80088b6b34:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b6b38:	adrp	x8, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6b3c:	ldr	w0, [x8, #220]
+ffffff80088b6b40:	cmp	w0, #0x1
+ffffff80088b6b44:	b.lt	ffffff80088b6b54 <zxw_io_suspend+0x84>  // b.tstop
+ffffff80088b6b48:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b6b4c:	mov	w1, wzr
+ffffff80088b6b50:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b6b54:	adrp	x19, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6b58:	adrp	x0, ffffff80099bc000 <a6xx_gmu_dtcm_registers+0xb070>
+ffffff80088b6b5c:	add	x0, x0, #0xd74
+ffffff80088b6b60:	mov	w2, wzr
+ffffff80088b6b64:	ldr	w1, [x19, #232]
+ffffff80088b6b68:	bl	ffffff8008142ee8 <printk>    ; -> printk
+ffffff80088b6b6c:	ldr	w0, [x19, #232]
+ffffff80088b6b70:	cmp	w0, #0x1
+ffffff80088b6b74:	b.lt	ffffff80088b6b84 <zxw_io_suspend+0xb4>  // b.tstop
+ffffff80088b6b78:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b6b7c:	mov	w1, wzr
+ffffff80088b6b80:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b6b84:	adrp	x0, ffffff80099bc000 <a6xx_gmu_dtcm_registers+0xb070>
+ffffff80088b6b88:	add	x0, x0, #0xebc
+ffffff80088b6b8c:	bl	ffffff8008142ee8 <printk>    ; -> printk
+ffffff80088b6b90:	adrp	x8, ffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6b94:	ldr	w0, [x8, #236]
+ffffff80088b6b98:	cmp	w0, #0x1
+ffffff80088b6b9c:	b.lt	ffffff80088b6bac <zxw_io_suspend+0xdc>  // b.tstop
+ffffff80088b6ba0:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b6ba4:	mov	w1, wzr
+ffffff80088b6ba8:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b6bac:	ldr	x19, [sp, #16]
+ffffff80088b6bb0:	mov	w0, wzr
+ffffff80088b6bb4:	ldp	x29, x30, [sp], #32
+ffffff80088b6bb8:	ret
+ffffff80088b6bbc:	nop
+== msleep calls in zxw_io_resume:
+0
+== msleep calls in reset_camera2:
+2

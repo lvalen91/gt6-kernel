@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: GPL-2.0
+/* TEST ONLY: nominal variant. All GPIOs and supplies are present. */
+#include "gt6sim_common.dtsi"
+/ {
+	reg_cam: regulator-cam {
+		compatible = "regulator-fixed";
+		regulator-name = "gt6sim_cam";
+		gpio = <&simbank0 20 0>;
+		enable-active-high;
+	};
+	reg_lt11: regulator-lt11 {
+		compatible = "regulator-fixed";
+		regulator-name = "gt6sim_lt11";
+		gpio = <&simbank0 21 0>;
+		enable-active-high;
+	};
+
+	i2c-emu {
+		compatible = "gt6sim,i2c-emu";
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		pr2000: video-decoder@5c {
+			compatible = "techpoint,pr2000";
+			reg = <0x5c>;
+			reset-gpios = <&simbank0 0 1>;	/* GPIO_ACTIVE_LOW, as TLMM 115 */
+			vio-supply = <&reg_cam>;
+			vana-supply = <&reg_cam>;
+			vdig-supply = <&reg_cam>;
+			port {
+				pr2000_out: endpoint {
+					remote-endpoint = <&simcam_in0>;
+					data-lanes = <1 2>;
+					link-frequencies = /bits/ 64 <297000000>;
+				};
+			};
+		};
+
+		lt8918: bridge@20 {
+			compatible = "lontium,lt8918";
+			reg = <0x20>;
+			reset-gpios = <&simbank0 1 1>;
+			vio-supply = <&reg_cam>;
+			vana-supply = <&reg_cam>;
+			vdig-supply = <&reg_cam>;
+			port {
+				lt8918_out: endpoint {
+					remote-endpoint = <&simcam_in1>;
+					data-lanes = <1 2>;
+					link-frequencies = /bits/ 64 <104755200>;
+				};
+			};
+		};
+
+		lt8911exb: bridge@29 {
+			compatible = "lontium,lt8911exb";
+			reg = <0x29>;
+			lontium,init-mode = "handoff";
+			lontium,tx-swing-level = <6>;
+			reset-gpios = <&simbank0 2 1>;
+			enable-gpios = <&simbank0 3 0>;
+			vdd-supply = <&reg_lt11>;
+			vcc-supply = <&reg_lt11>;
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+				port@0 {
+					reg = <0>;
+					lt8911exb_in: endpoint {
+						remote-endpoint = <&simdsi_out>;
+						data-lanes = <0 1 2 3>;
+					};
+				};
+				port@1 {
+					reg = <1>;
+					lt8911exb_out: endpoint {
+						remote-endpoint = <&simpanel_in>;
+					};
+				};
+			};
+		};
+	};
+
+	zxw-io {
+		compatible = "zxw,zxw_io";
+		led-blink-gpio = <&simbank0 8 1>;
+		led-update-gpio = <&simbank0 9 1>;
+		camera1-reset-gpio = <&simbank0 10 1>;
+		camera2-reset-gpio = <&simbank0 11 1>;
+		camera3-reset-gpio = <&simbank0 12 1>;
+		usb-hub-switch = <&simbank0 13 1>;
+		wakeup_status_gpio = <&simbank0 14 1>;
+		usb_power_gpio = <&simbank0 15 1>;
+		mic-detect-gpio = <&simbank0 16 1>;
+	};
+};

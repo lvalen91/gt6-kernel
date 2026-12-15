@@ -1,0 +1,84 @@
+== pr2000.c:1658,1670
+static int pr2000_resume(struct device *dev)
+		ret = pr2000_start(pr);
+== lt8918.c:1164,1172,1180
+static void lt8918_complete(struct device *dev)
+		ret = lt8918_start(lt);
+	.complete = pm_sleep_ptr(lt8918_complete),
+== fix2/logs/console_pm.log:379
+PM streaming rc=0 pr2000: pr2000	0x5c	251	255	498	4	247	4	13	0 | lt8918: lt8918	0x20	117	149	202	32	85	32	23	0 | rpm active/active | reset gpio 1/1 | zxw cam/hub 1111
+== fix2/logs/console_ord.log:415,417
+ORD1 COUNTS i2c_writes=117 in_lt8918_resume=0 in_lt8918_complete=117 before_zxw_resume_end=0
+RESULT ORD1 PASS lt8918 resume first=yes; 117 I2C writes, all in complete; 0 before the zxw-io resume end; zxw-io resume 103 ms; transfers 117 = stream-on 117
+== fix2/tests.tsv rows
+20:ORD0 (new test: LT8918 resumes before zxw-io; pm_async=0; DT variant gt6order: LT8918 node without reset-gpios; fw_devlink=off; freeze with pm_test=devices while streaming)	FAILED on the old code: 
+21:ORD1 (as ORD0 with pm_async=1, the kernel default)	FAILED on the old code: 117 I2C writes in the lt8918 resume callback (32.480111-33.308951); first write at 32.498943, 13.6 ms after the zxw-io res
+23:PM_streaming (freeze, pm_test=devices, while streaming; nominal DT)	PASS (fix F105): pr2000 251 transfers, lt8918 117 transfers after resume	PASS: after resume pr2000 251 transfers (247 register wr
+== zxw-io.c:1908-1909
+	if (zxw->gpio[ZXW_GPIO_CAM2_RESET])
+		msleep(100);
+== V04_vendor_disasm.log:1,10,22,35-41,155-158
+sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04
+  LOAD           0x000240 0xffffff8008080000 0xffffff8008080000 0x1c6e518 0x1c6e518 RWE 0
+ffffff80088b57e0 <reset_camera2>:
+ffffff80088b5810:	bl	ffffff8008163100 <msleep>    ; -> msleep
+ffffff80088b5814:	ldr	w0, [x20, #216]
+ffffff80088b5818:	bl	ffffff8008532a18 <gpio_to_desc>    ; -> gpio_to_desc
+ffffff80088b581c:	mov	w1, #0x1                   	// #1
+ffffff80088b5820:	bl	ffffff8008535c30 <gpiod_set_raw_value_cansleep>    ; -> gpiod_set_raw_value_cansleep
+ffffff80088b5824:	mov	w0, w19
+ffffff80088b5828:	bl	ffffff8008163100 <msleep>    ; -> msleep
+== msleep calls in zxw_io_resume:
+0
+== msleep calls in reset_camera2:
+2
+== kallsyms_54.map:26789, :3399
+ffffff8008163100 T msleep
+ffffff80088b57e0 T reset_camera2
+== re/inputs/SHA256SUMS.tsv:5
+677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04  vmlinux54.elf
+== fix2/logs/A11_vendor_reset_wait.log:13-35
+ffffff80088b57e0 <reset_camera2>:
+ffffff80088b57e0: a9be7bfd     	stp	x29, x30, [sp, #-0x20]!
+ffffff80088b57e4: a9014ff4     	stp	x20, x19, [sp, #0x10]
+ffffff80088b57e8: 910003fd     	mov	x29, sp
+ffffff80088b57ec: d000c214     	adrp	x20, 0xffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b57f0: b940da80     	ldr	w0, [x20, #0xd8]
+ffffff80088b57f4: 7100041f     	cmp	w0, #0x1
+ffffff80088b57f8: 540001ab     	b.lt	0xffffff80088b582c <reset_camera2+0x4c>
+ffffff80088b57fc: 97f1f487     	bl	0xffffff8008532a18 <gpio_to_desc>
+ffffff80088b5800: 2a1f03e1     	mov	w1, wzr
+ffffff80088b5804: 97f2010b     	bl	0xffffff8008535c30 <gpiod_set_raw_value_cansleep>
+ffffff80088b5808: 52800c93     	mov	w19, #0x64      // =100
+ffffff80088b580c: 2a1303e0     	mov	w0, w19
+ffffff80088b5810: 97e2b63c     	bl	0xffffff8008163100 <msleep>
+ffffff80088b5814: b940da80     	ldr	w0, [x20, #0xd8]
+ffffff80088b5818: 97f1f480     	bl	0xffffff8008532a18 <gpio_to_desc>
+ffffff80088b581c: 52800021     	mov	w1, #0x1        // =1
+ffffff80088b5820: 97f20104     	bl	0xffffff8008535c30 <gpiod_set_raw_value_cansleep>
+ffffff80088b5824: 2a1303e0     	mov	w0, w19
+ffffff80088b5828: 97e2b636     	bl	0xffffff8008163100 <msleep>
+ffffff80088b582c: a9414ff4     	ldp	x20, x19, [sp, #0x10]
+ffffff80088b5830: a8c27bfd     	ldp	x29, x30, [sp], #0x20
+ffffff80088b5834: d65f03c0     	ret
+== kernel.config:4000,5410,5620
+CONFIG_I2C_QCOM_CCI=y
+CONFIG_MEDIA_SUPPORT=y
+CONFIG_VIDEO_QCOM_CAMSS=y
+== gt6_minimal.fragment:1-8
+# GT6-CAR minimal recovery_a test image.
+# Apply on top of arch/arm64/configs/defconfig with
+# scripts/kconfig/merge_config.sh -m, then run olddefconfig.
+# All boot-critical drivers are built in. Modules are off, thus each
+# defconfig "=m" item is not in the image.
+
+CONFIG_LOCALVERSION="-gt6min"
+# CONFIG_LOCALVERSION_AUTO is not set
+== fragment sha256 and SHA256SUMS.tsv:21
+5e67d84a67adc9367bea6c8cdca72ea5b7c6cbf08af620b27202f03c32edbcb3  linux-6.18/arch/arm64/configs/gt6_minimal.fragment
+linux-6.18/arch/arm64/configs/gt6_minimal.fragment	2595	5e67d84a67adc9367bea6c8cdca72ea5b7c6cbf08af620b27202f03c32edbcb3	
+== kernel.config =m lines
+0
+grep_exit=1
+838:CONFIG_MODULES_USE_ELF_RELA=y
+900:# CONFIG_MODULES is not set

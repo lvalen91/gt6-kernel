@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * TEST ONLY: bad variant. PR2000 with 3 data lanes, LT8918 with 4 data
+ * lanes and a wrong link frequency, LT8911EXB with tx-swing-level 13 and an
+ * unknown init mode is tested with the module parameter. zxw-io with
+ * reset GPIO numbers out of the bank range.
+ */
+#include "gt6sim_common.dtsi"
+/ {
+	i2c-emu {
+		compatible = "gt6sim,i2c-emu";
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		pr2000: video-decoder@5c {
+			compatible = "techpoint,pr2000";
+			reg = <0x5c>;
+			port {
+				pr2000_out: endpoint {
+					remote-endpoint = <&simcam_in0>;
+					data-lanes = <1 2 3>;
+					link-frequencies = /bits/ 64 <297000000>;
+				};
+			};
+		};
+
+		lt8918: bridge@20 {
+			compatible = "lontium,lt8918";
+			reg = <0x20>;
+			port {
+				lt8918_out: endpoint {
+					remote-endpoint = <&simcam_in1>;
+					data-lanes = <1 2 3 4>;
+					link-frequencies = /bits/ 64 <100000000>;
+				};
+			};
+		};
+
+		lt8911exb: bridge@29 {
+			compatible = "lontium,lt8911exb";
+			reg = <0x29>;
+			lontium,tx-swing-level = <13>;
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+				port@0 {
+					reg = <0>;
+					lt8911exb_in: endpoint {
+						remote-endpoint = <&simdsi_out>;
+					};
+				};
+				port@1 {
+					reg = <1>;
+					lt8911exb_out: endpoint {
+						remote-endpoint = <&simpanel_in>;
+					};
+				};
+			};
+		};
+	};
+
+	zxw-io {
+		compatible = "zxw,zxw_io";
+		led-blink-gpio = <&simbank0 40 1>;
+		camera2-reset-gpio = <&simbank0 41 1>;
+	};
+};

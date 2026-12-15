@@ -1,0 +1,422 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 14 Dec 2026 03:00:00 -0900
+Subject: [PATCH 6/6] arm64: dts: qcom: sm6125: Add CCI and CAMSS nodes
+
+Add the Camera Control Interface and the camera subsystem to
+sm6125.dtsi, both disabled. Registers, interrupts, clocks, power
+domains, IOMMU stream IDs and CCI pins are taken from the vendor
+device tree of the GT6-CAR head unit (QCM6125). The vendor drivers
+request all camera interrupts as rising edge.
+
+Connect the GT6 camera inputs to the new nodes: the PR2000 decoder on
+CCI master 1 and CSIPHY 1, the LT8918 bridge on CCI master 0 and
+CSIPHY 2, as in the vendor qcom,camera@1 and qcom,camera@2 nodes. Both
+links use two data lanes.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+  arch/arm64/boot/dts/qcom/sm6125.dtsi            |  221 +++++++++++++++++++++++
+  arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi |  133 ++++++++------
+  2 files changed, 298 insertions(+), 56 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm6125.dtsi b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+index 8f2d65543..883e69a86 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+@@ -438,6 +438,34 @@ data-pins {
+ 				};
+ 			};
+ 
++			cci0_default: cci0-default-state {
++				pins = "gpio37", "gpio38";
++				function = "cci_i2c";
++				drive-strength = <8>;
++				bias-pull-up;
++			};
++
++			cci0_sleep: cci0-sleep-state {
++				pins = "gpio37", "gpio38";
++				function = "cci_i2c";
++				drive-strength = <8>;
++				bias-pull-down;
++			};
++
++			cci1_default: cci1-default-state {
++				pins = "gpio39", "gpio40";
++				function = "cci_i2c";
++				drive-strength = <8>;
++				bias-pull-up;
++			};
++
++			cci1_sleep: cci1-sleep-state {
++				pins = "gpio39", "gpio40";
++				function = "cci_i2c";
++				drive-strength = <8>;
++				bias-pull-down;
++			};
++
+ 			qup_i2c0_default: qup-i2c0-default-state {
+ 				pins = "gpio0", "gpio1";
+ 				function = "qup00";
+@@ -1222,6 +1250,199 @@ sram@4690000 {
+ 			reg = <0x04690000 0x10000>;
+ 		};
+ 
++		camss: camss@5c00020 {
++			compatible = "qcom,sm6125-camss";
++			reg = <0x05c00020 0x4>,
++			      <0x05c30000 0x400>,
++			      <0x05c30400 0x400>,
++			      <0x05c30800 0x400>,
++			      <0x05c30c00 0x400>,
++			      <0x01628000 0x1000>,
++			      <0x05c00120 0x4>,
++			      <0x01629000 0x1000>,
++			      <0x05c00124 0x4>,
++			      <0x0162a000 0x1000>,
++			      <0x05c00128 0x4>,
++			      <0x05c31000 0xc00>,
++			      <0x05c10000 0x4000>,
++			      <0x05c14000 0x4000>;
++			reg-names = "csi_clk_mux",
++				    "csid0",
++				    "csid1",
++				    "csid2",
++				    "csid3",
++				    "csiphy0",
++				    "csiphy0_clk_mux",
++				    "csiphy1",
++				    "csiphy1_clk_mux",
++				    "csiphy2",
++				    "csiphy2_clk_mux",
++				    "ispif",
++				    "vfe0",
++				    "vfe1";
++
++			clocks = <&gcc GCC_CAMERA_AHB_CLK>,
++				 <&gcc GCC_CAMSS_CPHY_CSID0_CLK>,
++				 <&gcc GCC_CAMSS_CPHY_CSID1_CLK>,
++				 <&gcc GCC_CAMSS_CPHY_CSID2_CLK>,
++				 <&gcc GCC_CAMSS_CPHY_CSID3_CLK>,
++				 <&gcc GCC_CAMSS_CSI0_AHB_CLK>,
++				 <&gcc GCC_CAMSS_CSI0_CLK>,
++				 <&gcc GCC_CAMSS_CSI0PIX_CLK>,
++				 <&gcc GCC_CAMSS_CSI0RDI_CLK>,
++				 <&gcc GCC_CAMSS_CSI1_AHB_CLK>,
++				 <&gcc GCC_CAMSS_CSI1_CLK>,
++				 <&gcc GCC_CAMSS_CSI1PIX_CLK>,
++				 <&gcc GCC_CAMSS_CSI1RDI_CLK>,
++				 <&gcc GCC_CAMSS_CSI2_AHB_CLK>,
++				 <&gcc GCC_CAMSS_CSI2_CLK>,
++				 <&gcc GCC_CAMSS_CSI2PIX_CLK>,
++				 <&gcc GCC_CAMSS_CSI2RDI_CLK>,
++				 <&gcc GCC_CAMSS_CSI3_AHB_CLK>,
++				 <&gcc GCC_CAMSS_CSI3_CLK>,
++				 <&gcc GCC_CAMSS_CSI3PIX_CLK>,
++				 <&gcc GCC_CAMSS_CSI3RDI_CLK>,
++				 <&gcc GCC_CAMSS_CSIPHY0_CLK>,
++				 <&gcc GCC_CAMSS_CSI0PHYTIMER_CLK>,
++				 <&gcc GCC_CAMSS_CSIPHY1_CLK>,
++				 <&gcc GCC_CAMSS_CSI1PHYTIMER_CLK>,
++				 <&gcc GCC_CAMSS_CSIPHY2_CLK>,
++				 <&gcc GCC_CAMSS_CSI2PHYTIMER_CLK>,
++				 <&gcc GCC_AHB2PHY_CSI_CLK>,
++				 <&gcc GCC_CAMSS_CSI_VFE0_CLK>,
++				 <&gcc GCC_CAMSS_CSI_VFE1_CLK>,
++				 <&gcc GCC_CAMSS_ISPIF_AHB_CLK>,
++				 <&gcc GCC_CAMSS_THROTTLE_RT_AXI_CLK>,
++				 <&gcc GCC_CAMSS_TOP_AHB_CLK>,
++				 <&gcc GCC_CAMSS_VFE0_AHB_CLK>,
++				 <&gcc GCC_CAMSS_VFE0_CLK>,
++				 <&gcc GCC_CAMSS_VFE0_STREAM_CLK>,
++				 <&gcc GCC_CAMSS_VFE1_AHB_CLK>,
++				 <&gcc GCC_CAMSS_VFE1_CLK>,
++				 <&gcc GCC_CAMSS_VFE1_STREAM_CLK>,
++				 <&gcc GCC_CAMSS_VFE_VBIF_AHB_CLK>,
++				 <&gcc GCC_CAMSS_VFE_VBIF_AXI_CLK>;
++			clock-names = "ahb",
++				      "cphy_csid0",
++				      "cphy_csid1",
++				      "cphy_csid2",
++				      "cphy_csid3",
++				      "csi0_ahb",
++				      "csi0",
++				      "csi0_pix",
++				      "csi0_rdi",
++				      "csi1_ahb",
++				      "csi1",
++				      "csi1_pix",
++				      "csi1_rdi",
++				      "csi2_ahb",
++				      "csi2",
++				      "csi2_pix",
++				      "csi2_rdi",
++				      "csi3_ahb",
++				      "csi3",
++				      "csi3_pix",
++				      "csi3_rdi",
++				      "csiphy0",
++				      "csiphy0_timer",
++				      "csiphy1",
++				      "csiphy1_timer",
++				      "csiphy2",
++				      "csiphy2_timer",
++				      "csiphy_ahb2crif",
++				      "csi_vfe0",
++				      "csi_vfe1",
++				      "ispif_ahb",
++				      "throttle_axi",
++				      "top_ahb",
++				      "vfe0_ahb",
++				      "vfe0",
++				      "vfe0_stream",
++				      "vfe1_ahb",
++				      "vfe1",
++				      "vfe1_stream",
++				      "vfe_ahb",
++				      "vfe_axi";
++
++			interrupts = <GIC_SPI 208 IRQ_TYPE_EDGE_RISING>,
++				     <GIC_SPI 209 IRQ_TYPE_EDGE_RISING>,
++				     <GIC_SPI 210 IRQ_TYPE_EDGE_RISING>,
++				     <GIC_SPI 211 IRQ_TYPE_EDGE_RISING>,
++				     <GIC_SPI 72 IRQ_TYPE_EDGE_RISING>,
++				     <GIC_SPI 73 IRQ_TYPE_EDGE_RISING>,
++				     <GIC_SPI 74 IRQ_TYPE_EDGE_RISING>,
++				     <GIC_SPI 212 IRQ_TYPE_EDGE_RISING>,
++				     <GIC_SPI 214 IRQ_TYPE_EDGE_RISING>,
++				     <GIC_SPI 215 IRQ_TYPE_EDGE_RISING>;
++			interrupt-names = "csid0",
++					  "csid1",
++					  "csid2",
++					  "csid3",
++					  "csiphy0",
++					  "csiphy1",
++					  "csiphy2",
++					  "ispif",
++					  "vfe0",
++					  "vfe1";
++
++			iommus = <&apps_smmu 0x420 0x0>,
++				 <&apps_smmu 0x421 0x2>;
++
++			power-domains = <&gcc CAMSS_VFE0_GDSC>,
++					<&gcc CAMSS_VFE1_GDSC>,
++					<&gcc CAMSS_TOP_GDSC>;
++			power-domain-names = "vfe0",
++					     "vfe1",
++					     "top";
++
++			status = "disabled";
++
++			ports {
++				#address-cells = <1>;
++				#size-cells = <0>;
++			};
++		};
++
++		cci: cci@5c0c000 {
++			compatible = "qcom,sm6125-cci", "qcom,msm8996-cci";
++			reg = <0x05c0c000 0x4000>;
++			interrupts = <GIC_SPI 207 IRQ_TYPE_EDGE_RISING>;
++
++			clocks = <&gcc GCC_CAMSS_TOP_AHB_CLK>,
++				 <&gcc GCC_CAMSS_CCI_AHB_CLK>,
++				 <&gcc GCC_CAMSS_CCI_CLK>,
++				 <&gcc GCC_CAMERA_AHB_CLK>;
++			clock-names = "camss_top_ahb",
++				      "cci_ahb",
++				      "cci",
++				      "camss_ahb";
++			assigned-clocks = <&gcc GCC_CAMSS_CCI_CLK_SRC>;
++			assigned-clock-rates = <37500000>;
++
++			power-domains = <&gcc CAMSS_TOP_GDSC>;
++
++			pinctrl-0 = <&cci0_default &cci1_default>;
++			pinctrl-1 = <&cci0_sleep &cci1_sleep>;
++			pinctrl-names = "default", "sleep";
++
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			status = "disabled";
++
++			cci_i2c0: i2c-bus@0 {
++				reg = <0>;
++				#address-cells = <1>;
++				#size-cells = <0>;
++			};
++
++			cci_i2c1: i2c-bus@1 {
++				reg = <1>;
++				#address-cells = <1>;
++				#size-cells = <0>;
++			};
++		};
++
+ 		mdss: display-subsystem@5e00000 {
+ 			compatible = "qcom,sm6125-mdss";
+ 			reg = <0x05e00000 0x1000>;
+diff --git a/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi b/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi
+index 374df3f..fc3eafc 100644
+--- a/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi
++++ b/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi
+@@ -6,76 +6,97 @@
+  *
+  * The vendor camera stack (boot argument CameraConfig=0) uses:
+  *  - PR2000 AHD/CVBS decoder: I2C address 0x5c on CCI master 1
+- *    (vendor node qcom,camera@1), CSIPHY 1, reset on TLMM 115.
++ *    (vendor node qcom,camera@1), CSIPHY 1 and CSID 1, reset on TLMM 115.
+  *  - LT8918 BT601 to CSI-2 bridge: I2C address 0x20 on CCI master 0
+- *    (vendor node qcom,camera@2), CSIPHY 2.
++ *    (vendor node qcom,camera@2), CSIPHY 2 and CSID 2.
+  *
+- * MISSING: sm6125.dtsi has no CCI node (vendor qcom,cci@5c0c000) and no
+- * CAMSS node (vendor CSIPHY 0x1628000/0x1629000/0x162a000, CSID
+- * 0x5c30000, ISPIF 0x5c31000, VFE 0x5c10000/0x5c14000). Until these
+- * nodes exist, the two devices are in disabled placeholder buses. Move
+- * each device node to the CCI I2C bus of its CCI master and connect its
+- * endpoint to the CSIPHY port of CAMSS when the SoC nodes are available.
++ * The CAMSS port number is the CSIPHY number. The CAMSS endpoints use
++ * physical data lanes 0 and 1 (vendor 2-lane mask 0x7: lane 0, clock
++ * lane, lane 1).
++ *
++ * PR2000 uses two data lanes here. The vendor stack sends two lanes for
++ * the CVBS and 720p modes and four lanes for the 1080p modes, but CAMSS
++ * reads the lane count from its endpoint only once. With two lanes, the
++ * PR2000 driver does not offer the 1080p modes.
++ *
++ * MISSING: the CSI receiver supply. The vendor CSID nodes use PM6125 L18
++ * at 1.232 V (vdd_sec-supply). Set vdda-supply in &camss in the board
++ * .dts to that regulator.
+  */
+ 
+ #include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/media/video-interfaces.h>
++
++&camss {
++	status = "okay";
++
++	ports {
++		port@1 {
++			reg = <1>;
++
++			camss_csiphy1_ep: endpoint {
++				data-lanes = <0 1>;
++				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
++				remote-endpoint = <&pr2000_out>;
++			};
++		};
++
++		port@2 {
++			reg = <2>;
+ 
+-/ {
+-	/* Placeholder for CCI master 1 (missing node: cci i2c-bus@1) */
+-	i2c-cci-master1 {
+-		#address-cells = <1>;
+-		#size-cells = <0>;
+-		status = "disabled";
++			camss_csiphy2_ep: endpoint {
++				data-lanes = <0 1>;
++				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
++				remote-endpoint = <&lt8918_out>;
++			};
++		};
++	};
++};
+ 
+-		pr2000: video-decoder@5c {
+-			compatible = "techpoint,pr2000";
+-			reg = <0x5c>;
+-			/* Vendor: pr2000-reset-gpio = <&tlmm 115 1> */
+-			reset-gpios = <&tlmm 115 GPIO_ACTIVE_LOW>;
+-			pinctrl-0 = <&gt6_pr2000_reset_default>;
+-			pinctrl-names = "default";
+-			status = "disabled";
++&cci {
++	status = "okay";
++};
++
++/* CCI master 0: vendor qcom,camera@2, I2C standard mode */
++&cci_i2c0 {
++	clock-frequency = <100000>;
+ 
+-			port {
+-				/*
+-				 * Missing: remote-endpoint to the CAMSS CSIPHY 1
+-				 * port. Vendor AIS configuration: 4 lanes,
+-				 * lane assignment 0x4320.
+-				 */
+-				pr2000_out: endpoint {
+-					data-lanes = <1 2 3 4>;
+-					link-frequencies = /bits/ 64 <297000000>;
+-				};
++	/*
++	 * The vendor reset line of this chip (camera2-reset-gpio,
++	 * TLMM 48) belongs to the zxw_io node in gt6-zxw-io.dtsi, so
++	 * this node has no reset-gpios property.
++	 */
++	lt8918: bridge@20 {
++		compatible = "lontium,lt8918";
++		reg = <0x20>;
++
++		port {
++			lt8918_out: endpoint {
++				data-lanes = <1 2>;
++				link-frequencies = /bits/ 64 <104755200>;
++				remote-endpoint = <&camss_csiphy2_ep>;
+ 			};
+ 		};
+ 	};
++};
+ 
+-	/* Placeholder for CCI master 0 (missing node: cci i2c-bus@0) */
+-	i2c-cci-master0 {
+-		#address-cells = <1>;
+-		#size-cells = <0>;
+-		status = "disabled";
++/* CCI master 1: vendor qcom,camera@1, I2C standard mode */
++&cci_i2c1 {
++	clock-frequency = <100000>;
+ 
+-		/*
+-		 * The vendor reset line of this chip (camera2-reset-gpio,
+-		 * TLMM 48) belongs to the zxw_io node in gt6-zxw-io.dtsi, so
+-		 * this node has no reset-gpios property.
+-		 */
+-		lt8918: bridge@20 {
+-			compatible = "lontium,lt8918";
+-			reg = <0x20>;
+-			status = "disabled";
++	pr2000: video-decoder@5c {
++		compatible = "techpoint,pr2000";
++		reg = <0x5c>;
++		/* Vendor: pr2000-reset-gpio = <&tlmm 115 1> */
++		reset-gpios = <&tlmm 115 GPIO_ACTIVE_LOW>;
++		pinctrl-0 = <&gt6_pr2000_reset_default>;
++		pinctrl-names = "default";
+ 
+-			port {
+-				/*
+-				 * Missing: remote-endpoint to the CAMSS CSIPHY 2
+-				 * port. Vendor AIS configuration: 2 lanes,
+-				 * lane assignment 0x20.
+-				 */
+-				lt8918_out: endpoint {
+-					data-lanes = <1 2>;
+-					link-frequencies = /bits/ 64 <104755200>;
+-				};
++		port {
++			pr2000_out: endpoint {
++				data-lanes = <1 2>;
++				link-frequencies = /bits/ 64 <297000000>;
++				remote-endpoint = <&camss_csiphy1_ep>;
+ 			};
+ 		};
+ 	};
+-- 
+2.43.0
+

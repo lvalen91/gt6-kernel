@@ -1,0 +1,56 @@
+old source blob: f1806ed8c1cc48711f3e801d33eee8f49b3126ae (old patch 0003 index line: index 000000000..f1806ed8c)
+OLD BUILD gcc exit=0 warning_lines=0
+gcc FILE DIFFERENT
+gcc SEC .text EQUAL ef1dcddb590b9eb3
+gcc SEC .rodata EQUAL 2bfbaf5f74cf17af
+gcc SEC .data EQUAL e4d879a3407de578
+gcc SEC .init.text EQUAL c5f47cc0e41ca112
+gcc SEC .exit.text EQUAL 37876cafb02960cc
+gcc section content diff exit=0
+gcc disasm+reloc diff exit=0
+8c8
+<      4: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT    6 __initcall__kmod_lt8918__723_1198_lt8918_i2c_driver_init6
+---
+>      4: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT    6 __initcall__kmod_lt8918__723_1200_lt8918_i2c_driver_init6
+gcc symbol diff exit=1
+gcc reloc diff exit=0
+OLD BUILD llvm exit=0 warning_lines=0
+llvm FILE DIFFERENT
+llvm-objcopy: error: '/dev/stdout': Permission denied
+llvm-objcopy: error: '/dev/stdout': Permission denied
+llvm SEC .text EQUAL e3b0c44298fc1c14
+llvm-objcopy: error: '/dev/stdout': Permission denied
+llvm-objcopy: error: '/dev/stdout': Permission denied
+llvm SEC .rodata EQUAL e3b0c44298fc1c14
+llvm-objcopy: error: '/dev/stdout': Permission denied
+llvm-objcopy: error: '/dev/stdout': Permission denied
+llvm SEC .data EQUAL e3b0c44298fc1c14
+llvm-objcopy: error: '/dev/stdout': Permission denied
+llvm-objcopy: error: '/dev/stdout': Permission denied
+llvm SEC .init.text EQUAL e3b0c44298fc1c14
+llvm-objcopy: error: '/dev/stdout': Permission denied
+llvm-objcopy: error: '/dev/stdout': Permission denied
+llvm SEC .exit.text EQUAL e3b0c44298fc1c14
+152c152
+<  0960 385f5f37 32335f31 3139385f 6c743839  8__723_1198_lt89
+---
+>  0960 385f5f37 32335f31 3230305f 6c743839  8__723_1200_lt89
+llvm section content diff exit=1
+llvm disasm+reloc diff exit=0
+7c7
+<      3: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT     5 __initcall__kmod_lt8918__723_1198_lt8918_i2c_driver_init6
+---
+>      3: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT     5 __initcall__kmod_lt8918__723_1200_lt8918_i2c_driver_init6
+llvm symbol diff exit=1
+llvm reloc diff exit=0
+verify4 lt8918.c restored = project file
+llvm SEC .text EQUAL ea4f2383a3f571c3 size 5092
+llvm SEC .rodata EQUAL 60bc1c41b73bf16a size 1760
+llvm SEC .data EQUAL e4d879a3407de578 size 272
+llvm SEC .init.text EQUAL 18aaa2b97bec0e0e size 40
+llvm SEC .exit.text EQUAL 022d1f8a88b2242b size 36
+== pr2000.o: verify4 vs build-fix2 (gcc, llvm)
+f7c433ee691d6050d060344e0adbb0c84ffc477b0e625ae10f2c6c7f955a43d3  ~/kernel/review/build-verify4/gcc-y/drivers/media/i2c/pr2000.o
+1cedf0560994c4ea108771254630d51510be9977c9ee94dc9ff042263ea1418c  ~/kernel/review/build-fix2/gcc-y/drivers/media/i2c/pr2000.o
+e5781c74175b408d56b705e3023c72a039072f420a2ac6c6ec6ca07667d5535b  ~/kernel/review/build-verify4/llvm-y/drivers/media/i2c/pr2000.o
+e1a5fa5bc83c12573d1e09c0bd9f9770f27cd5d9545bcb4c95e9ac4133421e62  ~/kernel/review/build-fix2/llvm-y/drivers/media/i2c/pr2000.o

@@ -1,0 +1,345 @@
+### FILE 06_wdt_adc/adc_channels.tsv  (19 lines)
+    columns: C1=id | C2=channel id | C3=DT label | C4=pre-scaling | C5=hw-settle (us) | C6=ratiometric [FROZEN] | C7=stock scale function (vmlinux adc_chans_pmic5 index -> stock enum) | C8=upstream ADC5 macro / upstream adc5_chans_pmic name and scale | C9=file:line [FROZEN] | C10=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C11=command id [FROZEN]
+L2	id=C.00
+  C3	pm6125_vadc: vadc@3100, compatible "qcom,spmi-adc5", reg <0x3100 0x100>, interrupts <0 0x31 0 1> "eoc-int-en-set", qcom,adc-vdd-reference = <0x753> (1875), #io-channel-cells = 1, pinctrl-0 = camera_therm_default (no pins) + emmc_therm_default (gpio6 high-Z)
+  C8	upstream pm6125.dtsi pm6125_adc: adc@3100, compatible "qcom,spmi-adc5", reg <0x3100>, IRQ <0 0x31 0 EDGE_RISING>; no pinctrl; adc5_data_pmic full_scale_code_volt 0x70e4, full_scale_code_cur 0x2710
+L3	id=C.01
+  C7	5 = HW_CALIB_DEFAULT ("ref_gnd", pre idx 1, IIO type 0)
+  C8	ADC5_REF_GND 0x00; "ref_gnd" SCALE_HW_CALIB_DEFAULT; already in upstream pm6125.dtsi channel@0
+L4	id=C.02
+  C8	ADC5_1P25VREF 0x01; "vref_1p25" SCALE_HW_CALIB_DEFAULT; in upstream pm6125.dtsi channel@1
+L5	id=C.03
+  C7	8 = HW_CALIB_PMIC_THERM (uV/2 - 273150 mC; IIO type 9 temp)
+  C8	ADC5_DIE_TEMP 0x06; "die_temp" SCALE_HW_CALIB_PMIC_THERM (upstream enum value 9); in upstream pm6125.dtsi channel@6
+L6	id=C.04
+  C7	5 = HW_CALIB_DEFAULT (table pre idx 3)
+  C8	ADC5_VPH_PWR 0x83; "vph_pwr" SCALE_HW_CALIB_DEFAULT; in upstream pm6125.dtsi channel@83
+L7	id=C.05
+  C8	ADC5_VCOIN 0x85; "vcoin" SCALE_HW_CALIB_DEFAULT; in upstream pm6125.dtsi channel@85
+L8	id=C.06
+  C5	200 (0xc8; hw_settle index 2)
+  C7	7 = HW_CALIB_XOTHERM (LUT adcmap_100k_104ef_104fb_1875_vref)
+  C8	ADC5_XO_THERM_100K_PU 0x4c; "xo_therm" SCALE_HW_CALIB_XOTHERM; in upstream pm6125.dtsi channel@4c
+L9	id=C.07
+  C7	none: adc_chans_pmic5[0x18] is all zero (no name, info_mask 0, scale 0)
+  C8	ADC5_GPIO7 0x18 (1:1 mux; the 1/3 mux is ADC5_GPIO7_DIV3 0x98). Not in upstream adc5_chans_pmic
+L10	id=C.08
+  C8	ADC5_AMUX_THM1_100K_PU 0x4d; "amux_thm1_100k_pu" SCALE_HW_CALIB_THERM_100K_PULLUP; not in upstream pm6125.dtsi (board dts adds it, e.g. laurel-sprout channel@4d)
+L11	id=C.09
+  C8	ADC5_AMUX_THM2_100K_PU 0x4e; "amux_thm2_100k_pu" SCALE_HW_CALIB_THERM_100K_PULLUP; board dts adds it
+L12	id=C.10
+  C8	ADC5_GPIO1_100K_PU 0x52; "gpio1_100k_pu" SCALE_HW_CALIB_THERM_100K_PULLUP; board dts adds it
+L13	id=C.11
+  C8	ADC5_GPIO3_100K_PU 0x54; "gpio3_100k_pu" SCALE_HW_CALIB_THERM_100K_PULLUP; board dts adds it
+L14	id=C.12
+  C3	spmi_gpio_vadc_3 (ov2 node Amux4@chan95)
+  C7	5 = HW_CALIB_DEFAULT; vendor table entry name "spmi_gpio_vadc_3", pre idx 3, IIO type 0 (voltage)
+  C8	ADC5_GPIO4_DIV3 0x95. Not in upstream adc5_chans_pmic: upstream registers the channel with info_mask 0 (no read attribute) unless a table entry is added
+L15	id=C.13
+  C3	qcom,decimation, qcom,avg-samples, qcom,cal-val, qcom,scale-fn-type, qcom,lut-index: not set on any channel
+  C7	stock default decimation index 2 (840) when the property is absent; scale from the table when qcom,scale-fn-type is absent
+  C8	upstream ADC5_DECIMATION_DEFAULT 2, VADC_DEF_AVG_SAMPLES 0, cal_val ADC5_TIMER_CAL
+L16	id=C.14
+  C2	scale enum
+  C3	stock enum numbering (from qcom_vadc_hw_scale jump table): 5 default, 6 therm 100k (LUT), 7 XO therm (same LUT), 8 PMIC die temp (-273150), 9 current (full_scale_code_cur), 10 PM5 chg temp (377500 - v/4), 11 PM5 SMB temp (419400 - v*100/356), 12/13/14 batt therm 100k/30k/400k (lut_table_100/30/400), 15 other
+  C7	stock numbers 8-15 differ from upstream enum (upstream: 8 THERM_100K_PU_PM7, 9 PMIC_THERM, 10 PMIC_THERM_PM7, 11 PM5_CHG_TEMP, 12 PM5_SMB_TEMP). The GT6 DT sets no qcom,scale-fn-type, so the difference has no DT effect
+  C8	upstream enum vadc_scale_fn_type
+L17	id=C.15
+  C3	adcmap_100k_104ef_104fb_1875_vref: 34 points, 1831000 uV/-40000 mC to 46000 uV/125000 mC; out-of-range result 125000
+  C7	equal to upstream table (upstream stores mV; values x1000 are equal)
+  C8	upstream adcmap_100k_104ef_104fb_1875_vref
+L18	id=C.16
+  C3	IIO device iio:device0 name 1c40000.qcom,spmi:qcom,pm6125@0:vadc@3100; driver qcom-spmi-adc5.c bound; IRQ pm-adc5 count 838 on CPU0
+L19	id=C.17
+  C3	Which board net and part connect to each AMUX/GPIO thermistor input on the GT6 unit
+### FILE 06_wdt_adc/adc_thermal_zones.tsv  (12 lines)
+    columns: C1=id | C2=zone | C3=sensor / channel | C4=trips (temperature mC, hysteresis, type) | C5=cooling maps | C6=governor / polling | C7=file:line [FROZEN] | C8=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C9=command id [FROZEN]
+L2	id=Z.00
+  C2	(sensor node) pm6125_adc_tm: adc_tm@3500
+  C3	compatible "qcom,adc-tm5", reg <0x3500 0x100>, IRQ <0 0x35 0 1> "thr-int-en", #thermal-sensor-cells 1, io-channels 0x4d 0x4e 0x4c; children rf_pa0_therm 0x4d, quiet_therm 0x4e, xo_therm 0x4c (ratiometric, 200 us)
+  C6	driver ops adc_tm_ops = get_temp + set_trip_temp (HW thresholds)
+L3	id=Z.01
+  C2	(sensor node) pm6125_adc_tm_iio: adc_tm@3400
+  C3	compatible "qcom,adc-tm5-iio", reg <0x3400 0x100>, no IRQ, #thermal-sensor-cells 1, io-channels 0x52 0x54; children camera_flash_therm 0x52, emmc_ufs_therm 0x54 (ratiometric, 200 us)
+  C6	driver ops adc_tm_ops_iio = get_temp only (IIO read, no HW threshold)
+L4	id=Z.02
+  C4	125000, 1000, passive (active-config0)
+  C6	user_space; polling-delay 0; wake-capable-sensor
+L5	id=Z.03
+  C6	user_space; polling-delay 5000 ms
+L6	id=Z.04
+  C6	user_space; polling-delay 0
+L7	id=Z.05
+  C6	user_space; polling-delay 5000 ms
+L8	id=Z.06
+  C6	user_space; polling-delay 5000 ms
+L9	id=Z.07
+  C2	quiet-therm-step (disabled on GT6)
+  C4	batt-trip0 45000/2000; gold-trip 46000/0; modem-trip0 46000/4000; batt-trip1 47000/2000; modem-trip1 48000/2000; skin-gpu-trip 48000/0; batt-trip2 49000/2000; modem-trip2 50000/2000; batt-trip3 51000/2000; silver-trip 52000/0; modem-trip3 52000/2000; cx-emer-trip 52000/4000; all passive
+  C5	gold-trip -> CPU4-7 (0xffffffff, max-5); silver-trip -> CPU0-3 (0xffffffff, max-6); skin-gpu-trip -> msm_gpu (0xffffffff, max-3); modem-trip1/2/3 -> modem_pa 1/2/3; modem-trip0 -> modem_proc 1; modem-trip3 -> modem_proc 3; cx-emer-trip -> msm_gpu max, msm_cdsp_rm 4
+  C6	step_wise; polling-delay-passive 2000 ms. ov2 fragment@14 sets status = "disabled"
+L10	id=Z.08
+  C2	quiet-therm-step runtime
+  C3	not registered
+L11	id=Z.09
+  C2	runtime zone set
+  C3	thermal_zone1 rf-pa0-therm-adc, zone2 quiet-therm-adc, zone3 xo-therm-adc, zone4 camera-ftherm-adc, zone5 emmc-ufs-therm-adc; each has trip_point_0 = 125000 passive, mode enabled
+L12	id=Z.10
+  C2	upstream equivalent
+  C3	Upstream qcom-spmi-adc-tm5 has 8 channels (reg 0-7) per adc-tm block, each with io-channels to the ADC. One adc-tm@3500 node can hold all 5 GT6 thermistors. Upstream has no "qcom,adc-tm5-iio" and no node at 0x3400
+### FILE 06_wdt_adc/feeds_next_items.tsv  (16 lines)
+    columns: C1=id | C2=next step | C3=item | C4=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C5=evidence | C6=command id [FROZEN]
+L2	id=F.01
+  C3	Stock zone pm6125-tz reads TSENS0 sensor 6 (not the PMIC). Trips 95000/120000/145000 passive, step_wise. Port it as a TSENS sensor 6 zone, not as a temp-alarm zone.
+L3	id=F.02
+  C2	step 7 cpufreq cooling
+  C3	Stock thermal bind arithmetic: upper/lower 0xffffffff -> max_state (upper) or 0 (lower); value >= 0xfffffffe - max_state -> max_state + value - 0xfffffffe. So 0xfffffffe = max_state, 0xfffffffd = max_state - 1, 0xfffffff9 = max - 5, 0xfffffff8 = max - 6, 0xfffffffb = max - 3.
+  C5	re_drivers/inputs/vmlinux54.elf thermal_zone_bind_cooling_device VA ffffff8008c44bc4-ffffff8008c44c24 (file off 0xbc4e04-0xbc4e64); work_p06/out/V_tz_bind.dis
+L4	id=F.03
+  C2	step 7 cpufreq cooling
+  C3	pm6125-tz maps (ov2): trip0 95 C -> CPU0..CPU7 at max_state-1; trip1 120 C -> CPU1..CPU7 at max_state. Runtime max_state = 8 for each thermal-cpufreq-N, so trip0 = state 7 and trip1 = state 8.
+L5	id=F.04
+  C3	quiet-therm-step (skin zone with CPU/GPU/modem/CDSP maps on ADC 0x4e) is disabled by ov2 fragment@14 and absent at runtime. Do not port its cooling maps for GT6.
+L6	id=F.05
+  C3	The 5 ADC zones have no cooling maps and use the user_space governor in stock. They do not drive cpufreq.
+L7	id=F.06
+  C2	step 7 thermal (CAUTION)
+  C3	camera-ftherm-adc reads 119.4-119.5 C at both captures. A "critical" trip at 125000 (as in upstream laurel-sprout/pdx201) gives only about 5.5 C margin and can cause an orderly shutdown on a false reading.
+  C5	runtime_values.tsv RV.09-RV.15; ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125-xiaomi-laurel-sprout.dts:86-96
+L8	id=F.07
+  C3	Upstream pm6125-thermal (temp-alarm + die temp) exists in pm6125.dtsi. Stock has no working temp-alarm zone (probe fails). Upstream zone has no cooling maps.
+L9	id=F.08
+  C3	Upstream sm6125.dtsi has no tsens node and no thermal-zones. Step 7 must add them (stock tsens0 at 0x4410000, "qcom,sm6150-tsens", IRQs SPI 275 and SPI 190).
+L10	id=F.09
+  C3	Runtime has zone lmh-dcvs-00 (75000, trip 95000). This is an LMh zone, not ADC. Lead only for step 7.
+L11	id=F.10
+  C3	None. The DTs have no bat_therm, batt_therm, chg_temp, qpnp-qg or qpnp-smb5 node. Kernel config still has CONFIG_QPNP_QG=y and CONFIG_QPNP_SMB5=y (no DT user).
+L12	id=F.11
+  C3	No display thermistor ADC channel. Display temperature zones in stock are TSENS (display-usr, display-step, display-lowf).
+L13	id=F.12
+  C3	One camera thermistor input: camera_flash_therm, ADC 0x52 (ADC5_GPIO1_100K_PU), zone camera-ftherm-adc. Stock pinctrl state has no pins; runtime value is abnormal (F.06).
+L14	id=F.13
+  C3	emmc_ufs_therm, ADC 0x54 (ADC5_GPIO3_100K_PU), PMIC gpio6 high-Z, zone emmc-ufs-therm-adc.
+L15	id=F.14
+  C2	kernel config / userspace
+  C3	Stock WDT runs in suspend (wakeup-enable) and is petted by a kernel thread every 9.36 s. Upstream qcom-wdt needs a userspace pet (or watchdog core handling when the HW runs at boot) and default timeout 30 s.
+L16	id=F.15
+  C3	Unknown input 0x95 (spmi_gpio_vadc_3, 1/3 divider voltage) has no in-kernel consumer in stock. Its user and meaning are UNKNOWN.
+  C5	work_p06/out/A07_string_xrefs.out (only adc_chans_pmic5 points to the string); A08_adrp_spmi_gpio_vadc_3.out (0 code refs)
+### FILE 06_wdt_adc/method.tsv  (35 lines)
+    columns: C1=command id [FROZEN] | C2=command [FROZEN] | C3=exit code [FROZEN] | C4=output path [FROZEN] | C5=note
+L2	id=KEY
+  C5	re_drivers/... and captures/... are relative to /Volumes/stuff/projects/GT6_capture_20261209. work_p06/... is relative to <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/. Scripts in work_p06/bin (kdis.py, kv.py, dtsparse.py, adrpscan2.py copied from work_p05; adcchans.py, gen_tables.py new). All Python ran with python3 -I.
+L3	id=KEY
+  C5	RAW = DT, config or vmlinux opened by this agent. RUNTIME = capture under captures/ (provenance UNVERIFIED). DOC = pristine ACK 6.18 tree, git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, read with limactl shell gt6-dev git show HEAD:<path> (the work tree has local edits; HEAD only). CALC = arithmetic. INFERENCE gives its basis. UNKNOWN = no evidence.
+L4	id=KEY
+  C5	vmlinux54.elf 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04; kallsyms_54.map b7940a4f30b565f107f9ef64701077925fbb9eb71fc0e4ea68ec598dbad1b7dd; ov2.dts 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c; base_dtb0.dts d4c61006b64a2220406d4d3bbf0dcc422903f143c3fedac873633b9d186ce2d3; kernel_54.config fa6dbf8e167cb969535f1f889e56268d2665f79f75de2784f00bfefa37b52e63 (re_drivers/inputs/SHA256SUMS.tsv). Upstream exports: work_p06/ack/SHA256SUMS.tsv.
+L5	id=KEY
+  C5	File offsets come from the ELF program headers (kv.v2o). For .text and .rodata, offset = VA - 0xffffff800807fdc0. For .data (WDT_HZ, adc_tm_ops, .compoundliteral) the delta is different; use the listed offset. Pointer tables use .rela.dyn R_AARCH64_RELATIVE addends (kv.ptr). List: work_p06/out/V00_offsets.out.
+L6	id=C01
+  C5	watchdog node lines 3711-3721
+L7	id=C02
+  C5	ADC, ADC-TM, temp-alarm, PMIC GPIO pinctrl nodes
+L8	id=C03
+  C5	thermal zones on ADC-TM and pm6125-tz
+L9	id=C04
+  C5	ov2 fragment@0 (pm6125-tz maps), @13 (chan 0x95), @14 (quiet-therm-step disabled)
+L10	id=C05
+  C5	cooling and sensor phandle resolution
+L11	id=C06
+  C5	config lines
+L12	id=R01
+  C5	zone temps and IIO name
+L13	id=R02
+  C5	zone temps, trips, cooling devices
+L15	id=R04
+  C5	bound drivers
+L16	id=R05
+  C5	SPMI devices, iomem
+L20	id=V04
+  C5	struct adc5_channels {name ptr, prescale idx, type, info_mask, scale_fn}, 32 bytes
+L22	id=V06
+  C5	adc_probe channel parse
+L23	id=V07
+  C5	scale cases 5-15
+L24	id=V08
+  C5	first compare attempt failed with ValueError (parse); the second parse with regex ran with exit 0
+L27	id=V11
+  C5	only xo_therm and spmi_gpio_vadc_3 exist as strings; 0 code references to spmi_gpio_vadc_3
+L28	id=V12
+  C5	thermal_zone_bind_cooling_device limits
+L30	id=U00
+  C5	HEAD 58e1a36bc54cdd07a88ad6196c92340ba2797a9f; files: sm6125.dtsi, pm6125.dtsi, sm6125-sony-xperia-seine-pdx201.dts, sm6125-xiaomi-ginkgo.dts, sm6125-xiaomi-laurel-sprout.dts, qcom-spmi-adc5.c, qcom-vadc-common.c, qcom-vadc-common.h, qcom-spmi-adc-tm5.c, qcom-spmi-temp-alarm.c, qcom,spmi-vadc.h, qcom-wdt.c, qcom-wdt.yaml, qcom,spmi-vadc.yaml, qcom-spmi-adc-tm5.yaml, qcom,spmi-temp-alarm.yaml
+L31	id=U01
+  C5	thermal-zones.yaml:55 name pattern; Kconfig lines
+L32	id=A01-A16
+  C5	A01 1, A02 1, A03 1, A04 1, A05 1, A06 0 (binary match only; superseded by A06b), A06b 0, A07 1, A08 1, A09 1, A10 1, A11 1, A12 1, A13 1, A14 1, A15 1, A16 0
+L33	id=N01
+  C5	FAILED as a search: the file contains a non-text byte and ugrep skipped it. A06b with /usr/bin/grep -a replaces it.
+L34	id=N02
+  C5	FAILED: zsh did not split words. Re-run in bash -c (V01).
+L35	id=NOTRUN
+  C5	NOT RUN: not necessary for the claims in this step.
+### FILE 06_wdt_adc/runtime_values.tsv  (20 lines)
+    columns: C1=id | C2=sensor / zone | C3=value (mC unless noted) | C4=capture | C5=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C6=evidence | C7=command id [FROZEN]
+L2	id=RV.00
+  C2	capture time stamps
+  C3	hwscan: device clock 2026-01-22T01:37:04Z (21_thermal_sensors.txt:2); gap: host_utc 2026-12-13T02:37:15Z (05_thermal.txt:1)
+L3	id=RV.01
+  C2	pm6125-tz (TSENS sensor 6)
+L4	id=RV.02
+  C2	pm6125-tz (TSENS sensor 6)
+L15	id=RV.13
+  C2	camera-ftherm-adc input voltage
+  C3	approximately 53.8 mV for 119528 mC (LUT points 62000 uV/115000 and 53000 uV/120000, linear)
+L16	id=RV.14
+  C2	camera-ftherm-adc thermistor resistance
+  C3	approximately 3.0 kOhm (100 kOhm pull-up, ratiometric to 1.875 V: 100k*0.0538/(1.875-0.0538))
+L17	id=RV.15
+  C2	camera-ftherm-adc meaning
+  C3	The input is near 0 V at both captures. The reading does not follow the other 4 thermistors (25-35 C). The pin state is not a 100 kOhm NTC at board temperature. An open input would read -40 C, not 119 C.
+L18	id=RV.16
+  C2	ADC voltage channels (vph_pwr, vcoin, ref_gnd, vref_1p25, die_temp, 0x95, 0x18)
+  C3	not captured
+  C6	grep -n "in_voltage\|in_temp\|_raw\|_input" captures/aucar_runtime/field_20261213_hwscan/hwscan/21_thermal_sensors.txt exit 1 (ABS.out A11)
+L19	id=RV.17
+  C2	IRQ counts
+L20	id=RV.18
+  C2	cpufreq cooling devices
+  C3	thermal-cpufreq-0..7 cur 0 max 8; thermal-devfreq-0 max 6; modem_pa max 3; modem_proc max 3; cdsp max 10
+### FILE 06_wdt_adc/temp_alarm.tsv  (14 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=T.01
+  C2	Stock node pm6125_tz: qcom,temp-alarm@2400, compatible "qcom,spmi-temp-alarm", reg <0x2400 0x100>, interrupts <0 0x24 0 1> (SPMI periph 0x24, edge rising), #thermal-sensor-cells 0, qcom,temperature-threshold-set = <1>. No io-channels.
+L3	id=T.02
+  C2	No thermal zone uses pm6125_tz (phandle 0x22b).
+  C4	grep -n "thermal-sensors = <0x22b" re_drivers/inputs/base_dtb0.dts exit 1 (ABS.out A05)
+L4	id=T.03
+  C2	The zone pm6125-tz (label pm6125_temp_alarm) uses thermal-sensors = <0x23 0x06>. Phandle 0x23 is tsens0 (tsens@4410000, "qcom,sm6150-tsens"). The zone reads TSENS sensor 6, not the PMIC temp alarm.
+L5	id=T.04
+  C2	pm6125-tz trips: trip0 95000 passive, trip1 120000 passive, trip2 145000 passive, hysteresis 0; governor step_wise; polling 0; wake-capable-sensor.
+L6	id=T.05
+  C2	ov2 fragment@0 adds cooling maps to pm6125-tz: trip0 -> CPU0..CPU7 with <0xfffffffd 0xfffffffd>; trip1 -> CPU1..CPU7 with <0xfffffffe 0xfffffffe>. CPU0 has no trip1 map.
+L7	id=T.06
+  C2	Driver qpnp_tm_probe reads qcom,temperature-threshold-set, requests IRQ, runs qpnp_tm_init (register writes), then calls devm_thermal_zone_of_sensor_register; on failure it prints "failed to register sensor" and the probe fails.
+  C4	re_drivers/inputs/vmlinux54.elf qpnp_tm_probe VA ffffff8008c4d5a8-ffffff8008c4d7bc (file off 0xbcd7e8-0xbcd9fc)
+L8	id=T.07
+  C2	Runtime: device 1c40000.qcom,spmi:qcom,pm6125@0:qcom,temp-alarm@2400 has no driver (drv= empty). No temp-alarm IRQ in /proc/interrupts.
+  C4	captures/aucar_runtime/field_20261213_hwscan/hwscan/25_platform_devices.txt:38; grep -a on 24_interrupts.txt/26_bound_drivers.txt (ABS.out A06b)
+L9	id=T.08
+  C2	The temp-alarm probe fails at sensor registration because no zone references it. The HW init in qpnp_tm_init runs before that failure, so the HW thresholds stay set.
+L10	id=T.09
+  C2	Threshold maps in vmlinux (mC, stage1/2/3): gen1 set0 105/125/145, set1 110/130/150, set2 115/135/155, set3 120/140/160; gen2 set0 90/110/140, set1 95/115/145, set2 100/120/150, set3 105/125/155. gen2 is used when subtype = 9 and dig_major != 0.
+  C4	re_drivers/inputs/vmlinux54.elf temp_map_gen2_v1 VA ffffff8009605f48 (file off 0x1586188), temp_map_gen1 VA ffffff8009605fa8 (file off 0x15861e8); map select VA ffffff8008c4d70c (file off 0xbcd94c)
+L11	id=T.10
+  C2	The PM6125 temp-alarm subtype and dig_major on the GT6 unit; therefore the active threshold map (gen1 set1 or gen2 set1).
+  C4	no register dump in scope
+L12	id=T.11
+  C2	Upstream pm6125.dtsi has pm6125_temp: temp-alarm@2400 with io-channels = <&pm6125_adc ADC5_DIE_TEMP>, io-channel-names "thermal", and zone pm6125-thermal (polling-delay-passive 100; trips 95000 passive, 115000 hot, 145000 critical). No change is necessary for 6.18.
+L13	id=T.12
+  C2	Upstream qcom-spmi-temp-alarm gets the "thermal" IIO channel (die temp) and matches "qcom,spmi-temp-alarm".
+L14	id=T.13
+  C2	Name conflict for step 7: stock "pm6125-tz" is a TSENS sensor 6 zone; upstream "pm6125-thermal" is the PMIC temp-alarm zone. They are different sensors.
+### FILE 06_wdt_adc/upstream_618.tsv  (49 lines)
+    columns: C1=id | C2=kind (HAVE/MISSING/ADD/LINE) [FROZEN] | C3=target | C4=content | C5=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C6=evidence | C7=command id [FROZEN]
+L2	id=U.01
+  C4	pm6125_adc adc@3100 "qcom,spmi-adc5" with channels 0x00, 0x01, 0x06, 0x83, 0x85, 0x4c (same pre-scaling, settle and ratiometric as stock).
+L3	id=U.02
+  C4	pm6125_adc_tm adc-tm@3500 "qcom,spmi-adc-tm5", IRQ <0 0x35 0 EDGE_RISING>, #thermal-sensor-cells 1, status disabled, no channels.
+L4	id=U.03
+  C4	pm6125_temp temp-alarm@2400 with die-temp IIO channel and zone pm6125-thermal (95000 passive, 115000 hot, 145000 critical).
+L5	id=U.04
+  C4	qcom-spmi-adc5.c (match "qcom,spmi-adc5"), qcom-spmi-adc-tm5.c (match "qcom,spmi-adc-tm5"), qcom-spmi-temp-alarm.c, qcom-wdt.c (match "qcom,kpss-wdt"). Kconfig: QCOM_SPMI_ADC5, QCOM_SPMI_ADC_TM5, QCOM_SPMI_TEMP_ALARM, QCOM_WDT, QCOM_TSENS.
+L6	id=U.05
+  C4	No watchdog node, no tsens node, no thermal-zones in sm6125.dtsi.
+L7	id=U.06
+  C4	No qcom,apss-wdt-sm6125 enum entry.
+L8	id=U.07
+  C4	No adc5_chans_pmic entry for ADC5_GPIO4_DIV3 (0x95) or ADC5_GPIO7 (0x18).
+L9	id=U.08
+  C4	No node for the stock adc_tm@3400 ("qcom,adc-tm5-iio"). Not necessary: adc-tm@3500 has 8 channels.
+L10	id=U.09
+  C4	Add "- qcom,apss-wdt-sm6125" after line 41 ("- qcom,apss-wdt-sm6115").
+L11	id=U.10
+  C4	Watchdog node: insert in /soc after apps_smmu and before apcs_glb: mailbox@f111000 (address order).
+L19	id=U.11
+  C3	<GT6 board dts>
+  C4	ADC channels for the 4 board thermistors and the 0x95 input. Use node names channel@<reg>.
+L29	id=U.12
+  C3	<GT6 board dts>
+  C4	Do not add channel 0x18 (vadc_pm_gpio7): the stock kernel has no table entry for it, so the stock channel is not readable, and no consumer exists.
+L32	id=U.14
+  C4	Line in adc5_chans_pmic[]: [ADC5_GPIO4_DIV3] = ADC5_CHAN_VOLT("gpio4_div3", 1, SCALE_HW_CALIB_DEFAULT) — only when a consumer must read 0x95. Prescale index 1 = 1/3 (same as vph_pwr).
+L33	id=U.15
+  C3	<GT6 board dts>
+  C4	adc-tm channels (all on adc-tm@3500).
+L42	id=U.16
+  C3	<GT6 board dts>
+  C4	Thermal zones. Zone names must match ^[a-zA-Z][a-zA-Z0-9-]{1,10}-thermal$, so camera-ftherm-adc and emmc-ufs-therm-adc get new names.
+L48	id=U.17
+  C3	stock-only behaviour
+  C4	Stock zone properties thermal-governor, wake-capable-sensor and polling-delay 5000 have no upstream DT equivalent in these zones; upstream adc-tm5 uses threshold IRQs.
+L49	id=U.18
+  C3	kernel config 6.18
+  C4	Needed symbols: CONFIG_WATCHDOG, CONFIG_QCOM_WDT, CONFIG_QCOM_SPMI_ADC5, CONFIG_QCOM_SPMI_ADC_TM5, CONFIG_QCOM_SPMI_TEMP_ALARM.
+### FILE 06_wdt_adc/watchdog.tsv  (26 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=W.01
+  C2	The stock DT has one APSS watchdog node: label wdog, path /soc/qcom,wdt@f017000, compatible "qcom,msm-watchdog", reg <0xf017000 0x1000>, reg-names "wdt-base".
+L3	id=W.02
+  C2	interrupts = <0 3 0>, <0 4 0>: GIC SPI 3 and GIC SPI 4, trigger cell 0 (IRQ_TYPE_NONE) in the DT.
+L5	id=W.04
+  C2	Flags qcom,ipi-ping and qcom,wakeup-enable are present. qcom,scandump-sizes = <0x40000>.
+L6	id=W.05
+  C2	The overlay ov2.dts does not change the watchdog node.
+  C4	grep -n -i "wdt\|watchdog" re_drivers/inputs/ov2.dts exit 1 (work_p06/out/ABS.out A01)
+L7	id=W.06
+  C2	Kernel config: CONFIG_QCOM_WATCHDOG_V2=y, CONFIG_QCOM_FORCE_WDOG_BITE_ON_PANIC=y, CONFIG_QCOM_WDOG_IPI_ENABLE not set, CONFIG_WATCHDOG not set.
+L8	id=W.07
+  C2	Driver msm_watchdog_v2: msm_watchdog_probe parses qcom,bark-time (pdata +0x2c), qcom,pet-time (+0x28), qcom,ipi-ping (+0x38), qcom,wakeup-enable (+0x39), qcom,scandump-sizes; irq index 0 -> +0x30 (bark), irq index 1 -> +0x34 (bite).
+  C4	re_drivers/inputs/vmlinux54.elf msm_watchdog_probe VA ffffff80085e34c4-ffffff80085e3588 (file off 0x563704-0x5637c8); kallsyms_54.map
+L9	id=W.08
+  C2	Register map (offsets from wdt-base): WDT0_RST +0x4, WDT0_EN +0x8, WDT0_STS +0xc, WDT0_BARK_TIME +0x10, WDT0_BITE_TIME +0x14. The bite dump string names them "STS, CTL, BARK TIME, BITE TIME" in read order +0xc, +0x8, +0x10, +0x14.
+  C4	re_drivers/inputs/vmlinux54.elf msm_trigger_wdog_bite VA ffffff80085e3178 (file off 0x5633b8), format string VA ffffff800994b69b (file off 0x18cb8db)
+L10	id=W.09
+  C2	Tick rate WDT_HZ = 32765 (global u32).
+  C4	re_drivers/inputs/vmlinux54.elf WDT_HZ VA ffffff800a0adfe0 (file off 0x1dcb6c0)
+L11	id=W.10
+  C2	Init sequence in probe: BARK_TIME = WDT_HZ*bark_ms/1000; BITE_TIME = BARK_TIME + 3*WDT_HZ; EN = 3 when wakeup-enable is set, else 1; RST = 1.
+  C4	re_drivers/inputs/vmlinux54.elf msm_watchdog_probe VA ffffff80085e3c68-ffffff80085e3e14 (file off 0x563ea8-0x564054)
+L12	id=W.11
+  C2	With the GT6 values: BARK_TIME = 491475 ticks (15.0 s), BITE_TIME = 589770 ticks (18.0 s), EN = 3.
+L13	id=W.12
+  C2	The pet thread watchdog_kthread reads WDT0_STS (+0xc), then writes 1 to WDT0_RST (+0x4). It sends keep_alive_response IPIs to online CPUs when pdata +0x38 (ipi-ping) is set.
+  C4	re_drivers/inputs/vmlinux54.elf watchdog_kthread VA ffffff80091ed690, ffffff80091ed7c8-ffffff80091ed87c (file off 0x116d8d0, 0x116da08-0x116dabc)
+L14	id=W.13
+  C2	Bark IRQ: per-CPU request (__request_percpu_irq, handler wdog_ppi_bark) when the IRQ is a PPI, else request_irq with handler wdog_bark_handler. Both use the name "apps_wdog_bark". The driver does not request the bite IRQ (index 1).
+  C4	re_drivers/inputs/vmlinux54.elf msm_watchdog_probe VA ffffff80085e3730-ffffff80085e37fc (file off 0x563970-0x563a3c)
+L15	id=W.14
+  C2	Suspend: write RST = 1; when wakeup-enable is set, the WDT stays enabled. Resume with wakeup-enable: write RST = 1 only. Without wakeup-enable: suspend writes EN = 0; resume writes EN = 1 and RST = 1.
+  C4	re_drivers/inputs/vmlinux54.elf msm_watchdog_suspend VA ffffff80085e46c0, msm_watchdog_resume VA ffffff80085e4780 (file off 0x564900, 0x5649c0)
+L16	id=W.15
+  C2	Runtime: driver msm_watchdog is bound to f017000.qcom,wdt.
+L17	id=W.16
+  C2	Runtime: IRQ "apps_wdog_bark" is mpm-gic hwirq 35 (= GIC SPI 3), type Edge, count 0 on all 8 CPUs.
+L18	id=W.17
+  C2	Runtime: no IRQ line with "bite" in /proc/interrupts.
+  C4	grep -n -i bite captures/aucar_runtime/field_20261213_hwscan/hwscan/24_interrupts.txt exit 1 (ABS.out A13)
+L19	id=W.18
+  C2	Runtime: iomem has 0f017000-0f017fff : msm-watchdog.
+L20	id=W.19
+  C2	Upstream 6.18 qcom-wdt uses the same kpss register layout: RST 0x4, EN 0x8, STS 0xC, BARK_TIME 0x10, BITE_TIME 0x14.
+L21	id=W.20
+  C2	Upstream match_data_kpss: pretimeout = true, max_tick_count = 0xFFFFF. With sleep_clk 32764 Hz, max_timeout = 32 s; the default timeout is min(max_timeout, 30) = 30 s.
+L22	id=W.21
+  C2	Upstream qcom-wdt requests IRQ index 0 as "wdt_bark" (pretimeout) and needs one clock (devm_clk_get_enabled).
+L23	id=W.22
+  C2	Upstream sm6125.dtsi has no watchdog node at 0xf017000.
+  C4	grep -n "f017000\|watchdog\|wdt" ack/arch_arm64_boot_dts_qcom_sm6125.dtsi exit 1 (ABS.out A02)
+L24	id=W.23
+  C2	The upstream binding has no "qcom,apss-wdt-sm6125" compatible. The enum has qcom,apss-wdt-sm6115 with fallback qcom,kpss-wdt.
+  C4	ACK 6.18 git 58e1a36 HEAD:Documentation/devicetree/bindings/watchdog/qcom-wdt.yaml:16-46; grep -n sm6125 on qcom-wdt.yaml and qcom-wdt.c exit 1 (ABS.out A03)
+L25	id=W.24
+  C2	Behaviour difference: upstream qcom-wdt has no wakeup-enable mode and no IPI ping. The stock WDT stays armed in suspend (EN = 3).
+L26	id=W.25
+  C2	The bite IRQ trigger type (SPI 4) is not known from a runtime source. The stock DT gives IRQ_TYPE_NONE.

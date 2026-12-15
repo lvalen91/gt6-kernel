@@ -1,0 +1,89 @@
+test id	driver	test	result PASS/FAILED/NOT RUN	evidence log:line	command id
+ENV01	all	Sanitizer kernel build (KASAN generic inline, UBSAN bounds+shift, PROVE_LOCKING, DEBUG_ATOMIC_SLEEP, DEBUG_OBJECTS, KMEMLEAK, FAILSLAB, GPIO_SIM, I2C_SLAVE, OF_OVERLAY, 4 drivers =m), W=0 driver warnings	PASS	logs/C001.log (option states); logs/C003.log (no "warning:" line)	C001;C003
+ENV02	all	KCSAN	NOT RUN	KCSAN and KASAN cannot be enabled together; lockdep (PROVE_LOCKING) was selected (logs/C001.log "KCSAN=undef")	C001
+ENV03	harness	Harness modules gt6sim_i2c, gt6sim_cam, gt6sim_drm build with W=1	PASS	logs/C005.log (no warning line)	C005
+ENV04	all	Smoke boot: all drivers probe against the models, 0 sanitizer reports	PASS	logs/smoke.out (dmesg lines, "sanitizer reports: 0"); results/smoke.out	C008
+P01	pr2000	Probe, chip ID 0x2000 from the model, subdev node	PASS	logs/results/sensors_nominal.out:3	C013
+P02	pr2000	50 modprobe/rmmod cycles, kmemleak scan	PASS	logs/results/sensors_nominal.out:90	C013
+P03	pr2000	20 unbind/bind cycles through sysfs	PASS	logs/results/sensors_nominal.out:87	C013
+P04	pr2000	Runtime PM: autosuspend after probe, reset asserted, supply off, resume on query	PASS	logs/results/sensors_nominal.out:6	C013
+P05	pr2000	Stream on/off through s_stream, runtime PM active while streaming	PASS	logs/results/sensors_nominal.out:9	C013
+P06	pr2000	v4l2-compliance -u on the subdev node	PASS	logs/results/sensors_nominal.out:85-86 (44 tests, 0 failed, 0 warnings)	C013
+P07	pr2000	Wrong chip ID 0x2001	PASS	logs/results/sensors_faults.out:100 (probe fails, "unexpected chip ID 0x2001")	C028
+P08	pr2000	No signal at probe: first usable mode (NTSC, 720x240 field format)	PASS	logs/results/p08.out:2 (run 1 logs/results/sensors_faults.out:104 FAILED: harness, no subdev node without LT8918)	C033
+P09	pr2000	Detection codes of page 0 regs 0x00/0x01 (NTSC, PAL, AHD 720p25/30/60, 1080p25/30, bad codes) through QUERYSTD and QUERY_DV_TIMINGS	PASS	logs/results/sensors_nominal.out:178-188 (0 sanitizer; 1080p gives ERANGE with 2 lanes, as D32)	C013
+P10_5	pr2000	I2C -EIO at transfer N = 1..38 of probe	PASS	logs/results/sensors_faults.out:40 (38/38 probe failures, clean probe after, 0 sanitizer)	C028
+P10_110	pr2000	I2C -ETIMEDOUT at transfer N = 1..38 of probe	PASS	logs/results/sensors_faults.out:79	C028
+P11	pr2000	I2C -EIO at transfer N = 1..218 of stream on	PASS	logs/results/sensors_faults.out:82 (218/218 start errors, runtime PM balanced)	C028
+P12	pr2000	S_STD while streaming gives EBUSY; S_STD idle	PASS	logs/results/sensors_nominal.out:191-192 (function); the same step gives a lockdep WARNING, see P12W	C013
+P12W	pr2000	Sanitizer state during S_STD	FAILED	logs/console_sensors_nominal_run2.log:804 and :845 "WARNING ... include/media/v4l2-subdev.h:1809 pr2000_s_std" (finding F01)	C013
+P13	pr2000	VIDIOC_SUBDEV_QUERYSTD with a PAL signal in the model	FAILED	logs/results/sensors_nominal.out:189-190 "Video Standard = 0x00000000" (finding F02)	C013
+P14	pr2000	VIDIOC_SUBDEV_S_DV_TIMINGS sanitizer state	FAILED	logs/console_p14.log:340 "WARNING ... v4l2-subdev.h:1809 pr2000_s_dv_timings" (finding F01)	C043
+P15	pr2000	QUERYSTD while streaming with an input change: register writes	PASS	logs/results/p14.out:11 (6 register writes while streaming; finding F03)	C043
+C01	pr2000+lt8918	Concurrent QUERYSTD, G_FMT, input_status and stream on/off (lockdep)	PASS	logs/results/sensors_nominal.out:196	C013
+L01	lt8918	Probe, chip ID 0x1603 (16-bit read) from the model, subdev node	PASS	logs/results/sensors_nominal.out:91	C013
+L02	lt8918	50 modprobe/rmmod cycles, kmemleak scan	PASS	logs/results/sensors_nominal.out:177	C013
+L03	lt8918	20 unbind/bind cycles	PASS	logs/results/sensors_nominal.out:174	C013
+L04	lt8918	Runtime PM after probe and after g_input_status	PASS	logs/results/sensors_nominal.out:93	C013
+L05	lt8918	Stream on/off (normal mode)	PASS	logs/results/sensors_nominal.out:96	C013
+L06	lt8918	v4l2-compliance -u on the subdev node	PASS	logs/results/sensors_nominal.out:172-173 (44 tests, 0 failed)	C013
+L07	lt8918	Wrong chip ID 0x1604	PASS	logs/results/sensors_faults.out:102	C028
+L09	lt8918	Test pattern control, EBUSY while streaming, input_status with and without a model signal	PASS	logs/results/sensors_nominal.out:194-195	C013
+L10_5	lt8918	I2C -EIO at transfer N = 1..5 of probe	PASS	logs/results/sensors_faults.out:89	C028
+L10_110	lt8918	I2C -ETIMEDOUT at transfer N = 1..5 of probe	PASS	logs/results/sensors_faults.out:95	C028
+L11	lt8918	I2C -EIO at transfer N = 1..117 of stream on	PASS	logs/results/sensors_faults.out:98	C028
+E01	lt8911exb	Probe with DSI host stub: DSI attach 4 lanes, RGB888, flags 0x801 (VIDEO|LPM)	PASS	logs/results/lt8911_nominal.out:1	C031
+E02	lt8911exb	50 modprobe/rmmod cycles (no KMS device), kmemleak scan	PASS	logs/results/lt8911_nominal.out:6	C031
+E03	lt8911exb	20 unbind/bind cycles	PASS	logs/results/lt8911_nominal.out:3	C031
+E04	lt8911exb	Wrong chip ID: warning, probe continues (design D.005)	PASS	logs/results/lt8911_nominal.out:7-8	C031
+E05_5	lt8911exb	One I2C -EIO at transfer N = 1..4 of probe	PASS	logs/results/lt8911_nominal.out:14 (0/4 probe failures: the chip-ID retry absorbs one fault)	C031
+E05_110	lt8911exb	One I2C -ETIMEDOUT at transfer N = 1..4 of probe	PASS	logs/results/lt8911_nominal.out:19	C031
+E05b	lt8911exb	Two consecutive I2C -EIO at N = 1..4 of probe	PASS	logs/results/lt8911_part3.out:82 (4/4 probe failures, 0 sanitizer)	C048
+E06_handoff	lt8911exb	atomic_enable through modetest, init mode handoff (model: PLL locked, link trained, vtotal 1125)	PASS	logs/results/lt8911_part3.out:32	C048
+E06_handoff_fail	lt8911exb	Handoff with PLL unlocked in the model: fallback to soft reset, "TX PLL not locked" after 5 tries	PASS	logs/results/lt8911_part3.out:44	C048
+E06_soft-reset	lt8911exb	atomic_enable, init mode soft-reset (module parameter)	PASS	logs/results/lt8911_part3.out:58	C048
+E06_gpio-reset	lt8911exb	atomic_enable, init mode gpio-reset (reset GPIO on gpio-sim)	PASS	logs/results/lt8911_part3.out:72	C048
+E10	lt8911exb	AUX: /dev/drm_dp_aux0 DPCD read (12 0a 82 from the model); AUX without reply gives ETIMEDOUT	PASS	logs/results/lt8911_part3.out:73-77	C048
+E11	lt8911exb	debugfs register dump lt8911exb_regs	NOT RUN	The file does not exist with the panel-bridge connector of the harness: bridge debugfs_init is called only from drm_bridge_connector (logs/H005.log); logs/console_e11.log:360 "E11 file=[]"	C047;H005
+E12	lt8911exb	I2C -EIO at transfer N = 1..396 (step 10) of atomic_enable (soft-reset)	PASS	logs/results/lt8911_part3.out:85-86 (40 runs, each with an error message, 0 sanitizer)	C048
+E13	lt8911exb	Module parameter init_mode=bogus	PASS	logs/console_lt8911_nominal_part1.log:592 "invalid init mode 'bogus'"; the script check (logs/results/lt8911_nominal.out:21 FAILED) read the next generic line	C031
+E14	lt8911exb	rmmod of the bridge module while the KMS device holds the bridge	FAILED	rmmod rc=0 (logs/results/lt8911_part3.out:87); logs/console_lt8911_part3.log:632 KASAN vmalloc-out-of-bounds in drm_bridge_chain_mode_valid, :683 Oops (finding F05)	C048
+E15	lt8911exb	DSI host driver unbound before the bridge driver (harness removal order)	FAILED	logs/console_lt8911_nominal_part1.log:620 KASAN slab-use-after-free in mipi_dsi_detach; logs/console_minimal_run1.log:356 (device_del); logs/console_perf_run1.log:502 NULL pointer dereference and :517 Oops on the perf kernel (finding F04)	C031;C034;C045
+E16	lt8911exb	mode_valid with modes other than the panel mode	NOT RUN	The harness panel has one mode; no path to give other modes to the bridge	-
+Z01	zxw-io	Probe with the unit runtime zxw.config_addr: touch type 1, range 1080x1920	PASS	logs/results/zxw_nominal.out:2-3	C032
+Z02	zxw-io	GPIO states after probe: cam1/2/3 reset high after the pulse, USB hub low	PASS	logs/results/zxw_nominal.out:4-12 (gpio10-12=1, gpio13=0). The script check (line 13 FAILED) also required wakeup=1; wakeup follows the LED work (zxw-io.c:1174-1181), so that check was wrong	C032
+Z03	zxw-io	Events through a uinput MT source: ranges equal to the unit (0..1080, 0..1920, slot 0..15, orientation 0..1), beep word, key word 0x17701770, off-screen key path, write() injection, burst of 200 frames	PASS	logs/results/z03.out:1-24 (rerun with the corrected tool check: 20/20 checks, 0 sanitizer). First run logs/results/zxw_nominal.out:72 FAILED only on offscreen_key_words, which expected 2 queued words; /dev/zxw_io keeps one word (zxw-io.c:511-517)	C050;C032
+Z04	zxw-io	uevent_point: KOBJ_CHANGE with the env; bad strings rejected	PASS	logs/results/zxw_nominal.out:80	C032
+Z05	zxw-io	9 vendor sysfs files exist	PASS	logs/results/zxw_nominal.out:44	C032
+Z06	zxw-io	usb_power drives the GPIO; mic_detect is the inverted GPIO	PASS	logs/results/zxw_nominal.out:45-46	C032
+Z07	zxw-io	LED blink GPIO toggles (led_delay 1000 ms)	PASS	logs/results/zxw_nominal.out:15	C032
+Z08	zxw-io	50 modprobe/rmmod cycles with a uinput source present, kmemleak scan	PASS	logs/results/zxw_part2.out:6	C037
+Z09	zxw-io	No bind/unbind sysfs files (suppress_bind_attrs)	PASS	logs/results/zxw_nominal.out:84	C032
+Z10	zxw-io	System suspend (freeze, pm_test=devices): cam resets and hub high after resume	PASS	logs/console_pm.log:358 and :379 ("zxw cam/hub 1111")	C041
+Z11	zxw-io	20 probe/remove cycles while a source sends a frame each 10 ms	PASS	logs/results/zxw_part2.out:7	C037
+Z14	zxw-io	rmmod while /dev/zxw_io is open	PASS	logs/results/zxw_nominal.out:86 (refused, module reference)	C032
+Z16	zxw-io	No zxw.config_addr argument: defaults	PASS	logs/results/zxw_noarg.out:7 (4 frame checks of zxwtest failed in this boot; not analysed, the mapping differs with swap=1 when not initialized, zxw-io.c:474-475)	C036
+C02	zxw-io	Concurrent sysfs writes, /dev/zxw_io writes and events (lockdep)	PASS	logs/results/zxw_part2.out:3	C037
+Z17	zxw-io	Upstream goodix driver as the event source (GT9271 model)	NOT RUN	No GT9271 register model in the harness; uinput replaces the touchscreen	-
+M01	pr2000+lt8918	Minimal DT: dummy supplies, no reset GPIO: probe and stream	PASS	logs/results/minimal.out:9	C040
+M03	lt8911exb	aux-bus panel without a panel driver: probe 0, bridge not added, KMS deferred (as board DTS without panel-edp)	PASS	logs/results/minimal.out:10-14	C040
+M04	lt8911exb	init_mode=gpio-reset without reset-gpios	PASS	logs/console_minimal.log:356 "gpio-reset init mode needs reset-gpios"; the script check (logs/results/minimal.out:16) read the next line	C040
+M05	zxw-io	Stock GPIO set (no led-update, cam1/3, mic): probe, events, mic_detect 0	PASS	logs/results/minimal.out:17-20; only the wrong 2-word check failed (see Z03)	C040
+B01	pr2000	3 data lanes	PASS	logs/results/bad.out:1-2 (EINVAL)	C035
+B02	lt8918	4 data lanes	PASS	logs/results/bad.out:3-4 (EINVAL)	C035
+B03	lt8911exb	tx-swing-level 13	PASS	logs/results/bad.out:5-6 (EINVAL)	C035
+B05	zxw-io	GPIO specifiers with line numbers out of the bank range	FAILED	logs/results/bad2.out:1-2: zxw-io stays deferred ("cannot get GPIOs"), no /dev/zxw_io (finding F06)	C039;C035
+PM_idle	pr2000+lt8918+lt8911exb+zxw-io	freeze with pm_test=devices, idle	PASS	logs/console_pm.log:358	C041
+PM_streaming	pr2000+lt8918	freeze with pm_test=devices while streaming	PASS	logs/console_pm.log:379-382 (rc=0, 0 sanitizer; 0 I2C transfers between suspend and resume, see finding F07)	C041
+PM_rtc	all	Real s2idle with an RTC wakeup	NOT RUN	busybox has no rtcwake applet: logs/console_pm.log:387 "rc=127"	C041
+FS	all	failslab fail-nth with a "3 quiet runs" stop rule	NOT RUN	Method not valid: logs/results/failslab.out:1-12 shows the same 7 load-path failures for all drivers; NOWARN allocations fail without a message	C042
+FS2	all	failslab fail-nth N = 1..250 during modprobe	PASS	logs/results/failslab2.out:11,22,33,44 (45-46 load failures per driver, 0 sanitizer, 0 kmemleak, clean probe after)	C046
+FS3	all	Slab allocation failure inside the probe functions	NOT RUN	FS2 injected no fault in a probe path (0 probe failure messages, logs/results/failslab2.out:1,12,23,34)	C046
+I01	image	5a: unit Image + unit initramfs on QEMU virt (-kernel)	PASS	logs/I01_console.log:356 "Run /init"; :357-369 gt6min lines; no ramoops region and no /dev/ttyMSM0 on virt	C026
+I02a	image	5b: countdown on tty0 (VT1 via /dev/vcs1)	PASS	logs/I02_console.log:403 "Restart in 118 s", :721 "62 s", :1052 "5 s"	C027
+I02b	image	5b: UART pin-finder: 600 lines #0..#599 and 24 banners on /dev/ttyMSM0 (mapped to ttyAMA0)	PASS	logs/H003.log lines 2-5 (from logs/I02_console.log:381 and :1073)	C027;H003
+I02c	image	5b: reboot(LINUX_REBOOT_CMD_RESTART) after the window	PASS	logs/I02_console.log:1074 (123.97 s) and :1077 "reboot: Restarting system"	C027
+I02d	image	5b: pstore read path on the next boot (pmsg and console records, tail on tty0)	PASS	logs/I02_console.log:1441, :1451-1453, :1514-1523, :1530-1531	C027
+I03a	image	5c K03: unit Image copied to 0x40080000 by a boot stub, x0 = DTB	PASS	logs/I03a_console.log:362 "40080000-4391ffff : Kernel code", :359 "Run /init" (simulation only; QEMU cortex-a57, not ABL)	C024
+I03b	image	5c control: same stub, kernel at 0x40200000	PASS	logs/I03b_console.log:361, :358	C025
+X01	camss/CCI (0004-0006)	Runtime test of the CCI and camss SM6125 changes	NOT RUN	QEMU virt has no CCI or camss hardware model; only the build (logs/C003.log) ran	C003

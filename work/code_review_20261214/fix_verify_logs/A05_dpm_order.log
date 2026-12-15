@@ -1,0 +1,47 @@
+121:		device_pm_move_to_tail(dev);
+### git show HEAD:drivers/base/dd.c lines 82-122
+82: static void deferred_probe_work_func(struct work_struct *work)
+83: {
+84: 	struct device *dev;
+85: 	struct device_private *private;
+86: 	/*
+87: 	 * This block processes every device in the deferred 'active' list.
+88: 	 * Each device is removed from the active list and passed to
+89: 	 * bus_probe_device() to re-attempt the probe.  The loop continues
+90: 	 * until every device in the active list is removed and retried.
+91: 	 *
+92: 	 * Note: Once the device is removed from the list and the mutex is
+93: 	 * released, it is possible for the device get freed by another thread
+94: 	 * and cause a illegal pointer dereference.  This code uses
+95: 	 * get/put_device() to ensure the device structure cannot disappear
+96: 	 * from under our feet.
+97: 	 */
+98: 	mutex_lock(&deferred_probe_mutex);
+99: 	while (!list_empty(&deferred_probe_active_list)) {
+100: 		private = list_first_entry(&deferred_probe_active_list,
+101: 					typeof(*dev->p), deferred_probe);
+102: 		dev = private->device;
+103: 		list_del_init(&private->deferred_probe);
+104: 
+105: 		get_device(dev);
+106: 
+107: 		__device_set_deferred_probe_reason(dev, NULL);
+108: 
+109: 		/*
+110: 		 * Drop the mutex while probing each device; the probe path may
+111: 		 * manipulate the deferred list
+112: 		 */
+113: 		mutex_unlock(&deferred_probe_mutex);
+114: 
+115: 		/*
+116: 		 * Force the device to the end of the dpm_list since
+117: 		 * the PM code assumes that the order we add things to
+118: 		 * the list is a good order for suspend but deferred
+119: 		 * probe makes that very unsafe.
+120: 		 */
+121: 		device_pm_move_to_tail(dev);
+122: 
+1414:DEFINE_SUFFIX_PROP(gpio, "-gpio", "#gpio-cells")
+1422:	return parse_suffix_prop_cells(np, prop_name, index, "-gpios",
+1435:static struct device_node *parse_gpio_compat(struct device_node *np,
+1560:	{ .parse_prop = parse_gpio_compat, },

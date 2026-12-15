@@ -1,0 +1,14 @@
+16a17
+> #   The build uses 8 make jobs at most.
+24a26,30
+> if [ $# -eq 2 ]; then
+> 	echo "error: <VM worktree> without <VM build dir>" >&2
+> 	sed -n '4,6p' "$0" >&2
+> 	exit 2
+> fi
+50c56,58
+< make O="$B" ARCH=arm64 LLVM=1 -j"$(nproc)" W=1 \
+---
+> # Use 8 make jobs at most.
+> n=$(nproc)
+> make O="$B" ARCH=arm64 LLVM=1 -j"$(( n > 8 ? 8 : n ))" W=1 \

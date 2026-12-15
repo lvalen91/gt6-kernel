@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 14 Dec 2026 01:00:00 -0900
+Subject: [PATCH] media: i2c: add Techpoint PR2000 and Lontium LT8918 drivers
+
+The GT6-CAR car head unit (QCM6125) has two analog camera inputs: a
+Techpoint PR2000 AHD/CVBS decoder and a Lontium LT8918 BT601 to MIPI
+CSI-2 bridge. The vendor software programs the chips from a kernel glue
+driver and from the AIS camera user space. Add V4L2 subdev drivers that
+do the complete programming in the kernel, in the vendor order.
+
+PR2000: the driver writes the vendor init table, detects the input
+(NTSC, PAL, PAL-60, AHD 720p25/30/60, AHD 1080p25/30), and writes the
+vendor decoder table and the AIS start table of the selected mode. The
+analog standard is selected with s_std, the AHD modes with
+s_dv_timings. querystd, query_dv_timings and g_input_status report the
+detected input. CVBS and 720p modes use 2 data lanes, 1080p modes use 4
+data lanes.
+
+LT8918: the driver runs the vendor normal mode sequence (BT601 input)
+or the internal pattern generator (V4L2_CID_TEST_PATTERN). Only the
+800x480 input timing of the vendor kernel is supported.
+
+The register tables are generated from the reverse-engineering data of
+the vendor binaries; the meaning of most values is not known.
+
+The "techpoint" vendor prefix is not documented yet, so this patch is
+not meant for upstream inclusion as is.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---

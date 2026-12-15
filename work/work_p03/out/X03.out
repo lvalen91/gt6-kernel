@@ -1,0 +1,48 @@
+c840: sub     sp, sp, #0x40                        
+c844: stp     x22, x21, [sp, #0x10]                
+c848: stp     x20, x19, [sp, #0x20]                
+c84c: stp     x29, x30, [sp, #0x30]                
+c850: add     x29, sp, #0x30                       
+c854: mov     w19, w2                              
+c858: adrp    x22, #0x1d000                        
+c85c: and     w21, w19, #0xff                      
+c860: add     x22, x22, #0x798                     ; =0x1d798 
+c864: mov     x20, x0                              
+c868: ldr     x8, [x22, w21, uxtw #3]              
+c86c: str     x8, [sp, #8]                         
+c870: cbnz    x8, #0xc8b8                          
+c874: mov     w0, #0x18                            
+c878: add     x1, sp, #8                           
+c87c: bl      #0x11460                             
+c880: ldr     x9, [sp, #8]                         
+c884: mov     w0, #0x6c                            
+c888: mov     w1, w19                              
+c88c: str     x20, [x9]                            
+c890: adrp    x9, #0x1c000                         
+c894: ldr     x10, [sp, #8]                        
+c898: add     x9, x9, #0x850                       ; =0x1c850 
+c89c: str     x9, [x10, #8]                        
+c8a0: bl      #0x11340                             
+c8a4: ldr     x8, [sp, #8]                         
+c8a8: and     w9, w0, #0xff                        
+c8ac: strb    w0, [x8, #0x10]                      
+c8b0: cbz     w9, #0xc8cc                          
+c8b4: str     x8, [x22, x21, lsl #3]               
+c8b8: ldp     x29, x30, [sp, #0x30]                
+c8bc: ldp     x20, x19, [sp, #0x20]                
+c8c0: ldp     x22, x21, [sp, #0x10]                
+c8c4: add     sp, sp, #0x40                        
+c8c8: ret                                          
+c8cc: mov     w0, #-0x80000000                     
+c8d0: mov     x1, xzr                              
+c8d4: mov     w2, wzr                              
+c8d8: mov     w3, wzr                              
+c8dc: mov     w4, wzr                              
+c8e0: bl      #0x44b0                              
+c8e4: adrp    x0, #0x1a000                         
+c8e8: adrp    x2, #0x18000                         
+c8ec: add     x0, x0, #0xb00                       ; =0x1ab00 'pm_pwm_driver.c'
+c8f0: mov     w1, #0x44                            
+c8f4: add     x2, x2, #0xbd4                       ; =0x18bd4 
+c8f8: bl      #0x45b4                              
+c8fc: b       #0xc8fc                              

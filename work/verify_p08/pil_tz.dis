@@ -1,0 +1,878 @@
+
+/Volumes/stuff/projects/GT6-Kernel/re/inputs/vmlinux54.elf:	file format elf64-littleaarch64
+
+Disassembly of section .kernel:
+
+ffffff80085f6ca0 <pil_init_image_trusted>:
+ffffff80085f6ca0:      	stp	x29, x30, [sp, #-0x40]!
+ffffff80085f6ca4:      	stp	x28, x23, [sp, #0x10]
+ffffff80085f6ca8:      	mov	x29, sp
+ffffff80085f6cac:      	stp	x22, x21, [sp, #0x20]
+ffffff80085f6cb0:      	stp	x20, x19, [sp, #0x30]
+ffffff80085f6cb4:      	sub	sp, sp, #0x3a0
+ffffff80085f6cb8:      	adrp	x8, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80085f6cbc:      	mov	x19, x2
+ffffff80085f6cc0:      	mov	x22, x1
+ffffff80085f6cc4:      	mov	x21, x0
+ffffff80085f6cc8:      	mov	w2, #0x2f8      // =760
+ffffff80085f6ccc:      	add	x0, sp, #0x20
+ffffff80085f6cd0:      	ldr	x8, [x8, #0xf08]
+ffffff80085f6cd4:      	mov	w1, wzr
+ffffff80085f6cd8:      	stur	x8, [x29, #-0x8]
+ffffff80085f6cdc:      	str	wzr, [sp, #0x14]
+ffffff80085f6ce0:      	bl	0xffffff80091d4d00 <memset>
+ffffff80085f6ce4:      	stp	xzr, xzr, [x29, #-0x18]
+ffffff80085f6ce8:      	mov	w0, wzr
+ffffff80085f6cec:      	stp	xzr, xzr, [x29, #-0x28]
+ffffff80085f6cf0:      	stp	xzr, xzr, [x29, #-0x38]
+ffffff80085f6cf4:      	stp	xzr, xzr, [x29, #-0x48]
+ffffff80085f6cf8:      	stp	xzr, xzr, [x29, #-0x58]
+ffffff80085f6cfc:      	stp	xzr, xzr, [x29, #-0x68]
+ffffff80085f6d00:      	ldrb	w8, [x21, #0x294]
+ffffff80085f6d04:      	stp	xzr, xzr, [x29, #-0x78]
+ffffff80085f6d08:      	stp	xzr, xzr, [x29, #-0x88]
+ffffff80085f6d0c:      	cbnz	w8, 0xffffff80085f6f1c <pil_init_image_trusted+0x27c>
+ffffff80085f6d10:      	bl	0xffffff80085f78f0 <scm_pas_enable_bw>
+ffffff80085f6d14:      	cbnz	w0, 0xffffff80085f6f1c <pil_init_image_trusted+0x27c>
+ffffff80085f6d18:      	add	x0, sp, #0x20
+ffffff80085f6d1c:      	mov	x1, xzr
+ffffff80085f6d20:      	mov	x2, xzr
+ffffff80085f6d24:      	mov	x3, xzr
+ffffff80085f6d28:      	mov	w4, wzr
+ffffff80085f6d2c:      	bl	0xffffff80080a2b48 <arch_setup_dma_ops>
+ffffff80085f6d30:      	mov	x8, #-0x1       // =-1
+ffffff80085f6d34:      	ldr	x20, [sp, #0x230]
+ffffff80085f6d38:      	add	x0, sp, #0x20
+ffffff80085f6d3c:      	add	x2, sp, #0x8
+ffffff80085f6d40:      	add	x3, sp, #0x18
+ffffff80085f6d44:      	mov	x1, x19
+ffffff80085f6d48:      	str	x8, [sp, #0x240]
+ffffff80085f6d4c:      	bl	0xffffff800887c9d0 <dma_alloc_from_dev_coherent>
+ffffff80085f6d50:      	cbz	w0, 0xffffff80085f6d60 <pil_init_image_trusted+0xc0>
+ffffff80085f6d54:      	ldr	x20, [sp, #0x18]
+ffffff80085f6d58:      	cbnz	x20, 0xffffff80085f6da0 <pil_init_image_trusted+0x100>
+ffffff80085f6d5c:      	b	0xffffff80085f6dec <pil_init_image_trusted+0x14c>
+ffffff80085f6d60:      	adrp	x8, 0xffffff8009208000 <vdso_end>
+ffffff80085f6d64:      	cmp	x20, #0x0
+ffffff80085f6d68:      	add	x8, x8, #0x0
+ffffff80085f6d6c:      	csel	x8, x8, x20, eq
+ffffff80085f6d70:      	ldr	x8, [x8]
+ffffff80085f6d74:      	cbz	x8, 0xffffff80085f6dec <pil_init_image_trusted+0x14c>
+ffffff80085f6d78:      	mov	w3, #0xc0       // =192
+ffffff80085f6d7c:      	add	x0, sp, #0x20
+ffffff80085f6d80:      	movk	w3, #0x140, lsl #16
+ffffff80085f6d84:      	add	x2, sp, #0x8
+ffffff80085f6d88:      	mov	x1, x19
+ffffff80085f6d8c:      	mov	w4, #0x200      // =512
+ffffff80085f6d90:      	blr	x8
+ffffff80085f6d94:      	mov	x20, x0
+ffffff80085f6d98:      	str	x0, [sp, #0x18]
+ffffff80085f6d9c:      	cbz	x20, 0xffffff80085f6dec <pil_init_image_trusted+0x14c>
+ffffff80085f6da0:      	mov	x0, x20
+ffffff80085f6da4:      	mov	x1, x22
+ffffff80085f6da8:      	mov	x2, x19
+ffffff80085f6dac:      	bl	0xffffff80091d4a00 <memcpy>
+ffffff80085f6db0:      	bl	0xffffff80085daeb8 <is_scm_armv8>
+ffffff80085f6db4:      	ldur	w8, [x21, #-0x50]
+ffffff80085f6db8:      	tbz	w0, #0x0, 0xffffff80085f6e3c <pil_init_image_trusted+0x19c>
+ffffff80085f6dbc:      	ldr	x9, [sp, #0x8]
+ffffff80085f6dc0:      	mov	w0, #0x201      // =513
+ffffff80085f6dc4:      	mov	w10, #0x82      // =130
+ffffff80085f6dc8:      	movk	w0, #0x200, lsl #16
+ffffff80085f6dcc:      	sub	x1, x29, #0x88
+ffffff80085f6dd0:      	stp	x8, x9, [x29, #-0x80]
+ffffff80085f6dd4:      	stur	w10, [x29, #-0x88]
+ffffff80085f6dd8:      	bl	0xffffff80085daf98 <scm_call2>
+ffffff80085f6ddc:      	ldur	x8, [x29, #-0x30]
+ffffff80085f6de0:      	mov	w21, w0
+ffffff80085f6de4:      	str	w8, [sp, #0x14]
+ffffff80085f6de8:      	b	0xffffff80085f6e64 <pil_init_image_trusted+0x1c4>
+ffffff80085f6dec:      	adrp	x0, 0xffffff8009952000 <pixel_table+0x12568>
+ffffff80085f6df0:      	add	x0, x0, #0x91f
+ffffff80085f6df4:      	bl	0xffffff8008142ee8 <printk>
+ffffff80085f6df8:      	adrp	x0, 0xffffff800a0b1000 <mem_alloc_generic_req_msg_data_v01_ei+0x88>
+ffffff80085f6dfc:      	add	x0, x0, #0x9c8
+ffffff80085f6e00:      	bl	0xffffff80091f1388 <mutex_lock>
+ffffff80085f6e04:      	adrp	x8, 0xffffff800a2a4000 <memdump+0x8>
+ffffff80085f6e08:      	ldr	w9, [x8, #0x774]
+ffffff80085f6e0c:      	subs	w9, w9, #0x1
+ffffff80085f6e10:      	str	w9, [x8, #0x774]
+ffffff80085f6e14:      	b.ne	0xffffff80085f6e28 <pil_init_image_trusted+0x188>
+ffffff80085f6e18:      	adrp	x8, 0xffffff800a2a4000 <memdump+0x8>
+ffffff80085f6e1c:      	mov	w1, wzr
+ffffff80085f6e20:      	ldr	w0, [x8, #0x770]
+ffffff80085f6e24:      	bl	0xffffff80085f85b0 <msm_bus_scale_client_update_request>
+ffffff80085f6e28:      	adrp	x0, 0xffffff800a0b1000 <mem_alloc_generic_req_msg_data_v01_ei+0x88>
+ffffff80085f6e2c:      	add	x0, x0, #0x9c8
+ffffff80085f6e30:      	bl	0xffffff80091f13d8 <mutex_unlock>
+ffffff80085f6e34:      	mov	w0, #-0xc       // =-12
+ffffff80085f6e38:      	b	0xffffff80085f6f1c <pil_init_image_trusted+0x27c>
+ffffff80085f6e3c:      	ldr	x9, [sp, #0x8]
+ffffff80085f6e40:      	add	x2, sp, #0x18
+ffffff80085f6e44:      	add	x4, sp, #0x14
+ffffff80085f6e48:      	mov	w0, #0x2        // =2
+ffffff80085f6e4c:      	mov	w1, #0x1        // =1
+ffffff80085f6e50:      	mov	w3, #0x8        // =8
+ffffff80085f6e54:      	mov	w5, #0x4        // =4
+ffffff80085f6e58:      	stp	w8, w9, [sp, #0x18]
+ffffff80085f6e5c:      	bl	0xffffff80085db968 <scm_call>
+ffffff80085f6e60:      	mov	w21, w0
+ffffff80085f6e64:      	ldr	x8, [sp, #0x230]
+ffffff80085f6e68:      	adrp	x10, 0xffffff8009208000 <vdso_end>
+ffffff80085f6e6c:      	ldr	x22, [sp, #0x8]
+ffffff80085f6e70:      	add	x10, x10, #0x0
+ffffff80085f6e74:      	mrs	x9, DAIF
+ffffff80085f6e78:      	cmp	x8, #0x0
+ffffff80085f6e7c:      	csel	x23, x10, x8, eq
+ffffff80085f6e80:      	sxtb	w8, w9
+ffffff80085f6e84:      	tbnz	w8, #0x1f, 0xffffff80085f6f48 <pil_init_image_trusted+0x2a8>
+ffffff80085f6e88:      	sub	x8, x19, #0x1
+ffffff80085f6e8c:      	mov	w10, #0x40      // =64
+ffffff80085f6e90:      	lsr	x8, x8, #12
+ffffff80085f6e94:      	clz	x9, x8
+ffffff80085f6e98:      	sub	w9, w10, w9
+ffffff80085f6e9c:      	cmp	x8, #0x0
+ffffff80085f6ea0:      	csel	w1, wzr, w9, eq
+ffffff80085f6ea4:      	add	x0, sp, #0x20
+ffffff80085f6ea8:      	mov	x2, x20
+ffffff80085f6eac:      	bl	0xffffff800887cad0 <dma_release_from_dev_coherent>
+ffffff80085f6eb0:      	cbnz	w0, 0xffffff80085f6ed4 <pil_init_image_trusted+0x234>
+ffffff80085f6eb4:      	ldr	x8, [x23, #0x8]
+ffffff80085f6eb8:      	cbz	x8, 0xffffff80085f6ed4 <pil_init_image_trusted+0x234>
+ffffff80085f6ebc:      	add	x0, sp, #0x20
+ffffff80085f6ec0:      	mov	x1, x19
+ffffff80085f6ec4:      	mov	x2, x20
+ffffff80085f6ec8:      	mov	x3, x22
+ffffff80085f6ecc:      	mov	w4, #0x200      // =512
+ffffff80085f6ed0:      	blr	x8
+ffffff80085f6ed4:      	adrp	x0, 0xffffff800a0b1000 <mem_alloc_generic_req_msg_data_v01_ei+0x88>
+ffffff80085f6ed8:      	add	x0, x0, #0x9c8
+ffffff80085f6edc:      	bl	0xffffff80091f1388 <mutex_lock>
+ffffff80085f6ee0:      	adrp	x8, 0xffffff800a2a4000 <memdump+0x8>
+ffffff80085f6ee4:      	ldr	w9, [x8, #0x774]
+ffffff80085f6ee8:      	subs	w9, w9, #0x1
+ffffff80085f6eec:      	str	w9, [x8, #0x774]
+ffffff80085f6ef0:      	b.ne	0xffffff80085f6f04 <pil_init_image_trusted+0x264>
+ffffff80085f6ef4:      	adrp	x8, 0xffffff800a2a4000 <memdump+0x8>
+ffffff80085f6ef8:      	mov	w1, wzr
+ffffff80085f6efc:      	ldr	w0, [x8, #0x770]
+ffffff80085f6f00:      	bl	0xffffff80085f85b0 <msm_bus_scale_client_update_request>
+ffffff80085f6f04:      	adrp	x0, 0xffffff800a0b1000 <mem_alloc_generic_req_msg_data_v01_ei+0x88>
+ffffff80085f6f08:      	add	x0, x0, #0x9c8
+ffffff80085f6f0c:      	bl	0xffffff80091f13d8 <mutex_unlock>
+ffffff80085f6f10:      	ldr	w8, [sp, #0x14]
+ffffff80085f6f14:      	cmp	w21, #0x0
+ffffff80085f6f18:      	csel	w0, w8, w21, eq
+ffffff80085f6f1c:      	adrp	x9, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80085f6f20:      	ldur	x8, [x29, #-0x8]
+ffffff80085f6f24:      	ldr	x9, [x9, #0xf08]
+ffffff80085f6f28:      	cmp	x9, x8
+ffffff80085f6f2c:      	b.ne	0xffffff80085f6f50 <pil_init_image_trusted+0x2b0>
+ffffff80085f6f30:      	add	sp, sp, #0x3a0
+ffffff80085f6f34:      	ldp	x20, x19, [sp, #0x30]
+ffffff80085f6f38:      	ldp	x22, x21, [sp, #0x20]
+ffffff80085f6f3c:      	ldp	x28, x23, [sp, #0x10]
+ffffff80085f6f40:      	ldp	x29, x30, [sp], #0x40
+ffffff80085f6f44:      	ret
+ffffff80085f6f48:      	brk	#0x800
+ffffff80085f6f4c:      	b	0xffffff80085f6e88 <pil_init_image_trusted+0x1e8>
+ffffff80085f6f50:      	bl	0xffffff80080bd628 <__stack_chk_fail>
+ffffff80085f6f54:      	nop
+
+ffffff80085f6f58 <pil_mem_setup_trusted>:
+ffffff80085f6f58:      	sub	sp, sp, #0xd0
+ffffff80085f6f5c:      	stp	x29, x30, [sp, #0xa0]
+ffffff80085f6f60:      	add	x29, sp, #0xa0
+ffffff80085f6f64:      	str	x21, [sp, #0xb0]
+ffffff80085f6f68:      	stp	x20, x19, [sp, #0xc0]
+ffffff80085f6f6c:      	adrp	x8, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80085f6f70:      	add	x9, sp, #0x18
+ffffff80085f6f74:      	mov	x21, x0
+ffffff80085f6f78:      	mov	w0, wzr
+ffffff80085f6f7c:      	ldr	x8, [x8, #0xf08]
+ffffff80085f6f80:      	stur	x8, [x29, #-0x8]
+ffffff80085f6f84:      	stp	xzr, xzr, [x9, #0x70]
+ffffff80085f6f88:      	stp	xzr, xzr, [sp, #0x78]
+ffffff80085f6f8c:      	stp	xzr, xzr, [sp, #0x68]
+ffffff80085f6f90:      	stp	xzr, xzr, [sp, #0x58]
+ffffff80085f6f94:      	stp	xzr, xzr, [sp, #0x48]
+ffffff80085f6f98:      	stp	xzr, xzr, [sp, #0x38]
+ffffff80085f6f9c:      	ldrb	w8, [x21, #0x294]
+ffffff80085f6fa0:      	str	wzr, [sp, #0x4]
+ffffff80085f6fa4:      	stp	xzr, xzr, [sp, #0x28]
+ffffff80085f6fa8:      	stp	xzr, xzr, [sp, #0x18]
+ffffff80085f6fac:      	cbnz	w8, 0xffffff80085f7024 <pil_mem_setup_trusted+0xcc>
+ffffff80085f6fb0:      	mov	x19, x2
+ffffff80085f6fb4:      	mov	x20, x1
+ffffff80085f6fb8:      	bl	0xffffff80085daeb8 <is_scm_armv8>
+ffffff80085f6fbc:      	ldur	w8, [x21, #-0x50]
+ffffff80085f6fc0:      	tbz	w0, #0x0, 0xffffff80085f6ff0 <pil_mem_setup_trusted+0x98>
+ffffff80085f6fc4:      	mov	w0, #0x202      // =514
+ffffff80085f6fc8:      	mov	w9, #0x3        // =3
+ffffff80085f6fcc:      	movk	w0, #0x200, lsl #16
+ffffff80085f6fd0:      	add	x1, sp, #0x18
+ffffff80085f6fd4:      	stp	x8, x20, [sp, #0x20]
+ffffff80085f6fd8:      	str	x19, [sp, #0x30]
+ffffff80085f6fdc:      	str	w9, [sp, #0x18]
+ffffff80085f6fe0:      	bl	0xffffff80085daf98 <scm_call2>
+ffffff80085f6fe4:      	ldr	x8, [sp, #0x70]
+ffffff80085f6fe8:      	str	w8, [sp, #0x4]
+ffffff80085f6fec:      	b	0xffffff80085f7018 <pil_mem_setup_trusted+0xc0>
+ffffff80085f6ff0:      	add	x2, sp, #0x8
+ffffff80085f6ff4:      	add	x4, sp, #0x4
+ffffff80085f6ff8:      	mov	w0, #0x2        // =2
+ffffff80085f6ffc:      	mov	w1, #0x2        // =2
+ffffff80085f7000:      	mov	w3, #0xc        // =12
+ffffff80085f7004:      	mov	w5, #0x4        // =4
+ffffff80085f7008:      	stp	w8, w20, [sp, #0x8]
+ffffff80085f700c:      	str	w19, [sp, #0x10]
+ffffff80085f7010:      	bl	0xffffff80085db968 <scm_call>
+ffffff80085f7014:      	ldr	x8, [sp, #0x70]
+ffffff80085f7018:      	cmp	w0, #0x0
+ffffff80085f701c:      	str	w8, [sp, #0x4]
+ffffff80085f7020:      	csel	w0, w8, w0, eq
+ffffff80085f7024:      	adrp	x9, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80085f7028:      	ldur	x8, [x29, #-0x8]
+ffffff80085f702c:      	ldr	x9, [x9, #0xf08]
+ffffff80085f7030:      	cmp	x9, x8
+ffffff80085f7034:      	b.ne	0xffffff80085f704c <pil_mem_setup_trusted+0xf4>
+ffffff80085f7038:      	ldp	x20, x19, [sp, #0xc0]
+ffffff80085f703c:      	ldr	x21, [sp, #0xb0]
+ffffff80085f7040:      	ldp	x29, x30, [sp, #0xa0]
+ffffff80085f7044:      	add	sp, sp, #0xd0
+ffffff80085f7048:      	ret
+ffffff80085f704c:      	bl	0xffffff80080bd628 <__stack_chk_fail>
+
+ffffff80085f7050 <pil_make_proxy_vote>:
+ffffff80085f7050:      	stp	x29, x30, [sp, #-0x30]!
+ffffff80085f7054:      	stp	x22, x21, [sp, #0x10]
+ffffff80085f7058:      	mov	x29, sp
+ffffff80085f705c:      	stp	x20, x19, [sp, #0x20]
+ffffff80085f7060:      	ldrb	w8, [x0, #0x294]
+ffffff80085f7064:      	cbz	w8, 0xffffff80085f7080 <pil_make_proxy_vote+0x30>
+ffffff80085f7068:      	mov	w19, wzr
+ffffff80085f706c:      	mov	w0, w19
+ffffff80085f7070:      	ldp	x20, x19, [sp, #0x20]
+ffffff80085f7074:      	ldp	x22, x21, [sp, #0x10]
+ffffff80085f7078:      	ldp	x29, x30, [sp], #0x30
+ffffff80085f707c:      	ret
+ffffff80085f7080:      	sub	x20, x0, #0x98
+ffffff80085f7084:      	mov	x21, x0
+ffffff80085f7088:      	ldr	w0, [x20, #0x4c]
+ffffff80085f708c:      	cbz	w0, 0xffffff80085f70b8 <pil_make_proxy_vote+0x68>
+ffffff80085f7090:      	mov	w1, #0x1        // =1
+ffffff80085f7094:      	bl	0xffffff80085f85b0 <msm_bus_scale_client_update_request>
+ffffff80085f7098:      	cbz	w0, 0xffffff80085f70c0 <pil_make_proxy_vote+0x70>
+ffffff80085f709c:      	mov	w19, w0
+ffffff80085f70a0:      	ldr	x0, [x21, #0x10]
+ffffff80085f70a4:      	adrp	x1, 0xffffff8009952000 <pixel_table+0x12568>
+ffffff80085f70a8:      	mov	w2, w19
+ffffff80085f70ac:      	add	x1, x1, #0x975
+ffffff80085f70b0:      	bl	0xffffff800885b2e0 <dev_err>
+ffffff80085f70b4:      	b	0xffffff80085f706c <pil_make_proxy_vote+0x1c>
+ffffff80085f70b8:      	ldrb	w8, [x20, #0x50]
+ffffff80085f70bc:      	cbnz	w8, 0xffffff80085f715c <pil_make_proxy_vote+0x10c>
+ffffff80085f70c0:      	ldr	x1, [x21, #0x10]
+ffffff80085f70c4:      	mov	x0, x20
+ffffff80085f70c8:      	ldur	x2, [x21, #-0x90]
+ffffff80085f70cc:      	mov	w4, wzr
+ffffff80085f70d0:      	ldur	w3, [x21, #-0x74]
+ffffff80085f70d4:      	bl	0xffffff80085f7998 <enable_regulators>
+ffffff80085f70d8:      	mov	w19, w0
+ffffff80085f70dc:      	cbnz	w0, 0xffffff80085f706c <pil_make_proxy_vote+0x1c>
+ffffff80085f70e0:      	ldr	x0, [x21, #0x10]
+ffffff80085f70e4:      	ldur	x1, [x21, #-0x80]
+ffffff80085f70e8:      	ldur	w2, [x21, #-0x6c]
+ffffff80085f70ec:      	bl	0xffffff80085f7c00 <prepare_enable_clocks>
+ffffff80085f70f0:      	mov	w19, w0
+ffffff80085f70f4:      	cbz	w0, 0xffffff80085f706c <pil_make_proxy_vote+0x1c>
+ffffff80085f70f8:      	ldr	w21, [x20, #0x24]
+ffffff80085f70fc:      	cmp	w21, #0x1
+ffffff80085f7100:      	b.lt	0xffffff80085f706c <pil_make_proxy_vote+0x1c>
+ffffff80085f7104:      	ldr	x20, [x20, #0x8]
+ffffff80085f7108:      	mov	x22, xzr
+ffffff80085f710c:      	b	0xffffff80085f7124 <pil_make_proxy_vote+0xd4>
+ffffff80085f7110:      	ldr	x0, [x20], #0x10
+ffffff80085f7114:      	bl	0xffffff800861f888 <regulator_disable>
+ffffff80085f7118:      	add	x22, x22, #0x1
+ffffff80085f711c:      	cmp	x22, x21
+ffffff80085f7120:      	b.eq	0xffffff80085f706c <pil_make_proxy_vote+0x1c>
+ffffff80085f7124:      	ldr	w8, [x20, #0x8]
+ffffff80085f7128:      	cmp	w8, #0x1
+ffffff80085f712c:      	b.lt	0xffffff80085f7140 <pil_make_proxy_vote+0xf0>
+ffffff80085f7130:      	ldr	x0, [x20]
+ffffff80085f7134:      	mov	w1, wzr
+ffffff80085f7138:      	mov	w2, #0x7fffffff // =2147483647
+ffffff80085f713c:      	bl	0xffffff8008620178 <regulator_set_voltage>
+ffffff80085f7140:      	ldr	w8, [x20, #0xc]
+ffffff80085f7144:      	cmp	w8, #0x1
+ffffff80085f7148:      	b.lt	0xffffff80085f7110 <pil_make_proxy_vote+0xc0>
+ffffff80085f714c:      	ldr	x0, [x20]
+ffffff80085f7150:      	mov	w1, wzr
+ffffff80085f7154:      	bl	0xffffff8008621618 <regulator_set_load>
+ffffff80085f7158:      	b	0xffffff80085f7110 <pil_make_proxy_vote+0xc0>
+ffffff80085f715c:      	ldr	x1, [x20, #0x180]
+ffffff80085f7160:      	adrp	x0, 0xffffff8009952000 <pixel_table+0x12568>
+ffffff80085f7164:      	add	x0, x0, #0x996
+ffffff80085f7168:      	bl	0xffffff8008142ee8 <printk>
+ffffff80085f716c:      	brk	#0x800
+ffffff80085f7170:      	b	0xffffff80085f70c0 <pil_make_proxy_vote+0x70>
+ffffff80085f7174:      	nop
+
+ffffff80085f7178 <pil_auth_and_reset>:
+ffffff80085f7178:      	sub	sp, sp, #0xd0
+ffffff80085f717c:      	stp	x29, x30, [sp, #0x90]
+ffffff80085f7180:      	add	x29, sp, #0x90
+ffffff80085f7184:      	str	x23, [sp, #0xa0]
+ffffff80085f7188:      	stp	x22, x21, [sp, #0xb0]
+ffffff80085f718c:      	stp	x20, x19, [sp, #0xc0]
+ffffff80085f7190:      	adrp	x8, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80085f7194:      	mov	w19, wzr
+ffffff80085f7198:      	ldr	x8, [x8, #0xf08]
+ffffff80085f719c:      	stur	x8, [x29, #-0x8]
+ffffff80085f71a0:      	stp	xzr, xzr, [sp, #0x78]
+ffffff80085f71a4:      	stp	xzr, xzr, [sp, #0x68]
+ffffff80085f71a8:      	stp	xzr, xzr, [sp, #0x58]
+ffffff80085f71ac:      	stp	xzr, xzr, [sp, #0x48]
+ffffff80085f71b0:      	stp	xzr, xzr, [sp, #0x38]
+ffffff80085f71b4:      	stp	xzr, xzr, [sp, #0x28]
+ffffff80085f71b8:      	ldrb	w8, [x0, #0x294]
+ffffff80085f71bc:      	str	wzr, [sp]
+ffffff80085f71c0:      	stp	xzr, xzr, [sp, #0x18]
+ffffff80085f71c4:      	stp	xzr, xzr, [sp, #0x8]
+ffffff80085f71c8:      	cbnz	w8, 0xffffff80085f7210 <pil_auth_and_reset+0x98>
+ffffff80085f71cc:      	sub	x20, x0, #0x98
+ffffff80085f71d0:      	mov	w9, #0x1        // =1
+ffffff80085f71d4:      	mov	x21, x0
+ffffff80085f71d8:      	ldr	w8, [x20, #0x48]
+ffffff80085f71dc:      	stp	w8, w9, [sp, #0x4]
+ffffff80085f71e0:      	str	x8, [sp, #0x10]
+ffffff80085f71e4:      	bl	0xffffff80085f78f0 <scm_pas_enable_bw>
+ffffff80085f71e8:      	mov	w19, w0
+ffffff80085f71ec:      	cbnz	w0, 0xffffff80085f7210 <pil_auth_and_reset+0x98>
+ffffff80085f71f0:      	ldr	x1, [x21, #0x10]
+ffffff80085f71f4:      	mov	x0, x20
+ffffff80085f71f8:      	ldur	x2, [x21, #-0x98]
+ffffff80085f71fc:      	mov	w4, wzr
+ffffff80085f7200:      	ldur	w3, [x21, #-0x78]
+ffffff80085f7204:      	bl	0xffffff80085f7998 <enable_regulators>
+ffffff80085f7208:      	mov	w19, w0
+ffffff80085f720c:      	cbz	w0, 0xffffff80085f7240 <pil_auth_and_reset+0xc8>
+ffffff80085f7210:      	adrp	x9, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80085f7214:      	ldur	x8, [x29, #-0x8]
+ffffff80085f7218:      	ldr	x9, [x9, #0xf08]
+ffffff80085f721c:      	cmp	x9, x8
+ffffff80085f7220:      	b.ne	0xffffff80085f7388 <pil_auth_and_reset+0x210>
+ffffff80085f7224:      	mov	w0, w19
+ffffff80085f7228:      	ldr	x23, [sp, #0xa0]
+ffffff80085f722c:      	ldp	x20, x19, [sp, #0xc0]
+ffffff80085f7230:      	ldp	x22, x21, [sp, #0xb0]
+ffffff80085f7234:      	ldp	x29, x30, [sp, #0x90]
+ffffff80085f7238:      	add	sp, sp, #0xd0
+ffffff80085f723c:      	ret
+ffffff80085f7240:      	ldr	x0, [x21, #0x10]
+ffffff80085f7244:      	ldur	x1, [x21, #-0x88]
+ffffff80085f7248:      	ldur	w2, [x21, #-0x70]
+ffffff80085f724c:      	bl	0xffffff80085f7c00 <prepare_enable_clocks>
+ffffff80085f7250:      	mov	w19, w0
+ffffff80085f7254:      	cbz	w0, 0xffffff80085f72bc <pil_auth_and_reset+0x144>
+ffffff80085f7258:      	ldr	w21, [x20, #0x20]
+ffffff80085f725c:      	cmp	w21, #0x1
+ffffff80085f7260:      	b.lt	0xffffff80085f7210 <pil_auth_and_reset+0x98>
+ffffff80085f7264:      	ldr	x20, [x20]
+ffffff80085f7268:      	mov	x22, xzr
+ffffff80085f726c:      	b	0xffffff80085f7284 <pil_auth_and_reset+0x10c>
+ffffff80085f7270:      	ldr	x0, [x20], #0x10
+ffffff80085f7274:      	bl	0xffffff800861f888 <regulator_disable>
+ffffff80085f7278:      	add	x22, x22, #0x1
+ffffff80085f727c:      	cmp	x22, x21
+ffffff80085f7280:      	b.eq	0xffffff80085f7210 <pil_auth_and_reset+0x98>
+ffffff80085f7284:      	ldr	w8, [x20, #0x8]
+ffffff80085f7288:      	cmp	w8, #0x1
+ffffff80085f728c:      	b.lt	0xffffff80085f72a0 <pil_auth_and_reset+0x128>
+ffffff80085f7290:      	ldr	x0, [x20]
+ffffff80085f7294:      	mov	w1, wzr
+ffffff80085f7298:      	mov	w2, #0x7fffffff // =2147483647
+ffffff80085f729c:      	bl	0xffffff8008620178 <regulator_set_voltage>
+ffffff80085f72a0:      	ldr	w8, [x20, #0xc]
+ffffff80085f72a4:      	cmp	w8, #0x1
+ffffff80085f72a8:      	b.lt	0xffffff80085f7270 <pil_auth_and_reset+0xf8>
+ffffff80085f72ac:      	ldr	x0, [x20]
+ffffff80085f72b0:      	mov	w1, wzr
+ffffff80085f72b4:      	bl	0xffffff8008621618 <regulator_set_load>
+ffffff80085f72b8:      	b	0xffffff80085f7270 <pil_auth_and_reset+0xf8>
+ffffff80085f72bc:      	bl	0xffffff80085daeb8 <is_scm_armv8>
+ffffff80085f72c0:      	tbz	w0, #0x0, 0xffffff80085f72e4 <pil_auth_and_reset+0x16c>
+ffffff80085f72c4:      	mov	w0, #0x205      // =517
+ffffff80085f72c8:      	add	x1, sp, #0x8
+ffffff80085f72cc:      	movk	w0, #0x200, lsl #16
+ffffff80085f72d0:      	bl	0xffffff80085daf98 <scm_call2>
+ffffff80085f72d4:      	ldr	x8, [sp, #0x60]
+ffffff80085f72d8:      	mov	w19, w0
+ffffff80085f72dc:      	str	w8, [sp]
+ffffff80085f72e0:      	b	0xffffff80085f7304 <pil_auth_and_reset+0x18c>
+ffffff80085f72e4:      	mov	w1, #0x5        // =5
+ffffff80085f72e8:      	add	x2, sp, #0x4
+ffffff80085f72ec:      	mov	x4, sp
+ffffff80085f72f0:      	mov	w0, #0x2        // =2
+ffffff80085f72f4:      	mov	w3, #0x4        // =4
+ffffff80085f72f8:      	mov	w5, #0x4        // =4
+ffffff80085f72fc:      	bl	0xffffff80085db968 <scm_call>
+ffffff80085f7300:      	mov	w19, w0
+ffffff80085f7304:      	adrp	x0, 0xffffff800a0b1000 <mem_alloc_generic_req_msg_data_v01_ei+0x88>
+ffffff80085f7308:      	add	x0, x0, #0x9c8
+ffffff80085f730c:      	bl	0xffffff80091f1388 <mutex_lock>
+ffffff80085f7310:      	adrp	x8, 0xffffff800a2a4000 <memdump+0x8>
+ffffff80085f7314:      	ldr	w9, [x8, #0x774]
+ffffff80085f7318:      	subs	w9, w9, #0x1
+ffffff80085f731c:      	str	w9, [x8, #0x774]
+ffffff80085f7320:      	b.ne	0xffffff80085f7334 <pil_auth_and_reset+0x1bc>
+ffffff80085f7324:      	adrp	x8, 0xffffff800a2a4000 <memdump+0x8>
+ffffff80085f7328:      	mov	w1, wzr
+ffffff80085f732c:      	ldr	w0, [x8, #0x770]
+ffffff80085f7330:      	bl	0xffffff80085f85b0 <msm_bus_scale_client_update_request>
+ffffff80085f7334:      	adrp	x0, 0xffffff800a0b1000 <mem_alloc_generic_req_msg_data_v01_ei+0x88>
+ffffff80085f7338:      	add	x0, x0, #0x9c8
+ffffff80085f733c:      	bl	0xffffff80091f13d8 <mutex_unlock>
+ffffff80085f7340:      	cbz	w19, 0xffffff80085f7380 <pil_auth_and_reset+0x208>
+ffffff80085f7344:      	ldr	w8, [x20, #0x28]
+ffffff80085f7348:      	subs	w8, w8, #0x1
+ffffff80085f734c:      	b.mi	0xffffff80085f7258 <pil_auth_and_reset+0xe0>
+ffffff80085f7350:      	ldr	x22, [x20, #0x10]
+ffffff80085f7354:      	mov	w23, w8
+ffffff80085f7358:      	ldr	x21, [x22, x23, lsl #3]
+ffffff80085f735c:      	mov	x0, x21
+ffffff80085f7360:      	bl	0xffffff8008595d60 <clk_disable>
+ffffff80085f7364:      	mov	x0, x21
+ffffff80085f7368:      	bl	0xffffff8008595b68 <clk_unprepare>
+ffffff80085f736c:      	sub	x8, x23, #0x1
+ffffff80085f7370:      	cmp	x23, #0x0
+ffffff80085f7374:      	mov	x23, x8
+ffffff80085f7378:      	b.gt	0xffffff80085f7358 <pil_auth_and_reset+0x1e0>
+ffffff80085f737c:      	b	0xffffff80085f7258 <pil_auth_and_reset+0xe0>
+ffffff80085f7380:      	ldr	w19, [sp]
+ffffff80085f7384:      	b	0xffffff80085f7210 <pil_auth_and_reset+0x98>
+ffffff80085f7388:      	bl	0xffffff80080bd628 <__stack_chk_fail>
+ffffff80085f738c:      	nop
+
+ffffff80085f7390 <pil_remove_proxy_vote>:
+ffffff80085f7390:      	stp	x29, x30, [sp, #-0x30]!
+ffffff80085f7394:      	stp	x22, x21, [sp, #0x10]
+ffffff80085f7398:      	mov	x29, sp
+ffffff80085f739c:      	stp	x20, x19, [sp, #0x20]
+ffffff80085f73a0:      	ldrb	w8, [x0, #0x294]
+ffffff80085f73a4:      	cbnz	w8, 0xffffff80085f7470 <pil_remove_proxy_vote+0xe0>
+ffffff80085f73a8:      	ldur	w8, [x0, #-0x6c]
+ffffff80085f73ac:      	mov	x19, x0
+ffffff80085f73b0:      	subs	w8, w8, #0x1
+ffffff80085f73b4:      	b.mi	0xffffff80085f73e4 <pil_remove_proxy_vote+0x54>
+ffffff80085f73b8:      	ldur	x21, [x19, #-0x80]
+ffffff80085f73bc:      	mov	w22, w8
+ffffff80085f73c0:      	ldr	x20, [x21, x22, lsl #3]
+ffffff80085f73c4:      	mov	x0, x20
+ffffff80085f73c8:      	bl	0xffffff8008595d60 <clk_disable>
+ffffff80085f73cc:      	mov	x0, x20
+ffffff80085f73d0:      	bl	0xffffff8008595b68 <clk_unprepare>
+ffffff80085f73d4:      	sub	x8, x22, #0x1
+ffffff80085f73d8:      	cmp	x22, #0x0
+ffffff80085f73dc:      	mov	x22, x8
+ffffff80085f73e0:      	b.gt	0xffffff80085f73c0 <pil_remove_proxy_vote+0x30>
+ffffff80085f73e4:      	ldur	w20, [x19, #-0x74]
+ffffff80085f73e8:      	cmp	w20, #0x1
+ffffff80085f73ec:      	b.lt	0xffffff80085f7454 <pil_remove_proxy_vote+0xc4>
+ffffff80085f73f0:      	ldur	x21, [x19, #-0x90]
+ffffff80085f73f4:      	mov	x22, xzr
+ffffff80085f73f8:      	b	0xffffff80085f740c <pil_remove_proxy_vote+0x7c>
+ffffff80085f73fc:      	add	x22, x22, #0x1
+ffffff80085f7400:      	add	x21, x21, #0x10
+ffffff80085f7404:      	cmp	x22, x20
+ffffff80085f7408:      	b.eq	0xffffff80085f7454 <pil_remove_proxy_vote+0xc4>
+ffffff80085f740c:      	ldr	w8, [x21, #0x8]
+ffffff80085f7410:      	cmp	w8, #0x1
+ffffff80085f7414:      	b.lt	0xffffff80085f7428 <pil_remove_proxy_vote+0x98>
+ffffff80085f7418:      	ldr	x0, [x21]
+ffffff80085f741c:      	mov	w1, wzr
+ffffff80085f7420:      	mov	w2, #0x7fffffff // =2147483647
+ffffff80085f7424:      	bl	0xffffff8008620178 <regulator_set_voltage>
+ffffff80085f7428:      	ldr	w8, [x21, #0xc]
+ffffff80085f742c:      	cmp	w8, #0x1
+ffffff80085f7430:      	b.lt	0xffffff80085f7440 <pil_remove_proxy_vote+0xb0>
+ffffff80085f7434:      	ldr	x0, [x21]
+ffffff80085f7438:      	mov	w1, wzr
+ffffff80085f743c:      	bl	0xffffff8008621618 <regulator_set_load>
+ffffff80085f7440:      	ldurb	w8, [x19, #-0x47]
+ffffff80085f7444:      	cbnz	w8, 0xffffff80085f73fc <pil_remove_proxy_vote+0x6c>
+ffffff80085f7448:      	ldr	x0, [x21]
+ffffff80085f744c:      	bl	0xffffff800861f888 <regulator_disable>
+ffffff80085f7450:      	b	0xffffff80085f73fc <pil_remove_proxy_vote+0x6c>
+ffffff80085f7454:      	ldur	w0, [x19, #-0x4c]
+ffffff80085f7458:      	cbz	w0, 0xffffff80085f7468 <pil_remove_proxy_vote+0xd8>
+ffffff80085f745c:      	mov	w1, wzr
+ffffff80085f7460:      	bl	0xffffff80085f85b0 <msm_bus_scale_client_update_request>
+ffffff80085f7464:      	b	0xffffff80085f7470 <pil_remove_proxy_vote+0xe0>
+ffffff80085f7468:      	ldurb	w8, [x19, #-0x48]
+ffffff80085f746c:      	cbnz	w8, 0xffffff80085f7480 <pil_remove_proxy_vote+0xf0>
+ffffff80085f7470:      	ldp	x20, x19, [sp, #0x20]
+ffffff80085f7474:      	ldp	x22, x21, [sp, #0x10]
+ffffff80085f7478:      	ldp	x29, x30, [sp], #0x30
+ffffff80085f747c:      	ret
+ffffff80085f7480:      	ldr	x1, [x19, #0xe8]
+ffffff80085f7484:      	adrp	x0, 0xffffff8009952000 <pixel_table+0x12568>
+ffffff80085f7488:      	add	x0, x0, #0x996
+ffffff80085f748c:      	bl	0xffffff8008142ee8 <printk>
+ffffff80085f7490:      	brk	#0x800
+ffffff80085f7494:      	b	0xffffff80085f7470 <pil_remove_proxy_vote+0xe0>
+
+ffffff80085f7498 <pil_deinit_image_trusted>:
+ffffff80085f7498:      	sub	sp, sp, #0xa0
+ffffff80085f749c:      	stp	x29, x30, [sp, #0x90]
+ffffff80085f74a0:      	add	x29, sp, #0x90
+ffffff80085f74a4:      	adrp	x9, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80085f74a8:      	mov	x8, x0
+ffffff80085f74ac:      	mov	w0, wzr
+ffffff80085f74b0:      	ldr	x9, [x9, #0xf08]
+ffffff80085f74b4:      	stur	x9, [x29, #-0x8]
+ffffff80085f74b8:      	stp	xzr, xzr, [sp, #0x78]
+ffffff80085f74bc:      	stp	xzr, xzr, [sp, #0x68]
+ffffff80085f74c0:      	stp	xzr, xzr, [sp, #0x58]
+ffffff80085f74c4:      	stp	xzr, xzr, [sp, #0x48]
+ffffff80085f74c8:      	stp	xzr, xzr, [sp, #0x38]
+ffffff80085f74cc:      	stp	xzr, xzr, [sp, #0x28]
+ffffff80085f74d0:      	ldrb	w9, [x8, #0x294]
+ffffff80085f74d4:      	str	wzr, [sp]
+ffffff80085f74d8:      	stp	xzr, xzr, [sp, #0x18]
+ffffff80085f74dc:      	stp	xzr, xzr, [sp, #0x8]
+ffffff80085f74e0:      	cbnz	w9, 0xffffff80085f7540 <pil_deinit_image_trusted+0xa8>
+ffffff80085f74e4:      	ldur	w8, [x8, #-0x50]
+ffffff80085f74e8:      	mov	w9, #0x1        // =1
+ffffff80085f74ec:      	stp	w8, w9, [sp, #0x4]
+ffffff80085f74f0:      	str	x8, [sp, #0x10]
+ffffff80085f74f4:      	bl	0xffffff80085daeb8 <is_scm_armv8>
+ffffff80085f74f8:      	tbz	w0, #0x0, 0xffffff80085f7518 <pil_deinit_image_trusted+0x80>
+ffffff80085f74fc:      	mov	w0, #0x206      // =518
+ffffff80085f7500:      	add	x1, sp, #0x8
+ffffff80085f7504:      	movk	w0, #0x200, lsl #16
+ffffff80085f7508:      	bl	0xffffff80085daf98 <scm_call2>
+ffffff80085f750c:      	ldr	w8, [sp, #0x60]
+ffffff80085f7510:      	str	w8, [sp]
+ffffff80085f7514:      	b	0xffffff80085f7538 <pil_deinit_image_trusted+0xa0>
+ffffff80085f7518:      	add	x2, sp, #0x4
+ffffff80085f751c:      	mov	x4, sp
+ffffff80085f7520:      	mov	w0, #0x2        // =2
+ffffff80085f7524:      	mov	w1, #0x6        // =6
+ffffff80085f7528:      	mov	w3, #0x4        // =4
+ffffff80085f752c:      	mov	w5, #0x4        // =4
+ffffff80085f7530:      	bl	0xffffff80085db968 <scm_call>
+ffffff80085f7534:      	ldr	w8, [sp]
+ffffff80085f7538:      	cmp	w0, #0x0
+ffffff80085f753c:      	csel	w0, w8, w0, eq
+ffffff80085f7540:      	adrp	x9, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80085f7544:      	ldur	x8, [x29, #-0x8]
+ffffff80085f7548:      	ldr	x9, [x9, #0xf08]
+ffffff80085f754c:      	cmp	x9, x8
+ffffff80085f7550:      	b.ne	0xffffff80085f7560 <pil_deinit_image_trusted+0xc8>
+ffffff80085f7554:      	ldp	x29, x30, [sp, #0x90]
+ffffff80085f7558:      	add	sp, sp, #0xa0
+ffffff80085f755c:      	ret
+ffffff80085f7560:      	bl	0xffffff80080bd628 <__stack_chk_fail>
+ffffff80085f7564:      	nop
+
+ffffff80085f7568 <pil_shutdown_trusted>:
+ffffff80085f7568:      	sub	sp, sp, #0xd0
+ffffff80085f756c:      	stp	x29, x30, [sp, #0x90]
+ffffff80085f7570:      	add	x29, sp, #0x90
+ffffff80085f7574:      	str	x23, [sp, #0xa0]
+ffffff80085f7578:      	stp	x22, x21, [sp, #0xb0]
+ffffff80085f757c:      	stp	x20, x19, [sp, #0xc0]
+ffffff80085f7580:      	adrp	x8, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80085f7584:      	mov	w20, wzr
+ffffff80085f7588:      	ldr	x8, [x8, #0xf08]
+ffffff80085f758c:      	stur	x8, [x29, #-0x8]
+ffffff80085f7590:      	stp	xzr, xzr, [sp, #0x78]
+ffffff80085f7594:      	stp	xzr, xzr, [sp, #0x68]
+ffffff80085f7598:      	stp	xzr, xzr, [sp, #0x58]
+ffffff80085f759c:      	stp	xzr, xzr, [sp, #0x48]
+ffffff80085f75a0:      	stp	xzr, xzr, [sp, #0x38]
+ffffff80085f75a4:      	stp	xzr, xzr, [sp, #0x28]
+ffffff80085f75a8:      	ldrb	w8, [x0, #0x294]
+ffffff80085f75ac:      	str	wzr, [sp]
+ffffff80085f75b0:      	stp	xzr, xzr, [sp, #0x18]
+ffffff80085f75b4:      	stp	xzr, xzr, [sp, #0x8]
+ffffff80085f75b8:      	cbz	w8, 0xffffff80085f75ec <pil_shutdown_trusted+0x84>
+ffffff80085f75bc:      	adrp	x9, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80085f75c0:      	ldur	x8, [x29, #-0x8]
+ffffff80085f75c4:      	ldr	x9, [x9, #0xf08]
+ffffff80085f75c8:      	cmp	x9, x8
+ffffff80085f75cc:      	b.ne	0xffffff80085f78e8 <pil_shutdown_trusted+0x380>
+ffffff80085f75d0:      	mov	w0, w20
+ffffff80085f75d4:      	ldr	x23, [sp, #0xa0]
+ffffff80085f75d8:      	ldp	x20, x19, [sp, #0xc0]
+ffffff80085f75dc:      	ldp	x22, x21, [sp, #0xb0]
+ffffff80085f75e0:      	ldp	x29, x30, [sp, #0x90]
+ffffff80085f75e4:      	add	sp, sp, #0xd0
+ffffff80085f75e8:      	ret
+ffffff80085f75ec:      	sub	x19, x0, #0x98
+ffffff80085f75f0:      	mov	x21, x0
+ffffff80085f75f4:      	mov	w9, #0x1        // =1
+ffffff80085f75f8:      	ldp	w8, w0, [x19, #0x48]
+ffffff80085f75fc:      	stp	w8, w9, [sp, #0x4]
+ffffff80085f7600:      	str	x8, [sp, #0x10]
+ffffff80085f7604:      	cbz	w0, 0xffffff80085f7630 <pil_shutdown_trusted+0xc8>
+ffffff80085f7608:      	mov	w1, #0x1        // =1
+ffffff80085f760c:      	bl	0xffffff80085f85b0 <msm_bus_scale_client_update_request>
+ffffff80085f7610:      	cbz	w0, 0xffffff80085f7638 <pil_shutdown_trusted+0xd0>
+ffffff80085f7614:      	mov	w20, w0
+ffffff80085f7618:      	ldr	x0, [x21, #0x10]
+ffffff80085f761c:      	adrp	x1, 0xffffff8009952000 <pixel_table+0x12568>
+ffffff80085f7620:      	mov	w2, w20
+ffffff80085f7624:      	add	x1, x1, #0x975
+ffffff80085f7628:      	bl	0xffffff800885b2e0 <dev_err>
+ffffff80085f762c:      	b	0xffffff80085f75bc <pil_shutdown_trusted+0x54>
+ffffff80085f7630:      	ldrb	w8, [x19, #0x50]
+ffffff80085f7634:      	cbnz	w8, 0xffffff80085f78b4 <pil_shutdown_trusted+0x34c>
+ffffff80085f7638:      	ldr	x1, [x21, #0x10]
+ffffff80085f763c:      	mov	x0, x19
+ffffff80085f7640:      	ldur	x2, [x21, #-0x90]
+ffffff80085f7644:      	mov	w4, #0x1        // =1
+ffffff80085f7648:      	ldur	w3, [x21, #-0x74]
+ffffff80085f764c:      	bl	0xffffff80085f7998 <enable_regulators>
+ffffff80085f7650:      	mov	w20, w0
+ffffff80085f7654:      	cbz	w0, 0xffffff80085f766c <pil_shutdown_trusted+0x104>
+ffffff80085f7658:      	ldr	w0, [x19, #0x4c]
+ffffff80085f765c:      	cbz	w0, 0xffffff80085f76e8 <pil_shutdown_trusted+0x180>
+ffffff80085f7660:      	mov	w1, wzr
+ffffff80085f7664:      	bl	0xffffff80085f85b0 <msm_bus_scale_client_update_request>
+ffffff80085f7668:      	b	0xffffff80085f75bc <pil_shutdown_trusted+0x54>
+ffffff80085f766c:      	ldr	x0, [x21, #0x10]
+ffffff80085f7670:      	ldur	x1, [x21, #-0x80]
+ffffff80085f7674:      	ldur	w2, [x21, #-0x6c]
+ffffff80085f7678:      	bl	0xffffff80085f7c00 <prepare_enable_clocks>
+ffffff80085f767c:      	cbz	w0, 0xffffff80085f7708 <pil_shutdown_trusted+0x1a0>
+ffffff80085f7680:      	ldr	w21, [x19, #0x24]
+ffffff80085f7684:      	mov	w20, w0
+ffffff80085f7688:      	cmp	w21, #0x1
+ffffff80085f768c:      	b.lt	0xffffff80085f7658 <pil_shutdown_trusted+0xf0>
+ffffff80085f7690:      	ldr	x22, [x19, #0x8]
+ffffff80085f7694:      	mov	x23, xzr
+ffffff80085f7698:      	b	0xffffff80085f76b0 <pil_shutdown_trusted+0x148>
+ffffff80085f769c:      	ldr	x0, [x22], #0x10
+ffffff80085f76a0:      	bl	0xffffff800861f888 <regulator_disable>
+ffffff80085f76a4:      	add	x23, x23, #0x1
+ffffff80085f76a8:      	cmp	x23, x21
+ffffff80085f76ac:      	b.eq	0xffffff80085f7658 <pil_shutdown_trusted+0xf0>
+ffffff80085f76b0:      	ldr	w8, [x22, #0x8]
+ffffff80085f76b4:      	cmp	w8, #0x1
+ffffff80085f76b8:      	b.lt	0xffffff80085f76cc <pil_shutdown_trusted+0x164>
+ffffff80085f76bc:      	ldr	x0, [x22]
+ffffff80085f76c0:      	mov	w1, wzr
+ffffff80085f76c4:      	mov	w2, #0x7fffffff // =2147483647
+ffffff80085f76c8:      	bl	0xffffff8008620178 <regulator_set_voltage>
+ffffff80085f76cc:      	ldr	w8, [x22, #0xc]
+ffffff80085f76d0:      	cmp	w8, #0x1
+ffffff80085f76d4:      	b.lt	0xffffff80085f769c <pil_shutdown_trusted+0x134>
+ffffff80085f76d8:      	ldr	x0, [x22]
+ffffff80085f76dc:      	mov	w1, wzr
+ffffff80085f76e0:      	bl	0xffffff8008621618 <regulator_set_load>
+ffffff80085f76e4:      	b	0xffffff80085f769c <pil_shutdown_trusted+0x134>
+ffffff80085f76e8:      	ldrb	w8, [x19, #0x50]
+ffffff80085f76ec:      	cbz	w8, 0xffffff80085f75bc <pil_shutdown_trusted+0x54>
+ffffff80085f76f0:      	ldr	x1, [x19, #0x180]
+ffffff80085f76f4:      	adrp	x0, 0xffffff8009952000 <pixel_table+0x12568>
+ffffff80085f76f8:      	add	x0, x0, #0x996
+ffffff80085f76fc:      	bl	0xffffff8008142ee8 <printk>
+ffffff80085f7700:      	brk	#0x800
+ffffff80085f7704:      	b	0xffffff80085f75bc <pil_shutdown_trusted+0x54>
+ffffff80085f7708:      	bl	0xffffff80085daeb8 <is_scm_armv8>
+ffffff80085f770c:      	tbz	w0, #0x0, 0xffffff80085f7730 <pil_shutdown_trusted+0x1c8>
+ffffff80085f7710:      	mov	w0, #0x206      // =518
+ffffff80085f7714:      	add	x1, sp, #0x8
+ffffff80085f7718:      	movk	w0, #0x200, lsl #16
+ffffff80085f771c:      	bl	0xffffff80085daf98 <scm_call2>
+ffffff80085f7720:      	ldr	x8, [sp, #0x60]
+ffffff80085f7724:      	mov	w20, w0
+ffffff80085f7728:      	str	w8, [sp]
+ffffff80085f772c:      	b	0xffffff80085f7750 <pil_shutdown_trusted+0x1e8>
+ffffff80085f7730:      	add	x2, sp, #0x4
+ffffff80085f7734:      	mov	x4, sp
+ffffff80085f7738:      	mov	w0, #0x2        // =2
+ffffff80085f773c:      	mov	w1, #0x6        // =6
+ffffff80085f7740:      	mov	w3, #0x4        // =4
+ffffff80085f7744:      	mov	w5, #0x4        // =4
+ffffff80085f7748:      	bl	0xffffff80085db968 <scm_call>
+ffffff80085f774c:      	mov	w20, w0
+ffffff80085f7750:      	ldr	w8, [x19, #0x2c]
+ffffff80085f7754:      	subs	w8, w8, #0x1
+ffffff80085f7758:      	b.mi	0xffffff80085f7788 <pil_shutdown_trusted+0x220>
+ffffff80085f775c:      	ldr	x22, [x19, #0x18]
+ffffff80085f7760:      	mov	w23, w8
+ffffff80085f7764:      	ldr	x21, [x22, x23, lsl #3]
+ffffff80085f7768:      	mov	x0, x21
+ffffff80085f776c:      	bl	0xffffff8008595d60 <clk_disable>
+ffffff80085f7770:      	mov	x0, x21
+ffffff80085f7774:      	bl	0xffffff8008595b68 <clk_unprepare>
+ffffff80085f7778:      	sub	x8, x23, #0x1
+ffffff80085f777c:      	cmp	x23, #0x0
+ffffff80085f7780:      	mov	x23, x8
+ffffff80085f7784:      	b.gt	0xffffff80085f7764 <pil_shutdown_trusted+0x1fc>
+ffffff80085f7788:      	ldr	w21, [x19, #0x24]
+ffffff80085f778c:      	cmp	w21, #0x1
+ffffff80085f7790:      	b.lt	0xffffff80085f77ec <pil_shutdown_trusted+0x284>
+ffffff80085f7794:      	ldr	x22, [x19, #0x8]
+ffffff80085f7798:      	mov	x23, xzr
+ffffff80085f779c:      	b	0xffffff80085f77b4 <pil_shutdown_trusted+0x24c>
+ffffff80085f77a0:      	ldr	x0, [x22], #0x10
+ffffff80085f77a4:      	bl	0xffffff800861f888 <regulator_disable>
+ffffff80085f77a8:      	add	x23, x23, #0x1
+ffffff80085f77ac:      	cmp	x23, x21
+ffffff80085f77b0:      	b.eq	0xffffff80085f77ec <pil_shutdown_trusted+0x284>
+ffffff80085f77b4:      	ldr	w8, [x22, #0x8]
+ffffff80085f77b8:      	cmp	w8, #0x1
+ffffff80085f77bc:      	b.lt	0xffffff80085f77d0 <pil_shutdown_trusted+0x268>
+ffffff80085f77c0:      	ldr	x0, [x22]
+ffffff80085f77c4:      	mov	w1, wzr
+ffffff80085f77c8:      	mov	w2, #0x7fffffff // =2147483647
+ffffff80085f77cc:      	bl	0xffffff8008620178 <regulator_set_voltage>
+ffffff80085f77d0:      	ldr	w8, [x22, #0xc]
+ffffff80085f77d4:      	cmp	w8, #0x1
+ffffff80085f77d8:      	b.lt	0xffffff80085f77a0 <pil_shutdown_trusted+0x238>
+ffffff80085f77dc:      	ldr	x0, [x22]
+ffffff80085f77e0:      	mov	w1, wzr
+ffffff80085f77e4:      	bl	0xffffff8008621618 <regulator_set_load>
+ffffff80085f77e8:      	b	0xffffff80085f77a0 <pil_shutdown_trusted+0x238>
+ffffff80085f77ec:      	ldr	w0, [x19, #0x4c]
+ffffff80085f77f0:      	cbz	w0, 0xffffff80085f7804 <pil_shutdown_trusted+0x29c>
+ffffff80085f77f4:      	mov	w1, wzr
+ffffff80085f77f8:      	bl	0xffffff80085f85b0 <msm_bus_scale_client_update_request>
+ffffff80085f77fc:      	cbnz	w20, 0xffffff80085f75bc <pil_shutdown_trusted+0x54>
+ffffff80085f7800:      	b	0xffffff80085f7810 <pil_shutdown_trusted+0x2a8>
+ffffff80085f7804:      	ldrb	w8, [x19, #0x50]
+ffffff80085f7808:      	cbnz	w8, 0xffffff80085f78cc <pil_shutdown_trusted+0x364>
+ffffff80085f780c:      	cbnz	w20, 0xffffff80085f75bc <pil_shutdown_trusted+0x54>
+ffffff80085f7810:      	ldr	w8, [x19, #0x28]
+ffffff80085f7814:      	subs	w8, w8, #0x1
+ffffff80085f7818:      	b.mi	0xffffff80085f7848 <pil_shutdown_trusted+0x2e0>
+ffffff80085f781c:      	ldr	x21, [x19, #0x10]
+ffffff80085f7820:      	mov	w22, w8
+ffffff80085f7824:      	ldr	x20, [x21, x22, lsl #3]
+ffffff80085f7828:      	mov	x0, x20
+ffffff80085f782c:      	bl	0xffffff8008595d60 <clk_disable>
+ffffff80085f7830:      	mov	x0, x20
+ffffff80085f7834:      	bl	0xffffff8008595b68 <clk_unprepare>
+ffffff80085f7838:      	sub	x8, x22, #0x1
+ffffff80085f783c:      	cmp	x22, #0x0
+ffffff80085f7840:      	mov	x22, x8
+ffffff80085f7844:      	b.gt	0xffffff80085f7824 <pil_shutdown_trusted+0x2bc>
+ffffff80085f7848:      	ldr	w20, [x19, #0x20]
+ffffff80085f784c:      	cmp	w20, #0x1
+ffffff80085f7850:      	b.lt	0xffffff80085f78ac <pil_shutdown_trusted+0x344>
+ffffff80085f7854:      	ldr	x19, [x19]
+ffffff80085f7858:      	mov	x21, xzr
+ffffff80085f785c:      	b	0xffffff80085f7874 <pil_shutdown_trusted+0x30c>
+ffffff80085f7860:      	ldr	x0, [x19], #0x10
+ffffff80085f7864:      	bl	0xffffff800861f888 <regulator_disable>
+ffffff80085f7868:      	add	x21, x21, #0x1
+ffffff80085f786c:      	cmp	x21, x20
+ffffff80085f7870:      	b.eq	0xffffff80085f78ac <pil_shutdown_trusted+0x344>
+ffffff80085f7874:      	ldr	w8, [x19, #0x8]
+ffffff80085f7878:      	cmp	w8, #0x1
+ffffff80085f787c:      	b.lt	0xffffff80085f7890 <pil_shutdown_trusted+0x328>
+ffffff80085f7880:      	ldr	x0, [x19]
+ffffff80085f7884:      	mov	w1, wzr
+ffffff80085f7888:      	mov	w2, #0x7fffffff // =2147483647
+ffffff80085f788c:      	bl	0xffffff8008620178 <regulator_set_voltage>
+ffffff80085f7890:      	ldr	w8, [x19, #0xc]
+ffffff80085f7894:      	cmp	w8, #0x1
+ffffff80085f7898:      	b.lt	0xffffff80085f7860 <pil_shutdown_trusted+0x2f8>
+ffffff80085f789c:      	ldr	x0, [x19]
+ffffff80085f78a0:      	mov	w1, wzr
+ffffff80085f78a4:      	bl	0xffffff8008621618 <regulator_set_load>
+ffffff80085f78a8:      	b	0xffffff80085f7860 <pil_shutdown_trusted+0x2f8>
+ffffff80085f78ac:      	ldr	w20, [sp]
+ffffff80085f78b0:      	b	0xffffff80085f75bc <pil_shutdown_trusted+0x54>
+ffffff80085f78b4:      	ldr	x1, [x19, #0x180]
+ffffff80085f78b8:      	adrp	x0, 0xffffff8009952000 <pixel_table+0x12568>
+ffffff80085f78bc:      	add	x0, x0, #0x996
+ffffff80085f78c0:      	bl	0xffffff8008142ee8 <printk>
+ffffff80085f78c4:      	brk	#0x800
+ffffff80085f78c8:      	b	0xffffff80085f7638 <pil_shutdown_trusted+0xd0>
+ffffff80085f78cc:      	ldr	x1, [x19, #0x180]
+ffffff80085f78d0:      	adrp	x0, 0xffffff8009952000 <pixel_table+0x12568>
+ffffff80085f78d4:      	add	x0, x0, #0x996
+ffffff80085f78d8:      	bl	0xffffff8008142ee8 <printk>
+ffffff80085f78dc:      	brk	#0x800
+ffffff80085f78e0:      	cbnz	w20, 0xffffff80085f75bc <pil_shutdown_trusted+0x54>
+ffffff80085f78e4:      	b	0xffffff80085f7810 <pil_shutdown_trusted+0x2a8>
+ffffff80085f78e8:      	bl	0xffffff80080bd628 <__stack_chk_fail>
+ffffff80085f78ec:      	nop
+
+ffffff80085f78f0 <scm_pas_enable_bw>:
+ffffff80085f78f0:      	stp	x29, x30, [sp, #-0x30]!
+ffffff80085f78f4:      	str	x21, [sp, #0x10]
+ffffff80085f78f8:      	mov	x29, sp
+ffffff80085f78fc:      	stp	x20, x19, [sp, #0x20]
+ffffff80085f7900:      	adrp	x20, 0xffffff800a2a4000 <memdump+0x8>
+ffffff80085f7904:      	ldr	w8, [x20, #0x770]
+ffffff80085f7908:      	cbz	w8, 0xffffff80085f792c <scm_pas_enable_bw+0x3c>
+ffffff80085f790c:      	adrp	x0, 0xffffff800a0b1000 <mem_alloc_generic_req_msg_data_v01_ei+0x88>
+ffffff80085f7910:      	add	x0, x0, #0x9c8
+ffffff80085f7914:      	bl	0xffffff80091f1388 <mutex_lock>
+ffffff80085f7918:      	adrp	x21, 0xffffff800a2a4000 <memdump+0x8>
+ffffff80085f791c:      	ldr	w8, [x21, #0x774]
+ffffff80085f7920:      	cbz	w8, 0xffffff80085f7934 <scm_pas_enable_bw+0x44>
+ffffff80085f7924:      	mov	w19, wzr
+ffffff80085f7928:      	b	0xffffff80085f7974 <scm_pas_enable_bw+0x84>
+ffffff80085f792c:      	mov	w19, #-0x16     // =-22
+ffffff80085f7930:      	b	0xffffff80085f7980 <scm_pas_enable_bw+0x90>
+ffffff80085f7934:      	ldr	w0, [x20, #0x770]
+ffffff80085f7938:      	mov	w1, #0x1        // =1
+ffffff80085f793c:      	bl	0xffffff80085f85b0 <msm_bus_scale_client_update_request>
+ffffff80085f7940:      	mov	w19, w0
+ffffff80085f7944:      	cbz	w0, 0xffffff80085f7968 <scm_pas_enable_bw+0x78>
+ffffff80085f7948:      	adrp	x0, 0xffffff8009952000 <pixel_table+0x12568>
+ffffff80085f794c:      	mov	w1, w19
+ffffff80085f7950:      	add	x0, x0, #0x94b
+ffffff80085f7954:      	bl	0xffffff8008142ee8 <printk>
+ffffff80085f7958:      	ldr	w0, [x20, #0x770]
+ffffff80085f795c:      	mov	w1, wzr
+ffffff80085f7960:      	bl	0xffffff80085f85b0 <msm_bus_scale_client_update_request>
+ffffff80085f7964:      	b	0xffffff80085f7974 <scm_pas_enable_bw+0x84>
+ffffff80085f7968:      	ldr	w8, [x21, #0x774]
+ffffff80085f796c:      	add	w8, w8, #0x1
+ffffff80085f7970:      	str	w8, [x21, #0x774]
+ffffff80085f7974:      	adrp	x0, 0xffffff800a0b1000 <mem_alloc_generic_req_msg_data_v01_ei+0x88>
+ffffff80085f7978:      	add	x0, x0, #0x9c8
+ffffff80085f797c:      	bl	0xffffff80091f13d8 <mutex_unlock>
+ffffff80085f7980:      	mov	w0, w19
+ffffff80085f7984:      	ldr	x21, [sp, #0x10]
+ffffff80085f7988:      	ldp	x20, x19, [sp, #0x20]
+ffffff80085f798c:      	ldp	x29, x30, [sp], #0x30
+ffffff80085f7990:      	ret
+ffffff80085f7994:      	nop
+
+ffffff80085f7998 <enable_regulators>:
+ffffff80085f7998:      	stp	x29, x30, [sp, #-0x50]!
+ffffff80085f799c:      	stp	x26, x25, [sp, #0x10]
+ffffff80085f79a0:      	mov	x29, sp
+ffffff80085f79a4:      	stp	x24, x23, [sp, #0x20]
+ffffff80085f79a8:      	stp	x22, x21, [sp, #0x30]
+ffffff80085f79ac:      	stp	x20, x19, [sp, #0x40]
+ffffff80085f79b0:      	cmp	w3, #0x1
+ffffff80085f79b4:      	b.lt	0xffffff80085f7a28 <enable_regulators+0x90>
+ffffff80085f79b8:      	mov	w21, w4
+ffffff80085f79bc:      	mov	x19, x2
+ffffff80085f79c0:      	mov	x23, x1
+ffffff80085f79c4:      	mov	x20, x0
+ffffff80085f79c8:      	mov	w26, w3
+ffffff80085f79cc:      	mov	x24, xzr
+ffffff80085f79d0:      	mov	x25, x2
+ffffff80085f79d4:      	tbnz	w4, #0x0, 0xffffff80085f7a40 <enable_regulators+0xa8>
+ffffff80085f79d8:      	ldr	w1, [x25, #0x8]
+ffffff80085f79dc:      	cmp	w1, #0x1
+ffffff80085f79e0:      	b.lt	0xffffff80085f79f4 <enable_regulators+0x5c>
+ffffff80085f79e4:      	ldr	x0, [x25]
+ffffff80085f79e8:      	mov	w2, #0x7fffffff // =2147483647
+ffffff80085f79ec:      	bl	0xffffff8008620178 <regulator_set_voltage>
+ffffff80085f79f0:      	cbnz	w0, 0xffffff80085f7ad0 <enable_regulators+0x138>
+ffffff80085f79f4:      	ldr	w1, [x25, #0xc]
+ffffff80085f79f8:      	cmp	w1, #0x1
+ffffff80085f79fc:      	b.lt	0xffffff80085f7a0c <enable_regulators+0x74>

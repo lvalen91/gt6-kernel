@@ -1,0 +1,57 @@
+1794: * v4l2_subdev_get_unlocked_active_state() - Checks that the active subdev state
+1800: * lockdep_assert_not_held() to issue a warning if the state is locked.
+1806:v4l2_subdev_get_unlocked_active_state(struct v4l2_subdev *sd)
+1809:		lockdep_assert_not_held(sd->active_state->lock);
+1814: * v4l2_subdev_get_locked_active_state() - Checks that the active subdev state
+1820: * support active state. If the state is not NULL, calls lockdep_assert_held()
+1827:v4l2_subdev_get_locked_active_state(struct v4l2_subdev *sd)
+1830:		lockdep_assert_held(sd->active_state->lock);
+1835: * v4l2_subdev_lock_and_get_active_state() - Locks and returns the active subdev
+1845:v4l2_subdev_lock_and_get_active_state(struct v4l2_subdev *sd)
+1914:		state = v4l2_subdev_get_unlocked_active_state(sd);	\
+		mutex_unlock(state2->lock);
+}
+
+/**
+ * v4l2_subdev_get_unlocked_active_state() - Checks that the active subdev state
+ *					     is unlocked and returns it
+ * @sd: The subdevice
+ *
+ * Returns the active state for the subdevice, or NULL if the subdev does not
+ * support active state. If the state is not NULL, calls
+ * lockdep_assert_not_held() to issue a warning if the state is locked.
+ *
+ * This function is to be used e.g. when getting the active state for the sole
+ * purpose of passing it forward, without accessing the state fields.
+ */
+static inline struct v4l2_subdev_state *
+v4l2_subdev_get_unlocked_active_state(struct v4l2_subdev *sd)
+{
+	if (sd->active_state)
+		lockdep_assert_not_held(sd->active_state->lock);
+	return sd->active_state;
+}
+
+/**
+ * v4l2_subdev_get_locked_active_state() - Checks that the active subdev state
+ *					   is locked and returns it
+ *
+ * @sd: The subdevice
+ *
+ * Returns the active state for the subdevice, or NULL if the subdev does not
+ * support active state. If the state is not NULL, calls lockdep_assert_held()
+ * to issue a warning if the state is not locked.
+ *
+ * This function is to be used when the caller knows that the active state is
+ * already locked.
+ */
+static inline struct v4l2_subdev_state *
+v4l2_subdev_get_locked_active_state(struct v4l2_subdev *sd)
+{
+	if (sd->active_state)
+		lockdep_assert_held(sd->active_state->lock);
+	return sd->active_state;
+}
+
+/**
+ * v4l2_subdev_lock_and_get_active_state() - Locks and returns the active subdev

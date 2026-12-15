@@ -1,0 +1,240 @@
+id	driver_function	item	register_or_behaviour	value	source	label	note
+D.001	regmap	I2C access	8-bit reg, 8-bit val; write = 1 msg of 2 bytes; read = 2 msgs	-	spec_interfaces.tsv i2c write/read transaction; XBL compare_with_kernel.tsv 'I2C slave and transfer'	RE-KERNEL	regmap-i2c gives the same transfers.
+D.002	regmap	page model	selector reg 0xff, window 0x00-0xff, virtual reg = page<<8 | reg	0xff	spec_interfaces.tsv 'page model'; framarchy lt8911exb_range; upstream lontium-lt9211.c lt9211_range	RE-KERNEL + FRAMARCHY + UPSTREAM-LT9211	regmap reads 0xff before each page change (update_bits). The live chip readback matched.
+D.003	regmap	cache	REGCACHE_NONE	-	framarchy lt8911exb_regmap_config; FIFO and self-clearing regs (0xa62b FIFO R.178/R.179; 0x8713 bit 7 reads 0 after a 0x83 write)	FRAMARCHY	-
+D.004	lt8911exb_read_chipid	clock enable before ID read	0x8108	0x7f	P.002 (XBL X.002)	RE-KERNEL	-
+D.005	lt8911exb_read_chipid	chip ID read	0x8100..0x8102	expect 0x17 0x05 0xe0	P.003-P.005; framarchy lt8911exb_read_chipid	RE-KERNEL + FRAMARCHY	Mismatch gives a warning only.
+D.006	lt8911exb_read_chipid	retry	2 tries, 20 ms between tries	-	spec_interfaces.tsv 'i2c test' (2 tries, msleep(20)); XBL X.000-X.012	RE-KERNEL	The pass condition is a good I2C read, not reg 0x02 > 0.
+D.007	lt8911exb_probe	supplies	vdd-supply, vcc-supply optional; enabled at probe, kept on	-	task facts (no regulator proof); spec_interfaces.tsv 'regulator supplies' (stock uses none)	DESIGN	The driver uses a dummy regulator when the supply is absent.
+D.008	lt8911exb_probe	reset GPIO	reset-gpios optional, requested deasserted (GPIOD_OUT_LOW)	-	spec_interfaces.tsv 'reset GPIO' (stock gpio = -1, dead); task facts (TLMM 90/95/97/84 read low while bridge works)	DESIGN	A deasserted request does not stop a running chip.
+D.009	lt8911exb_probe	enable GPIO	enable-gpios optional, requested active (GPIOD_OUT_HIGH)	-	XBL gpio_power_sequence.tsv G.24/G.25 (TLMM 95 high before probe, function UNKNOWN)	DESIGN	Not set in the board fragment.
+D.010	lt8911exb_parse_dt	init mode	lontium,init-mode: soft-reset (default) / handoff / gpio-reset; module param init_mode overrides	-	task requirement 2	DESIGN	-
+D.011	lt8911exb_parse_dt	tx swing level	lontium,tx-swing-level, default 6, range 0..12	6	spec_interfaces.tsv 'drive strength' (Level = EDPDriveStrength + 2, default 6); XBL compare_with_kernel.tsv 'TxSwing Level' (XBL Level 4)	RE-KERNEL	Kernel level 6 works on the unit after re-init.
+D.012	lt8911exb_probe	gpio-reset needs reset-gpios	probe returns -EINVAL	-	task requirement 2	DESIGN	-
+D.013	lt8911exb_dsi_register	DSI lanes	data-lanes on port@0 endpoint, default 4	4	ov2.dts:224 node qcom,mdss_dsi_td4330_truly_video (lane-0..3-state); R.061 (0xd000 = 0x00 = 4 lanes)	DT-OV2 + RE-KERNEL	-
+D.014	lt8911exb_dsi_register	DSI format	MIPI_DSI_FMT_RGB888	-	ov2.dts:224 qcom,mdss-dsi-bpp = <0x18>	DT-OV2	-
+D.015	lt8911exb_dsi_register	DSI mode flags	MIPI_DSI_MODE_VIDEO | MIPI_DSI_MODE_LPM; no BURST, no SYNC_PULSE, EoT on, continuous clock	-	ov2.dts:224 traffic-mode non_burst_sync_event, h-sync-pulse 0, tx-eot-append, on-command-state dsi_lp_mode; msm dsi_host.c line 749 (non-burst sync event when no BURST/SYNC_PULSE)	DT-OV2	framarchy uses BURST (other board).
+D.016	lt8911exb_probe	AUX bus	devm_of_dp_aux_populate_bus(); -ENODEV -> port@1 through devm_drm_of_get_bridge()	-	upstream parade-ps8640.c ps8640_probe/ps8640_bridge_link_panel; ti-sn65dsi86.c aux pattern	UPSTREAM-PS8640/SN65DSI86	-
+D.017	lt8911exb_attach	AUX register	drm_dp_aux_register() in attach, unregister in detach	-	upstream ti-sn65dsi86.c ti_sn_bridge_attach; parade-ps8640.c ps8640_bridge_attach	UPSTREAM	-
+D.018	lt8911exb_link_next	bridge add + DSI attach	devm_drm_bridge_add(); devm_mipi_dsi_attach()	-	upstream parade-ps8640.c ps8640_bridge_link_panel; lontium-lt9211.c lt9211_host_attach	UPSTREAM	-
+D.019	lt8911exb_atomic_enable	configure in atomic_enable	all chip setup after DSI host video start	-	spec_interfaces.tsv 'entry point' (dsi_panel_post_enable); framarchy header comment	RE-KERNEL + FRAMARCHY	-
+D.020	lt8911exb_mode_to_timing	timing from mode	hfp/hs/hbp/vfp/vs/vbp/totals from drm_display_mode	unit: 88 44 148 2200 / 4 5 36 1125	spec_interfaces.tsv 'timing tables' (1920x1080 table); task facts (unit mode)	RE-KERNEL	-
+D.021	lt8911exb_mode_to_timing	pixel clock	pclk_10khz = mode->clock / 10, local copy per call	14850 on the unit	R.003 (stock scales the static table in place: defect fixed); spec_interfaces.tsv 'pclk unit'	RE-KERNEL	This removes the cumulative scaling defect.
+D.022	lt8911exb_mode_valid	pixel clock range	44000..176000 kHz	-	framarchy lt8911exb_mode_valid	FRAMARCHY	RE threshold 8800 (R.047/R.048) is inside this range.
+D.023	lt8911exb_mode_valid	sync width limit	hsync and vsync width <= 255	-	R.020, R.094, R.095 (single byte registers)	RE-KERNEL	-
+D.024	lt8911exb_mode_valid	no interlace	MODE_NO_INTERLACE	-	spec timing tables are progressive only	DESIGN	-
+D.025	lt8911exb_atomic_get_input_bus_fmts	bus format	MEDIA_BUS_FMT_RGB888_1X24	-	framarchy; ov2.dts:224 bpp 24	FRAMARCHY + DT-OV2	-
+D.026	lt8911exb_soft_reset	register level reset (pre-step)	0x8108	0x7f	R.024	RE-KERNEL	Same value as RE. The driver writes it once before the full sequence (the order is a design decision).
+D.027	lt8911exb_soft_reset	register level reset (pre-step)	0x8105	0x06	R.029	RE-KERNEL	Same value as RE. The driver writes it once before the full sequence (the order is a design decision).
+D.028	lt8911exb_soft_reset	register level reset (pre-step)	0x8103	0x7b	R.101	RE-KERNEL	Same value as RE. The driver writes it once before the full sequence (the order is a design decision).
+D.029	lt8911exb_soft_reset	register level reset (pre-step)	0x8103	0xff	R.102	RE-KERNEL	Same value as RE. The driver writes it once before the full sequence (the order is a design decision).
+D.030	lt8911exb_soft_reset	register level reset (pre-step)	0x8109	0xfc	R.118	RE-KERNEL	Same value as RE. The driver writes it once before the full sequence (the order is a design decision).
+D.031	lt8911exb_soft_reset	register level reset (pre-step)	0x8109	0xfd	R.119	RE-KERNEL	Same value as RE. The driver writes it once before the full sequence (the order is a design decision).
+D.032	lt8911exb_soft_reset	register level reset (pre-step)	0x810a	0xfc	R.144	RE-KERNEL	Same value as RE. The driver writes it once before the full sequence (the order is a design decision).
+D.033	lt8911exb_soft_reset	register level reset (pre-step)	0x810a	0xfe	R.145	RE-KERNEL	Same value as RE. The driver writes it once before the full sequence (the order is a design decision).
+D.034	lt8911exb_full_init	delay before setup	msleep(500)	500 ms	R.002	RE-KERNEL	-
+D.035	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa82d	0x88	R.007 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.036	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa805	htotal>>8	R.008 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.037	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa806	htotal&0xff	R.009 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.038	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa807	(hs+hbp)>>8	R.010 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.039	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa808	(hs+hbp)&0xff	R.011 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.040	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa809	hs>>8	R.012 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.041	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa80a	hs&0xff	R.013 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.042	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa80b	hact>>8	R.014 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.043	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa80c	hact&0xff	R.015 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.044	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa80d	vtotal>>8	R.016 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.045	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa80e	vtotal&0xff	R.017 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.046	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa811	(vs+vbp)>>8	R.018 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.047	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa812	(vs+vbp)&0xff	R.019 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.048	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa814	vs&0xff	R.020 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.049	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa815	vact>>8	R.021 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.050	lt8911exb_edp_video_cfg	eDP main stream attribute	0xa816	vact&0xff	R.022 (XBL compare 'eDP_Video_cfg' IDENTICAL)	RE-KERNEL	-
+D.051	lt8911exb_edp_video_cfg	page select 0xa8	0xff	0xa8	R.006	RE-KERNEL	The regmap range does this write.
+D.052	lt8911exb_chip_init	chip init part 1	0x8108	0x7f	R.024 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.053	lt8911exb_chip_init	chip init part 1	0x8149	0xff	R.025 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.054	lt8911exb_chip_init	chip init part 1	0x825a	0x0e	R.027 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.055	lt8911exb_chip_init	chip init part 1	0x8105	0x06	R.029 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.056	lt8911exb_chip_init	chip init part 1	0x8143	0x00	R.030 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.057	lt8911exb_chip_init	chip init part 1	0x8144	0x1f	R.031 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.058	lt8911exb_chip_init	chip init part 1	0x8145	0xf7	R.032 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.059	lt8911exb_chip_init	chip init part 1	0x8146	0xf6	R.033 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.060	lt8911exb_chip_init	chip init part 1	0x8149	0x7f	R.034 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.061	lt8911exb_chip_init	chip init part 1	0x8212	0x33	R.036 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.062	lt8911exb_chip_init	chip init part 1	0x8232	0x51	R.038 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.063	lt8911exb_chip_init	chip init part 1	0x8235	0x22	R.039 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.064	lt8911exb_chip_init	chip init part 1	0x823a	0x77	R.040 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.065	lt8911exb_chip_init	chip init part 1	0x823b	0x77	R.041 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.066	lt8911exb_chip_init	chip init part 1	0x824c	0x0c	R.042 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.067	lt8911exb_chip_init	chip init part 1	0x824d	0x00	R.043 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.068	lt8911exb_chip_init	chip init part 1	0x826a	0x40	R.045 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.069	lt8911exb_chip_init	chip init part 1	0x826b	0x40	R.046 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.070	lt8911exb_chip_init	chip init part 1	0x826e	0x82 when pclk_10khz < 8800 (postdiv 8)	R.047 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.071	lt8911exb_chip_init	chip init part 1	0x826e	0x81 when pclk_10khz >= 8800 (postdiv 4)	R.048 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.072	lt8911exb_chip_init	chip init part 1	0x85a9	0x31	R.050 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.073	lt8911exb_chip_init	chip init part 1	0x85aa	0x17	R.051 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.074	lt8911exb_chip_init	chip init part 1	0x85ab	0xba	R.052 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.075	lt8911exb_chip_init	chip init part 1	0x85ac	0xe1	R.053 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.076	lt8911exb_chip_init	chip init part 1	0x85ad	0x47	R.054 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.077	lt8911exb_chip_init	chip init part 1	0x85ae	0x01	R.055 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.078	lt8911exb_chip_init	chip init part 1	0x85ae	0x11	R.056 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.079	lt8911exb_chip_init	chip init part 1	0x85c0	0x01	R.058 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.080	lt8911exb_chip_init	chip init part 1	0x85b0	0x00	R.059 (XBL compare 'LT8911EXB_init part 1' IDENTICAL)	RE-KERNEL	-
+D.081	lt8911exb_chip_init	MIPI RX lane count	0xd000	dsi_lanes % 4 (0x00 for 4 lanes)	R.061 (0x00); framarchy (lanes % 4)	RE-KERNEL + FRAMARCHY	Unit: 4 lanes -> 0x00 = RE value.
+D.082	lt8911exb_chip_init	MIPI RX digital	0xd002	0x08	R.062	RE-KERNEL	-
+D.083	lt8911exb_chip_init	MIPI RX digital	0xd008	0x00	R.063	RE-KERNEL	-
+D.084	lt8911exb_chip_init	MIPI RX digital	0xd00c	0x80	R.064	RE-KERNEL	-
+D.085	lt8911exb_chip_init	MIPI RX digital	0xd01c	0x80	R.065	RE-KERNEL	-
+D.086	lt8911exb_chip_init	MIPI RX digital	0xd024	0x70	R.066	RE-KERNEL	-
+D.087	lt8911exb_chip_init	MIPI RX digital	0xd031	0x0a	R.067	RE-KERNEL	-
+D.088	lt8911exb_chip_init	MIPI RX digital	0xd025	0x90	R.068	RE-KERNEL	-
+D.089	lt8911exb_chip_init	MIPI RX digital	0xd02a	0x3a	R.069	RE-KERNEL	-
+D.090	lt8911exb_chip_init	MIPI RX digital	0xd021	0x4f	R.070	RE-KERNEL	-
+D.091	lt8911exb_chip_init	MIPI RX digital	0xd022	0xff	R.071	RE-KERNEL	-
+D.092	lt8911exb_chip_init	MIPI RX digital	0xd00a	0x02	R.072	RE-KERNEL	-
+D.093	lt8911exb_chip_init	MIPI RX digital	0xd038	0x02	R.073	RE-KERNEL	-
+D.094	lt8911exb_chip_init	MIPI RX digital	0xd039	0x04	R.074	RE-KERNEL	-
+D.095	lt8911exb_chip_init	MIPI RX digital	0xd03a	0x08	R.075	RE-KERNEL	-
+D.096	lt8911exb_chip_init	MIPI RX digital	0xd03b	0x10	R.076	RE-KERNEL	-
+D.097	lt8911exb_chip_init	MIPI RX digital	0xd03f	0x04	R.077	RE-KERNEL	-
+D.098	lt8911exb_chip_init	MIPI RX digital	0xd040	0x08	R.078	RE-KERNEL	-
+D.099	lt8911exb_chip_init	MIPI RX digital	0xd041	0x10	R.079	RE-KERNEL	-
+D.100	lt8911exb_chip_init	MIPI RX digital	0xd042	0x60	R.080	RE-KERNEL	-
+D.101	lt8911exb_chip_init	MIPI RX digital	0xd01e	0x0a	R.081	RE-KERNEL	-
+D.102	lt8911exb_chip_init	MIPI RX digital	0xd023	0xf0	R.082	RE-KERNEL	-
+D.103	lt8911exb_chip_init	MIPI RX digital	0xd02b	0x80	R.083	RE-KERNEL	-
+D.104	lt8911exb_chip_init	PCR M	0xd026	((pclk_10khz & 0xffff) * postdiv / 2500) & 0xff; unit 23 (0x17)	R.084	RE-KERNEL	-
+D.105	lt8911exb_chip_init	PCR M test pattern bit	0xd026	pcr_m | 0x80 when test_pattern	framarchy lt8911exb_setup rx[] 0xd026	FRAMARCHY	Only with module param test_pattern=1.
+D.106	lt8911exb_mipi_video_timing	MIPI RX timing	0xd00d	vtotal>>8	R.086	RE-KERNEL	-
+D.107	lt8911exb_mipi_video_timing	MIPI RX timing	0xd00e	vtotal&0xff	R.087	RE-KERNEL	-
+D.108	lt8911exb_mipi_video_timing	MIPI RX timing	0xd00f	vact>>8	R.088	RE-KERNEL	-
+D.109	lt8911exb_mipi_video_timing	MIPI RX timing	0xd010	vact&0xff	R.089	RE-KERNEL	-
+D.110	lt8911exb_mipi_video_timing	MIPI RX timing	0xd011	htotal>>8	R.090	RE-KERNEL	-
+D.111	lt8911exb_mipi_video_timing	MIPI RX timing	0xd012	htotal&0xff	R.091	RE-KERNEL	-
+D.112	lt8911exb_mipi_video_timing	MIPI RX timing	0xd013	hact>>8	R.092	RE-KERNEL	-
+D.113	lt8911exb_mipi_video_timing	MIPI RX timing	0xd014	hact&0xff	R.093	RE-KERNEL	-
+D.114	lt8911exb_mipi_video_timing	MIPI RX timing	0xd015	vs&0xff	R.094	RE-KERNEL	-
+D.115	lt8911exb_mipi_video_timing	MIPI RX timing	0xd016	hs&0xff	R.095	RE-KERNEL	-
+D.116	lt8911exb_mipi_video_timing	MIPI RX timing	0xd017	vfp>>8	R.096	RE-KERNEL	-
+D.117	lt8911exb_mipi_video_timing	MIPI RX timing	0xd018	vfp&0xff	R.097	RE-KERNEL	-
+D.118	lt8911exb_mipi_video_timing	MIPI RX timing	0xd019	hfp>>8	R.098	RE-KERNEL	-
+D.119	lt8911exb_mipi_video_timing	MIPI RX timing	0xd01a	hfp&0xff	R.099	RE-KERNEL	-
+D.120	lt8911exb_chip_init	TX PLL setup	0x8103	0x7b	R.101 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.121	lt8911exb_chip_init	TX PLL setup	0x8103	0xff	R.102 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.122	lt8911exb_chip_init	TX PLL setup	0x8719	0x31	R.104 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.123	lt8911exb_chip_init	TX PLL setup	0x871a	0x1b	R.105 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.124	lt8911exb_chip_init	TX PLL setup	0x871b	0x00	R.106 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.125	lt8911exb_chip_init	TX PLL setup	0x871c	0x00	R.107 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.126	lt8911exb_chip_init	TX PLL setup	0x8209	0x00	R.109 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	Stock condition PanelType != 12. Unit PanelType 0 (XBL compare 'table select'), so the driver always writes it.
+D.127	lt8911exb_chip_init	TX PLL setup	0x8202	0x42	R.110 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.128	lt8911exb_chip_init	TX PLL setup	0x8203	0x00	R.111 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.129	lt8911exb_chip_init	TX PLL setup	0x8203	0x01	R.112 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.130	lt8911exb_chip_init	TX PLL setup	0x820a	0x1b	R.113 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.131	lt8911exb_chip_init	TX PLL setup	0x8204	0x2a	R.114 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.132	lt8911exb_chip_init	TX PLL setup	0x870c	0x10	R.116 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.133	lt8911exb_chip_init	TX PLL setup	0x8109	0xfc	R.118 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.134	lt8911exb_chip_init	TX PLL setup	0x8109	0xfd	R.119 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.135	lt8911exb_chip_init	TX PLL setup	0x870c	0x11	R.121 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	-
+D.136	lt8911exb_chip_init	TX PLL setup	0x8713	0x83	R.123 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	Stock condition PanelType != 12. Unit PanelType 0 (XBL compare 'table select'), so the driver always writes it. The readback is 0x03 (bit 7 self-clears).
+D.137	lt8911exb_chip_init	TX PLL setup	0x8714	0x41	R.124 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	Stock condition PanelType != 12. Unit PanelType 0 (XBL compare 'table select'), so the driver always writes it.
+D.138	lt8911exb_chip_init	TX PLL setup	0x8716	0x0a	R.125 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	Stock condition PanelType != 12. Unit PanelType 0 (XBL compare 'table select'), so the driver always writes it.
+D.139	lt8911exb_chip_init	TX PLL setup	0x8718	0x0a	R.126 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	Stock condition PanelType != 12. Unit PanelType 0 (XBL compare 'table select'), so the driver always writes it.
+D.140	lt8911exb_chip_init	TX PLL setup	0x8719	0x33	R.127 (XBL compare 'LT8911EXB_init part 2' IDENTICAL)	RE-KERNEL	Stock condition PanelType != 12. Unit PanelType 0 (XBL compare 'table select'), so the driver always writes it.
+D.141	lt8911exb_chip_init	TX PLL lock poll	read 0x8737 bit 1, 5 tries, 5 ms before each	-	R.129 (XBL X.143)	RE-KERNEL	usleep_range(5000, 6000) replaces msleep(5) (checkpatch).
+D.142	lt8911exb_chip_init	TX PLL locked path	0x871a	0x36	R.137	RE-KERNEL	-
+D.143	lt8911exb_chip_init	TX PLL locked path	0x820a	0x36	R.139	RE-KERNEL	-
+D.144	lt8911exb_chip_init	TX PLL locked path	0x8204	0x3a	R.140	RE-KERNEL	-
+D.145	lt8911exb_chip_init	TX PLL retry path	0x8109	0xfc	R.131	RE-KERNEL	-
+D.146	lt8911exb_chip_init	TX PLL retry path	0x8109	0xfd	R.132	RE-KERNEL	-
+D.147	lt8911exb_chip_init	TX PLL retry path	0x870c	0x10	R.134	RE-KERNEL	-
+D.148	lt8911exb_chip_init	TX PLL retry path	0x870c	0x11	R.135	RE-KERNEL	-
+D.149	lt8911exb_chip_init	TX PHY setup	0x8107	0xfe	R.142	RE-KERNEL	-
+D.150	lt8911exb_chip_init	TX PHY setup	0x8107	0xff	R.143	RE-KERNEL	-
+D.151	lt8911exb_chip_init	TX PHY setup	0x810a	0xfc	R.144	RE-KERNEL	-
+D.152	lt8911exb_chip_init	TX PHY setup	0x810a	0xfe	R.145	RE-KERNEL	-
+D.153	lt8911exb_chip_init	TX PHY setup	0x8211	0x00	R.147	RE-KERNEL	-
+D.154	lt8911exb_chip_init	TX PHY setup	0x8213	0x10	R.148	RE-KERNEL	-
+D.155	lt8911exb_chip_init	TX PHY setup	0x8214	0x0c	R.149	RE-KERNEL	-
+D.156	lt8911exb_chip_init	TX PHY setup	0x8214	0x08	R.150	RE-KERNEL	-
+D.157	lt8911exb_chip_init	TX PHY setup	0x8213	0x20	R.151	RE-KERNEL	-
+D.158	lt8911exb_chip_init	TX PHY setup	0x820e	0x35	R.153	RE-KERNEL	-
+D.159	lt8911exb_chip_init	video source (normal)	0xa827	0x10	R.155; SpacemiT line 729 (0x10 = MIPI video)	RE-KERNEL	-
+D.160	lt8911exb_chip_init	video source (test pattern)	0xa824 / 0xa825 / 0xa827	0x50 / 0x70 / 0x50	framarchy lt8911exb_setup; SpacemiT lines 720-722 (0x50 = pattern)	FRAMARCHY + SPACEMIT	Only with module param test_pattern=1.
+D.161	lt8911exb_chip_init	eDP TX digital	0xa817	0x10	R.156	RE-KERNEL	framarchy uses other values (0xa000 = 0x08, 0xa001 = 0x00). The driver uses the RE values.
+D.162	lt8911exb_chip_init	eDP TX digital	0xa818	0x20	R.157	RE-KERNEL	framarchy uses other values (0xa000 = 0x08, 0xa001 = 0x00). The driver uses the RE values.
+D.163	lt8911exb_chip_init	eDP TX digital	0xa000	0x00	R.159	RE-KERNEL	framarchy uses other values (0xa000 = 0x08, 0xa001 = 0x00). The driver uses the RE values.
+D.164	lt8911exb_chip_init	eDP TX digital	0xa001	0x80	R.160	RE-KERNEL	framarchy uses other values (0xa000 = 0x08, 0xa001 = 0x00). The driver uses the RE values.
+D.165	lt8911exb_full_init	scrambler mode	DPCD 0x10a bit 0 through AUX -> ctx->scramble	-	R.161-R.179; spec_interfaces.tsv 'ScrambleMode'	RE-KERNEL	On AUX failure: scramble = 0 (stock DpcdRead returns 0).
+D.166	lt8911exb_link_train	start link training	0x85a1	0x82 if scramble else 0x02	R.181/R.182 (XBL compare 'link_train' IDENTICAL)	RE-KERNEL	-
+D.167	lt8911exb_link_train	start link training	0xac00	0x60	R.184 (XBL compare 'link_train' IDENTICAL)	RE-KERNEL	-
+D.168	lt8911exb_link_train	start link training	0xa62a	0x00	R.186 (XBL compare 'link_train' IDENTICAL)	RE-KERNEL	-
+D.169	lt8911exb_link_train	start link training	0x8107	0xfe	R.188 (XBL compare 'link_train' IDENTICAL)	RE-KERNEL	-
+D.170	lt8911exb_link_train	start link training	0x8107	0xff	R.189 (XBL compare 'link_train' IDENTICAL)	RE-KERNEL	-
+D.171	lt8911exb_link_train	start link training	0x810a	0xfc	R.190 (XBL compare 'link_train' IDENTICAL)	RE-KERNEL	-
+D.172	lt8911exb_link_train	start link training	0x810a	0xfe	R.191 (XBL compare 'link_train' IDENTICAL)	RE-KERNEL	-
+D.173	lt8911exb_link_train	start link training	0x851a	0x02	R.193 (XBL compare 'link_train' IDENTICAL)	RE-KERNEL	Fixed 2 eDP lanes (RE fixed value; framarchy register meaning 'edp_lanes'). The hardware training finds the link rate.
+D.174	lt8911exb_link_train	start link training	0xac00	0x64	R.195 (XBL compare 'link_train' IDENTICAL)	RE-KERNEL	-
+D.175	lt8911exb_link_train	start link training	0xac01	0x0a	R.196 (XBL compare 'link_train' IDENTICAL)	RE-KERNEL	-
+D.176	lt8911exb_link_train	start link training	0xac0c	0x85	R.197 (XBL compare 'link_train' IDENTICAL)	RE-KERNEL	-
+D.177	lt8911exb_link_train	start link training	0xac0c	0xc5	R.198 (XBL compare 'link_train' IDENTICAL)	RE-KERNEL	-
+D.178	lt8911exb_tx_swing	TX swing preset	0x8222	swing1[level]	R.200	RE-KERNEL	Level 6 -> 0x82/0x20. XBL level 4 -> 0x82/0x80 (XBL X.214-X.219).
+D.179	lt8911exb_tx_swing	TX swing preset	0x8223	swing2[level]	R.201	RE-KERNEL	Level 6 -> 0x82/0x20. XBL level 4 -> 0x82/0x80 (XBL X.214-X.219).
+D.180	lt8911exb_tx_swing	TX swing preset	0x8224	0x80	R.202	RE-KERNEL	Level 6 -> 0x82/0x20. XBL level 4 -> 0x82/0x80 (XBL X.214-X.219).
+D.181	lt8911exb_tx_swing	TX swing preset	0x8225	0x00	R.203	RE-KERNEL	Level 6 -> 0x82/0x20. XBL level 4 -> 0x82/0x80 (XBL X.214-X.219).
+D.182	lt8911exb_tx_swing	TX swing preset	0x8226	swing1[level]	R.204	RE-KERNEL	Level 6 -> 0x82/0x20. XBL level 4 -> 0x82/0x80 (XBL X.214-X.219).
+D.183	lt8911exb_tx_swing	TX swing preset	0x8227	swing2[level]	R.205	RE-KERNEL	Level 6 -> 0x82/0x20. XBL level 4 -> 0x82/0x80 (XBL X.214-X.219).
+D.184	lt8911exb_tx_swing	TX swing preset	0x8228	0x80	R.206	RE-KERNEL	Level 6 -> 0x82/0x20. XBL level 4 -> 0x82/0x80 (XBL X.214-X.219).
+D.185	lt8911exb_tx_swing	TX swing preset	0x8229	0x00	R.207	RE-KERNEL	Level 6 -> 0x82/0x20. XBL level 4 -> 0x82/0x80 (XBL X.214-X.219).
+D.186	lt8911exb_tx_swing	swing tables	swing1 / swing2 (13 entries each)	83 82 82 82 82 82 82 82 81 80 80 80 80 / 00 e0 c0 a0 80 40 20 00 00 e0 c0 a0 80	lt8911exb_reconstructed.c:85-95; XBL 0x56390/0x5639d identical	RE-KERNEL + XBL	The driver does not use the Swing_Setting2 tail bytes 13/14 (0x00). The maximum level is 12.
+D.187	lt8911exb_link_train_check	link result poll	read 0xac82; done = bit 5; ok = (val & 0x1f) == 0x1e; 10 tries x 100 ms	-	R.209	RE-KERNEL	-
+D.188	lt8911exb_link_train_check	retrain on failure	0xac00	0x00	R.211	RE-KERNEL	-
+D.189	lt8911exb_link_train_check	retrain on failure	0xac01	0x0a	R.212	RE-KERNEL	-
+D.190	lt8911exb_link_train_check	retrain on failure	0xac14	0x80	R.213	RE-KERNEL	-
+D.191	lt8911exb_link_train_check	retrain on failure	0xac14	0x81	R.214	RE-KERNEL	-
+D.192	lt8911exb_link_train_check	retrain on failure	0xac14	0x84 (after 50 ms)	R.215	RE-KERNEL	-
+D.193	lt8911exb_link_train_check	retrain on failure	0xac14	0xc0 (after 50 ms)	R.216	RE-KERNEL	-
+D.194	lt8911exb_link_train_result	link result report	poll 0xac82 (10 x 100 ms); log 0xac83 rate, 0xac84 lane count	-	R.219-R.222 (R.217/R.218 reads merged here)	RE-KERNEL	-
+D.195	lt8911exb_video_check	video check setup	0x851d	0x00	R.224	RE-KERNEL	-
+D.196	lt8911exb_video_check	video check setup	0x8540	0xf7	R.225	RE-KERNEL	-
+D.197	lt8911exb_video_check	video check setup	0x8541	0x30	R.226	RE-KERNEL	-
+D.198	lt8911exb_video_check	video check setup	0x85a1	0x82 if scramble else 0x02	R.227/R.228	RE-KERNEL	-
+D.199	lt8911exb_video_check	video check setup	0x8109	0x7d	R.230	RE-KERNEL	-
+D.200	lt8911exb_video_check	video check setup	0x8109	0xfd	R.231	RE-KERNEL	-
+D.201	lt8911exb_video_check	measure wait	msleep(200)	200 ms	R.233 condition (msleep(200) @0x7a5250)	RE-KERNEL	framarchy uses 30 ms. The driver uses the RE value.
+D.202	lt8911exb_video_check	measurements	0x8550 == 0x03 -> byte clock 0x854d..0x854f; vtotal 0x8576/0x8577; hact (0xd082/0xd083)/3; vact 0xd085/0xd086	-	R.233-R.243	RE-KERNEL	-
+D.203	lt8911exb_pcr_status	PCR status	read 0xd087 bit 4	-	R.244-R.245	RE-KERNEL	-
+D.204	lt8911exb_handoff	check TX PLL	read 0x8737 bit 1	-	R.129 / XBL X.143	RE-KERNEL	-
+D.205	lt8911exb_handoff	check link training	read 0xac82: bit 5 set and (val & 0x1f) == 0x1e	-	R.209 / XBL X.223	RE-KERNEL	-
+D.206	lt8911exb_handoff	keep scrambler mode	read 0x85a1 bit 7	-	R.181/R.182 and XBL X.195/X.196 (XBL writes 0x82 or 0x02)	INFERENCE	The driver reads back a register that XBL wrote. This prevents an AUX access before the decision.
+D.207	lt8911exb_handoff	check video	video check; measured vtotal within +-5 (exclusive) of mode vtotal	-	N.021-N.023 (MainLoop vtotal window); R.223-R.243	RE-KERNEL	-
+D.208	lt8911exb_pcr_reset	PCR reset after DSI restart	0x8103	0x7b	N.024 (= R.101)	RE-KERNEL	Stock MainLoop has no caller (N rows); the values equal live R rows.
+D.209	lt8911exb_pcr_reset	PCR reset after DSI restart	0x8103	0xff	N.025 (= R.102)	RE-KERNEL	Stock MainLoop has no caller (N rows); the values equal live R rows.
+D.210	lt8911exb_pcr_reset	PCR reset after DSI restart	0xa82d	0x88	N.027 (= R.007)	RE-KERNEL	Stock MainLoop has no caller (N rows); the values equal live R rows.
+D.211	lt8911exb_handoff	after PCR reset	video check again + PCR status; failure -> soft-reset fallback with log	-	R.223-R.245; task requirement 2	RE-KERNEL + DESIGN	-
+D.212	lt8911exb_gpio_reset	reset pulse	assert reset, 50 ms, release, 50 ms	50 ms / 50 ms	XBL gpio_power_sequence.tsv G.37-G.42 (TLMM 90 low ... 50 ms ... high, 50 ms)	XBL	The stock kernel has 100/100 ms (R.004), but it does not run this step.
+D.213	lt8911exb_aux_xfer	AUX setup	0xac00 = 0x20; 0xa62a = 0x01	-	R.162, R.164 (XBL X.261/X.263 after training, display stays up)	RE-KERNEL + XBL	-
+D.214	lt8911exb_aux_xfer	AUX request header	0xa62b = request<<4 | addr[19:16]	0x90 native read, 0x80 native write, 0x50/0x10 I2C read, 0x40/0x00 I2C write	R.166 (0x90); N.002 (0x80); SpacemiT lt8911exb_read_edid (0x40, 0x50, 0x10)	RE-KERNEL + SPACEMIT	Matches DP AUX request codes (DP_AUX_* << 4).
+D.215	lt8911exb_aux_xfer	AUX address and length	0xa62b = addr[15:8], addr[7:0], size-1	-	R.167-R.169; SpacemiT (0x0f for 16 bytes)	RE-KERNEL + SPACEMIT	-
+D.216	lt8911exb_aux_xfer	AUX write payload	0xa62b = data bytes	-	N.006	RE-KERNEL	Up to 16 bytes (DP maximum).
+D.217	lt8911exb_aux_xfer	AUX start	0xa62c	0x00	R.170 / N.007	RE-KERNEL	-
+D.218	lt8911exb_aux_xfer	AUX wait	50 ms read, 20 ms write	-	R.171 (msleep(50)); N.008 (msleep(20))	RE-KERNEL	The EDID read is slow (approximately 0.5 s).
+D.219	lt8911exb_aux_xfer	AUX done check	(0xa625 & 0x0f) == 0x0c else AUX reset + -ETIMEDOUT	-	R.171, R.173-R.177	RE-KERNEL	-
+D.220	lt8911exb_aux_reset	AUX reset	0x8107 fe/ff, 0x810a fc/fe	-	R.174-R.177	RE-KERNEL	-
+D.221	lt8911exb_aux_xfer	AUX reply info	read 0xa639 (log only)	-	R.172 (stock expects 0x22 for 1-byte native read); SpacemiT (0x31 for I2C read)	RE-KERNEL + SPACEMIT	The meaning is UNKNOWN. The driver does not use it as a gate.
+D.222	lt8911exb_aux_xfer	AUX reply header	first FIFO byte; msg->reply = byte >> 4	-	R.178 (first 0xa62b read discarded); SpacemiT (first byte discarded)	INFERENCE	DP spec reply header layout.
+D.223	lt8911exb_aux_xfer	AUX read payload	next size bytes of 0xa62b	-	R.179; SpacemiT 16-byte loop	RE-KERNEL + SPACEMIT	-
+D.224	lt8911exb_aux_xfer	address-only transfer	ACK without bus traffic	-	no RE or reference row (FIFO always has a length byte)	DESIGN	Risk: no I2C STOP on the AUX bus.
+D.225	lt8911exb_aux_xfer	unsupported request	I2C write-status-update -> -EOPNOTSUPP	-	no RE row	DESIGN	-
+D.226	module param	test_pattern	bool, 0444	-	framarchy test_pattern	FRAMARCHY	-
+D.227	lt8911exb_regs_show	debugfs dump	pages 0x81 0x82 0x85 0x87 0xa0 0xa6 0xa8 0xac 0xd0, regs 0x00-0xfe; 0xa62b skipped	-	task requirement 4; spec_interfaces.tsv 'page model' (page list)	DESIGN	A read of 0xa62b removes a byte from the AUX FIFO.
+D.228	-	stock defect: pclk scaling	no in-place change of a static table	-	R.003; spec_interfaces.tsv 'pclk scaling'	RE-KERNEL	Fixed.
+D.229	-	stock defect: NULL timing	timing is a local struct from the mode; no global pointer	-	spec_interfaces.tsv 'sysfs read' (MIPI_Timing NULL deref)	RE-KERNEL	Fixed. No sysfs node.
+D.230	-	stock defect: buffer leak	regmap I2C, no kmalloc per write	-	spec_interfaces.tsv 'write buffer'	RE-KERNEL	Fixed.
+D.231	-	stock defect: kobject leak	no global kobject	-	spec_interfaces.tsv 'kobject leak'	RE-KERNEL	Fixed.
+D.232	-	omitted: DpcdRead(0x202) after init	not done	-	XBL compare 'call order in init' (value not used)	XBL	No effect on chip state.
+D.233	-	omitted: framarchy extra DPCD writes 0x10a/0x102 before training	not done	-	framarchy lt8911exb_link_train; RE R.180-R.198 has none	RE-KERNEL	The driver uses the RE sequence.
+D.234	gt6-lt8911exb-display.dtsi	simple-framebuffer	reg 0x5c000000 size 0x7e9000, 1920x1080, stride 7680, x8r8g8b8	-	splash_framebuffer.tsv (framebuffer base, size used, stride, format rows)	XBL	-
+D.235	gt6-lt8911exb-display.dtsi	splash reserved memory	&cont_splash_mem reg 0x5c000000 size 0xf00000 no-map	-	splash_framebuffer.tsv 'DisplaySplashBufferInfo'; sm6125.dtsi cont_splash_mem	XBL + UPSTREAM	This overrides the existing node. There is no second node, because the two nodes would overlap.
+D.236	gt6-lt8911exb-display.dtsi	bridge node	&i2c1 (i2c@4a84000) bridge@29, status disabled	0x29	spec_interfaces.tsv 'slave address'/'bus'; sm6125.dtsi line 897 label i2c1	RE-KERNEL + UPSTREAM	-
+D.237	gt6-lt8911exb-display.dtsi	I2C speed	clock-frequency 100000	100 kHz	spec_interfaces.tsv 'bus' (qcom,clk-freq-out 100000); XBL compare (100 kHz)	RE-KERNEL + XBL	-
+D.238	gt6-lt8911exb-display.dtsi	init mode on the unit	lontium,init-mode = handoff	-	XBL compare 'run gate' (XBL trains the link); task facts	DESIGN	The driver automatically falls back to soft-reset.
+D.239	gt6-lt8911exb-display.dtsi	eDP panel	aux-bus/panel compatible edp-panel, no-hpd, always-on fixed supply	-	task requirement 3; XBL G.05/G.06 (TLMM 84 high, effect UNKNOWN)	DESIGN	-

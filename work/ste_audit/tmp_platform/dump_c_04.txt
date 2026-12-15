@@ -1,0 +1,379 @@
+### FILE 04_touch/changes_needed.tsv  (11 lines)
+    columns: C1=id | C2=file | C3=change | C4=reason | C5=label [FROZEN] | C6=evidence | C7=command id [FROZEN]
+L2	id=CH.01
+  C3	gt9xx_ts: compatible "goodix,gt911" -> "goodix,gt9271".
+  C4	The chip reports ID "9271". The compatible exists in HEAD. Driver behaviour does not change (chip data comes from the ID).
+  C6	captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):3; upstream_618.tsv U.01, U.02
+L3	id=CH.02
+  C3	gt9xx_ts: interrupts <88 IRQ_TYPE_LEVEL_LOW> -> <88 IRQ_TYPE_EDGE_FALLING>.
+  C4	The driver requests EDGE_FALLING (cfg[6] & 3 = 1). The stock IRQ is falling edge. The IRQ core sets the request type anyway, so the change removes a DT/driver mismatch only.
+  C6	config_compare.tsv module_switch1; upstream_618.tsv U.11; captures/aucar_runtime/field_20261213_hwscan/hwscan/24_interrupts.txt:131
+L4	id=CH.03
+  C3	gt9xx_ts comment ("Vendor node: goodix,gt9xx, max-x 1536, max-y 2048 ..."): state the chip (GT9271, 1920x1080, 10 points) and that the vendor max-x/max-y/tp-size were presence checks only.
+  C4	Documentation accuracy.
+  C6	stock_driver.tsv S.03; captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):3-4
+L5	id=CH.04
+  C3	No change: keep irq-gpios/reset-gpios GPIO_ACTIVE_HIGH, pinctrl gt6_ts_default (gpio87/88, gpio, 2 mA, pull-up), i2c2 100 kHz.
+  C4	Matches the stock physical levels and the stock pin state.
+L6	id=CH.05
+  C3	No change: do not add touchscreen-size-*, touchscreen-inverted-* or touchscreen-swapped-x-y to gt9xx_ts.
+  C4	zxw-io applies the stock transform to the raw chip frame. A DT transform would apply a second one.
+L7	id=CH.06
+  C2	rootfs (/lib/firmware or vendor firmware path)
+  C3	Do not install goodix_9271_cfg.bin.
+  C4	Stock never writes a configuration at probe. With the file present the driver writes it at each probe.
+L8	id=CH.07
+  C3	No change for the transform.
+  C4	zxw_io_gt_touch, zxw_io_touch_swap and zxw_io_touch_mirror give the stock result for the GT9271 raw frame.
+L9	id=CH.08
+  C3	Correct the row "Stock boot: touchscreen_width = 0, touchscreen_height = 0 (INI TouchWidth/TouchHeight absent); userspace writes touch_type '5' and touch_config '6'": the width/height line shows the empty gt9xx config buffer bytes [3..6]. "echo touch_type = 53" is printed by led_delay_store (led_delay = 500 ms). "echo touch_config = 54" is printed by touch_config_store (file /sys/touch_type/touch_type, touch_config = 6).
+  C4	Source of the two dmesg strings and of the width/height values.
+  C6	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) led_delay_store+0x18 0xffffff80088b7710 -> string 0xffffff80099bd3ab; touch_config_store+0x14 0xffffff80088b769c -> 0xffffff80099bd366; stock_driver.tsv S.10; re_drivers/kernel/zxw_io/zxw_io_reconstructed.c "led_delay_store"
+L10	id=CH.09
+  C3	Row "The GT9271 holds a configuration with checksum ...": replace "The meaning of module_switch1 bits stays UNKNOWN" with "bits 1:0 = 1 = falling edge (upstream goodix.c TRIGGER_LOC); other bits UNKNOWN".
+  C4	Upstream definition of the trigger bits.
+  C6	config_compare.tsv module_switch1
+L11	id=CH.10
+  C2	board power DT (not this dtsi)
+  C3	Add AVDD28-supply/VDDIO-supply only after the rail is known.
+  C4	Rail UNKNOWN.
+### FILE 04_touch/config_compare.tsv  (14 lines)
+    columns: C1=field (register, index in 186-byte block) | C2=live value | C3=stock value in vmlinux (.data arrays; none in .rodata) | C4=upstream meaning (goodix.c HEAD) | C5=label [FROZEN] | C6=evidence | C7=command id [FROZEN]
+L2	id=config version 0x8047 [0]
+  C3	gt11 0x43; 8_9 0x42; 8_9_1 0x00; 9_7 0x00; 10_1 0x41; dat_7 0x00; config buffer 0x00
+  C4	ts->config[0]. Resume reads 0x8047; a different value or a read error gives reset + goodix_send_cfg(ts->config).
+  C6	captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):4; A01; ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen/goodix.c:1497-1516
+L3	id=X max 0x8048-0x8049 [1..2] LE16
+  C3	4096; 1920; 1920; 1536; 1200; 1024; config buffer 0
+  C6	captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):4; ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen/goodix.c:47, 1063-1067
+L4	id=Y max 0x804A-0x804B [3..4] LE16
+  C3	4096; 1200; 1200; 2048; 1920; 600; config buffer 0
+  C6	captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):4; ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen/goodix.c:1064-1067
+L5	id=touch number 0x804C [5]
+  C4	MAX_CONTACTS_LOC 5: max_touch_num = min(cfg[5] & 0x0f, 10) = 10 MT slots.
+  C6	captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):4; ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen/goodix.c:48, 1060-1061
+L6	id=module_switch1 0x804D [6] bits 1:0
+  C3	0x3d; 0x35; 0x3c; 0x35; 0xf5; 0x34. Stock driver reads bits 1:0 of its empty buffer (0) into ts+0x85 and does not use it.
+  C4	TRIGGER_LOC 6: int_trigger_type = cfg[6] & 3 = 1 -> goodix_irq_flags[1] = IRQ_TYPE_EDGE_FALLING, | IRQF_ONESHOT. Same edge as stock runtime (falling).
+  C6	captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):4; ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen/goodix.c:49, 119-124, 1059, 1254; captures/aucar_runtime/field_20261213_hwscan/hwscan/24_interrupts.txt:131
+L7	id=module_switch1 0x804D [6] bits 7:2 (X2Y and other bits)
+  C3	see above
+  C4	Upstream goodix.c does not read these bits. Axis swap in upstream comes only from DT touchscreen-swapped-x-y. The X2Y bit position and meaning: UNKNOWN (no datasheet in evidence).
+  C6	ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen/goodix.c (grep 'config\[' : only [0], [1..4], [5], [6], checksum, fresh); ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen.c:143
+L8	id=module_switch2 0x804E [7]
+  C4	Read only in the fw-upload path (bit 0 = have_key, goodix_prepare_bak_ref) when DT firmware-name is set. Not used for GT9271 without firmware-name.
+  C6	captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):4; ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen/goodix_fwupload.c:22, 269, 330-345
+L9	id=refresh 0x8056 [15]
+  C3	0x05 in all six arrays
+  C4	Not read by upstream goodix.c. Meaning: UNKNOWN (no datasheet in evidence).
+  C6	captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):4; A01
+L10	id=driver/sensor numbers [27..29]
+  C3	per array (A01 +0x1b..+0x1d)
+  C4	Read only in the fw-upload path (bak_ref size). Not used here.
+  C6	captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):4; ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen/goodix_fwupload.c:23-25, 271-277
+L11	id=checksum 0x80FF [184]
+  C3	own checksums 0x0a, 0x16, 0x12, 0x10, 0x38 (all correct); dat_7 0x00 (228-byte layout)
+  C4	gt911_chip_data: 8-bit checksum = two's complement of sum of bytes 0..183. Calculated for live block = 0xb7: correct. goodix_read_config recalculates it into ts->config (same value 0xb7).
+  C6	captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):4; A02 output; ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen/goodix.c:77-82, 577-588
+L12	id=config_fresh 0x8100 [185]
+  C3	0x01 in the five 186-byte arrays
+  C4	calc_config_checksum sets ts->config[185] = 1 in memory. The chip gets it only through goodix_send_cfg (resume mismatch or config file).
+  C6	captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):4; ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen/goodix.c:587, 1286-1291, 1507-1513
+L13	id=block length
+  C2	186 bytes (0x8047-0x8100); proc read shows 240 bytes, bytes 186-239 = 0
+  C3	186 (five arrays), 228 (gtp_dat_7), 242 (config buffer incl. 2 address bytes)
+  C4	Product ID "9271" -> gt911_chip_data, config_len 186 (GOODIX_CONFIG_911_LENGTH).
+  C6	captures/aucar_runtime/field_20261213_touch/05_goodix_id.txt (sha256 6e2d39cf7be42e38787bd9e32242def85dd6f900f7b4aab0394b8f780c8337b9):3-4; A05; ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen/goodix.c:38-41, 77-82, 107
+L14	id=whole block
+  C2	identical in 3 captures (12-11, 12-12, 12-13)
+  C3	No array equals the live block. Nearest is gtp_dat_8_9: 59 bytes differ besides version, checksum and fresh. The arrays have no code reference (stock_driver.tsv S.12).
+  C4	Upstream keeps the chip block. It writes a block only from goodix_<id>_cfg.bin or on a resume version mismatch.
+  C6	A02 output; A05 output; captures/aucar_runtime/field_20261211_probe_02/10_gt9xx_proc.txt:4; captures/aucar_runtime/field_20261212_display/16_goodix.txt:3
+### FILE 04_touch/dt_nodes.tsv  (14 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=N.01
+  C4	re_drivers/inputs/ov2.dts (sha256 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c):5723-5728; captures/aucar_runtime/field_20261213_touch/01_dmesg_touch.txt (sha256 13492a123c6d5a1d01c9773526a71dc5ba0aa53a2534b0a8a2a9dd4c31a2daaa):25
+L3	id=N.02
+  C2	Node gt9xx@14: compatible "goodix,gt9xx", reg <0x14>, status "ok".
+  C4	re_drivers/inputs/ov2.dts (sha256 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c):5730-5732, 5742
+L4	id=N.03
+  C2	interrupt-parent <&tlmm>, interrupts <0x58 0x2008>: TLMM 88, type cell 0x2008 (low nibble 8 = level low; bit 13 extra). The stock driver does not use client->irq (it uses gpiod_to_irq of touch-gpio).
+  C4	re_drivers/inputs/ov2.dts (sha256 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c):5733-5734; re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a89b18-0xffffff8008a89b24
+L5	id=N.04
+  C2	touch-gpio = <&tlmm 0x58 0x2002>: TLMM 88. The flags cell 0x2002 becomes the IRQ trigger (falling) in the stock driver (stock_driver.tsv S.13).
+  C4	re_drivers/inputs/ov2.dts (sha256 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c):5737
+L6	id=N.05
+  C2	reset-gpio = <&tlmm 0x57 0x01>: TLMM 87, flag 1 (active low). The stock driver ignores the flag and drives raw levels (low = reset).
+  C4	re_drivers/inputs/ov2.dts (sha256 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c):5738; re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a88c20
+L7	id=N.06
+  C2	max-x <0x600> (1536), max-y <0x800> (2048), tp-size <0x3ca> (970): the stock driver checks that they exist and does not use the values.
+  C4	re_drivers/inputs/ov2.dts (sha256 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c):5739-5741; stock_driver.tsv S.03
+L8	id=N.07
+  C2	The node has no supply property, no power-gpio and no goodix,* property (only the compatible string).
+  C4	re_drivers/inputs/ov2.dts (sha256 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c):5730-5743
+L9	id=N.08
+  C2	pinctrl-names "default", pinctrl-0 = <&gt9xx_gpios>: pins gpio88 and gpio87, function gpio, drive-strength 2 (mA), bias-pull-up. No sleep state.
+  C4	re_drivers/inputs/ov2.dts (sha256 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c):5735-5736, 6416; re_drivers/inputs/base_dtb0.dts (sha256 d4c61006b64a2220406d4d3bbf0dcc422903f143c3fedac873633b9d186ce2d3):6114-6127
+L10	id=N.09
+  C2	The live DT has the same gt9xx@14 properties (tlmm phandle 0x9d).
+L11	id=N.10
+  C2	focaltech@38 (status ok) uses the same TLMM 88/87 lines. The fts driver stops ("Touch Screen Configed is NOT focal!!!"). himax_ts@48 is disabled.
+  C4	re_drivers/inputs/ov2.dts (sha256 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c):5745-5777; captures/aucar_runtime/field_20261213_touch/01_dmesg_touch.txt (sha256 13492a123c6d5a1d01c9773526a71dc5ba0aa53a2534b0a8a2a9dd4c31a2daaa):9-11
+L12	id=N.11
+  C2	Runtime pin state: gpio87 output, gpio88 input, both function 0, 2 mA, pull-up. The third field of this debugfs line is the mux function, not the level (msm_gpio_dbg_show: value = (ctl_reg >> mux_bit) & 7).
+  C4	captures/aucar_runtime/field_20261211_probe_02/09_gpio_state.txt:5-6; re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) msm_gpio_dbg_show 0xffffff800852caec-0xffffff800852cb38
+L13	id=N.12
+  C2	XBL DisplayDxe sets TLMM 87 high before the kernel starts (touch reset released).
+  C4	re_drivers/platform/02_display_rails/power_sequence.tsv "TLMM 87 HIGH"; gpio_actions.tsv "87 HIGH (touch reset, 0x1a5d0)"
+L14	id=N.13
+  C2	Supply rail of the GT9271 (AVDD28, VDDIO): UNKNOWN. No DT or driver evidence.
+### FILE 04_touch/feeds_next_items.tsv  (8 lines)
+    columns: C1=next item | C2=what this item gives | C3=label [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=6.18 board DT (gt6-zxw-io.dtsi)
+  C2	Node text in gt6_dt_node.tsv: compatible goodix,gt9271, reg 0x14, interrupts TLMM 88 IRQ_TYPE_EDGE_FALLING, irq-gpios TLMM 88 and reset-gpios TLMM 87 GPIO_ACTIVE_HIGH, pinctrl gt6_ts_default, i2c2 100 kHz.
+  C4	gt6_dt_node.tsv; changes_needed.tsv CH.01-CH.05
+L3	id=rootfs / vendor image
+  C2	Do not ship goodix_9271_cfg.bin.
+  C4	changes_needed.tsv CH.06
+L4	id=runtime test on 6.18 (read-only)
+  C2	Check dmesg "ID 9271, version: 1020", /proc/interrupts (TLMM 88 Edge, name "gt9xx" or client name), and getevent on TouchScreenZXW at four known corners after echo 6 > /sys/touch_type/touch_type. Expected values: transform_check.tsv T.05.
+L5	id=runtime capture on stock (read-only)
+  C2	getevent -lt on TouchScreenZXW with touches at the four screen corners. This gives the stock reference for T.10.
+L6	id=power rails item
+  C2	GT9271 supply rail (AVDD28/VDDIO): UNKNOWN. Needs schematic or a rail-switch test.
+L7	id=I2C bus item (qup_i2c2)
+  C2	Stock gpio6/gpio7 show pull-up; mainline qup_i2c2_default has bias-disable. External pull-up presence: UNKNOWN.
+L8	id=runtime_crosscheck_touch.tsv owner
+  C2	Two corrections (dmesg string sources, module_switch1 bits 1:0).
+  C4	changes_needed.tsv CH.08, CH.09
+### FILE 04_touch/gt6_dt_node.tsv  (37 lines)
+    columns: C1=line [FROZEN] | C2=node text (leading tabs written as \t) [FROZEN] | C3=status against re_drivers/linux-6.18/arch/arm64/boot/dts/qcom/gt6-zxw-io.dtsi
+L11	id=10
+  C3	CHANGED comment; RUNTIME 05_goodix_id.txt:3
+L13	id=12
+  C3	CHANGED (was goodix,gt911); U.01
+L16	id=15
+  C3	CHANGED (was IRQ_TYPE_LEVEL_LOW); config cfg[6]&3 = 1; U.11
+L22	id=21
+  C3	ADDED comment; N.13
+L23	id=22
+  C3	ADDED comment; T.09
+L26	id=25
+  C3	unchanged (not repeated here)
+### FILE 04_touch/method.tsv  (47 lines)
+    columns: C1=command id [FROZEN] | C2=command [FROZEN] | C3=exit code [FROZEN] | C4=output path [FROZEN] | C5=note
+L2	id=KEY
+  C5	re_drivers/... and captures/... are relative to /Volumes/stuff/projects/GT6_capture_20261209. Scratch outputs: <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/work_p04/out/ (sha256 list <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/work_p04/out_SHA256SUMS.tsv) and <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/work_p04/ack/ (upstream exports, sha256 list <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/work_p04/ack/SHA256SUMS.tsv and SHA256SUMS_U.tsv). Helper scripts: <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/work_p04/bin (kdis.py = work_p03 dis.py renamed; relsym.py, relptr.py, elfva.py, sections.py, strsearch.py, ptrarr.py copied from work_p03; dumparr.py, cmpcfg.py, adrpscan.py, adrpscan2.py, blscan.py, relafind.py, tcalc.py, gen_p04.py new). All Python runs used python3 -I.
+L3	id=KEY
+  C5	RAW = binary or DT opened by this agent. RUNTIME = capture under captures/ (provenance UNVERIFIED). DOC = pristine ACK 6.18 tree (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, read with limactl shell gt6-dev git show HEAD:<path>) or a prior project result. CALC = arithmetic or model script. INFERENCE gives its basis. UNKNOWN = no evidence.
+L4	id=KEY
+  C5	vmlinux54.elf 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04; kallsyms_54.map b7940a4f30b565f107f9ef64701077925fbb9eb71fc0e4ea68ec598dbad1b7dd; ov2.dts 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c; base_dtb0.dts d4c61006b64a2220406d4d3bbf0dcc422903f143c3fedac873633b9d186ce2d3; kernel_54.config fa6dbf8e167cb969535f1f889e56268d2665f79f75de2784f00bfefa37b52e63 (re_drivers/inputs/SHA256SUMS.tsv)
+L5	id=K01
+  C5	246 lines; no gtp_init_panel, no esd/charger/glove symbol
+L7	id=D01
+  C5	4920 lines, gtp_touch_key .. gup_burn_fw_gwake_section
+L8	id=D02
+  C5	virtual key sysfs functions
+L9	id=D03
+  C5	debugfs field = mux function
+L10	id=A01
+  C5	byte dumps of gtp_dat_* , config, TmpValue; RELA offsets in range: none
+L11	id=A02
+  C5	live checksum 0xb7 = calc 0xb7; per-array diffs
+L12	id=A03
+  C5	compatible goodix,gt9xx
+L13	id=A04
+  C5	probe/remove pointers
+L14	id=A05
+  C5	240 values each; first 186 equal live; tail 0
+L15	id=X01
+  C5	refs only to config and TmpValue (5-insn window)
+L16	id=X02
+  C5	104212 entries scanned, 0 hits
+L17	id=X03
+  C5	no caller of gup_update_proc; gtp_int_sync no caller
+L19	id=X05
+  C5	5 pointers: probe, remove, init, proc read, proc write
+L20	id=X06
+  C5	no BL to resume/suspend
+L21	id=X07
+  C5	only gtp_request_input_dev
+L22	id=X08
+  C5	va 0xffffff80099bd3ab and 0xffffff80099bd366(+2)
+L23	id=X09
+  C5	touch_config_store+0x14, led_delay_show+0xc, led_delay_store+0x18
+L24	id=X10
+  C5	format used by msm_gpio_dbg_show
+L25	id=X11
+  C5	informational only (5-insn window)
+L26	id=X12
+  C5	40 ADRP to page; hits only config and TmpValue; ABSENCE root: .kernel 0xffffff8008080000+0x1c6e518
+L27	id=X13
+  C5	0 ADRP to page
+L28	id=X14
+  C5	0 hits; ABSENCE root: .kernel
+L29	id=C01
+  C5	only 'is not set' lines
+L34	id=R02
+  C5	TouchSwap, TouchMirrorWidth, TouchMirrorHeight, TouchWidth, TouchHeight ABSENT (grep exit 1)
+L35	id=R03
+  C5	line 131: msmgpio 88 Edge gt9xx
+L36	id=R04
+  C5	suspend/resume log
+L37	id=R05
+  C5	live DT, pin state, proc
+L40	id=U02
+  C5	TOUCHSCREEN_GOODIX=m; FALLBACK not set
+L41	id=U03
+  C5	depends on I2C, GPIOLIB
+L42	id=U04
+  C5	uevent -> FW_OPT_UEVENT; fallback rules
+L43	id=U05
+  C5	request trigger applied
+L44	id=U06
+  C5	reference only
+L45	id=T01
+  C5	model of gtp_touch_key + swap/mirror
+L46	id=G01
+  C5	writes the 8 claim tables; method.tsv written by a separate python3 -I heredoc
+L47	id=ABS
+  C5	FAILED = none. Empty results with exit 0/1 are listed above (K01, X02, X03, X12-X14, C01, R02 grep exit 1 per absent key; grep regulator count 0 in D01; grep esd|charg|glove in D01 exit 1; kallsyms esd|charger|glove with gtp|gt9|goodix exit 1). Not searched: untrusted roots docs/, hardware/, firmware/update13-2/extract, /Volumes/stuff/cache/gt6 (leads only, not needed).
+### FILE 04_touch/stock_driver.tsv  (25 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=S.01
+  C2	Driver: goodix_ts_driver (i2c_driver 0xffffff800a11eec8). probe = goodix_ts_probe 0xffffff8008a893a8, remove = goodix_ts_remove 0xffffff8008a89e08 (RELATIVE relocations at +0x10, +0x18). The only of_match entry is "goodix,gt9xx" (goodix_ts_dt_ids 0xffffff800a11efb0). goodix_ts_init 0xffffff8008a892b0 makes workqueue "goodix_wq" and calls i2c_register_driver. Version string "V2.2<2014/01/14>".
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800a11eec8, 0xffffff800a11efb0, 0xffffff8008a892b0-0xffffff8008a89300, 0xffffff8008a893f8
+L3	id=S.02
+  C2	Probe gate on zxw_get_touch_type(): type 6 = virtual path (no I2C access; ranges from zxw_get_touch_width_height; return 0). Types 1, 4 and 101 continue. Type 4 needs client address 0x5d, else "Touch Screen NOT KSW !!!". Other types: "Touch Screen Configed is NOT goodix!!!", return 0. The unit has TouchType=1.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a89414-0xffffff8008a89514, 0xffffff8008a898b4-0xffffff8008a898d0; captures/aucar_runtime/field_20261213_touch/01_dmesg_touch.txt (sha256 13492a123c6d5a1d01c9773526a71dc5ba0aa53a2534b0a8a2a9dd4c31a2daaa):4
+L4	id=S.03
+  C2	DT properties read: tp-size (u32), touch-gpio (flags stored at ts+0xf8, number at ts+0xdc), reset-gpio (ts+0xe4), power-gpio (ts+0xe0), max-x, max-y. tp-size, max-x and max-y go to one stack word and are not kept: they are presence checks only (probe fails with -EINVAL when one is missing). ts+0xe0 (power-gpio) has no other access.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a895c4-0xffffff8008a8967c, 0xffffff8008a898e8-0xffffff8008a89914
+L5	id=S.04
+  C2	GPIO setup: gpio_request(reset-gpio, "GTP_RST_PORT"), gpio_request(touch-gpio, "GTP_INT_IRQ"). Both lines go to input before the reset. No regulator call is in the driver code (0xffffff8008a88690-0xffffff8008a8d370).
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a8969c-0xffffff8008a896f4; grep -ci regulator D01 output = 0
+L6	id=S.05
+  C2	Power-on reset and address select gtp_reset_guitar(client, 20) 0xffffff8008a88be8, raw levels (gpiod_direction_output_raw, DT flags ignored): RST = (type==4); msleep(20); INT = (client->addr==0x14); msleep(2); RST = (type!=4); msleep(6); INT = 0; msleep(50); INT = input; msleep(10). For type 1 and address 0x14: RST low 20 ms, INT high, 2 ms, RST high, 6 ms, INT low 50 ms, INT input, 10 ms.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a88be8-0xffffff8008a88cb0; call at 0xffffff8008a89700 (w1 = 0x14 = 20 ms)
+L7	id=S.06
+  C2	After the reset, probe sets INT to input again. When INI ScreenChip == 23 it waits 500 ms. The unit has ScreenChip=0 (no wait).
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a89704-0xffffff8008a89724; captures/aucar_runtime/field_20261213_touch/01_dmesg_touch.txt (sha256 13492a123c6d5a1d01c9773526a71dc5ba0aa53a2534b0a8a2a9dd4c31a2daaa):4
+L8	id=S.07
+  C2	I2C address: gtp_i2c_test reads 0x8047 (1 byte, 5 tries, 10 ms gap) at the DT address 0x14. On failure probe sets client->addr = 0x5d, prints "client->addr:0x5D" and tests again without a new reset. A second failure ends the probe. The unit logs address 0x14 and no 0x5d message.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a89734-0xffffff8008a89764, 0xffffff8008a8a360-0xffffff8008a8a4b4; captures/aucar_runtime/field_20261213_touch/01_dmesg_touch.txt (sha256 13492a123c6d5a1d01c9773526a71dc5ba0aa53a2534b0a8a2a9dd4c31a2daaa):19-25
+L9	id=S.08
+  C2	Probe reads 6 bytes at 0x8140 (product ID and firmware version) into a stack buffer and does not keep or print them. gtp_read_version 0xffffff8008a89200 has one caller only: gup_update_proc+0x19c0.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a89768-0xffffff8008a8977c; BL scan
+L10	id=S.09
+  C2	Axis ranges: probe reads 0x8146-0x8149 (gtp_i2c_read_dbl_check). It uses these chip values (with rotation and size snap) only when INI PanelType == 80. Else abs_x_max = min and abs_y_max = max of zxw_get_touch_width_height() = 1080 and 1920 for this INI. The line "x_low : 0x80 x_high : 0x7 y_low : 0x38 y_high : 0x4" prints on both paths.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a89784-0xffffff8008a89850, 0xffffff8008a899dc-0xffffff8008a89a34, 0xffffff8008a89c78-0xffffff8008a89dfc; captures/aucar_runtime/field_20261213_touch/01_dmesg_touch.txt (sha256 13492a123c6d5a1d01c9773526a71dc5ba0aa53a2534b0a8a2a9dd4c31a2daaa):22; re_drivers/kernel/zxw_io/zxw_io_reconstructed.c "zxw_get_touch_width_height"
+L11	id=S.10
+  C2	Static buffer config (0xffffff800a11edce, 242 bytes) holds 0x80 0x47 and 240 zero bytes. Probe reads config[3..4] and config[5..6] as touchscreen_width/height (value 0, cleared again when >= 0x801) and config[8]&3 into ts+0x85. No other driver code reads ts+0x85. The dmesg line "touchscreen_width = 0,touchscreen_height=0" therefore shows this empty buffer, not INI TouchWidth/TouchHeight.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a89a38-0xffffff8008a89a8c; config bytes A01; grep '#0x85]' D01 = one strb at 0xffffff8008a89a64; captures/aucar_runtime/field_20261213_touch/01_dmesg_touch.txt (sha256 13492a123c6d5a1d01c9773526a71dc5ba0aa53a2534b0a8a2a9dd4c31a2daaa):23
+L12	id=S.11
+  C2	No configuration write at probe or resume. No gtp_init_panel symbol exists. gtp_send_cfg 0xffffff8008a88f40 is a stub (mov w0,#2; ret) with two callers in gup_update_proc only. gtp_send_cfg_update 0xffffff8008a89148 writes config (242 bytes = 0x8047 + 240 bytes, max 5 tries; skipped when ts+0x8b or ts+0x8d != 0). Its one caller is gt91xx_config_write_proc+0xc4.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a88f40-0xffffff8008a88f44, 0xffffff8008a89148-0xffffff8008a891fc; BL callers 0xffffff8008a8aaf4, 0xffffff8008a8caac, 0xffffff8008a8cad8; kallsyms grep (gtp|goodix|gup|gt9) has no init_panel
+L13	id=S.12
+  C2	Six config arrays are in .data (not .rodata): gtp_dat_gt11, gtp_dat_8_9, gtp_dat_8_9_1, gtp_dat_9_7, gtp_dat_10_1 (186 bytes each) and gtp_dat_7 (228 bytes), 0xffffff800a11e948-0xffffff800a11edce. No code references them: ADRP+ADD/LDR/STR/LDP/STP scan (64-instruction window) and ADR scan find no hit, and no .rela.dyn addend points into the range. They are unused data in build 54.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800a11e948-0xffffff800a11edce; scans X12 (40 ADRP to page 0xffffff800a11e000, hits only config/TmpValue), X14 (0 ADR hits), X02 (0 RELA addends)
+L14	id=S.13
+  C2	IRQ: irq = gpiod_to_irq(touch-gpio); devm_request_threaded_irq(dev, irq, NULL, goodix_ts_irq_handler, flags, client->name "gt9xx", ts). flags = 64-bit load of ts+0xf8 OR 0x2080 (IRQF_SHARED | IRQF_ONESHOT). ts+0xf8 = of_gpio flags of touch-gpio = cell 0x2002, ts+0xfc = 0 (memset at probe, no write) -> 0x2082 = IRQF_TRIGGER_FALLING | IRQF_SHARED | IRQF_ONESHOT. client->irq from the DT interrupts property is not used.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a895e4-0xffffff8008a895f8, 0xffffff8008a89b18-0xffffff8008a89b60; re_drivers/inputs/ov2.dts (sha256 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c):5737; captures/aucar_runtime/field_20261213_hwscan/hwscan/24_interrupts.txt:131 "msmgpio  88 Edge      gt9xx"
+L15	id=S.14
+  C2	IRQ path: goodix_ts_irq_handler 0xffffff8008a8ab48 calls disable_irq_nosync and queues ts work on goodix_wq. goodix_ts_work_func 0xffffff8008a8a060 reads 0x814E (10 bytes), more points from 0x8158, 8 bytes per point (id, x LE16, y LE16, w LE16). A report with more than 5 points is dropped. It calls gtp_touch_key per slot 0..4, then writes 0x814E = 0 and enables the IRQ. If the IRQ request fails, an hrtimer polls (first 1 s, then 16 ms).
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a8ab48-0xffffff8008a8abac, 0xffffff8008a8a14c-0xffffff8008a8a358, 0xffffff8008a8abb0-0xffffff8008a8abf8, 0xffffff8008a89bb4-0xffffff8008a89be8
+L16	id=S.15
+  C2	Input device (gtp_request_input_dev 0xffffff8008a89e80): name = zxw_get_touch_dev_name() "TouchScreenZXW", phys "input/ts", bus 0x18, vendor 0xdead, product 0xbeef, version 0x28bb, 16 MT slots, INPUT_PROP_DIRECT, X 0..abs_x_max, Y 0..abs_y_max, TOUCH_MAJOR/WIDTH_MAJOR/TRACKING_ID 0..255, ORIENTATION 0..1.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a89e80-0xffffff8008a89fc0; captures/aucar_runtime/field_20261212_display/08_touch_input.txt:23-33
+L17	id=S.16
+  C2	Suspend and resume come only from the MSM DRM notifier: msm_drm_register_client(ts+0x90) with gsl_drm_notifier_callback 0xffffff8008a8a7e8. Display id 0 only. Event 2 with blank 1 calls goodix_ts_early_suspend. Event 1 with blank 0 calls goodix_ts_early_resume. No RELATIVE relocation points to these two functions (no PM ops).
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a89ffc-0xffffff8008a8a04c, 0xffffff8008a8a7e8-0xffffff8008a8a848; X05
+L18	id=S.17
+  C2	Suspend goodix_ts_early_suspend 0xffffff8008a8a608: ts+0x88 = 1; disable IRQ (or cancel the hrtimer); stop when dscreen_touch_hx != 0. Then reset-gpio (ts+0xe4) raw 0, msleep(5), write 0x8040 = 0x05 (5 tries, 10 ms gap), "GTP enter sleep!", msleep(58), msleep(20). The code drives RST low, not INT, before the sleep command.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a8a608-0xffffff8008a8a7dc
+L19	id=S.18
+  C2	Runtime suspend: the first 0x8040 write fails (-107) because RST is low. gtp_i2c_write then calls gtp_reset_guitar(10) (two INT-output warnings, 50 ms apart). The next try passes and the log shows "GTP enter sleep!".
+L20	id=S.19
+  C2	Resume goodix_ts_early_resume 0xffffff8008a8a4c0: msleep(10); INT raw 1; msleep(5); gtp_i2c_test. Pass: INT raw 0, msleep(25), INT input, msleep(10). Fail: gtp_reset_guitar(20), up to 10 times. Then enable IRQ, ts+0x88 = 0. Resume never writes a configuration. Runtime: two "tried to set a GPIO tied to an IRQ as output" lines per resume.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a8a4c0-0xffffff8008a8a600; captures/aucar_runtime/field_20261213_touch/01_dmesg_touch.txt (sha256 13492a123c6d5a1d01c9773526a71dc5ba0aa53a2534b0a8a2a9dd4c31a2daaa):26-28
+L21	id=S.20
+  C2	I2C errors: gtp_i2c_read and gtp_i2c_write try 5 times, print the register, then call gtp_reset_guitar(client, 10). With touch_type 6 gtp_i2c_read returns 0 without I2C access.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a88ab0-0xffffff8008a88bb0, 0xffffff8008a88d04-0xffffff8008a88dcc
+L22	id=S.21
+  C2	/proc/gt9xx_config: proc_create mode 0x1b6 (0666), ops config_proc_ops 0xffffff80095e6128 (read 0xffffff8008a8a850, write 0xffffff8008a8aa30 via RELATIVE relocations at 0xffffff80095e6138/0x...6140). Read: gtp_i2c_read of 0x8047 + 240 bytes, text "0x%02X," per byte. Write: count must be <= 240, else -EFAULT. Data goes to config+2, then gtp_send_cfg_update writes all 240 bytes (0x8047-0x8136) whatever the count. The kernel does not calculate a checksum.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a89aa4-0xffffff8008a89af4, 0xffffff8008a8a850-0xffffff8008a8aa24, 0xffffff8008a8aa30-0xffffff8008a8ab40; captures/aucar_runtime/field_20261211_probe_02/10_gt9xx_proc.txt:3-4 (-rw-rw-rw-, 240 values)
+L23	id=S.22
+  C2	Firmware update: gup_update_proc 0xffffff8008a8b108 opens the path given in its argument (filp_open), checks the file and burns sections (gup_enter_update_mode, gup_burn_proc). It has no BL/B caller, no ADRP or ADR reference and no RELATIVE relocation: it cannot run in build 54. The driver has no request_firmware call and no automatic update.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a8b108-0xffffff8008a8b1ac; scans X03 (no caller), X13 (0 ADRP to page 0xffffff8008a8b000), X14 (0 ADR), X05 (no RELA addend)
+L24	id=S.23
+  C2	No ESD, charger or glove function: no such symbol and no such string in the driver. The driver writes only 0x8040 (sleep), 0x814E (status clear) and 0x8047 (proc write). gup_* register writes (0x4180 and others) are unreachable (S.22).
+  C4	grep -iE 'esd|charg|glove' D01 exit 1; kallsyms grep (esd|charger|glove) with (gtp|gt9|goodix) exit 1; MOVZ scan of D01
+L25	id=S.24
+  C2	Stock Kconfig symbol of this driver: UNKNOWN. CONFIG_TOUCHSCREEN_GOODIX and CONFIG_GTP are not set; CONFIG_FW_LOADER_USER_HELPER_FALLBACK=y in the stock kernel.
+  C4	re_drivers/inputs/kernel_54.config (sha256 fa6dbf8e167cb969535f1f889e56268d2665f79f75de2784f00bfefa37b52e63) grep output C01, C02
+### FILE 04_touch/transform_check.tsv  (11 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=T.01
+  C2	Inputs: INI TouchType=1, ScreenOrigin=0, ScreenWidth=1920, ScreenHeight=1080, PanelType=0; TouchSwap, TouchMirrorWidth, TouchMirrorHeight, TouchWidth, TouchHeight absent (= 0). Userspace sets touch_config = 6 at about 30 s (file /sys/touch_type/touch_type). The value '5' goes to led_delay, not to the touch path.
+  C4	captures/aucar_runtime/field_20261213_touch/01_dmesg_touch.txt (sha256 13492a123c6d5a1d01c9773526a71dc5ba0aa53a2534b0a8a2a9dd4c31a2daaa):4, 30-31; re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff80088b769c, 0xffffff80088b7710; re_drivers/kernel/zxw_io/zxw_io_reconstructed.c "GetIniKeyInt"
+L3	id=T.02
+  C2	Stock ranges: abs_x_max = 1080, abs_y_max = 1920 (PanelType != 80 path). The live TouchScreenZXW ranges are X 0..1080, Y 0..1920.
+L4	id=T.03
+  C2	touch_config 6: swap = TouchSwap ? TouchSwap : (6 > 3) = 1. mirror: origin1 = 0; mx = (6|6)==7 = 0; my = (6|5)==7 = 1 -> mirror = 0x00001 (Y bit only).
+L5	id=T.04
+  C2	Stock gtp_touch_key math (gtp_touch_key 0xffffff8008a88690): inside test 0xffffff8008a8874c-0xffffff8008a8877c ((x|y) >= 0, x <= max(xmax,ymax), y <= max(xmax,ymax)). Swap branch 0xffffff8008a88898-0xffffff8008a888c4: x' = mirror bit16 ? ymax - x (when >= 0) : x; nx = mirror bit0 ? xmax - y (when >= 0) : y; ny = x'. No-swap branch 0xffffff8008a8890c-0xffffff8008a88944. Range test 0xffffff8008a88948-0xffffff8008a889c0 (nx > xmax or ny > ymax -> key word, ABS_MT_ORIENTATION, report 0,0). Report 0xffffff8008a889c4-0xffffff8008a88a38.
+  C4	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008a88690-0xffffff8008a88a7c
+L6	id=T.05
+  C2	Result for touch_config 6: X_out = 1080 - y_raw, Y_out = x_raw. Raw (0,0) -> (1080,0); (1919,0) -> (1080,1919); (0,1079) -> (1,0); (1919,1079) -> (1,1919); (960,540) -> (540,960).
+  C4	T01 output (tcalc.py models T.04)
+L7	id=T.06
+  C2	GT9271 raw frame: x 0..1919, y 0..1079 (upstream ABS max = 1920-1, 1080-1; stock reads the same LE16 fields). Output X 1..1080, Y 0..1919: inside 0..1080 x 0..1920. No point takes the out-of-range path.
+  C4	config_compare.tsv X/Y max; upstream_618.tsv U.13; T01 output
+L8	id=T.07
+  C2	Before userspace writes touch_config (touch_config 0): swap 0, mirror 0, X_out = x_raw. Points with x_raw > 1080 take the out-of-range path (key word + report 0,0). Stock and zxw-io (devm_kzalloc, touch_config 0) behave the same.
+  C4	T01 output; re_drivers/linux-6.18/drivers/input/misc/zxw-io.c:1724, 1335-1346
+L9	id=T.08
+  C2	zxw-io.c zxw_io_gt_touch (inside test, swap/mirror branches, range test) and zxw_io_touch_swap/zxw_io_touch_mirror give the same results as T.04 and T.03. The vendor limit of 5 contacts is kept (zxw_io_gt_frame).
+L10	id=T.09
+  C2	Parity needs the raw chip frame at the zxw-io input: no touchscreen-* property on gt9xx_ts (touchscreen_report_pos then reports x/y unchanged).
+  C4	ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:drivers/input/touchscreen.c:66-147, 192-201; re_drivers/linux-6.18/arch/arm64/boot/dts/qcom/gt6-zxw-io.dtsi gt9xx_ts (no touchscreen-* property)
+L11	id=T.10
+  C2	Geometry: (x, y) -> (1080 - y, x) turns the 1920x1080 landscape chip frame into a 1080x1920 portrait frame (rotation by 90 degrees). The match to display pixels depends on the Android display setup (cmdline ro.sf.hwrotation=270): UNKNOWN until a getevent test with known touch points. Parity with stock: CALC.
+  C4	captures/aucar_runtime/field_20261213_touch/01_dmesg_touch.txt (sha256 13492a123c6d5a1d01c9773526a71dc5ba0aa53a2534b0a8a2a9dd4c31a2daaa):4
+### FILE 04_touch/upstream_618.tsv  (18 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=U.01
+  C2	Compatible "goodix,gt9271" is in goodix_of_match and in the binding enum.
+L3	id=U.02
+  C2	The driver selects chip data from the ID read at 0x8140, not from the compatible: "9271" -> gt911_chip_data (config 0x8047, 186 bytes, 8-bit checksum).
+L4	id=U.03
+  C2	Binding properties: compatible, reg (0x5d or 0x14), interrupts, irq-gpios, reset-gpios, AVDD28-supply, VDDIO-supply, touchscreen-inverted-x/y, touchscreen-size-x/y, touchscreen-swapped-x-y. Required: compatible, reg. additionalProperties: false.
+L5	id=U.04
+  C2	Supplies: devm_regulator_get("AVDD28") and ("VDDIO"). Without the properties the regulator core gives a dummy regulator.
+L6	id=U.05
+  C2	GPIOs: "irq" (GPIOD_IN) and "reset" (GPIOD_ASIS), both optional. With both: reset_controller_at_probe, load_cfg_from_disk and IRQ_PIN_ACCESS_GPIO are set.
+L7	id=U.06
+  C2	Without both GPIOs: no reset at probe, the I2C test runs at the DT address only, suspend/resume only disable/enable the IRQ. Address 0x14 then depends on the INT level at power-on reset: UNKNOWN on this unit. Keep both GPIOs.
+L8	id=U.07
+  C2	Reset (goodix_reset_no_int_sync + goodix_int_sync): RST 0, 20 ms, INT = (addr == 0x14), 100 us-2 ms, RST 1, 6-10 ms, INT 0, 50 ms, INT input. Values are logical (gpiod_direction_output). Stock order and levels are the same (stock: 2 ms, 6 ms, +10 ms at end).
+L9	id=U.08
+  C2	For stock physical levels, both GPIOs need GPIO_ACTIVE_HIGH in the DT (stock: raw 0 = reset, raw 1 = run; XBL leaves TLMM 87 high).
+L10	id=U.09
+  C2	Configuration: probe reads 186 bytes from the chip. With both GPIOs it requests "goodix_9271_cfg.bin" (or goodix/<goodix,config-name>) with request_firmware_nowait. A found file is checked (length 186..240, checksum, fresh = 1) and written with goodix_send_cfg. A missing file gives configure_dev with the chip block and no write. goodix,config-name is not in the binding (additionalProperties false).
+L11	id=U.10
+  C2	Missing config file: request_firmware_nowait(uevent=true) sets FW_OPT_UEVENT, so the sysfs fallback runs only with force_sysfs_fallback. The build .config has CONFIG_FW_LOADER_USER_HELPER_FALLBACK not set: no wait.
+L12	id=U.11
+  C2	IRQ: client->irq (from the DT interrupts property) with goodix_irq_flags[cfg[6] & 3] | IRQF_ONESHOT. Live block -> IRQ_TYPE_EDGE_FALLING. The IRQ core applies the request trigger over the DT type. Without interrupts the driver polls every 17 ms.
+L13	id=U.12
+  C2	Suspend: free IRQ, INT 0, 5-6 ms, write 0x8040 = 0x05, 58 ms. Resume: INT 1, 2-5 ms, int_sync, compare 0x8047 with ts->config[0], on mismatch reset + send ts->config, request IRQ. The stock suspend drives RST low instead of INT (S.17).
+L14	id=U.13
+  C2	Input device: name "Goodix Capacitive TouchScreen", X 0..1919, Y 0..1079 for the live block, 10 slots (INPUT_MT_DIRECT | INPUT_MT_DROP_UNUSED), keys KEY_LEFTMETA and KEY_F1..F6. Contact: x = LE16 [1], y = LE16 [3], w = LE16 [5]; TOUCH_MAJOR = WIDTH_MAJOR = w (same layout as the stock work function).
+L15	id=U.14
+  C2	touchscreen_parse_properties: no touchscreen-* property keeps the chip ranges and reports raw x/y (no invert, no swap).
+L16	id=U.15
+  C2	Build: CONFIG_TOUCHSCREEN_GOODIX=m, CONFIG_PINCTRL_SM6125=y, CONFIG_I2C_QCOM_GENI=m.
+L17	id=U.16
+  C2	Mainline labels: i2c2: i2c@4a88000 (status disabled, pinctrl qup_i2c2_default gpio6/gpio7 bias-disable); qupv3_id_0: geniqup@4ac0000; tlmm: pinctrl@500000 with #interrupt-cells <2>.
+L18	id=U.CORR1
+  C2	CORRECTION 2026-12-14 (verifier verify_p04 T5): upstream goodix.c (HEAD 58e1a36b) writes a config not only from goodix_%s_cfg.bin (request_firmware_nowait), but also in goodix_resume() when the read of the config version fails or the version differs from ts->config (goodix.c lines 1507-1513). ts->config holds the config read from the chip at probe, so the resume write restores the chip's own flash config (INFERENCE from the code path).
+  C4	git show HEAD:drivers/input/touchscreen/goodix.c lines 1286-1291, 1388-1400, 1507-1513

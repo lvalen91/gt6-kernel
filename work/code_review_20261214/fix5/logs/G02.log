@@ -1,0 +1,108 @@
+== install_vm.sh on the review worktree fix5-gen (ACK HEAD), fix4 script and fix5 script
+-- sc_old
+reset: status lines in fix5-gen: 0
+sc_old install_exit=0
++obj-$(CONFIG_VIDEO_PR2000) += pr2000.o
+ obj-$(CONFIG_VIDEO_RDACM20) += rdacm20.o
+ obj-$(CONFIG_VIDEO_RDACM21) += rdacm21.o
+ obj-$(CONFIG_VIDEO_RJ54N1) += rj54n1cb0c.o
+sc_old SAME-AS-PATCHED-TREE drivers/media/i2c/Kconfig
+sc_old SAME-AS-PATCHED-TREE drivers/media/i2c/Makefile
+sc_old SAME-AS-PATCHED-TREE drivers/media/i2c/pr2000.c
+sc_old SAME-AS-PATCHED-TREE drivers/media/i2c/lt8918.c
+sc_old SAME-AS-PATCHED-TREE Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+sc_old SAME-AS-PATCHED-TREE Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+sc_old status lines in fix5-gen after the install: 6
+-- sc
+reset: status lines in fix5-gen: 0
+sc install_exit=0
++obj-$(CONFIG_VIDEO_PR2000) += pr2000.o
+ obj-$(CONFIG_VIDEO_RDACM20) += rdacm20.o
+ obj-$(CONFIG_VIDEO_RDACM21) += rdacm21.o
+ obj-$(CONFIG_VIDEO_RJ54N1) += rj54n1cb0c.o
+sc SAME-AS-PATCHED-TREE drivers/media/i2c/Kconfig
+sc SAME-AS-PATCHED-TREE drivers/media/i2c/Makefile
+sc SAME-AS-PATCHED-TREE drivers/media/i2c/pr2000.c
+sc SAME-AS-PATCHED-TREE drivers/media/i2c/lt8918.c
+sc SAME-AS-PATCHED-TREE Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+sc SAME-AS-PATCHED-TREE Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+sc status lines in fix5-gen after the install: 6
+== W5.8 and W5.9 on the review worktree: a Makefile without a later VIDEO_ name (fix5-gen copy of Makefile changed for the test)
+-- sc_old
+reset: status lines in fix5-gen: 0
+sc_old install_exit=0 stderr_lines=0
+sc_old WORKTREE CHANGED:
+  >  M drivers/media/i2c/Kconfig
+  < e9c3f1177dc9ed48ee07ac6cc6a49b2207d2d323a85bea0844f723cc24eee2fb  drivers/media/i2c/Kconfig
+  > ?? Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+  > ?? Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+  > ?? drivers/media/i2c/lt8918.c
+  > ?? drivers/media/i2c/pr2000.c
+  > 24e14b7bb505cbcd84f09ecba523b74889f73007069ce8c5e48eb05a99b77519  drivers/media/i2c/Kconfig
+-- sc
+reset: status lines in fix5-gen: 0
+sc install_exit=1 stderr_lines=1
+  stderr: error: no position for the line obj-$(CONFIG_VIDEO_LT8918) in /home/<VM-USER>/kernel/review/fix5-gen/drivers/media/i2c/Makefile
+sc WORKTREE NOT CHANGED (3 state lines)
+reset: status lines in fix5-gen: 0
+== install_vm.sh (new) guards: the working copy, the review root
+refused worktree (not below ~/kernel/review/): /home/<VM-USER>/kernel/trees/ack-6.18
+guard_trees_exit=2
+refused worktree (not below ~/kernel/review/): /home/<VM-USER>/kernel/review
+guard_review_root_exit=2
+== shellcheck and bash -n
+version: 0.9.0
+-- sc_old
+f14b2b63eaa8f94dd02ad4af024a4aaca89bb16b0939958cffa0d42e82e8832d  ./check_equal.sh
+c665e9e45c0af5a1d52d01b9d5c0d40be6549f6314a7fc7959946caf2c24d4ce  ./dts_test.sh
+61f39b799ddbf9135c8f082ffe60fc1f879f286fc2dc5295f4c174051f8e844f  ./install_vm.sh
+41815f8d2dde48d26aea0ce3e8ae4cf1156569461fc1bbf97a11c85c8a885474  ./mkpatch_vm.sh
+833737e0c25ab6d584d17cc5f18cd28af20a17e60c1c0b128bfddf851d406cb9  ./patch_check.sh
+386d283f0000f2901f383303e0d97b03e877526e50315351b9ee8041a9678e0f  ./rebuild.sh
+SHELLCHECK sc_old/rebuild.sh exit=0
+BASH-N sc_old/rebuild.sh exit=0
+DIRECTIVES sc_old/rebuild.sh total=1 with_reason=1
+SHELLCHECK sc_old/check_equal.sh exit=0
+BASH-N sc_old/check_equal.sh exit=0
+DIRECTIVES sc_old/check_equal.sh total=0 with_reason=0
+SHELLCHECK sc_old/install_vm.sh exit=0
+BASH-N sc_old/install_vm.sh exit=0
+DIRECTIVES sc_old/install_vm.sh total=0 with_reason=0
+SHELLCHECK sc_old/mkpatch_vm.sh exit=0
+BASH-N sc_old/mkpatch_vm.sh exit=0
+DIRECTIVES sc_old/mkpatch_vm.sh total=4 with_reason=4
+SHELLCHECK sc_old/patch_check.sh exit=0
+BASH-N sc_old/patch_check.sh exit=0
+DIRECTIVES sc_old/patch_check.sh total=2 with_reason=2
+SHELLCHECK sc_old/dts_test.sh exit=0
+BASH-N sc_old/dts_test.sh exit=0
+DIRECTIVES sc_old/dts_test.sh total=0 with_reason=0
+-- sc
+f14b2b63eaa8f94dd02ad4af024a4aaca89bb16b0939958cffa0d42e82e8832d  ./check_equal.sh
+c665e9e45c0af5a1d52d01b9d5c0d40be6549f6314a7fc7959946caf2c24d4ce  ./dts_test.sh
+458aadbbd69092c7e52beb27b822cd15111d2eb441c8dc4ec923a7ea3047fbba  ./install_vm.sh
+41815f8d2dde48d26aea0ce3e8ae4cf1156569461fc1bbf97a11c85c8a885474  ./mkpatch_vm.sh
+833737e0c25ab6d584d17cc5f18cd28af20a17e60c1c0b128bfddf851d406cb9  ./patch_check.sh
+8c81fac3da0fef468ca64974f09fa85f298dff8cf9ceed17ef62da5d467e4118  ./rebuild.sh
+SHELLCHECK sc/rebuild.sh exit=0
+BASH-N sc/rebuild.sh exit=0
+DIRECTIVES sc/rebuild.sh total=1 with_reason=1
+SHELLCHECK sc/check_equal.sh exit=0
+BASH-N sc/check_equal.sh exit=0
+DIRECTIVES sc/check_equal.sh total=0 with_reason=0
+SHELLCHECK sc/install_vm.sh exit=0
+BASH-N sc/install_vm.sh exit=0
+DIRECTIVES sc/install_vm.sh total=0 with_reason=0
+SHELLCHECK sc/mkpatch_vm.sh exit=0
+BASH-N sc/mkpatch_vm.sh exit=0
+DIRECTIVES sc/mkpatch_vm.sh total=4 with_reason=4
+SHELLCHECK sc/patch_check.sh exit=0
+BASH-N sc/patch_check.sh exit=0
+DIRECTIVES sc/patch_check.sh total=2 with_reason=2
+SHELLCHECK sc/dts_test.sh exit=0
+BASH-N sc/dts_test.sh exit=0
+DIRECTIVES sc/dts_test.sh total=0 with_reason=0
+== python3 -I -m py_compile in the VM (copies in a temporary dir)
+Python 3.12.3
+py_compile gen_cam_tables.py exit=0
+py_compile install_embedded.py exit=0

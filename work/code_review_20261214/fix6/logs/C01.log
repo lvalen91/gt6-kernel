@@ -1,0 +1,76 @@
+# 1 check_equal.sh
+EQUAL pr2000.c
+EQUAL lt8918.c
+EQUAL gen_out.tsv
+templates=linux-6.18/drivers/media/i2c/generator result=0
+check_equal_exit=0
+# 2 xcheck.py <re> pr2000.c lt8918.c
+checked 1953 entries, 0 mismatches
+xcheck_exit=0
+# 3 bash -n of the 6 scripts (GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26))
+check_equal.sh bash_n_exit=0
+dts_test.sh bash_n_exit=0
+install_vm.sh bash_n_exit=0
+mkpatch_vm.sh bash_n_exit=0
+patch_check.sh bash_n_exit=0
+rebuild.sh bash_n_exit=0
+# 4 python3 -I py_compile (Python 3.15.3); the .pyc files go into the scratch dir
+gen_cam_tables.py py_compile_exit=0 lines=274
+xcheck.py py_compile_exit=0 lines=52
+emb.py py_compile_exit=0 lines=47
+emb.py = the lines between <<'PY' and PY of install_vm.sh
+find __pycache__ exit=0 (no line above = no dir)
+# 5 shasum -a 256 -c SHA256SUMS.tsv
+check_equal.sh: OK
+comment_overrides.tsv: OK
+dts_test.sh: OK
+gen_cam_tables.py: OK
+gen_out.tsv: OK
+install_vm.sh: OK
+lt8918.c.in: OK
+mkpatch_vm.sh: OK
+patch_check.sh: OK
+pr2000.c.in: OK
+rebuild.sh: OK
+xcheck.py: OK
+shasum_c_exit=0
+files in the generator dir: 13; lines in SHA256SUMS.tsv: 12
+# 6 files that must not change (sha256 against the X00 state)
+fe8f4e2d5a0fec30030fe85a85bb298cc31a07c523f9b5b44911ffbbc364073f  linux-6.18/drivers/media/i2c/pr2000.c
+07c24496f5077fc38b8ded52e5117bd4f64caad2b30d487485d68f4a350367ca  linux-6.18/drivers/media/i2c/lt8918.c
+cmp old check_equal.sh exit=0
+cmp old comment_overrides.tsv exit=0
+cmp old dts_test.sh exit=0
+cmp old gen_out.tsv exit=0
+cmp old lt8918.c.in exit=0
+cmp old mkpatch_vm.sh exit=0
+cmp old pr2000.c.in exit=0
+cmp old rebuild.sh exit=0
+cmp old xcheck.py exit=0
+79703c5c1ccdbefa97e26b246f6bb9067034d079896f9e3ef1d019c3d125a7fa  ./0001-drm-bridge-add-lontium-lt8911exb.patch
+483117e5dc977b1fbdb40cab865ba46d41fea5e07ab61a62a609fadf4fa188a4  ./0002-input-misc-add-zxw-io.patch
+a70805d6e771259892ed66571ce8890d221127efe298cedc3b064c98a5b6c45a  ./0003-media-i2c-add-pr2000-and-lt8918.patch
+f060294ae7261d522bb5e600a695d974f8b7545de9df8ea7b287ff61653b2ff5  ./0007-arm64-dts-qcom-sm6125-add-aucar-gt6.patch
+94189ce1b2de907092d794c2e36cb9df1d3f0ea795512965f517a0eab53096d5  ./0008-dt-bindings-vendor-prefixes-add-aucar.patch
+5c97c467618346caa3cab0bd0ba0c510cae1f4537c5b4bff4bc9c857fded7993  ./0009-dt-bindings-arm-qcom-add-aucar-gt6-car.patch
+69bb3522d1ff4aa7df3ad5416d04e79afbc48ef7756dd2b557921bfe2a865e00  ./0010-dt-bindings-watchdog-qcom-wdt-add-sm6125.patch
+cd3267c340eac2164856dcbf71867f4da4b69562b3562d6a599e67608203213a  soc_camera/0004-i2c-qcom-cci-add-sm6125.patch
+3d127a72c03685bdb3808b9a2370b374770a4c9af8f366c8927f916fc3068fe6  soc_camera/0005-media-qcom-camss-add-sm6125.patch
+6a0fe9bb35022d72ce3fe7fd9e6bc7b0a42768c18ee1d33a1a9940e8ff8f3649  soc_camera/0006-arm64-dts-qcom-sm6125-add-cci-and-camss.patch
+# 7 file modes
+-rwxr-xr-x 1138 check_equal.sh
+-rw-r--r-- 360 comment_overrides.tsv
+-rw-r--r-- 2346 dts_test.sh
+-rw-r--r-- 11066 gen_cam_tables.py
+-rw-r--r-- 2199 gen_out.tsv
+-rw-r--r-- 4309 install_vm.sh
+-rw-r--r-- 23192 lt8918.c.in
+-rw-r--r-- 2702 mkpatch_vm.sh
+-rwxr-xr-x 2272 patch_check.sh
+-rw-r--r-- 29100 pr2000.c.in
+-rwxr-xr-x 2815 rebuild.sh
+-rw-r--r-- 959 SHA256SUMS.tsv
+-rw-r--r-- 2894 xcheck.py
+# 8 symlinks and new .md/.txt files in the scope
+find -type l exit=0
+find md/txt exit=0

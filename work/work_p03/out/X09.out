@@ -1,0 +1,68 @@
+9024: str     x23, [sp, #-0x40]!                   
+9028: stp     x22, x21, [sp, #0x10]                
+902c: stp     x20, x19, [sp, #0x20]                
+9030: stp     x29, x30, [sp, #0x30]                
+9034: add     x29, sp, #0x30                       
+9038: mov     w20, w2                              
+903c: adrp    x23, #0x1d000                        
+9040: and     w22, w20, #0xff                      
+9044: add     x23, x23, #0x5d8                     ; =0x1d5d8 
+9048: mov     x19, x1                              
+904c: mov     x21, x0                              
+9050: ldr     x8, [x23, w22, uxtw #3]              
+9054: str     x8, [sp, #8]                         
+9058: cbnz    x8, #0x90c8                          
+905c: mov     w0, #0x18                            
+9060: add     x1, sp, #8                           
+9064: bl      #0x11460                             
+9068: ldr     x9, [sp, #8]                         
+906c: mov     w0, #0x6b                            
+9070: mov     w1, w20                              
+9074: str     x21, [x9]                            
+9078: adrp    x9, #0x1c000                         
+907c: ldr     x10, [sp, #8]                        
+9080: add     x9, x9, #0x74a                       ; =0x1c74a 
+9084: str     x9, [x10, #8]                        
+9088: bl      #0x11340                             
+908c: ldr     x8, [sp, #8]                         
+9090: strb    w0, [x8, #0x10]                      
+9094: ldrb    w9, [x19, #2]                        
+9098: cmp     w9, #0x10                            
+909c: b.ne    #0x90b4                              
+90a0: ldrb    w10, [x19, #3]                       
+90a4: cmp     w10, #0xf                            
+90a8: b.ls    #0x90b4                              
+90ac: mov     w9, #1                               
+90b0: b       #0x90b8                              
+90b4: mov     w9, wzr                              
+90b8: and     w11, w0, #0xff                       
+90bc: strb    w9, [x8, #0x11]                      
+90c0: cbz     w11, #0x90dc                         
+90c4: str     x8, [x23, x22, lsl #3]               
+90c8: ldp     x29, x30, [sp, #0x30]                
+90cc: ldp     x20, x19, [sp, #0x20]                
+90d0: ldp     x22, x21, [sp, #0x10]                
+90d4: ldr     x23, [sp], #0x40                     
+90d8: ret                                          
+90dc: mov     w0, #-0x80000000                     
+90e0: mov     x1, xzr                              
+90e4: mov     w2, wzr                              
+90e8: mov     w3, wzr                              
+90ec: mov     w4, wzr                              
+90f0: bl      #0x44b0                              
+90f4: adrp    x0, #0x1a000                         
+90f8: adrp    x2, #0x18000                         
+90fc: add     x0, x0, #0xa24                       ; =0x1aa24 'pm_gpio_driver.c'
+9100: mov     w1, #0x52                            
+9104: add     x2, x2, #0xbd4                       ; =0x18bd4 
+9108: bl      #0x45b4                              
+910c: b       #0x910c                              
+9110: and     w8, w0, #0xff                        
+9114: cmp     w8, #6                               
+9118: b.hi    #0x912c                              
+911c: adrp    x9, #0x1d000                         
+9120: add     x9, x9, #0x5d8                       ; =0x1d5d8 
+9124: ldr     x0, [x9, w8, uxtw #3]                
+9128: ret                                          
+912c: mov     x0, xzr                              
+9130: ret                                          

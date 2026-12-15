@@ -1,0 +1,38 @@
+## M06
+## cmd: cd ~/kernel/trees/ack-6.18 && git grep -n "devm_of_dp_aux_populate_bus" HEAD -- drivers/gpu/drm/bridge | head; git show HEAD:drivers/gpu/drm/bridge/parade-ps8640.c | grep -n "static int ps8640_bridge_link_panel" -A30
+## date: 2026-12-14T19:22:35-09:00
+HEAD:drivers/gpu/drm/bridge/analogix/anx7625.c:2731:	ret = devm_of_dp_aux_populate_bus(&platform->aux, anx7625_link_bridge);
+HEAD:drivers/gpu/drm/bridge/parade-ps8640.c:720:	ret = devm_of_dp_aux_populate_bus(&ps_bridge->aux, ps8640_bridge_link_panel);
+HEAD:drivers/gpu/drm/bridge/parade-ps8640.c:723:	 * If devm_of_dp_aux_populate_bus() returns -ENODEV then it's up to
+604:static int ps8640_bridge_link_panel(struct drm_dp_aux *aux)
+605-{
+606-	struct ps8640 *ps_bridge = aux_to_ps8640(aux);
+607-	struct device *dev = aux->dev;
+608-	struct device_node *np = dev->of_node;
+609-	int ret;
+610-
+611-	/*
+612-	 * NOTE about returning -EPROBE_DEFER from this function: if we
+613-	 * return an error (most relevant to -EPROBE_DEFER) it will only
+614-	 * be passed out to ps8640_probe() if it called this directly (AKA the
+615-	 * panel isn't under the "aux-bus" node). That should be fine because
+616-	 * if the panel is under "aux-bus" it's guaranteed to have probed by
+617-	 * the time this function has been called.
+618-	 */
+619-
+620-	/* port@1 is ps8640 output port */
+621-	ps_bridge->panel_bridge = devm_drm_of_get_bridge(dev, np, 1, 0);
+622-	if (IS_ERR(ps_bridge->panel_bridge))
+623-		return PTR_ERR(ps_bridge->panel_bridge);
+624-
+625-	ret = devm_drm_bridge_add(dev, &ps_bridge->bridge);
+626-	if (ret)
+627-		return ret;
+628-
+629-	return devm_mipi_dsi_attach(dev, ps_bridge->dsi);
+630-}
+631-
+632-static int ps8640_probe(struct i2c_client *client)
+633-{
+634-	struct device *dev = &client->dev;
+## exit: 0

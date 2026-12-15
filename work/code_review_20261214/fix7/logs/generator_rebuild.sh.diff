@@ -1,0 +1,20 @@
+--- <SCRATCH>/base/rebuild.sh	2026-12-14 23:24:38
++++ linux-6.18/drivers/media/i2c/generator/rebuild.sh	2026-12-15 00:01:50
+@@ -10,7 +10,7 @@
+ #   linux-6.18/drivers/media/i2c/ and gen_out.tsv into the generator dir.
+ # <VM worktree>, <VM build dir>: paths in the Lima VM gt6-dev, relative to
+ #   the VM home dir. Each path must be a sub dir of kernel/review/.
+-#   The script refuses kernel/review/ itself.
++#   The script refuses kernel/review/ and the paths with //, /./ or a /. end.
+ #   The worktree must have the patches 0001-0003 applied.
+ #   The build dir must have a .config with VIDEO_PR2000 and VIDEO_LT8918.
+ #   The script copies the two C files into the worktree. Then it builds the
+@@ -40,7 +40,7 @@
+ 	for p in "$W" "$B"; do
+ 		case $p in
+ 		*..*|*build-ack618-*|kernel/trees/*) echo "refused path: $p" >&2; exit 2;;
+-		# Refuse the review root: a path without a sub dir name.
++		# Refuse the review root and the paths with //, /./ or a /. end.
+ 		kernel/review/|*//*|*/./*|*/.)
+ 			echo "refused path (not a sub dir of kernel/review/): $p" >&2; exit 2;;
+ 		kernel/review/*) ;;

@@ -1,0 +1,77 @@
+# PART A: state before
+ack_head=58e1a36bc54cdd07a88ad6196c92340ba2797a9f
+ack_status_exit=0 lines=31 sha256=74ad631b9517d513
+ack_diff_head_sha256=dba297e7ca0f861f
+/home/<VM-USER>.guest/kernel/trees/ack-6.18  58e1a36bc [android17-6.18]
+fix6-harness
+tools
+# PART B: worktree (git worktree add --detach, no commit)
+worktree_add_exit=0
+wt_head=58e1a36bc54cdd07a88ad6196c92340ba2797a9f wt_status_lines=0
+# PART C: N1 in the real worktree. The Kconfig has no line menu "Video decoders".
+menu_lines=0
+snap0: files=91764 sha256=59f0caca7ac38657055bc8336b9be7bf9b3d9b18575dd95b5665656329902266
+[N1_no_menu old] exit=1 traceback=yes
+    stdout=
+    stderr=Traceback (most recent call last):|  File "<stdin>", line 14, in <module>|ValueError: 'menu "Video decoders"' is not in list|
+    file list and sha256 after old: cmp exit=0 files=91764 sha256=59f0caca7ac38657055bc8336b9be7bf9b3d9b18575dd95b5665656329902266
+[N1_no_menu new] exit=1 traceback=no
+    stdout=
+    stderr=error: no line menu "Video decoders" in /home/<VM-USER>.guest/kernel/review/fix6-wt/drivers/media/i2c/Kconfig|
+    file list and sha256 after new: cmp exit=0 files=91764 sha256=59f0caca7ac38657055bc8336b9be7bf9b3d9b18575dd95b5665656329902266
+ M drivers/media/i2c/Kconfig
+reset: wt_status_lines=0
+# PART D: good run in the real worktree, old script and new script
+[G1_good new] exit=0 traceback=no
+    stdout= drivers/media/i2c/Kconfig  | 33 +++++++++++++++++++++++++++++++++| drivers/media/i2c/Makefile |  2 ++| 2 files changed, 35 insertions(+)|diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile|index 57cdd8dc9..2593f03bd 100644|--- a/drivers/media/i2c/Makefile|+++ b/drivers/media/i2c/Makefile|@@ -66,6 +66,7 @@ obj-$(CONFIG_VIDEO_KS0127) += ks0127.o| obj-$(CONFIG_VIDEO_LM3560) += lm356
+    stderr=
+    status:  M drivers/media/i2c/Kconfig
+    status:  M drivers/media/i2c/Makefile
+    status: ?? Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+    status: ?? Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+    status: ?? drivers/media/i2c/lt8918.c
+    status: ?? drivers/media/i2c/pr2000.c
+    sums_exit=0
+[G1_second_run new] exit=0 traceback=no
+    stdout=Kconfig already patched|Makefile already patched| drivers/media/i2c/Kconfig  | 33 +++++++++++++++++++++++++++++++++| drivers/media/i2c/Makefile |  2 ++| 2 files changed, 35 insertions(+)|diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile|index 57cdd8dc9..2593f03bd 100644|--- a/drivers/media/i2c/Makefile|+++ b/drivers/media/i2c/Makefile|@@ -66,6 +66,7 @@ obj-$(CONFIG_VIDEO_KS0127)
+    stderr=
+    diff after the second run against the first run: cmp exit=0
+reset: wt_status_lines=0
+[G1_good old] exit=0 traceback=no
+    stdout= drivers/media/i2c/Kconfig  | 33 +++++++++++++++++++++++++++++++++| drivers/media/i2c/Makefile |  2 ++| 2 files changed, 35 insertions(+)|diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile|index 57cdd8dc9..2593f03bd 100644|--- a/drivers/media/i2c/Makefile|+++ b/drivers/media/i2c/Makefile|@@ -66,6 +66,7 @@ obj-$(CONFIG_VIDEO_KS0127) += ks0127.o| obj-$(CONFIG_VIDEO_LM3560) += lm356
+    stderr=
+    status:  M drivers/media/i2c/Kconfig
+    status:  M drivers/media/i2c/Makefile
+    status: ?? Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+    status: ?? Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+    status: ?? drivers/media/i2c/lt8918.c
+    status: ?? drivers/media/i2c/pr2000.c
+    sums_exit=0
+reset: wt_status_lines=0
+cmp good_old.sums good_new.sums exit=0
+cmp good_old.diff good_new.diff exit=0 diff_lines=71
+    24e14b7bb505cbcd84f09ecba523b74889f73007069ce8c5e48eb05a99b77519  drivers/media/i2c/Kconfig
+    2a2426fef56bac31a646cae17ce974336b1b769799f3ab458e0edf4a5e76d6f0  drivers/media/i2c/Makefile
+    fe8f4e2d5a0fec30030fe85a85bb298cc31a07c523f9b5b44911ffbbc364073f  drivers/media/i2c/pr2000.c
+    07c24496f5077fc38b8ded52e5117bd4f64caad2b30d487485d68f4a350367ca  drivers/media/i2c/lt8918.c
+    fa6f1aef3e30de7accf7e26b2810197fb46157fb31d1ca180157db317f0adf46  Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+    262e414f99711a3525aec8d98c228e9ff7b740c1315f797d2f228d3118325287  Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+# PART E: shellcheck and bash -n of the 6 scripts (fix6 state)
+version: 0.9.0
+check_equal.sh shellcheck_exit=0 bash_n_exit=0 sha256=f14b2b63eaa8f94dd02ad4af024a4aaca89bb16b0939958cffa0d42e82e8832d
+dts_test.sh shellcheck_exit=0 bash_n_exit=0 sha256=c665e9e45c0af5a1d52d01b9d5c0d40be6549f6314a7fc7959946caf2c24d4ce
+install_vm.sh shellcheck_exit=0 bash_n_exit=0 sha256=ab0652241235567d9f22aae3666aa20b01f6d491ebfd394ea0d7d6196c22e867
+mkpatch_vm.sh shellcheck_exit=0 bash_n_exit=0 sha256=41815f8d2dde48d26aea0ce3e8ae4cf1156569461fc1bbf97a11c85c8a885474
+patch_check.sh shellcheck_exit=0 bash_n_exit=0 sha256=92185892144af48094044914cda583e943e48aa9f318a448a66ea25860447c96
+rebuild.sh shellcheck_exit=0 bash_n_exit=0 sha256=8c81fac3da0fef468ca64974f09fa85f298dff8cf9ceed17ef62da5d467e4118
+embedded python py_compile_exit=0 lines=47 (Python 3.12.3)
+gen_cam_tables.py py_compile_exit=0
+# PART F: cleanup and state after
+worktree_remove_exit=0
+worktree_prune_exit=0
+ack status before against after: cmp exit=0
+ack_diff_head_sha256=dba297e7ca0f861f
+ack_head=58e1a36bc54cdd07a88ad6196c92340ba2797a9f
+commits: git -C ack log -1 --format=%H_%ct: 58e1a36bc54cdd07a88ad6196c92340ba2797a9f_1797063328; reflog lines with the date of today: 0
+fix6-wt: removed
+/home/<VM-USER>.guest/kernel/trees/ack-6.18  58e1a36bc [android17-6.18]

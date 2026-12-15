@@ -1,0 +1,23 @@
+parameter	value	code address / file offset	evidence	label
+framebuffer base	0x5C000000	SetMode 0x1d44 (bl 0x3108 GetMemRegionInfoByName("Display Reserved")); base = MemRegionInfo+0x20	xbl_a.img (sha256 a3f3ce5f...) offset 0xb9564: uefiplat.cfg line "0x5C000000, 0x01000000, \"Display Reserved\", AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN"	RAW
+reserved region size	0x01000000 (16 MiB)	same uefiplat.cfg line; FUN_00010d7c reads MemRegionInfo+0x28	grep -b (M07)	RAW
+memory attribute in UEFI	WRITE_THROUGH_XN (MEM_RES, Reserv)	xbl_a.img 0xb9564	uefiplat.cfg text	RAW
+width	1920	GOP mode list FUN_00001a98 (mode +0x14) <- panel XML HorizontalActive	Panel_truly_td4330_fhd_vid.xml (sha256 3499dab0...) line 6; GOP limit table 0x294c0 index 0 (0x293ec = 0) = 4096x2160, no clamp	RAW (XML) / INFERENCE (unit panel id 0x1b)
+height	1080	mode +0x18 <- VerticalActive	XML line 13	RAW / INFERENCE (unit panel id)
+GOP PixelFormat	1 = PixelBlueGreenRedReserved8BitPerColor	FUN_00001a98: *(0xd0b64 + i*0x24) = 1; masks from 0x29460 = R 0x00ff0000, G 0x0000ff00, B 0x000000ff, Reserved 0	decompile FUN_00001a98; python dump 0x29440/0x29460	RAW
+bits per pixel	32	SetMode 0x1cf8: size = H*V*4; UEFIDisplayInfo bpp = stride*8/width	decompile FUN_00001cf8, FUN_00010d7c	RAW
+stride	7680 bytes (PixelsPerScanLine 1920)	SetMode: local_d8 = width << 2; mode info +0x20 = width	decompile FUN_00001cf8 / FUN_00001a98	RAW
+framebuffer size used	0x7E9000 (8294400 bytes = 1920*1080*4)	SetMode: FrameBufferSize = H*V*4 (0xd0b28)	decompile FUN_00001cf8	RAW (formula) / computed
+MDP surface	format id 6, width, height, base 0x5C000000, stride width*4 passed to MDPSetMode	SetMode 0x1e58 (local_f8 struct: +8 format 6)	decompile FUN_00001cf8; enum name of id 6 not in binary	RAW (id) / UNKNOWN (enum name)
+MDP scanout	MDP scans out from the GOP framebuffer (same base address in surface struct)	0x1e58 (bl 0xcde8)	surface base = local_70 = Display Reserved base	RAW
+memory byte order	B, G, R, X per pixel (little-endian u32 = 0xXXRRGGBB)	-	UEFI spec meaning of PixelBlueGreenRedReserved8BitPerColor	INFERENCE (spec)
+Linux simple-framebuffer format	"x8r8g8b8" (reserved byte undefined); "a8r8g8b8" also matches the byte layout	-	Linux simple-framebuffer binding format list	INFERENCE
+logo image	built-in BMP 200x200 24 bpp at DisplayDxe 0xafe30 (landscape, ScreenOrigin 0, ScreenChip != 0x56); alternatives 0x57f4c (portrait or ScreenChip 0x56), 0x75444 / 0x9293a (ScreenOrigin != 0); override = BMP in privdata2 at byte 0x100000	FUN_00013314 (called from Display Utils protocol 0x114b4); FUN_000130d4	python BMP header dump (M13)	RAW
+logo position	centered: x = (1920-200)/2 = 860, y = (1080-200)/2 = 440	FUN_00012b68	decompile: x = (HRes - w) >> 1, y = (VRes - h) >> 1 when flag bit0 of caller arg is 0	RAW (formula) / computed
+UEFIDisplayInfo variable	GUID 9042a9de-23dc-4a38-96fb-7aded080516a, attrs 6, 0x78 bytes: +0 0xaa0103, +0x10 FB base (u32), +0x14 region size 0x1000000, +0x18 bpp, +0x1c width, +0x20 height, +0x24 stride	FUN_00010d7c / FUN_00010a80 (prop 2 from SetMode 0x1f4c)	decompile	RAW (layout partly INFERENCE)
+DisplaySplashBufferInfo variable	{u32 1, u32 0x5C000000, u32 0x00F00000}	0x10f68	decompile FUN_00010d7c: size = region size - 0x100000	RAW / computed; matches DT cont_splash_region@5c000000 size 0xf00000
+DT fixup by DisplayDxe (called through Display Utils protocol, FUN_00011254 case 0)	/chosen bootargs += DisplayPanelConfiguration string; /reserved-memory/splash_region reg = <0 base 0 size-1MiB>	FUN_00011968	decompile FUN_00011968	RAW
+DT fixup on the unit DT	node path "/reserved-memory/splash_region" is not in base_dtb0.dts (node is "cont_splash_region@5c000000"); the reg fixup prints "Could not get splash memory region node"	FUN_00011968	grep base_dtb0.dts line 15042	INFERENCE (fdt path lookup semantics)
+last 1 MiB of region	0x5CF00000: ExitBoot copies 2 x 0x144 bytes (FUN_0001c01c data) when region size > 1 MiB	0xd6f8 (bl 0x13764) -> 0x137c0	decompile FUN_00013764; DT dfps_data_region@5cf00000 size 0x100000	RAW / INFERENCE (purpose)
+continuous splash	MDPExitBoot powers down the display only when panel flag bit 13 (override) sets 0xd1aa8 bit 24; default: display stays on, MDP keeps scanning 0x5C000000	FUN_0000d564, FUN_000123e0	decompile	RAW / INFERENCE (no override on unit)
+simple-framebuffer node (proposal)	reg = <0x0 0x5c000000 0x0 0x7e9000>; width = <1920>; height = <1080>; stride = <7680>; format = "x8r8g8b8" (or "a8r8g8b8"); memory must stay reserved (cont_splash_region 0x5c000000 size 0xf00000 covers it)	-	derived from rows above	INFERENCE

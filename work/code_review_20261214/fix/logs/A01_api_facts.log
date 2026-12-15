@@ -1,0 +1,234 @@
+## A01: upstream API facts, git show HEAD:<path> in ~/kernel/trees/ack-6.18 (HEAD 58e1a36b), with line numbers
+## files: drivers/gpio/gpiolib-of.c 395-440; drivers/gpio/gpiolib.c (exports); include/linux/gpio/driver.h; drivers/base/dd.c; include/media/v4l2-subdev.h 1795-1850; include/linux/pm.h; include/linux/pm_runtime.h; drivers/base/power/runtime.c pm_runtime_force_suspend/resume
+395:}
+396:
+397:/**
+398: * of_get_named_gpiod_flags() - Get a GPIO descriptor and flags for GPIO API
+399: * @np:		device node to get GPIO from
+400: * @propname:	property name containing gpio specifier(s)
+401: * @index:	index of the GPIO
+402: * @flags:	a flags pointer to fill in
+403: *
+404: * Returns:
+405: * GPIO descriptor to use with Linux GPIO API, or one of the errno
+406: * value on the error condition. If @flags is not NULL the function also fills
+407: * in flags for the GPIO.
+408: */
+409:static struct gpio_desc *of_get_named_gpiod_flags(const struct device_node *np,
+410:		     const char *propname, int index, enum of_gpio_flags *flags)
+411:{
+412:	struct of_phandle_args gpiospec;
+413:	struct gpio_desc *desc;
+414:	int ret;
+415:
+416:	ret = of_parse_phandle_with_args_map(np, propname, "gpio", index,
+417:					     &gpiospec);
+418:	if (ret) {
+419:		pr_debug("%s: can't parse '%s' property of node '%pOF[%d]'\n",
+420:			__func__, propname, np, index);
+421:		return ERR_PTR(ret);
+422:	}
+423:
+424:	struct gpio_device *gdev __free(gpio_device_put) =
+425:				of_find_gpio_device_by_xlate(&gpiospec);
+426:	if (!gdev) {
+427:		desc = ERR_PTR(-EPROBE_DEFER);
+428:		goto out;
+429:	}
+430:
+431:	desc = of_xlate_and_get_gpiod_flags(gpio_device_get_chip(gdev),
+432:					    &gpiospec, flags);
+433:	if (IS_ERR(desc))
+434:		goto out;
+435:
+436:	if (flags)
+437:		of_gpio_flags_quirks(np, propname, flags, index);
+438:
+439:	pr_debug("%s: parsed '%s' property of node '%pOF[%d]' - status (%d)\n",
+440:		 __func__, propname, np, index,
+1350:EXPORT_SYMBOL_GPL(gpio_device_find);
+1370:EXPORT_SYMBOL_GPL(gpio_device_find_by_label);
+1378: * gpio_device_find_by_fwnode() - wrapper around gpio_device_find() finding
+1386:struct gpio_device *gpio_device_find_by_fwnode(const struct fwnode_handle *fwnode)
+1390:EXPORT_SYMBOL_GPL(gpio_device_find_by_fwnode);
+1414:EXPORT_SYMBOL_GPL(gpio_device_put);
+640:void gpio_device_put(struct gpio_device *gdev);
+642:DEFINE_FREE(gpio_device_put, struct gpio_device *,
+643:	    if (!IS_ERR_OR_NULL(_T)) gpio_device_put(_T))
+831:struct gpio_device *gpio_device_find_by_fwnode(const struct fwnode_handle *fwnode);
+868:static inline struct gpio_device *gpio_device_find_by_fwnode(const struct fwnode_handle *fwnode)
+277: * driver_deferred_probe_check_state() - Check deferred probe state
+289:int driver_deferred_probe_check_state(struct device *dev)
+303:EXPORT_SYMBOL_GPL(driver_deferred_probe_check_state);
+1795: *					     is unlocked and returns it
+1796: * @sd: The subdevice
+1797: *
+1798: * Returns the active state for the subdevice, or NULL if the subdev does not
+1799: * support active state. If the state is not NULL, calls
+1800: * lockdep_assert_not_held() to issue a warning if the state is locked.
+1801: *
+1802: * This function is to be used e.g. when getting the active state for the sole
+1803: * purpose of passing it forward, without accessing the state fields.
+1804: */
+1805:static inline struct v4l2_subdev_state *
+1806:v4l2_subdev_get_unlocked_active_state(struct v4l2_subdev *sd)
+1807:{
+1808:	if (sd->active_state)
+1809:		lockdep_assert_not_held(sd->active_state->lock);
+1810:	return sd->active_state;
+1811:}
+1812:
+1813:/**
+1814: * v4l2_subdev_get_locked_active_state() - Checks that the active subdev state
+1815: *					   is locked and returns it
+1816: *
+1817: * @sd: The subdevice
+1818: *
+1819: * Returns the active state for the subdevice, or NULL if the subdev does not
+1820: * support active state. If the state is not NULL, calls lockdep_assert_held()
+1821: * to issue a warning if the state is not locked.
+1822: *
+1823: * This function is to be used when the caller knows that the active state is
+1824: * already locked.
+1825: */
+1826:static inline struct v4l2_subdev_state *
+1827:v4l2_subdev_get_locked_active_state(struct v4l2_subdev *sd)
+1828:{
+1829:	if (sd->active_state)
+1830:		lockdep_assert_held(sd->active_state->lock);
+1831:	return sd->active_state;
+1832:}
+1833:
+1834:/**
+1835: * v4l2_subdev_lock_and_get_active_state() - Locks and returns the active subdev
+1836: *					     state for the subdevice
+1837: * @sd: The subdevice
+1838: *
+1839: * Returns the locked active state for the subdevice, or NULL if the subdev
+1840: * does not support active state.
+1841: *
+1842: * The state must be unlocked with v4l2_subdev_unlock_state() after use.
+1843: */
+1844:static inline struct v4l2_subdev_state *
+1845:v4l2_subdev_lock_and_get_active_state(struct v4l2_subdev *sd)
+1846:{
+1847:	if (sd->active_state)
+1848:		v4l2_subdev_lock_state(sd->active_state);
+1849:	return sd->active_state;
+1850:}
+316:#define SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+340:#define RUNTIME_PM_OPS(suspend_fn, resume_fn, idle_fn) \
+373:#define _DEFINE_DEV_PM_OPS(name, \
+38:#define DEFINE_RUNTIME_DEV_PM_OPS(name, suspend_fn, resume_fn, idle_fn) \
+39-	_DEFINE_DEV_PM_OPS(name, pm_runtime_force_suspend, \
+40-			   pm_runtime_force_resume, suspend_fn, \
+41-			   resume_fn, idle_fn)
+42-
+43-#define EXPORT_RUNTIME_DEV_PM_OPS(name, suspend_fn, resume_fn, idle_fn) \
+44-	EXPORT_DEV_PM_OPS(name) = { \
+45-		RUNTIME_PM_OPS(suspend_fn, resume_fn, idle_fn) \
+46-	}
+47-#define EXPORT_GPL_RUNTIME_DEV_PM_OPS(name, suspend_fn, resume_fn, idle_fn) \
+48-	EXPORT_GPL_DEV_PM_OPS(name) = { \
+49-		RUNTIME_PM_OPS(suspend_fn, resume_fn, idle_fn) \
+50-	}
+2016:int pm_runtime_force_suspend(struct device *dev)
+2017:{
+2018:	int (*callback)(struct device *);
+2019:	int ret;
+2020:
+2021:	pm_runtime_disable(dev);
+2022:	if (pm_runtime_status_suspended(dev) || dev->power.needs_force_resume)
+2023:		return 0;
+2024:
+2025:	callback = GET_CALLBACK(dev, runtime_suspend);
+2026:
+2027:	dev_pm_enable_wake_irq_check(dev, true);
+2028:	ret = callback ? callback(dev) : 0;
+2029:	if (ret)
+2030:		goto err;
+2031:
+2032:	dev_pm_enable_wake_irq_complete(dev);
+2033:
+2034:	/*
+2035:	 * If the device can stay in suspend after the system-wide transition
+2036:	 * to the working state that will follow, drop the children counter of
+2037:	 * its parent and the usage counters of its suppliers.  Otherwise, set
+2038:	 * power.needs_force_resume to let pm_runtime_force_resume() know that
+2039:	 * the device needs to be taken care of and to prevent this function
+2040:	 * from handling the device again in case the device is passed to it
+2041:	 * once more subsequently.
+2042:	 */
+2043:	if (pm_runtime_need_not_resume(dev))
+2044:		pm_runtime_set_suspended(dev);
+2045:	else
+2046:		dev->power.needs_force_resume = true;
+2047:
+2048:	return 0;
+2049:
+2050:err:
+2051:	dev_pm_disable_wake_irq_check(dev, true);
+2052:	pm_runtime_enable(dev);
+2053:	return ret;
+2054:}
+2055:EXPORT_SYMBOL_GPL(pm_runtime_force_suspend);
+2056:
+2057:#ifdef CONFIG_PM_SLEEP
+2058:
+2059:/**
+2060: * pm_runtime_force_resume - Force a device into resume state if needed.
+2061: * @dev: Device to resume.
+2062: *
+2063: * This function expects that either pm_runtime_force_suspend() has put the
+2064: * device into a low-power state prior to calling it, or the device had been
+2065: * runtime-suspended before the preceding system-wide suspend transition and it
+2066: * was left in suspend during that transition.
+2067: *
+2068: * The actions carried out by pm_runtime_force_suspend(), or by a runtime
+2069: * suspend in general, are reversed and the device is brought back into full
+2070: * power if it is expected to be used on system resume, which is the case when
+2071: * its needs_force_resume flag is set or when its smart_suspend flag is set and
+2072: * its runtime PM status is "active".
+2073: *
+2074: * In other cases, the resume is deferred to be managed via runtime PM.
+2075: *
+2076: * Typically, this function may be invoked from a system resume callback.
+2077: */
+2078:int pm_runtime_force_resume(struct device *dev)
+2079:{
+2080:	int (*callback)(struct device *);
+2081:	int ret = 0;
+2082:
+2083:	if (!dev->power.needs_force_resume && (!dev_pm_smart_suspend(dev) ||
+2084:	    pm_runtime_status_suspended(dev)))
+2085:		goto out;
+2086:
+2087:	callback = GET_CALLBACK(dev, runtime_resume);
+2088:
+2089:	dev_pm_disable_wake_irq_check(dev, false);
+2090:	ret = callback ? callback(dev) : 0;
+2091:	if (ret) {
+2092:		pm_runtime_set_suspended(dev);
+2093:		dev_pm_enable_wake_irq_check(dev, false);
+2094:		goto out;
+2095:	}
+2096:
+2097:	pm_runtime_mark_last_busy(dev);
+2098:
+2099:out:
+2100:	/*
+2101:	 * The smart_suspend flag can be cleared here because it is not going
+2102:	 * to be necessary until the next system-wide suspend transition that
+2103:	 * will update it again.
+2104:	 */
+2105:	dev->power.smart_suspend = false;
+2106:	/*
+2107:	 * Also clear needs_force_resume to make this function skip devices that
+2108:	 * have been seen by it once.
+2109:	 */
+2110:	dev->power.needs_force_resume = false;
+2111:
+2112:	pm_runtime_enable(dev);
+2113:	return ret;
+2114:}
+2115:EXPORT_SYMBOL_GPL(pm_runtime_force_resume);

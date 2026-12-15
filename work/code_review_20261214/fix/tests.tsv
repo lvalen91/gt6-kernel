@@ -1,0 +1,53 @@
+test id	old result	new result PASS/FAILED/NOT RUN	evidence log:line	command id
+P12W (pr2000 sanitizer state during S_STD)	FAILED (lockdep WARNING v4l2-subdev.h:1809 in pr2000_s_std)	PASS	logs/results/sensors_nominal.out:191-192 (S_STD idle "Standard set to 0000b000") and :197 "TOTAL sanitizer reports in this boot: 0"; logs/H01_sanitizer_scan.log "logs/console_sensors_nominal.log: 0"	F106;H01
+P13 (VIDIOC_SUBDEV_QUERYSTD, PAL signal)	FAILED (Video Standard = 0x00000000)	PASS	logs/results/sensors_nominal.out:189-190 "P13 PAL signal: Video Standard = 0x000000ff"	F106
+P14 (VIDIOC_SUBDEV_S_DV_TIMINGS sanitizer state)	FAILED (lockdep WARNING in pr2000_s_dv_timings)	PASS	logs/results/p14.out:1-2 "BT timings set  san=0"; logs/H01_sanitizer_scan.log "logs/console_p14.log: 0"	F101;H01
+P15 (QUERYSTD while streaming, register writes)	PASS (6 register writes; finding F03, deferred)	PASS (6 register writes; no change, F03 is deferred)	logs/results/p14.out:3-4	F101
+B05 (zxw-io, GPIO line numbers out of range)	FAILED (device stays deferred, no /dev/zxw_io)	PASS	logs/results/bad2.out:1-2 "devices_deferred=[] dev=/dev/zxw_io"; logs/console_bad2.log:337-338 "the GPIO controller refuses the specifier" (2 lines: led-blink-gpio, camera2-reset-gpio)	F102
+B04 (zxw-io part of the bad DT run)	FAILED in ../sim/logs/results/bad.out:8 (not a row in ../sim/tests.tsv)	PASS	logs/results/bad.out:8	F111
+B05D (new test: zxw-io loaded before gpio-sim; default fw_devlink)	- (new)	PASS. Note: the driver core held the probe ("wait for supplier"); this run does not reach the driver code	logs/results/b05d.out:1-2 and :6	F103
+B05E (new test: as B05D with fw_devlink=off; real -EPROBE_DEFER in the driver)	- (new)	PASS	logs/results/b05e.out:1 "zxw-io zxw_io: cannot get GPIOs" (deferred), :2 "devices_deferred=[] dev=/dev/zxw_io san=0", :7	F104
+PM_streaming (freeze, pm_test=devices, while streaming; F07)	PASS with finding F07: 0 I2C transfers after resume (pr2000 0, lt8918 0)	PASS: after resume pr2000 251 transfers (247 register writes), lt8918 117 transfers (85 register writes); equal to the stream-on counts (logs/results/sensors_nominal.out:7 and :94); rc=0, 0 sanitizer	logs/console_pm.log:379 and :383	F105
+PM_idle (freeze, pm_test=devices, idle)	PASS	PASS (0 transfers, rpm suspended/suspended)	logs/console_pm.log:358-359	F105
+Z10 (zxw-io system suspend: cam resets and hub high after resume)	PASS	PASS ("zxw cam/hub 1111" after each resume)	logs/console_pm.log:358 and :379	F105
+PM_rtc (s2idle with RTC wakeup)	NOT RUN (no rtcwake applet)	NOT RUN (same cause: rtcwake rc=127)	logs/console_pm.log:387	F105
+P02 (pr2000, 50 modprobe/rmmod cycles, kmemleak)	PASS	PASS	logs/results/sensors_nominal.out:90	F106
+L02 (lt8918, 50 modprobe/rmmod cycles, kmemleak)	PASS	PASS	logs/results/sensors_nominal.out:177	F106
+Z08 (zxw-io, 50 modprobe/rmmod cycles, kmemleak)	PASS	PASS (2 runs)	logs/results/zxw_part2.out:5; logs/results/zxw_nominal.out:91	F109;F108
+P06 (pr2000, v4l2-compliance -u)	PASS (44 tests, 0 failed, 0 warnings)	PASS (44, 0 failed, 0 warnings)	logs/results/sensors_nominal.out:85-86	F106
+L06 (lt8918, v4l2-compliance -u)	PASS (44 tests, 0 failed)	PASS (44, 0 failed, 0 warnings)	logs/results/sensors_nominal.out:172-173	F106
+P10_5 (pr2000 probe, I2C -EIO at N=1..38)	PASS	PASS (38/38)	logs/results/sensors_faults.out:40	F107
+P10_110 (pr2000 probe, I2C -ETIMEDOUT at N=1..38)	PASS	PASS (38/38)	logs/results/sensors_faults.out:79	F107
+P11 (pr2000 stream on, I2C -EIO at N=1..218)	PASS	PASS (218 failed, runtime PM balanced)	logs/results/sensors_faults.out:82	F107
+L10_5, L10_110, L11 (lt8918 fault injection)	PASS	PASS	logs/results/sensors_faults.out:89, :95, :98	F107
+P07, L07, P08 (wrong chip ID; no signal)	PASS	PASS	logs/results/sensors_faults.out:100, :102, :104	F107
+P01, P03, P04, P05, P09, P12 (pr2000 nominal)	PASS	PASS	logs/results/sensors_nominal.out:3, :87, :6, :9, :188, :192	F106
+L01, L03, L04, L05, L09 (lt8918 nominal)	PASS	PASS	logs/results/sensors_nominal.out:91, :174, :93, :96, :195	F106
+C01 (concurrent QUERYSTD, G_FMT, input_status, stream; lockdep)	PASS	PASS	logs/results/sensors_nominal.out:196	F106
+ENV04 (smoke boot, all drivers probe)	PASS	PASS (sanitizer reports: 0)	logs/results/smoke.out:265	F100
+Z01, Z02, Z04, Z05, Z06, Z07, Z09, Z14 (zxw-io nominal)	PASS (Z02: the old script check was wrong)	PASS	logs/results/zxw_nominal.out:3, :13, :80, :44, :46, :15, :84, :86	F108
+Z03 (zxw-io events, 20 checks)	PASS (rerun C050)	PASS (2 runs)	logs/results/z03.out:24; logs/results/zxw_nominal.out:72	F112;F108
+C02, Z11 (zxw-io concurrency; 20 probe/remove cycles with a source)	PASS	PASS	logs/results/zxw_part2.out:2, :6	F109
+M01, M03, M05 (minimal DT)	PASS	PASS	logs/results/minimal.out:9, :14, :19	F110
+M04 (lt8911exb gpio-reset without reset-gpios)	PASS by the console line; the script check FAILED (it reads the next line)	PASS by the console line; the script check FAILED again (same script; lt8911exb is not changed)	logs/console_minimal.log:356 "gpio-reset init mode needs reset-gpios"; logs/results/minimal.out:16	F110
+B01, B02, B03 (bad DT values)	PASS	PASS	logs/results/bad.out:2, :4, :6	F111
+Sanitizer scan (KASAN, UBSAN, lockdep WARNING, kmemleak, ODEBUG) of the 13 new console logs	old: WARNING in console_sensors_nominal_run2.log:804, :845 and console_p14.log:340	PASS: 0 reports in each log	logs/H01_sanitizer_scan.log (13 lines ": 0")	H01
+BUILD sim kernel (KASAN, UBSAN, PROVE_LOCKING, KMEMLEAK; 4 drivers =m; gcc; CONFIG_WERROR=y)	PASS (ENV01, WERROR off)	PASS (0 warning lines, exit 0). Config = old build-sim config + WERROR=y (LD_ORPHAN_WARN_LEVEL follows)	logs/F008.log; logs/F007.log (config diff)	F001;F007;F008
+BUILD harness modules W=1	PASS (ENV03)	PASS (0 warning lines)	logs/F009.log	F009
+BUILD W=1 CONFIG_WERROR=y gcc =y: zxw-io.o, pr2000.o, lt8918.o	-	PASS (exit 0, 0 warnings)	logs/F020.log; config logs/F010.log	F010;F020
+BUILD W=1 CONFIG_WERROR=y gcc =m: 3 objects (-DMODULE)	-	PASS (exit 0, 0 warnings)	logs/F024.log; config logs/F011.log	F011;F024
+BUILD W=1 CONFIG_WERROR=y LLVM=1 =y: 3 objects	-	PASS (exit 0, 0 warnings)	logs/F022.log; config logs/F012.log	F012;F022
+BUILD W=1 CONFIG_WERROR=y LLVM=1 =m: 3 objects (-DMODULE)	-	PASS (exit 0, 0 warnings)	logs/F025.log; config logs/F013.log	F013;F025
+BUILD .ko link in the W=1 dirs (gcc-m, llvm-m)	-	NOT RUN to a result: modpost needs the vmlinux symbols and these dirs have no full build. The gcc .ko files come from the full sim build F008 (W=0). An LLVM .ko link did not run	logs/F021.log; logs/F023.log	F021;F023
+sparse C=2 (0.6.4) on the 3 files	0 warnings in the driver files (../static/logs/P02.log)	PASS: 0 warnings in the 3 files (1 warning in upstream arch/arm64/kernel/vdso/vgetrandom.c, also in the old log)	logs/F030.log:25	F030
+smatch -p=kernel on the 3 files	0 warnings in these 3 files (../static/logs/P03.log)	PASS: 0 warnings (the 3 .smatch files are empty)	logs/F035.log	F035
+checkpatch --strict on 0002	0 errors, 4 warnings, 0 checks	PASS (no new message): 0 errors, 4 warnings, 0 checks; same 4 types (DT_SPLIT_BINDING_PATCH, FILE_PATH_CHANGES, 2 x UNDOCUMENTED_DT_STRING)	logs/F032.log	F032
+checkpatch --strict on 0003	0 errors, 4 warnings, 0 checks	PASS (no new message): 0 errors, 4 warnings, 0 checks; same 4 types	logs/F033.log	F033
+coccicheck (report mode, spatch 1.1.1) on the 3 files	no driver finding (../static/logs/P04.log)	PASS: 225 runs, 0 failed runs, 0 report lines for the 3 files (only the stream_open.cocci parse warnings of the script)	logs/F034.log	F034
+Patch apply on a clean HEAD worktree (git apply --check, git apply, 10 patches)	PASS (verify V01)	PASS: 10 APPLIED; tree diff against the fix worktree commit = 0 lines	logs/F050.log	F050
+Source equality: linux-6.18/ sources against the patched tree	FAILED (F-C01: gt6-camera-inputs.dtsi DIFF)	PASS: 12 files SAME, 0 different; 6 Kconfig/Makefile fragments SAME	logs/F051.log	F051
+Regenerated patches equal to the project patches	-	PASS: 10 x OUT-EQUALS-PROJECT	logs/F060.log	F060
+F-B07 config run (fragment with the 2 driver symbols, without and with the AUTOSELECT line)	VIDEO_PR2000=undef, VIDEO_LT8918=undef with AUTOSELECT=y	PASS as a demonstration: without the line both symbols are undef; with the line both are y. No project fragment was changed (see changes.tsv F-B07)	logs/F040.log	F040
+E01-E16 (lt8911exb), I01-I03 (image), FS/FS2/FS3 (failslab), Z16, perf	see ../sim/tests.tsv	NOT RUN: not in the task list; lt8911exb, the image and the harness are not changed	-	-
+Tests on the unit	-	NOT RUN: no agent can access the unit	-	-
+Independent verification agent	-	NOT RUN by this agent	-	-

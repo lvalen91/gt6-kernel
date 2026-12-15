@@ -1,0 +1,57 @@
+command id	command	exit code	saved log file
+C001	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C001 "/home/<VM-USER>/kernel/review/sim-harness/mkconfig.sh"	0	logs/C001.log
+C002	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C002 "/home/<VM-USER>/kernel/review/sim-harness/build.sh"	143; stopped by the operator to add config options (exit 143); C003 is the full build	logs/C002.log
+C003	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C003 "/home/<VM-USER>/kernel/review/sim-harness/build.sh"	0	logs/C003.log
+C004	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C004 "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y v4l-utils evtest libdrm-tests i2c-tools device-tree-compiler gpiod 2>&1 | tail -5"	0	logs/C004.log
+C005	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C005 "make -C ~/kernel/review/build-sim M=~/kernel/review/sim-harness/mod ARCH=arm64 W=1 modules"	0	logs/C005.log
+C006	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C006 "/home/<VM-USER>/kernel/review/sim-harness/dt/mkdtb.sh"	0	logs/C006.log
+C007	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C007 "/home/<VM-USER>/kernel/review/sim-harness/qemu/mkinitramfs.sh"	0	logs/C007.log
+C008	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C008 "~/kernel/review/sim-harness/qemu/run_qemu.sh smoke nominal"	0	logs/C008.log
+C009	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C009 "gcc -static -O2 -Wall -Wextra -o ~/kernel/review/qemu/share/tools/zxwtest ~/kernel/review/sim-harness/tools/zxwtest.c"	0	logs/C009.log
+C010	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C010 "~/kernel/review/sim-harness/qemu/run_qemu.sh sensors_nominal nominal"	0; sensor suite run 1; the test shell stopped after a freeze (virtio-9p); stopped by the operator; logs sensors_nominal_run1.out, console_sensors_nominal_run1.log	logs/C010.log
+C011	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C011 "gcc -static -O2 -Wall -o ~/kernel/review/qemu/share/tools/zxwtest ~/kernel/review/sim-harness/tools/zxwtest.c 2>&1 | grep -c warning"	0	logs/C011.log
+C012	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C012 "/home/<VM-USER>/kernel/review/sim-harness/mkconfig_perf.sh"	0	logs/C012.log
+C013	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C013 "~/kernel/review/sim-harness/qemu/run_qemu.sh sensors_nominal nominal"	0	logs/C013.log
+C014	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C014 "/home/<VM-USER>/kernel/review/sim-harness/image/mk_image_tests.sh"	1; script error (cpio mknod, fdtget usage); fixed in C015	logs/C014.log
+C015	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C015 "/home/<VM-USER>/kernel/review/sim-harness/image/mk_image_tests.sh"	0	logs/C015.log
+C016	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C016 "/home/<VM-USER>/kernel/review/sim-harness/image/run_image_tests.sh I03a"	0; stub run refused by QEMU (ROM overlap); superseded by C024	logs/C016.log
+C017	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C017 "/home/<VM-USER>/kernel/review/sim-harness/image/run_image_tests.sh I03b"	0; stub run refused by QEMU (ROM overlap); superseded by C025	logs/C017.log
+C018	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C018 "/home/<VM-USER>/kernel/review/sim-harness/image/run_image_tests.sh I03a"	0; superseded (ROM overlap, DTB without -bios); see C024	logs/C018.log
+C019	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C019 "/home/<VM-USER>/kernel/review/sim-harness/image/run_image_tests.sh I03b"	0; superseded (DTB without -bios gives pl061 external abort); see C025	logs/C019.log
+C020	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C020 "/home/<VM-USER>/kernel/review/sim-harness/image/mk_image_tests.sh"	1; script stop: wrong Image size constant; fixed in C023	logs/C020.log
+C021	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C021 "/home/<VM-USER>/kernel/review/sim-harness/image/run_image_tests.sh I03a"	0; used stale stubs (C020 stopped); superseded by C024	logs/C021.log
+C022	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C022 "/home/<VM-USER>/kernel/review/sim-harness/image/run_image_tests.sh I03b"	0; used stale stubs (C020 stopped); superseded by C025	logs/C022.log
+C023	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C023 "/home/<VM-USER>/kernel/review/sim-harness/image/mk_image_tests.sh"	0	logs/C023.log
+C024	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C024 "/home/<VM-USER>/kernel/review/sim-harness/image/run_image_tests.sh I03a"	0	logs/C024.log
+C025	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C025 "/home/<VM-USER>/kernel/review/sim-harness/image/run_image_tests.sh I03b"	0	logs/C025.log
+C026	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C026 "/home/<VM-USER>/kernel/review/sim-harness/image/run_image_tests.sh I01"	0	logs/C026.log
+C027	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C027 "/home/<VM-USER>/kernel/review/sim-harness/image/run_image_tests.sh I02"	0	logs/C027.log
+C028	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C028 "~/kernel/review/sim-harness/qemu/run_qemu.sh sensors_faults nominal"	0	logs/C028.log
+C029	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C029 "/home/<VM-USER>/kernel/review/sim-harness/qemu/mkshare_perf.sh"	0	logs/C029.log
+C030	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C030 "/home/<VM-USER>/kernel/review/sim-harness/dt/mkdtb.sh"	0	logs/C030.log
+C031	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C031 "~/kernel/review/sim-harness/qemu/run_qemu.sh lt8911_nominal nominal"	0; LT8911 part 1; KASAN use-after-free at the host-first removal, then Oops; stopped by the operator; logs lt8911_nominal_part1.out, console_lt8911_nominal_part1.log	logs/C031.log
+C032	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C032 "~/kernel/review/sim-harness/qemu/run_qemu.sh zxw_nominal nominal"	0; zxw suite part 1; test shell stopped after the freeze step (virtio-9p); stopped by the operator; logs zxw_nominal_part1.out, console_zxw_nominal_part1.log	logs/C032.log
+C033	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C033 "/home/<VM-USER>/kernel/review/sim-harness/qemu/run_qemu.sh p08 nominal"	0	logs/C033.log
+C034	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C034 "/home/<VM-USER>/kernel/review/sim-harness/qemu/run_qemu.sh minimal minimal"	0; minimal run 1; KASAN use-after-free at the host-first removal; stopped by the operator; logs minimal_run1.out, console_minimal_run1.log	logs/C034.log
+C035	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C035 "/home/<VM-USER>/kernel/review/sim-harness/qemu/run_qemu.sh bad bad"	0	logs/C035.log
+C036	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C036 "NOZXW=1 /home/<VM-USER>/kernel/review/sim-harness/qemu/run_qemu.sh zxw_noarg nominal"	0	logs/C036.log
+C037	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C037 "~/kernel/review/sim-harness/qemu/run_qemu.sh zxw_part2 nominal"	0	logs/C037.log
+C038	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C038 "~/kernel/review/sim-harness/qemu/run_qemu.sh lt8911_part2 nominal"	0; LT8911 part 2; E11 cat read the console (empty file name); stopped by the operator; logs lt8911_part2_run1.out, console_lt8911_part2_run1.log	logs/C038.log
+C039	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C039 "/home/<VM-USER>/kernel/review/sim-harness/qemu/run_qemu.sh bad2 bad"	0	logs/C039.log
+C040	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C040 "/home/<VM-USER>/kernel/review/sim-harness/qemu/run_qemu.sh minimal minimal"	0	logs/C040.log
+C041	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C041 "/home/<VM-USER>/kernel/review/sim-harness/qemu/run_qemu.sh pm nominal"	0	logs/C041.log
+C042	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C042 "~/kernel/review/sim-harness/qemu/run_qemu.sh failslab nominal"	0; failslab run 1; stop rule wrong (NOWARN allocations print no message); superseded by C046	logs/C042.log
+C043	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C043 "~/kernel/review/sim-harness/qemu/run_qemu.sh p14 nominal"	0	logs/C043.log
+C044	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C044 "gcc -static -O2 -o ~/kernel/review/qemu/share/tools/zxwtest ~/kernel/review/sim-harness/tools/zxwtest.c 2>&1 | grep -c error"	1; rc 1 comes from grep -c with 0 matches (0 compiler errors)	logs/C044.log
+C045	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C045 "KVARIANT=perf ~/kernel/review/sim-harness/qemu/run_qemu.sh perf nominal initcall_debug"	0; perf run 1; Oops at the host-first removal (perf.sh); stopped by the operator; logs perf_run1.out, console_perf_run1.log; LT8911 numbers from C049	logs/C045.log
+C046	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C046 "~/kernel/review/sim-harness/qemu/run_qemu.sh failslab2 nominal"	0	logs/C046.log
+C047	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C047 "~/kernel/review/sim-harness/qemu/run_qemu.sh e11 nominal"	0; E11 diagnostic; stopped by the operator after the SysRq dump	logs/C047.log
+C048	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C048 "~/kernel/review/sim-harness/qemu/run_qemu.sh lt8911_part3 nominal"	0; LT8911 part 3; E14 Oops (expected test of a framework limit); stopped by the operator	logs/C048.log
+C049	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C049 "KVARIANT=perf ~/kernel/review/sim-harness/qemu/run_qemu.sh perf_lt nominal initcall_debug"	0	logs/C049.log
+H001	grep -n "BUG: KASAN|UBSAN:|WARNING: CPU|possible circular|possible recursive|BUG: sleeping|ODEBUG:|unreferenced object|Unable to handle kernel|Internal error|INFO: task" console_*.log I0*_console.log (host, in logs/)	0	logs/H001.log
+H002	grep -n "^RESULT" results/*.out results_perf/*.out *_run1.out *_part1.out (host, in logs/)	0	logs/H002.log
+H003	I02 pin-finder/banner counts and line search; I03a/I03b Kernel code; I01 init lines (host, in logs/)	0	logs/H003.log
+H004	grep -n of PERF, FI, P13-P15, E11, E14, B05, Z02, PM and harness-check lines (host, in logs/)	0	logs/H004.log
+H005	limactl shell gt6-dev: git show HEAD:include/media/v4l2-subdev.h | grep lockdep_assert_not_held; git show HEAD:drivers/gpu/drm/display/drm_bridge_connector.c | sed -n 250,258p (in ~/kernel/trees/ack-6.18)	0	logs/H005.log
+H006	limactl shell gt6-dev: git show HEAD: v4l2-subdev.c QUERYSTD, v4l2-ioctl.c 2108-2112, gpiolib-of.c 420-435, adv7180.c 395-401, devm DSI counts; grep data-lanes in ~/kernel/review/sim gt6-camera-inputs.dtsi	0	logs/H006.log
+C050	limactl shell gt6-dev -- ~/kernel/review/sim-harness/run.sh C050 "~/kernel/review/sim-harness/qemu/run_qemu.sh z03 nominal"	0	logs/C050.log

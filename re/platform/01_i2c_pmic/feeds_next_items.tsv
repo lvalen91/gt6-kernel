@@ -1,0 +1,6 @@
+next_item	what this item gives	label	evidence	command_id
+step 2 display rails	Nothing. PM8008 supplies no display node. Display rails come from PM6125 (XBL disp_prim: ldo18, smps5) and TLMM GPIO 84.	RAW / INFERENCE	C06 phandle grep; firmware/xbl_displaydxe/gpio_power_sequence.tsv:4,7	C06 C27
+step 3 backlight	Nothing. PM8008 has no PWM/LPG and only 2 GPIOs. Backlight enable "PMIC device 1 GPIO6" is on another PMIC. The kernel LPG node is pm6125@1 pwms@b300 (inputs/base_dtb0.dts:4794, disabled).	RAW	C02, C24, C47	C02 C24 C47
+step 6 ADC / watchdog	Nothing. PM8008 has no ADC, temp-alarm or watchdog node in the stock DT.	RAW (absence)	inputs/base_dtb0.dts:5565-5693	C02 C03
+camss camera rails	L2P pm8008_l2 1.104 V = cam_vdig; L3P pm8008_l3 2.8 V = cam_vana; L5P pm8008_l5 2.8 V = cam_vaf, for camera@1 and camera@2. The parent of L1/L2 is S6A (PM6125 S6). The PM8008 reset is TLMM gpio49 high. I2C bus 0 (qupv3_se1, 100 kHz) must be available before the camera probe.	RAW	inputs/ov2.dts:5219-5287; inputs/base_dtb0.dts:5565-5693, 8356-8370	C02 C03 C08 C10
+LT8911 driver supplies	This item gives no supply. LT8911EXB (0x29) shares I2C bus 0 with PM8008 (0x08/0x09). The two parts use the same bus pinctrl/clock setup.	RAW	inputs/base_dtb0.dts:5547-5700	C02 C03

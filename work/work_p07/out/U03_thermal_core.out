@@ -1,0 +1,41 @@
+27:  The polling-delay properties of a thermal-zone are bound to the maximum dT/dt
+29:    1. when passive cooling is activated (polling-delay-passive)
+30:    2. when the zone just needs to be monitored (polling-delay) or when
+51:patternProperties:
+64:      polling-delay:
+72:      polling-delay-passive:
+81:      critical-action:
+84:          The action the OS should perform after the critical temperature is reached.
+132:        patternProperties:
+160:                  - hot      # send notification to driver
+161:                  - critical # send notification to driver, trigger shutdown
+163:                  There are four valid trip types: active, passive, hot,
+164:                  critical.
+166:                  The critical trip type is used to set the maximum
+169:                  reboot. Hitting the critical threshold triggers a system
+172:                  The hot trip type can be used to send a notification to
+199:        patternProperties:
+214:                  device. Using the THERMAL_NO_LIMIT (-1UL) constant in the
+258:                    interrupt-names = "uplow", "critical";
+269:                    interrupt-names = "uplow", "critical";
+278:                    polling-delay-passive = <250>;
+279:                    polling-delay = <1000>;
+299:                                    type = "critical";
+323:                    polling-delay-passive = <250>;
+324:                    polling-delay = <1000>;
+332:                                    type = "hot";
+337:                                    type = "critical";
+345:                    polling-delay-passive = <250>;
+346:                    polling-delay = <1000>;
+354:                                    type = "hot";
+rc=0
+drivers/thermal/gov_bang_bang.c
+drivers/thermal/gov_fair_share.c
+drivers/thermal/gov_power_allocator.c
+drivers/thermal/gov_step_wise.c
+drivers/thermal/gov_user_space.c
+13:#define THERMAL_NO_LIMIT		(~0)
+183:	ret = of_property_read_u32(np, "polling-delay-passive", pdelay);
+187:		pr_err("%pOFn: Couldn't get polling-delay-passive: %d\n", np, ret);
+191:	ret = of_property_read_u32(np, "polling-delay", delay);
+195:		pr_err("%pOFn: Couldn't get polling-delay: %d\n", np, ret);

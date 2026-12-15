@@ -1,0 +1,68 @@
+<!-- tags: rules, repo, pii, kernel, recovery -->
+# Owner decisions (GT6-NA project)
+
+Date of each decision: 2026-12-12, unless stated. A later decision replaces an earlier one where stated.
+
+## Repository
+
+| # | Decision |
+|---|---|
+| D18 | Remote: github.com/lvalen91/gt6-na, branch main. Base: initial commit 75e3e4c9 (LICENSE GPL-3.0, README.md). Pushed 2026-12-12 on owner instruction: 4 commits, main = ac82f23 (record: `GT6_underscore_folders_20261212.tar.gz: _local/push_record_20261212.txt`, local only). The remote uses SHA-256 object IDs. |
+| D19 | The repository gt6-na is PUBLIC. (Replaces D12 "private first".) |
+| D11, D13 | This folder is the working directory and the git work tree. gh syncs it. .gitignore decides which files sync. All other files stay local. |
+| D15 | Gladiator file: .txt changed to docs/Gladiator_AuCar_GT6_Research_and_Tasks.md. |
+| D14 | hardware/re_hw_support/live/dt_live/fs is kept as one tar file with its sha256. The folder stays local. |
+| - | CLAUDE.md, AGENTS.md, DECISIONS.md stay local (.gitignore). |
+
+## Content: sync or keep local
+
+| # | Decision |
+|---|---|
+| D1 | Sync the vendor binaries (APKs, camera libraries, .so files, vmlinux ELF, TWRP prebuilt Image). |
+| D2 | Sync the decompiles of vendor firmware. |
+| D3 | Keep third_party/community_ref/ local. Keep the source URLs and hashes. |
+| D4 | Sync the GPL and reference sources unchanged, with their licence notices. |
+| D5 | Sync *.img files up to 100 MB. |
+| D17 | Keep files larger than 100 MB local (GitHub limit). Record name, size, and sha256 in manifests/EXCLUDED_FILES.tsv. |
+| - | Keep partition dumps larger than 1 GB local. |
+| D20 | Keep all kernel work and all TWRP code. Sync only the last tested-good TWRP image (v4, sha256 ae2290a2…). TWRP v1, v2, v3 and the graft images are in `GT6_underscore_folders_20261212.tar.gz: _local/superseded/` (local only; manifests/SUPERSEDED.tsv). |
+| - | Keep old/, .venv, PROJECT_TREE.txt, and GT6_underscore_folders_20261212.tar.gz local. |
+
+## PII
+
+| # | Decision |
+|---|---|
+| PII | Replace GPS data, person names, public IP addresses, Wi-Fi BSSIDs and SSIDs, MAC addresses of other devices, and the login name. Placeholders: docs/PII.md. |
+| VIN | Keep characters 1-11. Replace characters 12-17 with X. No full VIN in any file. |
+| D21 | The IMEI is not PII for this project. Do not redact it. (Replaces D6.) |
+| D7 | Keep the weather city data and settings_state.tgz. |
+| D16 | Sync binary files that contain the IMEI unchanged. |
+| D10 | Convert old placeholders to the new ones. [REDACTED-ALT] becomes <GPS-REDACTED>. |
+| - | Keep 192.168.x.x addresses, serial numbers, and the unit's own MAC addresses. |
+| - | Photos: JPG only, full resolution, orientation applied to the pixels, no metadata. |
+| - | The unredacted originals stay in `GT6_underscore_folders_20261212.tar.gz: _local/originals/` (local only). |
+
+## Open items
+
+| Item | State |
+|---|---|
+| Kernel for the AAOS 26Q4 build (ACK 6.18 or mainline 7.x) | Decided 2026-12-13: ACK android17-6.18 (D24). |
+| Login name in the kernel banner of the 5 mainline binaries (software/mainline/*.img, *.gz) | Decided 2026-12-13: stop tracking the binaries in git (.gitignore); no history rewrite now. The 2 serial logs are redacted. |
+| TWRP v5: confirm before a wipe | Design only, not built. TWRP keeps the wipe request as a flag and shows a confirmation page. On cancel, TWRP stays open with adb over TCP 5555. Precondition: a test that a long RST press boots recovery. |
+| TWRP as the recovery and install path | Proven: boot from recovery_b, mounts, exFAT USB, "Reboot System", adb TCP 5555, TWRP reboots into fastbootd with the correct command [VERIFIED-USER]; host access to fastboot is not possible (the two USB-A ports do not expose device mode, D22 note). UNVERIFIED: install of a dynamic-partition AOSP build from TWRP. Conditions: v4 on recovery_b only (D22); recovery_a is the test slot; builds never write recovery; test one install first. |
+| Commit and push to gt6-na | Done 2026-12-12 (D18). |
+
+## D22: Recovery slot policy (owner, 2026-12-12)
+
+| ID | Decision |
+|---|---|
+| D22 | recovery_b holds TWRP v4, the known-good recovery environment (sha256 ae2290a2aaa71f1c57d43e8938253cdc772362bb6907f9cab8a7608e6f51f2e3 = software/twrp/out/twrp_gt6_fromsrc_twrp11_v4.img; unit read-back 2026-12-13T02:37Z of the first 50499584 B of /dev/block/sda8 is equal). Do not write recovery_b again until a tested, stable TWRP exists and the owner approves it. recovery_a is the test slot. Select it through adb in Android or in TWRP v4. |
+| D22 note | The only SoC USB goes to the internal USB hub. USB access to EDL, ABL fastboot, and the bootloader is not possible [VERIFIED-USER, owner 2026-12-12]. |
+
+## D23-D24 (owner, 2026-12-13)
+
+| ID | Decision |
+|---|---|
+| D23 | Mainline 7.3.8 v2 recovery image (software/mainline/proposed/gt6_recovery_mainline_7.3.8_v2.img, sha256 e957c37d85052d708f3048dd15eeabec0245aa03cda410c678e26523a07326e1) is defective. On the unit (recovery_a, slot _a, 2026-12-13T02:46Z) it did not boot; the ABL entered fastboot [VERIFIED-USER]; slot _a was marked unbootable; the unit returned on slot _b. No further work on v2. recovery_a keeps v2 until the owner decides. |
+| D24 | Kernel target for the AAOS 26Q4 build: ACK android17-6.18 (non-GKI, header v2 boot image). |
+| D24 note | adb root access: run `adb root` to restart adbd as root. |

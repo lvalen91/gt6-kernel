@@ -1,0 +1,37 @@
+        byte[] bArr = {46, b, b2, (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SET_BACK_LIGHT_FINE_LOW_KEY, 80), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SET_BACK_LIGHT_FINE_HI_KEY, 200), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SET_BACK_LIGHT_PWM_FREQ_KEY, 0)};
+LocalSocketClient.java:187:    private class SendThread extends Thread {
+EventService.java:233:    private boolean mLAMPConnected = false;
+EventService.java:2983:                                EventService.this.mLAMPConnected = z4;
+EventService.java:11740:    public class SendThread extends Thread {
+EventService.java:16179:    public void onAppNotifySysChangeBrightness(int i, int i2) {
+ 16179	    public void onAppNotifySysChangeBrightness(int i, int i2) {
+ 16180	        int i3 = this.mLAMPConnected ? i2 * 5 : i * 5;
+ 16181	        Log.i(TAG, "onAppNotifySysChangeBrightness iData: " + i3);
+ 16182	        Intent intent = new Intent(EventUtils.ZXW_ACTION_CHANGE_BRIGHTNESS_SETTINGS);
+ 16183	        intent.putExtra(EventUtils.ZXW_ACTION_CHANGE_BRIGHTNESS_EXTRA, i3);
+ 16184	        sendBroadcast(intent);
+ 16185	    }
+ 16186	
+ 16187	    public void setBlinkBtAec() {
+ 16188	        boolean recordBoolean = this.mSysProviderOpt.getRecordBoolean(SysProviderOpt.SYS_AUDIO_FADER, false);
+ 16189	        SystemProperties.set("persist.blinkbt.aec.amp", recordBoolean ? "true" : "false");
+ 16190	        runCmd2(recordBoolean ? "tinymix \"TX_DEC1 Volume\" 120" : "tinymix \"TX_DEC1 Volume\" 84");
+ 16191	    }
+ 16192	
+ 16193	    public void onSetMicGain() {
+ 16194	        int recordInteger = this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_MIC_GAIN_PARAM, 3);
+ 16195	        String str = "96";
+ 16196	        if (recordInteger == 1) {
+ 16197	            str = "85";
+ 16198	        } else if (recordInteger == 2) {
+ 16199	            str = "90";
+ 16200	        } else if (recordInteger != 3) {
+ 16201	            if (recordInteger == 4) {
+ 16202	                str = "100";
+ 16203	            } else if (recordInteger == 5) {
+ 16204	                str = "112";
+ 16205	            }
+ 16206	        }
+ 16207	        Log.i(TAG, "onSetMicGain iMicParam: " + recordInteger + ", micParam = " + str);
+ 16208	        if (str.length() > 0) {
+ 16209	            SystemProperties.set("persist.blinkbt.aec.gain", str);

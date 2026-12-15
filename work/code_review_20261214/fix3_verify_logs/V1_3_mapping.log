@@ -1,0 +1,35 @@
+== V1.3 generator with and without the mapping (new templates)
+4c4
+< usage: gen_cam_tables.py <re_drivers dir> <pr2000 template> <pr2000 out>
+---
+> usage: gen_cam_tables.py <re dir> <pr2000 template> <pr2000 out>
+184c184,187
+<             ops.append("LT8918_C(%s, %d),\t/* step %d: %s */" % (reg, st, st, val[2:].split(";")[0].strip()[:40]))
+---
+>             # The TSV text "; if not, W " becomes " else " in the C comment.
+>             # This keeps the output equal to lt8918.c (step 95).
+>             note = val[2:].replace("; if not, W ", " else ")
+>             ops.append("LT8918_C(%s, %d),\t/* step %d: %s */" % (reg, st, st, note.split(";")[0].strip()[:40]))
+diff_old_new_gen_exit=1
+186c186
+<             note = val[2:].replace("; if not, W ", " else ")
+---
+>             note = val[2:]
+nomap_script_diff_exit=1
+gen_map_exit=0
+gen_nomap_exit=0
+diff_pr_exit=0
+230c230
+< 	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode else 0x0c */
+---
+> 	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode */
+diff_lt_exit=1
+diff_tsv_exit=0
+== rows in the 3 input TSVs with the text '; if not, W '
+re/kernel/lt8918/spec_registers.tsv:96:95	vdLT8918L_TxPll_Output_Config	UNKNOWN(slave_info->slave_addr from userspace; not in vmlinux)	0x80	0x33	W 0x10 if FlagNormalMode; if not, W 0x0c	Normal_Mode and Pattern_Mode	0xffffff8008bb7400	"clock-meter source select before Byte clock read (inferred from following reads + printk ""Byte clock"" 0xffffff8009a31a0d)"
+re/kernel/pr2000/spec_registers.tsv:37:36	pr2000_store	UNKNOWN(slave_info->slave_addr from userspace; not in vmlinux)	0x00	0x14	W 0x23 if vin_channel==1; if not, W 0x21	sysfs pr2000 store 'c<d>'; vin_channel=buf[1]-'0'	0xffffff8008bb6a00	input select (string 'vin_channel : %d' 0xffffff8009a31895); bit meaning UNKNOWN
+grep_exit=0
+== rows with ' else ' in the lt8918 spec
+grep_exit=1
+== lt8918.c step 95 line
+230:	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode else 0x0c */

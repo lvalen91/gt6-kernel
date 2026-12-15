@@ -1,0 +1,31 @@
+test id	old result	new result PASS/FAILED/NOT RUN	evidence log:line	command id
+T1.1 check_equal.sh	exit 0 (baseline X0)	PASS: EQUAL pr2000.c, lt8918.c, gen_out.tsv; exit 0	logs/T01_tests.log:1-6	T01
+T1.2 lt8918.c:230	"/* step 95: 0x10 pattern mode, 0x0c normal */"	PASS: the same line; 1 hit	logs/T01_tests.log:7-10	T01
+T1.3 xcheck.py	checked 1953 entries, 0 mismatches (fix7 T1.2)	PASS: checked 1953 entries, 0 mismatches; exit 0	logs/T01_tests.log:11-13	T01
+T2.C0-C3 controls (no change; good computed cell; good constant cell; 1-character computed cell)	old generator exit 0	PASS: exit 0; old and new output equal; C0 output equal to the project files	logs/T01_tests.log:16-37, :124-127	T01
+T2.N1 item 4: "W 0x60\n" at step 7 (fix7_verify V6)	exit 0; "LT8918_C(0xff, 7), /* step 7: 0x60 */"	PASS: exit 1; "bad computed cell at lt8918 step 7"	logs/T01_tests.log:38-43	T01
+T2.N2 item 4: "W 0x60 " (space at the end) at step 7	exit 0; computed step	PASS: exit 1; "bad computed cell"	logs/T01_tests.log:44-49	T01
+T2.N3-N5 item 4: computed cell at step 39 with a newline at the end, a tab at the end, a newline in the text	exit 0 (N5: the C comment has a line break)	PASS: exit 1 for each; "bad computed cell"	logs/T01_tests.log:50-67	T01
+T2.N6-N7 item 4: "W  hact/256" (2 spaces) and "W " at step 39	exit 0 (N7: empty comment text)	PASS: exit 1 for each; "bad computed cell"	logs/T01_tests.log:68-79	T01
+T2.N8 item 5: "W 0x10 */ x" at step 39 (fix7_verify V8)	exit 0; "/* step 39: 0x10 */ x */"	PASS: exit 1; "bad comment text at lt8918 step 39"	logs/T01_tests.log:80-85	T01
+T2.N9 item 5: "W 0x10 /* x" at step 39	exit 0; "/* step 39: 0x10 /* x */"	PASS: exit 1; "bad comment text"	logs/T01_tests.log:86-91	T01
+T2.N10 item 5: character that is not ASCII at step 39 (fix7_verify V9)	exit 0; the character is in the C comment	PASS: exit 1; "bad computed cell" (the item 4 pattern refuses it first)	logs/T01_tests.log:92-97	T01
+T2.N11 item 5: "W ;x" (no text before the first ";") at step 39	exit 0; empty comment text	PASS: exit 1; "bad comment text"	logs/T01_tests.log:98-103	T01
+T2.N12 "*/" after the first ";" (not in the comment)	exit 0	PASS: exit 0; old and new output equal	logs/T01_tests.log:104-109	T01
+T2.N13 step 95 (override row) with "*/" in the spec cell	exit 0; line 230 has the override text	PASS: exit 0; old and new output equal (limit N3 in changes.tsv)	logs/T01_tests.log:110-115	T01
+T2.N14 step 95 (override row) with a newline at the end	exit 0	PASS: exit 1; "bad computed cell at lt8918 step 95"	logs/T01_tests.log:116-121	T01
+T3.1 bash -n, 6 scripts	exit 0 (fix7)	PASS: 6 x exit 0	logs/T01_tests.log:128-134	T01
+T3.2 python3 -I -m py_compile gen_cam_tables.py, xcheck.py (pycache_prefix in <SCRATCH>)	exit 0 (fix7)	PASS: 2 x exit 0; 0 __pycache__ dirs in the generator dir	logs/T01_tests.log:135-138	T01
+T3.3 shasum -a 256 -c SHA256SUMS.tsv	12 x OK (baseline X0)	PASS: 12 x OK; exit 0	logs/T01_tests.log:139-152	T01
+T3.4 shellcheck 0.9.0 in the VM, 6 scripts	6 x exit 0 (fix7 V01)	PASS: 6 x exit 0; the VM copies of patch_check.sh and rebuild.sh have the new sha256; ~/kernel/review holds only tools after the run	logs/V01_shellcheck_vm.log:10-24	V01
+T4 R14 guard: 8 refused paths (.., build-ack618-, review root, //, /./, /. end, kernel/trees/)	old patch_check.sh: exit 2 for each	PASS: new patch_check.sh and rebuild.sh: exit 2 for each, same message; no out dir made	logs/T01_tests.log:153-203	T01
+T5.1 the 4 "via" cells	"write through 0x..." (4 hits of "through 0x")	PASS: each cell equal to the audit old text; "through 0x" 0 hits (grep exit 1); "write via 0x" 4 hits	logs/T01_tests.log:205-208, :220-223	T01
+T5.2 the 2 fragment cells	STE fragment 1 time in each cell (logs/A1_apply_cells.log:1-2)	PASS: old fragment 1 time, STE fragment 0 times, prose words kept	logs/T01_tests.log:209-210	T01
+T5.3 revert_rule_1_1.tsv	97 lines (96 rows)	PASS: 103 lines (102 rows); 6 TAB in each line; each new row agrees with its target line	logs/T01_tests.log:211-219	T01
+T6 comment_overrides.tsv	evidence cell quotes the STE text	PASS: only the evidence column of line 2 changed; it quotes the current cell of spec_registers.tsv:96	logs/T01_tests.log:224-232	T01
+T7.1 changed files	989 files in the baseline list	PASS: 9 files changed (5 in the generator dir, 3 TSVs in re/, revert_rule_1_1.tsv); boot/ 0; patches 0; no C, H, DTS, YAML or Kconfig file	logs/T05_sha_compare.log:1-23	T05
+T7.2 patch 0003 sha256	a70805d6e771259892ed66571ce8890d221127efe298cedc3b064c98a5b6c45a	PASS: the same value	logs/T05_sha_compare.log:25	T05
+T7.3 rule files and old audit TSVs	-	PASS: 9 x EQUAL; no .git dir in the project	logs/T05_sha_compare.log:27-37	T05
+T7.4 generator files in a patch	-	PASS: 0 lines with "generator/" in patch 0003 (grep exit 1); 0 lines with the generator file names in the 10 patches	no log file	P1
+T8 kernel build of pr2000.o and lt8918.o	-	NOT RUN: the generator output is byte-equal (T1.1) and no C file changed (T7.1)	logs/T01_tests.log:1-6	-
+Q01 PII search	-	PASS: account name 0 files (grep exit 1); home dir paths 0 files (exit 1); email addresses 0 hits (exit 1); the 2 controls have hits	logs/Q01_pii.log:3-14	Q01

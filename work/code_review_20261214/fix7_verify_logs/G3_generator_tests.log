@@ -1,0 +1,78 @@
+=== V1 good run (copy of generator dir, copy of the 3 inputs)
+generator exit=0
+files: gen_out.tsv lt8918.c pr2000.c 
+cmp pr2000.c exit=0
+cmp lt8918.c exit=0
+cmp gen_out.tsv exit=0
+=== V2 override text with a newline at the end (quoted csv field)
+gen_cam_tables: bad comment text in <SCRATCH>/gt/g/comment_overrides.tsv line 2
+generator exit=1
+files: gen_out.tsv 
+=== V2b override text 'step 95: ' + 40 printable chars (control, must pass)
+generator exit=0
+files: gen_out.tsv lt8918.c pr2000.c 
+=== V3 msleep with Arabic-Indic digits at step 6
+grep: invalid option -- P
+usage: grep [-abcdDEFGHhIiJLlMmnOopqRSsUVvwXxZz] [-A num] [-B num] [-C[num]]
+	[-e pattern] [-f file] [--binary-files=value] [--color=when]
+	[--context[=num]] [--directories=action] [--label] [--line-buffered]
+	[--null] [pattern] [file ...]
+old 'msleep(10)' new 'msleep(Ù¡Ù\xa0Ù\xa0)'
+gen_cam_tables: bad reg at step 6
+generator exit=1
+files: gen_out.tsv 
+=== V3b msleep with fullwidth digits at step 6
+old 'msleep(10)' new 'msleep(ï¼\x91ï¼\x90)'
+gen_cam_tables: bad reg at step 6
+generator exit=1
+files: gen_out.tsv 
+=== V4 HEX8 cell with a newline at the end at step 7 (quoted field)
+grep: invalid option -- P
+usage: grep [-abcdDEFGHhIiJLlMmnOopqRSsUVvwXxZz] [-A num] [-B num] [-C[num]]
+	[-e pattern] [-f file] [--binary-files=value] [--color=when]
+	[--context[=num]] [--directories=action] [--label] [--line-buffered]
+	[--null] [pattern] [file ...]
+new '"0x60\n"'
+gen_cam_tables: cannot classify lt8918 step 7 ('0x60\n')
+generator exit=1
+files: gen_out.tsv 
+=== V5 PR2000 HEX8 reg with trailing space
+row 2 new '0x00 '
+gen_cam_tables: bad row 1
+generator exit=1
+files: gen_out.tsv 
+=== V6 WRITE cell 'W 0x10\n' (quoted) at step 95 should die or be computed, not emit a line break
+new '"W 0x60\n"'
+generator exit=0
+files: gen_out.tsv lt8918.c pr2000.c 
+93:	LT8918_C(0xff, 7),	/* step 7: 0x60 */
+94-	LT8918_W(0xee, 0x01),	/* step 8 */
+=== V3 (redo) msleep with Arabic-Indic digits at step 6
+step 6 old 'msleep(10)' new 'msleep(\u0661\u0660)'
+gen_cam_tables: bad reg at step 6
+generator exit=1
+C files: 
+=== V3c control: msleep(10) unchanged -> equal
+step 6 old 'msleep(10)' new 'msleep(10)'
+generator exit=0
+C files: lt8918.c pr2000.c 
+cmp exit=0
+=== V7 computed W cell with an inner newline before ';' at step 95
+step 95 old 'W 0x10 if FlagNormalMode else 0x0c' new 'W 0x10 if A\nB; x'
+Traceback (most recent call last):
+  File "<SCRATCH>/gt2/g/gen_cam_tables.py", line 180, in <module>
+    by_step = {int(r["step"]): r for r in lt}
+               ~~~^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: 'B; x'
+generator exit=1
+C files: 
+=== V8 computed W cell with '*/' at a step without override (step 95 override removed)
+step 95 old 'W 0x10 if FlagNormalMode else 0x0c' new 'W 0x10 */ x'
+generator exit=0
+C files: lt8918.c pr2000.c 
+230:	LT8918_C(0x33, 95),	/* step 95: 0x10 */ x */
+=== V9 computed W cell with non-ASCII text, no override
+step 95 old 'W 0x10 if FlagNormalMode else 0x0c' new 'W 0x10 \u0669'
+generator exit=0
+C files: lt8918.c pr2000.c 
+1

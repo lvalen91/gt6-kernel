@@ -1,0 +1,338 @@
+ffffff8008c4b3a8: sub      sp, sp, #0x90                            
+ffffff8008c4b3ac: stp      x29, x30, [sp, #0x30]                    
+ffffff8008c4b3b0: add      x29, sp, #0x30                           
+ffffff8008c4b3b4: stp      x28, x27, [sp, #0x40]                    
+ffffff8008c4b3b8: stp      x26, x25, [sp, #0x50]                    
+ffffff8008c4b3bc: stp      x24, x23, [sp, #0x60]                    
+ffffff8008c4b3c0: stp      x22, x21, [sp, #0x70]                    
+ffffff8008c4b3c4: stp      x20, x19, [sp, #0x80]                    
+ffffff8008c4b3c8: adrp     x8, #0xffffff800a00d000                  
+ffffff8008c4b3cc: mov      x24, x1                                  
+ffffff8008c4b3d0: ldr      x8, [x8, #0xf08]                         
+ffffff8008c4b3d4: stur     x8, [x29, #-8]                           
+ffffff8008c4b3d8: cbz      x1, #0xffffff8008c4b484                  
+ffffff8008c4b3dc: cmn      x24, #0xfff                              
+ffffff8008c4b3e0: b.hs     #0xffffff8008c4b484                      
+ffffff8008c4b3e4: ldr      x9, [x24, #0x98]                         
+ffffff8008c4b3e8: cbz      x9, #0xffffff8008c4b5e4                  
+ffffff8008c4b3ec: ldr      w8, [x9, #8]                             
+ffffff8008c4b3f0: cmn      w8, #2                                   
+ffffff8008c4b3f4: b.eq     #0xffffff8008c4b5e4                      
+ffffff8008c4b3f8: mov      x20, x4                                  
+ffffff8008c4b3fc: mov      x23, x3                                  
+ffffff8008c4b400: mov      w22, w2                                  
+ffffff8008c4b404: mov      x21, x0                                  
+ffffff8008c4b408: mov      w28, wzr                                 
+ffffff8008c4b40c: add      x9, x9, #0x14                            
+ffffff8008c4b410: cmn      w8, #1                                   
+ffffff8008c4b414: ldr      w8, [x9], #0xc                           
+ffffff8008c4b418: cinc     w28, w28, ne                             
+ffffff8008c4b41c: cmn      w8, #2                                   
+ffffff8008c4b420: b.ne     #0xffffff8008c4b410                      
+ffffff8008c4b424: cbz      w28, #0xffffff8008c4b5e4                 
+ffffff8008c4b428: adrp     x8, #0xffffff8009add000                  
+ffffff8008c4b42c: mov      w25, #0xc0                               
+ffffff8008c4b430: add      x8, x8, #0x5f0                           ; =0xffffff8009add5f0 kmalloc_caches+0x0
+ffffff8008c4b434: movk     w25, #0x140, lsl #16                     
+ffffff8008c4b438: orr      w1, w25, #0x8000                         
+ffffff8008c4b43c: mov      w2, #0x60                                
+ffffff8008c4b440: ldr      x0, [x8, #0x38]                          
+ffffff8008c4b444: bl       #0xffffff8008260708                      ; kmem_cache_alloc_trace+0x0
+ffffff8008c4b448: cbz      x0, #0xffffff8008c4b5ec                  
+ffffff8008c4b44c: mov      x26, x24                                 
+ffffff8008c4b450: str      x24, [x0, #0x30]                         
+ffffff8008c4b454: mov      x19, x0                                  
+ffffff8008c4b458: ldrb     w0, [x26, #8]!                           
+ffffff8008c4b45c: bl       #0xffffff80084fd040                      ; __sw_hweight64+0x0
+ffffff8008c4b460: add      w1, w25, #8, lsl #12                     
+ffffff8008c4b464: ubfiz    x0, x0, #4, #0x20                        
+ffffff8008c4b468: bl       #0xffffff8008262918                      ; __kmalloc+0x0
+ffffff8008c4b46c: str      x0, [x19, #0x48]                         
+ffffff8008c4b470: cbz      x0, #0xffffff8008c4b5f4                  
+ffffff8008c4b474: mov      w27, #-1                                 
+ffffff8008c4b478: adrp     x25, #0xffffff800a00e000                 
+ffffff8008c4b47c: str      w27, [x19, #8]                           
+ffffff8008c4b480: b        #0xffffff8008c4b4b8                      ; __cpufreq_cooling_register+0x110
+ffffff8008c4b484: adrp     x0, #0xffffff8009a51000                  
+ffffff8008c4b488: adrp     x1, #0xffffff8009a51000                  
+ffffff8008c4b48c: add      x0, x0, #0xec0                           ; =0xffffff8009a51ec0 "%s: cpufreq policy isn't valid: %p"
+ffffff8008c4b490: add      x1, x1, #0xee5                           ; =0xffffff8009a51ee5 '__cpufreq_cooling_register'
+ffffff8008c4b494: mov      x2, x24                                  
+ffffff8008c4b498: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c4b49c: mov      x20, #-0x16                              
+ffffff8008c4b4a0: b        #0xffffff8008c4b890                      ; __cpufreq_cooling_register+0x4e8
+ffffff8008c4b4a4: mov      w0, w27                                  
+ffffff8008c4b4a8: mov      x1, xzr                                  
+ffffff8008c4b4ac: bl       #0xffffff8008cf4e40                      ; of_get_cpu_node+0x0
+ffffff8008c4b4b0: cmp      x0, x21                                  
+ffffff8008c4b4b4: b.eq     #0xffffff8008c4b4e8                      
+ffffff8008c4b4b8: mov      w0, w27                                  
+ffffff8008c4b4bc: mov      x1, x26                                  
+ffffff8008c4b4c0: bl       #0xffffff80091d60c0                      ; cpumask_next+0x0
+ffffff8008c4b4c4: ldr      w8, [x25, #0xf8]                         
+ffffff8008c4b4c8: cmp      w0, w8                                   
+ffffff8008c4b4cc: b.hs     #0xffffff8008c4b4ec                      
+ffffff8008c4b4d0: mov      w27, w0                                  
+ffffff8008c4b4d4: bl       #0xffffff8008861550                      ; get_cpu_device+0x0
+ffffff8008c4b4d8: cbz      x0, #0xffffff8008c4b4a4                  
+ffffff8008c4b4dc: ldr      x0, [x0, #0x278]                         
+ffffff8008c4b4e0: cmp      x0, x21                                  
+ffffff8008c4b4e4: b.ne     #0xffffff8008c4b4b8                      
+ffffff8008c4b4e8: str      w27, [x19, #8]                           
+ffffff8008c4b4ec: mov      w25, #0xc0                               
+ffffff8008c4b4f0: add      w8, w28, #1                              
+ffffff8008c4b4f4: movk     w25, #0x140, lsl #16                     
+ffffff8008c4b4f8: lsl      x0, x8, #3                               
+ffffff8008c4b4fc: mov      w1, w25                                  
+ffffff8008c4b500: str      w8, [x19, #0x1c]                         
+ffffff8008c4b504: bl       #0xffffff8008262918                      ; __kmalloc+0x0
+ffffff8008c4b508: str      x0, [x19, #0x20]                         
+ffffff8008c4b50c: cbz      x0, #0xffffff8008c4b5fc                  
+ffffff8008c4b510: ldr      w8, [x19, #0x1c]                         
+ffffff8008c4b514: adrp     x0, #0xffffff800a158000                  
+ffffff8008c4b518: add      x0, x0, #0x608                           ; =0xffffff800a158608 cpufreq_ida+0x0
+ffffff8008c4b51c: mov      w1, wzr                                  
+ffffff8008c4b520: mov      w2, wzr                                  
+ffffff8008c4b524: mov      w3, w25                                  
+ffffff8008c4b528: sub      w8, w8, #1                               
+ffffff8008c4b52c: str      w8, [x19, #0x1c]                         
+ffffff8008c4b530: bl       #0xffffff80091db318                      ; ida_simple_get+0x0
+ffffff8008c4b534: mov      w3, w0                                   
+ffffff8008c4b538: tbnz     w0, #0x1f, #0xffffff8008c4b604           
+ffffff8008c4b53c: adrp     x2, #0xffffff8009a51000                  
+ffffff8008c4b540: mov      w1, #0x14                                
+ffffff8008c4b544: add      x2, x2, #0xf00                           ; =0xffffff8009a51f00 'thermal-cpufreq-%d'
+ffffff8008c4b548: add      x0, sp, #0x14                            
+ffffff8008c4b54c: str      w3, [x19]                                
+ffffff8008c4b550: bl       #0xffffff80091e7290                      ; snprintf+0x0
+ffffff8008c4b554: ldr      w8, [x19, #0x1c]                         
+ffffff8008c4b558: cbz      w8, #0xffffff8008c4b60c                  
+ffffff8008c4b55c: adrp     x25, #0xffffff8009a51000                 
+ffffff8008c4b560: adrp     x26, #0xffffff8009a51000                 
+ffffff8008c4b564: mov      x27, xzr                                 
+ffffff8008c4b568: mov      w28, #-1                                 
+ffffff8008c4b56c: add      x25, x25, #0xf13                         ; =0xffffff8009a51f13 '%s: table has duplicate entries\n'
+ffffff8008c4b570: add      x26, x26, #0xee5                         ; =0xffffff8009a51ee5 '__cpufreq_cooling_register'
+ffffff8008c4b574: b        #0xffffff8008c4b598                      ; __cpufreq_cooling_register+0x1f0
+ffffff8008c4b578: ldr      x8, [x19, #0x20]                         
+ffffff8008c4b57c: lsl      x9, x27, #3                              
+ffffff8008c4b580: str      w28, [x8, x9]                            
+ffffff8008c4b584: cbz      w28, #0xffffff8008c4b5d4                 
+ffffff8008c4b588: ldr      w8, [x19, #0x1c]                         
+ffffff8008c4b58c: add      x27, x27, #1                             
+ffffff8008c4b590: cmp      x27, x8                                  
+ffffff8008c4b594: b.hs     #0xffffff8008c4b610                      
+ffffff8008c4b598: ldr      x9, [x24, #0x98]                         
+ffffff8008c4b59c: mov      w8, w28                                  
+ffffff8008c4b5a0: mov      w28, wzr                                 
+ffffff8008c4b5a4: add      x9, x9, #8                               
+ffffff8008c4b5a8: b        #0xffffff8008c4b5b0                      ; __cpufreq_cooling_register+0x208
+ffffff8008c4b5ac: add      x9, x9, #0xc                             
+ffffff8008c4b5b0: ldr      w10, [x9]                                
+ffffff8008c4b5b4: cmn      w10, #1                                  
+ffffff8008c4b5b8: b.eq     #0xffffff8008c4b5ac                      
+ffffff8008c4b5bc: cmn      w10, #2                                  
+ffffff8008c4b5c0: b.eq     #0xffffff8008c4b578                      
+ffffff8008c4b5c4: cmp      w10, w8                                  
+ffffff8008c4b5c8: ccmp     w10, w28, #0, lo                         
+ffffff8008c4b5cc: csel     w28, w10, w28, hi                        
+ffffff8008c4b5d0: b        #0xffffff8008c4b5ac                      ; __cpufreq_cooling_register+0x204
+ffffff8008c4b5d4: mov      x0, x25                                  
+ffffff8008c4b5d8: mov      x1, x26                                  
+ffffff8008c4b5dc: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c4b5e0: b        #0xffffff8008c4b588                      ; __cpufreq_cooling_register+0x1e0
+ffffff8008c4b5e4: mov      x20, #-0x13                              
+ffffff8008c4b5e8: b        #0xffffff8008c4b890                      ; __cpufreq_cooling_register+0x4e8
+ffffff8008c4b5ec: mov      x20, #-0xc                               
+ffffff8008c4b5f0: b        #0xffffff8008c4b890                      ; __cpufreq_cooling_register+0x4e8
+ffffff8008c4b5f4: mov      x20, #-0xc                               
+ffffff8008c4b5f8: b        #0xffffff8008c4b888                      ; __cpufreq_cooling_register+0x4e0
+ffffff8008c4b5fc: mov      x20, #-0xc                               
+ffffff8008c4b600: b        #0xffffff8008c4b880                      ; __cpufreq_cooling_register+0x4d8
+ffffff8008c4b604: sxtw     x20, w3                                  
+ffffff8008c4b608: b        #0xffffff8008c4b878                      ; __cpufreq_cooling_register+0x4d0
+ffffff8008c4b60c: mov      x8, xzr                                  
+ffffff8008c4b610: ldr      x9, [x19, #0x20]                         
+ffffff8008c4b614: lsl      x8, x8, #3                               
+ffffff8008c4b618: str      wzr, [x9, x8]                            
+ffffff8008c4b61c: cbz      w22, #0xffffff8008c4b718                 
+ffffff8008c4b620: ldr      x8, [x19, #0x30]                         
+ffffff8008c4b624: str      x23, [x19, #0x50]                        
+ffffff8008c4b628: ldr      x25, [x19, #0x20]                        
+ffffff8008c4b62c: ldr      w24, [x8, #0x1c]                         
+ffffff8008c4b630: mov      w0, w24                                  
+ffffff8008c4b634: bl       #0xffffff8008861550                      ; get_cpu_device+0x0
+ffffff8008c4b638: cbz      x0, #0xffffff8008c4b8c8                  
+ffffff8008c4b63c: mov      x23, x0                                  
+ffffff8008c4b640: bl       #0xffffff8008874108                      ; dev_pm_opp_get_opp_count+0x0
+ffffff8008c4b644: tbnz     w0, #0x1f, #0xffffff8008c4b864           
+ffffff8008c4b648: ldr      w8, [x19, #0x1c]                         
+ffffff8008c4b64c: add      w8, w8, #1                               
+ffffff8008c4b650: cmp      w0, w8                                   
+ffffff8008c4b654: b.ne     #0xffffff8008c4b838                      
+ffffff8008c4b658: mov      w27, wzr                                 
+ffffff8008c4b65c: mov      w26, w22                                 
+ffffff8008c4b660: sbfiz    x8, x27, #3, #0x20                       
+ffffff8008c4b664: mov      w10, #0x3e8                              
+ffffff8008c4b668: add      x1, sp, #8                               
+ffffff8008c4b66c: mov      x0, x23                                  
+ffffff8008c4b670: ldr      w9, [x25, x8]                            
+ffffff8008c4b674: mul      w9, w9, w10                              
+ffffff8008c4b678: str      x9, [sp, #8]                             
+ffffff8008c4b67c: ldr      w22, [x25, x8]                           
+ffffff8008c4b680: bl       #0xffffff80088743e0                      ; dev_pm_opp_find_freq_ceil+0x0
+ffffff8008c4b684: cmn      x0, #0xfff                               
+ffffff8008c4b688: b.hs     #0xffffff8008c4b84c                      
+ffffff8008c4b68c: mov      w8, #0x4dd3                              
+ffffff8008c4b690: mov      x24, x0                                  
+ffffff8008c4b694: movk     w8, #0x1062, lsl #16                     
+ffffff8008c4b698: umull    x8, w22, w8                              
+ffffff8008c4b69c: sxtw     x22, w27                                 
+ffffff8008c4b6a0: lsr      x27, x8, #0x26                           
+ffffff8008c4b6a4: bl       #0xffffff8008873ac8                      ; dev_pm_opp_get_voltage+0x0
+ffffff8008c4b6a8: mov      x9, #0xf7cf                              
+ffffff8008c4b6ac: lsr      x8, x0, #3                               
+ffffff8008c4b6b0: movk     x9, #0xe353, lsl #16                     
+ffffff8008c4b6b4: mov      x0, x24                                  
+ffffff8008c4b6b8: movk     x9, #0x9ba5, lsl #32                     
+ffffff8008c4b6bc: movk     x9, #0x20c4, lsl #48                     
+ffffff8008c4b6c0: umulh    x28, x8, x9                              
+ffffff8008c4b6c4: bl       #0xffffff8008874ca0                      ; dev_pm_opp_put+0x0
+ffffff8008c4b6c8: mul      x8, x27, x26                             
+ffffff8008c4b6cc: ubfx     x9, x28, #4, #0x20                       
+ffffff8008c4b6d0: add      w27, w22, #1                             
+ffffff8008c4b6d4: mul      x8, x8, x9                               
+ffffff8008c4b6d8: mul      x8, x8, x9                               
+ffffff8008c4b6dc: mov      x9, #0x5a53                              
+ffffff8008c4b6e0: movk     x9, #0xa09b, lsl #16                     
+ffffff8008c4b6e4: movk     x9, #0xb82f, lsl #32                     
+ffffff8008c4b6e8: lsr      x8, x8, #9                               
+ffffff8008c4b6ec: movk     x9, #0x44, lsl #48                       
+ffffff8008c4b6f0: umulh    x8, x8, x9                               
+ffffff8008c4b6f4: add      x9, x25, x22, lsl #3                     
+ffffff8008c4b6f8: lsr      x8, x8, #0xb                             
+ffffff8008c4b6fc: str      w8, [x9, #4]                             
+ffffff8008c4b700: ldr      w8, [x19, #0x1c]                         
+ffffff8008c4b704: cmp      w27, w8                                  
+ffffff8008c4b708: b.ls     #0xffffff8008c4b660                      
+ffffff8008c4b70c: adrp     x3, #0xffffff800a158000                  
+ffffff8008c4b710: add      x3, x3, #0x618                           ; =0xffffff800a158618 cpufreq_power_cooling_ops+0x0
+ffffff8008c4b714: b        #0xffffff8008c4b720                      ; __cpufreq_cooling_register+0x378
+ffffff8008c4b718: adrp     x3, #0xffffff800a158000                  
+ffffff8008c4b71c: add      x3, x3, #0x658                           ; =0xffffff800a158658 cpufreq_cooling_ops+0x0
+ffffff8008c4b720: add      x1, sp, #0x14                            
+ffffff8008c4b724: mov      x0, x21                                  
+ffffff8008c4b728: mov      x2, x19                                  
+ffffff8008c4b72c: str      x20, [x19, #0x58]                        
+ffffff8008c4b730: bl       #0xffffff8008c45620                      ; thermal_of_cooling_device_register+0x0
+ffffff8008c4b734: mov      x20, x0                                  
+ffffff8008c4b738: cmn      x0, #1, lsl #12                          
+ffffff8008c4b73c: b.hi     #0xffffff8008c4b868                      
+ffffff8008c4b740: ldr      x8, [x19, #0x20]                         
+ffffff8008c4b744: adrp     x0, #0xffffff800a158000                  
+ffffff8008c4b748: ldr      w9, [x19, #0x1c]                         
+ffffff8008c4b74c: add      x0, x0, #0x5a8                           ; =0xffffff800a1585a8 cooling_list_lock+0x0
+ffffff8008c4b750: ldr      w10, [x8]                                
+ffffff8008c4b754: lsl      x11, x9, #3                              
+ffffff8008c4b758: str      w10, [x19, #0x10]                        
+ffffff8008c4b75c: ldr      w8, [x8, x11]                            
+ffffff8008c4b760: str      x20, [x19, #0x28]                        
+ffffff8008c4b764: stp      w9, w8, [x19, #0x14]                     
+ffffff8008c4b768: bl       #0xffffff80091f1388                      ; mutex_lock+0x0
+ffffff8008c4b76c: adrp     x21, #0xffffff800a158000                 
+ffffff8008c4b770: add      x23, x19, #0x38                          
+ffffff8008c4b774: add      x21, x21, #0x5c8                         ; =0xffffff800a1585c8 cpufreq_cdev_list+0x0
+ffffff8008c4b778: mov      x0, x23                                  
+ffffff8008c4b77c: mov      x1, x21                                  
+ffffff8008c4b780: ldr      x22, [x21]                               
+ffffff8008c4b784: mov      x2, x22                                  
+ffffff8008c4b788: bl       #0xffffff80084feb60                      ; __list_add_valid+0x0
+ffffff8008c4b78c: tbz      w0, #0, #0xffffff8008c4b79c              
+ffffff8008c4b790: str      x23, [x22, #8]                           
+ffffff8008c4b794: stp      x22, x21, [x19, #0x38]                   
+ffffff8008c4b798: str      x23, [x21]                               
+ffffff8008c4b79c: adrp     x0, #0xffffff800a158000                  
+ffffff8008c4b7a0: add      x0, x0, #0x5a8                           ; =0xffffff800a1585a8 cooling_list_lock+0x0
+ffffff8008c4b7a4: bl       #0xffffff80091f13d8                      ; mutex_unlock+0x0
+ffffff8008c4b7a8: cmp      x22, x21                                 
+ffffff8008c4b7ac: b.ne     #0xffffff8008c4b7c8                      
+ffffff8008c4b7b0: ldr      x8, [x19, #0x58]                         
+ffffff8008c4b7b4: cbnz     x8, #0xffffff8008c4b7c8                  
+ffffff8008c4b7b8: adrp     x0, #0xffffff800a158000                  
+ffffff8008c4b7bc: mov      w1, #1                                   
+ffffff8008c4b7c0: add      x0, x0, #0x5f0                           ; =0xffffff800a1585f0 thermal_cpufreq_notifier_block+0x0
+ffffff8008c4b7c4: bl       #0xffffff8008c813d8                      ; cpufreq_register_notifier+0x0
+ffffff8008c4b7c8: adrp     x8, #0xffffff800a306000                  
+ffffff8008c4b7cc: ldrb     w9, [x8, #0xeb8]                         
+ffffff8008c4b7d0: tbnz     w9, #0, #0xffffff8008c4b890              
+ffffff8008c4b7d4: adrp     x0, #0xffffff800a158000                  
+ffffff8008c4b7d8: mov      w9, #1                                   
+ffffff8008c4b7dc: add      x0, x0, #0x5d8                           ; =0xffffff800a1585d8 cpufreq_cooling_pm_nb+0x0
+ffffff8008c4b7e0: strb     w9, [x8, #0xeb8]                         
+ffffff8008c4b7e4: bl       #0xffffff800813ee10                      ; register_pm_notifier+0x0
+ffffff8008c4b7e8: adrp     x8, #0xffffff800a306000                  
+ffffff8008c4b7ec: adrp     x9, #0xffffff800a306000                  
+ffffff8008c4b7f0: adrp     x10, #0xffffff800a306000                 
+ffffff8008c4b7f4: adrp     x2, #0xffffff800a306000                  
+ffffff8008c4b7f8: add      x2, x2, #0xed0                           ; =0xffffff800a306ed0 cpuhp_register_work+0x0
+ffffff8008c4b7fc: mov      w0, #8                                   
+ffffff8008c4b800: str      xzr, [x8, #0xec0]                        
+ffffff8008c4b804: mov      x8, #0xfffffffe0                         
+ffffff8008c4b808: str      xzr, [x9, #0xec8]                        
+ffffff8008c4b80c: add      x9, x2, #8                               ; =0xffffff800a306ed8 cpuhp_register_work+0x8
+ffffff8008c4b810: str      xzr, [x10, #0xeb0]                       
+ffffff8008c4b814: adrp     x10, #0xffffff800a00d000                 
+ffffff8008c4b818: str      x8, [x2]                                 
+ffffff8008c4b81c: adrp     x8, #0xffffff8008c4b000                  
+ffffff8008c4b820: str      x9, [x2, #8]                             
+ffffff8008c4b824: add      x8, x8, #0xb08                           ; =0xffffff8008c4bb08 register_cdev+0x0
+ffffff8008c4b828: ldr      x1, [x10, #0xf70]                        
+ffffff8008c4b82c: stp      x9, x8, [x2, #0x10]                      
+ffffff8008c4b830: bl       #0xffffff80080de698                      ; queue_work_on+0x0
+ffffff8008c4b834: b        #0xffffff8008c4b890                      ; __cpufreq_cooling_register+0x4e8
+ffffff8008c4b838: adrp     x1, #0xffffff8009a51000                  
+ffffff8008c4b83c: mov      x0, x23                                  
+ffffff8008c4b840: add      x1, x1, #0xf50                           ; =0xffffff8009a51f50 'Number of OPPs not matching with max_levels\n'
+ffffff8008c4b844: bl       #0xffffff800885b3e8                      ; dev_warn+0x0
+ffffff8008c4b848: b        #0xffffff8008c4b860                      ; __cpufreq_cooling_register+0x4b8
+ffffff8008c4b84c: ldr      x2, [sp, #8]                             
+ffffff8008c4b850: adrp     x1, #0xffffff8009a51000                  
+ffffff8008c4b854: add      x1, x1, #0xf7d                           ; =0xffffff8009a51f7d 'failed to get opp for %lu frequency\n'
+ffffff8008c4b858: mov      x0, x23                                  
+ffffff8008c4b85c: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008c4b860: mov      w0, #-0x16                               
+ffffff8008c4b864: sxtw     x20, w0                                  
+ffffff8008c4b868: ldr      w1, [x19]                                
+ffffff8008c4b86c: adrp     x0, #0xffffff800a158000                  
+ffffff8008c4b870: add      x0, x0, #0x608                           ; =0xffffff800a158608 cpufreq_ida+0x0
+ffffff8008c4b874: bl       #0xffffff80091db448                      ; ida_simple_remove+0x0
+ffffff8008c4b878: ldr      x0, [x19, #0x20]                         
+ffffff8008c4b87c: bl       #0xffffff8008262de8                      ; kfree+0x0
+ffffff8008c4b880: ldr      x0, [x19, #0x48]                         
+ffffff8008c4b884: bl       #0xffffff8008262de8                      ; kfree+0x0
+ffffff8008c4b888: mov      x0, x19                                  
+ffffff8008c4b88c: bl       #0xffffff8008262de8                      ; kfree+0x0
+ffffff8008c4b890: adrp     x9, #0xffffff800a00d000                  
+ffffff8008c4b894: ldur     x8, [x29, #-8]                           
+ffffff8008c4b898: ldr      x9, [x9, #0xf08]                         
+ffffff8008c4b89c: cmp      x9, x8                                   
+ffffff8008c4b8a0: b.ne     #0xffffff8008c4b8e8                      
+ffffff8008c4b8a4: mov      x0, x20                                  
+ffffff8008c4b8a8: ldp      x20, x19, [sp, #0x80]                    
+ffffff8008c4b8ac: ldp      x22, x21, [sp, #0x70]                    
+ffffff8008c4b8b0: ldp      x24, x23, [sp, #0x60]                    
+ffffff8008c4b8b4: ldp      x26, x25, [sp, #0x50]                    
+ffffff8008c4b8b8: ldp      x28, x27, [sp, #0x40]                    
+ffffff8008c4b8bc: ldp      x29, x30, [sp, #0x30]                    
+ffffff8008c4b8c0: add      sp, sp, #0x90                            
+ffffff8008c4b8c4: ret                                               
+ffffff8008c4b8c8: ldr      x8, [x19, #0x28]                         
+ffffff8008c4b8cc: adrp     x1, #0xffffff8009a51000                  
+ffffff8008c4b8d0: add      x1, x1, #0xf36                           ; =0xffffff8009a51f36 'No cpu device for cpu %d\n'
+ffffff8008c4b8d4: mov      w2, w24                                  
+ffffff8008c4b8d8: add      x0, x8, #0x18                            ; =0xffffff8008c4bb20 register_cdev+0x18
+ffffff8008c4b8dc: bl       #0xffffff800885b3e8                      ; dev_warn+0x0
+ffffff8008c4b8e0: mov      w0, #-0x13                               
+ffffff8008c4b8e4: b        #0xffffff8008c4b864                      ; __cpufreq_cooling_register+0x4bc
+ffffff8008c4b8e8: bl       #0xffffff80080bd628                      ; __stack_chk_fail+0x0
+ffffff8008c4b8ec: nop                                               

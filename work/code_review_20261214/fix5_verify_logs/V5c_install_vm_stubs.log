@@ -1,0 +1,36 @@
+# V5c install_vm.sh edge tests in the VM (fake HOME below ~/kernel/review/build-verify6). Script: scripts/inst_tests.sh
+# DEVIATION: each fake worktree was a throwaway git repo (git init + 1 local commit) below build-verify6 for the snapshot. These repos are removed (V9). No commit in the ACK tree or in verify6.
+# K1 Kconfig idx None: remove all config VIDEO_ names after VIDEO_LT8918 in the menu (rename them to AAA_)
+[K1_kconfig_none] exit=1 worktree=UNCHANGED snap_before=f9852d4b0c2bf1a8 snap_after=f9852d4b0c2bf1a8
+  stdout: 
+  stderr: error: no position for config VIDEO_LT8918 in the menu "Video decoders" of /home/<VM-USER>/kernel/review/build-verify6/fakehome_k1/kernel/review/wt/drivers/media/i2c/Kconfig|
+# K2 Kconfig idx None for VIDEO_PR2000 only
+[K2_kconfig_none_pr2000] exit=1 worktree=UNCHANGED snap_before=17141bd0f574968b snap_after=17141bd0f574968b
+  stdout: 
+  stderr: error: no position for config VIDEO_PR2000 in the menu "Video decoders" of /home/<VM-USER>/kernel/review/build-verify6/fakehome_k2/kernel/review/wt/drivers/media/i2c/Kconfig|
+# M1 Makefile None: no obj line with a VIDEO_ name
+[M1_makefile_none] exit=1 worktree=UNCHANGED snap_before=6d805eeb1c26b777 snap_after=6d805eeb1c26b777
+  stdout: 
+  stderr: error: no position for the line obj-$(CONFIG_VIDEO_LT8918) in /home/<VM-USER>/kernel/review/build-verify6/fakehome_m1/kernel/review/wt/drivers/media/i2c/Makefile|
+# M2 Makefile None for VIDEO_PR2000 only (remove VIDEO_ names > VIDEO_PR2000)
+[M2_makefile_none_pr2000] exit=1 worktree=UNCHANGED snap_before=da9ba03bf8b39e83 snap_after=da9ba03bf8b39e83
+  stdout: 
+  stderr: error: no position for the line obj-$(CONFIG_VIDEO_PR2000) in /home/<VM-USER>/kernel/review/build-verify6/fakehome_m2/kernel/review/wt/drivers/media/i2c/Makefile|
+# N1 Kconfig without the line menu "Video decoders"
+0
+[N1_no_menu] exit=1 worktree=UNCHANGED snap_before=ec7241670286653e snap_after=ec7241670286653e
+  stdout: 
+  stderr: Traceback (most recent call last):|  File "<stdin>", line 14, in <module>|ValueError: 'menu "Video decoders"' is not in list|
+# N1b Kconfig with menu but without endmenu after it is not possible to make simply; skipped
+# S1 review root refused
+[S1_review_root] exit=2 stderr: refused worktree (not below ~/kernel/review/): /home/<VM-USER>/kernel/review/build-verify6/fakehome_s1/kernel/review
+# G1 good run on the fake worktree, then a second run
+[G1_good] exit=0 worktree=CHANGED snap_before=b4203cccb935dec3 snap_after=bd190eda6787f751
+  stdout:  drivers/media/i2c/Kconfig  | 33 +++++++++++++++++++++++++++++++++| drivers/media/i2c/Makefile |  2 ++| 2 files changed, 35 insertions(+)|diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile|index 57cdd8d..2593f03 100644|--- a/drivers/media/i2c/Makefile|+++ b/drivers/media/i2c/Makefi
+  stderr: 
+[G1_second] exit=0 worktree=UNCHANGED snap_before=bd190eda6787f751 snap_after=bd190eda6787f751
+  stdout: Kconfig already patched|Makefile already patched| drivers/media/i2c/Kconfig  | 33 +++++++++++++++++++++++++++++++++| drivers/media/i2c/Makefile |  2 ++| 2 files changed, 35 insertions(+)|diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile|index 57cdd8d..2593f03 100644|--- a/drivers/
+  stderr: 
+ drivers/media/i2c/Kconfig  | 33 +++++++++++++++++++++++++++++++++
+ drivers/media/i2c/Makefile |  2 ++
+ 2 files changed, 35 insertions(+)

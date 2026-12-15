@@ -1,0 +1,19 @@
+id	item	value	label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN)	evidence	command id
+RV.00	capture time stamps (provenance UNVERIFIED)	hwscan device clock 2026-01-22T01:37:01Z (02_cpu.txt) and 01:37:04Z (21, 22, 24); gap host_utc 2026-12-13T02:37:15Z	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/02_cpu.txt:2; 21_thermal_sensors.txt:2; captures/aucar_runtime/field_20261212_gap/05_thermal.txt:1	R01 R02 R03
+RV.01	thermal zone count	47 zones (thermal_zone0-46). DT has 48 zones; ov2 disables quiet-therm-step. 48 - 1 = 47.	RUNTIME + RAW + CALC	05_thermal.txt:3-131; 21_thermal_sensors.txt:3-49; thermal_zones.tsv TZ.48	R02 R03 C02
+RV.02	silver cpufreq table (CPU0-3)	min 300000, max 1804800; 300000 614400 864000 1017600 1305600 1420800 1612800 1804800 kHz	RUNTIME	02_cpu.txt:77-80	R01
+RV.03	gold cpufreq table (CPU4-7)	min 300000, max 2016000; 300000 652800 902400 1056000 1401600 1536000 1804800 2016000 kHz	RUNTIME	02_cpu.txt:81-84	R01
+RV.04	cooling devices	thermal-devfreq-0 max 6; thermal-cpufreq-0..7 max 8; cx-cdev-lvl 1; mx-cdev-lvl 1; cxip-cdev 1; panel0-backlight 255; cdsp 10; hvx 10; adsp_vdd 1; cdsp_vdd 1; modem_pa 3; modem_proc 3; modem_vdd 1; modem_current 3; modem_skin 3. All cur 0.	RUNTIME	05_thermal.txt:133-154	R02
+RV.05	*-usr trip0 differs from DT	DT active-config0 = 125000 for all 15 *-usr zones. Runtime trip_point_0 = 100000 for cdsp, wlan, camera, video, mdm-core, display, gpu -usr; 125000 for aoss0, cpuss-0/1/2, cpu-1-0..3 -usr.	RUNTIME + RAW	05_thermal.txt:9-12,41-48,51-54,120-131 vs 13-40,116-119; base_dtb0.dts:908-1341	R02 C02
+RV.06	cause of RV.05	A user-space agent wrote the trip values. Basis: CONFIG_THERMAL_WRITABLE_TRIPS=y and these zones use the user_space governor. The writer process is UNKNOWN.	INFERENCE + UNKNOWN	kernel_54.config:2788; thermal_zones.tsv TZ.07-TZ.21	C05
+RV.07	TSENS IRQs	tsens-upper-lower: mpm-gic 307 Level, 0 counts; tsens-critical: mpm-gic 222 Level, 0 counts	RUNTIME	24_interrupts.txt:8-9	R05
+RV.08	LMh IRQ	mpm-gic 69 Level "limits_sensor-00, limits_sensor-01", 0 counts	RUNTIME	24_interrupts.txt:106	R05
+RV.09	lmh-dcvs-00 temperature	75000 in both captures (driver constant)	RUNTIME + RAW	21_thermal_sensors.txt:17; 05_thermal.txt:55; lmh_and_isolation.tsv L.07	R02 R03 V04
+RV.10	TSENS sensor 6 cross-check	hwscan: pm6125-tz 40600 and cpuss-0-usr 40300 (both hw_id 6, read in one loop pass); gap: 30600 and 32200	RUNTIME	21_thermal_sensors.txt:3,6; 05_thermal.txt:3,13	R02 R03
+RV.11	hepta-cpu-max-step cross-check	hwscan 40300 = max of its 7 input zones (40300 cpuss-0-usr)	RUNTIME + CALC	21_thermal_sensors.txt:6-12,19	R03
+RV.12	camera-ftherm-adc	119420 (gap) / 119528 (hwscan): ADC zone, not TSENS. Value is near its 125000 trip. Step 06 owns this channel.	RUNTIME	05_thermal.txt:96-97; 21_thermal_sensors.txt:37	R02 R03
+RV.13	OSM clocks	pwrcl_clk and perfcl_clk 19200000 Hz in clk_summary, enable count 0; cpu0-7 child clocks 0 Hz	RUNTIME	22_clocks.txt:166-177	R04
+RV.14	GPLL0 rates	gpll0_out_early 600000000 Hz; gpll0_out_aux2 and gpll0_out_main 300000000 Hz	RUNTIME	22_clocks.txt:344,358,379	R04
+RV.15	bound drivers	clk-cpu-osm -> f521000.qcom,cpucc; msm-tsens -> 4410000.tsens; msm_lmh_dcvs -> both limits-dcvs nodes; lpm-levels; qmi-cooling-device -> soc:qmi-tmd-devices; cx-ipeak-cooling-device -> 3ed000.cxip-cdev	RUNTIME	26_bound_drivers.txt:26,31,55,96,115,157	R06
+RV.16	OSM driver start in dmesg	"cpufreq: driver osm-cpufreq up and running"; "clk_cpu_osm_driver_probe: OSM CPUFreq driver inited"	RUNTIME	captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:200-201	R07
+RV.17	scaling governor, current frequency, LUT voltages	not in any capture	UNKNOWN	C06 (grep over captures/)	C06

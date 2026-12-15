@@ -1,0 +1,26 @@
+--- <SCRATCH>/old/patch_check.sh	2026-12-14 22:47:58
++++ patch_check.sh	2026-12-14 23:42:56
+@@ -4,7 +4,8 @@
+ # usage: patch_check.sh <VM worktree> <VM work dir> [log suffix]
+ #
+ # <VM worktree>, <VM work dir>: paths in the Lima VM gt6-dev, relative to the
+-#   VM home dir. Each path must start with kernel/review/.
++#   VM home dir. Each path must be a sub dir of kernel/review/.
++#   The script refuses kernel/review/ itself.
+ #   The worktree must be a git worktree of the ACK tree. The paths of the
+ #   patch 0003 must be in the HEAD state.
+ # The script copies the project sources into <VM work dir>/src. It writes the
+@@ -16,9 +17,13 @@
+ L=$(cd "$G/../../../.." && pwd)
+ [ $# -ge 2 ] || { sed -n '4p' "$0"; exit 2; }
+ W=$1; D=$2; SFX=${3:-run}
++# Examine the VM paths before the script writes a file or calls limactl.
+ for p in "$W" "$D"; do
+ 	case $p in
+ 	*..*|*build-ack618-*|kernel/trees/*) echo "refused path: $p" >&2; exit 2;;
++	# Refuse the review root: a path without a sub dir name.
++	kernel/review/|*//*|*/./*|*/.)
++		echo "refused path (not a sub dir of kernel/review/): $p" >&2; exit 2;;
+ 	kernel/review/*) ;;
+ 	*) echo "refused path (not below kernel/review/): $p" >&2; exit 2;;
+ 	esac

@@ -1,0 +1,36 @@
+== gcc
+FILE DIFFERENT
+STRIP-DEBUG FILE DIFFERENT
+sections after strip-debug: 28
+section content dump lines: 515 and 515
+SECTION CONTENT (objdump -s) EQUAL
+DISASSEMBLY WITH RELOCATIONS EQUAL (1448 lines)
+symbol table differences:
+8c8
+<      4: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT    6 __initcall__kmod_lt8918__723_1198_lt8918_i2c_driver_init6
+---
+>      4: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT    6 __initcall__kmod_lt8918__723_1200_lt8918_i2c_driver_init6
+symbol diff exit=1
+relocation differences (readelf -rW):
+relocation diff exit=0
+== llvm
+FILE DIFFERENT
+STRIP-DEBUG FILE DIFFERENT
+sections after strip-debug: 28
+section content dump lines: 1327 and 1327
+SECTION CONTENT (objdump -s) DIFFERENT
+152c152
+<  0960 385f5f37 32335f31 3139385f 6c743839  8__723_1198_lt89
+---
+>  0960 385f5f37 32335f31 3230305f 6c743839  8__723_1200_lt89
+DISASSEMBLY WITH RELOCATIONS EQUAL (1577 lines)
+symbol table differences:
+7c7
+<      3: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT     5 __initcall__kmod_lt8918__723_1198_lt8918_i2c_driver_init6
+---
+>      3: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT     5 __initcall__kmod_lt8918__723_1200_lt8918_i2c_driver_init6
+symbol diff exit=1
+relocation differences (readelf -rW):
+relocation diff exit=0
+/home/<VM-USER>/kernel/review/fix3/drivers/media/i2c/lt8918.c:1200:module_i2c_driver(lt8918_i2c_driver);
+/home/<VM-USER>/kernel/review/fix3-harness/fixwork/vmin/lt8918_old.c:1198:module_i2c_driver(lt8918_i2c_driver);

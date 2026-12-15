@@ -1,0 +1,64 @@
+ffffff8008c506e8: stp      x29, x30, [sp, #-0x30]!                  
+ffffff8008c506ec: stp      x22, x21, [sp, #0x10]                    
+ffffff8008c506f0: mov      x29, sp                                  
+ffffff8008c506f4: stp      x20, x19, [sp, #0x20]                    
+ffffff8008c506f8: adrp     x20, #0xffffff800a306000                 
+ffffff8008c506fc: ldr      w8, [x20, #0xf18]                        
+ffffff8008c50700: cmp      w8, #0x10                                
+ffffff8008c50704: b.gt     #0xffffff8008c50738                      
+ffffff8008c50708: adrp     x22, #0xffffff8009606000                 
+ffffff8008c5070c: mov      x19, x0                                  
+ffffff8008c50710: mov      w21, #0xa0                               
+ffffff8008c50714: add      x22, x22, #0x590                         ; =0xffffff8009606590 qti_virtual_sensors+0x0
+ffffff8008c50718: smaddl   x1, w8, w21, x22                         
+ffffff8008c5071c: mov      x0, x19                                  
+ffffff8008c50720: bl       #0xffffff8008c49b38                      ; devm_thermal_of_virtual_sensor_register+0x0
+ffffff8008c50724: ldr      w8, [x20, #0xf18]                        
+ffffff8008c50728: add      w8, w8, #1                               
+ffffff8008c5072c: cmp      w8, #0x11                                
+ffffff8008c50730: str      w8, [x20, #0xf18]                        
+ffffff8008c50734: b.lt     #0xffffff8008c50718                      
+ffffff8008c50738: ldp      x20, x19, [sp, #0x20]                    
+ffffff8008c5073c: mov      w0, wzr                                  
+ffffff8008c50740: ldp      x22, x21, [sp, #0x10]                    
+ffffff8008c50744: ldp      x29, x30, [sp], #0x30                    
+ffffff8008c50748: ret                                               
+ffffff8008c5074c: udf      #0                                       
+ffffff8008c50750: stp      x29, x30, [sp, #-0x40]!                  
+ffffff8008c50754: stp      x24, x23, [sp, #0x10]                    
+ffffff8008c50758: mov      x29, sp                                  
+ffffff8008c5075c: stp      x22, x21, [sp, #0x20]                    
+ffffff8008c50760: stp      x20, x19, [sp, #0x30]                    
+ffffff8008c50764: ldr      x21, [x0, #0x288]                        
+ffffff8008c50768: add      x19, x0, #0x10                           
+ffffff8008c5076c: cbz      x21, #0xffffff8008c50880                 
+ffffff8008c50770: mov      w23, #0x80c0                             
+ffffff8008c50774: mov      x0, x19                                  
+ffffff8008c50778: movk     w23, #0x140, lsl #16                     
+ffffff8008c5077c: mov      w1, #0x40                                
+ffffff8008c50780: mov      w2, w23                                  
+ffffff8008c50784: bl       #0xffffff8008862f28                      ; devm_kmalloc+0x0
+ffffff8008c50788: cbz      x0, #0xffffff8008c50898                  
+ffffff8008c5078c: adrp     x1, #0xffffff8009a52000                  
+ffffff8008c50790: mov      x22, x0                                  
+ffffff8008c50794: add      x1, x1, #0xce3                           ; =0xffffff8009a52ce3 'regulator-cdev'
+ffffff8008c50798: mov      x0, x19                                  
+ffffff8008c5079c: bl       #0xffffff80086269b0                      ; devm_regulator_get+0x0
+ffffff8008c507a0: mov      x20, x0                                  
+ffffff8008c507a4: str      x0, [x22]                                
+ffffff8008c507a8: cbz      x0, #0xffffff8008c508a0                  
+ffffff8008c507ac: cmn      x20, #0xfff                              
+ffffff8008c507b0: b.hs     #0xffffff8008c508a0                      
+ffffff8008c507b4: adrp     x1, #0xffffff8009a52000                  
+ffffff8008c507b8: mov      x0, x21                                  
+ffffff8008c507bc: add      x1, x1, #0xd0d                           ; =0xffffff8009a52d0d 'regulator-levels'
+ffffff8008c507c0: mov      w2, #4                                   
+ffffff8008c507c4: bl       #0xffffff8008cf85a0                      ; of_property_count_elems_of_size+0x0
+ffffff8008c507c8: mov      w20, w0                                  
+ffffff8008c507cc: cmp      w0, #0                                   
+ffffff8008c507d0: b.le     #0xffffff8008c508ac                      
+ffffff8008c507d4: mov      w24, w20                                 
+ffffff8008c507d8: mov      x0, x19                                  
+ffffff8008c507dc: mov      w2, w23                                  
+ffffff8008c507e0: lsl      x1, x24, #2                              
+ffffff8008c507e4: str      w20, [x22, #0x20]                        

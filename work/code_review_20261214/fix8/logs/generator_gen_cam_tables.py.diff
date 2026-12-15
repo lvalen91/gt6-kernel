@@ -1,0 +1,43 @@
+--- <SCRATCH>/oldgen/gen_cam_tables.py	2026-12-15 00:22:46
++++ linux-6.18/drivers/media/i2c/generator/gen_cam_tables.py	2026-12-15 00:23:25
+@@ -70,7 +70,11 @@
+         key = (r["device"], int(r["step"]))
+         if key in out:
+             die("second row for one step in " + where)
+-        # The text has the same limit as a comment from the spec TSV.
++        # Limits of the text after "step N: ": 1 to 40 printable ASCII
++        # characters, and no "*/" or "/*". A comment from the spec TSV (see
++        # the computed steps of the LT8918 part) has the same limits. That
++        # text is the part of the cell before the first ";", without the
++        # "W " and cut to 40 characters.
+         text = r["comment text"]
+         prefix = "step %d: " % key[1]
+         if (not text.startswith(prefix) or "*/" in text or "/*" in text
+@@ -180,6 +184,9 @@
+ by_step = {int(r["step"]): r for r in lt}
+ MSLEEP = re.compile(r"msleep\(([0-9]+)\)")
+ WRITE = re.compile(r"W (0x[0-9a-f]{2})")
++# A computed cell: "W ", then printable ASCII text that starts and ends with
++# a character that is not a space.
++COMPUTED = re.compile(r"W [!-~](?:[ -~]*[!-~])?")
+ 
+ LT_SEQS = [
+     # C name, step list, comment
+@@ -228,10 +235,16 @@
+             ops.append("LT8918_R(%s),\t\t/* step %d */" % (reg, st))
+             continue
+         if val.startswith("W "):
++            if not COMPUTED.fullmatch(val):
++                die("bad computed cell at lt8918 step %d (%r)" % (st, val))
+             # A row of comment_overrides.tsv replaces the text from the spec TSV.
+             text = overrides.get(("lt8918", st))
+             if text is None:
+-                text = "step %d: %s" % (st, val[2:].split(";")[0].strip()[:40])
++                ctext = val[2:].split(";")[0].strip()[:40]
++                if ("*/" in ctext or "/*" in ctext
++                        or not OVR_TEXT.fullmatch(ctext)):
++                    die("bad comment text at lt8918 step %d (%r)" % (st, val))
++                text = "step %d: %s" % (st, ctext)
+             else:
+                 used_overrides.add(("lt8918", st))
+             ops.append("LT8918_C(%s, %d),\t/* %s */" % (reg, st, text))

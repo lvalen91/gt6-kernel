@@ -1,0 +1,663 @@
+step	function	i2c_addr	page/bank	reg	value or mask	condition	evidence	label
+R.000	dsi_panel_post_enable	-	-	-	call init_lt8911exb(ScreenWidth, ScreenHeight, ScreenBitDepth!=0, FrameRate, EDPDriveStrength) from ini section zxw_Config	first_init == 0 (first call only clears first_init @0x7a1300)	0xffffff80087a1388 (bl init_lt8911exb)	RAW
+R.001	init_lt8911exb	-	-	-	return without action	lt8911_probe_success == 0	0xffffff80087a8f20 (cbz w8)	RAW
+R.002	init_lt8911exb	-	-	-	msleep(500); select MIPI_Timing table (see spec_interfaces.tsv)	always when probe succeeded	0xffffff80087a8f5c / 0xffffff80087a8f70 / 0xffffff80087a8f80 (bl msleep, w0=0x1f4)	RAW
+R.003	init_lt8911exb	-	-	-	MIPI_Timing->pclk_10khz = pclk_10khz * fps / 60 (fps = FrameRate if >= 15 else 60); in-place edit of .data table, cumulative per call	always	0xffffff80087a8fa0-0xffffff80087a8fdc	RAW
+R.004	init_lt8911exb (inlined Reset_LT8911EXB)	-	GPIO	chip_reset_gpio	0, msleep(100), 1, msleep(100) (gpiod_set_raw_value)	chip_reset_gpio >= 0; .data value is -1 and no store to it exists, so the branch is not taken	0xffffff80087a8fe0 (tbnz w0,#31), 0xffffff80087a8fec, 0xffffff80087a9008; data 0xffffff800a0d6bd0 = ff ff ff ff	RAW
+R.006	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa8	always (skipped when g_client == NULL)	0xffffff80087a3c88 (bl i2c_write)	RAW
+R.007	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x2d	0x88	always (skipped when g_client == NULL)	0xffffff80087a3ca4 (bl i2c_write)	RAW
+R.008	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x05	MIPI_Timing->htotal / 256	always (skipped when g_client == NULL)	0xffffff80087a3ce4 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.009	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x06	(u8)MIPI_Timing->htotal	always (skipped when g_client == NULL)	0xffffff80087a3d04 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.010	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x07	(MIPI_Timing->hs + MIPI_Timing->hbp) / 256	always (skipped when g_client == NULL)	0xffffff80087a3d38 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.011	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x08	(u8)(MIPI_Timing->hs + MIPI_Timing->hbp)	always (skipped when g_client == NULL)	0xffffff80087a3d5c (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.012	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x09	MIPI_Timing->hs / 256	always (skipped when g_client == NULL)	0xffffff80087a3d8c (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.013	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x0a	(u8)MIPI_Timing->hs	always (skipped when g_client == NULL)	0xffffff80087a3dac (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.014	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x0b	MIPI_Timing->hact / 256	always (skipped when g_client == NULL)	0xffffff80087a3ddc (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.015	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x0c	(u8)MIPI_Timing->hact	always (skipped when g_client == NULL)	0xffffff80087a3dfc (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.016	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x0d	MIPI_Timing->vtotal / 256	always (skipped when g_client == NULL)	0xffffff80087a3e2c (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.017	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x0e	(u8)MIPI_Timing->vtotal	always (skipped when g_client == NULL)	0xffffff80087a3e4c (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.018	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x11	(MIPI_Timing->vs + MIPI_Timing->vbp) / 256	always (skipped when g_client == NULL)	0xffffff80087a3e80 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.019	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x12	(u8)(MIPI_Timing->vs + MIPI_Timing->vbp)	always (skipped when g_client == NULL)	0xffffff80087a3ea4 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.020	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x14	(u8)MIPI_Timing->vs	always (skipped when g_client == NULL)	0xffffff80087a3ec4 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.021	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x15	MIPI_Timing->vact / 256	always (skipped when g_client == NULL)	0xffffff80087a3ef4 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.022	LT8911EXB_eDP_Video_cfg	0x29 (DT reg; driver uses client->addr)	0xa8	0x16	(u8)MIPI_Timing->vact	always (skipped when g_client == NULL)	0xffffff80087a3f14 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.023	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	always (skipped when g_client == NULL)	0xffffff80087a3fa8 (bl i2c_write)	RAW
+R.024	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x08	0x7f	always (skipped when g_client == NULL)	0xffffff80087a3fc4 (bl i2c_write)	RAW
+R.025	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x49	0xff	always (skipped when g_client == NULL)	0xffffff80087a3fdc (bl i2c_write)	RAW
+R.026	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	always (skipped when g_client == NULL)	0xffffff80087a3ff8 (bl i2c_write)	RAW
+R.027	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x5a	0x0e	always (skipped when g_client == NULL)	0xffffff80087a4014 (bl i2c_write)	RAW
+R.028	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	always (skipped when g_client == NULL)	0xffffff80087a4030 (bl i2c_write)	RAW
+R.029	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x05	0x06	always (skipped when g_client == NULL)	0xffffff80087a404c (bl i2c_write)	RAW
+R.030	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x43	0x00	always (skipped when g_client == NULL)	0xffffff80087a4064 (bl i2c_write)	RAW
+R.031	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x44	0x1f	always (skipped when g_client == NULL)	0xffffff80087a4080 (bl i2c_write)	RAW
+R.032	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x45	0xf7	always (skipped when g_client == NULL)	0xffffff80087a409c (bl i2c_write)	RAW
+R.033	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x46	0xf6	always (skipped when g_client == NULL)	0xffffff80087a40b8 (bl i2c_write)	RAW
+R.034	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x49	0x7f	always (skipped when g_client == NULL)	0xffffff80087a40d4 (bl i2c_write)	RAW
+R.035	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	always (skipped when g_client == NULL)	0xffffff80087a40ec (bl i2c_write)	RAW
+R.036	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x12	0x33	always (skipped when g_client == NULL)	0xffffff80087a4108 (bl i2c_write)	RAW
+R.037	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	always (skipped when g_client == NULL)	0xffffff80087a4120 (bl i2c_write)	RAW
+R.038	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x32	0x51	always (skipped when g_client == NULL)	0xffffff80087a413c (bl i2c_write)	RAW
+R.039	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x35	0x22	always (skipped when g_client == NULL)	0xffffff80087a4158 (bl i2c_write)	RAW
+R.040	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x3a	0x77	always (skipped when g_client == NULL)	0xffffff80087a4174 (bl i2c_write)	RAW
+R.041	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x3b	0x77	always (skipped when g_client == NULL)	0xffffff80087a418c (bl i2c_write)	RAW
+R.042	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x4c	0x0c	always (skipped when g_client == NULL)	0xffffff80087a41a8 (bl i2c_write)	RAW
+R.043	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x4d	0x00	always (skipped when g_client == NULL)	0xffffff80087a41c0 (bl i2c_write)	RAW
+R.044	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	always (skipped when g_client == NULL)	0xffffff80087a41d8 (bl i2c_write)	RAW
+R.045	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x6a	0x40	always (skipped when g_client == NULL)	0xffffff80087a41f4 (bl i2c_write)	RAW
+R.046	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x6b	0x40	always (skipped when g_client == NULL)	0xffffff80087a420c (bl i2c_write)	RAW
+R.047	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x6e	0x82	MIPI_Timing->pclk_10khz <= 8799 (cmp 0x225f, b.gt @0x7a42d0)	0xffffff80087a42ec (bl i2c_write)	RAW
+R.048	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x6e	0x81	MIPI_Timing->pclk_10khz > 8799	0xffffff80087a4310 (bl i2c_write)	RAW
+R.049	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	always (skipped when g_client == NULL)	0xffffff80087a4348 (bl i2c_write)	RAW
+R.050	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x85	0xa9	0x31	always (skipped when g_client == NULL)	0xffffff80087a4364 (bl i2c_write)	RAW
+R.051	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x85	0xaa	0x17	always (skipped when g_client == NULL)	0xffffff80087a4380 (bl i2c_write)	RAW
+R.052	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x85	0xab	0xba	always (skipped when g_client == NULL)	0xffffff80087a439c (bl i2c_write)	RAW
+R.053	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x85	0xac	0xe1	always (skipped when g_client == NULL)	0xffffff80087a43b8 (bl i2c_write)	RAW
+R.054	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x85	0xad	0x47	always (skipped when g_client == NULL)	0xffffff80087a43d4 (bl i2c_write)	RAW
+R.055	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x85	0xae	0x01	always (skipped when g_client == NULL)	0xffffff80087a43f0 (bl i2c_write)	RAW
+R.056	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x85	0xae	0x11	always (skipped when g_client == NULL)	0xffffff80087a440c (bl i2c_write)	RAW
+R.057	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	always (skipped when g_client == NULL)	0xffffff80087a4424 (bl i2c_write)	RAW
+R.058	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x85	0xc0	0x01	always (skipped when g_client == NULL)	0xffffff80087a4440 (bl i2c_write)	RAW
+R.059	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x85	0xb0	0x00	always (skipped when g_client == NULL)	0xffffff80087a4458 (bl i2c_write)	RAW
+R.060	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xd0	always (skipped when g_client == NULL)	0xffffff80087a4474 (bl i2c_write)	RAW
+R.061	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x00	0x00	always (skipped when g_client == NULL)	0xffffff80087a448c (bl i2c_write)	RAW
+R.062	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x02	0x08	always (skipped when g_client == NULL)	0xffffff80087a44a8 (bl i2c_write)	RAW
+R.063	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x08	0x00	always (skipped when g_client == NULL)	0xffffff80087a44c0 (bl i2c_write)	RAW
+R.064	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x0c	0x80	always (skipped when g_client == NULL)	0xffffff80087a44dc (bl i2c_write)	RAW
+R.065	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x1c	0x80	always (skipped when g_client == NULL)	0xffffff80087a44f4 (bl i2c_write)	RAW
+R.066	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x24	0x70	always (skipped when g_client == NULL)	0xffffff80087a4510 (bl i2c_write)	RAW
+R.067	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x31	0x0a	always (skipped when g_client == NULL)	0xffffff80087a452c (bl i2c_write)	RAW
+R.068	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x25	0x90	always (skipped when g_client == NULL)	0xffffff80087a4548 (bl i2c_write)	RAW
+R.069	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x2a	0x3a	always (skipped when g_client == NULL)	0xffffff80087a4564 (bl i2c_write)	RAW
+R.070	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x21	0x4f	always (skipped when g_client == NULL)	0xffffff80087a4580 (bl i2c_write)	RAW
+R.071	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x22	0xff	always (skipped when g_client == NULL)	0xffffff80087a459c (bl i2c_write)	RAW
+R.072	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x0a	0x02	always (skipped when g_client == NULL)	0xffffff80087a45bc (bl i2c_write)	RAW
+R.073	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x38	0x02	always (skipped when g_client == NULL)	0xffffff80087a45d4 (bl i2c_write)	RAW
+R.074	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x39	0x04	always (skipped when g_client == NULL)	0xffffff80087a45f0 (bl i2c_write)	RAW
+R.075	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x3a	0x08	always (skipped when g_client == NULL)	0xffffff80087a460c (bl i2c_write)	RAW
+R.076	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x3b	0x10	always (skipped when g_client == NULL)	0xffffff80087a4628 (bl i2c_write)	RAW
+R.077	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x3f	0x04	always (skipped when g_client == NULL)	0xffffff80087a4644 (bl i2c_write)	RAW
+R.078	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x40	0x08	always (skipped when g_client == NULL)	0xffffff80087a4660 (bl i2c_write)	RAW
+R.079	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x41	0x10	always (skipped when g_client == NULL)	0xffffff80087a467c (bl i2c_write)	RAW
+R.080	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x42	0x60	always (skipped when g_client == NULL)	0xffffff80087a4698 (bl i2c_write)	RAW
+R.081	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x1e	0x0a	always (skipped when g_client == NULL)	0xffffff80087a46b0 (bl i2c_write)	RAW
+R.082	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x23	0xf0	always (skipped when g_client == NULL)	0xffffff80087a46cc (bl i2c_write)	RAW
+R.083	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x2b	0x80	always (skipped when g_client == NULL)	0xffffff80087a46e8 (bl i2c_write)	RAW
+R.084	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xd0	0x26	pcr_m = (u8)((u16)MIPI_Timing->pclk_10khz * postdiv / 2500); postdiv=8 if pclk_10khz<8800 else 4 (0x7a42f0/0x7a4314, umull 0xd1b71759 >>43 @0x7a4328-0x7a4338)	always (skipped when g_client == NULL)	0xffffff80087a4700 (bl i2c_write)	RAW
+R.085	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xd0	always (skipped when g_client == NULL)	0xffffff80087a3a00 (bl i2c_write)	RAW
+R.086	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x0d	MIPI_Timing->vtotal / 256	always (skipped when g_client == NULL)	0xffffff80087a3a34 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.087	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x0e	(u8)MIPI_Timing->vtotal	always (skipped when g_client == NULL)	0xffffff80087a3a54 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.088	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x0f	MIPI_Timing->vact / 256	always (skipped when g_client == NULL)	0xffffff80087a3a84 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.089	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x10	(u8)MIPI_Timing->vact	always (skipped when g_client == NULL)	0xffffff80087a3aa4 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.090	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x11	MIPI_Timing->htotal / 256	always (skipped when g_client == NULL)	0xffffff80087a3ad4 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.091	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x12	(u8)MIPI_Timing->htotal	always (skipped when g_client == NULL)	0xffffff80087a3af4 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.092	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x13	MIPI_Timing->hact / 256	always (skipped when g_client == NULL)	0xffffff80087a3b24 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.093	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x14	(u8)MIPI_Timing->hact	always (skipped when g_client == NULL)	0xffffff80087a3b44 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.094	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x15	(u8)MIPI_Timing->vs	always (skipped when g_client == NULL)	0xffffff80087a3b64 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.095	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x16	(u8)MIPI_Timing->hs	always (skipped when g_client == NULL)	0xffffff80087a3b84 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.096	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x17	MIPI_Timing->vfp / 256	always (skipped when g_client == NULL)	0xffffff80087a3bb4 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.097	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x18	(u8)MIPI_Timing->vfp	always (skipped when g_client == NULL)	0xffffff80087a3bd4 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.098	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x19	MIPI_Timing->hfp / 256	always (skipped when g_client == NULL)	0xffffff80087a3c04 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.099	LT8911EXB_MIPI_Video_Timing	0x29 (DT reg; driver uses client->addr)	0xd0	0x1a	(u8)MIPI_Timing->hfp	always (skipped when g_client == NULL)	0xffffff80087a3c24 (bl i2c_write)	RAW (field names from get_timing strings 0xffffff800999f9b7..fa3f)
+R.100	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	always (skipped when g_client == NULL)	0xffffff80087a4824 (bl i2c_write)	RAW
+R.101	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x03	0x7b	always (skipped when g_client == NULL)	0xffffff80087a4840 (bl i2c_write)	RAW
+R.102	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x03	0xff	always (skipped when g_client == NULL)	0xffffff80087a4858 (bl i2c_write)	RAW
+R.103	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	always (skipped when g_client == NULL)	0xffffff80087a4874 (bl i2c_write)	RAW
+R.104	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x19	0x31	always (skipped when g_client == NULL)	0xffffff80087a4890 (bl i2c_write)	RAW
+R.105	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x1a	0x1b	always (skipped when g_client == NULL)	0xffffff80087a48ac (bl i2c_write)	RAW
+R.106	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x1b	0x00	always (skipped when g_client == NULL)	0xffffff80087a48c4 (bl i2c_write)	RAW
+R.107	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x1c	0x00	always (skipped when g_client == NULL)	0xffffff80087a48dc (bl i2c_write)	RAW
+R.108	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	always (skipped when g_client == NULL)	0xffffff80087a48f8 (bl i2c_write)	RAW
+R.109	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x09	0x00	ini zxw_Config/PanelType != 12 (cmp w19,#0xc @0x7a492c)	0xffffff80087a4948 (bl i2c_write)	RAW
+R.110	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x02	0x42	always (skipped when g_client == NULL)	0xffffff80087a4964 (bl i2c_write)	RAW
+R.111	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x03	0x00	always (skipped when g_client == NULL)	0xffffff80087a497c (bl i2c_write)	RAW
+R.112	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x03	0x01	always (skipped when g_client == NULL)	0xffffff80087a4998 (bl i2c_write)	RAW
+R.113	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x0a	0x1b	always (skipped when g_client == NULL)	0xffffff80087a49b4 (bl i2c_write)	RAW
+R.114	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x04	0x2a	always (skipped when g_client == NULL)	0xffffff80087a49d0 (bl i2c_write)	RAW
+R.115	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	always (skipped when g_client == NULL)	0xffffff80087a49ec (bl i2c_write)	RAW
+R.116	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x0c	0x10	always (skipped when g_client == NULL)	0xffffff80087a4a08 (bl i2c_write)	RAW
+R.117	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	always (skipped when g_client == NULL)	0xffffff80087a4a24 (bl i2c_write)	RAW
+R.118	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfc	always (skipped when g_client == NULL)	0xffffff80087a4a40 (bl i2c_write)	RAW
+R.119	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfd	always (skipped when g_client == NULL)	0xffffff80087a4a5c (bl i2c_write)	RAW
+R.120	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	always (skipped when g_client == NULL)	0xffffff80087a4a74 (bl i2c_write)	RAW
+R.121	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x0c	0x11	always (skipped when g_client == NULL)	0xffffff80087a4a90 (bl i2c_write)	RAW
+R.122	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	ini zxw_Config/PanelType != 12 (cmp w19,#0xc @0x7a4ae8)	0xffffff80087a4b08 (bl i2c_write)	RAW
+R.123	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x13	0x83	ini zxw_Config/PanelType != 12 (cmp w19,#0xc @0x7a4ae8)	0xffffff80087a4b24 (bl i2c_write)	RAW
+R.124	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x14	0x41	ini zxw_Config/PanelType != 12 (cmp w19,#0xc @0x7a4ae8)	0xffffff80087a4b40 (bl i2c_write)	RAW
+R.125	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x16	0x0a	ini zxw_Config/PanelType != 12 (cmp w19,#0xc @0x7a4ae8)	0xffffff80087a4b5c (bl i2c_write)	RAW
+R.126	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x18	0x0a	ini zxw_Config/PanelType != 12 (cmp w19,#0xc @0x7a4ae8)	0xffffff80087a4b74 (bl i2c_write)	RAW
+R.127	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x19	0x33	ini zxw_Config/PanelType != 12 (cmp w19,#0xc @0x7a4ae8)	0xffffff80087a4b90 (bl i2c_write)	RAW
+R.128	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	always (skipped when g_client == NULL)	0xffffff80087a4bcc (bl i2c_write)	RAW
+R.129	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x37	read	PLL poll loop i=0..4: msleep(5) @0x7a4bf8 then read; bit1 tested @0x7a4c70	0xffffff80087a4c4c (bl i2c_transfer)	RAW
+R.130	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	loop body when (reg 0x37 & 0x02)==0: printk "LT8911 tx pll unlocked", retry	0xffffff80087a4c98 (bl i2c_write)	RAW
+R.131	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfc	loop body when (reg 0x37 & 0x02)==0: printk "LT8911 tx pll unlocked", retry	0xffffff80087a4cb4 (bl i2c_write)	RAW
+R.132	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfd	loop body when (reg 0x37 & 0x02)==0: printk "LT8911 tx pll unlocked", retry	0xffffff80087a4ccc (bl i2c_write)	RAW
+R.133	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	loop body when (reg 0x37 & 0x02)==0: printk "LT8911 tx pll unlocked", retry	0xffffff80087a4ce8 (bl i2c_write)	RAW
+R.134	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x0c	0x10	loop body when (reg 0x37 & 0x02)==0: printk "LT8911 tx pll unlocked", retry	0xffffff80087a4d00 (bl i2c_write)	RAW
+R.135	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x0c	0x11	loop body when (reg 0x37 & 0x02)==0: printk "LT8911 tx pll unlocked", retry	0xffffff80087a4d18 (bl i2c_write)	RAW
+R.136	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	when (reg 0x37 & 0x02)!=0: printk "LT8911 tx pll locked", exit loop	0xffffff80087a4d74 (bl i2c_write)	RAW
+R.137	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x87	0x1a	0x36	when (reg 0x37 & 0x02)!=0: printk "LT8911 tx pll locked", exit loop	0xffffff80087a4d90 (bl i2c_write)	RAW
+R.138	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	when (reg 0x37 & 0x02)!=0: printk "LT8911 tx pll locked", exit loop	0xffffff80087a4dac (bl i2c_write)	RAW
+R.139	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x0a	0x36	when (reg 0x37 & 0x02)!=0: printk "LT8911 tx pll locked", exit loop	0xffffff80087a4dc4 (bl i2c_write)	RAW
+R.140	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x04	0x3a	when (reg 0x37 & 0x02)!=0: printk "LT8911 tx pll locked", exit loop	0xffffff80087a4de0 (bl i2c_write)	RAW
+R.141	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	always (skipped when g_client == NULL)	0xffffff80087a4e1c (bl i2c_write)	RAW
+R.142	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x07	0xfe	always (skipped when g_client == NULL)	0xffffff80087a4e38 (bl i2c_write)	RAW
+R.143	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x07	0xff	always (skipped when g_client == NULL)	0xffffff80087a4e50 (bl i2c_write)	RAW
+R.144	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x0a	0xfc	always (skipped when g_client == NULL)	0xffffff80087a4e6c (bl i2c_write)	RAW
+R.145	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x81	0x0a	0xfe	always (skipped when g_client == NULL)	0xffffff80087a4e88 (bl i2c_write)	RAW
+R.146	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	always (skipped when g_client == NULL)	0xffffff80087a4ea4 (bl i2c_write)	RAW
+R.147	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x11	0x00	always (skipped when g_client == NULL)	0xffffff80087a4ebc (bl i2c_write)	RAW
+R.148	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x13	0x10	always (skipped when g_client == NULL)	0xffffff80087a4ed8 (bl i2c_write)	RAW
+R.149	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x14	0x0c	always (skipped when g_client == NULL)	0xffffff80087a4ef4 (bl i2c_write)	RAW
+R.150	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x14	0x08	always (skipped when g_client == NULL)	0xffffff80087a4f10 (bl i2c_write)	RAW
+R.151	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x13	0x20	always (skipped when g_client == NULL)	0xffffff80087a4f2c (bl i2c_write)	RAW
+R.152	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	always (skipped when g_client == NULL)	0xffffff80087a4f44 (bl i2c_write)	RAW
+R.153	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0x82	0x0e	0x35	always (skipped when g_client == NULL)	0xffffff80087a4f60 (bl i2c_write)	RAW
+R.154	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa8	always (skipped when g_client == NULL)	0xffffff80087a4f7c (bl i2c_write)	RAW
+R.155	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xa8	0x27	0x10	always (skipped when g_client == NULL)	0xffffff80087a4f98 (bl i2c_write)	RAW
+R.156	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xa8	0x17	0x10	always (skipped when g_client == NULL)	0xffffff80087a4fb0 (bl i2c_write)	RAW
+R.157	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xa8	0x18	0x20	always (skipped when g_client == NULL)	0xffffff80087a4fcc (bl i2c_write)	RAW
+R.158	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa0	always (skipped when g_client == NULL)	0xffffff80087a4fe8 (bl i2c_write)	RAW
+R.159	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xa0	0x00	0x00	always (skipped when g_client == NULL)	0xffffff80087a5000 (bl i2c_write)	RAW
+R.160	LT8911EXB_init	0x29 (DT reg; driver uses client->addr)	0xa0	0x01	0x80	always (skipped when g_client == NULL)	0xffffff80087a501c (bl i2c_write)	RAW
+R.161	DpcdRead	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	always (skipped when g_client == NULL)	0xffffff80087a598c (bl i2c_write)	RAW
+R.162	DpcdRead	0x29 (DT reg; driver uses client->addr)	0xac	0x00	0x20	always (skipped when g_client == NULL)	0xffffff80087a59a8 (bl i2c_write)	RAW
+R.163	DpcdRead	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	always (skipped when g_client == NULL)	0xffffff80087a59c4 (bl i2c_write)	RAW
+R.164	DpcdRead	0x29 (DT reg; driver uses client->addr)	0xa6	0x2a	0x01	always (skipped when g_client == NULL)	0xffffff80087a59e0 (bl i2c_write)	RAW
+R.165	DpcdRead	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	always (skipped when g_client == NULL)	0xffffff80087a59f8 (bl i2c_write)	RAW
+R.166	DpcdRead	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x90 | ((addr >> 16) & 0x0f)	always (skipped when g_client == NULL)	0xffffff80087a5a38 (bl i2c_write)	RAW
+R.167	DpcdRead	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	(u8)(addr >> 8)	always (skipped when g_client == NULL)	0xffffff80087a5a54 (bl i2c_write)	RAW
+R.168	DpcdRead	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	(u8)addr	always (skipped when g_client == NULL)	0xffffff80087a5a6c (bl i2c_write)	RAW
+R.169	DpcdRead	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x00	always (skipped when g_client == NULL)	0xffffff80087a5a84 (bl i2c_write)	RAW
+R.170	DpcdRead	0x29 (DT reg; driver uses client->addr)	0xa6	0x2c	0x00	always (skipped when g_client == NULL)	0xffffff80087a5a9c (bl i2c_write)	RAW
+R.171	DpcdRead	0x29 (DT reg; driver uses client->addr)	0xa6	0x25	read	after msleep(50) @0x7a5ab0	0xffffff80087a5b08 (bl i2c_transfer)	RAW
+R.172	DpcdRead	0x29 (DT reg; driver uses client->addr)	0xa6	0x39	read	only when (reg 0x25 & 0x0f) == 0x0c	0xffffff80087a5b94 (bl i2c_transfer)	RAW
+R.173	DpcdRead	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	only when (reg 0x25 & 0x0f) != 0x0c (AUX reset path); return 0	0xffffff80087a5bbc (bl i2c_write)	RAW
+R.174	DpcdRead	0x29 (DT reg; driver uses client->addr)	0x81	0x07	0xfe	only when (reg 0x25 & 0x0f) != 0x0c (AUX reset path); return 0	0xffffff80087a5bd8 (bl i2c_write)	RAW
+R.175	DpcdRead	0x29 (DT reg; driver uses client->addr)	0x81	0x07	0xff	only when (reg 0x25 & 0x0f) != 0x0c (AUX reset path); return 0	0xffffff80087a5bf0 (bl i2c_write)	RAW
+R.176	DpcdRead	0x29 (DT reg; driver uses client->addr)	0x81	0x0a	0xfc	only when (reg 0x25 & 0x0f) != 0x0c (AUX reset path); return 0	0xffffff80087a5c0c (bl i2c_write)	RAW
+R.177	DpcdRead	0x29 (DT reg; driver uses client->addr)	0x81	0x0a	0xfe	only when (reg 0x25 & 0x0f) != 0x0c (AUX reset path); return 0	0xffffff80087a5c28 (bl i2c_write)	RAW
+R.178	DpcdRead	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	read	only when (reg 0x25 & 0x0f) == 0x0c and reg 0x39 == 0x22; first read discarded, second read is the return value	0xffffff80087a5ce8 (bl i2c_transfer)	RAW
+R.179	DpcdRead	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	read	only when (reg 0x25 & 0x0f) == 0x0c and reg 0x39 == 0x22; first read discarded, second read is the return value	0xffffff80087a5d3c (bl i2c_transfer)	RAW
+R.180	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	always (skipped when g_client == NULL)	0xffffff80087a5d9c (bl i2c_write)	RAW
+R.181	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x82	ScrambleMode != 0; else value 0x02 (path @0x7a5f80)	0xffffff80087a5dc4 (bl i2c_write)	RAW
+R.182	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	ScrambleMode == 0 (mov w8,#0x2 @0x7a5f80; write via 0x7a5dc4)	0xffffff80087a5f80 (mov w8,#0x2) then shared bl i2c_write	RAW
+R.183	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	always (skipped when g_client == NULL)	0xffffff80087a5de0 (bl i2c_write)	RAW
+R.184	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0xac	0x00	0x60	always (skipped when g_client == NULL)	0xffffff80087a5dfc (bl i2c_write)	RAW
+R.185	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	always (skipped when g_client == NULL)	0xffffff80087a5e18 (bl i2c_write)	RAW
+R.186	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0xa6	0x2a	0x00	always (skipped when g_client == NULL)	0xffffff80087a5e30 (bl i2c_write)	RAW
+R.187	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	always (skipped when g_client == NULL)	0xffffff80087a5e50 (bl i2c_write)	RAW
+R.188	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0x81	0x07	0xfe	always (skipped when g_client == NULL)	0xffffff80087a5e6c (bl i2c_write)	RAW
+R.189	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0x81	0x07	0xff	always (skipped when g_client == NULL)	0xffffff80087a5e84 (bl i2c_write)	RAW
+R.190	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0x81	0x0a	0xfc	always (skipped when g_client == NULL)	0xffffff80087a5ea0 (bl i2c_write)	RAW
+R.191	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0x81	0x0a	0xfe	always (skipped when g_client == NULL)	0xffffff80087a5ec0 (bl i2c_write)	RAW
+R.192	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	always (skipped when g_client == NULL)	0xffffff80087a5ed8 (bl i2c_write)	RAW
+R.193	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0x85	0x1a	0x02	always (skipped when g_client == NULL)	0xffffff80087a5ef4 (bl i2c_write)	RAW
+R.194	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	always (skipped when g_client == NULL)	0xffffff80087a5f0c (bl i2c_write)	RAW
+R.195	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0xac	0x00	0x64	always (skipped when g_client == NULL)	0xffffff80087a5f28 (bl i2c_write)	RAW
+R.196	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0xac	0x01	0x0a	always (skipped when g_client == NULL)	0xffffff80087a5f40 (bl i2c_write)	RAW
+R.197	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0xac	0x0c	0x85	always (skipped when g_client == NULL)	0xffffff80087a5f58 (bl i2c_write)	RAW
+R.198	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0xac	0x0c	0xc5	always (skipped when g_client == NULL)	0xffffff80087a5f74 (bl i2c_write)	RAW
+R.199	LT8911EX_TxSwingPreSet	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	always (skipped when g_client == NULL)	0xffffff80087a6714 (bl i2c_write)	RAW
+R.200	LT8911EX_TxSwingPreSet	0x29 (DT reg; driver uses client->addr)	0x82	0x22	Swing_Setting1[Level]	always (skipped when g_client == NULL)	0xffffff80087a6740 (bl i2c_write)	RAW
+R.201	LT8911EX_TxSwingPreSet	0x29 (DT reg; driver uses client->addr)	0x82	0x23	Swing_Setting2[Level]	always (skipped when g_client == NULL)	0xffffff80087a6768 (bl i2c_write)	RAW
+R.202	LT8911EX_TxSwingPreSet	0x29 (DT reg; driver uses client->addr)	0x82	0x24	0x80	always (skipped when g_client == NULL)	0xffffff80087a6784 (bl i2c_write)	RAW
+R.203	LT8911EX_TxSwingPreSet	0x29 (DT reg; driver uses client->addr)	0x82	0x25	0x00	always (skipped when g_client == NULL)	0xffffff80087a679c (bl i2c_write)	RAW
+R.204	LT8911EX_TxSwingPreSet	0x29 (DT reg; driver uses client->addr)	0x82	0x26	Swing_Setting1[Level]	always (skipped when g_client == NULL)	0xffffff80087a67c4 (bl i2c_write)	RAW
+R.205	LT8911EX_TxSwingPreSet	0x29 (DT reg; driver uses client->addr)	0x82	0x27	Swing_Setting2[Level]	always (skipped when g_client == NULL)	0xffffff80087a67e4 (bl i2c_write)	RAW
+R.206	LT8911EX_TxSwingPreSet	0x29 (DT reg; driver uses client->addr)	0x82	0x28	0x80	always (skipped when g_client == NULL)	0xffffff80087a6800 (bl i2c_write)	RAW
+R.207	LT8911EX_TxSwingPreSet	0x29 (DT reg; driver uses client->addr)	0x82	0x29	0x00	always (skipped when g_client == NULL)	0xffffff80087a6818 (bl i2c_write)	RAW
+R.208	LT8911EXB_LinkTrainResultCheck	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	always (skipped when g_client == NULL)	0xffffff80087a70c8 (bl i2c_write)	RAW
+R.209	LT8911EXB_LinkTrainResultCheck	0x29 (DT reg; driver uses client->addr)	0xac	0x82	read	loop i=0..9; exit when bit5 set; msleep(100) per failed try @0x7a7108	0xffffff80087a7158 (bl i2c_transfer)	RAW
+R.210	LT8911EXB_LinkTrainResultCheck	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	only when bit5 set and (reg 0x82 & 0x1f) != 0x1e; msleep(50) @0x7a7258 and @0x7a727c	0xffffff80087a71c8 (bl i2c_write)	RAW
+R.211	LT8911EXB_LinkTrainResultCheck	0x29 (DT reg; driver uses client->addr)	0xac	0x00	0x00	only when bit5 set and (reg 0x82 & 0x1f) != 0x1e; msleep(50) @0x7a7258 and @0x7a727c	0xffffff80087a71e0 (bl i2c_write)	RAW
+R.212	LT8911EXB_LinkTrainResultCheck	0x29 (DT reg; driver uses client->addr)	0xac	0x01	0x0a	only when bit5 set and (reg 0x82 & 0x1f) != 0x1e; msleep(50) @0x7a7258 and @0x7a727c	0xffffff80087a71fc (bl i2c_write)	RAW
+R.213	LT8911EXB_LinkTrainResultCheck	0x29 (DT reg; driver uses client->addr)	0xac	0x14	0x80	only when bit5 set and (reg 0x82 & 0x1f) != 0x1e; msleep(50) @0x7a7258 and @0x7a727c	0xffffff80087a7218 (bl i2c_write)	RAW
+R.214	LT8911EXB_LinkTrainResultCheck	0x29 (DT reg; driver uses client->addr)	0xac	0x14	0x81	only when bit5 set and (reg 0x82 & 0x1f) != 0x1e; msleep(50) @0x7a7258 and @0x7a727c	0xffffff80087a7234 (bl i2c_write)	RAW
+R.215	LT8911EXB_LinkTrainResultCheck	0x29 (DT reg; driver uses client->addr)	0xac	0x14	0x84	only when bit5 set and (reg 0x82 & 0x1f) != 0x1e; msleep(50) @0x7a7258 and @0x7a727c	0xffffff80087a7274 (bl i2c_write)	RAW
+R.216	LT8911EXB_LinkTrainResultCheck	0x29 (DT reg; driver uses client->addr)	0xac	0x14	0xc0	only when bit5 set and (reg 0x82 & 0x1f) != 0x1e; msleep(50) @0x7a7258 and @0x7a727c	0xffffff80087a7298 (bl i2c_write)	RAW
+R.217	LT8911EXB_LinkTrainResultCheck	0x29 (DT reg; driver uses client->addr)	0xac	0x83	read	after bit5 set (both success and fail paths)	0xffffff80087a72ec (bl i2c_transfer)	RAW
+R.218	LT8911EXB_LinkTrainResultCheck	0x29 (DT reg; driver uses client->addr)	0xac	0x84	read	after bit5 set (both success and fail paths)	0xffffff80087a7370 (bl i2c_transfer)	RAW
+R.219	LT8911EX_link_train_result	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	always (skipped when g_client == NULL)	0xffffff80087a6070 (bl i2c_write)	RAW
+R.220	LT8911EX_link_train_result	0x29 (DT reg; driver uses client->addr)	0xac	0x82	read	loop i=0..9; exit when bit5 set; else printk "link trian on going..." and msleep(100) @0x7a60ac	0xffffff80087a60fc (bl i2c_transfer)	RAW
+R.221	LT8911EX_link_train_result	0x29 (DT reg; driver uses client->addr)	0xac	0x83	read	after bit5 set	0xffffff80087a61ac (bl i2c_transfer)	RAW
+R.222	LT8911EX_link_train_result	0x29 (DT reg; driver uses client->addr)	0xac	0x84	read	after bit5 set	0xffffff80087a6230 (bl i2c_transfer)	RAW
+R.223	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	always (skipped when g_client == NULL)	0xffffff80087a512c (bl i2c_write)	RAW
+R.224	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0x1d	0x00	always (skipped when g_client == NULL)	0xffffff80087a5144 (bl i2c_write)	RAW
+R.225	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0x40	0xf7	always (skipped when g_client == NULL)	0xffffff80087a5160 (bl i2c_write)	RAW
+R.226	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0x41	0x30	always (skipped when g_client == NULL)	0xffffff80087a517c (bl i2c_write)	RAW
+R.227	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x82	ScrambleMode != 0; else value 0x02 (path @0x7a5230)	0xffffff80087a51b8 (bl i2c_write)	RAW
+R.228	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	ScrambleMode == 0 (mov w8,#0x2 @0x7a5230; write via 0x7a51b8)	0xffffff80087a5230 (mov w8,#0x2) then shared bl i2c_write	RAW
+R.229	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	always (skipped when g_client == NULL)	0xffffff80087a51d4 (bl i2c_write)	RAW
+R.230	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0x7d	always (skipped when g_client == NULL)	0xffffff80087a51f0 (bl i2c_write)	RAW
+R.231	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfd	always (skipped when g_client == NULL)	0xffffff80087a520c (bl i2c_write)	RAW
+R.232	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	always (skipped when g_client == NULL)	0xffffff80087a5224 (bl i2c_write)	RAW
+R.233	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0x50	read	after msleep(200) @0x7a5250	0xffffff80087a52a8 (bl i2c_transfer)	RAW
+R.234	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0x4d	read	only when reg 0x50 == 0x03 (else printk "mipi clk unstable")	0xffffff80087a5328 (bl i2c_transfer)	RAW
+R.235	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0x4e	read	only when reg 0x50 == 0x03	0xffffff80087a547c (bl i2c_transfer)	RAW
+R.236	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0x4f	read	only when reg 0x50 == 0x03	0xffffff80087a54f8 (bl i2c_transfer)	RAW
+R.237	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0x76	read	always (skipped when g_client == NULL)	0xffffff80087a5394 (bl i2c_transfer)	RAW
+R.238	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0x77	read	always (skipped when g_client == NULL)	0xffffff80087a5400 (bl i2c_transfer)	RAW
+R.239	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xd0	always (skipped when g_client == NULL)	0xffffff80087a5574 (bl i2c_write)	RAW
+R.240	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0xd0	0x82	read	always (skipped when g_client == NULL)	0xffffff80087a55c8 (bl i2c_transfer)	RAW
+R.241	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0xd0	0x83	read	always (skipped when g_client == NULL)	0xffffff80087a5648 (bl i2c_transfer)	RAW
+R.242	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0xd0	0x85	read	always (skipped when g_client == NULL)	0xffffff80087a56dc (bl i2c_transfer)	RAW
+R.243	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0xd0	0x86	read	always (skipped when g_client == NULL)	0xffffff80087a5750 (bl i2c_transfer)	RAW
+R.244	PCR_Status	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xd0	always (skipped when g_client == NULL)	0xffffff80087a6888 (bl i2c_write)	RAW
+R.245	PCR_Status	0x29 (DT reg; driver uses client->addr)	0xd0	0x87	read	always (skipped when g_client == NULL)	0xffffff80087a68e0 (bl i2c_transfer)	RAW
+P.001	lt8911exb_i2c_test	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	probe-time; attempt loop 1..2; pass when reg 0x02 read > 0	0xffffff80087a744c (bl i2c_write)	RAW
+P.002	lt8911exb_i2c_test	0x29 (DT reg; driver uses client->addr)	0x81	0x08	0x7f	probe-time; attempt loop 1..2; pass when reg 0x02 read > 0	0xffffff80087a7468 (bl i2c_write)	RAW
+P.003	lt8911exb_i2c_test	0x29 (DT reg; driver uses client->addr)	0x81	0x00	read	probe-time; attempt loop 1..2; pass when reg 0x02 read > 0	0xffffff80087a74a0 (bl i2c_transfer)	RAW
+P.004	lt8911exb_i2c_test	0x29 (DT reg; driver uses client->addr)	0x81	0x01	read	probe-time; attempt loop 1..2; pass when reg 0x02 read > 0	0xffffff80087a750c (bl i2c_transfer)	RAW
+P.005	lt8911exb_i2c_test	0x29 (DT reg; driver uses client->addr)	0x81	0x02	read	probe-time; attempt loop 1..2; pass when reg 0x02 read > 0	0xffffff80087a7568 (bl i2c_transfer)	RAW
+P.006	lt8911exb_i2c_test	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	probe-time; client == NULL path (unrolled, reads return -1)	0xffffff80087a75e8 (bl i2c_write)	RAW
+P.007	lt8911exb_i2c_test	0x29 (DT reg; driver uses client->addr)	0x81	0x08	0x7f	probe-time; client == NULL path (unrolled, reads return -1)	0xffffff80087a7604 (bl i2c_write)	RAW
+P.008	lt8911exb_i2c_test	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	probe-time; client == NULL path (unrolled, reads return -1)	0xffffff80087a7680 (bl i2c_write)	RAW
+P.009	lt8911exb_i2c_test	0x29 (DT reg; driver uses client->addr)	0x81	0x08	0x7f	probe-time; client == NULL path (unrolled, reads return -1)	0xffffff80087a769c (bl i2c_write)	RAW
+S1.001	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a77e0 (bl i2c_write)	RAW
+S1.002	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x08	0x7f	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a77fc (bl i2c_write)	RAW
+S1.003	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa8	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7818 (bl i2c_write)	RAW
+S1.004	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x2d	0x88	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7834 (bl i2c_write)	RAW
+S1.005	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x05	0x08	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7854 (bl i2c_write)	RAW
+S1.006	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x06	0x98	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7870 (bl i2c_write)	RAW
+S1.007	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x07	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7888 (bl i2c_write)	RAW
+S1.008	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x08	0xc0	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a78a4 (bl i2c_write)	RAW
+S1.009	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x09	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a78bc (bl i2c_write)	RAW
+S1.010	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x0a	0x2c	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a78dc (bl i2c_write)	RAW
+S1.011	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x0b	0x07	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a78f8 (bl i2c_write)	RAW
+S1.012	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x0c	0x80	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7914 (bl i2c_write)	RAW
+S1.013	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x0d	0x04	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7930 (bl i2c_write)	RAW
+S1.014	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x0e	0x65	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a794c (bl i2c_write)	RAW
+S1.015	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x11	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7968 (bl i2c_write)	RAW
+S1.016	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x12	0x29	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7984 (bl i2c_write)	RAW
+S1.017	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x14	0x05	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a799c (bl i2c_write)	RAW
+S1.018	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x15	0x04	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a79b8 (bl i2c_write)	RAW
+S1.019	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x16	0x38	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a79d4 (bl i2c_write)	RAW
+S1.020	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a79f0 (bl i2c_write)	RAW
+S1.021	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x08	0x7f	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7a0c (bl i2c_write)	RAW
+S1.022	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x49	0xff	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7a28 (bl i2c_write)	RAW
+S1.023	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7a44 (bl i2c_write)	RAW
+S1.024	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x5a	0x0e	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7a60 (bl i2c_write)	RAW
+S1.025	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7a78 (bl i2c_write)	RAW
+S1.026	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x05	0x06	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7a98 (bl i2c_write)	RAW
+S1.027	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x43	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7ab0 (bl i2c_write)	RAW
+S1.028	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x44	0x1f	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7acc (bl i2c_write)	RAW
+S1.029	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x45	0xf7	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7ae8 (bl i2c_write)	RAW
+S1.030	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x46	0xf6	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7b04 (bl i2c_write)	RAW
+S1.031	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x49	0x7f	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7b20 (bl i2c_write)	RAW
+S1.032	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7b38 (bl i2c_write)	RAW
+S1.033	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x12	0x33	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7b54 (bl i2c_write)	RAW
+S1.034	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7b6c (bl i2c_write)	RAW
+S1.035	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x32	0x51	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7b88 (bl i2c_write)	RAW
+S1.036	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x35	0x22	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7ba4 (bl i2c_write)	RAW
+S1.037	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x3a	0x77	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7bc0 (bl i2c_write)	RAW
+S1.038	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x3b	0x77	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7bdc (bl i2c_write)	RAW
+S1.039	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x4c	0x0c	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7bf8 (bl i2c_write)	RAW
+S1.040	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x4d	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7c10 (bl i2c_write)	RAW
+S1.041	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7c28 (bl i2c_write)	RAW
+S1.042	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x6a	0x40	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7c44 (bl i2c_write)	RAW
+S1.043	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x6b	0x40	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7c60 (bl i2c_write)	RAW
+S1.044	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x6e	0x82	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7c78 (bl i2c_write)	RAW
+S1.045	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x6e	0x81	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7c90 (bl i2c_write)	RAW
+S1.046	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7cac (bl i2c_write)	RAW
+S1.047	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x85	0xa9	0x31	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7cc8 (bl i2c_write)	RAW
+S1.048	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x85	0xaa	0x17	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7ce4 (bl i2c_write)	RAW
+S1.049	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x85	0xab	0xba	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7d00 (bl i2c_write)	RAW
+S1.050	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x85	0xac	0xe1	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7d1c (bl i2c_write)	RAW
+S1.051	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x85	0xad	0x47	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7d38 (bl i2c_write)	RAW
+S1.052	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x85	0xae	0x01	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7d54 (bl i2c_write)	RAW
+S1.053	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x85	0xae	0x11	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7d6c (bl i2c_write)	RAW
+S1.054	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7d88 (bl i2c_write)	RAW
+S1.055	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x85	0xc0	0x01	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7da4 (bl i2c_write)	RAW
+S1.056	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x85	0xb0	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7dbc (bl i2c_write)	RAW
+S1.057	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xd0	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7dd8 (bl i2c_write)	RAW
+S1.058	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x00	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7df0 (bl i2c_write)	RAW
+S1.059	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x02	0x08	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7e0c (bl i2c_write)	RAW
+S1.060	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x08	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7e24 (bl i2c_write)	RAW
+S1.061	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x0c	0x80	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7e40 (bl i2c_write)	RAW
+S1.062	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x1c	0x80	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7e58 (bl i2c_write)	RAW
+S1.063	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x24	0x70	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7e74 (bl i2c_write)	RAW
+S1.064	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x31	0x0a	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7e90 (bl i2c_write)	RAW
+S1.065	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x0a	0x02	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7eac (bl i2c_write)	RAW
+S1.066	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x38	0x02	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7ec4 (bl i2c_write)	RAW
+S1.067	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x39	0x04	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7ee0 (bl i2c_write)	RAW
+S1.068	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x3a	0x08	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7efc (bl i2c_write)	RAW
+S1.069	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x3b	0x10	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7f18 (bl i2c_write)	RAW
+S1.070	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x3f	0x04	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7f34 (bl i2c_write)	RAW
+S1.071	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x40	0x08	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7f50 (bl i2c_write)	RAW
+S1.072	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x41	0x10	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7f70 (bl i2c_write)	RAW
+S1.073	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x42	0x60	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7f8c (bl i2c_write)	RAW
+S1.074	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x1e	0x0a	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7fa8 (bl i2c_write)	RAW
+S1.075	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x23	0xf0	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7fc4 (bl i2c_write)	RAW
+S1.076	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x2b	0x80	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7fe0 (bl i2c_write)	RAW
+S1.077	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x26	0x17	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a7ffc (bl i2c_write)	RAW
+S1.078	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xd0	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8018 (bl i2c_write)	RAW
+S1.079	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x0d	0x04	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8034 (bl i2c_write)	RAW
+S1.080	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x0e	0x65	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a804c (bl i2c_write)	RAW
+S1.081	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x0f	0x04	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8068 (bl i2c_write)	RAW
+S1.082	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x10	0x38	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8084 (bl i2c_write)	RAW
+S1.083	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x11	0x08	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a80a4 (bl i2c_write)	RAW
+S1.084	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x12	0x98	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a80bc (bl i2c_write)	RAW
+S1.085	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x13	0x07	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a80d8 (bl i2c_write)	RAW
+S1.086	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x14	0x80	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a80f4 (bl i2c_write)	RAW
+S1.087	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x15	0x05	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a810c (bl i2c_write)	RAW
+S1.088	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x16	0x2c	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8124 (bl i2c_write)	RAW
+S1.089	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x17	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a813c (bl i2c_write)	RAW
+S1.090	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x18	0x04	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8158 (bl i2c_write)	RAW
+S1.091	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x19	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8170 (bl i2c_write)	RAW
+S1.092	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xd0	0x1a	0x58	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a818c (bl i2c_write)	RAW
+S1.093	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a81a8 (bl i2c_write)	RAW
+S1.094	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x03	0x7b	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a81c4 (bl i2c_write)	RAW
+S1.095	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x03	0xff	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a81dc (bl i2c_write)	RAW
+S1.096	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a81f8 (bl i2c_write)	RAW
+S1.097	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x87	0x19	0x31	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8210 (bl i2c_write)	RAW
+S1.098	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8228 (bl i2c_write)	RAW
+S1.099	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x02	0x42	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8244 (bl i2c_write)	RAW
+S1.100	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x03	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a825c (bl i2c_write)	RAW
+S1.101	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x03	0x01	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8278 (bl i2c_write)	RAW
+S1.102	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8290 (bl i2c_write)	RAW
+S1.103	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x87	0x0c	0x10	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a82ac (bl i2c_write)	RAW
+S1.104	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a82c4 (bl i2c_write)	RAW
+S1.105	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfc	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a82e0 (bl i2c_write)	RAW
+S1.106	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfd	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a82fc (bl i2c_write)	RAW
+S1.107	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8314 (bl i2c_write)	RAW
+S1.108	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x87	0x0c	0x11	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a832c (bl i2c_write)	RAW
+S1.109	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8344 (bl i2c_write)	RAW
+S1.110	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x87	0x13	0x83	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8360 (bl i2c_write)	RAW
+S1.111	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x87	0x14	0x41	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8378 (bl i2c_write)	RAW
+S1.112	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x87	0x16	0x0a	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8394 (bl i2c_write)	RAW
+S1.113	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x87	0x18	0x0a	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a83b0 (bl i2c_write)	RAW
+S1.114	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x87	0x19	0x33	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a83cc (bl i2c_write)	RAW
+S1.115	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a83e4 (bl i2c_write)	RAW
+S1.116	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x11	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a83fc (bl i2c_write)	RAW
+S1.117	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x13	0x10	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8418 (bl i2c_write)	RAW
+S1.118	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x14	0x0c	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8434 (bl i2c_write)	RAW
+S1.119	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x14	0x08	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8450 (bl i2c_write)	RAW
+S1.120	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x13	0x20	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a846c (bl i2c_write)	RAW
+S1.121	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8484 (bl i2c_write)	RAW
+S1.122	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x0e	0x35	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a84a0 (bl i2c_write)	RAW
+S1.123	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x27	0x10	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a84bc (bl i2c_write)	RAW
+S1.124	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa8	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a84d4 (bl i2c_write)	RAW
+S1.125	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x17	0x10	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a84f0 (bl i2c_write)	RAW
+S1.126	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa8	0x18	0x20	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a850c (bl i2c_write)	RAW
+S1.127	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa0	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8528 (bl i2c_write)	RAW
+S1.128	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa0	0x00	0x08	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8544 (bl i2c_write)	RAW
+S1.129	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa0	0x01	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a855c (bl i2c_write)	RAW
+S1.130	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8578 (bl i2c_write)	RAW
+S1.131	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8594 (bl i2c_write)	RAW
+S1.132	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a85b0 (bl i2c_write)	RAW
+S1.133	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xac	0x00	0x20	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a85cc (bl i2c_write)	RAW
+S1.134	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a85e8 (bl i2c_write)	RAW
+S1.135	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa6	0x2a	0x01	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8604 (bl i2c_write)	RAW
+S1.136	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x80	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8620 (bl i2c_write)	RAW
+S1.137	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x01	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a863c (bl i2c_write)	RAW
+S1.138	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x0a	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8658 (bl i2c_write)	RAW
+S1.139	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8670 (bl i2c_write)	RAW
+S1.140	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8688 (bl i2c_write)	RAW
+S1.141	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa6	0x2c	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a86a0 (bl i2c_write)	RAW
+S1.142	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a86b8 (bl i2c_write)	RAW
+S1.143	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa6	0x25	0x01	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a86d4 (bl i2c_write)	RAW
+S1.144	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a86f0 (bl i2c_write)	RAW
+S1.145	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xac	0x00	0x60	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a870c (bl i2c_write)	RAW
+S1.146	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8724 (bl i2c_write)	RAW
+S1.147	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xa6	0x2a	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a873c (bl i2c_write)	RAW
+S1.148	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8758 (bl i2c_write)	RAW
+S1.149	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x07	0xfe	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8774 (bl i2c_write)	RAW
+S1.150	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x07	0xff	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a878c (bl i2c_write)	RAW
+S1.151	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x0a	0xfc	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a87a8 (bl i2c_write)	RAW
+S1.152	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x81	0x0a	0xfe	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a87c8 (bl i2c_write)	RAW
+S1.153	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a87e4 (bl i2c_write)	RAW
+S1.154	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x85	0x1a	0x02	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8800 (bl i2c_write)	RAW
+S1.155	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a881c (bl i2c_write)	RAW
+S1.156	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xac	0x00	0x64	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8838 (bl i2c_write)	RAW
+S1.157	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xac	0x01	0x0a	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8850 (bl i2c_write)	RAW
+S1.158	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xac	0x0c	0x85	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a886c (bl i2c_write)	RAW
+S1.159	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0xac	0x0c	0xc5	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8888 (bl i2c_write)	RAW
+S1.160	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a88a0 (bl i2c_write)	RAW
+S1.161	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x22	0x82	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a88b8 (bl i2c_write)	RAW
+S1.162	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x23	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a88d0 (bl i2c_write)	RAW
+S1.163	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x24	0x80	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a88ec (bl i2c_write)	RAW
+S1.164	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x25	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8904 (bl i2c_write)	RAW
+S1.165	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x26	0x82	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a891c (bl i2c_write)	RAW
+S1.166	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x27	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8934 (bl i2c_write)	RAW
+S1.167	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x28	0x80	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8950 (bl i2c_write)	RAW
+S1.168	test_lcd_1080p	0x29 (DT reg; driver uses client->addr)	0x82	0x29	0x00	sysfs store '1' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a8968 (bl i2c_write)	RAW
+S0.001	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a90e8 (bl i2c_write)	RAW
+S0.002	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x08	0x7f	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9104 (bl i2c_write)	RAW
+S0.003	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xd0	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9120 (bl i2c_write)	RAW
+S0.004	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x0d	0x04	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a913c (bl i2c_write)	RAW
+S0.005	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x0e	0x65	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9158 (bl i2c_write)	RAW
+S0.006	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x0f	0x04	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9174 (bl i2c_write)	RAW
+S0.007	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x10	0x38	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9190 (bl i2c_write)	RAW
+S0.008	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x11	0x08	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a91ac (bl i2c_write)	RAW
+S0.009	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x12	0x98	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a91c8 (bl i2c_write)	RAW
+S0.010	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x13	0x07	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a91e4 (bl i2c_write)	RAW
+S0.011	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x14	0x80	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9200 (bl i2c_write)	RAW
+S0.012	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x15	0x05	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a921c (bl i2c_write)	RAW
+S0.013	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x16	0x2c	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9238 (bl i2c_write)	RAW
+S0.014	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x17	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9254 (bl i2c_write)	RAW
+S0.015	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x18	0x04	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9270 (bl i2c_write)	RAW
+S0.016	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x19	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9288 (bl i2c_write)	RAW
+S0.017	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x1a	0x58	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a92a4 (bl i2c_write)	RAW
+S0.018	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa8	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a92c0 (bl i2c_write)	RAW
+S0.019	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x2d	0x88	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a92dc (bl i2c_write)	RAW
+S0.020	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x05	0x08	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a92fc (bl i2c_write)	RAW
+S0.021	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x06	0x98	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9314 (bl i2c_write)	RAW
+S0.022	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x07	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9330 (bl i2c_write)	RAW
+S0.023	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x08	0xc0	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a934c (bl i2c_write)	RAW
+S0.024	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x09	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9364 (bl i2c_write)	RAW
+S0.025	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x0a	0x2c	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9380 (bl i2c_write)	RAW
+S0.026	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x0b	0x07	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a939c (bl i2c_write)	RAW
+S0.027	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x0c	0x80	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a93b8 (bl i2c_write)	RAW
+S0.028	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x0d	0x04	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a93d4 (bl i2c_write)	RAW
+S0.029	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x0e	0x65	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a93ec (bl i2c_write)	RAW
+S0.030	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x11	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9408 (bl i2c_write)	RAW
+S0.031	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x12	0x29	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9424 (bl i2c_write)	RAW
+S0.032	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x14	0x05	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a943c (bl i2c_write)	RAW
+S0.033	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x15	0x04	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9458 (bl i2c_write)	RAW
+S0.034	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x16	0x38	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9474 (bl i2c_write)	RAW
+S0.035	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9490 (bl i2c_write)	RAW
+S0.036	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x49	0xff	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a94a8 (bl i2c_write)	RAW
+S0.037	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a94c4 (bl i2c_write)	RAW
+S0.038	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x5a	0x0e	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a94e0 (bl i2c_write)	RAW
+S0.039	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a94f8 (bl i2c_write)	RAW
+S0.040	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x05	0x06	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9514 (bl i2c_write)	RAW
+S0.041	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x43	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a952c (bl i2c_write)	RAW
+S0.042	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x44	0x1f	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9548 (bl i2c_write)	RAW
+S0.043	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x45	0xf7	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9564 (bl i2c_write)	RAW
+S0.044	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x46	0xf6	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9580 (bl i2c_write)	RAW
+S0.045	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x49	0x7f	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a959c (bl i2c_write)	RAW
+S0.046	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a95b4 (bl i2c_write)	RAW
+S0.047	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x12	0x33	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a95d0 (bl i2c_write)	RAW
+S0.048	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a95e8 (bl i2c_write)	RAW
+S0.049	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x32	0x51	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9604 (bl i2c_write)	RAW
+S0.050	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x35	0x22	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9620 (bl i2c_write)	RAW
+S0.051	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x4c	0x0c	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a963c (bl i2c_write)	RAW
+S0.052	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x4d	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9654 (bl i2c_write)	RAW
+S0.053	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x3a	0x77	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9670 (bl i2c_write)	RAW
+S0.054	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x3b	0x77	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9688 (bl i2c_write)	RAW
+S0.055	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a96a0 (bl i2c_write)	RAW
+S0.056	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x6a	0x40	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a96bc (bl i2c_write)	RAW
+S0.057	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x6b	0x40	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a96d4 (bl i2c_write)	RAW
+S0.058	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x6e	0x81	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a96ec (bl i2c_write)	RAW
+S0.059	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a970c (bl i2c_write)	RAW
+S0.060	test_lcd	0x29 (DT reg; driver uses client->addr)	0x85	0xa9	0x31	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9728 (bl i2c_write)	RAW
+S0.061	test_lcd	0x29 (DT reg; driver uses client->addr)	0x85	0xaa	0x17	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9740 (bl i2c_write)	RAW
+S0.062	test_lcd	0x29 (DT reg; driver uses client->addr)	0x85	0xab	0xba	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a975c (bl i2c_write)	RAW
+S0.063	test_lcd	0x29 (DT reg; driver uses client->addr)	0x85	0xac	0xe1	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a977c (bl i2c_write)	RAW
+S0.064	test_lcd	0x29 (DT reg; driver uses client->addr)	0x85	0xad	0x47	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9798 (bl i2c_write)	RAW
+S0.065	test_lcd	0x29 (DT reg; driver uses client->addr)	0x85	0xae	0x01	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a97b4 (bl i2c_write)	RAW
+S0.066	test_lcd	0x29 (DT reg; driver uses client->addr)	0x85	0xae	0x11	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a97cc (bl i2c_write)	RAW
+S0.067	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a97e4 (bl i2c_write)	RAW
+S0.068	test_lcd	0x29 (DT reg; driver uses client->addr)	0x85	0xc0	0x01	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9800 (bl i2c_write)	RAW
+S0.069	test_lcd	0x29 (DT reg; driver uses client->addr)	0x85	0xb0	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9818 (bl i2c_write)	RAW
+S0.070	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xd0	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9830 (bl i2c_write)	RAW
+S0.071	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x00	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9848 (bl i2c_write)	RAW
+S0.072	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x02	0x08	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9864 (bl i2c_write)	RAW
+S0.073	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x08	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a987c (bl i2c_write)	RAW
+S0.074	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x0c	0x80	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9898 (bl i2c_write)	RAW
+S0.075	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x1c	0x80	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a98b0 (bl i2c_write)	RAW
+S0.076	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x24	0x70	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a98cc (bl i2c_write)	RAW
+S0.077	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x31	0x0a	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a98e8 (bl i2c_write)	RAW
+S0.078	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x25	0x90	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9904 (bl i2c_write)	RAW
+S0.079	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x2a	0x3a	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9920 (bl i2c_write)	RAW
+S0.080	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x21	0x4f	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a993c (bl i2c_write)	RAW
+S0.081	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x22	0xff	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9958 (bl i2c_write)	RAW
+S0.082	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x0a	0x02	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9974 (bl i2c_write)	RAW
+S0.083	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x38	0x02	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a998c (bl i2c_write)	RAW
+S0.084	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x39	0x04	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a99a8 (bl i2c_write)	RAW
+S0.085	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x3a	0x08	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a99c4 (bl i2c_write)	RAW
+S0.086	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x3b	0x10	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a99e0 (bl i2c_write)	RAW
+S0.087	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x3f	0x04	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a99fc (bl i2c_write)	RAW
+S0.088	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x40	0x08	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9a18 (bl i2c_write)	RAW
+S0.089	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x41	0x10	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9a34 (bl i2c_write)	RAW
+S0.090	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x42	0x60	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9a50 (bl i2c_write)	RAW
+S0.091	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x1e	0x01	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9a6c (bl i2c_write)	RAW
+S0.092	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x23	0x80	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9a88 (bl i2c_write)	RAW
+S0.093	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x2b	0x80	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9aa0 (bl i2c_write)	RAW
+S0.094	test_lcd	0x29 (DT reg; driver uses client->addr)	0xd0	0x26	0x97	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9abc (bl i2c_write)	RAW
+S0.095	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9ad8 (bl i2c_write)	RAW
+S0.096	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x03	0x7b	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9af4 (bl i2c_write)	RAW
+S0.097	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x03	0xff	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9b0c (bl i2c_write)	RAW
+S0.098	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9b28 (bl i2c_write)	RAW
+S0.099	test_lcd	0x29 (DT reg; driver uses client->addr)	0x87	0x19	0x31	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9b40 (bl i2c_write)	RAW
+S0.100	test_lcd	0x29 (DT reg; driver uses client->addr)	0x87	0x1a	0x36	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9b5c (bl i2c_write)	RAW
+S0.101	test_lcd	0x29 (DT reg; driver uses client->addr)	0x87	0x1b	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9b74 (bl i2c_write)	RAW
+S0.102	test_lcd	0x29 (DT reg; driver uses client->addr)	0x87	0x1c	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9b8c (bl i2c_write)	RAW
+S0.103	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9ba4 (bl i2c_write)	RAW
+S0.104	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x02	0x42	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9bc0 (bl i2c_write)	RAW
+S0.105	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x03	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9bd8 (bl i2c_write)	RAW
+S0.106	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x03	0x01	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9bf4 (bl i2c_write)	RAW
+S0.107	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9c0c (bl i2c_write)	RAW
+S0.108	test_lcd	0x29 (DT reg; driver uses client->addr)	0x87	0x0c	0x10	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9c28 (bl i2c_write)	RAW
+S0.109	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9c40 (bl i2c_write)	RAW
+S0.110	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfc	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9c5c (bl i2c_write)	RAW
+S0.111	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfd	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9c78 (bl i2c_write)	RAW
+S0.112	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9c90 (bl i2c_write)	RAW
+S0.113	test_lcd	0x29 (DT reg; driver uses client->addr)	0x87	0x0c	0x11	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9ca8 (bl i2c_write)	RAW
+S0.114	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x87	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9cc0 (bl i2c_write)	RAW
+S0.115	test_lcd	0x29 (DT reg; driver uses client->addr)	0x87	0x13	0x83	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9cdc (bl i2c_write)	RAW
+S0.116	test_lcd	0x29 (DT reg; driver uses client->addr)	0x87	0x14	0x41	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9cf8 (bl i2c_write)	RAW
+S0.117	test_lcd	0x29 (DT reg; driver uses client->addr)	0x87	0x16	0x0a	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9d14 (bl i2c_write)	RAW
+S0.118	test_lcd	0x29 (DT reg; driver uses client->addr)	0x87	0x18	0x0a	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9d30 (bl i2c_write)	RAW
+S0.119	test_lcd	0x29 (DT reg; driver uses client->addr)	0x87	0x19	0x33	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9d48 (bl i2c_write)	RAW
+S0.120	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9d60 (bl i2c_write)	RAW
+S0.121	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x11	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9d78 (bl i2c_write)	RAW
+S0.122	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x13	0x10	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9d94 (bl i2c_write)	RAW
+S0.123	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x14	0x0c	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9db0 (bl i2c_write)	RAW
+S0.124	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x14	0x08	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9dcc (bl i2c_write)	RAW
+S0.125	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x13	0x20	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9de8 (bl i2c_write)	RAW
+S0.126	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x82	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9e00 (bl i2c_write)	RAW
+S0.127	test_lcd	0x29 (DT reg; driver uses client->addr)	0x82	0x0e	0x25	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9e1c (bl i2c_write)	RAW
+S0.128	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa8	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9e34 (bl i2c_write)	RAW
+S0.129	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x24	0x50	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9e50 (bl i2c_write)	RAW
+S0.130	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x25	0x70	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9e6c (bl i2c_write)	RAW
+S0.131	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x27	0x50	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9e84 (bl i2c_write)	RAW
+S0.132	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x17	0x10	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9ea0 (bl i2c_write)	RAW
+S0.133	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa8	0x18	0x20	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9ebc (bl i2c_write)	RAW
+S0.134	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa0	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9ed8 (bl i2c_write)	RAW
+S0.135	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa0	0x00	0x08	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9ef4 (bl i2c_write)	RAW
+S0.136	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa0	0x01	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9f0c (bl i2c_write)	RAW
+S0.137	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9f24 (bl i2c_write)	RAW
+S0.138	test_lcd	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9f40 (bl i2c_write)	RAW
+S0.139	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9f58 (bl i2c_write)	RAW
+S0.140	test_lcd	0x29 (DT reg; driver uses client->addr)	0xac	0x00	0x20	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9f74 (bl i2c_write)	RAW
+S0.141	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9f90 (bl i2c_write)	RAW
+S0.142	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2a	0x01	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9fac (bl i2c_write)	RAW
+S0.143	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x80	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9fc8 (bl i2c_write)	RAW
+S0.144	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x01	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087a9fe4 (bl i2c_write)	RAW
+S0.145	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x0a	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa000 (bl i2c_write)	RAW
+S0.146	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa018 (bl i2c_write)	RAW
+S0.147	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa030 (bl i2c_write)	RAW
+S0.148	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2c	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa048 (bl i2c_write)	RAW
+S0.149	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa060 (bl i2c_write)	RAW
+S0.150	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x25	0x01	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa07c (bl i2c_write)	RAW
+S0.151	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x80	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa098 (bl i2c_write)	RAW
+S0.152	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x01	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa0b4 (bl i2c_write)	RAW
+S0.153	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x02	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa0d0 (bl i2c_write)	RAW
+S0.154	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa0e8 (bl i2c_write)	RAW
+S0.155	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa100 (bl i2c_write)	RAW
+S0.156	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2c	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa118 (bl i2c_write)	RAW
+S0.157	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa130 (bl i2c_write)	RAW
+S0.158	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x25	0x01	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa14c (bl i2c_write)	RAW
+S0.159	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x80	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa168 (bl i2c_write)	RAW
+S0.160	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x01	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa184 (bl i2c_write)	RAW
+S0.161	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x0a	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa1a0 (bl i2c_write)	RAW
+S0.162	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa1b8 (bl i2c_write)	RAW
+S0.163	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa1d0 (bl i2c_write)	RAW
+S0.164	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2c	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa1e8 (bl i2c_write)	RAW
+S0.165	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa200 (bl i2c_write)	RAW
+S0.166	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x25	0x01	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa21c (bl i2c_write)	RAW
+S0.167	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa234 (bl i2c_write)	RAW
+S0.168	test_lcd	0x29 (DT reg; driver uses client->addr)	0xac	0x00	0x60	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa250 (bl i2c_write)	RAW
+S0.169	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa268 (bl i2c_write)	RAW
+S0.170	test_lcd	0x29 (DT reg; driver uses client->addr)	0xa6	0x2a	0x00	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa280 (bl i2c_write)	RAW
+S0.171	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa29c (bl i2c_write)	RAW
+S0.172	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x07	0xfe	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa2b8 (bl i2c_write)	RAW
+S0.173	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x07	0xff	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa2d0 (bl i2c_write)	RAW
+S0.174	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x0a	0xfc	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa2ec (bl i2c_write)	RAW
+S0.175	test_lcd	0x29 (DT reg; driver uses client->addr)	0x81	0x0a	0xfe	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa30c (bl i2c_write)	RAW
+S0.176	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa324 (bl i2c_write)	RAW
+S0.177	test_lcd	0x29 (DT reg; driver uses client->addr)	0x85	0x1a	0x02	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa340 (bl i2c_write)	RAW
+S0.178	test_lcd	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa358 (bl i2c_write)	RAW
+S0.179	test_lcd	0x29 (DT reg; driver uses client->addr)	0xac	0x00	0x64	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa374 (bl i2c_write)	RAW
+S0.180	test_lcd	0x29 (DT reg; driver uses client->addr)	0xac	0x01	0x0a	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa38c (bl i2c_write)	RAW
+S0.181	test_lcd	0x29 (DT reg; driver uses client->addr)	0xac	0x0c	0x85	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa3a4 (bl i2c_write)	RAW
+S0.182	test_lcd	0x29 (DT reg; driver uses client->addr)	0xac	0x0c	0xc5	sysfs store '0' (straight-line inline sequence); always (skipped when g_client == NULL)	0xffffff80087aa3c0 (bl i2c_write)	RAW
+N.001	DpcdWrite	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a5800 (bl i2c_write)	RAW
+N.002	DpcdWrite	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x80 | ((addr >> 16) & 0x0f)	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a5828 (bl i2c_write)	RAW
+N.003	DpcdWrite	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	(u8)(addr >> 8)	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a5844 (bl i2c_write)	RAW
+N.004	DpcdWrite	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	(u8)addr	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a585c (bl i2c_write)	RAW
+N.005	DpcdWrite	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	0x00	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a5874 (bl i2c_write)	RAW
+N.006	DpcdWrite	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	data	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a588c (bl i2c_write)	RAW
+N.007	DpcdWrite	0x29 (DT reg; driver uses client->addr)	0xa6	0x2c	0x00	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a58a4 (bl i2c_write)	RAW
+N.008	DpcdWrite	0x29 (DT reg; driver uses client->addr)	0xa6	0x25	read	function has no caller (see method C22); after msleep(20) @0x7a58c0; value discarded	0xffffff80087a5918 (bl i2c_transfer)	RAW
+N.009	LT8911EX_ChipID	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a37e0 (bl i2c_write)	RAW
+N.010	LT8911EX_ChipID	0x29 (DT reg; driver uses client->addr)	0x81	0x08	0x7f	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a37fc (bl i2c_write)	RAW
+N.011	LT8911EX_ChipID	0x29 (DT reg; driver uses client->addr)	0x81	0x00	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a3850 (bl i2c_transfer)	RAW
+N.012	LT8911EX_ChipID	0x29 (DT reg; driver uses client->addr)	0x81	0x01	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a38d8 (bl i2c_transfer)	RAW
+N.013	LT8911EX_ChipID	0x29 (DT reg; driver uses client->addr)	0x81	0x02	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a3960 (bl i2c_transfer)	RAW
+N.014	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a62dc (bl i2c_write)	RAW
+N.015	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x82	function has no caller (see method C22); ScrambleMode != 0; else value 0x02 (path @0x7a63f0)	0xffffff80087a6304 (bl i2c_write)	RAW
+N.016	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	function has no caller (see method C22); ScrambleMode == 0 (path @0x7a63f0; write via 0x7a6304)	0xffffff80087a63f0 (mov w8,#0x2) then shared bl i2c_write	RAW
+N.017	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6320 (bl i2c_write)	RAW
+N.018	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0x7d	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a633c (bl i2c_write)	RAW
+N.019	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfd	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6358 (bl i2c_write)	RAW
+N.020	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6384 (bl i2c_write)	RAW
+N.021	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0x76	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a63dc (bl i2c_transfer)	RAW
+N.022	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0x77	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6470 (bl i2c_transfer)	RAW
+N.023	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	function has no caller (see method C22); Vtotal_read in (vtotal-5, vtotal+5) and flag_mipi_on == 0; then flag_mipi_on=1, printk "PCR reset"	0xffffff80087a64d4 (bl i2c_write)	RAW
+N.024	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x81	0x03	0x7b	function has no caller (see method C22); Vtotal_read in (vtotal-5, vtotal+5) and flag_mipi_on == 0; then flag_mipi_on=1, printk "PCR reset"	0xffffff80087a64f0 (bl i2c_write)	RAW
+N.025	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x81	0x03	0xff	function has no caller (see method C22); Vtotal_read in (vtotal-5, vtotal+5) and flag_mipi_on == 0; then flag_mipi_on=1, printk "PCR reset"	0xffffff80087a6508 (bl i2c_write)	RAW
+N.026	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa8	function has no caller (see method C22); Vtotal_read in (vtotal-5, vtotal+5) and flag_mipi_on == 0; then flag_mipi_on=1, printk "PCR reset"	0xffffff80087a6524 (bl i2c_write)	RAW
+N.027	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0xa8	0x2d	0x88	function has no caller (see method C22); Vtotal_read in (vtotal-5, vtotal+5) and flag_mipi_on == 0; then flag_mipi_on=1, printk "PCR reset"	0xffffff80087a6540 (bl i2c_write)	RAW
+N.028	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa8	function has no caller (see method C22); Vtotal_read outside (vtotal-5, vtotal+5); then flag_mipi_on=0	0xffffff80087a6560 (bl i2c_write)	RAW
+N.029	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0xa8	0x2d	0x8c	function has no caller (see method C22); Vtotal_read outside (vtotal-5, vtotal+5); then flag_mipi_on=0	0xffffff80087a657c (bl i2c_write)	RAW
+N.030	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xd0	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a65dc (bl i2c_write)	RAW
+N.031	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0xd0	0x87	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6634 (bl i2c_transfer)	RAW
+N.032	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6a18 (bl i2c_write)	RAW
+N.033	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x82	function has no caller (see method C22); ScrambleMode != 0; else value 0x02 (path @0x7a6b30)	0xffffff80087a6a40 (bl i2c_write)	RAW
+N.034	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	function has no caller (see method C22); ScrambleMode == 0 (path @0x7a6b30; write via 0x7a6a40)	0xffffff80087a6b30 (mov w8,#0x2) then shared bl i2c_write	RAW
+N.035	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6a5c (bl i2c_write)	RAW
+N.036	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0x7d	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6a78 (bl i2c_write)	RAW
+N.037	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfd	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6a94 (bl i2c_write)	RAW
+N.038	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xd0	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6ac8 (bl i2c_write)	RAW
+N.039	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0xd0	0x82	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6b1c (bl i2c_transfer)	RAW
+N.040	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0xd0	0x83	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6bb0 (bl i2c_transfer)	RAW
+N.041	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0xd0	0x85	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6c54 (bl i2c_transfer)	RAW
+N.042	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0xd0	0x86	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6cc8 (bl i2c_transfer)	RAW
+N.043	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6d20 (bl i2c_write)	RAW
+N.044	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0x76	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6d74 (bl i2c_transfer)	RAW
+N.045	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0x77	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6df4 (bl i2c_transfer)	RAW
+N.046	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	function has no caller (see method C22); Vtotal_read in (vtotal-5, vtotal+5) and flag_mipi_on == 0; then flag_mipi_on=1, printk "PCR reset"	0xffffff80087a6e80 (bl i2c_write)	RAW
+N.047	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x81	0x03	0x7b	function has no caller (see method C22); Vtotal_read in (vtotal-5, vtotal+5) and flag_mipi_on == 0; then flag_mipi_on=1, printk "PCR reset"	0xffffff80087a6e9c (bl i2c_write)	RAW
+N.048	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x81	0x03	0xff	function has no caller (see method C22); Vtotal_read in (vtotal-5, vtotal+5) and flag_mipi_on == 0; then flag_mipi_on=1, printk "PCR reset"	0xffffff80087a6eb4 (bl i2c_write)	RAW
+N.049	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa8	function has no caller (see method C22); Vtotal_read in (vtotal-5, vtotal+5) and flag_mipi_on == 0; then flag_mipi_on=1, printk "PCR reset"	0xffffff80087a6ed0 (bl i2c_write)	RAW
+N.050	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0xa8	0x2d	0x88	function has no caller (see method C22); Vtotal_read in (vtotal-5, vtotal+5) and flag_mipi_on == 0; then flag_mipi_on=1, printk "PCR reset"	0xffffff80087a6eec (bl i2c_write)	RAW
+N.051	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa8	function has no caller (see method C22); Vtotal_read outside (vtotal-5, vtotal+5); then flag_mipi_on=0	0xffffff80087a6f0c (bl i2c_write)	RAW
+N.052	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0xa8	0x2d	0x8c	function has no caller (see method C22); Vtotal_read outside (vtotal-5, vtotal+5); then flag_mipi_on=0	0xffffff80087a6f28 (bl i2c_write)	RAW
+N.053	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xd0	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6f84 (bl i2c_write)	RAW
+N.054	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0xd0	0x87	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6fd8 (bl i2c_transfer)	RAW
+X.001	lt8911exb_pm_suspend	-	-	-	lt8911exb_active = 0; no I2C access; later i2c_write/i2c_read return -1	system suspend (dev_pm_ops.suspend)	0xffffff80087a7754 (str wzr,[x8,#0xbd4])	RAW
+X.002	lt8911exb_pm_resume	-	-	-	lt8911exb_active = 1; no I2C access; no re-init	system resume (dev_pm_ops.resume)	0xffffff80087a7780 (str w9=1,[x8,#0xbd4])	RAW
+X.003	Reset_LT8911EXB	-	GPIO	chip_reset_gpio	0, msleep(100), 1, msleep(100)	chip_reset_gpio >= 0 (never true: .data -1); function has no caller	0xffffff80087a6994, 0xffffff80087a69a0, 0xffffff80087a69bc	RAW
+X.004	lt8911exb_store	-	GPIO	chip_reset_gpio	inlined reset before test_lcd ('0') / test_lcd_1080p ('1')	chip_reset_gpio >= 0 (never true)	0xffffff80087ab344, 0xffffff80087ab394	RAW

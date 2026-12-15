@@ -1,0 +1,88 @@
+file	line	row_id	col	new	rule	flag
+01_i2c_pmic/consumers_by_function.tsv	5	camera driver binding	3	The qcom,camera driver bound to camera@1 and camera@2 at capture time.	S4 article	
+01_i2c_pmic/consumers_by_function.tsv	10	touch	3	Touch controllers are on bus 1 (1-0014, 1-0038). No touch node has a pm8008 phandle.	S4 article, full sentence	
+01_i2c_pmic/consumers_by_function.tsv	13	haptics / flash	3	pm8008 has no haptics or flash child node. Camera flash nodes use other drivers (qcom,camera-flash, qcom,camera-gpio-flash).	S4 full sentence	
+01_i2c_pmic/dt_nodes.tsv	40	/soc/i2c@4a84000 (same bus)	5	also on bus 0; no supply properties	S1 co-resident->also on	
+01_i2c_pmic/feeds_next_items.tsv	3	step 3 backlight	2	Nothing. PM8008 has no PWM/LPG and only 2 GPIOs. Backlight enable "PMIC device 1 GPIO6" is on another PMIC. The kernel LPG node is pm6125@1 pwms@b300 (inputs/base_dtb0.dts:4794, disabled).	S4 articles	
+01_i2c_pmic/feeds_next_items.tsv	5	camss camera rails	2	L2P pm8008_l2 1.104 V = cam_vdig; L3P pm8008_l3 2.8 V = cam_vana; L5P pm8008_l5 2.8 V = cam_vaf, for camera@1 and camera@2. The parent of L1/L2 is S6A (PM6125 S6). The PM8008 reset is TLMM gpio49 high. I2C bus 0 (qupv3_se1, 100 kHz) must be available before the camera probe.	S4 articles, full sentences; S1 be up->be available	
+01_i2c_pmic/feeds_next_items.tsv	6	LT8911 driver supplies	2	This item gives no supply. LT8911EXB (0x29) shares I2C bus 0 with PM8008 (0x08/0x09). The two parts use the same bus pinctrl/clock setup.	S4 full sentences	
+01_i2c_pmic/part_identity.tsv	4	Revision of the part is v1.0 (major 1, minor 0).	1	The revision of the part is v1.0 (major 1, minor 0).	S4 article	
+01_i2c_pmic/part_identity.tsv	9	The runtime regmap dumps of 0-0008 and 0-0009 do not include the REVID peripheral. They show only registers 0x0000-0x0027, all 0x00 (dump truncated by head -40).	1	The runtime regmap dumps of 0-0008 and 0-0009 do not include the REVID peripheral. They show only registers 0x0000-0x0027, all 0x00 (head -40 truncated the dump).	S3 active voice	
+01_i2c_pmic/part_identity.tsv	11	i2c_pmic probe reported success twice (one per client).	1	The i2c_pmic probe reported success two times (one time for each client).	S1 twice->two times, per->for each; S4 article	
+01_i2c_pmic/part_identity.tsv	13	The part is not PMI632, PM6125, SMB1355 or another SPMI PMIC. SPMI bus shows only pm6125@0 and pm6125@1.	1	The part is not PMI632, PM6125, SMB1355 or another SPMI PMIC. The SPMI bus shows only pm6125@0 and pm6125@1.	S4 article	
+01_i2c_pmic/part_identity.tsv	15	Hardware reset voltages read back at boot: L2 1200000 uV, L5 1800000 uV, L6 2800000 uV, L7 2800000 uV (kernel then forces DT ranges). L1, L3, L4 boot values were in range (no message).	1	The kernel read back these hardware reset voltages at boot: L2 1200000 uV, L5 1800000 uV, L6 2800000 uV, L7 2800000 uV (the kernel then forces the DT ranges). The L1, L3 and L4 boot values were in range (no message).	S4 full sentence, articles	
+01_i2c_pmic/resources.tsv	14	PM8008 reset/enable line	3	pinctrl pm8008_active: gpio49, func gpio, pull-up, output-high, 2 mA; pm8008-chip probe applies it	S3 active voice	
+01_i2c_pmic/upstream_candidates.tsv	3	qcom,pm8008-regulator (L1-L7)	3	The upstream regulator names are ldo1..ldo7. The supplies are vdd-l1-l2, vdd-l3-l4, vdd-l5, vdd-l6, vdd-l7 (hyphen names).	S4 full sentences	
+01_i2c_pmic/upstream_candidates.tsv	4	vdd_l1_l2-supply = S6A (RPM SMD regulator)	3	The upstream RPM regulator node for SM6125 must supply vdd-l1-l2. The sources of vdd-l3-l4, vdd-l5, vdd-l6 and vdd-l7 are UNKNOWN (absent in the stock DT).	S2 noun cluster; S4 articles	
+01_i2c_pmic/upstream_candidates.tsv	5	qcom,pm8008-chip / pm8008-chip-en (MISC 0x900)	2	no separate node upstream; the qcom-pm8008 MFD / regulator handles the chip enable	S3 active voice	
+01_i2c_pmic/upstream_candidates.tsv	6	TLMM gpio49 output-high (pm8008_active)	3	The upstream binding has a reset-gpios property. The polarity of gpio49 is INFERENCE (stock drives it high).	S4 articles	
+01_i2c_pmic/upstream_candidates.tsv	8	summary interrupt	3	The stock DT has no PM8008 IRQ line. The TLMM pin for PM8008 INT is UNKNOWN. The upstream binding may need interrupts.	S1 require->need; S4 articles	
+01_i2c_pmic/upstream_candidates.tsv	9	qcom,qpnp-revid	3	An identity check is not needed upstream.	S4 article	
+01_i2c_pmic/upstream_candidates.tsv	10	temp-alarm (not in stock DT)	3	It is optional. The stock DT has none.	S4 full sentence, article	
+01_i2c_pmic/xbl_crosscheck.tsv	4	XBL DXE does not configure PM8008. PM8008 LDOs are first set by the kernel (dmesg "Bringing ... into ..." lines).	1	XBL DXE does not configure PM8008. The kernel sets the PM8008 LDOs for the first time (dmesg "Bringing ... into ..." lines).	S3 active voice	
+01_i2c_pmic/xbl_crosscheck.tsv	6	XBL DisplayDxe "PMIC device 1 LCDB" (+/-5.5 V, conditional) is not on PM8008. PM8008 has no LCDB peripheral in DT, and PmicDxe LCDB code (pm_lcdb.c) uses SPMI.	1	XBL DisplayDxe "PMIC device 1 LCDB" (+/-5.5 V, conditional) is not on PM8008. PM8008 has no LCDB peripheral in DT. The PmicDxe LCDB code (pm_lcdb.c) uses SPMI.	S4 one fact per sentence	
+01_i2c_pmic/xbl_crosscheck.tsv	8	Which part XBL calls "PMIC device 1" (PM6125 SID1 or another PMIC) is not resolved by this item.	1	This item does not find which part XBL calls "PMIC device 1" (PM6125 SID1 or another PMIC).	S1 resolve->find; S3 active voice	
+02_display_rails/feeds_next_items.tsv	4	LT8911 driver supplies	2	Stock node lt8911exb@29 on i2c@4a84000 (qupv3_se1) has no supply and no GPIO. Power candidates: TLMM 84 LDO enable (HIGH), L12A 1.8 V (INFERENCE), PM6125 GPIO2 dp_power (HIGH, function UNKNOWN), TLMM 95 (XBL HIGH, function UNKNOWN). Reset candidate: TLMM 90. The kernel bridge init runs only from dsi_panel_post_enable and skips the first call.	S4 article	
+02_display_rails/feeds_next_items.tsv	8	runtime GPIO level evidence	2	The hwscan TLMM lines show the mux function, not the level. The claim "TLMM 84/90/95/97 read low" has no support. A new level capture is necessary.	S1 required->necessary	
+02_display_rails/gpio_actions.tsv	2	TLMM 84 (qcom,platform-LDO17285v-en-gpio_evk)	4	UNKNOWN level. The capture shows out, function 0, 8 mA, pull-up; 400000.pinctrl:84 requested it. The number after out is the mux function, not the level.	S3 active voice; S4 article	
+02_display_rails/gpio_actions.tsv	2	TLMM 84 (qcom,platform-LDO17285v-en-gpio_evk)	5	Drive it HIGH from boot and keep it HIGH. Use a regulator-fixed with gpio enable (enable-active-high, regulator-boot-on) or a gpio-hog output-high. INFERENCE: the name says it enables an external LDO.	S4 articles/pronouns	
+02_display_rails/gpio_actions.tsv	3	TLMM 90 (qcom,platform-reset-gpio)	5	Use it as the LT8911EXB reset line (active low, normal state HIGH). Do not pulse it at probe while the splash is on. INFERENCE: XBL pulses it just before init_lt8911exb.	S1 live->on; S4 pronoun	
+02_display_rails/gpio_actions.tsv	4	TLMM 95	5	Leave it alone: do not reference it and do not reconfigure it. Its function is UNKNOWN. A gpio-hog output-high is an option only after a hardware check.	S4 full sentence	
+02_display_rails/gpio_actions.tsv	5	TLMM 97 (qcom,platform-bklight-en-gpio)	4	UNKNOWN level. The capture shows out, function 0, 8 mA, pull-up; 400000.pinctrl:97 requested it.	S3 active voice; S4 article	
+02_display_rails/gpio_actions.tsv	5	TLMM 97 (qcom,platform-bklight-en-gpio)	5	Use it as the backlight enable (active high), for example as enable-gpios of a pwm-backlight node. The details go to step 3.	S4 articles	
+02_display_rails/gpio_actions.tsv	6	PM6125 GPIO2 (qcom,dp-power-pmic-gpio = <&pm6125_gpios 2 1>, Linux gpio 1272)	3	No call found. DisplayDxe uses the PMIC GPIO protocol only at 0x1a8e0 (device 1, index 5). The power-up and power-down handlers find it but do not call it.	S1 locate->find	
+02_display_rails/gpio_actions.tsv	6	PM6125 GPIO2 (qcom,dp-power-pmic-gpio = <&pm6125_gpios 2 1>, Linux gpio 1272)	5	Drive it HIGH at boot (gpio-hog output-high in pm6125_gpios, or regulator-fixed enable). Its function is UNKNOWN (the name says DP power).	S4 full sentence, articles	
+02_display_rails/gpio_actions.tsv	8	TLMM 21 (qcom,platform-te-gpio)	5	It is not needed for the video-mode bridge path. Leave it alone. INFERENCE.	S4 full sentence	
+02_display_rails/gpio_actions.tsv	9	TLMM 86, TLMM 87	5	They are not in the display power path. Leave them to the LED and touch items.	S4 full sentences	
+02_display_rails/linux618_mapping.tsv	2	RPM SMD regulators (qcom,rpm-smd-regulator-resource ldoa N)	4	The upstream regulator driver for SMD RPM describes the PM6125 rails by name.	S2 noun cluster; S4 articles	
+02_display_rails/linux618_mapping.tsv	2	RPM SMD regulators (qcom,rpm-smd-regulator-resource ldoa N)	6	must be examined against the ACK tree	S1 verification->examine	
+02_display_rails/linux618_mapping.tsv	3	pm6125_l18 (ldoa 18)	6	must be examined against the ACK tree	S1 verification->examine	
+02_display_rails/linux618_mapping.tsv	4	pm6125_l12 (ldoa 12)	6	must be examined against the ACK tree	S1 verification->examine	
+02_display_rails/linux618_mapping.tsv	5	mdss_dsi0 vdda-1p2-supply	6	must be examined against the ACK tree	S1 verification->examine	
+02_display_rails/linux618_mapping.tsv	6	mdss_dsi0 refgen	4	The stock refgen resolves to dummy. There is nothing to write.	S4 article, full sentence	
+02_display_rails/linux618_mapping.tsv	6	mdss_dsi0 refgen	6	must be examined against the ACK tree	S1 verification->examine	
+02_display_rails/linux618_mapping.tsv	7	mdss_dsi_phy0 vdda-0p9 = pm6125_s5_level >= 256	4	Upstream SM6125 makes MX available through rpmpd, not through a regulator. It is UNKNOWN if the 14nm PHY on SM6125 also needs vcca-supply.	S1 expose->make available, whether->if	
+02_display_rails/linux618_mapping.tsv	7	mdss_dsi_phy0 vdda-0p9 = pm6125_s5_level >= 256	6	must be examined against the ACK tree	S1 verification->examine	
+02_display_rails/linux618_mapping.tsv	8	mdss_core_gdsc	4	The display clock controller supplies the MDSS GDSC upstream. A proxy vote is not needed if the splash handoff keeps it on.	S1 provide->supply	
+02_display_rails/linux618_mapping.tsv	8	mdss_core_gdsc	6	must be examined against the ACK tree	S1 verification->examine	
+02_display_rails/linux618_mapping.tsv	9	lab / ibb / LCDB	4	The stock kernel uses dummy lab/ibb. XBL does not enable LCDB. SPMI has no PMI632.	S4 article, full sentence	
+02_display_rails/linux618_mapping.tsv	10	TLMM 84 LDO17285v-en	4	The stock kernel drives it high and never drives it low.	S4 article	
+02_display_rails/linux618_mapping.tsv	11	TLMM 90 reset	6	the bridge binding must be examined against the ACK tree	S1 verification->examine	
+02_display_rails/linux618_mapping.tsv	12	TLMM 97 backlight enable	4	The stock kernel sets it after the reset sequence and clears it at power-off.	S4 article	
+02_display_rails/linux618_mapping.tsv	13	TLMM 95	4	Leave it alone. Its function is UNKNOWN.	S4 full sentences	
+02_display_rails/linux618_mapping.tsv	14	PM6125 GPIO2 dp_power	4	The stock kernel drives it high at probe. At runtime it is high.	S4 article, full sentence	
+02_display_rails/linux618_mapping.tsv	14	PM6125 GPIO2 dp_power	6	must be examined against the ACK tree (pm6125 gpio cell numbering)	S1 verification->examine	
+02_display_rails/linux618_mapping.tsv	15	LT8911EXB supplies	6	must be examined against the ACK tree	S1 verification->examine	
+02_display_rails/linux618_mapping.tsv	16	PM6125 regulator input supplies (vdd_* of the rpm node)	6	must be examined against the ACK tree	S1 verification->examine	
+02_display_rails/method.tsv	21	D19	5	input file dsi_panel_get.dis comes from: python3 -I bin/dis.py vmlinux54.elf kallsyms_54.map ffffff800879c358 0x1b88	S3 active voice	
+02_display_rails/method.tsv	23	D21	5	bin/dis.py made the input files drv_init.dis (ffffff800879e128 0x578) and post_enable.dis (ffffff80087a1270 0x160)	S3 active voice	
+02_display_rails/method.tsv	24	D22	5	input file dsi_all.dis comes from bin/dis.py ffffff8008770000 0x40000	S3 active voice	
+02_display_rails/method.tsv	73	NOTE	5	run.sh saves stdout+stderr for each id in <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/work_p02/out	S1 per->for each	
+02_display_rails/power_sequence.tsv	8	P07	6	DisplayDxe sets the TE input and releases the touch reset.	S4 full sentence	
+02_display_rails/power_sequence.tsv	10	P09	6	This is the first reset pulse.	S4 full sentence	
+02_display_rails/power_sequence.tsv	11	P10	6	The steps are LED power, I2C open and a long wait.	S4 full sentence	meaning-check
+02_display_rails/power_sequence.tsv	13	P12	6	This is the second reset pulse, from XML DisplayResetInfo.	S4 full sentence	
+02_display_rails/power_sequence.tsv	14	P13	6	Backlight path. The details go to step 3.	S4 article	
+02_display_rails/power_sequence.tsv	15	P14	6	This is the bridge reset pulse before init.	S4 full sentence	
+02_display_rails/power_sequence.tsv	22	K05	6	The kernel takes control of the votes on the XBL rails. It does not change TLMM 84/90/97.	S1 take over->take control of, touch->change	
+02_display_rails/power_sequence.tsv	26	K09	5	about 490 ms total	S1 ~->about	
+02_display_rails/rpm_regulators.tsv	2	pm6125_l12	13	kernel switches it (consumer: panel vddio through sde_dsi; camera cam_vio)	S3 active voice; S1 via->through	
+02_display_rails/rpm_regulators.tsv	3	pm6125_l18	13	kernel switches it; shared with UFS ref-clk and CSID, so on when UFS is on (INFERENCE)	S3 active voice; S1 whenever->when	
+02_display_rails/rpm_regulators.tsv	5	pm6125_s5_floor_level	13	display does not use it	S3 active voice	
+02_display_rails/rpm_regulators.tsv	6	pm6125_s5_level_ao	13	display does not use it	S3 active voice	
+02_display_rails/rpm_regulators.tsv	8	(XBL only) smpa5	14	XBL uses a different RPM resource and unit than the kernel.	S4 full sentence	
+02_display_rails/xbl_disp_prim.tsv	15	mode value meaning	3	The kernel RPM driver treats lsmd 7 as NORMAL and lsmd 4 as IDLE. This item uses the same meaning for SMPS ssmd 4/7 (INFERENCE, no SMPS decode).	S3 active voice	
+02_display_rails/xbl_disp_prim.tsv	25	compare: L18 voltage	3	XBL, kernel DT and runtime have the same voltage.	S4 full sentence	
+02_display_rails/xbl_disp_prim.tsv	26	compare: L18 mode	3	The kernel asks for a higher LDO mode than XBL.	S4 asks->asks for	
+02_display_rails/xbl_disp_prim.tsv	27	compare: MX / S5	3	XBL and the kernel use different RPM resources and units. It is UNKNOWN if 856 mV and level 256 are equivalent.	S4 full sentences	
+02_display_rails/xbl_disp_prim.tsv	28	compare: L12 (panel vddio)	3	XBL does not request L12 through disp_prim. It is UNKNOWN what turns L12 on before the kernel.	S4 sentence structure	
+01_i2c_pmic/upstream_candidates.tsv	2	qcom,i2c-pmic @0x08 + @0x09 (two DT nodes)	5	must be examined against the ACK tree / v6.18 source	S1 verification->examine	
+01_i2c_pmic/upstream_candidates.tsv	3	qcom,pm8008-regulator (L1-L7)	5	must be examined against the ACK tree / v6.18 source	S1 verification->examine	
+01_i2c_pmic/upstream_candidates.tsv	4	vdd_l1_l2-supply = S6A (RPM SMD regulator)	5	must be examined against the ACK tree / v6.18 source	S1 verification->examine	
+01_i2c_pmic/upstream_candidates.tsv	5	qcom,pm8008-chip / pm8008-chip-en (MISC 0x900)	5	must be examined against the ACK tree / v6.18 source	S1 verification->examine	
+01_i2c_pmic/upstream_candidates.tsv	6	TLMM gpio49 output-high (pm8008_active)	5	must be examined against the ACK tree / v6.18 source	S1 verification->examine	
+01_i2c_pmic/upstream_candidates.tsv	7	qcom,spmi-gpio @0xc000 (2 GPIOs)	5	must be examined against the ACK tree / v6.18 source	S1 verification->examine	
+01_i2c_pmic/upstream_candidates.tsv	8	summary interrupt	5	must be examined against the ACK tree / v6.18 source	S1 verification->examine	
+01_i2c_pmic/upstream_candidates.tsv	9	qcom,qpnp-revid	5	must be examined against the ACK tree / v6.18 source	S1 verification->examine	
+01_i2c_pmic/upstream_candidates.tsv	10	temp-alarm (not in stock DT)	5	must be examined against the ACK tree / v6.18 source	S1 verification->examine	
+01_i2c_pmic/upstream_candidates.tsv	11	camera consumers (msm_sensor qcom,camera)	5	must be examined against the ACK tree / v6.18 source	S1 verification->examine	

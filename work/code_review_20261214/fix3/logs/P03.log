@@ -1,0 +1,63 @@
+worktree status lines after reset: 0
+APPLY_CHECK_OK
+patch: /home/<VM-USER>/kernel/review/fix3-harness/fixwork/pc/0003-media-i2c-add-pr2000-and-lt8918.patch
+checkpatch_exit=1
+WARNING: added, moved or deleted file(s), does MAINTAINERS need updating?
+#55: 
+new file mode 100644
+
+WARNING: DT binding docs and includes should be a separate patch. See: Documentation/devicetree/bindings/submitting-patches.rst
+
+WARNING: DT compatible string vendor "techpoint" appears un-documented -- check ./Documentation/devicetree/bindings/vendor-prefixes.yaml
+#299: FILE: arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi:31:
++			compatible = "techpoint,pr2000";
+
+WARNING: DT compatible string vendor "techpoint" appears un-documented -- check ./Documentation/devicetree/bindings/vendor-prefixes.yaml
+#3331: FILE: drivers/media/i2c/pr2000.c:1685:
++	{ .compatible = "techpoint,pr2000" },
+
+
+NOTE: If any of the errors are false positives, please report
+      them to the maintainer, see CHECKPATCH in MAINTAINERS.
+patch_check_exit=0
+== second run without a reset (the script must refuse)
+refused: the paths of the patch 0003 are not in the HEAD state
+index entries staged in gen: 0
+commits after base: 0
+b6897de1395d21c1e3a9aa8a30f16aeaa2a32057fa4b313ae0ee2bef669bc29d  pc/0003-media-i2c-add-pr2000-and-lt8918.patch
+41ba8d9104bdd4e6e1040db280ecf36646d05a915647fdde41f49e2319a7bc28  pc/src/0003-media-i2c-add-pr2000-and-lt8918.patch
+== diff old patch, new patch
+50c50
+<  drivers/media/i2c/lt8918.c                    | 1201 ++++++++++++
+---
+>  drivers/media/i2c/lt8918.c                    | 1203 ++++++++++++
+52c52
+<  7 files changed, 3227 insertions(+)
+---
+>  7 files changed, 3229 insertions(+)
+434c434
+< index 000000000..f1806ed8c
+---
+> index 000000000..1e70cad2e
+437c437
+< @@ -0,0 +1,1201 @@
+---
+> @@ -0,0 +1,1203 @@
+1596,1597c1596,1599
+< + * the suspend callback of this device. Then the chip gets the stream start
+< + * sequence while it has its register values, as at a second stream start.
+---
+> + * the suspend callback of this device. Two conditions are possible. If zxw-io
+> + * did not suspend, the chip has its register values. Then the sequence runs
+> + * as at a second stream start. If zxw-io suspended, the reset line was low
+> + * and the chip has no register values. Then the sequence is necessary.
+diff_exit=1
+== git diff --stat=72 in gen with a temporary index (git read-tree HEAD; git add -N)
+ .../bindings/media/i2c/lontium,lt8918.yaml    |   93 +
+ .../bindings/media/i2c/techpoint,pr2000.yaml  |  104 +
+ .../boot/dts/qcom/gt6-camera-inputs.dtsi      |   92 +
+ drivers/media/i2c/Kconfig                     |   33 +
+ drivers/media/i2c/Makefile                    |    2 +
+ drivers/media/i2c/lt8918.c                    | 1203 ++++++++++++
+ drivers/media/i2c/pr2000.c                    | 1702 +++++++++++++++++
+ 7 files changed, 3229 insertions(+)

@@ -1,0 +1,88 @@
+ffffff80085f9e68: stp      x29, x30, [sp, #-0x50]!                  
+ffffff80085f9e6c: str      x25, [sp, #0x10]                         
+ffffff80085f9e70: mov      x29, sp                                  
+ffffff80085f9e74: stp      x24, x23, [sp, #0x20]                    
+ffffff80085f9e78: stp      x22, x21, [sp, #0x30]                    
+ffffff80085f9e7c: stp      x20, x19, [sp, #0x40]                    
+ffffff80085f9e80: ldr      w8, [x0, #0x44]                          
+ffffff80085f9e84: mov      w19, w3                                  
+ffffff80085f9e88: mov      x20, x2                                  
+ffffff80085f9e8c: mov      x21, x0                                  
+ffffff80085f9e90: mov      w22, w1                                  
+ffffff80085f9e94: cbz      w8, #0xffffff80085f9ef0                  
+ffffff80085f9e98: mov      w24, #0x6d62                             
+ffffff80085f9e9c: mov      w9, wzr                                  
+ffffff80085f9ea0: movk     w24, #0x7361, lsl #16                    
+ffffff80085f9ea4: b        #0xffffff80085f9eb4                      ; msm_bus_rpm_commit_arb+0x4c
+ffffff80085f9ea8: add      w9, w25, #1                              
+ffffff80085f9eac: cmp      w9, w8                                   
+ffffff80085f9eb0: b.hs     #0xffffff80085f9ef0                      
+ffffff80085f9eb4: ldr      x10, [x20]                               
+ffffff80085f9eb8: sxtw     x25, w9                                  
+ffffff80085f9ebc: add      x2, x10, w9, sxtw #4                     
+ffffff80085f9ec0: ldrb     w10, [x2]                                
+ffffff80085f9ec4: cbz      w10, #0xffffff80085f9ea8                 
+ffffff80085f9ec8: and      w3, w19, #1                              
+ffffff80085f9ecc: mov      w0, w22                                  
+ffffff80085f9ed0: mov      w1, w24                                  
+ffffff80085f9ed4: bl       #0xffffff80085f9fe8                      ; msm_bus_rpm_req+0x0
+ffffff80085f9ed8: ldr      x8, [x20]                                
+ffffff80085f9edc: cbnz     w0, #0xffffff80085f9f00                  
+ffffff80085f9ee0: lsl      x9, x25, #4                              
+ffffff80085f9ee4: strb     wzr, [x8, x9]                            
+ffffff80085f9ee8: ldr      w8, [x21, #0x44]                         
+ffffff80085f9eec: b        #0xffffff80085f9ea8                      ; msm_bus_rpm_commit_arb+0x40
+ffffff80085f9ef0: mov      w23, wzr                                 
+ffffff80085f9ef4: ldr      w8, [x21, #0x48]                         
+ffffff80085f9ef8: cbnz     w8, #0xffffff80085f9f2c                  
+ffffff80085f9efc: b        #0xffffff80085f9fa8                      ; msm_bus_rpm_commit_arb+0x140
+ffffff80085f9f00: add      x8, x8, x25, lsl #4                      
+ffffff80085f9f04: mov      w23, w0                                  
+ffffff80085f9f08: adrp     x0, #0xffffff8009953000                  
+ffffff80085f9f0c: adrp     x1, #0xffffff8009953000                  
+ffffff80085f9f10: add      x0, x0, #0xb0e                           ; =0xffffff8009953b0e 'AXI: %s(): RPM: Req fail: mas:%d, bw:%llu\n'
+ffffff80085f9f14: add      x1, x1, #0xb3b                           ; =0xffffff8009953b3b 'msm_bus_rpm_commit_arb'
+ffffff80085f9f18: ldr      w2, [x8, #4]                             
+ffffff80085f9f1c: ldr      x3, [x8, #8]                             
+ffffff80085f9f20: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085f9f24: ldr      w8, [x21, #0x48]                         
+ffffff80085f9f28: cbz      w8, #0xffffff80085f9fa8                  
+ffffff80085f9f2c: mov      w24, #0x7362                             
+ffffff80085f9f30: mov      w9, wzr                                  
+ffffff80085f9f34: movk     w24, #0x766c, lsl #16                    
+ffffff80085f9f38: b        #0xffffff80085f9f48                      ; msm_bus_rpm_commit_arb+0xe0
+ffffff80085f9f3c: add      w9, w25, #1                              
+ffffff80085f9f40: cmp      w9, w8                                   
+ffffff80085f9f44: b.hs     #0xffffff80085f9fa8                      
+ffffff80085f9f48: ldr      x10, [x20, #8]                           
+ffffff80085f9f4c: sxtw     x25, w9                                  
+ffffff80085f9f50: add      x2, x10, w9, sxtw #4                     
+ffffff80085f9f54: ldrb     w10, [x2]                                
+ffffff80085f9f58: cbz      w10, #0xffffff80085f9f3c                 
+ffffff80085f9f5c: and      w3, w19, #1                              
+ffffff80085f9f60: mov      w0, w22                                  
+ffffff80085f9f64: mov      w1, w24                                  
+ffffff80085f9f68: bl       #0xffffff80085f9fe8                      ; msm_bus_rpm_req+0x0
+ffffff80085f9f6c: ldr      x8, [x20, #8]                            
+ffffff80085f9f70: mov      w23, w0                                  
+ffffff80085f9f74: cbnz     w0, #0xffffff80085f9f88                  
+ffffff80085f9f78: lsl      x9, x25, #4                              
+ffffff80085f9f7c: strb     wzr, [x8, x9]                            
+ffffff80085f9f80: ldr      w8, [x21, #0x48]                         
+ffffff80085f9f84: b        #0xffffff80085f9f3c                      ; msm_bus_rpm_commit_arb+0xd4
+ffffff80085f9f88: add      x8, x8, x25, lsl #4                      
+ffffff80085f9f8c: adrp     x0, #0xffffff8009953000                  
+ffffff80085f9f90: adrp     x1, #0xffffff8009953000                  
+ffffff80085f9f94: add      x0, x0, #0xb52                           ; =0xffffff8009953b52 'AXI: %s(): RPM: Req fail: slv:%d, bw:%llu\n'
+ffffff80085f9f98: add      x1, x1, #0xb3b                           ; =0xffffff8009953b3b 'msm_bus_rpm_commit_arb'
+ffffff80085f9f9c: ldr      w2, [x8, #4]                             
+ffffff80085f9fa0: ldr      x3, [x8, #8]                             
+ffffff80085f9fa4: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085f9fa8: mov      w0, w23                                  
+ffffff80085f9fac: ldr      x25, [sp, #0x10]                         
+ffffff80085f9fb0: ldp      x20, x19, [sp, #0x40]                    
+ffffff80085f9fb4: ldp      x22, x21, [sp, #0x30]                    
+ffffff80085f9fb8: ldp      x24, x23, [sp, #0x20]                    
+ffffff80085f9fbc: ldp      x29, x30, [sp], #0x50                    
+ffffff80085f9fc0: ret                                               
+ffffff80085f9fc4: nop                                               

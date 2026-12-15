@@ -1,0 +1,50 @@
+category	item	value	details	evidence
+driver	platform_driver	pr2000_driver	name "zxw_pr2000"; probe zxw_pr2000_probe; no remove; pm zxw_pr2000_dev_pm_ops	d 0xffffff800a14d028 (+0x00 probe reloc 0xffffff8008bb6ed0; +0x28 name reloc 0xffffff8009a31930; +0x50 of_match reloc 0xffffff80095fec30; +0x90 pm reloc 0xffffff80095fedc0)
+driver	of_match	"zxw,pr2000"	single entry + sentinel; data NULL	r 0xffffff80095fec30 (compatible at +0x40)
+driver	initcall	zxw_pr2000_init level 6	__platform_driver_register(&pr2000_driver, NULL)	0xffffff8009c5dda8; __initcall_zxw_pr2000_init6 0xffffff8009ce0388
+driver	exit	zxw_pr2000_exit	empty (ret)	0xffffff8009c8cab0
+pm	dev_pm_ops	suspend/resume/freeze/thaw/poweroff/restore	zxw_pr2000_suspend (+0x10,+0x20,+0x30), zxw_pr2000_resume (+0x18,+0x28,+0x38)	r 0xffffff80095fedc0 (.rela.dyn relocations)
+pm	zxw_pr2000_suspend	reset GPIO raw 0; signal_value=0; user_setting_signal=0; bak=0	only if pr2000_reset_gpio > 0	0xffffff8008bb6760
+pm	zxw_pr2000_resume	reset GPIO raw 1; reset_pr2000(); signal_value=0; last_valid_signal=0; is_first_init=0; msleep(50)	BL reset_pr2000 at 0xffffff8008bb67dc	0xffffff8008bb67b8
+dt_prop	pr2000-reset-gpio	of_get_named_gpio_flags(pdev->dev.of_node, "pr2000-reset-gpio", 0, NULL)	pdev+0x288 = dev.of_node; string 0xffffff8009a31949; invalid (>=0x500 unsigned) -> printk "gpio %d not specified"	0xffffff8008bb6f60..0xffffff8008bb6f94
+gpio	pr2000_reset_gpio	runtime value from DT: tlmm gpio 115 (0x73), flags 0x01	base_dtb0.dts /pr2000 pr2000-reset-gpio = <0x9d 0x73 0x01>; 0x9d = tlmm pinctrl@400000 phandle. Driver ignores the flag (raw value API)	base_dtb0.dts lines 14798-14802 and 6072-6082; D 0xffffff800a14cfe0 default -1
+gpio	direction	gpio_direction_output(gpio, 1) at probe; on error printk + gpio_free + gpio=-1	no gpio_request() call in this object (call list method.tsv)	0xffffff8008bb6fa0..0xffffff8008bb6fc8
+gpio	reset_pr2000 sequence	raw 1, msleep(50), raw 0, msleep(100), raw 1, msleep(50)	only if gpio > 0; gpiod_set_raw_value_cansleep(gpio_to_desc())	0xffffff8008bb1560 (msleep at 0xffffff8008bb159c/15b4/15cc)
+delay	get_pr2000_signal	msleep(40)	when vin_channel != channal_bak	0xffffff8008bb5ff8
+delay	check_pr2000_signal	msleep(30) after REG_INIT_ARRAY; msleep(30) before re-detect	is_first_init==0 / signal change	0xffffff8008bb63f8, 0xffffff8008bb6430
+delay	i2c_write_array	msm_camera_i2c_reg_setting.delay = 2	per-entry delay 0 (kzalloc)	stack store 0xffffff8008bb1958
+regulator	none	-	no regulator_* call in this object; power comes from msm_sensor (qcom,camera node supplies)	call list (method.tsv step calls)
+clock	none	-	no clk_* call in this object; MCLK from msm_sensor qcom,camera node	call list (method.tsv step calls)
+sysfs	/sys/camera_status/camera_status	0664; show = user_setting_signal ? user_setting_signal : signal_value ("%d\n"); store = no-op returns count	kobject_create_and_add("camera_status", NULL) => /sys/camera_status	d 0xffffff800a14d0d8; show 0xffffff8008bb7028; store 0xffffff8008bb7078
+sysfs	/sys/pr2000/pr2000	0664; show runs check_pr2000_signal and prints signal_value; 101 if signal_overflow_value!=0; 0 if sof_freeze!=0 (both reset to 0)	store commands: a<hh> c<d> r s v<d> w<rr>?<dd> <hh> (see pr2000_reconstructed.c)	d 0xffffff800a14cfe8; show 0xffffff8008bb6818; store 0xffffff8008bb68f8
+sysfs	/sys/pr2000/camera_cbsh	0664; show "0x%x\n" of page1 regs 0x20..0x23 (big-endian); store decimal -> write page1 0x20..0x23 when nonzero	read_seq 4 bytes	d 0xffffff800a14d008; show 0xffffff8008bb6ce8; store 0xffffff8008bb6dc0
+sysfs	<s_ctrl->pdev->dev.kobj>/pr2000 and /camera_cbsh	same attributes, added by init_sensor_pr2000 to the qcom,camera platform device kobject	*(s_ctrl+0)+0x20 = &pdev->dev.kobj	0xffffff8008bb1a30
+sysfs	signal codes	0 none, 1 NTSC, 2 PAL, 3 AHD 720P25, 4 AHD 1080P25, 5 AHD 720P60, 6 AHD 1080P30, 7 AHD 720P30, 8 PAL60, 101 ISP overflow	codes from get_pr2000_signal and check_pr2000_signal string table	0xffffff8008bb5fb8; strings 0xffffff8009a3161c..0xffffff8009a31723; 0x65 at pr2000_show
+chardev	none	-	no chrdev/misc registration in this object	call list (method.tsv step calls)
+ioctl	none	-	no ioctl in this object	call list
+bus	path	msm_sensor CCI (qcom,cci@5c0c000) when s_ctrl->sensor_device_type==1, else QUP i2c (msm_camera_qup_*)	icci_smbus_read/write_byte_data branch on *(s_ctrl+0x10)==1; msm_sensor_driver_platform_probe stores 1 at +0x10	0xffffff8008bb8b90, 0xffffff8008bb8e40; 0xffffff8008bae4a0
+bus	binding to msm_sensor	init_sensor_pr2000(s_ctrl) from msm_sensor_driver_probe when slave_info->sensor_id (+0xb2) == 0x2000; first time only (pr2000_probe_times)	s_ctrl = g_sctrl[slave_info->camera_id (+0xa0)] (g_sctrl 0xffffff800a2df598)	BL 0xffffff8008bad0f8; cmp 0xffffff8008bad0e0
+bus	sensor_name	"ov5675"	msm_sensor_match_id: name "ov5675" returns 0 without chip-ID read when pr2000_match==1; sets pr2000_match=1 after a good ID read	0xffffff8008baf170; string 0xffffff8009a30ae7
+bus	i2c slave address	UNKNOWN	comes from userspace msm_camera_sensor_slave_info.slave_addr (msm_sensor_driver_probe copy_from_user); not in vmlinux or DT	msm_sensor_driver_probe 0xffffff8008bacb98
+bus	CCI master	UNKNOWN which node; candidates qcom,camera@1 (cci-master 1) and qcom,camera@2 (cci-master 0)	camera_id from userspace selects g_sctrl[] entry; qcom,camera@1 has pinctrl cam_sensor_pr2000_active (gpio115)	ov2.dts lines 5219-5251
+bus	register addr/data width	BYTE address, BYTE data	icci_* pass MSM_CAMERA_I2C_BYTE_DATA (1); i2c_write_array setting addr_type 1 data_type 1	mov w3,#1 at 0xffffff8008bb8c54 (cci_read) and 0xffffff8008bb8ef4 (cci_write); setting 0xffffff8008bb1954
+bus	page register	0xff	{0xff,page} entries in tables; dump strings page0:/page1:	0xffffff8009a30fcc, 0xffffff8009a30fd6
+lock	i2c_operation	mutex around each byte access and each table write	b 0xffffff800a2df698; __mutex_init in probe	0xffffff8008bb6fe4
+lock	file_operation	mutex around pr2000_show / pr2000_store	b 0xffffff800a2df6d0	0xffffff8008bb7000
+external	gpio_to_desc	6 calls	first 0xffffff8008bb1588	method.tsv calls
+external	gpiod_set_raw_value_cansleep	5 calls	first 0xffffff8008bb1590	method.tsv calls
+external	gpiod_direction_output_raw	1	0xffffff8008bb6fa8	method.tsv calls
+external	gpio_free	1	0xffffff8008bb6fc0	method.tsv calls
+external	of_get_named_gpio_flags	1	0xffffff8008bb6f74	method.tsv calls
+external	msleep	7	first 0xffffff8008bb159c	method.tsv calls
+external	mutex_lock / mutex_unlock / __mutex_init	264 / 264 / 2	first 0xffffff8008bb1634	method.tsv calls
+external	__kmalloc / kfree	1 / 2	0xffffff8008bb1900 / 0xffffff8008bb199c	method.tsv calls
+external	kobject_create_and_add / kobject_del / sysfs_create_file_ns	2 / 5 / 5	0xffffff8008bb6eec / 0xffffff8008bb1a78 / 0xffffff8008bb1a6c	method.tsv calls
+external	sprintf / strlen / printk	5 / 3 / 286	0xffffff8008bb6868 / 0xffffff8008bb68e8 / 0xffffff8008bb1574	method.tsv calls
+external	__platform_driver_register	1	0xffffff8009c5ddbc	init.dis
+external	icci_smbus_read_byte_data / icci_smbus_read_bytes_data / icci_smbus_write_byte_data	245 / 2 / 16	shared helper (../lt8918/icci_reconstructed.c)	0xffffff8008bb1648 / 0xffffff8008bb17a8 / 0xffffff8008bb16c8
+external	init_cci_i2c_dev / release_cci_i2c_dev	1 / 1	shared helper	0xffffff8008bb1964 / 0xffffff8008bb1988
+external	sensor_i2c_client->i2c_func_tbl->i2c_write_table	indirect call (+0x20)	msm_camera_cci_i2c_write_table or qup variant (func table set by msm_sensor)	0xffffff8008bb1970..0xffffff8008bb197c
+external_global	sof_freeze	read+cleared by pr2000_show	written by msm_private_ioctl (str at 0xffffff8008b8cec8)	B 0xffffff800a2def20
+external_global	signal_overflow_value	read+cleared by pr2000_show	written by msm_isp_process_irq (str at 0xffffff8008bd6d74); also read by lt9211c_show	B 0xffffff800a2dfa78
+external_global	pr2000_match	set by msm_sensor_match_id	not read in this object	b 0xffffff800a2df670

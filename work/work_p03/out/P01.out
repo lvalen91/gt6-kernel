@@ -1,0 +1,127 @@
+  4505				interrupt-controller;
+  4506				#interrupt-cells = <0x04>;
+  4507				cell-index = <0x00>;
+  4508				phandle = <0x228>;
+  4509	
+  4510				qcom,pm6125@0 {
+  4511					compatible = "qcom,spmi-pmic";
+  4512					reg = <0x00 0x00>;
+  4513					#address-cells = <0x01>;
+  4514					#size-cells = <0x01>;
+  4515	
+  4695					pm6125_gpios: pinctrl@c000 {
+  4696						compatible = "qcom,spmi-gpio";
+  4697						reg = <0xc000 0x900>;
+  4698						interrupts = <0x00 0xc0 0x00 0x00 0x00 0xc1 0x00 0x00 0x00 0xc2 0x00 0x00 0x00 0xc3 0x00 0x00 0x00 0xc4 0x00 0x00 0x00 0xc5 0x00 0x00 0x00 0xc6 0x00 0x00 0x00 0xc7 0x00 0x00 0x00 0xc8 0x00 0x00>;
+  4699						interrupt-names = "pm6125_gpio1", "pm6125_gpio2", "pm6125_gpio3", "pm6125_gpio4", "pm6125_gpio5", "pm6125_gpio6", "pm6125_gpio7", "pm6125_gpio8", "pm6125_gpio9";
+  4700						gpio-controller;
+  4701						#gpio-cells = <0x02>;
+  4702						phandle = <0x22c>;
+  4703	
+  4704						tasha_mclk {
+  4705	
+  4706							tasha_mclk_default: tasha_mclk_default {
+  4707								pins = "gpio1";
+  4708								function = "func1";
+  4709								qcom,drive-strength = <0x02>;
+  4710								power-source = <0x00>;
+  4711								bias-disable;
+  4712								output-low;
+  4713								phandle = <0x22d>;
+  4714							};
+  4715						};
+  4716	
+  4717						dp_power_set {
+  4718	
+  4719							dp_power_default: dp_power_default {
+  4720								pins = "gpio2";
+  4721								function = "normal";
+  4722								power-source = <0x00>;
+  4723								output-low;
+  4724								bias-pull-up;
+  4725								input-disable;
+  4726								phandle = <0x22e>;
+  4727							};
+  4728						};
+  4729	
+  4730						camera_therm {
+  4731	
+  4732							camera_therm_default: camera_therm_default {
+  4733								phandle = <0x86>;
+  4734							};
+  4735						};
+  4736	
+  4737						emmc_therm {
+  4738	
+  4739							emmc_therm_default: emmc_therm_default {
+  4740								pins = "gpio6";
+  4741								bias-high-impedance;
+  4742								phandle = <0x87>;
+  4743							};
+  4744						};
+  4745					};
+  4746	
+  4747					pm6125_rtc: qcom,pm6125_rtc {
+  4748						compatible = "qcom,qpnp-rtc";
+  4749						#address-cells = <0x01>;
+  4750						#size-cells = <0x01>;
+  4751						qcom,qpnp-rtc-write = <0x00>;
+  4752						qcom,qpnp-rtc-alarm-pwrup = <0x00>;
+  4753						phandle = <0x22f>;
+  4754	
+  4755						qcom,pm6125_rtc_rw@6000 {
+  4756							reg = <0x6000 0x100>;
+  4757						};
+  4758	
+  4759						qcom,pm6125_rtc_alarm@6100 {
+  4760							reg = <0x6100 0x100>;
+  4761							interrupts = <0x00 0x61 0x01 0x00>;
+  4762						};
+  4763					};
+  4764	
+  4765					pm6125_adc_tm_iio: adc_tm@3400 {
+  4766						compatible = "qcom,adc-tm5-iio";
+  4767						reg = <0x3400 0x100>;
+  4768						#thermal-sensor-cells = <0x01>;
+  4769						#address-cells = <0x01>;
+  4770						#size-cells = <0x00>;
+  4771						io-channels = <0x88 0x52 0x88 0x54>;
+  4772						phandle = <0x25>;
+  4773	
+  4774						camera_flash_therm {
+  4775							reg = <0x52>;
+  4776							qcom,ratiometric;
+  4777							qcom,hw-settle-time = <0xc8>;
+  4778						};
+  4779	
+  4780						emmc_ufs_therm {
+  4781							reg = <0x54>;
+  4782							qcom,ratiometric;
+  4783							qcom,hw-settle-time = <0xc8>;
+  4784						};
+  4785					};
+  4786				};
+  4787	
+  4788				qcom,pm6125@1 {
+  4789					compatible = "qcom,spmi-pmic";
+  4790					reg = <0x01 0x00>;
+  4791					#address-cells = <0x01>;
+  4792					#size-cells = <0x01>;
+  4793	
+  4794					pm6125_pwm: qcom,pwms@b300 {
+  4795						status = "disabled";
+  4796						compatible = "qcom,pwm-lpg";
+  4797						reg = <0xb300 0x100>;
+  4798						reg-names = "lpg-base";
+  4799						qcom,num-lpg-channels = <0x01>;
+  4800						#pwm-cells = <0x02>;
+  4801						phandle = <0x230>;
+  4802					};
+  4803				};
+  4804			};
+  4805	
+  4806			qcom,rmtfs_sharedmem@0 {
+  4807				compatible = "qcom,sharedmem-uio";
+  4808				reg = <0x00 0x200000>;
+  4809				reg-names = "rmtfs";
+  4810				qcom,client-id = <0x01>;

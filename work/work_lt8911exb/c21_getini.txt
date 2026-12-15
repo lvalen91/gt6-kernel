@@ -1,0 +1,292 @@
+
+/Volumes/stuff/projects/GT6_capture_20261209/software/re_drivers/inputs/vmlinux54.elf:	file format elf64-littleaarch64
+
+Disassembly of section .kernel:
+
+ffffff80088b57e0 <reset_camera2>:
+ffffff80088b5800:      	mov	w1, wzr
+ffffff80088b5804:      	bl	0xffffff8008535c30 <gpiod_set_raw_value_cansleep>
+ffffff80088b5808:      	mov	w19, #0x64      // =100
+ffffff80088b580c:      	mov	w0, w19
+ffffff80088b5810:      	bl	0xffffff8008163100 <msleep>
+ffffff80088b5814:      	ldr	w0, [x20, #0xd8]
+ffffff80088b5818:      	bl	0xffffff8008532a18 <gpio_to_desc>
+ffffff80088b581c:      	mov	w1, #0x1        // =1
+ffffff80088b5820:      	bl	0xffffff8008535c30 <gpiod_set_raw_value_cansleep>
+ffffff80088b5824:      	mov	w0, w19
+ffffff80088b5828:      	bl	0xffffff8008163100 <msleep>
+ffffff80088b582c:      	ldp	x20, x19, [sp, #0x10]
+ffffff80088b5830:      	ldp	x29, x30, [sp], #0x20
+ffffff80088b5834:      	ret
+
+ffffff80088b5838 <set_usb_hub_switch>:
+ffffff80088b5838:      	stp	x29, x30, [sp, #-0x20]!
+ffffff80088b583c:      	stp	x20, x19, [sp, #0x10]
+ffffff80088b5840:      	mov	x29, sp
+ffffff80088b5844:      	adrp	x20, 0xffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b5848:      	mov	w19, w0
+ffffff80088b584c:      	adrp	x0, 0xffffff80099bc000 <a6xx_gmu_dtcm_registers+0xb070>
+ffffff80088b5850:      	mov	w2, w19
+ffffff80088b5854:      	add	x0, x0, #0xd74
+ffffff80088b5858:      	ldr	w1, [x20, #0xe8]
+ffffff80088b585c:      	bl	0xffffff8008142ee8 <printk>
+ffffff80088b5860:      	ldr	w0, [x20, #0xe8]
+ffffff80088b5864:      	cmp	w0, #0x1
+ffffff80088b5868:      	b.lt	0xffffff80088b5878 <set_usb_hub_switch+0x40>
+ffffff80088b586c:      	bl	0xffffff8008532a18 <gpio_to_desc>
+ffffff80088b5870:      	mov	w1, w19
+ffffff80088b5874:      	bl	0xffffff8008535c30 <gpiod_set_raw_value_cansleep>
+ffffff80088b5878:      	ldp	x20, x19, [sp, #0x10]
+ffffff80088b587c:      	ldp	x29, x30, [sp], #0x20
+ffffff80088b5880:      	ret
+ffffff80088b5884:      	nop
+
+ffffff80088b5888 <set_wakeup_state>:
+ffffff80088b5888:      	stp	x29, x30, [sp, #-0x20]!
+ffffff80088b588c:      	str	x19, [sp, #0x10]
+ffffff80088b5890:      	mov	x29, sp
+ffffff80088b5894:      	adrp	x8, 0xffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b5898:      	ldr	w8, [x8, #0xec]
+ffffff80088b589c:      	cmp	w8, #0x1
+ffffff80088b58a0:      	b.lt	0xffffff80088b58b8 <set_wakeup_state+0x30>
+ffffff80088b58a4:      	mov	w19, w0
+ffffff80088b58a8:      	mov	w0, w8
+ffffff80088b58ac:      	bl	0xffffff8008532a18 <gpio_to_desc>
+ffffff80088b58b0:      	mov	w1, w19
+ffffff80088b58b4:      	bl	0xffffff8008535c30 <gpiod_set_raw_value_cansleep>
+ffffff80088b58b8:      	ldr	x19, [sp, #0x10]
+ffffff80088b58bc:      	ldp	x29, x30, [sp], #0x20
+ffffff80088b58c0:      	ret
+ffffff80088b58c4:      	nop
+
+ffffff80088b58c8 <setTouchKeyData>:
+ffffff80088b58c8:      	stp	x29, x30, [sp, #-0x10]!
+ffffff80088b58cc:      	mov	x29, sp
+ffffff80088b58d0:      	adrp	x9, 0xffffff800a2b5000 <hash_table+0x14a0>
+ffffff80088b58d4:      	mov	w3, w2
+ffffff80088b58d8:      	mov	w8, w0
+ffffff80088b58dc:      	mov	w2, w1
+ffffff80088b58e0:      	ldr	w10, [x9, #0xc98]
+ffffff80088b58e4:      	cbnz	w0, 0xffffff80088b58f4 <setTouchKeyData+0x2c>
+ffffff80088b58e8:      	tbz	w10, #0x1f, 0xffffff80088b58f4 <setTouchKeyData+0x2c>
+ffffff80088b58ec:      	ldp	x29, x30, [sp], #0x10
+ffffff80088b58f0:      	ret
+ffffff80088b58f4:      	adrp	x11, 0xffffff800a2b5000 <hash_table+0x14a0>
+ffffff80088b58f8:      	orr	w10, w10, #0x80000000
+ffffff80088b58fc:      	orr	w12, w3, w2, lsl #16
+ffffff80088b5900:      	cmp	w8, #0x0
+ffffff80088b5904:      	csel	w4, w10, w12, eq
+ffffff80088b5908:      	ldr	w11, [x11, #0xc88]
+ffffff80088b590c:      	str	w4, [x9, #0xc98]
+ffffff80088b5910:      	cmp	w11, #0x8
+ffffff80088b5914:      	b.ne	0xffffff80088b5928 <setTouchKeyData+0x60>
+ffffff80088b5918:      	adrp	x0, 0xffffff80099bc000 <a6xx_gmu_dtcm_registers+0xb070>
+ffffff80088b591c:      	mov	w1, w8
+ffffff80088b5920:      	add	x0, x0, #0xdaa
+ffffff80088b5924:      	bl	0xffffff8008142ee8 <printk>
+ffffff80088b5928:      	adrp	x0, 0xffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b592c:      	adrp	x8, 0xffffff800a2b5000 <hash_table+0x14a0>
+ffffff80088b5930:      	mov	w9, #0x1        // =1
+ffffff80088b5934:      	add	x0, x0, #0xf8
+ffffff80088b5938:      	mov	w1, #0x1        // =1
+ffffff80088b593c:      	mov	w2, #0x1        // =1
+ffffff80088b5940:      	str	w9, [x8, #0xc94]
+ffffff80088b5944:      	bl	0xffffff8008123cc0 <__wake_up_sync>
+ffffff80088b5948:      	ldp	x29, x30, [sp], #0x10
+ffffff80088b594c:      	ret
+
+ffffff80088b5950 <zxw_io_report_event>:
+ffffff80088b5950:      	sub	sp, sp, #0x50
+ffffff80088b5954:      	stp	x29, x30, [sp, #0x20]
+ffffff80088b5958:      	add	x29, sp, #0x20
+ffffff80088b595c:      	str	x21, [sp, #0x30]
+ffffff80088b5960:      	stp	x20, x19, [sp, #0x40]
+ffffff80088b5964:      	adrp	x8, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80088b5968:      	mov	w19, #0xc0      // =192
+ffffff80088b596c:      	mov	x3, x1
+ffffff80088b5970:      	movk	w19, #0x140, lsl #16
+ffffff80088b5974:      	adrp	x1, 0xffffff80099bc000 <a6xx_gmu_dtcm_registers+0xb070>
+ffffff80088b5978:      	mov	x2, x0
+ffffff80088b597c:      	ldr	x8, [x8, #0xf08]
+ffffff80088b5980:      	add	x1, x1, #0xdcd
+ffffff80088b5984:      	mov	w0, w19
+ffffff80088b5988:      	stur	x8, [x29, #-0x8]
+ffffff80088b598c:      	bl	0xffffff80084eca08 <kasprintf>
+ffffff80088b5990:      	adrp	x21, 0xffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b5994:      	mov	x20, x0
+ffffff80088b5998:      	add	x21, x21, #0x110
+ffffff80088b599c:      	mov	w1, w19
+ffffff80088b59a0:      	stp	x20, xzr, [sp, #0x8]
+ffffff80088b59a4:      	ldr	x8, [x21, #0x30]
+ffffff80088b59a8:      	add	x0, x8, #0x10
+ffffff80088b59ac:      	bl	0xffffff80091dc230 <kobject_get_path>
+ffffff80088b59b0:      	mov	x2, x0
+ffffff80088b59b4:      	adrp	x0, 0xffffff80099bc000 <a6xx_gmu_dtcm_registers+0xb070>
+ffffff80088b59b8:      	add	x0, x0, #0xdde
+ffffff80088b59bc:      	mov	x1, x20
+ffffff80088b59c0:      	bl	0xffffff8008142ee8 <printk>
+ffffff80088b59c4:      	ldr	x8, [x21, #0x30]
+ffffff80088b59c8:      	add	x2, sp, #0x8
+ffffff80088b59cc:      	mov	w1, #0x2        // =2
+ffffff80088b59d0:      	add	x0, x8, #0x10
+ffffff80088b59d4:      	bl	0xffffff80091ddde0 <kobject_uevent_env>
+ffffff80088b59d8:      	adrp	x9, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80088b59dc:      	ldur	x8, [x29, #-0x8]
+ffffff80088b59e0:      	ldr	x9, [x9, #0xf08]
+ffffff80088b59e4:      	cmp	x9, x8
+ffffff80088b59e8:      	b.ne	0xffffff80088b5a00 <zxw_io_report_event+0xb0>
+ffffff80088b59ec:      	ldp	x20, x19, [sp, #0x40]
+ffffff80088b59f0:      	ldr	x21, [sp, #0x30]
+ffffff80088b59f4:      	ldp	x29, x30, [sp, #0x20]
+ffffff80088b59f8:      	add	sp, sp, #0x50
+ffffff80088b59fc:      	ret
+ffffff80088b5a00:      	bl	0xffffff80080bd628 <__stack_chk_fail>
+ffffff80088b5a04:      	nop
+
+ffffff80088b5a08 <GetIniKeyString>:
+ffffff80088b5a08:      	stp	x29, x30, [sp, #-0x60]!
+ffffff80088b5a0c:      	stp	x28, x27, [sp, #0x10]
+ffffff80088b5a10:      	mov	x29, sp
+ffffff80088b5a14:      	stp	x26, x25, [sp, #0x20]
+ffffff80088b5a18:      	stp	x24, x23, [sp, #0x30]
+ffffff80088b5a1c:      	stp	x22, x21, [sp, #0x40]
+ffffff80088b5a20:      	stp	x20, x19, [sp, #0x50]
+ffffff80088b5a24:      	mov	x22, x0
+ffffff80088b5a28:      	mov	x0, x2
+ffffff80088b5a2c:      	mov	x20, x2
+ffffff80088b5a30:      	mov	x21, x1
+ffffff80088b5a34:      	bl	0xffffff80091d5040 <strlen>
+ffffff80088b5a38:      	cmp	w0, #0x1
+ffffff80088b5a3c:      	b.lt	0xffffff80088b5b4c <GetIniKeyString+0x144>
+ffffff80088b5a40:      	adrp	x23, 0xffffff800a2b5000 <hash_table+0x14a0>
+ffffff80088b5a44:      	adrp	x25, 0xffffff800a2b6000 <szLine+0x358>
+ffffff80088b5a48:      	mov	w8, wzr
+ffffff80088b5a4c:      	mov	w19, wzr
+ffffff80088b5a50:      	mov	x26, xzr
+ffffff80088b5a54:      	and	x27, x0, #0xffffffff
+ffffff80088b5a58:      	add	x23, x23, #0xca8
+ffffff80088b5a5c:      	mov	w24, #0x3d      // =61
+ffffff80088b5a60:      	add	x25, x25, #0xca8
+ffffff80088b5a64:      	b	0xffffff80088b5a78 <GetIniKeyString+0x70>
+ffffff80088b5a68:      	add	w8, w8, #0x1
+ffffff80088b5a6c:      	add	x26, x26, #0x1
+ffffff80088b5a70:      	cmp	x26, x27
+ffffff80088b5a74:      	b.eq	0xffffff80088b5b4c <GetIniKeyString+0x144>
+ffffff80088b5a78:      	ldrb	w9, [x20], #0x1
+ffffff80088b5a7c:      	cbz	w9, 0xffffff80088b5b4c <GetIniKeyString+0x144>
+ffffff80088b5a80:      	cmp	w8, #0xfff
+ffffff80088b5a84:      	b.gt	0xffffff80088b5b4c <GetIniKeyString+0x144>
+ffffff80088b5a88:      	sxtw	x10, w8
+ffffff80088b5a8c:      	cmp	w9, #0x40
+ffffff80088b5a90:      	strb	w9, [x23, x10]
+ffffff80088b5a94:      	b.ne	0xffffff80088b5a68 <GetIniKeyString+0x60>
+ffffff80088b5a98:      	mov	x0, x23
+ffffff80088b5a9c:      	mov	w1, w24
+ffffff80088b5aa0:      	strb	wzr, [x23, x10]
+ffffff80088b5aa4:      	bl	0xffffff80091d4ec8 <strchr>
+ffffff80088b5aa8:      	cmp	w19, #0x1
+ffffff80088b5aac:      	b.ne	0xffffff80088b5af8 <GetIniKeyString+0xf0>
+ffffff80088b5ab0:      	mov	x28, x0
+ffffff80088b5ab4:      	cbz	x0, 0xffffff80088b5af8 <GetIniKeyString+0xf0>
+ffffff80088b5ab8:      	mov	x0, x23
+ffffff80088b5abc:      	mov	x1, x21
+ffffff80088b5ac0:      	bl	0xffffff80091e5838 <strstr>
+ffffff80088b5ac4:      	cbz	x0, 0xffffff80088b5aec <GetIniKeyString+0xe4>
+ffffff80088b5ac8:      	adrp	x8, 0xffffff800a2b5000 <hash_table+0x14a0>
+ffffff80088b5acc:      	ldrb	w8, [x8, #0xca8]
+ffffff80088b5ad0:      	cmp	w8, #0x23
+ffffff80088b5ad4:      	b.eq	0xffffff80088b5aec <GetIniKeyString+0xe4>
+ffffff80088b5ad8:      	cmp	w8, #0x2f
+ffffff80088b5adc:      	b.ne	0xffffff80088b5b74 <GetIniKeyString+0x16c>
+ffffff80088b5ae0:      	ldrb	w8, [x23, #0x1]
+ffffff80088b5ae4:      	cmp	w8, #0x2f
+ffffff80088b5ae8:      	b.ne	0xffffff80088b5b74 <GetIniKeyString+0x16c>
+ffffff80088b5aec:      	mov	w8, wzr
+ffffff80088b5af0:      	mov	w19, #0x1       // =1
+ffffff80088b5af4:      	b	0xffffff80088b5a6c <GetIniKeyString+0x64>
+ffffff80088b5af8:      	adrp	x1, 0xffffff800991f000 <ext4_type_by_mode+0x137d8>
+ffffff80088b5afc:      	mov	x0, x25
+ffffff80088b5b00:      	add	x1, x1, #0x99
+ffffff80088b5b04:      	bl	0xffffff80091e50f0 <strcpy>
+ffffff80088b5b08:      	mov	x0, x25
+ffffff80088b5b0c:      	mov	x1, x22
+ffffff80088b5b10:      	bl	0xffffff80091e5288 <strcat>
+ffffff80088b5b14:      	adrp	x1, 0xffffff8009ada000 <calipso_genopt.padding+0x56ce>
+ffffff80088b5b18:      	mov	x0, x25
+ffffff80088b5b1c:      	add	x1, x1, #0x6a9
+ffffff80088b5b20:      	bl	0xffffff80091e5288 <strcat>
+ffffff80088b5b24:      	mov	x0, x25
+ffffff80088b5b28:      	bl	0xffffff80091d5040 <strlen>
+ffffff80088b5b2c:      	mov	x2, x0
+ffffff80088b5b30:      	mov	x0, x25
+ffffff80088b5b34:      	mov	x1, x23
+ffffff80088b5b38:      	bl	0xffffff80091d50c4 <strncmp>
+ffffff80088b5b3c:      	cmp	w0, #0x0
+ffffff80088b5b40:      	mov	w8, wzr
+ffffff80088b5b44:      	csinc	w19, w19, wzr, ne
+ffffff80088b5b48:      	b	0xffffff80088b5a6c <GetIniKeyString+0x64>
+ffffff80088b5b4c:      	adrp	x19, 0xffffff8009ad6000 <calipso_genopt.padding+0x16ce>
+ffffff80088b5b50:      	add	x19, x19, #0x769
+ffffff80088b5b54:      	mov	x0, x19
+ffffff80088b5b58:      	ldp	x20, x19, [sp, #0x50]
+ffffff80088b5b5c:      	ldp	x22, x21, [sp, #0x40]
+ffffff80088b5b60:      	ldp	x24, x23, [sp, #0x30]
+ffffff80088b5b64:      	ldp	x26, x25, [sp, #0x20]
+ffffff80088b5b68:      	ldp	x28, x27, [sp, #0x10]
+ffffff80088b5b6c:      	ldp	x29, x30, [sp], #0x60
+ffffff80088b5b70:      	ret
+ffffff80088b5b74:      	adrp	x19, 0xffffff800a2b6000 <szLine+0x358>
+ffffff80088b5b78:      	add	x1, x28, #0x1
+ffffff80088b5b7c:      	add	x19, x19, #0xca8
+ffffff80088b5b80:      	mov	x0, x19
+ffffff80088b5b84:      	bl	0xffffff80091e50f0 <strcpy>
+ffffff80088b5b88:      	b	0xffffff80088b5b54 <GetIniKeyString+0x14c>
+ffffff80088b5b8c:      	nop
+
+ffffff80088b5b90 <GetIniKeyInt>:
+ffffff80088b5b90:      	stp	x29, x30, [sp, #-0x30]!
+ffffff80088b5b94:      	str	x21, [sp, #0x10]
+ffffff80088b5b98:      	mov	x29, sp
+ffffff80088b5b9c:      	stp	x20, x19, [sp, #0x20]
+ffffff80088b5ba0:      	adrp	x2, 0xffffff800a2b7000 <tmpstr+0x358>
+ffffff80088b5ba4:      	add	x2, x2, #0xca8
+ffffff80088b5ba8:      	bl	0xffffff80088b5a08 <GetIniKeyString>
+ffffff80088b5bac:      	adrp	x20, 0xffffff8009674000 <netlbl_unlabel_genl_ops+0x90>
+ffffff80088b5bb0:      	sub	x21, x0, #0x2
+ffffff80088b5bb4:      	add	x20, x20, #0x820
+ffffff80088b5bb8:      	ldrb	w8, [x21, #0x2]
+ffffff80088b5bbc:      	add	x21, x21, #0x1
+ffffff80088b5bc0:      	ldrb	w9, [x20, x8]
+ffffff80088b5bc4:      	tbnz	w9, #0x5, 0xffffff80088b5bb8 <GetIniKeyInt+0x28>
+ffffff80088b5bc8:      	add	x19, x21, #0x1
+ffffff80088b5bcc:      	cbz	w8, 0xffffff80088b5c14 <GetIniKeyInt+0x84>
+ffffff80088b5bd0:      	mov	w2, #0xa        // =10
+ffffff80088b5bd4:      	cmp	w8, #0x2b
+ffffff80088b5bd8:      	b.eq	0xffffff80088b5c18 <GetIniKeyInt+0x88>
+ffffff80088b5bdc:      	cmp	w8, #0x2d
+ffffff80088b5be0:      	b.eq	0xffffff80088b5c18 <GetIniKeyInt+0x88>
+ffffff80088b5be4:      	mov	x0, x19
+ffffff80088b5be8:      	bl	0xffffff80091d5040 <strlen>
+ffffff80088b5bec:      	ldrb	w8, [x21, x0]
+ffffff80088b5bf0:      	ldrb	w9, [x20, x8]
+ffffff80088b5bf4:      	add	w10, w8, #0x20
+ffffff80088b5bf8:      	tst	w9, #0x1
+ffffff80088b5bfc:      	csel	w8, w8, w10, eq
+ffffff80088b5c00:      	and	w8, w8, #0xff
+ffffff80088b5c04:      	cmp	w8, #0x68
+ffffff80088b5c08:      	cset	w8, eq
+ffffff80088b5c0c:      	lsl	w2, w8, #4
+ffffff80088b5c10:      	b	0xffffff80088b5c18 <GetIniKeyInt+0x88>
+ffffff80088b5c14:      	mov	w2, wzr
+ffffff80088b5c18:      	mov	x0, x19
+ffffff80088b5c1c:      	mov	x1, xzr
+ffffff80088b5c20:      	bl	0xffffff80091e5d00 <simple_strtol>
+ffffff80088b5c24:      	ldp	x20, x19, [sp, #0x20]
+ffffff80088b5c28:      	ldr	x21, [sp, #0x10]
+ffffff80088b5c2c:      	ldp	x29, x30, [sp], #0x30
+ffffff80088b5c30:      	ret
+ffffff80088b5c34:      	nop
+
+ffffff80088b5c38 <GetIniStringbyKey>:
+ffffff80088b5c38:      	stp	x29, x30, [sp, #-0x10]!
+ffffff80088b5c3c:      	mov	x29, sp

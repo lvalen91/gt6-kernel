@@ -1,0 +1,65 @@
+RESULT E01 PASS probe ok, DSI attach 4 lanes RGB888 flags 0x801, stats: lt8911exb	0x29	5	8	7	5	2	5	1	0
+PERF lt8911exb probe: lt8911exb	0x29	5	8	7	5	2	5	1	0
+RESULT E03 PASS 20/20 unbind/bind
+
+PERF lt8911exb slab_total before=80411768 after50=116238744 delta=35826976
+RESULT E02 PASS 50/50 probe+remove, 0 sanitizer, 0 kmemleak
+E04 bound=y msg=[   27.818935] lt8911exb 0-0029: unexpected chip id 12 34 56
+RESULT E04 PASS wrong ID: warning only, probe continues (design D.005)
+FI lt8911exb probe transfers T=4
+FI lt8911exb errno=5 N=1 bound=y faults=1 msg=lt8911exb 0-0029: init mode handoff, tx swing level 6
+FI lt8911exb errno=5 N=2 bound=y faults=1 msg=lt8911exb 0-0029: init mode handoff, tx swing level 6
+FI lt8911exb errno=5 N=3 bound=y faults=1 msg=lt8911exb 0-0029: init mode handoff, tx swing level 6
+FI lt8911exb errno=5 N=4 bound=y faults=1 msg=lt8911exb 0-0029: init mode handoff, tx swing level 6
+RESULT E05_5 PASS N=1..4 errno 5: probe failed 0/4, 0 sanitizer
+FI lt8911exb errno=110 N=1 bound=y faults=1 msg=lt8911exb 0-0029: init mode handoff, tx swing level 6
+FI lt8911exb errno=110 N=2 bound=y faults=1 msg=lt8911exb 0-0029: init mode handoff, tx swing level 6
+FI lt8911exb errno=110 N=3 bound=y faults=1 msg=lt8911exb 0-0029: init mode handoff, tx swing level 6
+FI lt8911exb errno=110 N=4 bound=y faults=1 msg=lt8911exb 0-0029: init mode handoff, tx swing level 6
+RESULT E05_110 PASS N=1..4 errno 110: probe failed 0/4, 0 sanitizer
+E13 bound=n msg=[   33.622315] lt8911exb 0-0029: probe with driver lt8911exb failed with error -22
+RESULT E13 FAILED bound=n
+card0
+opened device `GT6 simulation KMS (test only)` on driver `gt6sim` (version 1.0.0 at 0)
+Connectors:
+id	encoder	status		name		size (mm)	modes	encoders
+37	0	connected	eDP-1          	256x144		1	36
+  modes:
+	index name refresh (Hz) hdisp hss hse htot vdisp vss vse vtot
+  #0 1920x1080 60.00 1920 2008 2052 2200 1080 1084 1089 1125 148500 flags: ; type: preferred, driver
+  props:
+	1 EDID:
+		flags: immutable blob
+		blobs:
+
+		value:
+	2 DPMS:
+		flags: enum
+		enums: On=0 Standby=1 Suspend=2 Off=3
+		value: 0
+	5 link-status:
+		flags: enum
+		enums: Good=0 Bad=1
+connector=37
+modetest rc=0 time_ns=1217696128 stats: lt8911exb	0x29	90	153	117	63	27	63	12	0
+PERF lt8911exb enable_handoff: lt8911exb	0x29	90	153	117	63	27	63	12	0 time_ns=1217696128
+gt6sim MARK E06_handoff
+gt6sim-kms display: [drm] pipe enable 1920x1080
+lt8911exb 0-0029: DSI input: byte clock 65793, vtotal 1125, hact 1920, vact 1080
+lt8911exb 0-0029: DSI input: byte clock 65793, vtotal 1125, hact 1920, vact 1080
+lt8911exb 0-0029: PCR clock stable (10)
+lt8911exb 0-0029: handoff: kept boot firmware setup
+gt6sim-kms display: [drm] pipe disable
+RESULT E06_handoff PASS atomic_enable path handoff ran, 0 sanitizer
+modetest rc=0 time_ns=1539616416 stats: lt8911exb	0x29	457	690	681	233	224	233	45	0
+PERF lt8911exb enable_handoff_fail: lt8911exb	0x29	457	690	681	233	224	233	45	0 time_ns=1539616416
+gt6sim MARK E06_handoff_fail
+gt6sim-kms display: [drm] pipe enable 1920x1080
+lt8911exb 0-0029: handoff: TX PLL not locked (00)
+lt8911exb 0-0029: handoff failed (-67), fall back to soft reset
+lt8911exb 0-0029: TX PLL not locked
+lt8911exb 0-0029: eDP link up (3e): rate 0a, lanes 2
+lt8911exb 0-0029: DSI input: byte clock 65793, vtotal 1125, hact 1920, vact 1080
+lt8911exb 0-0029: PCR clock stable (10)
+gt6sim-kms display: [drm] pipe disable
+RESULT E06_handoff_fail PASS atomic_enable path handoff_fail ran, 0 sanitizer

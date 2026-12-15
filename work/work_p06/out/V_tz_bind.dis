@@ -1,0 +1,128 @@
+ffffff8008c44ad0: sub      sp, sp, #0xa0                            
+ffffff8008c44ad4: stp      x29, x30, [sp, #0x40]                    
+ffffff8008c44ad8: add      x29, sp, #0x40                           
+ffffff8008c44adc: stp      x28, x27, [sp, #0x50]                    
+ffffff8008c44ae0: stp      x26, x25, [sp, #0x60]                    
+ffffff8008c44ae4: stp      x24, x23, [sp, #0x70]                    
+ffffff8008c44ae8: stp      x22, x21, [sp, #0x80]                    
+ffffff8008c44aec: stp      x20, x19, [sp, #0x90]                    
+ffffff8008c44af0: adrp     x8, #0xffffff800a00d000                  
+ffffff8008c44af4: mov      w26, #-0x16                              
+ffffff8008c44af8: cmn      w1, #1                                   
+ffffff8008c44afc: ldr      x8, [x8, #0xf08]                         
+ffffff8008c44b00: stur     x8, [x29, #-8]                           
+ffffff8008c44b04: b.lt     #0xffffff8008c44f48                      
+ffffff8008c44b08: ldr      w8, [x0, #0x358]                         
+ffffff8008c44b0c: mov      w21, w1                                  
+ffffff8008c44b10: mov      x19, x0                                  
+ffffff8008c44b14: cmp      w8, w1                                   
+ffffff8008c44b18: b.le     #0xffffff8008c44f48                      
+ffffff8008c44b1c: adrp     x9, #0xffffff800a157000                  
+ffffff8008c44b20: mov      w24, w5                                  
+ffffff8008c44b24: add      x9, x9, #0xd40                           ; =0xffffff800a157d40 thermal_tz_list+0x0
+ffffff8008c44b28: mov      x23, x4                                  
+ffffff8008c44b2c: mov      x22, x3                                  
+ffffff8008c44b30: mov      x20, x2                                  
+ffffff8008c44b34: ldr      x10, [x9]                                
+ffffff8008c44b38: sub      x8, x10, #0x3f0                          
+ffffff8008c44b3c: cmp      x10, x9                                  
+ffffff8008c44b40: b.eq     #0xffffff8008c44b60                      
+ffffff8008c44b44: cmp      x8, x19                                  
+ffffff8008c44b48: b.eq     #0xffffff8008c44b60                      
+ffffff8008c44b4c: ldr      x10, [x10]                               
+ffffff8008c44b50: sub      x8, x10, #0x3f0                          
+ffffff8008c44b54: cmp      x10, x9                                  
+ffffff8008c44b58: ccmp     x8, x19, #4, ne                          
+ffffff8008c44b5c: b.ne     #0xffffff8008c44b4c                      
+ffffff8008c44b60: adrp     x10, #0xffffff800a157000                 
+ffffff8008c44b64: add      x10, x10, #0xd50                         ; =0xffffff800a157d50 thermal_cdev_list+0x0
+ffffff8008c44b68: ldr      x11, [x10]                               
+ffffff8008c44b6c: sub      x9, x11, #0x360                          
+ffffff8008c44b70: cmp      x11, x10                                 
+ffffff8008c44b74: b.eq     #0xffffff8008c44b94                      
+ffffff8008c44b78: cmp      x9, x20                                  
+ffffff8008c44b7c: b.eq     #0xffffff8008c44b94                      
+ffffff8008c44b80: ldr      x11, [x11]                               
+ffffff8008c44b84: sub      x9, x11, #0x360                          
+ffffff8008c44b88: cmp      x11, x10                                 
+ffffff8008c44b8c: ccmp     x9, x20, #4, ne                          
+ffffff8008c44b90: b.ne     #0xffffff8008c44b80                      
+ffffff8008c44b94: mov      w26, #-0x16                              
+ffffff8008c44b98: cmp      x8, x19                                  
+ffffff8008c44b9c: b.ne     #0xffffff8008c44f48                      
+ffffff8008c44ba0: cmp      x9, x20                                  
+ffffff8008c44ba4: b.ne     #0xffffff8008c44f48                      
+ffffff8008c44ba8: ldr      x8, [x20, #0x320]                        
+ffffff8008c44bac: sub      x1, x29, #0x10                           
+ffffff8008c44bb0: mov      x0, x20                                  
+ffffff8008c44bb4: ldr      x8, [x8]                                 
+ffffff8008c44bb8: blr      x8                                       
+ffffff8008c44bbc: mov      w26, w0                                  
+ffffff8008c44bc0: cbnz     w0, #0xffffff8008c44f48                  
+ffffff8008c44bc4: ldur     x8, [x29, #-0x10]                        
+ffffff8008c44bc8: mov      x9, #-0xfffe                             
+ffffff8008c44bcc: movk     x9, #0, lsl #16                          
+ffffff8008c44bd0: mov      w11, #-1                                 
+ffffff8008c44bd4: mov      w10, #-2                                 
+ffffff8008c44bd8: add      x12, x22, x9                             
+ffffff8008c44bdc: cmp      x22, x11                                 
+ffffff8008c44be0: sub      x10, x10, x8                             
+ffffff8008c44be4: csel     x11, xzr, x12, eq                        
+ffffff8008c44be8: add      x11, x8, x11                             
+ffffff8008c44bec: cmp      x10, x22                                 
+ffffff8008c44bf0: csel     x26, x22, x11, hi                        
+ffffff8008c44bf4: cmp      x10, x23                                 
+ffffff8008c44bf8: b.hi     #0xffffff8008c44c18                      
+ffffff8008c44bfc: mov      w10, #-1                                 
+ffffff8008c44c00: cmp      x23, x10                                 
+ffffff8008c44c04: b.ne     #0xffffff8008c44c10                      
+ffffff8008c44c08: mov      x23, xzr                                 
+ffffff8008c44c0c: b        #0xffffff8008c44c20                      ; thermal_zone_bind_cooling_device+0x150
+ffffff8008c44c10: add      x9, x23, x9                              
+ffffff8008c44c14: add      x23, x9, x8                              
+ffffff8008c44c18: cmp      x23, x26                                 
+ffffff8008c44c1c: b.hi     #0xffffff8008c44c28                      
+ffffff8008c44c20: cmp      x26, x8                                  
+ffffff8008c44c24: b.ls     #0xffffff8008c44c30                      
+ffffff8008c44c28: mov      w26, #-0x16                              
+ffffff8008c44c2c: b        #0xffffff8008c44f48                      ; thermal_zone_bind_cooling_device+0x478
+ffffff8008c44c30: adrp     x8, #0xffffff8009add000                  
+ffffff8008c44c34: mov      w25, #0xc0                               
+ffffff8008c44c38: add      x8, x8, #0x5f0                           ; =0xffffff8009add5f0 kmalloc_caches+0x0
+ffffff8008c44c3c: movk     w25, #0x140, lsl #16                     
+ffffff8008c44c40: orr      w1, w25, #0x8000                         
+ffffff8008c44c44: mov      w2, #0x150                               
+ffffff8008c44c48: ldr      x0, [x8, #0x48]                          
+ffffff8008c44c4c: bl       #0xffffff8008260708                      ; kmem_cache_alloc_trace+0x0
+ffffff8008c44c50: cbz      x0, #0xffffff8008c44e34                  
+ffffff8008c44c54: mov      x8, #-1                                  
+ffffff8008c44c58: stp      x26, x23, [x0, #0x30]                    
+ffffff8008c44c5c: add      x23, x19, #0x3c0                         
+ffffff8008c44c60: mov      x22, x0                                  
+ffffff8008c44c64: stp      x19, x20, [x0, #0x18]                    
+ffffff8008c44c68: mov      w1, wzr                                  
+ffffff8008c44c6c: str      w21, [x0, #0x28]                         
+ffffff8008c44c70: mov      w2, wzr                                  
+ffffff8008c44c74: str      x8, [x0, #0x40]                          
+ffffff8008c44c78: mov      w3, w25                                  
+ffffff8008c44c7c: str      w24, [x0, #0x148]                        
+ffffff8008c44c80: mov      x0, x23                                  
+ffffff8008c44c84: bl       #0xffffff80091db318                      ; ida_simple_get+0x0
+ffffff8008c44c88: mov      w26, w0                                  
+ffffff8008c44c8c: tbnz     w0, #0x1f, #0xffffff8008c44f40           
+ffffff8008c44c90: mov      x24, x22                                 
+ffffff8008c44c94: adrp     x1, #0xffffff8009a51000                  
+ffffff8008c44c98: add      x1, x1, #0x5d1                           ; =0xffffff8009a515d1 'cdev%d'
+ffffff8008c44c9c: mov      w2, w26                                  
+ffffff8008c44ca0: str      w26, [x24], #4                           
+ffffff8008c44ca4: mov      x0, x24                                  
+ffffff8008c44ca8: bl       #0xffffff80091e7440                      ; sprintf+0x0
+ffffff8008c44cac: add      x25, x19, #0x28                          
+ffffff8008c44cb0: add      x1, x20, #0x28                           
+ffffff8008c44cb4: mov      x0, x25                                  
+ffffff8008c44cb8: mov      x2, x24                                  
+ffffff8008c44cbc: bl       #0xffffff80083288d0                      ; sysfs_create_link+0x0
+ffffff8008c44cc0: mov      w26, w0                                  
+ffffff8008c44cc4: cbnz     w0, #0xffffff8008c44f34                  
+ffffff8008c44cc8: mov      x26, x22                                 
+ffffff8008c44ccc: adrp     x1, #0xffffff8009a51000                  

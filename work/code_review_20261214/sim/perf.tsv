@@ -1,0 +1,39 @@
+driver	metric	value	method	command id
+pr2000	I2C transfers / bytes per probe	38 transfers, 44 messages, 70 bytes written, 6 bytes read (32 register writes, 6 reads, 6 page writes)	gt6sim_i2c stats (model, sanitizer kernel; same count on the perf kernel results_perf/perf.out:1)	C013 (logs/results/sensors_nominal.out:1)
+pr2000	I2C transfers / bytes per stream on (from runtime suspend, PAL in the model)	251 transfers, 498 bytes written, 4 bytes read (247 register writes)	gt6sim_i2c stats	C013 (logs/results/sensors_nominal.out:7)
+pr2000	I2C transfers / bytes per stream on (detection state unchanged)	218 transfers	gt6sim_i2c stats	C028 (logs/results/sensors_faults.out:80)
+pr2000	I2C transfers per stream off	4 transfers, 8 bytes	gt6sim_i2c stats	C013 (logs/results/sensors_nominal.out:8)
+pr2000	I2C bus time per probe at 100 kHz / 400 kHz	10.8 ms / 2.7 ms	CALC: (70 + 6 + 44 address bytes) x 9 bit / f	C013
+pr2000	I2C bus time per stream on at 100 kHz / 400 kHz	68.1 ms / 17.0 ms	CALC: (498 + 4 + 255) x 9 bit / f	C013
+pr2000	Probe time (sysfs bind, perf kernel, TCG)	391-424 ms (10 runs)	nsnow around echo to bind	C045 (logs/results_perf/perf.out:4)
+pr2000	Probe sleep time in the code	312-313 ms with an input signal; 282-283 ms without a signal (msleep at pr2000.c:924 runs only when the status changes)	CALC: power_on msleep 50+100+50+50 (pr2000.c:1403-1408) + usleep_range 2-3 ms (pr2000.c:817) + msleep 30 (pr2000.c:834) + msleep 30 (pr2000.c:924)	-
+pr2000	Stream on time from runtime suspend / runtime active (perf kernel)	383-435 ms / 41-46 ms	nsnow around the s_stream debugfs write	C045 (logs/results_perf/perf.out:10-11)
+pr2000	Stream off time (perf kernel)	35-46 ms	nsnow	C045 (logs/results_perf/perf.out:10)
+pr2000	Module size	24576 bytes	/proc/modules (perf kernel)	C045 (logs/results_perf/perf.out:1)
+pr2000	Slab delta per bind (perf kernel)	-79040..+47568 bytes (10 runs, noise of other activity; not resolvable)	/proc/slabinfo active_objs x objsize before/after bind	C045 (logs/results_perf/perf.out:5)
+lt8918	I2C transfers / bytes per probe	5 transfers, 9 bytes written, 2 bytes read	gt6sim_i2c stats	C013 (logs/results/sensors_nominal.out:2)
+lt8918	I2C transfers / bytes per stream on (normal mode)	117 transfers, 202 bytes written, 32 bytes read	gt6sim_i2c stats	C013 (logs/results/sensors_nominal.out:94)
+lt8918	I2C transfers per stream on (test pattern)	88 transfers, 168 bytes written, 8 bytes read	gt6sim_i2c stats	C013 (logs/results/sensors_nominal.out:193)
+lt8918	I2C transfers per stream off	1 transfer, 2 bytes	gt6sim_i2c stats	C013 (logs/results/sensors_nominal.out:95)
+lt8918	I2C bus time per stream on at 100 kHz	34.5 ms	CALC: (202 + 32 + 149) x 9 bit / 100 kHz	C013
+lt8918	Probe time (sysfs bind, perf kernel)	329-351 ms (10 runs)	nsnow around bind	C045 (logs/results_perf/perf.out:6)
+lt8918	Probe sleep time in the code	260 ms	CALC: power_on 100+100 (lt8918.c:909-911) + LT8918_PROBE_DELAY_MS 60 (lt8918.c:1012)	-
+lt8918	Stream on time from runtime suspend / runtime active (perf kernel)	997-1037 ms / 800-823 ms	nsnow	C045 (logs/results_perf/perf.out:12-13)
+lt8918	Stream on sleep time in the code (normal mode, runtime active)	580 ms	CALC: sum of LT8918_D() delays in seq_i2c_enable, check_id, post_id, mlrx, input, normal_resets, video_check, txpll, txdphy, txprtcl (lt8918.c:91-298)	-
+lt8918	Module size	20480 bytes	/proc/modules (perf kernel)	C045 (logs/results_perf/perf.out:2)
+lt8911exb	I2C transfers / bytes per probe	5 transfers (4 counted for fault injection), 7 bytes written, 5 bytes read	gt6sim_i2c stats	C031 (logs/results/lt8911_nominal.out:2, :9)
+lt8911exb	I2C transfers per atomic_enable, handoff mode	90 transfers, 117 bytes written, 63 bytes read	gt6sim_i2c stats	C049 (logs/results_perf/perf_lt.out:1)
+lt8911exb	I2C transfers per atomic_enable, soft-reset / gpio-reset	396-397 transfers, 590-592 bytes written, 202 bytes read	gt6sim_i2c stats	C049 (logs/results_perf/perf_lt.out:4-9)
+lt8911exb	I2C transfers per atomic_enable, handoff failed then soft reset	457 transfers, 681 bytes written, 233 bytes read	gt6sim_i2c stats	C048 (logs/results/lt8911_part3.out:34)
+lt8911exb	I2C bus time per soft-reset enable at 100 kHz (board i2c1 clock-frequency)	125 ms	CALC: (590 + 202 + 598) x 9 bit / 100 kHz	C049
+lt8911exb	Modeset time handoff / soft-reset / gpio-reset (perf kernel, modetest)	623-638 ms / 1016-1040 ms / 1134-1136 ms	nsnow around modetest -s	C049 (logs/results_perf/perf_lt.out:1-9)
+lt8911exb	Enable sleep time in the code, soft-reset path with a good model	about 760 ms	CALC: msleep 500 (lontium-lt8911exb.c:814) + PLL poll 5-6 ms (:619) + AUX read 50 ms (:323) + video check 200 ms (:762)	-
+lt8911exb	AUX read time 1 byte / 16 bytes through /dev/drm_dp_aux0 (perf kernel)	164 ms (48 I2C transfers) / 156 ms (78 I2C transfers)	nsnow around dd	C049 (logs/results_perf/perf_lt.out:10-11)
+lt8911exb	Probe time (sysfs bind, perf kernel)	36-43 ms (10 runs)	nsnow around bind	C045 (logs/results_perf/perf.out:8)
+lt8911exb	Module size	28672 bytes	/proc/modules (perf kernel)	C045 (logs/results_perf/perf.out:3)
+zxw-io	Event latency, uinput source SYN write to TouchScreenZXW SYN (perf kernel, TCG)	min 60.7 us, p50 76.2 us, p99 205 us, max 357 us (n=2000)	zxwtest: CLOCK_MONOTONIC before write(), evdev timestamp of SYN_REPORT (EVIOCSCLOCKID monotonic)	C045 (logs/results_perf/perf.out:15)
+zxw-io	Event latency on the sanitizer kernel	min 253 us, p50 274 us, p99 511 us, max 647 us (n=500)	zxwtest	C032 (logs/results/zxw_nominal.out:70)
+zxw-io	Burst of 200 source frames: write time (perf kernel)	7.44 ms; frames above the 16-entry ring are dropped (oldest first, zxw-io.c:886-890)	zxwtest BURST	C045 (logs/results_perf/perf.out:16)
+zxw-io	I2C transfers	0 (platform driver; no I2C access)	code: zxw-io.c has no I2C call	-
+zxw-io	Module size	28672 bytes	/proc/modules (perf kernel)	C045 (logs/results_perf/perf.out:14)
+all	Slab delta over 50 probe/remove cycles on the sanitizer kernel	pr2000 +3.49 MB, lt8918 +1.93 MB, lt8911exb +35.8 MB, zxw-io +31.3 MB; kmemleak reports 0 objects, so INFERENCE: KASAN quarantine and debug data, not leaks	/proc/slabinfo totals	C013;C031;C037 (logs/results/sensors_nominal.out:89,176; logs/results/lt8911_nominal.out:5; logs/results/zxw_part2.out:5)

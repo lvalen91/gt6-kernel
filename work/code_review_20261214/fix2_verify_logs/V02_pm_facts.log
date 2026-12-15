@@ -1,0 +1,326 @@
+== pm.h 60-130
+    60	typedef struct pm_message {
+    61		int event;
+    62	} pm_message_t;
+    63	
+    64	/**
+    65	 * struct dev_pm_ops - device PM callbacks.
+    66	 *
+    67	 * @prepare: The principal role of this callback is to prevent new children of
+    68	 *	the device from being registered after it has returned (the driver's
+    69	 *	subsystem and generally the rest of the kernel is supposed to prevent
+    70	 *	new calls to the probe method from being made too once @prepare() has
+    71	 *	succeeded).  If @prepare() detects a situation it cannot handle (e.g.
+    72	 *	registration of a child already in progress), it may return -EAGAIN, so
+    73	 *	that the PM core can execute it once again (e.g. after a new child has
+    74	 *	been registered) to recover from the race condition.
+    75	 *	This method is executed for all kinds of suspend transitions and is
+    76	 *	followed by one of the suspend callbacks: @suspend(), @freeze(), or
+    77	 *	@poweroff().  If the transition is a suspend to memory or standby (that
+    78	 *	is, not related to hibernation), the return value of @prepare() may be
+    79	 *	used to indicate to the PM core to leave the device in runtime suspend
+    80	 *	if applicable.  Namely, if @prepare() returns a positive number, the PM
+    81	 *	core will understand that as a declaration that the device appears to be
+    82	 *	runtime-suspended and it may be left in that state during the entire
+    83	 *	transition and during the subsequent resume if all of its descendants
+    84	 *	are left in runtime suspend too.  If that happens, @complete() will be
+    85	 *	executed directly after @prepare() and it must ensure the proper
+    86	 *	functioning of the device after the system resume.
+    87	 *	The PM core executes subsystem-level @prepare() for all devices before
+    88	 *	starting to invoke suspend callbacks for any of them, so generally
+    89	 *	devices may be assumed to be functional or to respond to runtime resume
+    90	 *	requests while @prepare() is being executed.  However, device drivers
+    91	 *	may NOT assume anything about the availability of user space at that
+    92	 *	time and it is NOT valid to request firmware from within @prepare()
+    93	 *	(it's too late to do that).  It also is NOT valid to allocate
+    94	 *	substantial amounts of memory from @prepare() in the GFP_KERNEL mode.
+    95	 *	[To work around these limitations, drivers may register suspend and
+    96	 *	hibernation notifiers to be executed before the freezing of tasks.]
+    97	 *
+    98	 * @complete: Undo the changes made by @prepare().  This method is executed for
+    99	 *	all kinds of resume transitions, following one of the resume callbacks:
+   100	 *	@resume(), @thaw(), @restore().  Also called if the state transition
+   101	 *	fails before the driver's suspend callback: @suspend(), @freeze() or
+   102	 *	@poweroff(), can be executed (e.g. if the suspend callback fails for one
+   103	 *	of the other devices that the PM core has unsuccessfully attempted to
+   104	 *	suspend earlier).
+   105	 *	The PM core executes subsystem-level @complete() after it has executed
+   106	 *	the appropriate resume callbacks for all devices.  If the corresponding
+   107	 *	@prepare() at the beginning of the suspend transition returned a
+   108	 *	positive number and the device was left in runtime suspend (without
+   109	 *	executing any suspend and resume callbacks for it), @complete() will be
+   110	 *	the only callback executed for the device during resume.  In that case,
+   111	 *	@complete() must be prepared to do whatever is necessary to ensure the
+   112	 *	proper functioning of the device after the system resume.  To this end,
+   113	 *	@complete() can check the power.direct_complete flag of the device to
+   114	 *	learn whether (unset) or not (set) the previous suspend and resume
+   115	 *	callbacks have been executed for it.
+   116	 *
+   117	 * @suspend: Executed before putting the system into a sleep state in which the
+   118	 *	contents of main memory are preserved.  The exact action to perform
+   119	 *	depends on the device's subsystem (PM domain, device type, class or bus
+   120	 *	type), but generally the device must be quiescent after subsystem-level
+   121	 *	@suspend() has returned, so that it doesn't do any I/O or DMA.
+   122	 *	Subsystem-level @suspend() is executed for all devices after invoking
+   123	 *	subsystem-level @prepare() for all of them.
+   124	 *
+   125	 * @suspend_late: Continue operations started by @suspend().  For a number of
+   126	 *	devices @suspend_late() may point to the same callback routine as the
+   127	 *	runtime suspend callback.
+   128	 *
+   129	 * @resume: Executed after waking the system up from a sleep state in which the
+   130	 *	contents of main memory were preserved.  The exact action to perform
+== pm.h macros
+316:#define SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+324:#define LATE_SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+340:#define RUNTIME_PM_OPS(suspend_fn, resume_fn, idle_fn) \
+373:#define _DEFINE_DEV_PM_OPS(name, \
+418:#define DEFINE_SIMPLE_DEV_PM_OPS(name, suspend_fn, resume_fn) \
+475:#define pm_ptr(_ptr) PTR_IF(IS_ENABLED(CONFIG_PM), (_ptr))
+476:#define pm_sleep_ptr(_ptr) PTR_IF(IS_ENABLED(CONFIG_PM_SLEEP), (_ptr))
+#define SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+	.suspend = pm_sleep_ptr(suspend_fn), \
+	.resume = pm_sleep_ptr(resume_fn), \
+	.freeze = pm_sleep_ptr(suspend_fn), \
+	.thaw = pm_sleep_ptr(resume_fn), \
+	.poweroff = pm_sleep_ptr(suspend_fn), \
+	.restore = pm_sleep_ptr(resume_fn),
+
+#define LATE_SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+== main.c complete/resume
+880:	if (error) {
+936:	async_synchronize_full();
+1031:	if (error) {
+1091:	async_synchronize_full();
+1207:	if (error) {
+1231:void dpm_resume(pm_message_t state)
+1270:	async_synchronize_full();
+1285:static void device_complete(struct device *dev, pm_message_t state)
+1313:		callback = dev->driver->pm->complete;
+1327:	pm_runtime_put(dev);
+1337:void dpm_complete(pm_message_t state)
+1371: * dpm_resume_end - Execute "resume" callbacks and complete system transition.
+1377:void dpm_resume_end(pm_message_t state)
+1383:EXPORT_SYMBOL_GPL(dpm_resume_end);
+1557:	if (error) {
+1657:	async_synchronize_full();
+1660:	if (error)
+1774:	if (error) {
+1869:	async_synchronize_full();
+1872:	if (error) {
+1890:	error = dpm_suspend_late(state);
+1891:	if (error)
+1894:	error = dpm_suspend_noirq(state);
+1895:	if (error)
+2078:	if (error) {
+2163:	async_synchronize_full();
+2166:	if (error)
+2222:static int device_prepare(struct device *dev, pm_message_t state)
+2235:	pm_runtime_get_noresume(dev);
+2277:		pm_runtime_put(dev);
+2309:int dpm_prepare(pm_message_t state)
+2320:	trace_android_rvh_dpm_prepare(0);
+2322:	trace_android_rvh_dpm_prepare(1);
+2377:int dpm_suspend_start(pm_message_t state)
+2382:	error = dpm_prepare(state);
+2383:	if (error)
+2387:		error = dpm_suspend(state);
+== main.c dpm_resume_end + dpm_suspend_start
+void dpm_resume_end(pm_message_t state)
+{
+	dpm_resume(state);
+	pm_restore_gfp_mask();
+	dpm_complete(state);
+}
+int dpm_suspend_start(pm_message_t state)
+{
+	ktime_t starttime = ktime_get();
+	int error;
+
+	error = dpm_prepare(state);
+	if (error)
+		dpm_save_failed_step(SUSPEND_PREPARE);
+	else {
+		pm_restrict_gfp_mask();
+		error = dpm_suspend(state);
+	}
+
+	dpm_show_time(starttime, state, error, "start");
+	return error;
+}
+== main.c device_complete
+1285: static void device_complete(struct device *dev, pm_message_t state)
+1286: {
+1287: 	void (*callback)(struct device *) = NULL;
+1288: 	const char *info = NULL;
+1289: 	DECLARE_DPM_WATCHDOG_ON_STACK(wd);
+1290: 
+1291: 	if (dev->power.syscore)
+1292: 		goto out;
+1293: 
+1294: 	dpm_watchdog_set(&wd, dev);
+1295: 	device_lock(dev);
+1296: 
+1297: 	if (dev->pm_domain) {
+1298: 		info = "completing power domain ";
+1299: 		callback = dev->pm_domain->ops.complete;
+1300: 	} else if (dev->type && dev->type->pm) {
+1301: 		info = "completing type ";
+1302: 		callback = dev->type->pm->complete;
+1303: 	} else if (dev->class && dev->class->pm) {
+1304: 		info = "completing class ";
+1305: 		callback = dev->class->pm->complete;
+1306: 	} else if (dev->bus && dev->bus->pm) {
+1307: 		info = "completing bus ";
+1308: 		callback = dev->bus->pm->complete;
+1309: 	}
+1310: 
+1311: 	if (!callback && dev->driver && dev->driver->pm) {
+1312: 		info = "completing driver ";
+1313: 		callback = dev->driver->pm->complete;
+1314: 	}
+1315: 
+1316: 	if (callback) {
+1317: 		pm_dev_dbg(dev, state, info);
+1318: 		callback(dev);
+1319: 	}
+1320: 
+1321: 	device_unlock(dev);
+1322: 	dpm_watchdog_clear(&wd);
+1323: 
+1324: out:
+1325: 	/* If enabling runtime PM for the device is blocked, unblock it. */
+1326: 	pm_runtime_unblock(dev);
+1327: 	pm_runtime_put(dev);
+1328: }
+== suspend.c suspend_devices_and_enter
+517: int suspend_devices_and_enter(suspend_state_t state)
+518: {
+519: 	int error;
+520: 	bool wakeup = false;
+521: 
+522: 	if (!sleep_state_supported(state))
+523: 		return -ENOSYS;
+524: 
+525: 	pm_suspend_target_state = state;
+526: 
+527: 	if (state == PM_SUSPEND_TO_IDLE)
+528: 		pm_set_suspend_no_platform();
+529: 
+530: 	error = platform_suspend_begin(state);
+531: 	if (error)
+532: 		goto Close;
+533: 
+534: 	console_suspend_all();
+535: 	suspend_test_start();
+536: 	error = dpm_suspend_start(PMSG_SUSPEND);
+537: 	if (error) {
+538: 		pr_err("Some devices failed to suspend, or early wake event detected\n");
+539: 		log_suspend_abort_reason(
+540: 				"Some devices failed to suspend, or early wake event detected");
+541: 		goto Recover_platform;
+542: 	}
+543: 	suspend_test_finish("suspend devices");
+544: 	if (suspend_test(TEST_DEVICES))
+545: 		goto Recover_platform;
+546: 
+547: 	do {
+548: 		error = suspend_enter(state, &wakeup);
+549: 	} while (!error && !wakeup && platform_suspend_again(state));
+550: 
+551:  Resume_devices:
+552: 	trace_android_vh_resume_begin(NULL);
+553: 	suspend_test_start();
+554: 	dpm_resume_end(PMSG_RESUME);
+555: 	suspend_test_finish("resume devices");
+556: 	trace_suspend_resume(TPS("console_resume_all"), state, true);
+557: 	console_resume_all();
+558: 	trace_suspend_resume(TPS("console_resume_all"), state, false);
+559: 
+560:  Close:
+561: 	platform_resume_end(state);
+562: 	pm_suspend_target_state = PM_SUSPEND_ON;
+563: 	trace_android_vh_resume_end(NULL);
+564: 	return error;
+565: 
+566:  Recover_platform:
+567: 	platform_recover(state);
+568: 	goto Resume_devices;
+569: }
+== runtime.c force_suspend/resume
+2016: int pm_runtime_force_suspend(struct device *dev)
+2017: {
+2018: 	int (*callback)(struct device *);
+2019: 	int ret;
+2020: 
+2021: 	pm_runtime_disable(dev);
+2022: 	if (pm_runtime_status_suspended(dev) || dev->power.needs_force_resume)
+2023: 		return 0;
+2024: 
+2025: 	callback = GET_CALLBACK(dev, runtime_suspend);
+2026: 
+2027: 	dev_pm_enable_wake_irq_check(dev, true);
+2028: 	ret = callback ? callback(dev) : 0;
+2029: 	if (ret)
+2030: 		goto err;
+2031: 
+2032: 	dev_pm_enable_wake_irq_complete(dev);
+2033: 
+2034: 	/*
+2035: 	 * If the device can stay in suspend after the system-wide transition
+2036: 	 * to the working state that will follow, drop the children counter of
+2037: 	 * its parent and the usage counters of its suppliers.  Otherwise, set
+2038: 	 * power.needs_force_resume to let pm_runtime_force_resume() know that
+2039: 	 * the device needs to be taken care of and to prevent this function
+2040: 	 * from handling the device again in case the device is passed to it
+2041: 	 * once more subsequently.
+2042: 	 */
+2043: 	if (pm_runtime_need_not_resume(dev))
+2044: 		pm_runtime_set_suspended(dev);
+2045: 	else
+2046: 		dev->power.needs_force_resume = true;
+2047: 
+2048: 	return 0;
+2049: 
+2050: err:
+2051: 	dev_pm_disable_wake_irq_check(dev, true);
+2052: 	pm_runtime_enable(dev);
+2053: 	return ret;
+2054: }
+2078: int pm_runtime_force_resume(struct device *dev)
+2079: {
+2080: 	int (*callback)(struct device *);
+2081: 	int ret = 0;
+2082: 
+2083: 	if (!dev->power.needs_force_resume && (!dev_pm_smart_suspend(dev) ||
+2084: 	    pm_runtime_status_suspended(dev)))
+2085: 		goto out;
+2086: 
+2087: 	callback = GET_CALLBACK(dev, runtime_resume);
+2088: 
+2089: 	dev_pm_disable_wake_irq_check(dev, false);
+2090: 	ret = callback ? callback(dev) : 0;
+2091: 	if (ret) {
+2092: 		pm_runtime_set_suspended(dev);
+2093: 		dev_pm_enable_wake_irq_check(dev, false);
+2094: 		goto out;
+2095: 	}
+2096: 
+2097: 	pm_runtime_mark_last_busy(dev);
+2098: 
+2099: out:
+2100: 	/*
+2101: 	 * The smart_suspend flag can be cleared here because it is not going
+2102: 	 * to be necessary until the next system-wide suspend transition that
+2103: 	 * will update it again.
+2104: 	 */
+2105: 	dev->power.smart_suspend = false;
+2106: 	/*
+2107: 	 * Also clear needs_force_resume to make this function skip devices that
+2108: 	 * have been seen by it once.
+2109: 	 */
+2110: 	dev->power.needs_force_resume = false;
+2111: 
+2112: 	pm_runtime_enable(dev);
+2113: 	return ret;
+2114: }

@@ -1,0 +1,36 @@
+/* Drv_MipiRptTx_PllCali @ 0xffffff8008bbeec0 body ffffff8008bbeec0-ffffff8008bbefb7 */
+
+bool Drv_MipiRptTx_PllCali(void)
+
+{
+  undefined8 uVar1;
+  bool bVar2;
+  uint uVar3;
+  int iVar4;
+  
+  iVar4 = 0;
+  do {
+    HDMI_WriteI2C_Byte(0xff,0x81);
+    HDMI_WriteI2C_Byte(0xc,0x78);
+    HDMI_WriteI2C_Byte(0xff,0x87);
+    HDMI_WriteI2C_Byte(0xf,0);
+    HDMI_WriteI2C_Byte(0xff,0x81);
+    HDMI_WriteI2C_Byte(0xc,0xf9);
+    HDMI_WriteI2C_Byte(0xff,0x87);
+    HDMI_WriteI2C_Byte(0xf,1);
+    Ocm_Timer0_Delay1ms(10);
+    if (iVar4 == 2) break;
+    iVar4 = iVar4 + 1;
+    uVar3 = HDMI_ReadI2C_Byte(0x39);
+  } while ((uVar3 & 7) != 5);
+  uVar3 = HDMI_ReadI2C_Byte(0x39);
+  bVar2 = (uVar3 & 7) == 5;
+  uVar1 = 0xffffff80099a0192;
+  if (!bVar2) {
+    uVar1 = 0xffffff80099a01a1;
+  }
+  printk(uVar1);
+  return bVar2;
+}
+
+

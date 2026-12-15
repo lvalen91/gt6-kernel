@@ -1,0 +1,46 @@
+# reset_pr2000 0xffffff8008bb1560 0xffffff8008bb1610
+ffffff8008bb1560 <reset_pr2000>:
+ffffff8008bb1560:      	stp	x29, x30, [sp, #-0x20]!
+ffffff8008bb1564:      	stp	x20, x19, [sp, #0x10]
+ffffff8008bb1568:      	mov	x29, sp
+ffffff8008bb156c:      	adrp	x0, 0xffffff8009a30000 <CSIPHY_LANES_MASKS+0x310c>
+ffffff8008bb1570:      	add	x0, x0, #0xf16
+ffffff8008bb1574:      	bl	0xffffff8008142ee8 <printk+0x0> <printk>
+ffffff8008bb1578:      	adrp	x20, 0xffffff800a14c000 <msm_pmic_flash_table+0x18>
+ffffff8008bb157c:      	ldr	w0, [x20, #0xfe0]
+ffffff8008bb1580:      	cmp	w0, #0x1
+ffffff8008bb1584:      	b.lt	0xffffff8008bb15dc <reset_pr2000+0x7c>
+ffffff8008bb1588:      	bl	0xffffff8008532a18 <gpio_to_desc+0x0> <gpio_to_desc>
+ffffff8008bb158c:      	mov	w1, #0x1        // =1
+ffffff8008bb1590:      	bl	0xffffff8008535c30 <gpiod_set_raw_value_cansleep+0x0> <gpiod_set_raw_value_cansleep>
+ffffff8008bb1594:      	mov	w19, #0x32      // =50
+ffffff8008bb1598:      	mov	w0, w19
+ffffff8008bb159c:      	bl	0xffffff8008163100 <msleep+0x0> <msleep>
+ffffff8008bb15a0:      	ldr	w0, [x20, #0xfe0]
+ffffff8008bb15a4:      	bl	0xffffff8008532a18 <gpio_to_desc+0x0> <gpio_to_desc>
+ffffff8008bb15a8:      	mov	w1, wzr
+ffffff8008bb15ac:      	bl	0xffffff8008535c30 <gpiod_set_raw_value_cansleep+0x0> <gpiod_set_raw_value_cansleep>
+ffffff8008bb15b0:      	mov	w0, #0x64       // =100
+ffffff8008bb15b4:      	bl	0xffffff8008163100 <msleep+0x0> <msleep>
+ffffff8008bb15b8:      	ldr	w0, [x20, #0xfe0]
+ffffff8008bb15bc:      	bl	0xffffff8008532a18 <gpio_to_desc+0x0> <gpio_to_desc>
+ffffff8008bb15c0:      	mov	w1, #0x1        // =1
+ffffff8008bb15c4:      	bl	0xffffff8008535c30 <gpiod_set_raw_value_cansleep+0x0> <gpiod_set_raw_value_cansleep>
+ffffff8008bb15c8:      	mov	w0, w19
+ffffff8008bb15cc:      	bl	0xffffff8008163100 <msleep+0x0> <msleep>
+ffffff8008bb15d0:      	adrp	x0, 0xffffff8009a30000 <CSIPHY_LANES_MASKS+0x310c>
+ffffff8008bb15d4:      	add	x0, x0, #0xf2b
+ffffff8008bb15d8:      	bl	0xffffff8008142ee8 <printk+0x0> <printk>
+ffffff8008bb15dc:      	adrp	x8, 0xffffff800a2df000 <msm_v4l2_pm_qos_request+0xd8>
+ffffff8008bb15e0:      	adrp	x9, 0xffffff800a2df000 <msm_v4l2_pm_qos_request+0xd8>
+ffffff8008bb15e4:      	adrp	x10, 0xffffff800a2df000 <msm_v4l2_pm_qos_request+0xd8>
+ffffff8008bb15e8:      	adrp	x11, 0xffffff800a2df000 <msm_v4l2_pm_qos_request+0xd8>
+ffffff8008bb15ec:      	ldp	x20, x19, [sp, #0x10]
+ffffff8008bb15f0:      	str	wzr, [x8, #0x678]
+ffffff8008bb15f4:      	adrp	x8, 0xffffff800a2df000 <msm_v4l2_pm_qos_request+0xd8>
+ffffff8008bb15f8:      	str	wzr, [x9, #0x67c]
+ffffff8008bb15fc:      	strb	wzr, [x10, #0x68c]
+ffffff8008bb1600:      	strb	wzr, [x11, #0x690]
+ffffff8008bb1604:      	strb	wzr, [x8, #0x691]
+ffffff8008bb1608:      	ldp	x29, x30, [sp], #0x20
+ffffff8008bb160c:      	ret

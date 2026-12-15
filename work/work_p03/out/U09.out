@@ -1,0 +1,46 @@
+  2588	            if ("com.szchoiceway.systemui.RecentTask".equals(action)) {
+  2589	                context.sendBroadcast(new Intent("SYSTEM_ACTION_RECENTS"));
+  2590	                return;
+  2591	            }
+  2592	            if ("ZXW_ACTION_CHANGE_BRIGHTNESS_SETTINGS".equals(action) || "ZXW_ACTION_CHANGE_BRIGHTNESS_SYSTEM".equals(action)) {
+  2593	                int intExtra = intent.getIntExtra("ZXW_ACTION_CHANGE_BRIGHTNESS_EXTRA", 100);
+  2594	                if (intExtra >= 0) {
+  2595	                    i = intExtra > 100 ? 100 : intExtra;
+  2596	                }
+  2597	                CentralSurfacesImpl.this.mBrightness = i;
+  2598	                Log.i("CentralSurfaces", "mBrightness = " + CentralSurfacesImpl.this.mBrightness);
+  2599	                return;
+  2600	            }
+  2601	            if ("com.szchoiceway.systemui.getBrigntness".equals(action)) {
+  2602	                Intent intent2 = new Intent("ZXW_ACTION_CHANGE_BRIGHTNESS_SETTINGS");
+  2603	                intent2.putExtra("ZXW_ACTION_CHANGE_BRIGHTNESS_EXTRA", CentralSurfacesImpl.this.mBrightness);
+  2604	                context.sendBroadcast(intent2);
+  2605	            }
+  2606	        }
+  2607	
+  2608	        public static /* synthetic */ void lambda$onReceive$0(boolean z, LegacySplitScreenController legacySplitScreenController) {
+  2609	            Log.i("CentralSurfaces", "mSplitScreenCtlOptional");
+  2610	            if (z) {
+  2611	                legacySplitScreenController.onUndockingTask(z);
+  2612	            } else {
+    60	    public float mBrightnessMax = 1.0f;
+    61	    public final BroadcastReceiver mBrightnessReceiver = new BroadcastReceiver() { // from class: com.android.systemui.settings.brightness.BrightnessController.2
+    62	        @Override // android.content.BroadcastReceiver
+    63	        public void onReceive(Context context, Intent intent) {
+    64	            if (intent.getAction().equals("ZXW_ACTION_CHANGE_BRIGHTNESS_SETTINGS")) {
+    65	                int i = 100;
+    66	                int intExtra = intent.getIntExtra("ZXW_ACTION_CHANGE_BRIGHTNESS_EXTRA", 100);
+    67	                if (intExtra < 0) {
+    68	                    i = 0;
+    69	                } else if (intExtra <= 100) {
+    70	                    i = intExtra;
+    71	                }
+    72	                BrightnessController.this.mBrightness = i;
+    73	                BrightnessController.this.animateSliderTo(i);
+    74	                Log.i("CentralSurfaces.BrightnessController", "mBrightness = " + BrightnessController.this.mBrightness);
+    75	            }
+    76	        }
+    77	    };
+    78	    public final Runnable mStartListeningRunnable = new Runnable() { // from class: com.android.systemui.settings.brightness.BrightnessController.3
+    79	        @Override // java.lang.Runnable
+    80	        public void run() {

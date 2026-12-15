@@ -1,0 +1,96 @@
+package com.szchoiceway.canbus.Maserati;
+
+import android.util.Log;
+
+/* JADX INFO: loaded from: classes.dex */
+public class stBasicInfo {
+    public static final String TAG = "stBasicInfo";
+    public boolean bLanguageOn = false;
+    public boolean bUnitOn = false;
+    public int bHeadlightOffDelay = 0;
+    public int bKeyUnlocksTheHeadlight = 0;
+    public int bEnginePowerOffDelay = 0;
+    public boolean bStartTheWiperToTurnOnTheHeadlightsAutomatically = false;
+    public boolean bHighBeamAssist = false;
+    public boolean bDaytimeRunningLamps = false;
+    public boolean bTheLightsFlashedWhenTheCarWasLocked = false;
+    public boolean bAutomaticPadlock = false;
+    public boolean bPressTheKeyOnceToUnlockIt = false;
+    public boolean bAutoUnlocking = false;
+    public boolean bWhistleOnRemoteStart = false;
+    public boolean bKeylessEntry = false;
+    public boolean bEasyAccessToSeats = false;
+    public boolean bRainSensorWiper = false;
+    public int bParkingAuxiliary = 0;
+    public boolean bBackShade = false;
+    public boolean bDistanceUnit = false;
+    public int bFuelConsumptionUnit = 0;
+    public int bFuelConsumption = 0;
+    public int bPressureUnit = 0;
+    public int bPowerUnit = 0;
+    public boolean bTempUnit = false;
+    public boolean bSensorBeforeMoving = false;
+    public int bFrontParksense = 0;
+    public int bRearParksense = 0;
+    public boolean bTiltTheRearviewMirrorInReverse = false;
+    public boolean bAutoFolkingSideMirrors = false;
+    public boolean bParkviewGuideLine = false;
+    public boolean bIntelligentKeyPersonalizedSettings = false;
+    public boolean bIntelligentElectricRearDoor = false;
+    public boolean bSpeedUnit = false;
+    public String bDrivingRange = AtmosphereMainActivity.FRAGMENT_COLOR_PAGE;
+    public String bTotalDistance = AtmosphereMainActivity.FRAGMENT_COLOR_PAGE;
+    public byte bMilA_Hour = 0;
+    public byte bMilA_Min = 0;
+    public int iMilA_Average_Speed = 0;
+    public String bMilA_Average_Travel_Distance = AtmosphereMainActivity.FRAGMENT_COLOR_PAGE;
+    public String bMilA_Average_Fuel_Consumption = AtmosphereMainActivity.FRAGMENT_COLOR_PAGE;
+    public byte bMilB_Hour = 0;
+    public byte bMilB_Min = 0;
+    public int iMilB_Average_Speed = 0;
+    public String bMilB_Average_Travel_Distance = AtmosphereMainActivity.FRAGMENT_COLOR_PAGE;
+    public String bMilB_Average_Fuel_Consumption = AtmosphereMainActivity.FRAGMENT_COLOR_PAGE;
+    public byte bSpeedLimit = 0;
+    public boolean bSpeedLimitActivation = false;
+    public int bConsumptionUnit = 0;
+    public int bInstrumentPanelBuzzerVolume = 0;
+    public boolean bAutomaticDoorLocking = false;
+    public boolean bIndependentUnlockingOfDriverDoor = false;
+    public boolean bIndependentTrunkLidUnlocking = false;
+    public boolean bStop_goParkingSensorsActivation = false;
+    public boolean bEasyEntryActivation = false;
+    public boolean bDayRunningLightActivation = false;
+    public int bTwilightSensorSensitivity = 0;
+    public byte bLanguage = 0;
+    public String bServiceCycle = AtmosphereMainActivity.FRAGMENT_COLOR_PAGE;
+    public byte bMaintenanceDays = 0;
+    public int iMilA_Time = 0;
+    public int iMilB_Time = 0;
+    public boolean bInfoRepetitionOninstrumentpanel_Radio = false;
+    public boolean bInfoRepetitionOninstrumentpanel_Telephone = false;
+    public boolean bInfoRepetitionOninstrumentpanel_Navigation = false;
+    public int bVOLUME = 28;
+    public int bBASS = 10;
+    public int bTREBLE = 10;
+    public int bMIDDLE = 10;
+    public int bFAD = 10;
+    public int bBAL = 10;
+    public int bSpeedCompensatedVolume = 0;
+    public boolean bAmplifier = false;
+    public int bSurroundVolume = 0;
+    public boolean bLightPower = false;
+    public int iLightPower = 0;
+    public int iColorLevel = 0;
+    public int iBrightness = 0;
+    public int iSoundSensorSensitivity = 0;
+    public int iMode2Color = 0;
+    public int iBreatheMode = 0;
+    public int iBurstMode = 0;
+    public int iCometTailMode = 0;
+    public int iSpeed = 0;
+    public String iEdition = null;
+
+    public stBasicInfo() {
+        Log.i("stBasicInfo", "***stBasicInfo***");
+    }
+}

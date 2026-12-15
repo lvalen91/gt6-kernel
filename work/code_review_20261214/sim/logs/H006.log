@@ -1,0 +1,44 @@
+# git rev-parse HEAD: 58e1a36bc54cdd07a88ad6196c92340ba2797a9f
+## v4l2-subdev.c
+982:	case VIDIOC_SUBDEV_QUERYSTD:
+983-		return v4l2_subdev_call(sd, video, querystd, arg);
+## v4l2-ioctl.c
+     1		 * This means that tuners, audio and video decoders can join
+     2		 * their efforts to improve the standards detection.
+     3		 */
+     4		*p = vfd->tvnorms;
+     5		return ops->vidioc_querystd(file, NULL, arg);
+## gpiolib-of.c
+			__func__, propname, np, index);
+		return ERR_PTR(ret);
+	}
+
+	struct gpio_device *gdev __free(gpio_device_put) =
+				of_find_gpio_device_by_xlate(&gpiospec);
+	if (!gdev) {
+		desc = ERR_PTR(-EPROBE_DEFER);
+		goto out;
+	}
+
+	desc = of_xlate_and_get_gpiod_flags(gpio_device_get_chip(gdev),
+					    &gpiospec, flags);
+	if (IS_ERR(desc))
+		goto out;
+
+## adv7180.c
+	/*
+	 * We can't sample the standard if the device is streaming as that would
+	 * interfere with the capture session as the VID_SEL reg is touched.
+	 */
+	if (state->streaming)
+		return -EBUSY;
+
+## devm DSI pattern counts
+drivers/gpu/drm/bridge/lontium-lt9611.c: 2
+drivers/gpu/drm/bridge/lontium-lt9211.c: 2
+drivers/gpu/drm/bridge/parade-ps8640.c: 2
+## patched tree gt6-camera-inputs.dtsi
+38:				data-lanes = <0 1>;
+48:				data-lanes = <0 1>;
+75:				data-lanes = <1 2>;
+97:				data-lanes = <1 2>;

@@ -1,0 +1,195 @@
+=== T1 generator equality
+--- bash /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator/check_equal.sh
+EQUAL pr2000.c
+EQUAL lt8918.c
+EQUAL gen_out.tsv
+templates=/Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator result=0
+exit=0
+--- python3 -I /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator/xcheck.py /Volumes/stuff/projects/GT6-Kernel/re /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/pr2000.c /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/lt8918.c
+checked 1953 entries, 0 mismatches
+exit=0
+generator exit=0
+--- cmp <SCRATCH>/base/gen/pr2000.c <SCRATCH>/t/new/pr2000.c
+exit=0
+--- cmp <SCRATCH>/base/gen/lt8918.c <SCRATCH>/t/new/lt8918.c
+exit=0
+--- cmp <SCRATCH>/base/gen/gen_out.tsv <SCRATCH>/t/new/gen_out.tsv
+exit=0
+--- old generator (baseline copy of gen_cam_tables.py) with the reverted TSVs
+old generator exit=0
+--- cmp <SCRATCH>/base/gen/pr2000.c <SCRATCH>/t/oldout/pr2000.c
+exit=0
+--- cmp <SCRATCH>/base/gen/lt8918.c <SCRATCH>/t/oldout/lt8918.c
+exit=0
+--- cmp <SCRATCH>/base/gen/gen_out.tsv <SCRATCH>/t/oldout/gen_out.tsv
+exit=0
+--- sed -n 230p /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/lt8918.c
+	LT8918_C(0x33, 95),	/* step 95: 0x10 pattern mode, 0x0c normal */
+exit=0
+--- grep -n step 95 <SCRATCH>/t/new/lt8918.c
+230:	LT8918_C(0x33, 95),	/* step 95: 0x10 pattern mode, 0x0c normal */
+exit=0
+--- sed -n 96p /Volumes/stuff/projects/GT6-Kernel/re/kernel/lt8918/spec_registers.tsv
+95	vdLT8918L_TxPll_Output_Config	UNKNOWN(slave_info->slave_addr from userspace; not in vmlinux)	0x80	0x33	W 0x10 if FlagNormalMode else 0x0c	Normal_Mode and Pattern_Mode	0xffffff8008bb7400	"clock-meter source select before Byte clock read (inferred from following reads + printk ""Byte clock"" 0xffffff8009a31a0d)"
+exit=0
+=== T2 other scripts that read a reverted TSV
+work_cam_drv/gen_cam_tables.py pre exit=0
+work_cam_drv/xcheck.py pre exit=0
+checked 1953 entries, 0 mismatches
+generator/xcheck.py pre exit=0
+checked 1953 entries, 0 mismatches
+work_cam_drv/gen_cam_tables.py post exit=0
+work_cam_drv/xcheck.py post exit=0
+checked 1953 entries, 0 mismatches
+generator/xcheck.py post exit=0
+checked 1953 entries, 0 mismatches
+--- cmp <SCRATCH>/t/wcd_pre/pr2000.c <SCRATCH>/t/wcd_post/pr2000.c
+exit=0
+--- cmp <SCRATCH>/t/wcd_pre/gen_out.tsv <SCRATCH>/t/wcd_post/gen_out.tsv
+exit=0
+--- cmp <SCRATCH>/t/wcd_pre/xcheck.out <SCRATCH>/t/wcd_post/xcheck.out
+exit=0
+--- cmp <SCRATCH>/t/wcd_pre/xcheck_gen.out <SCRATCH>/t/wcd_post/xcheck_gen.out
+exit=0
+--- diff <SCRATCH>/t/wcd_pre/lt8918.c <SCRATCH>/t/wcd_post/lt8918.c
+230c230
+< 	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode */
+---
+> 	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode else 0x0c */
+exit=1
+verify_p08/sample.py exit=0
+--- cmp <SCRATCH>/base/p08_sample.out <SCRATCH>/t/p08_sample.out
+exit=0
+verify_p08/sample2.py exit=0
+--- cmp <SCRATCH>/base/p08_sample2.out <SCRATCH>/t/p08_sample2.out
+exit=0
+=== T3 R25: override text with a newline at the end
+--- R25 new generator, quoted comment text with a newline at the end
+gen_cam_tables: bad comment text in <SCRATCH>/t/g/comment_overrides.tsv line 2
+exit=1
+gen_out.tsv 
+--- R25 old generator, quoted comment text with a newline at the end
+exit=0
+gen_out.tsv lt8918.c pr2000.c 
+230:	LT8918_C(0x33, 95),	/* step 95: abc
+231- */
+--- R25 control: the project comment_overrides.tsv
+exit=0
+gen_out.tsv lt8918.c pr2000.c 
+--- cmp <SCRATCH>/t/o/lt8918.c /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/lt8918.c
+exit=0
+--- R25 control: text of 40 characters
+exit=0
+gen_out.tsv lt8918.c pr2000.c 
+--- R25 control: text of 41 characters
+gen_cam_tables: bad comment text in <SCRATCH>/t/g/comment_overrides.tsv line 2
+exit=1
+gen_out.tsv 
+=== T3 R26: digits in an msleep cell and cells with a newline at the end
+--- R26 new generator, step 6 msleep with Arabic-Indic digits
+step 6 value/mask: 'msleep(10)' -> 'msleep(١٠)'
+gen_cam_tables: bad reg at step 6
+exit=1
+gen_out.tsv 
+no lt8918.c
+--- R26 new generator, step 6 msleep cell with a newline at the end (quoted field)
+step 6 value/mask: 'msleep(10)' -> '"msleep(10)\n"'
+gen_cam_tables: bad reg at step 6
+exit=1
+gen_out.tsv 
+--- R26 new generator, step 7 value cell with a newline at the end (HEX8)
+step 7 value/mask: '0x60' -> '"0x60\n"'
+gen_cam_tables: cannot classify lt8918 step 7 ('0x60\n')
+exit=1
+gen_out.tsv 
+--- R26 old generator, step 6 msleep with Arabic-Indic digits
+step 6 value/mask: 'msleep(10)' -> 'msleep(١٠)'
+exit=0
+gen_out.tsv lt8918.c pr2000.c 
+1
+count of lines with a non-ASCII byte: grep exit=0
+--- R26 old generator, step 6 msleep cell with a newline at the end (quoted field)
+step 6 value/mask: 'msleep(10)' -> '"msleep(10)\n"'
+exit=0
+gen_out.tsv lt8918.c pr2000.c 
+69:#define LT8918_D(_ms)		{ LT8918_OP_DELAY, 0, _ms }
+70-#define LT8918_R(_reg)		{ LT8918_OP_READ, _reg, 0 }
+--
+--- R26 old generator, step 7 value cell with a newline at the end (HEX8)
+step 7 value/mask: '0x60' -> '"0x60\n"'
+exit=0
+gen_out.tsv lt8918.c pr2000.c 
+94:),	/* step 7 bank */
+95-	LT8918_W(0xee, 0x01),	/* step 8 */
+--- R26 control: ASCII digits, step 6 msleep value changed to msleep(123)
+step 6 value/mask: 'msleep(10)' -> 'msleep(123)'
+exit=0
+gen_out.tsv lt8918.c pr2000.c 
+92:	LT8918_D(123),		/* step 6 */
+0
+count of lines with a non-ASCII byte: grep exit=1
+--- R26 control: unchanged spec copy
+step 6 value/mask: 'msleep(10)' -> 'msleep(10)'
+exit=0
+gen_out.tsv lt8918.c pr2000.c 
+--- cmp <SCRATCH>/t/o/lt8918.c /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/lt8918.c
+exit=0
+=== T4 syntax
+--- bash -n /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator/check_equal.sh
+exit=0
+--- bash -n /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator/dts_test.sh
+exit=0
+--- bash -n /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator/install_vm.sh
+exit=0
+--- bash -n /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator/mkpatch_vm.sh
+exit=0
+--- bash -n /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator/patch_check.sh
+exit=0
+--- bash -n /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator/rebuild.sh
+exit=0
+--- python3 -I -m py_compile gen_cam_tables.py
+exit=0
+--- python3 -I -m py_compile xcheck.py
+exit=0
+--- shasum -a 256 -c SHA256SUMS.tsv
+check_equal.sh: OK
+comment_overrides.tsv: OK
+dts_test.sh: OK
+gen_cam_tables.py: OK
+gen_out.tsv: OK
+install_vm.sh: OK
+lt8918.c.in: OK
+mkpatch_vm.sh: OK
+patch_check.sh: OK
+pr2000.c.in: OK
+rebuild.sh: OK
+xcheck.py: OK
+exit=0
+--- R14 behaviour control (the scripts stop before limactl)
+refused path (not a sub dir of kernel/review/): kernel/review/
+patch_check exit=2
+refused path (not a sub dir of kernel/review/): kernel/review/
+rebuild exit=2
+refused path (not a sub dir of kernel/review/): kernel/review//wt
+patch_check exit=2
+refused path (not a sub dir of kernel/review/): kernel/review//wt
+rebuild exit=2
+refused path (not a sub dir of kernel/review/): kernel/review/x/./y
+patch_check exit=2
+refused path (not a sub dir of kernel/review/): kernel/review/x/./y
+rebuild exit=2
+refused path (not a sub dir of kernel/review/): kernel/review/x/.
+patch_check exit=2
+refused path (not a sub dir of kernel/review/): kernel/review/x/.
+rebuild exit=2
+--- sed -n 4p;8p;24p /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator/patch_check.sh
+# usage: patch_check.sh <VM worktree> <VM work dir> [log suffix]
+#   The script refuses kernel/review/ and the paths with //, /./ or a /. end.
+	# Refuse the review root and the paths with //, /./ or a /. end.
+exit=0
+--- sed -n 12,13p;43p /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator/rebuild.sh
+#   the VM home dir. Each path must be a sub dir of kernel/review/.
+#   The script refuses kernel/review/ and the paths with //, /./ or a /. end.
+		# Refuse the review root and the paths with //, /./ or a /. end.
+exit=0
+ls: <SCRATCH>/t/rb: No such file or directory

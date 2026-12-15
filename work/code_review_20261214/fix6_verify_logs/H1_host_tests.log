@@ -1,0 +1,122 @@
+=== A. gen_cam_tables.py override tests
+[A0_project_file] exit=0 traceback=no c_files=2 stderr=
+230:	LT8918_C(0x33, 95),	/* step 95: 0x10 pattern mode, 0x0c normal */
+cmp pr2000.c exit=0
+cmp lt8918.c exit=0
+cmp gen_out.tsv exit=0
+[A1_ascii_95] exit=0 traceback=no c_files=2 stderr=
+230:	LT8918_C(0x33, 95),	/* step 95: abc */
+[A2_arabic_indic_95] exit=1 traceback=no c_files=0 stderr=gen_cam_tables: bad device or step in <SCRATCH>/g/comment_overrides.tsv line 2|
+[A3_superscript_two] exit=1 traceback=no c_files=0 stderr=gen_cam_tables: bad device or step in <SCRATCH>/g/comment_overrides.tsv line 2|
+[A4_9_sup2_5] exit=1 traceback=no c_files=0 stderr=gen_cam_tables: bad device or step in <SCRATCH>/g/comment_overrides.tsv line 2|
+[A5_fullwidth_95] exit=1 traceback=no c_files=0 stderr=gen_cam_tables: bad device or step in <SCRATCH>/g/comment_overrides.tsv line 2|
+[A6_three_columns] exit=1 traceback=no c_files=0 stderr=gen_cam_tables: bad column count in <SCRATCH>/g/comment_overrides.tsv line 2|
+[A7_five_columns_empty_last] exit=1 traceback=no c_files=0 stderr=gen_cam_tables: bad column count in <SCRATCH>/g/comment_overrides.tsv line 2|
+[A8_five_columns_text] exit=1 traceback=no c_files=0 stderr=gen_cam_tables: bad column count in <SCRATCH>/g/comment_overrides.tsv line 2|
+[A9_six_columns] exit=1 traceback=no c_files=0 stderr=gen_cam_tables: bad column count in <SCRATCH>/g/comment_overrides.tsv line 2|
+[A10_header_only] exit=0 traceback=no c_files=2 stderr=
+230:	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode */
+[A11_empty_file] exit=1 traceback=no c_files=0 stderr=gen_cam_tables: bad header in <SCRATCH>/g/comment_overrides.tsv|
+[A12_header_then_blank_line] exit=1 traceback=no c_files=0 stderr=gen_cam_tables: bad column count in <SCRATCH>/g/comment_overrides.tsv line 2|
+[A13_space_95] exit=1 traceback=no c_files=0 stderr=gen_cam_tables: bad device or step in <SCRATCH>/g/comment_overrides.tsv line 2|
+[A14_leading_zero_095] exit=0 traceback=no c_files=2 stderr=
+230:	LT8918_C(0x33, 95),	/* step 95: abc */
+[A15_quoted_text_trailing_newline] exit=0 traceback=no c_files=2 stderr=
+230:	LT8918_C(0x33, 95),	/* step 95: abc
+230:	LT8918_C(0x33, 95),	/* step 95: abc
+231- */
+[A16_quoted_step_trailing_newline] exit=1 traceback=no c_files=0 stderr=gen_cam_tables: bad device or step in <SCRATCH>/g/comment_overrides.tsv line 2|
+[A17_crlf_lines] exit=0 traceback=no c_files=2 stderr=
+230:	LT8918_C(0x33, 95),	/* step 95: abc */
+=== B. install_vm.sh embedded Python
+embedded.py lines=      47
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import py_compile,sys; py_compile.compile(sys.argv[1], cfile="/dev/null", doraise=True)
+                           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/py_compile.py", line 140, in compile
+    raise FileExistsError(msg.format(cfile))
+FileExistsError: /dev/null is a non-regular file and will be changed into a regular one if import writes a byte-compiled file to it
+py_compile embedded exit=1
+<SCRATCH>/up_Kconfig:11
+<SCRATCH>/b/K_noendmenu:4
+[B1_no_menu_line] exit=1 traceback=no stdout= stderr=error: no line menu "Video decoders" in <SCRATCH>/b/K_nomenu| written=0
+[B2_no_endmenu_after_menu] exit=1 traceback=no stdout= stderr=error: no line endmenu after the line menu "Video decoders" in <SCRATCH>/b/K_noendmenu| written=0
+[B3_empty_kconfig] exit=1 traceback=no stdout= stderr=error: no line menu "Video decoders" in <SCRATCH>/b/K_empty| written=0
+[B4_good_upstream] exit=0 traceback=no stdout= stderr= written=2
+1237a1238,1254
+> config VIDEO_LT8918
+> 	tristate "Lontium LT8918 BT601 to MIPI CSI-2 bridge"
+> 	depends on VIDEO_DEV && PM && I2C
+> 	depends on GPIOLIB
+> 	select MEDIA_CONTROLLER
+> 	select VIDEO_V4L2_SUBDEV_API
+> 	select V4L2_FWNODE
+> 	select V4L2_CCI_I2C
+> 	help
+> 	  This driver supports the Lontium LT8918 bridge. The bridge
+> 	  converts a BT601 parallel video input to a MIPI CSI-2 output.
+> 	  The driver supports only the 800x480 input timing of the
+> 	  GT6-CAR vendor software.
+> 
+> 	  To compile this driver as a module, choose M here: the
+> 	  name of the module is lt8918.
+> 
+1260a1278,1293
+> config VIDEO_PR2000
+> 	tristate "Techpoint PR2000 AHD/CVBS video decoder"
+> 	depends on VIDEO_DEV && PM && I2C
+> 	depends on GPIOLIB
+> 	select MEDIA_CONTROLLER
+> 	select VIDEO_V4L2_SUBDEV_API
+> 	select V4L2_FWNODE
+> 	select V4L2_CCI_I2C
+> 	help
+> 	  This driver supports the Techpoint PR2000 video decoder. The
+> 	  decoder converts an AHD (720p, 1080p) or CVBS (NTSC, PAL, PAL-60)
+> 	  input to a MIPI CSI-2 output.
+> 
+> 	  To compile this driver as a module, choose M here: the
+> 	  name of the module is pr2000.
+> 
+diff Kconfig (1 = changed)
+68a69
+> obj-$(CONFIG_VIDEO_LT8918) += lt8918.o
+122a124
+> obj-$(CONFIG_VIDEO_PR2000) += pr2000.o
+diff Makefile (1 = changed)
+[B5_already_patched] exit=0 traceback=no stdout=Kconfig already patched| stderr= written=1
+=== B2. install_vm.sh full script, fake HOME, plain dirs (no git)
+[B2_full_K_nomenu] exit=1 worktree=UNCHANGED files=2 out=error: no line menu "Video decoders" in <SCRATCH>/fh/kernel/review/wt/drivers/media/i2c/Kconfig|
+[B2_full_K_noendmenu] exit=1 worktree=UNCHANGED files=2 out=error: no line endmenu after the line menu "Video decoders" in <SCRATCH>/fh/kernel/review/wt/drivers/media/i2c/Kconfig|
+=== C. patch_check.sh guard with stubs
+[C1_root_wt] args=kernel/review/ kernel/review/d exit=2 calls=0 limactl=0 mktemp=0 tar=0 cp=0 mkdir=0 out=refused path (not a sub dir of kernel/review/): kernel/review/|
+[C2_root_d] args=kernel/review/wt kernel/review/ exit=2 calls=0 limactl=0 mktemp=0 tar=0 cp=0 mkdir=0 out=refused path (not a sub dir of kernel/review/): kernel/review/|
+[C3_dslash_wt] args=kernel/review//wt kernel/review/d exit=2 calls=0 limactl=0 mktemp=0 tar=0 cp=0 mkdir=0 out=refused path (not a sub dir of kernel/review/): kernel/review//wt|
+[C4_dot] args=kernel/review/. kernel/review/d exit=2 calls=0 limactl=0 mktemp=0 tar=0 cp=0 mkdir=0 out=refused path (not a sub dir of kernel/review/): kernel/review/.|
+[C5_dot_mid] args=kernel/review/x/./y kernel/review/d exit=2 calls=0 limactl=0 mktemp=0 tar=0 cp=0 mkdir=0 out=refused path (not a sub dir of kernel/review/): kernel/review/x/./y|
+[C6_dot_slash] args=kernel/review/./ kernel/review/d exit=2 calls=0 limactl=0 mktemp=0 tar=0 cp=0 mkdir=0 out=refused path (not a sub dir of kernel/review/): kernel/review/./|
+[C7_dot_end_d] args=kernel/review/wt kernel/review/d/. exit=2 calls=0 limactl=0 mktemp=0 tar=0 cp=0 mkdir=0 out=refused path (not a sub dir of kernel/review/): kernel/review/d/.|
+[C8_no_slash] args=kernel/review kernel/review/d exit=2 calls=0 limactl=0 mktemp=0 tar=0 cp=0 mkdir=0 out=refused path (not below kernel/review/): kernel/review|
+[C9_dotdot] args=kernel/review/wt kernel/review/x/../.. exit=2 calls=0 limactl=0 mktemp=0 tar=0 cp=0 mkdir=0 out=refused path: kernel/review/x/../..|
+[C10_one_arg] args=kernel/review/wt exit=2 calls=0 limactl=0 mktemp=0 tar=0 cp=0 mkdir=0 out=# usage: patch_check.sh <VM worktree> <VM work dir> [log suffix]|
+[C11_good] args=kernel/review/wt kernel/review/d exit=0 calls=15 limactl=3 mktemp=1 tar=2 cp=1 mkdir=0 out=
+mktemp -d
+tar -C <T>/linux-6.18 -cf <TMPDIR>/src.tar 0003-media-i2c-add-pr2000-and-lt8918.patch drivers/media/i2c/pr2000.c drivers/media/i2c/lt8918.c Documentation/devicetree/bindings/media/i2c
+cp <T>/linux-6.18/drivers/media/i2c/generator/mkpatch_vm.sh <TMPDIR>/
+limactl shell gt6-dev -- bash -lc mkdir -p "$HOME/$1/src" mk kernel/review/d
+limactl copy <TMPDIR>/src.tar <TMPDIR>/mkpatch_vm.sh gt6-dev:kernel/review/d/
+limactl shell gt6-dev -- bash -lc 
+W=$HOME/$1; D=$HOME/$2; P=$3; SFX=$4
+set -e
+tar -C "$D/src" -xf "$D/src.tar"
+bash "$D/mkpatch_vm.sh" "$W" "$D/src/$P" "$D/src" "$D/$P"
+set +e
+cd "$W" && scripts/checkpatch.pl --strict "$D/$P" > "$D/cam_checkpatch_$SFX.log" 2>&1
+echo "checkpatch_exit=$?"
+grep -A3 "^WARNING\|^ERROR\|^CHECK" "$D/cam_checkpatch_$SFX.log"
+tail -3 "$D/cam_checkpatch_$SFX.log" pc kernel/review/wt kernel/review/d 0003-media-i2c-add-pr2000-and-lt8918.patch run
+[C12_good_trailing_slash] args=kernel/review/wt/ kernel/review/d/ exit=0 calls=15 limactl=3 mktemp=1 tar=2 cp=1 mkdir=0 out=
+[C13_space_name] args=kernel/review/  kernel/review/d exit=0 calls=15 limactl=3 mktemp=1 tar=2 cp=1 mkdir=0 out=
+[C14_dot_dir_name] args=kernel/review/.d kernel/review/wt.x exit=0 calls=15 limactl=3 mktemp=1 tar=2 cp=1 mkdir=0 out=
+=== end

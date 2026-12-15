@@ -1,0 +1,22 @@
+command id	command	exit code	output summary
+C01	cat -n of source/captures/aucar_runtime/field_20261213_touch/01_dmesg_touch.txt 02_focaltech_regs.txt 03_focaltech_regs.txt 04_goodix_regs.txt 05_goodix_id.txt	0	FTS "NOT focal"; 0x38 reads fail -107; Goodix 0x8140 = 39 32 37 31 20 10 80 07 38 04 00
+C02	grep -rnE "chip.?id|ChipID|17 05|lt8911.*id" in field_20261211_probe_lt8911exb, field_20261212_display, field_20261212_gap, field_20261213_dpcd	0	LT8911EXB chip ID 0x17 0x05 0xe0 in many reads
+C03	python3 -I scratchpad/edid.py on field_20261213_dpcd/09_panel_edid_base.bin, 11_panel_edid_read2.bin, field_20261212_display/12_dsi1_edid.bin	0	BOE 0x0af1 QV133FHB-N81 1920x1080 60 Hz 147840 kHz (two equal reads); DSI EDID QCM "td4330 1080p" 148500 kHz
+C04	grep -nE "lane|bpp|panel-name|framerate|width|height|mode" field_20261212_display/21,22,20,10 files	0	live DT DSI timing 0x780 x 0x438, 60 fps; panel node list
+C05	grep -nE "qup_uart@|uart@4a80000|msm-geni|bt_wcn3990|..." re/inputs/base_dtb0.dts re/inputs/ov2.dts	0	UART nodes 0x4a8c000, 0x4a90000 (console), 0x4c90000, 0x4c80000, 0x4a80000; bt_wcn3990 node
+C06	grep -nE "chip_id|board_id|BDF|bdwlan|btfw|crnv|apnv|soc_version|Product ID|..." field_20261211_probe_05/14_dmesg.txt 13_logcat_all.txt (first run on the whole captures tree: FAILED, timeout, stopped)	0	WLAN chip_id 0x140 family 0x4002 soc_id 0x40670000; BT soc_version 0x40020140; apbtfw11.tlv, apnv11.bin
+C07	grep -nE "speed.?bin|pvs|PVS|fuse|corner|osm.*(bin|lut)|..." field_20261211_probe_05/14_dmesg.txt	0	only "fuse init" and "vfe_fuse not found" lines; no speed-bin value (UNKNOWN)
+C08	sed -n ranges of re/inputs/ov2.dts (5730-5742, 250-262) and grep msm-id/board-id/model in both DTS files	0	gt9xx@14 node; msm-id/board-id lines 7-8 (ov2) and 8,12 (base)
+C09	shasum -a 256 of hwscan/*.txt, 14_dmesg.txt, 13_logcat_all.txt, base_dtb0.dts, ov2.dts, touch files, 3 photos	0	hashes used in hw_spec.tsv evidence
+C10	python3 -c size calculations (sda bytes, iomem span, MemTotal GiB)	0	123102822400 B = 114.65 GiB; span 8.0 GiB; MemTotal 7.50 GiB
+C11	grep -nE "gear=|msm_watchdog|zxw_io|..." field_20261211_probe_05/14_dmesg.txt	0	UFS gear 3 lane 1 (line 510); watchdog 167-168; zxw_io_probe 425
+C12	grep -nE "wlan|phy|interface|addr|type" hwscan/18_wireless.txt (SSID/BSSID lines removed)	0	wlan0, wlan1; eth0 00:e0:4c:68:02:ae drv r8152
+C13	grep -c -i wcd934x hwscan/26_bound_drivers.txt	1	0 matches: no wcd934x device bound
+C14	python3 -I text extract of /Volumes/stuff/cache/gt6/sc138_docs/fcc_report_ZMOSC138NA_20220929.html, frequency ranges (first regex: empty result, fixed)	0	35 ranges, 665.5-695.5 to 5745.0-5825.0 MHz
+C15	sed -n 6665,6683p re/inputs/base_dtb0.dts | grep pins/function	0	console UART pins gpio16, gpio17 function qup04
+C16	sed -n 796p 14_dmesg.txt; sed -n 5749p ov2.dts; grep hw_plat 14_dmesg.txt	0	"irq: type mismatch, failed to map hwirq-88"; focaltech interrupts <0x58 0x2002>; socinfo hw_plat=34
+M01	direct reads (cat -n, sed -n, grep -n) of hwscan/00-30, 14_dmesg.txt ranges, byname.txt, getprop.txt, field_20261211_probe_08 files, xs9922b_driver.txt, re/platform/*, re/vendor/*, linux-6.18/* tables	0	values in hw_spec.tsv; not saved separately (outputs are the cited lines)
+M02	Read tool on 3 photos in source/hardware/aucar_bench/pcb_photos_20261211/ (stm32f105, ub914aq, cv3688 closeups)	0	markings STM32F105R BT6; 1AA33RUG3 UB914AQ; CV3688 DQ1273 2316
+M03	find /Volumes/stuff/projects/GT6-Kernel /Volumes/stuff/cache/gt6 -iname "HARDWARE*.md*"	0	no file found: HARDWARE.md is deleted; only grep captures in the cache quote it
+A01-A33	conflict sub-agent commands (cat/grep/sed of cache grep captures, report, raw captures; listed in its report)	0 except: A18 exit 0 (sister repo full git grep finished after the 120 s tool timeout; 64 lines; gives K51); A24 exit 1 (FE1.1|Terminus in source/captures: no match); A25 exit 1 (lpddr in source/captures: no match); A26 exit 1 (speed bin); A27 exit 1 (pmi632 in dmesg and DTS: no match); A20, A33 exit code not captured	conflicts.tsv rows K01-K48
+V01	verifier sub-agent: re-read of 96 hw_spec.tsv rows, EDID decode, iomem sum, photo markings, cmp of the two EDID reads	0	91 CONFIRMED, 0 WRONG, 5 WRONG LINE (fixed in hw_spec.tsv: 01_soc0 and 00_identity lines; blink_cq command line source added)

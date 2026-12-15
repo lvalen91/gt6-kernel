@@ -1,0 +1,230 @@
+## C15
+## cmd: cd ~/kernel/review/static; for d in drivers/gpu/drm/bridge drivers/input/misc drivers/media/i2c; do echo == $d; echo -- Kconfig.fragment; cat ~/kernel/review/patches/linux-6.18/$d/Kconfig.fragment; echo -- tree diff Kconfig; git diff $d/Kconfig; echo -- Makefile.fragment; cat ~/kernel/review/patches/linux-6.18/$d/Makefile.fragment; echo -- tree diff Makefile; git diff $d/Makefile; done
+## date: 2026-12-14T19:16:07-09:00
+== drivers/gpu/drm/bridge
+-- Kconfig.fragment
+config DRM_LONTIUM_LT8911EXB
+	tristate "Lontium LT8911EXB DSI to eDP bridge"
+	depends on OF
+	select DRM_DISPLAY_DP_AUX_BUS
+	select DRM_DISPLAY_DP_HELPER
+	select DRM_DISPLAY_HELPER
+	select DRM_KMS_HELPER
+	select DRM_MIPI_DSI
+	select DRM_PANEL_BRIDGE
+	select REGMAP_I2C
+	help
+	  Driver for the Lontium LT8911EXB MIPI DSI to embedded
+	  DisplayPort (eDP) bridge chip. The driver gives the eDP AUX
+	  channel. Thus an eDP panel on the DP AUX bus can read its EDID.
+	  Say Y if you have this hardware.
+-- tree diff Kconfig
+diff --git a/drivers/gpu/drm/bridge/Kconfig b/drivers/gpu/drm/bridge/Kconfig
+index a250afd8d..1bfb68b5a 100644
+--- a/drivers/gpu/drm/bridge/Kconfig
++++ b/drivers/gpu/drm/bridge/Kconfig
+@@ -141,6 +141,22 @@ config DRM_LONTIUM_LT8912B
+ 	  Say M here if you want to support this hardware as a module.
+ 	  The module will be named "lontium-lt8912b".
+ 
++config DRM_LONTIUM_LT8911EXB
++	tristate "Lontium LT8911EXB DSI to eDP bridge"
++	depends on OF
++	select DRM_DISPLAY_DP_AUX_BUS
++	select DRM_DISPLAY_DP_HELPER
++	select DRM_DISPLAY_HELPER
++	select DRM_KMS_HELPER
++	select DRM_MIPI_DSI
++	select DRM_PANEL_BRIDGE
++	select REGMAP_I2C
++	help
++	  Driver for the Lontium LT8911EXB MIPI DSI to embedded
++	  DisplayPort (eDP) bridge chip. The driver gives the eDP AUX
++	  channel. Thus an eDP panel on the DP AUX bus can read its EDID.
++	  Say Y if you have this hardware.
++
+ config DRM_LONTIUM_LT9211
+ 	tristate "Lontium LT9211 DSI/LVDS/DPI bridge"
+ 	depends on OF
+-- Makefile.fragment
+obj-$(CONFIG_DRM_LONTIUM_LT8911EXB) += lontium-lt8911exb.o
+-- tree diff Makefile
+diff --git a/drivers/gpu/drm/bridge/Makefile b/drivers/gpu/drm/bridge/Makefile
+index c7dc03182..d545865a6 100644
+--- a/drivers/gpu/drm/bridge/Makefile
++++ b/drivers/gpu/drm/bridge/Makefile
+@@ -13,6 +13,7 @@ obj-$(CONFIG_DRM_I2C_NXP_TDA998X) += tda998x.o
+ obj-$(CONFIG_DRM_ITE_IT6263) += ite-it6263.o
+ obj-$(CONFIG_DRM_ITE_IT6505) += ite-it6505.o
+ obj-$(CONFIG_DRM_LONTIUM_LT8912B) += lontium-lt8912b.o
++obj-$(CONFIG_DRM_LONTIUM_LT8911EXB) += lontium-lt8911exb.o
+ obj-$(CONFIG_DRM_LONTIUM_LT9211) += lontium-lt9211.o
+ obj-$(CONFIG_DRM_LONTIUM_LT9611) += lontium-lt9611.o
+ obj-$(CONFIG_DRM_LONTIUM_LT9611UXC) += lontium-lt9611uxc.o
+== drivers/input/misc
+-- Kconfig.fragment
+config INPUT_ZXW_IO
+	tristate "AuCAR zxw_io board helper (GT6-CAR head unit)"
+	depends on OF && GPIOLIB_LEGACY && OF_GPIO
+	depends on ARCH_QCOM || COMPILE_TEST
+	help
+	  Say Y here to enable the board helper of the GT6-CAR head unit.
+	  It provides the /dev/zxw_io device, the /sys/touch_type and
+	  /sys/board_properties files of the vendor kernel, the board
+	  GPIOs (status LED, camera resets, USB hub switch, USB power and
+	  microphone detect), and the "TouchScreenZXW" virtual touchscreen.
+	  The virtual touchscreen applies the board orientation to the events
+	  of the real touchscreen.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called zxw-io.
+-- tree diff Kconfig
+diff --git a/drivers/input/misc/Kconfig b/drivers/input/misc/Kconfig
+index cc2558630..09773db08 100644
+--- a/drivers/input/misc/Kconfig
++++ b/drivers/input/misc/Kconfig
+@@ -992,4 +992,20 @@ config INPUT_STPMIC1_ONKEY
+ 	  To compile this driver as a module, choose M here: the
+ 	  module will be called stpmic1_onkey.
+ 
++config INPUT_ZXW_IO
++	tristate "AuCAR zxw_io board helper (GT6-CAR head unit)"
++	depends on OF && GPIOLIB_LEGACY && OF_GPIO
++	depends on ARCH_QCOM || COMPILE_TEST
++	help
++	  Say Y here to enable the board helper of the GT6-CAR head unit.
++	  It provides the /dev/zxw_io device, the /sys/touch_type and
++	  /sys/board_properties files of the vendor kernel, the board
++	  GPIOs (status LED, camera resets, USB hub switch, USB power and
++	  microphone detect), and the "TouchScreenZXW" virtual touchscreen.
++	  The virtual touchscreen applies the board orientation to the events
++	  of the real touchscreen.
++
++	  To compile this driver as a module, choose M here: the
++	  module will be called zxw-io.
++
+ endif
+-- Makefile.fragment
+obj-$(CONFIG_INPUT_ZXW_IO)		+= zxw-io.o
+-- tree diff Makefile
+diff --git a/drivers/input/misc/Makefile b/drivers/input/misc/Makefile
+index f5ebfa9d9..645cc9033 100644
+--- a/drivers/input/misc/Makefile
++++ b/drivers/input/misc/Makefile
+@@ -94,4 +94,5 @@ obj-$(CONFIG_INPUT_WISTRON_BTNS)	+= wistron_btns.o
+ obj-$(CONFIG_INPUT_WM831X_ON)		+= wm831x-on.o
+ obj-$(CONFIG_INPUT_XEN_KBDDEV_FRONTEND)	+= xen-kbdfront.o
+ obj-$(CONFIG_INPUT_YEALINK)		+= yealink.o
++obj-$(CONFIG_INPUT_ZXW_IO)		+= zxw-io.o
+ obj-$(CONFIG_INPUT_IDEAPAD_SLIDEBAR)	+= ideapad_slidebar.o
+== drivers/media/i2c
+-- Kconfig.fragment
+config VIDEO_LT8918
+	tristate "Lontium LT8918 BT601 to MIPI CSI-2 bridge"
+	depends on VIDEO_DEV && PM && I2C
+	depends on GPIOLIB
+	select MEDIA_CONTROLLER
+	select VIDEO_V4L2_SUBDEV_API
+	select V4L2_FWNODE
+	select V4L2_CCI_I2C
+	help
+	  This driver supports the Lontium LT8918 bridge. The bridge
+	  converts a BT601 parallel video input to a MIPI CSI-2 output.
+	  The driver supports only the 800x480 input timing of the
+	  GT6-CAR vendor software.
+
+	  To compile this driver as a module, choose M here: the
+	  name of the module is lt8918.
+
+config VIDEO_PR2000
+	tristate "Techpoint PR2000 AHD/CVBS video decoder"
+	depends on VIDEO_DEV && PM && I2C
+	depends on GPIOLIB
+	select MEDIA_CONTROLLER
+	select VIDEO_V4L2_SUBDEV_API
+	select V4L2_FWNODE
+	select V4L2_CCI_I2C
+	help
+	  This driver supports the Techpoint PR2000 video decoder. The
+	  decoder converts an AHD (720p, 1080p) or CVBS (NTSC, PAL, PAL-60)
+	  input to a MIPI CSI-2 output.
+
+	  To compile this driver as a module, choose M here: the
+	  name of the module is pr2000.
+-- tree diff Kconfig
+diff --git a/drivers/media/i2c/Kconfig b/drivers/media/i2c/Kconfig
+index cdd7ba5da..58202a4c2 100644
+--- a/drivers/media/i2c/Kconfig
++++ b/drivers/media/i2c/Kconfig
+@@ -1235,6 +1235,23 @@ config VIDEO_KS0127
+ 	  To compile this driver as a module, choose M here: the
+ 	  module will be called ks0127.
+ 
++config VIDEO_LT8918
++	tristate "Lontium LT8918 BT601 to MIPI CSI-2 bridge"
++	depends on VIDEO_DEV && PM && I2C
++	depends on GPIOLIB
++	select MEDIA_CONTROLLER
++	select VIDEO_V4L2_SUBDEV_API
++	select V4L2_FWNODE
++	select V4L2_CCI_I2C
++	help
++	  This driver supports the Lontium LT8918 bridge. The bridge
++	  converts a BT601 parallel video input to a MIPI CSI-2 output.
++	  The driver supports only the 800x480 input timing of the
++	  GT6-CAR vendor software.
++
++	  To compile this driver as a module, choose M here: the
++	  name of the module is lt8918.
++
+ config VIDEO_MAX9286
+ 	tristate "Maxim MAX9286 GMSL deserializer support"
+ 	depends on I2C && I2C_MUX
+@@ -1258,6 +1275,22 @@ config VIDEO_ML86V7667
+ 	  To compile this driver as a module, choose M here: the
+ 	  module will be called ml86v7667.
+ 
++config VIDEO_PR2000
++	tristate "Techpoint PR2000 AHD/CVBS video decoder"
++	depends on VIDEO_DEV && PM && I2C
++	depends on GPIOLIB
++	select MEDIA_CONTROLLER
++	select VIDEO_V4L2_SUBDEV_API
++	select V4L2_FWNODE
++	select V4L2_CCI_I2C
++	help
++	  This driver supports the Techpoint PR2000 video decoder. The
++	  decoder converts an AHD (720p, 1080p) or CVBS (NTSC, PAL, PAL-60)
++	  input to a MIPI CSI-2 output.
++
++	  To compile this driver as a module, choose M here: the
++	  name of the module is pr2000.
++
+ config VIDEO_SAA7110
+ 	tristate "Philips SAA7110 video decoder"
+ 	depends on VIDEO_DEV && I2C
+-- Makefile.fragment
+obj-$(CONFIG_VIDEO_LT8918) += lt8918.o
+obj-$(CONFIG_VIDEO_PR2000) += pr2000.o
+-- tree diff Makefile
+diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile
+index 57cdd8dc9..2593f03bd 100644
+--- a/drivers/media/i2c/Makefile
++++ b/drivers/media/i2c/Makefile
+@@ -66,6 +66,7 @@ obj-$(CONFIG_VIDEO_KS0127) += ks0127.o
+ obj-$(CONFIG_VIDEO_LM3560) += lm3560.o
+ obj-$(CONFIG_VIDEO_LM3646) += lm3646.o
+ obj-$(CONFIG_VIDEO_LT6911UXE) += lt6911uxe.o
++obj-$(CONFIG_VIDEO_LT8918) += lt8918.o
+ obj-$(CONFIG_VIDEO_M52790) += m52790.o
+ obj-$(CONFIG_VIDEO_MAX9271_LIB) += max9271.o
+ obj-$(CONFIG_VIDEO_MAX9286) += max9286.o
+@@ -120,6 +121,7 @@ obj-$(CONFIG_VIDEO_OV9282) += ov9282.o
+ obj-$(CONFIG_VIDEO_OV9640) += ov9640.o
+ obj-$(CONFIG_VIDEO_OV9650) += ov9650.o
+ obj-$(CONFIG_VIDEO_OV9734) += ov9734.o
++obj-$(CONFIG_VIDEO_PR2000) += pr2000.o
+ obj-$(CONFIG_VIDEO_RDACM20) += rdacm20.o
+ obj-$(CONFIG_VIDEO_RDACM21) += rdacm21.o
+ obj-$(CONFIG_VIDEO_RJ54N1) += rj54n1cb0c.o
+## exit: 0

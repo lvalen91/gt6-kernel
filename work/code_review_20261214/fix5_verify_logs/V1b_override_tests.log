@@ -1,0 +1,66 @@
+# V1b override tests on the scratch copy; cwd=/; python3 -I
+[A_with_row] exit=0 stderr= out_written=yes
+[B_header_only] exit=0 stderr= out_written=yes
+$ diff l_without.c l_with.c
+230c230
+< 	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode */
+---
+> 	LT8918_C(0x33, 95),	/* step 95: 0x10 pattern mode, 0x0c normal */
+diff exit=1
+$ cmp p_without.c p_with.c
+cmp exit=0
+$ cmp g_without.tsv g_with.tsv
+cmp exit=0
+$ diff of the non-comment text (strip /* */ comments) l_without l_with
+diff exit=0
+[N3_six_columns] exit=0 stderr= out_written=yes
+cmp l.c vs with-row output exit=0
+[N3_five_columns_empty_last] exit=0 stderr= out_written=yes
+[N3_five_columns_text_abc] exit=0 stderr= out_written=yes
+230:	LT8918_C(0x33, 95),	/* step 95: abc */
+[E1_trailing_blank_line] exit=1 stderr=gen_cam_tables: bad column count in <SCRATCH>/linux-6.18/drivers/media/i2c/generator/comment_overrides.tsv line 3| out_written=no
+[E2_step_arabic_indic_digits_95] exit=0 stderr= out_written=yes
+230:	LT8918_C(0x33, 95),	/* step 95: abc */
+[E3_step_superscript_two] exit=1 stderr=Traceback (most recent call last):|  File "<SCRATCH>/linux-6.18/drivers/media/i2c/generator/gen_cam_tables.py", line 78, in <module>|    overrides = load_overrides(OVERRIDES)|  File "/private/tmp/clau out_written=no
+[E4_step_095] exit=0 stderr= out_written=yes
+[E5_step_106_only] exit=0 stderr= out_written=yes
+241c241
+< 	LT8918_C(0x33, 106),	/* step 106: ((ByteClk<<4)/25)-2 */
+---
+> 	LT8918_C(0x33, 106),	/* step 106: abc def */
+diff exit=1
+[E6_comment_end] exit=1 stderr=gen_cam_tables: bad comment text in <SCRATCH>/linux-6.18/drivers/media/i2c/generator/comment_overrides.tsv line 2| out_written=no
+[E7_backslash_end] exit=0 stderr= out_written=yes
+230:	LT8918_C(0x33, 95),	/* step 95: abc\ */
+[E8_step2_not_computed] exit=1 stderr=gen_cam_tables: comment_overrides.tsv: lt8918 step 2 is not a computed step| out_written=no
+[E9_crlf] exit=0 stderr= out_written=yes
+[E10_second_row] exit=1 stderr=gen_cam_tables: second row for one step in <SCRATCH>/linux-6.18/drivers/media/i2c/generator/comment_overrides.tsv line 3| out_written=no
+[E11_no_file] exit=1 stderr=gen_cam_tables: no file <SCRATCH>/linux-6.18/drivers/media/i2c/generator/comment_overrides.tsv| out_written=no
+[Z_restored] exit=0 stderr= out_written=yes
+cmp restored exit=0
+44fe8f715fe528e553c2c65e6f612077dd6785fd0e4098d03bf83766ba6c9b3b  <SCRATCH>/linux-6.18/drivers/media/i2c/generator/comment_overrides.tsv
+44fe8f715fe528e553c2c65e6f612077dd6785fd0e4098d03bf83766ba6c9b3b  /Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator/comment_overrides.tsv
+$ xcheck.py (project re, project C files)
+checked 1953 entries, 0 mismatches
+exit=
+$ cd / && python3 -I xcheck.py <project>/re pr2000.c lt8918.c
+checked 1953 entries, 0 mismatches
+exit=0
+$ E9 CRLF case: line 230 of the output
+exit=0
+0000000   \t   L   T   8   9   1   8   _   C   (   0   x   3   3   ,    
+0000020    9   5   )   ,  \t   /   *       s   t   e   p       9   5   :
+0000040        0   x   1   0       p   a   t   t   e   r   n       m   o
+0000060    d   e   ,       0   x   0   c       n   o   r   m   a   l    
+0000100    *   /  \n                                                    
+$ E3 again, full stderr
+Traceback (most recent call last):
+  File "<SCRATCH>/linux-6.18/drivers/media/i2c/generator/gen_cam_tables.py", line 78, in <module>
+    overrides = load_overrides(OVERRIDES)
+  File "<SCRATCH>/linux-6.18/drivers/media/i2c/generator/gen_cam_tables.py", line 65, in load_overrides
+    key = (r["device"], int(r["step"]))
+                        ~~~^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: '²'
+exit=1
+ls: <SCRATCH>/out/p3.c: No such file or directory
+44fe8f715fe528e553c2c65e6f612077dd6785fd0e4098d03bf83766ba6c9b3b  <SCRATCH>/linux-6.18/drivers/media/i2c/generator/comment_overrides.tsv

@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * TEST ONLY: minimal variant. No reset or enable GPIO, no supply (dummy
+ * regulators), board values of the unit DTS (PR2000 2 lanes, LT8911EXB
+ * handoff), zxw-io with the GPIO set of the stock DT only (no led-update,
+ * camera1/3 reset and mic-detect).
+ */
+#include "gt6sim_common.dtsi"
+/ {
+	i2c-emu {
+		compatible = "gt6sim,i2c-emu";
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		pr2000: video-decoder@5c {
+			compatible = "techpoint,pr2000";
+			reg = <0x5c>;
+			port {
+				pr2000_out: endpoint {
+					remote-endpoint = <&simcam_in0>;
+					data-lanes = <1 2>;
+					link-frequencies = /bits/ 64 <297000000>;
+				};
+			};
+		};
+
+		lt8918: bridge@20 {
+			compatible = "lontium,lt8918";
+			reg = <0x20>;
+			port {
+				lt8918_out: endpoint {
+					remote-endpoint = <&simcam_in1>;
+					data-lanes = <1 2>;
+					link-frequencies = /bits/ 64 <104755200>;
+				};
+			};
+		};
+
+		lt8911exb: bridge@29 {
+			compatible = "lontium,lt8911exb";
+			reg = <0x29>;
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+				port@0 {
+					reg = <0>;
+					lt8911exb_in: endpoint {
+						remote-endpoint = <&simdsi_out>;
+					};
+				};
+				port@1 {
+					reg = <1>;
+					lt8911exb_out: endpoint {
+						remote-endpoint = <&simpanel_in>;
+					};
+				};
+			};
+			/* As the board DTS: an aux-bus panel. panel-edp is not built in this kernel. */
+			aux-bus {
+				panel {
+					compatible = "edp-panel";
+					no-hpd;
+				};
+			};
+		};
+	};
+
+	zxw-io {
+		compatible = "zxw,zxw_io";
+		led-blink-gpio = <&simbank0 8 1>;
+		camera2-reset-gpio = <&simbank0 11 1>;
+		usb-hub-switch = <&simbank0 13 1>;
+		wakeup_status_gpio = <&simbank0 14 1>;
+		usb_power_gpio = <&simbank0 15 1>;
+	};
+};

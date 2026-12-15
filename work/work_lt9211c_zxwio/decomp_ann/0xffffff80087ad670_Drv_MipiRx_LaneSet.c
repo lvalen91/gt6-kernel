@@ -1,0 +1,21 @@
+/* Drv_MipiRx_LaneSet @ 0xffffff80087ad670/*Drv_MipiRx_LaneSet*/ body ffffff80087ad670-ffffff80087ad74b */
+
+void Drv_MipiRx_LaneSet(void)
+
+{
+  WriteI2C_Byte(0x2d,0xff,0x85);
+  WriteI2C_Byte(0x2d,0x3f,8);
+  WriteI2C_Byte(0x2d,0x40,4);
+  WriteI2C_Byte(0x2d,0x41,3);
+  WriteI2C_Byte(0x2d,0x42,2);
+  WriteI2C_Byte(0x2d,0x43,1);
+  WriteI2C_Byte(0x2d,0x45,4);
+  WriteI2C_Byte(0x2d,0x46,3);
+  WriteI2C_Byte(0x2d,0x47,2);
+  WriteI2C_Byte(0x2d,0x48,1);
+  WriteI2C_Byte(0x2d,0x44,0);
+  WriteI2C_Byte(0x2d,0x49,0x40);
+  return;
+}
+
+

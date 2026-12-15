@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * GT6-CAR head unit (SM6125): display path through the Lontium LT8911EXB
+ * MIPI DSI to eDP bridge.
+ *
+ * Include this file from the board .dts after sm6125.dtsi.
+ *
+ * Default: the display uses the boot firmware splash framebuffer through
+ * simple-framebuffer. The boot firmware (XBL DisplayDxe) sets up the DSI
+ * host, the LT8911EXB and the eDP link, and leaves the display on at
+ * ExitBootServices.
+ *
+ * While simple-framebuffer is in use, boot the kernel with
+ *	clk_ignore_unused pd_ignore_unused
+ * on the command line. Else Linux turns off the unused MDSS clocks and
+ * power domains and the scan-out stops.
+ *
+ * DRM path (disabled): set status = "okay" in &i2c1, &lt8911exb, &mdss,
+ * &mdss_dsi0 and &mdss_dsi0_phy, and remove the simple-framebuffer node.
+ */
+
+#include <dt-bindings/gpio/gpio.h>
+
+/ {
+	chosen {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		/* 1920 x 1080 x 4 bytes, XRGB8888, at the XBL "Display Reserved" base */
+		framebuffer0: framebuffer@5c000000 {
+			compatible = "simple-framebuffer";
+			reg = <0x0 0x5c000000 0x0 0x7e9000>;
+			width = <1920>;
+			height = <1080>;
+			stride = <7680>;
+			format = "x8r8g8b8";
+		};
+	};
+
+	/*
+	 * eDP panel supply for panel-edp. No GPIO is proven to switch the
+	 * panel power: XBL drives TLMM 84 ("LDO17285v-en") high at power up,
+	 * but the effect on the panel is not confirmed. Keep it always on.
+	 */
+	edp_panel_vcc: regulator-edp-panel-vcc {
+		compatible = "regulator-fixed";
+		regulator-name = "edp_panel_vcc";
+		regulator-always-on;
+		regulator-boot-on;
+	};
+};
+
+/* Splash memory of the boot firmware; must stay out of the kernel map. */
+&cont_splash_mem {
+	reg = <0x0 0x5c000000 0x0 0x00f00000>;
+	no-map;
+};
+
+&i2c1 {
+	clock-frequency = <100000>;
+
+	/*
+	 * Disabled by default: the simple-framebuffer path above is the
+	 * default display path. Enable together with the MDSS nodes.
+	 * No GPIO is proven to reset or enable the bridge, so reset-gpios
+	 * and enable-gpios are not set. TLMM 90 is a candidate reset line
+	 * (XBL pulses it before the bridge init).
+	 */
+	lt8911exb: bridge@29 {
+		compatible = "lontium,lt8911exb";
+		reg = <0x29>;
+		lontium,init-mode = "handoff";
+		lontium,tx-swing-level = <6>;
+		status = "disabled";
+
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			port@0 {
+				reg = <0>;
+
+				lt8911exb_in: endpoint {
+					remote-endpoint = <&mdss_dsi0_out>;
+					data-lanes = <0 1 2 3>;
+				};
+			};
+
+			port@1 {
+				reg = <1>;
+
+				lt8911exb_out: endpoint {
+					remote-endpoint = <&edp_panel_in>;
+				};
+			};
+		};
+
+		aux-bus {
+			edp_panel: panel {
+				compatible = "edp-panel";
+				power-supply = <&edp_panel_vcc>;
+				/* The panel HPD line goes to the bridge, not to the SoC. */
+				no-hpd;
+
+				port {
+					edp_panel_in: endpoint {
+						remote-endpoint = <&lt8911exb_out>;
+					};
+				};
+			};
+		};
+	};
+};
+
+&mdss_dsi0_out {
+	remote-endpoint = <&lt8911exb_in>;
+	data-lanes = <0 1 2 3>;
+};

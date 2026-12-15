@@ -1,0 +1,41 @@
+# V3c patch 0003 content checks (host)
+$ sed -n 45,52p 0003
+ .../bindings/media/i2c/lontium,lt8918.yaml    |   93 +
+ .../bindings/media/i2c/techpoint,pr2000.yaml  |  104 +
+ .../boot/dts/qcom/gt6-camera-inputs.dtsi      |   92 +
+ drivers/media/i2c/Kconfig                     |   33 +
+ drivers/media/i2c/Makefile                    |    2 +
+ drivers/media/i2c/lt8918.c                    | 1203 ++++++++++++
+ drivers/media/i2c/pr2000.c                    | 1702 +++++++++++++++++
+ 7 files changed, 3229 insertions(+)
+$ cd scratch && git apply --stat=72 0003
+error: option `stat' takes no value
+exit=129
+$ git hash-object linux-6.18/drivers/media/i2c/lt8918.c
+1e6846cd2336553358a8dd8a0cf453cb3fbb4c1f
+$ sed -n 434p; sed -n 667p 0003
+index 000000000..1e6846cd2
++	LT8918_C(0x33, 95),	/* step 95: 0x10 pattern mode, 0x0c normal */
+$ wc -l 0003
+    3351
+$ cat fix5/logs/patch_0003.diff (old vs new patch, fix5 saved)
+434c434
+< index 000000000..fc9b41015
+---
+> index 000000000..1e6846cd2
+667c667
+< +	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode */
+---
+> +	LT8918_C(0x33, 95),	/* step 95: 0x10 pattern mode, 0x0c normal */
+diff_exit=1
+$ extract new file lt8918.c from 0003 and cmp with project file
+cmp exit=0
+$ git apply --stat 0003 (numstat form)
+93	0	Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+104	0	Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+92	0	arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi
+33	0	drivers/media/i2c/Kconfig
+2	0	drivers/media/i2c/Makefile
+1203	0	drivers/media/i2c/lt8918.c
+1702	0	drivers/media/i2c/pr2000.c
+exit=0

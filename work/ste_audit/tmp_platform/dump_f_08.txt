@@ -1,0 +1,996 @@
+### FILE 08_remoteprocs/feeds_next_items.tsv  (13 lines)
+    columns: C1=id | C2=next step | C3=item | C4=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C5=evidence | C6=command id [FROZEN]
+L2	id=F.01
+  C3	ADSP must run before audio: stock boots it through qcom,msm-adsp-loader (qcom,adsp-state 0) and APR over glink adsp "apr_audio_svc" (qcom,msm-audio-apr, subsys-name apr_adsp). In 6.18 the apr node goes under remoteproc_adsp glink-edge (sm6115 pattern: qcom,apr-v2, qcom,domain APR_DOMAIN_ADSP).
+L3	id=F.02
+  C3	PDR: audio_pd and sensor_pd on adsp (instance 74). 6.18 needs qcom_pd_mapper with a sm6125 entry (upstream_618.tsv U.14). WDSP (WCD9340 CPE) uses glink over SPI (remote-pid 10) and cpe_9340.mdt (no signature); not a PAS image.
+L4	id=F.03
+  C3	fastrpc: adsp shared-cb (SIDs 0x43, 0x44), adsp_mem (8 MiB CMA) for adsprpc, remote heap VMIDs 0x16/0x25. dsp_a.img holds adsp/ (31 files) and cdsp/ (18 files) shared objects for fastrpc.
+  C5	re_drivers/inputs/base_dtb0.dts:4032-4095; firmware_images.tsv (dsp_a row)
+L5	id=F.04
+  C3	WLAN firmware wlanmdsp.mbn (WLAN.HL.3.0.2-00854) runs in the modem wlan_pd. WLAN needs the modem (remoteproc_mpss), rmtfs, pd_mapper and wlan_msa_mem 0x53300000/0x200000. icnss supplies: vdd-cx-mx pm6125_l8 640000 uV, vdd-1.8-xo l16, vdd-1.3-rfa l17, vdd-3.3-ch0 l23 3000000-3312000 uV. CE IRQs SPI 358-369.
+  C5	subsystems.tsv S.07; runtime_state.tsv RS.09; firmware_images.tsv I.05
+L6	id=F.05
+  C3	bdwlan.* (32 board files) and bdwlan.bin are in modem_a.img:image. Which board file the unit uses is UNKNOWN. Bluetooth firmware (crbtfw/apbtfw .tlv, nv .bin) is in bluetooth_a.img.
+  C5	work_p08/out/F01_modem_list.out; work_p08/out/F04_bt_x.out
+L7	id=F.06
+  C3	Modem (Fibocom build MPSS.AT.4.3.1-00417, OEM string FIBOCOM): PAS id 4, 126 MiB at 0x4b000000, CX proxy, 6 IRQs, auto_boot false (stock starts it from userspace at 11.86 s). Needs rmtfs (client 1, 2 MiB, VMID MSS_MSA), qrtr, pd_mapper, IPA (ipa_fws PAS 15, smp2p "ipa" entries), memshare (no upstream driver: effect UNKNOWN).
+  C5	subsystems.tsv S.01, S.06; rmtfs.tsv; qmi_services.tsv Q.05, Q.08
+L8	id=F.07
+  C3	IPA: qcom,ipa@5800000 reg ipa-base 0x5800000 0x34000, gsi-base 0x5804000 0x2c000, IRQ SPI 257 (ipa) and 259 (gsi), qcom,ipa-hw-ver 0x10, qcom,ee 0. The 6.18 IPA driver loads ipa_fws itself (memory-region ipa_fw_mem); the IPA version that 0x10 maps to is UNKNOWN in this step.
+L9	id=F.08
+  C2	step 13 GPU zap
+  C3	a610_zap: PAS id 13, image span 0x830 bytes (one PT_LOAD at 0x5000), signed with the QCT Root CA 1 test root. Stock has no memory-region and loads to dynamic memory (0xf4600000). Upstream gpu_mem 0x57115000/0x2000 is large enough. Use zap-shader { memory-region = <&gpu_mem>; firmware-name = ".../a610_zap.mdt"; }.
+  C5	subsystems.tsv S.05; firmware_images.tsv I.06; work_p08/out/F09_span.out; ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6115p-lenovo-j606f.dts:72
+L10	id=F.09
+  C3	venus: PAS id 9, region 0x52e00000/0x500000, image span 0x4ff020 (ARM ELF, VIDEO.VE.5.4-00041). Proxy: venus_gdsc, videocc venus_ctl_core, venus_ahb, venus_ctl_axi; bus 304000 KBps on mas 63. Stock loads it only at first use (21.02 s).
+  C5	subsystems.tsv S.04; runtime_state.tsv RS.08; firmware_images.tsv I.04
+L11	id=F.10
+  C2	thermal (step 7 F.05-F.07)
+  C3	QMI TMD cooling (modem pa/modem/modem_current/modem_skin/cpuv_restriction_cold; adsp and cdsp cpuv_restriction_cold) and CDSP RM cooling have no 6.18 driver. The gpu-cx-mon / *-cx-mon maps to modem_proc, modem_pa and msm_cdsp_rm cannot be ported as written. Closes step 07 F.07 (was NOT RUN).
+L12	id=F.11
+  C3	The PIL nodes have no msm-bus vectors; the PAS bus vote (scm_pas_enable_bw) uses qcom,mas-crypto = mas-crypto-c0. Upstream qcom_q6v5 supports an interconnects path (icc_set_bw in prepare); none is needed to match stock.
+  C5	re_drivers/inputs/base_dtb0.dts:3016,3787,3811; re_drivers/inputs/vmlinux54.elf pil_auth_and_reset+0x6c VA ffffff80085f71e4 (off 0x577424) bl scm_pas_enable_bw; ACK 6.18 git 58e1a36 HEAD:drivers/remoteproc/qcom_q6v5.c:45-53,349; ABS.out A11 exit 1
+L13	id=F.12
+  C3	All three Q6 PIL nodes proxy-vote VDD_CX = pm6125_s3_level (RPM rwcx) at level 384 + 100 mA. In 6.18 this is rpmpd SM6125_VDDCX.
+### FILE 08_remoteprocs/firmware_images.tsv  (139 lines)
+    columns: C1=id | C2=file | C3=size (bytes) [FROZEN] | C4=sha256 [FROZEN] | C5=segments | C6=signature/cert chain subject | C7=version string | C8=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C9=evidence | C10=command id [FROZEN]
+L2	id=I.01
+  C5	ELF32 machine 0xa4 entry 0x4b000000 phnum 31; PT_LOAD 29; hash segment ph1; non-empty segments ph00,01,02,03,04,05,06,07,08,09,10,11,12,13,15,16,17,18,20,21,22,23,24,25,26,27,28,29
+  C6	MBN header v6: image_id=0xc version=0x6 qti_sig_size=0x0 qti_cert_size=0x0 image_size=0x1ed0 code_size=0x5d0 sig_ptr=0x52e00408 sig_size=0x100 cert_ptr=0x52e00408 cert_size=0x1800 qti_md_size=0x0 md_size=0x78; hash table 31 entries x 48 bytes (sha384); oem signature 256 bytes; oem cert chain 6144 bytes; check: ok=27 mismatch_or_missing=0 zero_entries=4; RSA-2048 rsassaPss (all 3 certs); OEM chain: leaf "C=US, ST=California, CN=SecTools Test User, O=SecTools, L=San Diego"; CA "C=US, ST=California, CN=Generated Test Attestation CA, O=SecTools, L=San Diego"; root "C=US, CN=Generated Test Root CA, L=San Diego, O=SecTools, ST=California, OU=CDMA Technologies, OU=General Use Test Key (for testing only)" (root cert sha256 f8ab20526358c4fa4cef96d78c45180dc3db75e8f24051ad624448c134b4e861); QTI chain none (qti_sig_size 0); v6 metadata word at +8 (sw_id) = 0x2
+  C9	work_p08/out/F05_mdt.out; work_p08/out/F10_verstr.out; work_p08/out/F05/certs/modem.mdt.oem.*.der
+L3	id=I.02
+  C5	ELF32 machine 0xa4 entry 0x55300000 phnum 29; PT_LOAD 27; hash segment ph1; non-empty segments ph00,01,02,03,04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
+  C6	MBN header v6: image_id=0xc version=0x6 qti_sig_size=0x0 qti_cert_size=0x0 image_size=0x1e70 code_size=0x570 sig_ptr=0x571003c8 sig_size=0x100 cert_ptr=0x571003c8 cert_size=0x1800 qti_md_size=0x0 md_size=0x78; hash table 29 entries x 48 bytes (sha384); oem signature 256 bytes; oem cert chain 6144 bytes; check: ok=27 mismatch_or_missing=0 zero_entries=2; RSA-2048 rsassaPss (all 3 certs); OEM chain: leaf "C=US, ST=California, CN=SecTools Test User, O=SecTools, L=San Diego"; CA "C=US, ST=California, CN=Generated Test Attestation CA, O=SecTools, L=San Diego"; root "C=US, CN=Generated Test Root CA, L=San Diego, O=SecTools, ST=California, OU=CDMA Technologies, OU=General Use Test Key (for testing only)" (root cert sha256 f8ab20526358c4fa4cef96d78c45180dc3db75e8f24051ad624448c134b4e861); QTI chain none (qti_sig_size 0); v6 metadata word at +8 (sw_id) = 0x4
+  C9	work_p08/out/F05_mdt.out; work_p08/out/F10_verstr.out; work_p08/out/F05/certs/adsp.mdt.oem.*.der
+L4	id=I.03
+  C5	ELF32 machine 0xa4 entry 0x53500000 phnum 12; PT_LOAD 10; hash segment ph1; non-empty segments ph00,01,02,03,04,05,06,08,10
+  C6	MBN header v6: image_id=0xc version=0x6 qti_sig_size=0x0 qti_cert_size=0x0 image_size=0x1b40 code_size=0x240 sig_ptr=0x553001a8 sig_size=0x100 cert_ptr=0x553001a8 cert_size=0x1800 qti_md_size=0x0 md_size=0x78; hash table 12 entries x 48 bytes (sha384); oem signature 256 bytes; oem cert chain 6144 bytes; check: ok=8 mismatch_or_missing=0 zero_entries=4; RSA-2048 rsassaPss (all 3 certs); OEM chain: leaf "C=US, ST=California, CN=SecTools Test User, O=SecTools, L=San Diego"; CA "C=US, ST=California, CN=Generated Test Attestation CA, O=SecTools, L=San Diego"; root "C=US, CN=Generated Test Root CA, L=San Diego, O=SecTools, ST=California, OU=CDMA Technologies, OU=General Use Test Key (for testing only)" (root cert sha256 f8ab20526358c4fa4cef96d78c45180dc3db75e8f24051ad624448c134b4e861); QTI chain none (qti_sig_size 0); v6 metadata word at +8 (sw_id) = 0x17
+  C9	work_p08/out/F05_mdt.out; work_p08/out/F10_verstr.out; work_p08/out/F05/certs/cdsp.mdt.oem.*.der
+L5	id=I.04
+  C5	ELF32 machine 0x28 entry 0xf500000 phnum 5; PT_LOAD 3; hash segment ph1; non-empty segments ph00,01,02,03,04
+  C6	MBN header v6: image_id=0x0 version=0x6 qti_sig_size=0x0 qti_cert_size=0x0 image_size=0x19f0 code_size=0xf0 sig_ptr=0xffffffff sig_size=0x100 cert_ptr=0xffffffff cert_size=0x1800 qti_md_size=0x0 md_size=0x78; hash table 5 entries x 48 bytes (sha384); oem signature 256 bytes; oem cert chain 6144 bytes; check: ok=4 mismatch_or_missing=0 zero_entries=1; RSA-2048 rsassaPss (all 3 certs); OEM chain: leaf "C=US, ST=California, CN=SecTools Test User, O=SecTools, L=San Diego"; CA "C=US, ST=California, CN=Generated Test Attestation CA, O=SecTools, L=San Diego"; root "C=US, CN=Generated Test Root CA, L=San Diego, O=SecTools, ST=California, OU=CDMA Technologies, OU=General Use Test Key (for testing only)" (root cert sha256 f8ab20526358c4fa4cef96d78c45180dc3db75e8f24051ad624448c134b4e861); QTI chain none (qti_sig_size 0); v6 metadata word at +8 (sw_id) = 0xe
+  C9	work_p08/out/F05_mdt.out; work_p08/out/F10_verstr.out; work_p08/out/F05/certs/venus.mdt.oem.*.der
+L6	id=I.05
+  C5	ELF32 machine 0xa4 entry 0xb0000000 phnum 7; PT_LOAD 3; hash segment ph1; non-empty segments ph00,01,02,03,04,05,06
+  C6	MBN header v6: image_id=0xc version=0x6 qti_sig_size=0x0 qti_cert_size=0x0 image_size=0x1a50 code_size=0x150 sig_ptr=0xb070d108 sig_size=0x100 cert_ptr=0xb070d108 cert_size=0x1800 qti_md_size=0x0 md_size=0x78; hash table 7 entries x 48 bytes (sha384); oem signature 256 bytes; oem cert chain 6144 bytes; check: ok=6 mismatch_or_missing=0 zero_entries=1; RSA-2048 rsassaPss (all 3 certs); OEM chain: leaf "C=US, ST=California, CN=SecTools Test User, O=SecTools, L=San Diego"; CA "C=US, ST=California, CN=Generated Test Attestation CA, O=SecTools, L=San Diego"; root "C=US, CN=Generated Test Root CA, L=San Diego, O=SecTools, ST=California, OU=CDMA Technologies, OU=General Use Test Key (for testing only)" (root cert sha256 f8ab20526358c4fa4cef96d78c45180dc3db75e8f24051ad624448c134b4e861); QTI chain none (qti_sig_size 0); v6 metadata word at +8 (sw_id) = 0x12
+  C9	work_p08/out/F05_mdt.out; work_p08/out/F10_verstr.out; work_p08/out/F05/certs/wlanmdsp.mbn.oem.*.der
+L7	id=I.06
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/a610_zap.mdt
+  C5	ELF32 machine 0xa4 entry 0x5000 phnum 3; PT_LOAD 1; hash segment ph1; non-empty segments ph00,01,02
+  C6	MBN header v6: image_id=0x0 version=0x6 qti_sig_size=0x0 qti_cert_size=0x0 image_size=0x1990 code_size=0x90 sig_ptr=0xffffffff sig_size=0x100 cert_ptr=0xffffffff cert_size=0x1800 qti_md_size=0x0 md_size=0x78; hash table 3 entries x 48 bytes (sha384); oem signature 256 bytes; oem cert chain 6144 bytes; check: ok=2 mismatch_or_missing=0 zero_entries=1; RSA-2048 rsassaPss (all 3 certs); OEM chain: leaf "C=US, ST=California, CN=SecTools Test User, O=SecTools, L=San Diego"; CA "C=US, ST=CA, L=San Diego, OU=CDMA Technologies, O=QUALCOMM, CN=QUALCOMM Attestation CA"; root "C=US, ST=California, L=San Diego, OU=General Use Test Key (for testing 13 only), OU=CDMA Technologies, O=QUALCOMM, CN=QCT Root CA 1" (root cert sha256 94c14d586f84a8bd265dcaf4425abe6e37176c084a999a7e4bdf3191fd3c7352); QTI chain none (qti_sig_size 0); v6 metadata word at +8 (sw_id) = 0x14
+  C7	no QC_IMAGE_VERSION_STRING found (grep of .bNN)
+  C9	work_p08/out/F05_mdt.out; work_p08/out/F10_verstr.out; work_p08/out/F05/certs/a610_zap.mdt.oem.*.der
+L8	id=I.07
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/ipa_fws.mdt
+  C5	ELF32 machine 0xa4 entry 0x0 phnum 5; PT_LOAD 3; hash segment ph1; non-empty segments ph00,01,02,03,04
+  C6	MBN header v6: image_id=0x0 version=0x6 qti_sig_size=0x0 qti_cert_size=0x0 image_size=0x19f0 code_size=0xf0 sig_ptr=0xffffffff sig_size=0x100 cert_ptr=0xffffffff cert_size=0x1800 qti_md_size=0x0 md_size=0x78; hash table 5 entries x 48 bytes (sha384); oem signature 256 bytes; oem cert chain 6144 bytes; check: ok=4 mismatch_or_missing=0 zero_entries=1; RSA-2048 rsassaPss (all 3 certs); OEM chain: leaf "C=US, ST=California, CN=SecTools Test User, O=SecTools, L=San Diego"; CA "C=US, ST=CA, L=San Diego, OU=CDMA Technologies, O=QUALCOMM, CN=QUALCOMM Attestation CA"; root "C=US, ST=California, L=San Diego, OU=General Use Test Key (for testing 13 only), OU=CDMA Technologies, O=QUALCOMM, CN=QCT Root CA 1" (root cert sha256 94c14d586f84a8bd265dcaf4425abe6e37176c084a999a7e4bdf3191fd3c7352); QTI chain none (qti_sig_size 0); v6 metadata word at +8 (sw_id) = 0x1d
+  C7	no QC_IMAGE_VERSION_STRING found (grep of .bNN)
+  C9	work_p08/out/F05_mdt.out; work_p08/out/F10_verstr.out; work_p08/out/F05/certs/ipa_fws.mdt.oem.*.der
+L9	id=I.08
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/a610_zap.elf
+  C5	ELF32 machine 0xa4 entry 0x5000 phnum 3; PT_LOAD 1; hash segment ph1; non-empty segments ph00,01,02
+  C6	MBN header v6: image_id=0x0 version=0x6 qti_sig_size=0x0 qti_cert_size=0x0 image_size=0x1990 code_size=0x90 sig_ptr=0xffffffff sig_size=0x100 cert_ptr=0xffffffff cert_size=0x1800 qti_md_size=0x0 md_size=0x78; hash table 3 entries x 48 bytes (sha384); oem signature 256 bytes; oem cert chain 6144 bytes; check: ok=2 mismatch_or_missing=0 zero_entries=1; RSA-2048 rsassaPss (all 3 certs); OEM chain: leaf "C=US, ST=California, CN=SecTools Test User, O=SecTools, L=San Diego"; CA "C=US, ST=CA, L=San Diego, OU=CDMA Technologies, O=QUALCOMM, CN=QUALCOMM Attestation CA"; root "C=US, ST=California, L=San Diego, OU=General Use Test Key (for testing 13 only), OU=CDMA Technologies, O=QUALCOMM, CN=QCT Root CA 1" (root cert sha256 94c14d586f84a8bd265dcaf4425abe6e37176c084a999a7e4bdf3191fd3c7352); QTI chain none (qti_sig_size 0); v6 metadata word at +8 (sw_id) = 0x14
+  C9	work_p08/out/F05_mdt.out; work_p08/out/F10_verstr.out; work_p08/out/F05/certs/a610_zap.elf.oem.*.der
+L10	id=I.09
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/ipa_fws.elf
+  C5	ELF32 machine 0xa4 entry 0x0 phnum 5; PT_LOAD 3; hash segment ph1; non-empty segments ph00,01,02,03,04
+  C6	MBN header v6: image_id=0x0 version=0x6 qti_sig_size=0x0 qti_cert_size=0x0 image_size=0x19f0 code_size=0xf0 sig_ptr=0xffffffff sig_size=0x100 cert_ptr=0xffffffff cert_size=0x1800 qti_md_size=0x0 md_size=0x78; hash table 5 entries x 48 bytes (sha384); oem signature 256 bytes; oem cert chain 6144 bytes; check: ok=4 mismatch_or_missing=0 zero_entries=1; RSA-2048 rsassaPss (all 3 certs); OEM chain: leaf "C=US, ST=California, CN=SecTools Test User, O=SecTools, L=San Diego"; CA "C=US, ST=CA, L=San Diego, OU=CDMA Technologies, O=QUALCOMM, CN=QUALCOMM Attestation CA"; root "C=US, ST=California, L=San Diego, OU=General Use Test Key (for testing 13 only), OU=CDMA Technologies, O=QUALCOMM, CN=QCT Root CA 1" (root cert sha256 94c14d586f84a8bd265dcaf4425abe6e37176c084a999a7e4bdf3191fd3c7352); QTI chain none (qti_sig_size 0); v6 metadata word at +8 (sw_id) = 0x1d
+  C9	work_p08/out/F05_mdt.out; work_p08/out/F10_verstr.out; work_p08/out/F05/certs/ipa_fws.elf.oem.*.der
+L11	id=I.10
+  C5	ELF32 machine 0x5e entry 0x20100000 phnum 21; PT_LOAD 21; hash segment ph none; non-empty segments ph01,03,05,06,07,09,11,13,15,16,18,20
+  C6	no QCOM hash segment (no MBN header, no signature in the image)
+  C9	work_p08/out/F05_mdt.out; work_p08/out/F10_verstr.out; work_p08/out/F05/certs/cpe_9340.mdt.oem.*.der
+L12	id=I.11
+  C6	Signing summary: modem, adsp, cdsp, venus and wlanmdsp chain to "Generated Test Root CA" (O=SecTools, OU=General Use Test Key (for testing only)), root sha256 f8ab2052...e861. a610_zap and ipa_fws chain to "QCT Root CA 1" (OU=General Use Test Key (for testing 13 only)), root sha256 94c14d58...7352. None of these seven images chains to a non-test root.
+L13	id=I.12
+  C6	All seven PIL images pass the SHA-384 segment hash check against their hash table (zero mismatches). The QTI signature and QTI cert chain sizes are 0 (single OEM signature).
+L14	id=I.13
+  C6	TZ accepted these test-root-signed images on this unit: cdsp, adsp, ipa_fws, a610_zap, modem and venus logged "Brought out of reset" in the #54 boot. INFERENCE: the PAS authentication on this unit trusts the QTI test roots. This says nothing about the XBL/ABL secure-boot fuse state.
+L15	id=I.14
+  C6	modem OEM string "FIBOCOM" and variant "nicobar.gen.prodQ" (modem.b17); adsp/cdsp OEM string "ubuntu"; wlanmdsp variant "QCAHNALANDLQ". The ver_info.txt build ids match the image strings (MPSS.AT.4.3.1-00417-NICOBAR_GEN_PACK-1, ADSP.VT.5.4-00305-NICOBAR-1, CDSP.VT.2.4-00183-NICOBAR-1, VIDEO.VE.5.4-00041-PROD-1, WLAN.HL.3.0.2-00854-QCAHLSWMTPLZ-1).
+  C9	work_p08/out/F10_verstr.out; modem_a.img:verinfo/ver_info.txt; captures/aucar_runtime/field_20261213_hwscan/hwscan/05_fw_versions.txt:3-27
+L16	id=I.15
+  C6	Runtime /vendor/firmware_mnt/image lists 77 files (first 80 lines of ls). All 77 have the same size as the files in partbackup modem_a.img:image. Content hashes of the runtime files were not captured.
+  C9	work_p08/out/F07_rt_size_cmp.out; captures/aucar_runtime/field_20261213_hwscan/hwscan/05_fw_versions.txt:28-107
+L17	id=I.16
+  C6	Partition hashes: modem_a.img 188743680 bytes sha256 5d57291802b38cc304da0fe50d15fc29e153494e4d53085a80670129667611e3 (FAT, 351 files); dsp_a.img 33554432 bytes a5c29f44e8a289eff7ef5db1eee7d2ddeadad814bd356d6e1556620e8314b8cc (ext4: adsp/ 31 files, cdsp/ 18 files incl. fastrpc_shell_0, fastrpc_shell_3, fastrpc_shell_unsigned_3); bluetooth_a.img 1048576 bytes 95ee153804f8b56e37615a4fa93971dd122762aff38479fb43c0413feada1d24 (FAT: crbtfw11/20/21.tlv, crnv11/20/21.bin, apbtfw10/11.tlv, apnv10/11.bin; 7z exit 2 "Open Errors: 1", 10 files extracted).
+  C9	firmware/partbackup_20261210/MANIFEST.tsv; work_p08/out/F00_part_sha.out, F01_modem_list.out, F03_dsp_x.out, F04_bt_x.out, F06_filesha.out
+L18	id=I.17
+  C6	cpe_9340.mdt (WCD9340 codec DSP, ELF machine 0x5e) has no QCOM hash segment. It is not a PIL-TZ image.
+L19	id=I.18
+  C5	ph00 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L20	id=I.19
+  C5	ph01 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L21	id=I.20
+  C5	ph02 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L22	id=I.21
+  C5	ph03 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L23	id=I.22
+  C5	ph04 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L24	id=I.23
+  C5	ph05 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L25	id=I.24
+  C5	ph06 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L26	id=I.25
+  C5	ph07 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L27	id=I.26
+  C5	ph08 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L28	id=I.27
+  C5	ph09 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L29	id=I.28
+  C5	ph10 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L30	id=I.29
+  C5	ph11 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L31	id=I.30
+  C5	ph12 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L32	id=I.31
+  C5	ph13 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L33	id=I.32
+  C5	ph15 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L34	id=I.33
+  C5	ph16 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L35	id=I.34
+  C5	ph17 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L36	id=I.35
+  C5	ph18 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L37	id=I.36
+  C5	ph20 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L38	id=I.37
+  C5	ph21 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L39	id=I.38
+  C5	ph22 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L40	id=I.39
+  C5	ph23 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L41	id=I.40
+  C5	ph24 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L42	id=I.41
+  C5	ph25 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L43	id=I.42
+  C5	ph26 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L44	id=I.43
+  C5	ph27 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L45	id=I.44
+  C5	ph28 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L46	id=I.45
+  C5	ph29 of modem.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L47	id=I.46
+  C5	ELF header + phdrs + hash segment
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L48	id=I.47
+  C5	ph00 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L49	id=I.48
+  C5	ph01 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L50	id=I.49
+  C5	ph02 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L51	id=I.50
+  C5	ph03 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L52	id=I.51
+  C5	ph04 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L53	id=I.52
+  C5	ph05 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L54	id=I.53
+  C5	ph06 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L55	id=I.54
+  C5	ph07 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L56	id=I.55
+  C5	ph08 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L57	id=I.56
+  C5	ph09 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L58	id=I.57
+  C5	ph10 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L59	id=I.58
+  C5	ph11 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L60	id=I.59
+  C5	ph12 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L61	id=I.60
+  C5	ph13 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L62	id=I.61
+  C5	ph14 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L63	id=I.62
+  C5	ph15 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L64	id=I.63
+  C5	ph16 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L65	id=I.64
+  C5	ph17 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L66	id=I.65
+  C5	ph18 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L67	id=I.66
+  C5	ph19 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L68	id=I.67
+  C5	ph20 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L69	id=I.68
+  C5	ph21 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L70	id=I.69
+  C5	ph22 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L71	id=I.70
+  C5	ph23 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L72	id=I.71
+  C5	ph24 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L73	id=I.72
+  C5	ph25 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L74	id=I.73
+  C5	ph26 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L75	id=I.74
+  C5	ph27 of adsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L76	id=I.75
+  C5	ELF header + phdrs + hash segment
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L77	id=I.76
+  C5	ph00 of cdsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L78	id=I.77
+  C5	ph01 of cdsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L79	id=I.78
+  C5	ph02 of cdsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L80	id=I.79
+  C5	ph03 of cdsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L81	id=I.80
+  C5	ph04 of cdsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L82	id=I.81
+  C5	ph05 of cdsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L83	id=I.82
+  C5	ph06 of cdsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L84	id=I.83
+  C5	ph08 of cdsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L85	id=I.84
+  C5	ph10 of cdsp.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L86	id=I.85
+  C5	ELF header + phdrs + hash segment
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L87	id=I.86
+  C5	ph00 of venus.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L88	id=I.87
+  C5	ph01 of venus.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L89	id=I.88
+  C5	ph02 of venus.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L90	id=I.89
+  C5	ph03 of venus.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L91	id=I.90
+  C5	ph04 of venus.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L92	id=I.91
+  C5	ELF header + phdrs + hash segment
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L93	id=I.92
+  C5	ph01 of cpe_9340.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L94	id=I.93
+  C5	ph03 of cpe_9340.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L95	id=I.94
+  C5	ph05 of cpe_9340.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L96	id=I.95
+  C5	ph06 of cpe_9340.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L97	id=I.96
+  C5	ph07 of cpe_9340.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L98	id=I.97
+  C5	ph09 of cpe_9340.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L99	id=I.98
+  C5	ph11 of cpe_9340.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L100	id=I.99
+  C5	ph13 of cpe_9340.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L101	id=I.100
+  C5	ph15 of cpe_9340.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L102	id=I.101
+  C5	ph16 of cpe_9340.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L103	id=I.102
+  C5	ph18 of cpe_9340.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L104	id=I.103
+  C5	ph20 of cpe_9340.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L105	id=I.104
+  C5	ELF header + phdrs + hash segment
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L106	id=I.105
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L107	id=I.106
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L108	id=I.107
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L109	id=I.108
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L110	id=I.109
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L111	id=I.110
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L112	id=I.111
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L113	id=I.112
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L114	id=I.113
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L115	id=I.114
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/a610_zap.b00
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L116	id=I.115
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/a610_zap.b01
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L117	id=I.116
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/a610_zap.b02
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L118	id=I.117
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/a610_zap.elf
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L119	id=I.118
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/a610_zap.mdt
+  C5	ELF header + phdrs + hash segment
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L120	id=I.119
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/ipa_fws.b00
+  C5	ph00 of ipa_fws.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L121	id=I.120
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/ipa_fws.b01
+  C5	ph01 of ipa_fws.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L122	id=I.121
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/ipa_fws.b02
+  C5	ph02 of ipa_fws.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L123	id=I.122
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/ipa_fws.b03
+  C5	ph03 of ipa_fws.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L124	id=I.123
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/ipa_fws.b04
+  C5	ph04 of ipa_fws.mdt
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L125	id=I.124
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/ipa_fws.elf
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L126	id=I.125
+  C2	vendor_fs/firmware (scratchpad copy of /vendor/firmware)/ipa_fws.mdt
+  C5	ELF header + phdrs + hash segment
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L127	id=I.126
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L128	id=I.127
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L129	id=I.128
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L130	id=I.129
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L131	id=I.130
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L132	id=I.131
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L133	id=I.132
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L134	id=I.133
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L135	id=I.134
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L136	id=I.135
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L137	id=I.136
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L138	id=I.137
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+L139	id=I.138
+  C5	whole file
+  C9	work_p08/out/F06_filesha.out (stat -f %z; shasum -a 256)
+### FILE 08_remoteprocs/method.tsv  (57 lines)
+    columns: C1=command id [FROZEN] | C2=command [FROZEN] | C3=exit code [FROZEN] | C4=output path [FROZEN] | C5=note
+L2	id=KEY
+  C5	re_drivers/..., captures/..., firmware/... are relative to /Volumes/stuff/projects/GT6_capture_20261209. work_p08/... is relative to <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/. vendor_fs/firmware is relative to the scratchpad. Scripts: work_p08/bin (kv.py, kdis.py from work_p07; disf.py, mdt.py, export.sh, gen1.py, gen2.py, gen3.py new). All Python ran with python3 -I.
+L3	id=KEY
+  C5	RAW = DT, config, vmlinux or firmware file opened by this agent. RUNTIME = capture under captures/ (provenance UNVERIFIED). DOC = ACK 6.18 tree git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, read only with limactl shell gt6-dev -- bash -lc "cd ~/kernel/trees/ack-6.18 && git show HEAD:<path>" (the work tree has local changes; only HEAD was read). CALC = arithmetic. INFERENCE gives its basis. UNKNOWN = no evidence.
+L4	id=KEY
+  C5	vmlinux54.elf 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04; base_dtb0.dts d4c61006b64a2220406d4d3bbf0dcc422903f143c3fedac873633b9d186ce2d3; ov2.dts 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c; kallsyms b7940a4f...; config fa6dbf8e... (re_drivers/inputs/SHA256SUMS.tsv). 14_dmesg.txt b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7. Partition hashes in work_p08/out/F00_part_sha.out. Upstream exports: work_p08/out/U01_export.out (sha256 per file).
+L5	id=KEY
+  C5	File offsets from ELF program headers (kv.v2o). Pointer tables (rpm_clk_trinket -> trinket_clks, video_cc_trinket_clocks) read through .rela.dyn R_AARCH64_RELATIVE addends (kv.ptr).
+L6	id=KEY
+  C5	upstream_618.tsv LINE content: the two characters "\t" mean one tab of indent; "(empty line)" means a blank line.
+L7	id=C01
+  C5	Line ranges were read on screen; all file:line citations point into base_dtb0.dts.
+L8	id=C02
+  C5	Hits are camera (cam_clk-supply) and audio (lpass clk ids) only. ov2 changes no remoteproc, smp2p, glink, rmtfs or reserved-memory node.
+L9	id=C03
+  C5	39 phandles resolved.
+L11	id=C05
+  C5	0x3c8, 0x3c9, 0x3ca, 0x3cb, 0x3cc, 0x3cd: no reference.
+L12	id=V01
+  C5	rpm_clk_trinket file off 0x14ff4c8.
+L14	id=V03
+  C5	pil_tz_driver_probe, __qcom_scm_pas_*, pil_*_trusted, pil_auth_and_reset, pil_make_proxy_vote, msm_sharedmem_probe, qcom_smp2p_probe, glink_probe, qcom_glink_smem_register, pil_desc_init, pil_boot, subsys_register. First run FAILED (macOS awk has no strtonum; then a relative kdis.py path); the third run succeeded.
+L16	id=V05
+  C5	Index 0xb is past the table end (garbage value).
+L20	id=R04
+  C5	Build #60, not #54: not used for claims.
+L21	id=R05
+  C5	8 captures carry the #54 banner; 14_dmesg.txt was used.
+L22	id=R06
+  C5	05_fw_versions.txt read with cat -n on screen.
+L23	id=F00
+  C5	Equal to firmware/partbackup_20261210/MANIFEST.tsv.
+L25	id=F02
+  C5	91 MiB extracted (modem_pr carrier configs not extracted).
+L27	id=F04
+  C5	FAILED partly: "Open Errors: 1"; 10 files were extracted.
+L28	id=F05
+  C5	Only headers, hash segments and certificates were parsed. No DSP code was disassembled. For dual-signed TZ apps (cmnlib*, haventkn, rtic) the second chain order was not resolved (not in scope).
+L33	id=F10
+  C5	a610_zap and ipa_fws: no match.
+L34	id=U00
+  C5	HEAD 58e1a36; work tree has local changes (sm6125.dtsi modified); only HEAD content was used.
+L35	id=U01
+  C5	qcom_q6v5_pas.c, qcom_q6v5.c, qcom_sysmon.c, smp2p.c, rmtfs_mem.c, qcom_glink_smem.c, mdt_loader.c, qcom_pd_mapper.c, rpmpd.c, clk-smd-rpm.c, sm6125.dtsi, sm6115.dtsi, 4 board dts, 5 bindings, 3 headers, remoteproc Kconfig. The first loop FAILED (zsh parse error near done); export.sh replaced it.
+L36	id=U02
+  C5	qmi-cooling.c and memshare.c: exit 128 (absent).
+L37	id=U03
+  C5	First pattern (compatible in ipa_main.c) gave no lines; versions listed from data/.
+L39	id=U05
+  C5	Only "ipa" entries found.
+L40	id=U06
+  C5	First dtc run FAILED (stub error: properties after subnodes in the stub root); fixed stub, second run exit 0.
+L41	id=A01
+  C5	Matched only qcom,qmp-phy-* (USB PHY). Replaced by A01b.
+L44	id=A03
+  C5	One hit: line 188 (rpm glink-edge). No smp2p, rmtfs, remoteproc@ or -pas.
+L46	id=A05
+  C5	Exit code not valid (pipe). Replaced by A05c.
+L49	id=A07
+  C5	Hits were 3 recovery .img files (kernel strings), not runtime values. Replaced by A07b.
+L50	id=A07b
+  C5	No rmtfs physical address in text captures.
+L55	id=A12
+  C5	Absent (generic bindings, no SoC list needed).
+L57	id=NOTE
+  C5	No device access, no network, no VM writes. Not run: runtime rmtfs address read, IPA version mapping of qcom,ipa-hw-ver 0x10, content decode of modemst1/modemst2/fsg, hashes of runtime /vendor/firmware_mnt files.
+### FILE 08_remoteprocs/qmi_services.tsv  (11 lines)
+    columns: C1=id | C2=service / client | C3=stock parameters | C4=runtime | C5=upstream 6.18 counterpart | C6=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C7=evidence | C8=command id [FROZEN]
+L2	id=Q.01
+  C2	SSCTL (sysmon over QMI, CONFIG_MSM_SYSMON_QMI_COMM=y)
+  C3	qcom,ssctl-instance-id: modem 0x12, adsp 0x14, cdsp 0x17; qcom,sysmon-id 0/1/7 (SMD sysmon ids, not used for QMI)
+  C4	sysmon-qmi: SSCTL connection for cdsp (9.0548 s), adsp (9.0552 s), modem (12.7703 s)
+  C5	qcom_sysmon via pas data ssctl_id: adsp_resource_init 0x14, cdsp_resource_init 0x17, sc8180x_mpss_resource 0x12; sysmon_name adsp/cdsp/modem
+L3	id=Q.02
+  C2	Service locator + service notifier (PDR), CONFIG_MSM_SERVICE_LOCATOR=y, CONFIG_MSM_SERVICE_NOTIFIER=y
+  C3	fastrpc: qcom,fastrpc-adsp-audio-pdr, qcom,fastrpc-adsp-sensors-pdr; apr qcom,subsys-name "apr_adsp"
+  C4	servloc initialized 9.098 s; service-notifier instance 74 (adsp, twice), instance 180 (modem); "Indication received from msm/modem/wlan_pd"
+  C5	qcom_pd_mapper (in-kernel). sm6115_domains = adsp_audio_pd, adsp_root_pd, adsp_sensor_pd (instance 74), cdsp_root_pd (76), mpss_root_pd_gps, mpss_wlan_pd (180). No "qcom,sm6125" entry in the match table.
+L4	id=Q.03
+  C2	QMI TMD cooling (qcom,qmi-cooling-devices, CONFIG_QTI_QMI_COOLING_DEVICE=y)
+  C3	modem qcom,instance-id 0: pa, modem, modem_current, modem_skin, cpuv_restriction_cold; adsp instance 1: cpuv_restriction_cold; cdsp instance 0x43: cpuv_restriction_cold. All #cooling-cells 2.
+  C4	driver qmi-cooling-device bound to soc:qmi-tmd-devices; runtime max states from step 07 F.05 (modem_pa 3, modem_proc 3, modem_current 3, modem_skin 3, modem_vdd 1, adsp_vdd 1, cdsp_vdd 1)
+  C5	No QMI TMD cooling driver in ACK 6.18 (drivers/thermal/qcom has no qmi-cooling.c; git cat-file exit 128). Closes step 07 F.07.
+L5	id=Q.04
+  C2	CDSP request manager (not QMI: glink channel cdsprmglink-apps-dsp)
+  C3	msm_cdsp_rm and msm_hvx_rm cooling devices (#cooling-cells 2)
+  C4	msm_cdsp_rm probe at 8.2298 s after cdsp boot
+  C5	no upstream driver found in drivers/soc/qcom or drivers/thermal/qcom file lists (U02 listing)
+L6	id=Q.05
+  C2	IPA QMI (modem driver init)
+  C3	rmnet-ipa3 qcom,rmnet-ipa-ssr; ipa qcom,ipa-hw-ver 0x10; smp2p ipa out/in
+  C4	"Sending QMI_IPA_INIT_MODEM_DRIVER_REQ_V01" 12.8809 s, response 12.8932 s
+  C5	drivers/net/ipa (present); sm6125 IPA data/compatible not checked in this step
+L7	id=Q.06
+  C2	WLAN firmware QMI (icnss_qmi, wlfw)
+  C4	"icnss_qmi: QMI Server Connected: state: 0x980" 13.4970 s; "WLAN FW is ready: 0xd87" 16.2356 s; firmware build version 30220356
+  C5	ath10k snoc + qmi (present); WLAN step 10
+L8	id=Q.07
+  C2	rmtfs QMI (userspace rmt_storage)
+  C3	client-id 1 via sharedmem uio
+  C4	open requests for /boot/modem_fs1, modem_fs2, modem_fsg 12.7706-12.7836 s
+  C5	userspace rmtfs daemon + qcom_rmtfs_mem (rmtfs.tsv T.08)
+L9	id=Q.08
+  C2	memshare QMI (CONFIG_MEM_SHARE_QMI_SERVICE=y)
+  C3	see rmtfs.tsv T.12
+  C4	memshare_alloc client 1 size 5242880 result 0
+  C5	no upstream driver (rmtfs.tsv T.13)
+L10	id=Q.09
+  C2	coresight remote ETM QMI
+  C4	connections to QMI instance 2 (modem), 13 (turing), 5 (audio)
+  C5	not needed for boot (no action)
+L11	id=Q.10
+  C2	QRTR modem readiness
+  C4	"qrtr: Modem QMI Readiness RX cmd:0x2 node[0x0]" 12.7505 s
+  C5	qrtr + qrtr-smd (upstream)
+### FILE 08_remoteprocs/reserved_memory.tsv  (25 lines)
+    columns: C1=id | C2=region (stock label: node) | C3=base [FROZEN] | C4=size [FROZEN] | C5=end (CALC) [FROZEN] | C6=stock compatible / flags | C7=user in stock DT | C8=runtime (#54 dmesg) | C9=upstream sm6125.dtsi (HEAD) | C10=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C11=evidence | C12=command id [FROZEN]
+L2	id=R.01
+  C2	hyp_region: hyp_region@45700000
+  C6	removed-dma-pool, no-map
+  C7	none (phandle 0x3c8 unreferenced)
+  C8	removed pool 6 MiB (line 27)
+  C9	hyp_mem memory@45700000 same base/size (line 264-267)
+  C11	re_drivers/inputs/base_dtb0.dts:14894-14899; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L3	id=R.02
+  C2	xbl_aop_mem: xbl_aop_mem@45e00000
+  C6	removed-dma-pool, no-map
+  C8	removed pool 1 MiB (line 29)
+  C11	re_drivers/inputs/base_dtb0.dts:14901-14906; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L4	id=R.03
+  C2	sec_apps_mem: sec_apps_region@45fff000
+  C6	removed-dma-pool, no-map
+  C11	re_drivers/inputs/base_dtb0.dts:14908-14913; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L5	id=R.04
+  C2	smem_region: smem@46000000
+  C6	removed-dma-pool, no-map
+  C7	qcom,smem memory-region <0x7b>, hwlocks <tcsr_mutex 3>
+  C9	smem_mem same (279-282); smem node 370-374 with hwlocks <&tcsr_mutex 3>
+  C11	re_drivers/inputs/base_dtb0.dts:14915-14920,4007-4012; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L6	id=R.05
+  C2	removed_region: removed_region@46200000
+  C6	removed-dma-pool, no-map
+  C8	removed pool 45 MiB (line 35)
+  C11	re_drivers/inputs/base_dtb0.dts:14922-14927; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L7	id=R.06
+  C2	(no stock node)
+  C8	no node in #54 DT
+  C9	camera_mem memory@4ab00000 exists upstream only (289-292). Stock DT has no region here (ABS A08 exit 1).
+  C11	captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L8	id=R.07
+  C2	pil_modem_mem: modem_region@4b000000
+  C6	removed-dma-pool, no-map
+  C8	removed pool 126 MiB (line 37); modem loads 0x4b000000-0x52e00000 (line 1203)
+  C9	modem_mem same (294-297)
+  C11	re_drivers/inputs/base_dtb0.dts:14929-14934; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L9	id=R.08
+  C2	pil_video_mem: pil_video_region@52e00000
+  C6	removed-dma-pool, no-map
+  C8	line 39; venus loads 0x52e00000-0x53300000 (line 1521)
+  C9	venus_mem same (299-302)
+  C11	re_drivers/inputs/base_dtb0.dts:14936-14941; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L10	id=R.09
+  C2	wlan_msa_mem: wlan_msa_region@53300000
+  C6	removed-dma-pool, no-map
+  C7	icnss qcom,wlan-msa-fixed-region <0x1f0>
+  C9	wlan_msa_mem same (304-307)
+  C11	re_drivers/inputs/base_dtb0.dts:14943-14948,14752; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L11	id=R.10
+  C2	pil_cdsp_mem: cdsp_regions@53500000
+  C6	removed-dma-pool, no-map
+  C8	line 43; cdsp loads 0x53500000-0x55300000 (line 981)
+  C9	cdsp_mem same (309-312)
+  C11	re_drivers/inputs/base_dtb0.dts:14950-14955; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L12	id=R.11
+  C2	pil_adsp_mem: pil_adsp_region@55300000
+  C6	removed-dma-pool, no-map
+  C8	line 45; adsp loads 0x55300000-0x57100000 (line 982)
+  C9	adsp_pil_mem same (314-317). sm6125-xiaomi-ginkgo.dts deletes it and uses 0x2200000; GT6 needs 0x1e00000 (adsp image span = 0x1e00000, F09)
+  C11	re_drivers/inputs/base_dtb0.dts:14957-14962; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi; sm6125-xiaomi-ginkgo.dts:16,44-47
+L13	id=R.12
+  C2	pil_ipa_fw_mem: ips_fw_region@57100000
+  C6	removed-dma-pool, no-map
+  C8	line 47; ipa_fws loads 0x57100000-0x57105000 (line 999)
+  C9	ipa_fw_mem same (319-322)
+  C11	re_drivers/inputs/base_dtb0.dts:14964-14969; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L14	id=R.13
+  C2	pil_ipa_gsi_mem: ipa_gsi_region@57110000
+  C6	removed-dma-pool, no-map
+  C7	none (phandle 0x3cc unreferenced)
+  C9	ipa_gsi_mem same (324-327)
+  C11	re_drivers/inputs/base_dtb0.dts:14971-14976; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L15	id=R.14
+  C2	pil_gpu_mem: gpu_region@57115000
+  C6	removed-dma-pool, no-map
+  C7	none (phandle 0x3cd unreferenced; zap loads to dynamic 0xf4600000)
+  C8	line 51; a610_zap line 1105
+  C9	gpu_mem same (329-332)
+  C11	re_drivers/inputs/base_dtb0.dts:14978-14983; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L16	id=R.15
+  C6	no compatible, no no-map (label only); two nodes overlap
+  C8	OVERLAP DETECTED warning (line 14)
+  C9	cont_splash_mem no-map (334-337)
+  C11	re_drivers/inputs/base_dtb0.dts:15042-15058; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L17	id=R.16
+  C2	dfps_data_memory: dfps_data_region@5cf00000
+  C6	label only
+  C11	re_drivers/inputs/base_dtb0.dts:15048-15052; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L18	id=R.17
+  C2	qseecom_mem: qseecom_region@5e400000
+  C6	shared-dma-pool, no-map
+  C7	qseecom, ION heap 27
+  C8	DMA pool 20 MiB (line 53)
+  C11	re_drivers/inputs/base_dtb0.dts:14992-14997,4441-4445; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L19	id=R.18
+  C2	cdsp_sec_mem: cdsp_sec_regions@5f800000
+  C6	removed-dma-pool, no-map
+  C7	ION heap 14 SECURE_CARVEOUT child cdsp (token 0x20000000)
+  C8	removed pool 30 MiB (line 55)
+  C9	cdsp_sec_mem same (344-347)
+  C11	re_drivers/inputs/base_dtb0.dts:14985-14990,8407-8415; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L20	id=R.19
+  C2	adsp_mem: adsp_region (dynamic)
+  C6	shared-dma-pool, reusable (CMA), alignment 0x400000
+  C8	CMA 8 MiB at 0xf3800000 (lines 21-22)
+  C9	adsp_mem memory@f3400000 fixed no-map (359-362): different base
+  C11	re_drivers/inputs/base_dtb0.dts:15017-15024,4032-4036; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L21	id=R.20
+  C2	sdsp_mem: sdsp_region (dynamic)
+  C6	shared-dma-pool, reusable (CMA)
+  C7	ION heap 22 DMA
+  C8	CMA 4 MiB at 0xf3400000 (lines 23-24)
+  C9	sdsp_mem memory@f3000000 fixed (354-357): different base
+  C11	re_drivers/inputs/base_dtb0.dts:15026-15033,8417-8421; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L22	id=R.21
+  C2	rmtfs (no reserved-memory node)
+  C6	qcom,sharedmem-uio reg <0x0 0x200000>; base 0 = allocate at probe
+  C8	msm_sharedmem: Device created for client rmtfs (line 479); physical address not logged
+  C9	none (no rmtfs node in sm6125.dtsi, ABS A03)
+  C11	re_drivers/inputs/base_dtb0.dts:4806-4812; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L23	id=R.22
+  C2	linux,cma (default CMA)
+  C6	shared-dma-pool reusable, linux,cma-default
+  C8	CMA 32 MiB at 0xf4000000 (lines 19-20)
+  C11	re_drivers/inputs/base_dtb0.dts:15060-15067; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7); ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi
+L24	id=R.23
+  C2	CALC: modem 0x4b000000+0x7e00000 = 0x52e00000 = venus base; venus end 0x53300000 = wlan_msa base; wlan_msa end 0x53500000 = cdsp base; cdsp end 0x55300000 = adsp base; adsp end 0x57100000 = ipa_fw base. The PIL regions are contiguous 0x4b000000-0x57117000.
+L25	id=R.24
+  C2	Firmware fit (CALC): modem.mdt PT_LOAD span 0x4b000000-0x52e00000 (0x7e00000); adsp 0x55300000-0x57100000 (0x1e00000); cdsp 0x53500000-0x55300000 (0x1e00000); venus span 0x4ff020 (relocatable, region 0x500000); ipa_fws span 0x41c0; a610_zap span 0x830. Each image fills or fits its stock region.
+  C11	work_p08/out/F09_span.out (from F05_mdt.out program headers)
+### FILE 08_remoteprocs/rmtfs.tsv  (14 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=T.01
+  C2	Stock rmtfs node: /soc/qcom,rmtfs_sharedmem@0, compatible "qcom,sharedmem-uio", reg <0x00 0x200000> (base 0, size 2 MiB), reg-names "rmtfs", qcom,client-id 1, qcom,guard-memory. There is no reserved-memory region for rmtfs.
+L3	id=T.02
+  C2	msm_sharedmem_probe (#54): when the resource start is 0 it allocates the buffer with the DMA API. With qcom,guard-memory it allocates size + 0x2000 and moves the start up by 0x1000 (one 4 KiB guard page at each end).
+  C4	re_drivers/inputs/vmlinux54.elf msm_sharedmem_probe+0x1e4 (off 0x9297a4) "add w8, w23, #2, lsl #12"; +0x2b4 (off 0x929874) "add x8, x8, #1, lsl #12"
+L4	id=T.03
+  C2	For client-id 1 without qcom,vm-nav-path, the driver calls hyp_assign_phys: source VMID 3 (HLOS), destination VMIDs {3 HLOS, 0xf MSS_MSA}, permissions {6, 6} (RW).
+  C4	re_drivers/inputs/vmlinux54.elf msm_sharedmem_probe+0xf0 (off 0x9296b0) "cmp w9, #1"; +0x230 (off 0x9297f0) x8 = 0xf00000003, x9 = 0x600000006, w6 = 2, bl hyp_assign_phys
+L5	id=T.04
+  C2	Runtime: msm_sharedmem bound to 0.qcom,rmtfs_sharedmem; /dev/uio0 exists (major 507). The physical address is not in any capture.
+  C4	captures/aucar_runtime/field_20261213_hwscan/hwscan/25_platform_devices.txt:3; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:479; captures/aucar_runtime/dev.txt:173; ABS.out A07b exit 1 (root captures/, *.txt *.log *.out)
+L6	id=T.05
+  C2	Userspace rmt_storage (#54): "Modem subsystem found on target", then after modem boot opens /boot/modem_fs1, /boot/modem_fs2, /boot/modem_fsg; "Received req_size: 2097152! avail: 2097152"; reads 512 bytes at offset 512 of modem_fs1; later writes 2097152 bytes alternately to modem_fs1 and modem_fs2.
+L7	id=T.06
+  C2	Backing partitions: modemst1 (sdf2) 2097152 bytes sha256 7a3f8cc6cb8cd3e91b47c3f0060eccf1849125826f4dde0d730415ac8d1719d4; modemst2 (sdf3) 2097152 bytes e2e3645a86cbf58e5106af0598b7830e63860479f385c7fb5e3f437d36a061a6; fsg (sdf4) 2097152 bytes 3c7f0693268396fe067f97123505dcfa00204e1efc1d285e650792e8670d05d1.
+  C4	firmware/partbackup_20261210/MANIFEST.tsv (rows modemst1, modemst2, fsg); work_p08/out/F00_part_sha.out
+L8	id=T.07
+  C2	EFS image headers (first 16 bytes): modemst1 10000000 03000000 d8010000 ...; modemst2 11000000 03000000 d8010000 ...; fsg 14000000 03000000 d8010000 00000000. Word 1 = 3 and word 2 = 0x1d8 in all three. Contents were not decoded.
+  C4	work_p08/out/F08_efs_hdr.out (xxd -p -l 16)
+L9	id=T.08
+  C2	Upstream qcom_rmtfs_mem: needs a reserved-memory node "qcom,rmtfs-mem" with a fixed reg, qcom,client-id (required), optional qcom,vmid list (driver adds HLOS itself), optional qcom,use-guard-pages (discards first and last 4 KiB).
+L10	id=T.09
+  C2	Stock-to-upstream mapping: qcom,client-id = <1>; qcom,vmid = <QCOM_SCM_VMID_MSS_MSA> (0xf; stock has no NAV VMID); qcom,use-guard-pages replaces qcom,guard-memory; reg size 0x202000 keeps 2 MiB usable after the guard pages.
+L11	id=T.10
+  C2	rmtfs base address for 6.18: stock has no fixed address. 0x5d000000-0x5e400000 is not in any stock reserved region (dfps ends 0x5d000000, qseecom starts 0x5e400000). Whether the modem or TZ restricts the rmtfs address is UNKNOWN. Status: DECIDE.
+L12	id=T.11
+  C2	Upstream sm6115.dtsi pattern: rmtfs_mem memory@89b01000 compatible "qcom,rmtfs-mem", reg size 0x200000, no-map, qcom,client-id 1, qcom,vmid <QCOM_SCM_VMID_MSS_MSA QCOM_SCM_VMID_NAV>. The upstream sm6125.dtsi has no rmtfs node.
+  C4	ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6115.dtsi:527-534; ABS.out A03 (only rpm glink-edge line 188 matched)
+L13	id=T.12
+  C2	memshare (not rmtfs, modem-related): qcom,memshare clients: client-id 0 (label modem, size 0, allocate-boot-time; runtime name memshare_GPS), client-id 2 (FTM, size 0), client-id 1 (DIAG, 0x500000, allocate-on-request). Runtime: modem requested 5242880 bytes for client 1, result 0.
+L14	id=T.13
+  C2	Upstream 6.18 has no memshare driver (drivers/soc/qcom/memshare.c absent, git cat-file exit 128). Effect of a missing memshare on the Fibocom modem: UNKNOWN.
+### FILE 08_remoteprocs/runtime_state.tsv  (16 lines)
+    columns: C1=id | C2=item | C3=value | C4=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C5=evidence | C6=command id [FROZEN]
+L2	id=RS.00
+  C2	capture provenance
+  C3	hwscan device clock 2026-01-22T01:37:01Z-01:37:11Z (provenance UNVERIFIED). Boot dmesg: Linux 4.14.190-perf #54 (14_dmesg.txt sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7). field_20261210_125956/dmesg.txt is build #60 and is not used.
+L3	id=RS.01
+  C2	msm_subsys devices
+  C3	subsys0 modem ONLINE fw=modem; subsys1 adsp ONLINE; subsys2 cdsp ONLINE; subsys3 ipa_fws ONLINE; subsys4 venus ONLINE; subsys5 a610_zap ONLINE. /sys/class/remoteproc is empty.
+L4	id=RS.02
+  C2	subsys-pil-tz bound devices
+  C3	5ae0000.qcom,venus, 6080000.qcom,mss, ab00000.qcom,lpass, b300000.qcom,turing, soc:qcom,ipa_fws, soc:qcom,kgsl-hyp
+L5	id=RS.03
+  C2	cdsp boot (#54)
+  C3	loading 0x53500000-0x55300000 at 8.0903 s; out of reset 8.2027 s; error handling up 8.2176 s; "Power/Clock ready interrupt" 8.2221 s; SSCTL up 9.0548 s
+L6	id=RS.04
+  C2	adsp boot
+  C3	loading 0x55300000-0x57100000 at 8.0912 s; out of reset 8.3974 s; ready 8.4340 s; apr_audio_svc Up 8.4445 s; SSCTL 9.0552 s; "apr_adsp_up: Q6 is Up" 9.1116 s
+L7	id=RS.05
+  C2	ipa_fws boot
+  C3	loading 0x57100000-0x57105000 at 8.5923 s; out of reset 8.6216 s
+L8	id=RS.06
+  C2	a610_zap boot
+  C3	loading 0xf4600000-0xf4601000 at 10.1190 s; out of reset 10.1377 s
+L9	id=RS.07
+  C2	modem boot
+  C3	"Changing subsys fw_name to modem" 11.8558 s (subsystem_get from userspace); ueventd loads modem.mdt, .b02-.b05 from /devices/platform/soc/6080000.qcom,mss/firmware; loading 0x4b000000-0x52e00000 at 11.9212 s; out of reset 12.6746 s; ready 12.7068 s; QRTR readiness 12.7505 s; SSCTL 12.7703 s; rmt_storage opens modem_fs1/fs2/fsg 12.7706 s
+L10	id=RS.08
+  C2	venus boot
+  C3	"Changing subsys fw_name to venus" 21.0219 s; loading 0x52e00000-0x53300000 at 21.0369 s; out of reset 21.0982 s
+L11	id=RS.09
+  C3	icnss probed 0.6217 s; service-notifier msm/modem/wlan_pd indication 13.4936 s; icnss QMI server connected 13.4970 s; "WLAN FW is ready: 0xd87" 16.2356 s
+L12	id=RS.10
+  C2	probe-time warnings
+  C3	"qcom_glink_rpm soc:rpm-glink: failed to register early notif -22"; "msm_glink soc:qcom,glink: no qcom,glink-label for wdsp"; ipa3_smp2p_probe "fail to get smp2p clk resp bit -517" (two times, deferral)
+L13	id=RS.11
+  C2	remoteproc IRQ counts
+  C3	wdog: modem (hwirq 339) 0, adsp (428) 0, cdsp (297) 0. smp2p parents: 102 = 6, 425 = 15, 295 = 2. glink: 100 = 8366, 423 = 9769, 293 = 124, rpm 226 = 291968. smp2p children "error_ready_interrupt" count 1 each; modem/adsp/cdsp bit 2 (proxy-unvote) count 1 each.
+L14	id=RS.12
+  C2	rpmsg channels bound
+  C3	qcom_smd_qrtr: adsp, cdsp, modem IPCRTR; glink_ssr: adsp, cdsp, modem, rpm-glink; fastrpc: adsp, cdsp; cdsprm; apr_audio_svc; glink_pkt DS, DATA1, DATA4, DATA11, apr_apps2 (adsp and modem); rpmsg_chrdev on all edges
+L15	id=RS.13
+  C2	loaders and helpers bound
+  C3	adsp-loader, cdsp-loader, fastrpc, glink_pkt, icnss, ipa, memshare (+3 children), msm_cdsp_rm, msm_hvx_rm, msm_glink, msm_sharedmem, qcom-smem, qcom_apcs_ipc, qcom_glink_rpm, qcom_hwspinlock, qcom_smp2p (adsp, cdsp, modem), qmi-cooling-device, smp2p_sleepstate
+L16	id=RS.14
+  C2	SSR userspace
+  C3	avc denial for ssr_setup on /sys/devices/platform/soc/5ae0000.qcom,venus/subsys4/restart_level: a vendor script sets the restart level at boot. The value that it writes is UNKNOWN.
+### FILE 08_remoteprocs/smp2p_glink.tsv  (22 lines)
+    columns: C1=id | C2=item | C3=stock value | C4=upstream sm6115.dtsi value (closest pattern) | C5=match | C6=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C7=evidence | C8=command id [FROZEN]
+L2	id=P.01
+  C3	qcom,smem <0x1b3 0x1ac> = 435, 428; interrupts <0 0x46 1> = SPI 70 edge rising; mboxes <apcs_glb 0x0e> (bit 14); local-pid 0, remote-pid 1
+  C4	smp2p-mpss: qcom,smem <435>, <428>; GIC_SPI 70 EDGE_RISING; mboxes <&apcs_glb 14>; local 0 remote 1
+L3	id=P.02
+  C2	smp2p-modem children
+  C3	master-kernel (out, phandle 0x56); slave-kernel (in, 0x55); entry "ipa" out (0x8f) and in (0x90); entry "wlan" in (0x1f2)
+  C4	master-kernel, slave-kernel only
+  C5	stock has 3 extra entries (ipa out/in, wlan in)
+L4	id=P.03
+  C5	smem ids and mbox same; IRQ differs (SPI 393 on sm6125 stock vs SPI 279 on sm6115)
+L5	id=P.04
+  C2	smp2p-adsp children
+  C3	master-kernel (0x5d), slave-kernel (0x5c), rdbg out/in (0x1a7/0x1a8), sleepstate out (entry "sleepstate", 0x83), sleepstate_see in (0x84)
+  C4	master-kernel, slave-kernel only
+  C5	stock has rdbg and sleepstate entries
+L7	id=P.06
+  C2	smp2p-cdsp children
+  C3	master-kernel (0x60), slave-kernel (0x5f), rdbg out/in (0x1a9/0x1aa)
+  C4	master-kernel, slave-kernel
+  C5	stock has rdbg entries
+L8	id=P.07
+  C2	smp2p inbound bit use (all three edges)
+  C3	bit 0 err-fatal, bit 1 err-ready, bit 2 proxy-unvote, bit 3 stop-ack, bit 7 shutdown-ack (modem only); outbound master-kernel bit 0 force-stop
+  C4	interrupts-extended: smp2p_in 0 fatal, 1 ready, 2 handover, 3 stop-ack, 7 shutdown-ack (mpss); smem-states <&x_smp2p_out 0> "stop"
+  C5	same bits; names differ (proxy-unvote = handover, force-stop = stop)
+L9	id=P.08
+  C3	mpm-gic 102 (SPI 70) smp2p count 6; 425 (SPI 393) count 15; 295 (SPI 263) count 2. smp2p child IRQs: modem 0/1/2/3/7, adsp 0/1/2/3, cdsp 0/1/2/3, smp2p_sleepstate 0, ipa_smp2p_clk_vote 0, wlanfw-err 0, wlanfw-early-crash-ind 1
+L10	id=P.09
+  C3	qcom,smp2p-sleepstate: qcom,smem-states <sleepstate_smp2p_out 0>; interrupt-parent sleepstate_smp2p_in, interrupts <0 0>; runtime "got smp2p-sleepstate-in irq 207"
+  C4	no upstream equivalent in sm6115.dtsi
+  C5	stock only
+L11	id=P.10
+  C2	glink edge modem (/soc/qcom,glink/modem)
+  C4	remoteproc_mpss glink-edge: GIC_SPI 68; label "mpss"; remote-pid 1; mbox 12
+L12	id=P.11
+  C2	glink modem channels
+  C3	IPCRTR (intents 0x800x5, 0x2000x3, 0x4400x2); fastrpcglink-apps-dsp; DS (at_mdm0); glink_ssr (notify adsp, cdsp); glinkpkt DATA40_CNTL (smdcntl8), DATA1 (smd7), DATA4 (smd8), DATA11 (smd11); runtime also apr_apps2 on modem
+L13	id=P.12
+  C2	glink edge adsp (/soc/qcom,glink/adsp)
+  C3	remote-pid 2; transport smem; mboxes <apcs_glb 0x08> (bit 8) "adsp_smem"; interrupts <0 0x187 1> = SPI 391; glink-label "lpass"
+  C4	remoteproc_adsp glink-edge: GIC_SPI 277; label "lpass"; remote-pid 2; mbox 8
+  C5	mbox, pid, label same; IRQ differs (SPI 391 vs 277)
+L14	id=P.13
+  C2	glink adsp channels
+  C3	IPCRTR; apr_audio_svc (intents 0x200 x 0x14); fastrpcglink-apps-dsp; glink_ssr; glinkpkt apr_apps2
+L15	id=P.14
+  C2	glink edge cdsp (/soc/qcom,glink/cdsp)
+  C3	remote-pid 5; transport smem; mboxes <apcs_glb 0x1c> (bit 28) "cdsp_smem"; interrupts <0 0x105 1> = SPI 261; glink-label "cdsp"
+  C4	remoteproc_cdsp glink-edge: GIC_SPI 261; label "cdsp"; remote-pid 5; mbox 28
+L16	id=P.15
+  C2	glink cdsp channels
+  C3	IPCRTR; fastrpcglink-apps-dsp; cdsprmglink-apps-dsp (qcom,msm-cdsprm-rpmsg: msm_cdsp_rm qos-latency 44 us, maxhold 20 ms, #cooling-cells 2; msm_hvx_rm #cooling-cells 2); glink_ssr
+  C4	fastrpc node with compute-cb 1..
+L17	id=P.16
+  C2	glink runtime interrupts
+L18	id=P.17
+  C3	compatible qcom,glink-rpm; interrupts <0 0xc2 1> = SPI 194; qcom,rpm-msg-ram rpm_msg_ram 0x45f0000 0x7000; mboxes <apcs_glb 0>; glink_ssr notify-edges modem/adsp/cdsp
+  C4	sm6125.dtsi rpm remoteproc glink-edge exists (lines 185-198, mboxes <&apcs_glb 0>)
+  C5	HAVE upstream
+L19	id=P.18
+  C2	APCS IPC mailbox
+  C3	apcs_glb mailbox@0F111000 compatible "qcom,trinket-apcs-hmss-global", reg 0xf111000 0x1000, #mbox-cells 1; runtime bound to qcom_apcs_ipc
+  C4	sm6125.dtsi apcs_glb mailbox@f111000 "qcom,sm6125-apcs-hmss-global", "qcom,msm8994-apcs-kpss-global"
+  C5	HAVE upstream
+L20	id=P.19
+  C2	SMEM and hwlock
+  C3	qcom,smem memory-region smem_region (0x46000000 0x200000), hwlocks <tcsr_mutex 3>; tcsr_mutex syscon 0x340000 0x20000 (stride 0x1000)
+  C4	sm6125.dtsi smem node (370-374) and tcsr_mutex hwlock@340000 (382-386)
+  C5	HAVE upstream
+L21	id=P.20
+  C2	Driver behaviour #54
+  C3	qcom_smp2p_probe reads "qcom,smem", "qcom,local-pid", "qcom,remote-pid", then mbox or "qcom,ipc"; glink_probe reads "qcom,glink-label", "transport" ("smem"/"spss"/"spi"); qcom_glink_smem_register reads "qcom,remote-pid"
+  C4	upstream smp2p.c reads the same qcom,smem / local-pid / remote-pid / mbox (lines 554-579)
+  C5	same properties
+  C7	re_drivers/inputs/vmlinux54.elf qcom_smp2p_probe (off 0x559a20), glink_probe (off 0x5923f0); ACK 6.18 git 58e1a36 HEAD:drivers/soc/qcom/smp2p.c:554-579
+L22	id=P.21
+  C3	CONFIG_QRTR=y, CONFIG_QRTR_SMD=y, CONFIG_QRTR_NODE_ID=1; runtime qcom_smd_qrtr bound to IPCRTR on adsp, cdsp, modem
+### FILE 08_remoteprocs/subsystems.tsv  (13 lines)
+    columns: C1=id | C2=subsystem (stock node path) | C3=pas-id [FROZEN] | C4=firmware name | C5=memory region base/size | C6=supplies/power domains | C7=proxy clocks/votes | C8=interrupts | C9=smem states | C10=sysmon/ssctl ids | C11=other loader parameters | C12=file:line [FROZEN] | C13=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C14=command id [FROZEN]
+L2	id=S.01
+  C2	modem MSS/MPSS: /soc/qcom,mss@6080000 (label pil_modem, phandle 0x20c); compatible "qcom,pil-tz-generic"; reg <0x6080000 0x100>
+  C5	memory-region <0x54> = pil_modem_mem modem_region@4b000000: base 0x4b000000 size 0x7e00000 (126 MiB), end 0x52e00000
+  C6	vdd_cx-supply <0x14> = pm6125_s3_level (VDD_CX_LEVEL, RPM resource rwcx id 0, qcom,use-voltage-level); qcom,proxy-reg-names "vdd_cx"; qcom,vdd_cx-uV-uA <0x180 0x186a0> = level 384 (RPM_SMD_LEVEL_TURBO), load 100000 uA
+  C7	clocks <0x13 0x83> = rpmcc index 0x83 = bi_tcxo_pil_mss_clk; clock-names "xo"; qcom,proxy-clock-names "xo"; qcom,proxy-timeout-ms 0x2710 (10000 ms); qcom,mas-crypto <0x53> = mas-crypto-c0 (no msm-bus vectors)
+  C8	interrupts-extended: wdog = wakegic <0 0x133 1> (GIC SPI 307, edge rising); err-fatal = modem_smp2p_in bit 0; proxy-unvote = bit 2; err-ready = bit 1; stop-ack = bit 3; shutdown-ack = bit 7 (smp2p cells flag 0x00)
+  C9	qcom,smem-states <0x56 0x00> = modem_smp2p_out (master-kernel) bit 0; name "qcom,force-stop"
+  C11	qcom,smem-id 0x1a5 (421, crash reason); qcom,minidump-id 0x03; qcom,aux-minidump-ids 0x04; qcom,complete-ramdump
+L3	id=S.02
+  C2	ADSP (LPASS Q6): /soc/qcom,lpass@ab00000; compatible "qcom,pil-tz-generic"; reg <0xab00000 0x100>
+  C5	memory-region <0x5b> = pil_adsp_mem pil_adsp_region@55300000: base 0x55300000 size 0x1e00000 (30 MiB), end 0x57100000
+  C6	vdd_cx-supply <0x14> = pm6125_s3_level (VDD_CX); proxy-reg "vdd_cx"; qcom,vdd_cx-uV-uA <0x180 0x186a0> (level 384, 100000 uA). No LPI CX/MX rail.
+  C7	clocks <0x13 0x85> = bi_tcxo_pil_lpass_clk; "xo"; proxy "xo"; proxy-timeout 10000 ms; qcom,mas-crypto mas-crypto-c0
+  C8	wdog = wakegic <0 0x18c 1> (GIC SPI 396, edge rising); err-fatal = adsp_smp2p_in bit 0; proxy-unvote = bit 2; err-ready = bit 1; stop-ack = bit 3; no shutdown-ack
+  C9	qcom,smem-states <0x5d 0x00> = adsp_smp2p_out bit 0; "qcom,force-stop"
+  C11	qcom,smem-id 0x1a7 (423); qcom,complete-ramdump; no qcom,minidump-id (runtime: "minidump-id not found for adsp")
+L4	id=S.03
+  C2	CDSP (Turing Q6): /soc/qcom,turing@b300000; compatible "qcom,pil-tz-generic"; reg <0xb300000 0x100000>
+  C5	memory-region <0x5e> = pil_cdsp_mem cdsp_regions@53500000: base 0x53500000 size 0x1e00000 (30 MiB), end 0x55300000
+  C6	vdd_cx-supply <0x14> = pm6125_s3_level (VDD_CX); proxy-reg "vdd_cx"; qcom,vdd_cx-uV-uA <0x180 0x186a0>
+  C7	clocks <0x13 0x86> = bi_tcxo_pil_cdsp_clk; "xo"; proxy "xo"; proxy-timeout 10000 ms; qcom,mas-crypto mas-crypto-c0
+  C8	wdog = wakegic <0 0x109 1> (GIC SPI 265, edge rising); err-fatal = cdsp_smp2p_in bit 0; proxy-unvote = bit 2; err-ready = bit 1; stop-ack = bit 3
+  C9	qcom,smem-states <0x60 0x00> = cdsp_smp2p_out bit 0; "qcom,force-stop"
+  C11	qcom,smem-id 0x259 (601); qcom,complete-ramdump; no minidump-id (runtime line 352). Boot trigger: qcom,msm-cdsp-loader (qcom,proc-img-to-load "cdsp")
+L5	id=S.04
+  C2	Venus (video ARM9): /soc/qcom,venus@5ae0000; compatible "qcom,pil-tz-generic"; reg <0x5ae0000 0x4000>
+  C5	memory-region <0x93> = pil_video_mem pil_video_region@52e00000: base 0x52e00000 size 0x500000 (5 MiB)
+  C6	vdd-supply <0x92> = venus_gdsc (qcom,gdsc@5b00814); qcom,proxy-reg-names "vdd"
+  C7	clocks videocc <0x19 0x09> video_cc_venus_ctl_core_clk ("core_clk"), <0x19 0x06> video_cc_venus_ahb_clk ("iface_clk"), <0x19 0x08> video_cc_venus_ctl_axi_clk ("bus_clk"); all three are proxy clocks; proxy-timeout 0x64 (100 ms); msm-bus "pil-venus" mas 0x3f (63) -> slv 0x200 (512), case1 ib 0x4a380 (304000 KBps)
+  C8	none (no interrupts property)
+  C11	qcom,mas-crypto mas-crypto-c0; no minidump-id (runtime line 356)
+L6	id=S.05
+  C2	GPU zap shader: /soc/qcom,kgsl-hyp (label pil_gpu, phandle 0x355); compatible "qcom,pil-tz-generic"
+  C4	"a610_zap" (vendor/firmware a610_zap.mdt + .b00-.b02; a610_zap.elf also present)
+  C5	no memory-region in the node. pil_gpu_mem gpu_region@57115000 (0x2000) exists but no node references phandle 0x3cd. Runtime load address 0xf4600000-0xf4601000 (dynamic DMA memory)
+L7	id=S.06
+  C2	IPA firmware: /soc/qcom,ipa_fws; compatible "qcom,pil-tz-generic"
+  C4	"ipa_fws" (vendor/firmware ipa_fws.mdt + .b00-.b04; ipa_fws.elf also present)
+  C5	memory-region <0x91> = pil_ipa_fw_mem ips_fw_region@57100000: base 0x57100000 size 0x10000. Runtime load 0x57100000-0x57105000
+  C11	qcom,pil-force-shutdown. ipa_gsi_region@57110000 (0x5000) has no referencing node
+L8	id=S.07
+  C2	WLAN (WCN3990-class core, firmware runs under modem MSA): no PIL node. /soc/qcom,icnss@C800000 (compatible "qcom,icnss")
+  C4	wlanmdsp.mbn in modem_a.img:image (loader UNKNOWN, see firmware_images.tsv)
+  C5	qcom,wlan-msa-fixed-region <0x1f0> = wlan_msa_mem wlan_msa_region@53300000 size 0x200000; qcom,wlan-msa-memory 0x100000
+  C8	12 CE interrupts GIC SPI 0x166-0x171 (358-369), trigger cell 0; smp2p_wlan_1_in (modem smp2p entry "wlan") bit 0 "qcom,smp2p-force-fatal-error", bit 1 "qcom,smp2p-early-crash-ind"
+  C11	reg membase 0xc800000 0x800000, smmu_iova_base 0xa0000000 0x10000000, smmu_iova_ipa 0xb0000000 0x10000; iommus <apps_smmu 0x80 0x1>
+L9	id=S.08
+  C2	WDSP (WCD9340 codec DSP): glink edge /soc/qcom,glink/wdsp, transport "spi", qcom,remote-pid 0x0a; no PIL-TZ node
+  C4	cpe_9340.mdt + 12 blobs (no hash segment, see firmware_images.tsv)
+  C11	runtime: "msm_glink ... no qcom,glink-label for wdsp"
+L10	id=S.09
+  C2	Loader driver: CONFIG_MSM_PIL_SSR_GENERIC=y (subsys-pil-tz), CONFIG_MSM_PIL=y, CONFIG_MSM_SUBSYSTEM_RESTART=y. CONFIG_MSM_PIL_MSS_QDSP6V5 is not set: the modem boots through PAS (TZ), not through a self-authenticating MSS driver. CONFIG_REMOTEPROC is not set.
+L11	id=S.10
+  C2	PAS SCM calls in vmlinux #54 (svc 2 = PIL): pil_init_image_trusted SMC 0x02000201 (PAS_INIT_IMAGE, arginfo 0x82); pil_mem_setup_trusted 0x02000202 (MEM_SETUP, arginfo 3); pil_auth_and_reset 0x02000205 (AUTH_AND_RESET); pil_shutdown_trusted 0x02000206 (SHUTDOWN). __qcom_scm_pas_* use svc 2 cmd 1/2/5/6/7 (7 = IS_SUPPORTED). The pas id comes from DT "qcom,pas-id".
+  C7	pil_auth_and_reset calls enable_regulators, prepare_enable_clocks, scm_pas_enable_bw (bus vote on mas-crypto) before the SMC
+L12	id=S.11
+  C2	Property names read by subsys-pil-tz / subsys_register in #54: "qcom,wdog", "qcom,err-fatal", "qcom,err-ready", "qcom,stop-ack", "qcom,shutdown-ack", "qcom,ramdump-disabled", "qcom,proxy-unvote" (pil_desc_init), "qcom,force-stop" (qcom,smem-states), "qcom,sysmon-id", "qcom,ssctl-instance-id", "qcom,signal-aop", "qcom,spss-scsr-bits". The stock DT has no qcom,signal-aop and no qcom,gpio-force-stop / gpio-shutdown-ack.
+L13	id=S.12
+  C2	IRQ trigger: wdog cells use flag 1 (edge rising) on wakegic (#interrupt-cells 3, root interrupt-parent). smp2p child IRQs use flag 0. Runtime shows all of them as Edge.
+### FILE 08_remoteprocs/upstream_618.tsv  (226 lines)
+    columns: C1=id | C2=kind (HAVE/MISSING/ADD/LINE/DECIDE) [FROZEN] | C3=target | C4=content (LINE: "\t" = one tab of indent) | C5=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C6=evidence | C7=command id [FROZEN]
+L2	id=U.01
+  C4	reserved-memory has all stock PIL regions with the same base/size: modem_mem 0x4b000000/0x7e00000, venus_mem 0x52e00000/0x500000, wlan_msa_mem 0x53300000/0x200000, cdsp_mem 0x53500000/0x1e00000, adsp_pil_mem 0x55300000/0x1e00000, ipa_fw_mem 0x57100000/0x10000, ipa_gsi_mem 0x57110000/0x5000, gpu_mem 0x57115000/0x2000, cdsp_sec_mem 0x5f800000/0x1e00000, smem_mem 0x46000000/0x200000. Extra upstream-only camera_mem 0x4ab00000/0x500000.
+L3	id=U.02
+  C4	smem (hwlocks <&tcsr_mutex 3>), tcsr_mutex hwlock@340000, apcs_glb mailbox@f111000 (#mbox-cells 1), rpm remoteproc glink-edge, rpmcc (RPM_SMD_XO_CLK_SRC), rpmpd (SM6125_VDDCX / VDDMX only).
+L4	id=U.03
+  C3	arch/arm64/boot/dts/qcom/sm6125.dtsi and 3 sm6125 board dts
+  C4	No remoteproc_adsp/cdsp/mpss, no smp2p-* nodes, no rmtfs_mem, no firmware-name in any sm6125 board.
+  C6	ABS.out A03 (only line 188 rpm glink-edge matched), A13 exit 1
+L5	id=U.04
+  C3	drivers/remoteproc/qcom_q6v5_pas.c; bindings remoteproc
+  C4	No "qcom,sm6125-*-pas" compatible in the driver or in qcom,sm6115-pas.yaml / qcom,pas-common.yaml.
+L6	id=U.05
+  C4	Closest MPSS: "qcom,sm6115-mpss-pas" -> sc8180x_mpss_resource: modem.mdt, pas_id 4, crash_reason_smem 421, proxy_pd_names {"cx"}, load_state "modem", ssr_name "mpss", sysmon_name "modem", ssctl_id 0x12, auto_boot false. All ids equal the stock DT (pas 4, smem-id 0x1a5, ssctl 0x12).
+L7	id=U.06
+  C4	Closest CDSP: "qcom,sm6115-cdsp-pas" -> cdsp_resource_init: cdsp.mdt, pas_id 18, crash 601, ssr "cdsp", sysmon "cdsp", ssctl 0x17, auto_boot true, no proxy_pd_names. Ids equal stock (0x12, 0x259, 0x17). Difference: stock proxy-votes VDD_CX; cdsp_resource_init votes no power domain (qcom_pas_pds_attach returns 0 when pd_names is NULL).
+L8	id=U.07
+  C4	Closest ADSP: "qcom,sm6115-adsp-pas" -> adsp_resource_init: adsp.mdt, pas_id 1, crash 423, ssr "lpass", sysmon "adsp", ssctl 0x14, no proxy_pd_names. Ids equal stock. Difference: the sm6115 binding wants power-domains lcx + lmx (SM6115_VDD_LPI_CX/MX); sm6125 rpmpd has no LPI domains; stock ADSP votes VDD_CX only.
+L9	id=U.08
+  C4	Candidate data with a single "cx" proxy domain and no QMP need: msm8996_adsp_resource (adsp.mdt, pas 1, crash 423, ssctl 0x14, proxy {"cx"}); sm8150_cdsp_resource (cdsp.mdt, pas 18, crash 601, ssctl 0x17, proxy {"cx"}, load_state "cdsp"). load_state is ignored when no qcom,qmp is present (qmp_get -ENODEV -> qmp NULL).
+L10	id=U.09
+  C4	Option A: add "qcom,sm6125-adsp-pas" (data like msm8996_adsp_resource), "qcom,sm6125-cdsp-pas" (data like sm8150_cdsp_resource or a copy without load_state), "qcom,sm6125-mpss-pas" (sc8180x_mpss_resource), each with power-domains <&rpmpd SM6125_VDDCX> "cx". Option B: reuse the sm6115 compatibles (no driver change); then ADSP and CDSP get no CX proxy vote and the ADSP node fails the sm6115 binding (lcx/lmx).
+L11	id=U.10
+  C3	CX proxy level
+  C4	Stock votes VDD_CX level 384 (RPM_SMD_LEVEL_TURBO) + 100 mA during boot (proxy, released on proxy-unvote IRQ or after 10 s). Upstream qcom_pas_pds_enable votes INT_MAX; sm6125 rpmpd clamps to max_state RPM_SMD_LEVEL_BINNING (512). The upstream vote is one level higher than stock.
+L12	id=U.11
+  C3	interrupt numbers sm6125 vs sm6115
+  C4	MPSS and CDSP use the same GIC SPIs as sm6115 (wdog 307/265, glink 68/261, smp2p 70/263). ADSP differs: stock wdog SPI 396 (sm6115 282), glink SPI 391 (277), smp2p SPI 393 (279). Stock ADSP reg 0xab00000 (sm6115 0x0a400000).
+L13	id=U.12
+  C3	firmware file format
+  C4	Upstream qcom_mdt_load loads split images: it requests "<name>.bNN" for each segment, so the stock modem.mdt/.bNN set works with firmware-name "<path>/modem.mdt". Stock images are MBN v6, SHA-384, RSA-2048 test-root signed (firmware_images.tsv).
+L14	id=U.13
+  C3	board dts firmware-name
+  C4	Stock DT firmware names are "modem", "adsp", "cdsp", "venus", "a610_zap", "ipa_fws". Upstream boards use a path, e.g. "qcom/sm6115/LENOVO/J606F/adsp.mbn". The GT6 path (e.g. "qcom/sm6125/<vendor>/<board>/") is an owner decision.
+L15	id=U.14
+  C4	No "qcom,sm6125" in qcom_pdm_domains. sm6115_domains (adsp audio/root/sensor pd 74, cdsp root 76, mpss root gps + wlan pd 180) match the stock PDR instances 74 and 180. Add { .compatible = "qcom,sm6125", .data = sm6115_domains }.
+L16	id=U.15
+  C4	No QMI TMD cooling driver and no CDSP RM cooling driver in 6.18. The stock modem/adsp/cdsp cooling devices have no 6.18 counterpart.
+L17	id=U.16
+  C3	kernel config (6.18)
+  C4	CONFIG_QCOM_Q6V5_PAS, CONFIG_QCOM_SYSMON, CONFIG_QCOM_SMP2P, CONFIG_QCOM_SMEM, CONFIG_QCOM_APCS_IPC, CONFIG_RPMSG_QCOM_GLINK_SMEM, CONFIG_QRTR_SMD, CONFIG_QCOM_RMTFS_MEM, CONFIG_QCOM_PD_MAPPER. Userspace: rmtfs daemon (modem only).
+  C6	work_p08/out/U04_kconfig.out; ACK 6.18 git 58e1a36 HEAD:drivers/remoteproc/Kconfig:216-228,257-262
+L18	id=U.17
+  C3	rmtfs_mem address
+  C4	See rmtfs.tsv T.09-T.10. Candidate reg <0x0 0x5d000000 0x0 0x202000> with qcom,use-guard-pages. Needs #include <dt-bindings/firmware/qcom,scm.h> in sm6125.dtsi (not in its include list).
+L19	id=U.19
+  C3	syntax check of the LINE rows
+  C4	All LINE blocks (L.SMP2P, L.RMTFS, L.RPROC, L.BOARD) were joined into one test DTS with stub labels (intc, rpmcc, rpmpd, apcs_glb, modem_mem, cdsp_mem, adsp_pil_mem) and stub macro values, preprocessed with cc -E and compiled with dtc: exit 0. This checks syntax only, not bindings (no dtbs_check).
+  C6	work_p08/dtc/test.dts; work_p08/out/U06_dtc.out
+L20	id=U.18
+  C3	smp2p-mpss children
+  C4	Stock "wlan" inbound entry has no consumer pattern in upstream sdm845/sc7180/sm6350 dtsi (no entry-name "wlan"). Upstream IPA uses ipa_smp2p_out "ipa-ap-to-modem" and ipa_smp2p_in "ipa-modem-to-ap" (entry "ipa").

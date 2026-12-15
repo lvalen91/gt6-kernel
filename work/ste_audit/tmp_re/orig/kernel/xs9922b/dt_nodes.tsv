@@ -1,0 +1,6 @@
+file	node path	line	compatible	properties used by driver	relation	evidence
+inputs/base_dtb0.dts (sha256 d4c61006b64a2220406d4d3bbf0dcc422903f143c3fedac873633b9d186ce2d3)	/xs9922b	14810-14814	zxw,xs9922b	status = "ok"; no property read by xs9922b_probe	binds xs9922b_driver (xs9922b_of_match)	of_match r 0xffffff80095ff160
+inputs/base_dtb0.dts	/zxw_io	14788-14796	zxw,zxw_io	camera2-reset-gpio = <0x9d 0x30 0x01> (tlmm gpio 48)	read by zxw_io driver; reset_camera2() used by xs9922b sysfs store '1'	BL reset_camera2 0xffffff8008bb9a64
+inputs/base_dtb0.dts	/soc/qcom,cci@5c0c000 (label cci)	8999-	qcom,cci	reg 0x5c0c000 0x4000	CCI controller; xs9922b access is always CCI	0xffffff8008bb901c, 0xffffff8008bb9154
+inputs/ov2.dts (sha256 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c)	/fragment@11/__overlay__/qcom,camera@1 (target &cci)	5219-5251	qcom,camera	cell-index 1, qcom,cci-master 1	candidate msm_sensor node (a g_sctrl[] entry; index rule not analysed); selection by userspace camera_id	msm_sensor_driver_probe 0xffffff8008bad068
+inputs/ov2.dts	/fragment@11/__overlay__/qcom,camera@2 (target &cci)	5253-5285	qcom,camera	cell-index 2, qcom,cci-master 0	candidate msm_sensor node (a g_sctrl[] entry; index rule not analysed)	same

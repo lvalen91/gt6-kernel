@@ -1,0 +1,82 @@
+ffffff8008c4eeb0: sub      sp, sp, #0x80                            
+ffffff8008c4eeb4: stp      x29, x30, [sp, #0x20]                    
+ffffff8008c4eeb8: add      x29, sp, #0x20                           
+ffffff8008c4eebc: stp      x28, x27, [sp, #0x30]                    
+ffffff8008c4eec0: stp      x26, x25, [sp, #0x40]                    
+ffffff8008c4eec4: stp      x24, x23, [sp, #0x50]                    
+ffffff8008c4eec8: stp      x22, x21, [sp, #0x60]                    
+ffffff8008c4eecc: stp      x20, x19, [sp, #0x70]                    
+ffffff8008c4eed0: adrp     x8, #0xffffff800a00d000                  
+ffffff8008c4eed4: mov      x19, x0                                  
+ffffff8008c4eed8: add      x20, x19, #0x40                          
+ffffff8008c4eedc: mov      w0, #-1                                  
+ffffff8008c4eee0: mov      x1, x20                                  
+ffffff8008c4eee4: ldr      x8, [x8, #0xf08]                         
+ffffff8008c4eee8: stur     x8, [x29, #-8]                           
+ffffff8008c4eeec: stp      xzr, x0, [sp, #8]                        
+ffffff8008c4eef0: bl       #0xffffff80091d60c0                      ; cpumask_next+0x0
+ffffff8008c4eef4: adrp     x26, #0xffffff800a00e000                 
+ffffff8008c4eef8: ldr      w8, [x26, #0xf8]                         
+ffffff8008c4eefc: cmp      w0, w8                                   
+ffffff8008c4ef00: b.hs     #0xffffff8008c4efc0                      
+ffffff8008c4ef04: mov      x22, #0xf7cf                             
+ffffff8008c4ef08: adrp     x23, #0xffffff8009a52000                 
+ffffff8008c4ef0c: movk     x22, #0xe353, lsl #16                    
+ffffff8008c4ef10: adrp     x24, #0xffffff8009a52000                 
+ffffff8008c4ef14: movk     x22, #0x9ba5, lsl #32                    
+ffffff8008c4ef18: mov      w21, w0                                  
+ffffff8008c4ef1c: mov      w27, wzr                                 
+ffffff8008c4ef20: mov      w28, #-1                                 
+ffffff8008c4ef24: movk     x22, #0x20c4, lsl #48                    
+ffffff8008c4ef28: add      x23, x23, #0x1ef                         ; =0xffffff8009a521ef 'msm_lmh_dcvs'
+ffffff8008c4ef2c: add      x24, x24, #0x56c                         ; =0xffffff8009a5256c 'limits_dcvs_get_freq_limits'
+ffffff8008c4ef30: b        #0xffffff8008c4ef6c                      ; limits_dcvs_get_freq_limits+0xbc
+ffffff8008c4ef34: adrp     x0, #0xffffff8009a52000                  
+ffffff8008c4ef38: mov      x1, x23                                  
+ffffff8008c4ef3c: add      x0, x0, #0x549                           ; =0xffffff8009a52549 '%s:%s Error in get CPU%d device\n'
+ffffff8008c4ef40: mov      x2, x24                                  
+ffffff8008c4ef44: mov      w3, w21                                  
+ffffff8008c4ef48: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c4ef4c: mov      w0, w21                                  
+ffffff8008c4ef50: mov      x1, x20                                  
+ffffff8008c4ef54: add      w27, w27, #1                             
+ffffff8008c4ef58: bl       #0xffffff80091d60c0                      ; cpumask_next+0x0
+ffffff8008c4ef5c: ldr      w8, [x26, #0xf8]                         
+ffffff8008c4ef60: mov      w21, w0                                  
+ffffff8008c4ef64: cmp      w0, w8                                   
+ffffff8008c4ef68: b.hs     #0xffffff8008c4efc0                      
+ffffff8008c4ef6c: mov      w0, w21                                  
+ffffff8008c4ef70: stp      xzr, x28, [sp, #8]                       
+ffffff8008c4ef74: bl       #0xffffff8008861550                      ; get_cpu_device+0x0
+ffffff8008c4ef78: cbz      x0, #0xffffff8008c4ef34                  
+ffffff8008c4ef7c: add      x1, sp, #0x10                            
+ffffff8008c4ef80: mov      x25, x0                                  
+ffffff8008c4ef84: bl       #0xffffff80088745b8                      ; dev_pm_opp_find_freq_floor+0x0
+ffffff8008c4ef88: add      x1, sp, #8                               
+ffffff8008c4ef8c: mov      x0, x25                                  
+ffffff8008c4ef90: bl       #0xffffff80088743e0                      ; dev_pm_opp_find_freq_ceil+0x0
+ffffff8008c4ef94: ldp      x9, x8, [sp, #8]                         
+ffffff8008c4ef98: add      x10, x19, w27, uxtw #3                   
+ffffff8008c4ef9c: lsr      x8, x8, #3                               
+ffffff8008c4efa0: lsr      x9, x9, #3                               
+ffffff8008c4efa4: umulh    x8, x8, x22                              
+ffffff8008c4efa8: umulh    x9, x9, x22                              
+ffffff8008c4efac: lsr      x8, x8, #4                               
+ffffff8008c4efb0: lsr      x9, x9, #4                               
+ffffff8008c4efb4: str      x8, [x10, #0xb0]                         
+ffffff8008c4efb8: str      x9, [x10, #0xf0]                         
+ffffff8008c4efbc: b        #0xffffff8008c4ef4c                      ; limits_dcvs_get_freq_limits+0x9c
+ffffff8008c4efc0: adrp     x9, #0xffffff800a00d000                  
+ffffff8008c4efc4: ldur     x8, [x29, #-8]                           
+ffffff8008c4efc8: ldr      x9, [x9, #0xf08]                         
+ffffff8008c4efcc: cmp      x9, x8                                   
+ffffff8008c4efd0: b.ne     #0xffffff8008c4eff4                      
+ffffff8008c4efd4: ldp      x20, x19, [sp, #0x70]                    
+ffffff8008c4efd8: ldp      x22, x21, [sp, #0x60]                    
+ffffff8008c4efdc: ldp      x24, x23, [sp, #0x50]                    
+ffffff8008c4efe0: ldp      x26, x25, [sp, #0x40]                    
+ffffff8008c4efe4: ldp      x28, x27, [sp, #0x30]                    
+ffffff8008c4efe8: ldp      x29, x30, [sp, #0x20]                    
+ffffff8008c4efec: add      sp, sp, #0x80                            
+ffffff8008c4eff0: ret                                               
+ffffff8008c4eff4: bl       #0xffffff80080bd628                      ; __stack_chk_fail+0x0

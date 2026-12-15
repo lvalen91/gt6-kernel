@@ -1,0 +1,129 @@
+# V5a rebuild.sh stub tests (host copy, limactl stub, cwd=/)
+[R5_five_args] args=5 exit=2 stub_calls=0 outdir=none stderr=error: too many arguments (5, the maximum is 4)|# usage: rebuild.sh <out dir>|#        rebuild.sh --install|#        rebuild.sh <out dir>|--install <VM worktree> <VM build dir> [log suffix]|
+[R6_six_args] args=6 exit=2 stub_calls=0 outdir=none stderr=error: too many arguments (6, the maximum is 4)|# usage: rebuild.sh <out dir>|#        rebuild.sh --install|#        rebuild.sh <out dir>|--install <VM worktree> <VM build dir> [log suffix]|
+[R_root_wt] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path (not a sub dir of kernel/review/): kernel/review/|
+[R_root_bd] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path (not a sub dir of kernel/review/): kernel/review/|
+[R_root_noslash] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path (not below kernel/review/): kernel/review|
+[R_dslash_wt] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path (not a sub dir of kernel/review/): kernel/review//wt|
+[R_dslash_root] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path (not a sub dir of kernel/review/): kernel/review//|
+[R_dotslash_wt] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path (not a sub dir of kernel/review/): kernel/review/./wt|
+[R_dotslash_root] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path (not a sub dir of kernel/review/): kernel/review/./|
+[R_dot_root] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path (not a sub dir of kernel/review/): kernel/review/.|
+[R_dot_end_sub] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path (not a sub dir of kernel/review/): kernel/review/wt/.|
+[R_dotdot] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path: kernel/review/../trees/ack-6.18|
+[R_trees] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path: kernel/trees/ack-6.18|
+[R_buildack] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path: kernel/build-ack618-lt8911|
+[R_abs] args=4 exit=2 stub_calls=0 outdir=none stderr=refused path (not below kernel/review/): /home/x/kernel/review/wt|
+[R_two_args] args=2 exit=2 stub_calls=0 outdir=none stderr=error: <VM worktree> without <VM build dir>|# usage: rebuild.sh <out dir>|#        rebuild.sh --install|#        rebuild.sh <out dir>|--install <VM worktree> <VM build dir> [log suffix]|
+[R_good_trailing_slash] args=4 exit=0 stub_calls=13 outdir=made stderr=
+    STUB limactl copy <SCRATCH>/o1/pr2000.c <SCRATCH>/o1/lt8918.c gt6-dev:kernel/review/wt//drivers/media/i2c/
+    STUB limactl shell gt6-dev -- bash -lc 
+    W=$HOME/$1; B=$HOME/$2; L=$B/cam_build_$3.log
+    cd "$W" || exit 1
+    # Use 8 make jobs at most.
+    n=$(nproc)
+    make O="$B" ARCH=arm64 LLVM=1 -j"$(( n > 8 ? 8 : n ))" W=1 \
+    	drivers/media/i2c/pr2000.o drivers/media/i2c/lt8918.o > "$L" 2>&1
+    rc=$?
+    echo "exit=$rc"
+    echo "warning_lines=$(grep -c "warning:" "$L")"
+    grep -A3 "warning:\|error:" "$L" | head -60
+    exit $rc rebuild kernel/review/wt/ kernel/review/bd/ sfx
+[R_good_4] args=4 exit=0 stub_calls=13 outdir=made stderr=
+    STUB limactl copy <SCRATCH>/o1/pr2000.c <SCRATCH>/o1/lt8918.c gt6-dev:kernel/review/wt/drivers/media/i2c/
+    STUB limactl shell gt6-dev -- bash -lc 
+    W=$HOME/$1; B=$HOME/$2; L=$B/cam_build_$3.log
+    cd "$W" || exit 1
+    # Use 8 make jobs at most.
+    n=$(nproc)
+    make O="$B" ARCH=arm64 LLVM=1 -j"$(( n > 8 ? 8 : n ))" W=1 \
+    	drivers/media/i2c/pr2000.o drivers/media/i2c/lt8918.o > "$L" 2>&1
+    rc=$?
+    echo "exit=$rc"
+    echo "warning_lines=$(grep -c "warning:" "$L")"
+    grep -A3 "warning:\|error:" "$L" | head -60
+    exit $rc rebuild kernel/review/wt kernel/review/bd sfx
+[R_good_3] args=3 exit=0 stub_calls=13 outdir=made stderr=
+    STUB limactl copy <SCRATCH>/o1/pr2000.c <SCRATCH>/o1/lt8918.c gt6-dev:kernel/review/wt/drivers/media/i2c/
+    STUB limactl shell gt6-dev -- bash -lc 
+    W=$HOME/$1; B=$HOME/$2; L=$B/cam_build_$3.log
+    cd "$W" || exit 1
+    # Use 8 make jobs at most.
+    n=$(nproc)
+    make O="$B" ARCH=arm64 LLVM=1 -j"$(( n > 8 ? 8 : n ))" W=1 \
+    	drivers/media/i2c/pr2000.o drivers/media/i2c/lt8918.o > "$L" 2>&1
+    rc=$?
+    echo "exit=$rc"
+    echo "warning_lines=$(grep -c "warning:" "$L")"
+    grep -A3 "warning:\|error:" "$L" | head -60
+    exit $rc rebuild kernel/review/wt kernel/review/bd run
+cmp o1/lt8918.c project exit=0
+[R_one_arg] args=1 exit=0 stub_calls=0 outdir=made stderr=
+[R_zero_args] args=0 exit=2 stub_calls=0 outdir=none stderr=
+# V5b patch_check.sh stub tests (N2)
+[PC_root_both] args=2 exit=0 stub_calls=12 outdir=none stderr=
+    STUB limactl shell gt6-dev -- bash -lc mkdir -p "$HOME/$1/src" mk kernel/review/
+    STUB limactl copy /var/folders/yb/yx9666l906sbl_r96gy08nnw0000gn/T/tmp.SDj7hIDztU/src.tar /var/folders/yb/yx9666l906sbl_r96gy08nnw0000gn/T/tmp.SDj7hIDztU/mkpatch_vm.sh gt6-dev:kernel/review//
+    STUB limactl shell gt6-dev -- bash -lc 
+    W=$HOME/$1; D=$HOME/$2; P=$3; SFX=$4
+    set -e
+    tar -C "$D/src" -xf "$D/src.tar"
+    bash "$D/mkpatch_vm.sh" "$W" "$D/src/$P" "$D/src" "$D/$P"
+    set +e
+    cd "$W" && scripts/checkpatch.pl --strict "$D/$P" > "$D/cam_checkpatch_$SFX.log" 2>&1
+    echo "checkpatch_exit=$?"
+    grep -A3 "^WARNING\|^ERROR\|^CHECK" "$D/cam_checkpatch_$SFX.log"
+    tail -3 "$D/cam_checkpatch_$SFX.log" pc kernel/review/ kernel/review/ 0003-media-i2c-add-pr2000-and-lt8918.patch run
+[PC_root_wt] args=2 exit=0 stub_calls=12 outdir=none stderr=
+    STUB limactl shell gt6-dev -- bash -lc mkdir -p "$HOME/$1/src" mk kernel/review/pcwork
+    STUB limactl copy /var/folders/yb/yx9666l906sbl_r96gy08nnw0000gn/T/tmp.M53t2m9tQV/src.tar /var/folders/yb/yx9666l906sbl_r96gy08nnw0000gn/T/tmp.M53t2m9tQV/mkpatch_vm.sh gt6-dev:kernel/review/pcwork/
+    STUB limactl shell gt6-dev -- bash -lc 
+    W=$HOME/$1; D=$HOME/$2; P=$3; SFX=$4
+    set -e
+    tar -C "$D/src" -xf "$D/src.tar"
+    bash "$D/mkpatch_vm.sh" "$W" "$D/src/$P" "$D/src" "$D/$P"
+    set +e
+    cd "$W" && scripts/checkpatch.pl --strict "$D/$P" > "$D/cam_checkpatch_$SFX.log" 2>&1
+    echo "checkpatch_exit=$?"
+    grep -A3 "^WARNING\|^ERROR\|^CHECK" "$D/cam_checkpatch_$SFX.log"
+    tail -3 "$D/cam_checkpatch_$SFX.log" pc kernel/review/ kernel/review/pcwork 0003-media-i2c-add-pr2000-and-lt8918.patch run
+[PC_dslash] args=2 exit=0 stub_calls=12 outdir=none stderr=
+    STUB limactl shell gt6-dev -- bash -lc mkdir -p "$HOME/$1/src" mk kernel/review/pcwork
+    STUB limactl copy /var/folders/yb/yx9666l906sbl_r96gy08nnw0000gn/T/tmp.uKwuHlYX9G/src.tar /var/folders/yb/yx9666l906sbl_r96gy08nnw0000gn/T/tmp.uKwuHlYX9G/mkpatch_vm.sh gt6-dev:kernel/review/pcwork/
+    STUB limactl shell gt6-dev -- bash -lc 
+    W=$HOME/$1; D=$HOME/$2; P=$3; SFX=$4
+    set -e
+    tar -C "$D/src" -xf "$D/src.tar"
+    bash "$D/mkpatch_vm.sh" "$W" "$D/src/$P" "$D/src" "$D/$P"
+    set +e
+    cd "$W" && scripts/checkpatch.pl --strict "$D/$P" > "$D/cam_checkpatch_$SFX.log" 2>&1
+    echo "checkpatch_exit=$?"
+    grep -A3 "^WARNING\|^ERROR\|^CHECK" "$D/cam_checkpatch_$SFX.log"
+    tail -3 "$D/cam_checkpatch_$SFX.log" pc kernel/review//wt kernel/review/pcwork 0003-media-i2c-add-pr2000-and-lt8918.patch run
+[PC_dot] args=2 exit=0 stub_calls=12 outdir=none stderr=
+    STUB limactl shell gt6-dev -- bash -lc mkdir -p "$HOME/$1/src" mk kernel/review/pcwork
+    STUB limactl copy /var/folders/yb/yx9666l906sbl_r96gy08nnw0000gn/T/tmp.H0ij61io6W/src.tar /var/folders/yb/yx9666l906sbl_r96gy08nnw0000gn/T/tmp.H0ij61io6W/mkpatch_vm.sh gt6-dev:kernel/review/pcwork/
+    STUB limactl shell gt6-dev -- bash -lc 
+    W=$HOME/$1; D=$HOME/$2; P=$3; SFX=$4
+    set -e
+    tar -C "$D/src" -xf "$D/src.tar"
+    bash "$D/mkpatch_vm.sh" "$W" "$D/src/$P" "$D/src" "$D/$P"
+    set +e
+    cd "$W" && scripts/checkpatch.pl --strict "$D/$P" > "$D/cam_checkpatch_$SFX.log" 2>&1
+    echo "checkpatch_exit=$?"
+    grep -A3 "^WARNING\|^ERROR\|^CHECK" "$D/cam_checkpatch_$SFX.log"
+    tail -3 "$D/cam_checkpatch_$SFX.log" pc kernel/review/. kernel/review/pcwork 0003-media-i2c-add-pr2000-and-lt8918.patch run
+[PC_good] args=2 exit=0 stub_calls=12 outdir=none stderr=
+    STUB limactl shell gt6-dev -- bash -lc mkdir -p "$HOME/$1/src" mk kernel/review/pcwork
+    STUB limactl copy /var/folders/yb/yx9666l906sbl_r96gy08nnw0000gn/T/tmp.juBNGuXOdu/src.tar /var/folders/yb/yx9666l906sbl_r96gy08nnw0000gn/T/tmp.juBNGuXOdu/mkpatch_vm.sh gt6-dev:kernel/review/pcwork/
+    STUB limactl shell gt6-dev -- bash -lc 
+    W=$HOME/$1; D=$HOME/$2; P=$3; SFX=$4
+    set -e
+    tar -C "$D/src" -xf "$D/src.tar"
+    bash "$D/mkpatch_vm.sh" "$W" "$D/src/$P" "$D/src" "$D/$P"
+    set +e
+    cd "$W" && scripts/checkpatch.pl --strict "$D/$P" > "$D/cam_checkpatch_$SFX.log" 2>&1
+    echo "checkpatch_exit=$?"
+    grep -A3 "^WARNING\|^ERROR\|^CHECK" "$D/cam_checkpatch_$SFX.log"
+    tail -3 "$D/cam_checkpatch_$SFX.log" pc kernel/review/wt kernel/review/pcwork 0003-media-i2c-add-pr2000-and-lt8918.patch run
+[PC_trees] args=2 exit=2 stub_calls=0 outdir=none stderr=refused path: kernel/trees/ack-6.18|

@@ -1,0 +1,232 @@
+=== T1.1 check_equal.sh
+EQUAL pr2000.c
+EQUAL lt8918.c
+EQUAL gen_out.tsv
+templates=<PROJECT>/linux-6.18/drivers/media/i2c/generator result=0
+exit=0
+=== T1.2 lt8918.c line 230
+	LT8918_C(0x33, 95),	/* step 95: 0x10 pattern mode, 0x0c normal */
+1
+exit=0
+=== T1.3 xcheck.py
+checked 1953 entries, 0 mismatches
+exit=0
+=== T2 negative tests (old generator: <SCRATCH>/oldgen; new generator: project)
+id	step	cell (repr)	old exit	new exit	expected new exit	result	note
+C0	None	None	0	0	0	PASS	control: no change
+  old stderr: -
+  new stderr: -
+  old and new output equal: True
+C1	39	'W hact/256 (default 0x04)'	0	0	0	PASS	control: good computed cell
+  old stderr: -
+  new stderr: -
+  old and new output equal: True
+  old lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: hact/256 (default 0x04) */'
+  new lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: hact/256 (default 0x04) */'
+C2	7	'W 0x61'	0	0	0	PASS	control: good constant cell
+  old stderr: -
+  new stderr: -
+  old and new output equal: True
+  old lt8918.c line: 93:'\tLT8918_W(0xff, 0x61),\t/* step 7 */'
+  new lt8918.c line: 93:'\tLT8918_W(0xff, 0x61),\t/* step 7 */'
+C3	39	'W x'	0	0	0	PASS	control: computed cell with 1 character
+  old stderr: -
+  new stderr: -
+  old and new output equal: True
+  old lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: x */'
+  new lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: x */'
+N1	7	'W 0x60\n'	0	1	1	PASS	item 4: constant cell with a newline at the end (fix7_verify V6)
+  old stderr: -
+  new stderr: gen_cam_tables: bad computed cell at lt8918 step 7 ('W 0x60\n')
+  -
+  old lt8918.c line: 93:'\tLT8918_C(0xff, 7),\t/* step 7: 0x60 */'
+  new lt8918.c line: -
+N2	7	'W 0x60 '	0	1	1	PASS	item 4: constant cell with a space at the end
+  old stderr: -
+  new stderr: gen_cam_tables: bad computed cell at lt8918 step 7 ('W 0x60 ')
+  -
+  old lt8918.c line: 93:'\tLT8918_C(0xff, 7),\t/* step 7: 0x60 */'
+  new lt8918.c line: -
+N3	39	'W hact/256 (default 0x03)\n'	0	1	1	PASS	item 4: computed cell with a newline at the end
+  old stderr: -
+  new stderr: gen_cam_tables: bad computed cell at lt8918 step 39 ('W hact/256 (default 0x03)\n')
+  -
+  old lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: hact/256 (default 0x03) */'
+  new lt8918.c line: -
+N4	39	'W hact/256 (default 0x03)\t'	0	1	1	PASS	item 4: computed cell with a tab at the end
+  old stderr: -
+  new stderr: gen_cam_tables: bad computed cell at lt8918 step 39 ('W hact/256 (default 0x03)\t')
+  -
+  old lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: hact/256 (default 0x03) */'
+  new lt8918.c line: -
+N5	39	'W hact/256\n(default 0x03)'	0	1	1	PASS	item 4: computed cell with a newline in the text
+  old stderr: -
+  new stderr: gen_cam_tables: bad computed cell at lt8918 step 39 ('W hact/256\n(default 0x03)')
+  -
+  old lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: hact/256'
+  new lt8918.c line: -
+N6	39	'W  hact/256'	0	1	1	PASS	item 4: computed cell with 2 spaces after W
+  old stderr: -
+  new stderr: gen_cam_tables: bad computed cell at lt8918 step 39 ('W  hact/256')
+  -
+  old lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: hact/256 */'
+  new lt8918.c line: -
+N7	39	'W '	0	1	1	PASS	item 4: W and a space only
+  old stderr: -
+  new stderr: gen_cam_tables: bad computed cell at lt8918 step 39 ('W ')
+  -
+  old lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39:  */'
+  new lt8918.c line: -
+N8	39	'W 0x10 */ x'	0	1	1	PASS	item 5: comment text with */ (fix7_verify V8)
+  old stderr: -
+  new stderr: gen_cam_tables: bad comment text at lt8918 step 39 ('W 0x10 */ x')
+  -
+  old lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: 0x10 */ x */'
+  new lt8918.c line: -
+N9	39	'W 0x10 /* x'	0	1	1	PASS	item 5: comment text with /*
+  old stderr: -
+  new stderr: gen_cam_tables: bad comment text at lt8918 step 39 ('W 0x10 /* x')
+  -
+  old lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: 0x10 /* x */'
+  new lt8918.c line: -
+N10	39	'W hacté/256'	0	1	1	PASS	item 5: character that is not ASCII (fix7_verify V9)
+  old stderr: -
+  new stderr: gen_cam_tables: bad computed cell at lt8918 step 39 ('W hacté/256')
+  -
+  old lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: hacté/256 */'
+  new lt8918.c line: -
+N11	39	'W ;x'	0	1	1	PASS	item 5: no comment text before the first ;
+  old stderr: -
+  new stderr: gen_cam_tables: bad comment text at lt8918 step 39 ('W ;x')
+  -
+  old lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39:  */'
+  new lt8918.c line: -
+N12	39	'W a/256; b */'	0	0	0	PASS	*/ after the first ; is not in the comment: permitted
+  old stderr: -
+  new stderr: -
+  old and new output equal: True
+  old lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: a/256 */'
+  new lt8918.c line: 153:'\tLT8918_C(0x1a, 39),\t/* step 39: a/256 */'
+N13	95	'W 0x10 if FlagNormalMode */ else 0x0c'	0	0	0	PASS	step 95 has an override row: the spec text is not in the comment
+  old stderr: -
+  new stderr: -
+  old and new output equal: True
+  old lt8918.c line: 230:'\tLT8918_C(0x33, 95),\t/* step 95: 0x10 pattern mode, 0x0c normal */'
+  new lt8918.c line: 230:'\tLT8918_C(0x33, 95),\t/* step 95: 0x10 pattern mode, 0x0c normal */'
+N14	95	'W 0x10 if FlagNormalMode else 0x0c\n'	0	1	1	PASS	item 4 applies also to a step with an override row
+  old stderr: -
+  new stderr: gen_cam_tables: bad computed cell at lt8918 step 95 ('W 0x10 if FlagNormalMode else 0x0c\n')
+  -
+  old lt8918.c line: 230:'\tLT8918_C(0x33, 95),\t/* step 95: 0x10 pattern mode, 0x0c normal */'
+  new lt8918.c line: -
+cases=18 failed=0
+exit=0
+=== T2.C0 control: new generator output and project files
+cmp pr2000.c exit=0
+cmp lt8918.c exit=0
+cmp gen_out.tsv exit=0
+=== T3.1 bash -n
+bash -n check_equal.sh exit=0
+bash -n dts_test.sh exit=0
+bash -n install_vm.sh exit=0
+bash -n mkpatch_vm.sh exit=0
+bash -n patch_check.sh exit=0
+bash -n rebuild.sh exit=0
+=== T3.2 py_compile (pycache in the scratch dir)
+py_compile gen_cam_tables.py exit=0
+py_compile xcheck.py exit=0
+       0
+=== T3.3 shasum -c SHA256SUMS.tsv
+check_equal.sh: OK
+comment_overrides.tsv: OK
+dts_test.sh: OK
+gen_cam_tables.py: OK
+gen_out.tsv: OK
+install_vm.sh: OK
+lt8918.c.in: OK
+mkpatch_vm.sh: OK
+patch_check.sh: OK
+pr2000.c.in: OK
+rebuild.sh: OK
+xcheck.py: OK
+exit=0
+=== T4 R14 guard behaviour (the scripts stop before limactl and before a write)
+  refused path: kernel/review/a..b
+patch_check.sh (oldgen) 'kernel/review/a..b' exit=2
+  refused path: kernel/review/a..b
+patch_check.sh (generator) 'kernel/review/a..b' exit=2
+  refused path: kernel/review/a..b
+rebuild.sh (generator) 'kernel/review/a..b' exit=2
+  refused path: kernel/review/build-ack618-x
+patch_check.sh (oldgen) 'kernel/review/build-ack618-x' exit=2
+  refused path: kernel/review/build-ack618-x
+patch_check.sh (generator) 'kernel/review/build-ack618-x' exit=2
+  refused path: kernel/review/build-ack618-x
+rebuild.sh (generator) 'kernel/review/build-ack618-x' exit=2
+  refused path (not a sub dir of kernel/review/): kernel/review/
+patch_check.sh (oldgen) 'kernel/review/' exit=2
+  refused path (not a sub dir of kernel/review/): kernel/review/
+patch_check.sh (generator) 'kernel/review/' exit=2
+  refused path (not a sub dir of kernel/review/): kernel/review/
+rebuild.sh (generator) 'kernel/review/' exit=2
+  refused path (not a sub dir of kernel/review/): kernel/review/a//b
+patch_check.sh (oldgen) 'kernel/review/a//b' exit=2
+  refused path (not a sub dir of kernel/review/): kernel/review/a//b
+patch_check.sh (generator) 'kernel/review/a//b' exit=2
+  refused path (not a sub dir of kernel/review/): kernel/review/a//b
+rebuild.sh (generator) 'kernel/review/a//b' exit=2
+  refused path (not a sub dir of kernel/review/): kernel/review/a/./b
+patch_check.sh (oldgen) 'kernel/review/a/./b' exit=2
+  refused path (not a sub dir of kernel/review/): kernel/review/a/./b
+patch_check.sh (generator) 'kernel/review/a/./b' exit=2
+  refused path (not a sub dir of kernel/review/): kernel/review/a/./b
+rebuild.sh (generator) 'kernel/review/a/./b' exit=2
+  refused path (not a sub dir of kernel/review/): kernel/review/a/.
+patch_check.sh (oldgen) 'kernel/review/a/.' exit=2
+  refused path (not a sub dir of kernel/review/): kernel/review/a/.
+patch_check.sh (generator) 'kernel/review/a/.' exit=2
+  refused path (not a sub dir of kernel/review/): kernel/review/a/.
+rebuild.sh (generator) 'kernel/review/a/.' exit=2
+  refused path: kernel/trees/ack-6.18
+patch_check.sh (oldgen) 'kernel/trees/ack-6.18' exit=2
+  refused path: kernel/trees/ack-6.18
+patch_check.sh (generator) 'kernel/trees/ack-6.18' exit=2
+  refused path: kernel/trees/ack-6.18
+rebuild.sh (generator) 'kernel/trees/ack-6.18' exit=2
+  refused path: ../x
+patch_check.sh (oldgen) '../x' exit=2
+  refused path: ../x
+patch_check.sh (generator) '../x' exit=2
+  refused path: ../x
+rebuild.sh (generator) '../x' exit=2
+No such file or directory
+ls never_out exit=1
+=== T5 cells: current text and the audit old text
+spec_registers.tsv:183 equal to re_changes.tsv:63 old text: True | ScrambleMode == 0 (mov w8,#0x2 @0x7a5f80; write via 0x7a5dc4)
+spec_registers.tsv:229 equal to re_changes.tsv:64 old text: True | ScrambleMode == 0 (mov w8,#0x2 @0x7a5230; write via 0x7a51b8)
+spec_registers.tsv:621 equal to re_changes.tsv:70 old text: True | function has no caller (see method C22); ScrambleMode == 0 (path @0x7a63f0; write via 0x7a6304)
+spec_registers.tsv:639 equal to re_changes.tsv:71 old text: True | function has no caller (see method C22); ScrambleMode == 0 (path @0x7a6b30; write via 0x7a6a40)
+re/platform/04_touch/stock_driver.tsv:22 old fragment of platform_changes.tsv:140 in cell, prose kept: True
+re/platform/07_thermal_cpufreq/tsens.tsv:11 old fragment of platform_changes.tsv:195 in cell, prose kept: True
+revert_rule_1_1.tsv: lines=103 (1 header), TAB counts=[6], last line empty=True
+  row re/platform/04_touch/stock_driver.tsv L22 (S.21 (line 22); platform_changes.tsv:140): 'reverted to' text in the target line 1 time, 'reverted from' text 0 times: True
+  row re/platform/07_thermal_cpufreq/tsens.tsv L11 (T.10 (line 11); platform_changes.tsv:195): 'reverted to' text in the target line 1 time, 'reverted from' text 0 times: True
+  row re/kernel/lt8911exb/spec_registers.tsv L183 (L183 (R.182); re_changes.tsv:63): 'reverted to' text in the target line 1 time, 'reverted from' text 0 times: True
+  row re/kernel/lt8911exb/spec_registers.tsv L229 (L229 (R.228); re_changes.tsv:64): 'reverted to' text in the target line 1 time, 'reverted from' text 0 times: True
+  row re/kernel/lt8911exb/spec_registers.tsv L621 (L621 (N.016); re_changes.tsv:70): 'reverted to' text in the target line 1 time, 'reverted from' text 0 times: True
+  row re/kernel/lt8911exb/spec_registers.tsv L639 (L639 (N.034); re_changes.tsv:71): 'reverted to' text in the target line 1 time, 'reverted from' text 0 times: True
+bad=0
+exit=0
+0
+grep 'through 0x' exit=1
+4
+grep 'write via 0x' exit=0
+=== T6 comment_overrides.tsv
+lines old=3 new=3
+line 1: columns equal: [True, True, True, True]
+line 2: columns equal: [True, True, True, False]
+line 3: columns equal: [True]
+spec_registers.tsv:96 step=95 cell='W 0x10 if FlagNormalMode else 0x0c'
+evidence cell quotes the current cell: True
+old STE text in the new file: 0
+exit=0

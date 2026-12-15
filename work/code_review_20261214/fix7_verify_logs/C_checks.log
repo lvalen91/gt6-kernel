@@ -1,0 +1,33 @@
+=== C1 bash -n
+bash -n check_equal.sh exit=0
+bash -n dts_test.sh exit=0
+bash -n install_vm.sh exit=0
+bash -n mkpatch_vm.sh exit=0
+bash -n patch_check.sh exit=0
+bash -n rebuild.sh exit=0
+=== C2 py_compile (copies in <SCRATCH>/pyc)
+py_compile gen_cam_tables.py exit=0
+py_compile xcheck.py exit=0
+=== C3 shasum -a 256 -c SHA256SUMS.tsv
+check_equal.sh: OK
+comment_overrides.tsv: OK
+dts_test.sh: OK
+gen_cam_tables.py: OK
+gen_out.tsv: OK
+install_vm.sh: OK
+lt8918.c.in: OK
+mkpatch_vm.sh: OK
+patch_check.sh: OK
+pr2000.c.in: OK
+rebuild.sh: OK
+xcheck.py: OK
+exit=0
+=== C4 host shellcheck
+command -v exit=1
+=== C5 sha256 of the 6 scripts (host)
+f14b2b63eaa8f94dd02ad4af024a4aaca89bb16b0939958cffa0d42e82e8832d  check_equal.sh
+c665e9e45c0af5a1d52d01b9d5c0d40be6549f6314a7fc7959946caf2c24d4ce  dts_test.sh
+ab0652241235567d9f22aae3666aa20b01f6d491ebfd394ea0d7d6196c22e867  install_vm.sh
+41815f8d2dde48d26aea0ce3e8ae4cf1156569461fc1bbf97a11c85c8a885474  mkpatch_vm.sh
+7b50bb284b80840144e5db6d7cba6cc892344d8e9daf2f3535576357d663909e  patch_check.sh
+1c4b2fb7a610a661a7d44bbdd5c83ebe5fba9802330cfd3d30ba27359cd3c1b2  rebuild.sh

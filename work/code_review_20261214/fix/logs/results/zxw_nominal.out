@@ -1,0 +1,93 @@
+gpio-sim sysfs: /sys/devices/platform/gpio-sim/gpiochip1
+Z01 zxw_io zxw-io: touch type 1 (gt9xx), range 1080x1920, swap 0, mirror 0/0, origin 0
+RESULT Z01 PASS probe ok; zxw_io zxw-io: touch type 1 (gt9xx), range 1080x1920, swap 0, mirror 0/0, origin 0
+Z02 gpio8=1
+Z02 gpio9=0
+Z02 gpio10=1
+Z02 gpio11=1
+Z02 gpio12=1
+Z02 gpio13=0
+Z02 gpio14=0
+Z02 gpio15=0
+Z02 gpio16=0
+RESULT Z02 PASS cam1/2/3 reset high after pulse, usb-hub low, wakeup high
+Z07 led samples=0101010110101010
+RESULT Z07 PASS LED gpio toggles: 0101010110101010
+Z07 led_delay=200ms samples=1111100000000111
+/sys/board_properties:
+total 0
+drwxr-xr-x    2 0        0                0 Dec 15 06:14 .
+dr-xr-xr-x   15 0        0                0 Dec 15 06:14 ..
+-r--r--r--    1 0        0             4096 Dec 15 06:14 virtual_exchange
+-r--r--r--    1 0        0             4096 Dec 15 06:14 virtualkeys.TouchScreenZXW
+
+/sys/touch_type:
+total 0
+drwxr-xr-x    2 0        0                0 Dec 15 06:14 .
+dr-xr-xr-x   15 0        0                0 Dec 15 06:14 ..
+-rw-rw-r--    1 0        0             4096 Dec 15 06:14 led_delay
+-rw-rw-r--    1 0        0             4096 Dec 15 06:14 mic_detect
+-rw-rw-r--    1 0        0             4096 Dec 15 06:14 ota_verify
+-rw-rw-r--    1 0        0             4096 Dec 15 06:14 touch_type
+-rw-rw-r--    1 0        0             4096 Dec 15 06:14 ts_debug
+-rw-rw-r--    1 0        0             4096 Dec 15 06:14 uevent_point
+-rw-rw-r--    1 0        0             4096 Dec 15 06:14 usb_power
+Z05 /sys/touch_type/led_delay=[]
+Z05 /sys/touch_type/mic_detect=[1]
+Z05 /sys/touch_type/ota_verify=[0]
+Z05 /sys/touch_type/touch_type=[0]
+Z05 /sys/touch_type/ts_debug=[]
+Z05 /sys/touch_type/uevent_point=[0]
+Z05 /sys/touch_type/usb_power=[0]
+Z05 /sys/board_properties/virtual_exchange=[1]
+Z05 /sys/board_properties/virtualkeys.TouchScreenZXW=[]
+RESULT Z05 PASS all 9 vendor sysfs files exist
+Z06 usb_power initial=0 after1=1 gpio=1 after0=0 gpio=0 mic(pull-down)=1 mic(pull-up)=0
+RESULT Z06 PASS usb_power drives gpio15; mic_detect is inverted gpio16
+CHECK open_vdev_and_dev PASS vdev=6 zxw_io=4
+CHECK abs_x_range PASS min=0 max=1080
+CHECK abs_y_range PASS min=0 max=1920
+CHECK abs_slot_range PASS min=0 max=15
+CHECK abs_orient_range PASS min=0 max=1
+CHECK frame_first PASS x=500 y=900
+CHECK word_first_beep PASS word=0xffffffff 0
+CHECK frame_move PASS frames=500 0
+LATENCY_NS n=500 min=253488 p50=288896 p99=558888 max=684664
+CHECK frame_release PASS id=-1 0
+CHECK word_release_none PASS word=0xffffffff 0
+CHECK word_key_f1 PASS word=0x17701770 expect=0x17701770
+CHECK word_key_release PASS word=0x97701770 0
+CHECK offscreen_key_words PASS words=1 last=0x5dc02c1
+CHECK offscreen_pos_zero PASS zero_seen=1 0
+CHECK dev_write PASS ret 4 0
+CHECK dev_write_frame PASS slot=1 x=300
+CHECK dev_write_release PASS id=-1 0
+CHECK dev_short_write PASS errno=22 0
+CHECK dev_ioctl_enotty PASS errno=25 0
+BURST_NS 200 frames written in 21578464 ns
+CHECK burst_no_hang PASS vdev frames read=148 0
+FAILS 0
+PERF zxw-io LATENCY_NS n=500 min=253488 p50=288896 p99=558888 max=684664
+PERF zxw-io BURST_NS 200 frames written in 21578464 ns
+RESULT Z03 PASS 20 checks pass
+CHECK uevent_write PASS fd=4 0
+UEVENT change@/devices/virtual/misc/zxw_io|ACTION=change|DEVPATH=/devices/virtual/misc/zxw_io|SUBSYSTEM=misc|GT6SIM=1,B=2|MAJOR=10|MINOR=258|DEVNAME=zxw_io|SEQNUM=2390|
+CHECK uevent_change PASS found=1 0
+CHECK uevent_reject_space PASS ret=-1 errno=22
+CHECK uevent_reject_nokey PASS ret=-1 errno=22
+CHECK uevent_reject_long PASS ret=-1 errno=22
+FAILS 0
+RESULT Z04 PASS uevent KOBJ_CHANGE with the env; bad strings rejected
+module
+uevent
+zxw-io
+RESULT Z09 PASS no bind/unbind files (suppress_bind_attrs)
+Z14 rmmod with open file rc=1 rmmod: can't unload module 'zxw_io': Resource temporarily unavailable
+RESULT Z14 PASS rmmod refused while /dev/zxw_io is open (module reference)
+LATENCY_NS n=300 min=269096 p50=316688 p99=587304 max=590032
+RESULT C02 PASS concurrent sysfs, dev writes and events: 0 lockdep/KASAN
+
+PERF zxw-io slab_total before=118986352 after50=120450472 delta=1464120
+RESULT Z08 PASS 50/50 probe+remove, 0 sanitizer, 0 kmemleak
+RESULT Z11 PASS 20 probe/remove with an active event source, 0 sanitizer
+TOTAL sanitizer reports in this boot: 0

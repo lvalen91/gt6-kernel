@@ -1,0 +1,76 @@
+e18cdf9fd1d2761c9b3c807d1eb63df98a56384d54a0f56a5a569ab7d6dac6ea  /Volumes/stuff/projects/GT6_capture_20261209/captures/aucar_runtime/field_20261212_display/07_backlight_pwm.txt
+cd2db8bcfba28f22b165450fe93b0a376878b5e0b49a9995af9ae61fee97839b  /Volumes/stuff/projects/GT6_capture_20261209/captures/aucar_runtime/field_20261213_hwscan/hwscan/07_spmi_pmic.txt
+544241044bbe39dd09d16bc8be17b86bacc102d5a7c7c3e96f27fcf033d04d8c  /Volumes/stuff/projects/GT6_capture_20261209/captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt
+b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7  /Volumes/stuff/projects/GT6_capture_20261209/captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt
+     1	# host_utc: 2026-12-13T02:40:35Z
+     2	# cmd: adb shell 'ls /sys/class/backlight /sys/class/leds 2>&1; for b in /sys/class/backlight/* /sys/class/leds/*backlight* /sys/class/leds/lcd*; do [ -d $b ] && for f in brightness max_brightness actual_brightness bl_power; do [ -f $b/$f ] && echo "$b/$f=$(cat $b/$f)"; done; done; cat /sys/kernel/debug/pwm 2>&1 | head -40'
+     3	/sys/class/backlight:
+     4	panel0-backlight
+     5	
+     6	/sys/class/leds:
+     7	mmc0::
+     8	/sys/class/backlight/panel0-backlight/brightness=102
+     9	/sys/class/backlight/panel0-backlight/max_brightness=255
+    10	/sys/class/backlight/panel0-backlight/actual_brightness=0
+    11	/sys/class/backlight/panel0-backlight/bl_power=0
+    12	platform/1c40000.qcom,spmi:qcom,pm6125@1:qcom,pwms@b300, 1 PWM device
+    13	LPG 1 is requested by qcom,mdss_dsi_td4330_truly_video
+    14	  enabled
+    15	     clk = 19200000Hz
+    16	     pwm_size = 9
+    17	     prediv = 1
+    18	     exponent = 2
+    19	     pwm_value = 204
+    20	  Requested period: 100000ns, best period = 106496ns
+    21	# exit: 0
+     1	# cmd: ls /sys/bus/spmi/devices; for d in /sys/bus/spmi/devices/*; do echo "$d $(cat $d/uevent 2>/dev/null | tr "
+     2	" " ")"; done; dmesg 2>/dev/null | grep -iE "pmic|revid|pm6125|pm8008|qpnp-revid" | head -40
+     3	2026-01-22T01:37:01Z
+     4	spmi-0
+     5	spmi0-00
+     6	spmi0-01
+     7	/sys/bus/spmi/devices/spmi-0 OF_NAME=qcom,spmi OF_FULLNAME=/soc/qcom,spmi@1c40000 OF_COMPATIBLE_0=qcom,spmi-pmic-arb OF_COMPATIBLE_N=1 MODALIAS=of:Nqcom,spmiT<NULL>Cqcom,spmi-pmic-arb 
+     8	/sys/bus/spmi/devices/spmi0-00 DRIVER=pmic-spmi OF_NAME=qcom,pm6125 OF_FULLNAME=/soc/qcom,spmi@1c40000/qcom,pm6125@0 OF_COMPATIBLE_0=qcom,spmi-pmic OF_COMPATIBLE_N=1 MODALIAS=of:Nqcom,pm6125T<NULL>Cqcom,spmi-pmic 
+     9	/sys/bus/spmi/devices/spmi0-01 DRIVER=pmic-spmi OF_NAME=qcom,pm6125 OF_FULLNAME=/soc/qcom,spmi@1c40000/qcom,pm6125@1 OF_COMPATIBLE_0=qcom,spmi-pmic OF_COMPATIBLE_N=1 MODALIAS=of:Nqcom,pm6125T<NULL>Cqcom,spmi-pmic 
+    10	# exit: 0
+     1	# cmd: cat /sys/kernel/debug/gpio 2>&1 | head -300; for p in /sys/kernel/debug/pinctrl/*/pinmux-pins; do echo "== $p"; head -200 $p; done
+     2	2026-01-22T01:37:04Z
+     3	gpiochip0: GPIOs 0-132, parent: platform/400000.pinctrl, 400000.pinctrl:
+     4	 gpio95  : out 0 8mA pull up
+     5	 gpio96  : in  0 2mA pull down
+     6	 gpio97  : out 0 8mA pull up
+     7	 gpio98  : in  0 2mA no pull
+     8	 gpio99  : in  0 2mA pull down
+     9	 gpio131 : out 0 2mA pull down
+    10	 gpio132 : in  0 2mA pull down
+    11	gpiochip2: GPIOs 1269-1270, parent: platform/4a84000.i2c:qcom,pm8008@8:pinctrl@c000, 4a84000.i2c:qcom,pm8008@8:pinctrl@c000:
+    12	 gpio1 : in   normal  vin-1 pull-down 10uA              push-pull  low  low     atest-1 dtest-0
+    13	 gpio2 : in   normal  vin-1 no pull                     push-pull  high low     atest-1 dtest-0
+    14	gpiochip1: GPIOs 1271-1279, parent: platform/1c40000.qcom,spmi:qcom,pm6125@0:pinctrl@c000, 1c40000.qcom,spmi:qcom,pm6125@0:pinctrl@c000:
+    15	 gpio1 : in   normal  vin-0 pull-down 10uA              push-pull  low  low     atest-1 dtest-0
+    16	 gpio2 : out  normal  vin-0 pull-up 30uA                push-pull  high low     atest-1 dtest-0
+    17	 gpio3 : in   normal  vin-0 pull-down 10uA              push-pull  low  low     atest-1 dtest-0
+    18	 gpio4 : in   normal  vin-0 pull-down 10uA              push-pull  low  low     atest-1 dtest-0
+    19	 gpio5 : in   normal  vin-0 pull-up 30uA                push-pull  high no      atest-1 dtest-0
+    20	 gpio6 : ---
+    21	 gpio7 : in   normal  vin-0 pull-down 10uA              push-pull  low  low     atest-1 dtest-0
+    22	 gpio8 : out  func1   vin-0 no pull                     push-pull  low  high    atest-1 dtest-0
+    23	 gpio9 : in   normal  vin-1 pull-down 10uA              push-pull  high low     atest-1 dtest-0
+    24	== /sys/kernel/debug/pinctrl/1c40000.qcom,spmi:qcom,pm6125@0:pinctrl@c000/pinmux-pins
+    25	Pinmux settings per pin
+    26	Format: pin (name): mux_owner gpio_owner hog?
+    27	pin 0 (gpio1): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+    28	pin 1 (gpio2): soc:qcom,dsi-display 1c40000.qcom,spmi:qcom,pm6125@0:pinctrl@c000:1272 function normal group gpio2
+    29	pin 2 (gpio3): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+    30	pin 3 (gpio4): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+    31	pin 4 (gpio5): soc:gpio_keys 1c40000.qcom,spmi:qcom,pm6125@0:pinctrl@c000:1275 function normal group gpio5
+    32	pin 5 (gpio6): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+    33	pin 6 (gpio7): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+    34	pin 7 (gpio8): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+    35	pin 8 (gpio9): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+    36	pin 95 (GPIO_95): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+    37	pin 96 (GPIO_96): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+    38	pin 97 (GPIO_97): (MUX UNCLAIMED) 400000.pinctrl:97
+    39	pin 98 (GPIO_98): 4784000.sdhci 400000.pinctrl:98 function gpio group gpio98
+    40	pin 99 (GPIO_99): (MUX UNCLAIMED) (GPIO UNCLAIMED)
+[    0.345601] socinfo_print: v0.15, id=467, ver=1.0, raw_id=373, raw_ver=0, hw_plat=34, hw_plat_ver=65536\x0a accessory_chip=0, hw_plat_subtype=0, pmic_model=65581, pmic_die_revision=65537 foundry_id=3 serial_number=353974671 num_pmics=1 chip_family=0x64 raw_device_family=0x9 raw_device_number=0x1 nproduct_id=0x411 num_clusters=0x1 ncluster_array_offset=0xb0 num_defective_parts=0xc ndefective_parts_array_offset=0xb4 nmodem_supported=0xff

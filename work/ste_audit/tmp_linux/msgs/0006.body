@@ -1,0 +1,13 @@
+
+Add the Camera Control Interface (CCI) and the camera subsystem (CAMSS)
+to sm6125.dtsi. Both nodes are disabled. The registers, interrupts,
+clocks, power domains, IOMMU stream IDs and CCI pins come from the
+vendor device tree of the GT6-CAR head unit (QCM6125). The vendor
+drivers request all camera interrupts as rising edge.
+
+Connect the GT6 camera inputs to the new nodes: the PR2000 decoder on
+CCI master 1 and CSIPHY 1, and the LT8918 bridge on CCI master 0 and
+CSIPHY 2. The vendor qcom,camera@1 and qcom,camera@2 nodes use the
+same connections. Each link uses two data lanes.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>

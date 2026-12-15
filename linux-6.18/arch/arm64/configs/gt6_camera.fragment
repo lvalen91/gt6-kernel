@@ -1,0 +1,16 @@
+# GT6-CAR camera inputs: PR2000 (AHD/CVBS decoder) and LT8918 (BT601 to
+# MIPI CSI-2 bridge).
+# Apply on top of arch/arm64/configs/defconfig with
+# scripts/kconfig/merge_config.sh -m, then run olddefconfig.
+# The two drivers are modules. If CONFIG_MODULES is off (for example, with
+# gt6_minimal.fragment), olddefconfig changes the two "=m" values to "=y".
+
+# The two drivers are in the "Video decoders" menu. Kconfig hides that
+# menu while MEDIA_SUBDRV_AUTOSELECT is set.
+# CONFIG_MEDIA_SUBDRV_AUTOSELECT is not set
+CONFIG_VIDEO_PR2000=m
+CONFIG_VIDEO_LT8918=m
+
+# The arm64 defconfig already sets the other items of the camera path:
+# MEDIA_SUPPORT=m, MEDIA_CAMERA_SUPPORT=y, MEDIA_PLATFORM_SUPPORT=y,
+# V4L_PLATFORM_DRIVERS=y, VIDEO_QCOM_CAMSS=m and I2C_QCOM_CCI=m.

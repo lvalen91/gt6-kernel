@@ -1,0 +1,34 @@
+--- old/generator/rebuild.sh
++++ rebuild.sh
+@@ -9,7 +9,8 @@
+ # --install: the script writes pr2000.c and lt8918.c into
+ #   linux-6.18/drivers/media/i2c/ and gen_out.tsv into the generator dir.
+ # <VM worktree>, <VM build dir>: paths in the Lima VM gt6-dev, relative to
+-#   the VM home dir. Each path must start with kernel/review/.
++#   the VM home dir. Each path must be a sub dir of kernel/review/.
++#   The script refuses kernel/review/ itself.
+ #   The worktree must have the patches 0001-0003 applied.
+ #   The build dir must have a .config with VIDEO_PR2000 and VIDEO_LT8918.
+ #   The script copies the two C files into the worktree. Then it builds the
+@@ -23,6 +24,11 @@
+ I2C=$(dirname "$G")
+ RE=$(cd "$G/../../../../../re" && pwd)
+ [ $# -ge 1 ] || { sed -n '2,6p' "$0"; exit 2; }
++if [ $# -gt 4 ]; then
++	echo "error: too many arguments ($#, the maximum is 4)" >&2
++	sed -n '4,6p' "$0" >&2
++	exit 2
++fi
+ if [ $# -eq 2 ]; then
+ 	echo "error: <VM worktree> without <VM build dir>" >&2
+ 	sed -n '4,6p' "$0" >&2
+@@ -34,6 +40,9 @@
+ 	for p in "$W" "$B"; do
+ 		case $p in
+ 		*..*|*build-ack618-*|kernel/trees/*) echo "refused path: $p" >&2; exit 2;;
++		# Refuse the review root: a path without a sub dir name.
++		kernel/review/|*//*|*/./*|*/.)
++			echo "refused path (not a sub dir of kernel/review/): $p" >&2; exit 2;;
+ 		kernel/review/*) ;;
+ 		*) echo "refused path (not below kernel/review/): $p" >&2; exit 2;;
+ 		esac

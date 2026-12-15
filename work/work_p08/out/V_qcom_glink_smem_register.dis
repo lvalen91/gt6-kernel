@@ -1,0 +1,178 @@
+ffffff8008e71998: sub      sp, sp, #0x60                            
+ffffff8008e7199c: stp      x29, x30, [sp, #0x20]                    
+ffffff8008e719a0: add      x29, sp, #0x20                           
+ffffff8008e719a4: str      x23, [sp, #0x30]                         
+ffffff8008e719a8: stp      x22, x21, [sp, #0x40]                    
+ffffff8008e719ac: stp      x20, x19, [sp, #0x50]                    
+ffffff8008e719b0: adrp     x8, #0xffffff800a00d000                  
+ffffff8008e719b4: mov      w21, #0x80c0                             
+ffffff8008e719b8: mov      x22, x0                                  
+ffffff8008e719bc: movk     w21, #0x140, lsl #16                     
+ffffff8008e719c0: mov      x20, x1                                  
+ffffff8008e719c4: mov      w2, #0x2f8                               
+ffffff8008e719c8: ldr      x8, [x8, #0xf08]                         
+ffffff8008e719cc: mov      w1, w21                                  
+ffffff8008e719d0: stur     x8, [x29, #-8]                           
+ffffff8008e719d4: adrp     x8, #0xffffff8009add000                  
+ffffff8008e719d8: add      x8, x8, #0x5f0                           ; =0xffffff8009add5f0 kmalloc_caches+0x0
+ffffff8008e719dc: ldr      x0, [x8, #0x50]                          
+ffffff8008e719e0: bl       #0xffffff8008260708                      ; kmem_cache_alloc_trace+0x0
+ffffff8008e719e4: cbz      x0, #0xffffff8008e71a48                  
+ffffff8008e719e8: adrp     x9, #0xffffff8008e71000                  
+ffffff8008e719ec: ldr      x8, [x20, #0x40]                         
+ffffff8008e719f0: add      x9, x9, #0xc60                           ; =0xffffff8008e71c60 qcom_glink_smem_release+0x0
+ffffff8008e719f4: str      x22, [x0]                                
+ffffff8008e719f8: str      x20, [x0, #0x278]                        
+ffffff8008e719fc: adrp     x1, #0xffffff80099b2000                  
+ffffff8008e71a00: ldr      x3, [x20]                                
+ffffff8008e71a04: add      x1, x1, #0x7bf                           ; =0xffffff80099b27bf '%s:%s'
+ffffff8008e71a08: str      x9, [x0, #0x2d8]                         
+ffffff8008e71a0c: mov      x19, x0                                  
+ffffff8008e71a10: ldr      x2, [x8]                                 
+ffffff8008e71a14: bl       #0xffffff8008858b18                      ; dev_set_name+0x0
+ffffff8008e71a18: mov      x0, x19                                  
+ffffff8008e71a1c: bl       #0xffffff8008859658                      ; device_register+0x0
+ffffff8008e71a20: cbz      w0, #0xffffff8008e71a50                  
+ffffff8008e71a24: mov      w20, w0                                  
+ffffff8008e71a28: adrp     x0, #0xffffff8009ab9000                  
+ffffff8008e71a2c: add      x0, x0, #0xbc4                           ; =0xffffff8009ab9bc4 'failed to register glink edge\n'
+ffffff8008e71a30: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008e71a34: mov      x0, x19                                  
+ffffff8008e71a38: bl       #0xffffff80088583a8                      ; put_device+0x0
+ffffff8008e71a3c: mov      x0, x19                                  
+ffffff8008e71a40: bl       #0xffffff8008262de8                      ; kfree+0x0
+ffffff8008e71a44: b        #0xffffff8008e71b8c                      ; qcom_glink_smem_register+0x1f4
+ffffff8008e71a48: mov      x20, #-0xc                               
+ffffff8008e71a4c: b        #0xffffff8008e71b90                      ; qcom_glink_smem_register+0x1f8
+ffffff8008e71a50: ldr      x0, [x19, #0x278]                        
+ffffff8008e71a54: adrp     x1, #0xffffff8009948000                  
+ffffff8008e71a58: add      x1, x1, #0xe39                           ; =0xffffff8009948e39 'qcom,remote-pid'
+ffffff8008e71a5c: sub      x2, x29, #0xc                            
+ffffff8008e71a60: mov      w3, #1                                   
+ffffff8008e71a64: mov      x4, xzr                                  
+ffffff8008e71a68: bl       #0xffffff8008cf8870                      ; of_property_read_variable_u32_array+0x0
+ffffff8008e71a6c: tbnz     w0, #0x1f, #0xffffff8008e71af0           
+ffffff8008e71a70: mov      w20, #0x50                               
+ffffff8008e71a74: mov      x0, x19                                  
+ffffff8008e71a78: mov      x1, x20                                  
+ffffff8008e71a7c: mov      w2, w21                                  
+ffffff8008e71a80: bl       #0xffffff8008862f28                      ; devm_kmalloc+0x0
+ffffff8008e71a84: mov      x22, x0                                  
+ffffff8008e71a88: mov      x0, x19                                  
+ffffff8008e71a8c: mov      x1, x20                                  
+ffffff8008e71a90: mov      w2, w21                                  
+ffffff8008e71a94: bl       #0xffffff8008862f28                      ; devm_kmalloc+0x0
+ffffff8008e71a98: mov      w20, #-0xc                               
+ffffff8008e71a9c: cbz      x22, #0xffffff8008e71b84                 
+ffffff8008e71aa0: mov      x21, x0                                  
+ffffff8008e71aa4: cbz      x0, #0xffffff8008e71b84                  
+ffffff8008e71aa8: ldur     w0, [x29, #-0xc]                         
+ffffff8008e71aac: mov      w1, #0x1de                               
+ffffff8008e71ab0: mov      w2, #0x20                                
+ffffff8008e71ab4: bl       #0xffffff80085d85e8                      ; qcom_smem_alloc+0x0
+ffffff8008e71ab8: cmn      w0, #0x11                                
+ffffff8008e71abc: b.eq     #0xffffff8008e71ac8                      
+ffffff8008e71ac0: mov      w20, w0                                  
+ffffff8008e71ac4: cbnz     w0, #0xffffff8008e71b74                  
+ffffff8008e71ac8: ldur     w0, [x29, #-0xc]                         
+ffffff8008e71acc: mov      w1, #0x1de                               
+ffffff8008e71ad0: add      x2, sp, #8                               
+ffffff8008e71ad4: bl       #0xffffff80085d88b0                      ; qcom_smem_get+0x0
+ffffff8008e71ad8: mov      x20, x0                                  
+ffffff8008e71adc: cmn      x0, #0xfff                               
+ffffff8008e71ae0: b.lo     #0xffffff8008e71b00                      
+ffffff8008e71ae4: adrp     x1, #0xffffff8009ab9000                  
+ffffff8008e71ae8: add      x1, x1, #0xc2c                           ; =0xffffff8009ab9c2c 'failed to acquire xprt descriptor\n'
+ffffff8008e71aec: b        #0xffffff8008e71b7c                      ; qcom_glink_smem_register+0x1e4
+ffffff8008e71af0: adrp     x1, #0xffffff8009ab9000                  
+ffffff8008e71af4: mov      w20, w0                                  
+ffffff8008e71af8: add      x1, x1, #0xbe5                           ; =0xffffff8009ab9be5 'failed to parse qcom,remote-pid\n'
+ffffff8008e71afc: b        #0xffffff8008e71b7c                      ; qcom_glink_smem_register+0x1e4
+ffffff8008e71b00: ldr      x8, [sp, #8]                             
+ffffff8008e71b04: cmp      x8, #0x20                                
+ffffff8008e71b08: b.ne     #0xffffff8008e71bc0                      
+ffffff8008e71b0c: ldur     w0, [x29, #-0xc]                         
+ffffff8008e71b10: add      x8, x20, #4                              
+ffffff8008e71b14: add      x23, x20, #8                             
+ffffff8008e71b18: add      x9, x20, #0xc                            
+ffffff8008e71b1c: mov      w1, #0x1df                               
+ffffff8008e71b20: mov      w2, #0x4000                              
+ffffff8008e71b24: stp      x20, x8, [x21, #0x30]                    
+ffffff8008e71b28: stp      x23, x9, [x22, #0x30]                    
+ffffff8008e71b2c: bl       #0xffffff80085d85e8                      ; qcom_smem_alloc+0x0
+ffffff8008e71b30: cmn      w0, #0x11                                
+ffffff8008e71b34: b.eq     #0xffffff8008e71b40                      
+ffffff8008e71b38: mov      w20, w0                                  
+ffffff8008e71b3c: cbnz     w0, #0xffffff8008e71bd8                  
+ffffff8008e71b40: ldur     w0, [x29, #-0xc]                         
+ffffff8008e71b44: mov      w1, #0x1df                               
+ffffff8008e71b48: mov      x2, x21                                  
+ffffff8008e71b4c: bl       #0xffffff80085d88b0                      ; qcom_smem_get+0x0
+ffffff8008e71b50: cmn      x0, #0xfff                               
+ffffff8008e71b54: str      x0, [x21, #0x40]                         
+ffffff8008e71b58: b.lo     #0xffffff8008e71be4                      
+ffffff8008e71b5c: adrp     x1, #0xffffff8009ab9000                  
+ffffff8008e71b60: mov      x0, x19                                  
+ffffff8008e71b64: add      x1, x1, #0xc8d                           ; =0xffffff8009ab9c8d 'failed to acquire TX fifo\n'
+ffffff8008e71b68: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008e71b6c: ldr      w20, [x21, #0x40]                        
+ffffff8008e71b70: b        #0xffffff8008e71b84                      ; qcom_glink_smem_register+0x1ec
+ffffff8008e71b74: adrp     x1, #0xffffff8009ab9000                  
+ffffff8008e71b78: add      x1, x1, #0xc06                           ; =0xffffff8009ab9c06 'failed to allocate glink descriptors\n'
+ffffff8008e71b7c: mov      x0, x19                                  
+ffffff8008e71b80: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008e71b84: mov      x0, x19                                  
+ffffff8008e71b88: bl       #0xffffff8008859a88                      ; device_unregister+0x0
+ffffff8008e71b8c: sxtw     x20, w20                                 
+ffffff8008e71b90: adrp     x9, #0xffffff800a00d000                  
+ffffff8008e71b94: ldur     x8, [x29, #-8]                           
+ffffff8008e71b98: ldr      x9, [x9, #0xf08]                         
+ffffff8008e71b9c: cmp      x9, x8                                   
+ffffff8008e71ba0: b.ne     #0xffffff8008e71c5c                      
+ffffff8008e71ba4: mov      x0, x20                                  
+ffffff8008e71ba8: ldr      x23, [sp, #0x30]                         
+ffffff8008e71bac: ldp      x20, x19, [sp, #0x50]                    
+ffffff8008e71bb0: ldp      x22, x21, [sp, #0x40]                    
+ffffff8008e71bb4: ldp      x29, x30, [sp, #0x20]                    
+ffffff8008e71bb8: add      sp, sp, #0x60                            
+ffffff8008e71bbc: ret                                               
+ffffff8008e71bc0: adrp     x1, #0xffffff8009ab9000                  
+ffffff8008e71bc4: mov      x0, x19                                  
+ffffff8008e71bc8: add      x1, x1, #0xc4f                           ; =0xffffff8009ab9c4f 'glink descriptor of invalid size\n'
+ffffff8008e71bcc: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008e71bd0: mov      w20, #-0x16                              
+ffffff8008e71bd4: b        #0xffffff8008e71b84                      ; qcom_glink_smem_register+0x1ec
+ffffff8008e71bd8: adrp     x1, #0xffffff8009ab9000                  
+ffffff8008e71bdc: add      x1, x1, #0xc71                           ; =0xffffff8009ab9c71 'failed to allocate TX fifo\n'
+ffffff8008e71be0: b        #0xffffff8008e71b7c                      ; qcom_glink_smem_register+0x1e4
+ffffff8008e71be4: adrp     x8, #0xffffff8008e71000                  
+ffffff8008e71be8: adrp     x9, #0xffffff8008e71000                  
+ffffff8008e71bec: add      x8, x8, #0xc78                           ; =0xffffff8008e71c78 glink_smem_rx_avail+0x0
+ffffff8008e71bf0: add      x9, x9, #0xd50                           ; =0xffffff8008e71d50 glink_smem_rx_peak+0x0
+ffffff8008e71bf4: ldur     w10, [x29, #-0xc]                        
+ffffff8008e71bf8: mov      x0, x19                                  
+ffffff8008e71bfc: mov      w1, #1                                   
+ffffff8008e71c00: mov      x2, x22                                  
+ffffff8008e71c04: stp      x8, x9, [x22, #8]                        
+ffffff8008e71c08: adrp     x8, #0xffffff8008e71000                  
+ffffff8008e71c0c: add      x8, x8, #0xdf0                           ; =0xffffff8008e71df0 glink_smem_rx_advance+0x0
+ffffff8008e71c10: mov      x3, x21                                  
+ffffff8008e71c14: str      w10, [x22, #0x48]                        
+ffffff8008e71c18: mov      w4, wzr                                  
+ffffff8008e71c1c: str      w10, [x21, #0x48]                        
+ffffff8008e71c20: str      x8, [x22, #0x18]                         
+ffffff8008e71c24: adrp     x8, #0xffffff8008e71000                  
+ffffff8008e71c28: add      x8, x8, #0xe18                           ; =0xffffff8008e71e18 glink_smem_tx_avail+0x0
+ffffff8008e71c2c: str      x8, [x21, #8]                            
+ffffff8008e71c30: adrp     x8, #0xffffff8008e71000                  
+ffffff8008e71c34: add      x8, x8, #0xe60                           ; =0xffffff8008e71e60 glink_smem_tx_write+0x0
+ffffff8008e71c38: str      x8, [x21, #0x20]                         
+ffffff8008e71c3c: str      wzr, [x23]                               
+ffffff8008e71c40: ldr      x8, [x21, #0x38]                         
+ffffff8008e71c44: str      wzr, [x8]                                
+ffffff8008e71c48: bl       #0xffffff8008e6dc80                      ; qcom_glink_native_probe+0x0
+ffffff8008e71c4c: mov      x20, x0                                  
+ffffff8008e71c50: cmn      x0, #0xfff                               
+ffffff8008e71c54: b.hs     #0xffffff8008e71b84                      
+ffffff8008e71c58: b        #0xffffff8008e71b90                      ; qcom_glink_smem_register+0x1f8
+ffffff8008e71c5c: bl       #0xffffff80080bd628                      ; __stack_chk_fail+0x0

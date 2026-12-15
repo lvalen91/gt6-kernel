@@ -1,0 +1,41 @@
+## platform_changes.tsv:134 | re/platform/04_touch/stock_driver.tsv L3 | C2 claim | c | keep
+  OLD: Probe gate on zxw_get_touch_type(): type 6 = virtual path (no I2C access; ranges from zxw_get_touch_width_height; return 0). Types 1, 4 and 101 continue. Type 4 needs client address 0x5d, else "Touch Screen NOT KSW !!!". Other types: "Touch Screen Configed is NOT goodix!!!", return 0. The unit has TouchType=1.
+  NEW: Probe gate on zxw_get_touch_type(): type 6 = virtual path (no I2C access; ranges from zxw_get_touch_width_height; return 0). Types 1, 4 and 101 continue. Type 4 needs client address 0x5d. If the address is different: "Touch Screen NOT KSW !!!". Other types: "Touch Screen Configed is NOT goodix!!!", return 0. The unit has TouchType=1.
+  expected in line: True | other text in line: False
+  CELL: Probe gate on zxw_get_touch_type(): type 6 = virtual path (no I2C access; ranges from zxw_get_touch_width_height; return 0). Types 1, 4 and 101 continue. Type 4 needs client address 0x5d. If the address is different: "Touch Screen NOT KSW !!!". Other types: "Touch Screen Configed is NOT goodix!!!", return 0. The unit has TouchType=1.
+  WHY: Borderline. The old text is a sentence with a subject and a verb ("Type 4 needs client address 0x5d, else <log string>"). No code token changed.
+## platform_changes.tsv:136 | re/platform/04_touch/stock_driver.tsv L10 | C2 claim | a | reverted (fragment only)
+  OLD: Axis ranges: probe reads 0x8146-0x8149 (gtp_i2c_read_dbl_check). It uses these chip values (with rotation and size snap) only when INI PanelType == 80. Else abs_x_max = min and abs_y_max = max of zxw_get_touch_width_height() = 1080 and 1920 for this INI. The line "x_low : 0x80 x_high : 0x7 y_low : 0x38 y_high : 0x4" prints on both paths.
+  NEW: Axis ranges: probe reads 0x8146-0x8149 (gtp_i2c_read_dbl_check). It uses these chip values (with rotation and size snap) only when INI PanelType == 80. In other cases, abs_x_max = min and abs_y_max = max of zxw_get_touch_width_height() = 1080 and 1920 for this INI. Probe prints the line "x_low : 0x80 x_high : 0x7 y_low : 0x38 y_high : 0x4" on both paths.
+  expected in line: False | other text in line: False
+  WHY: "Else" starts the assignment branch "Else abs_x_max = min and abs_y_max = max of zxw_get_touch_width_height()". Only this fragment is reverted; the other changes of the cell are prose.
+## platform_changes.tsv:140 | re/platform/04_touch/stock_driver.tsv L22 | C2 claim | c | keep
+  OLD: /proc/gt9xx_config: proc_create mode 0x1b6 (0666), ops config_proc_ops 0xffffff80095e6128 (read 0xffffff8008a8a850, write 0xffffff8008a8aa30 via RELATIVE relocations at 0xffffff80095e6138/0x...6140). Read: gtp_i2c_read of 0x8047 + 240 bytes, text "0x%02X," per byte. Write: count must be <= 240, else -EFAULT. Data goes to config+2, then gtp_send_cfg_update writes all 240 bytes (0x8047-0x8136) whatever the count. The kernel does not calculate a checksum.
+  NEW: /proc/gt9xx_config: proc_create mode 0x1b6 (0666), ops config_proc_ops 0xffffff80095e6128 (read 0xffffff8008a8a850, write 0xffffff8008a8aa30 through RELATIVE relocations at 0xffffff80095e6138/0x...6140). Read: gtp_i2c_read of 0x8047 + 240 bytes, text "0x%02X," per byte. Write: count must be <= 240. If not, the write returns -EFAULT. Data goes to config+2, then gtp_send_cfg_update writes all 240 bytes (0x8047-0x8136) for all count values. The kernel does not calculate a checksum.
+  expected in line: True | other text in line: False
+  CELL: /proc/gt9xx_config: proc_create mode 0x1b6 (0666), ops config_proc_ops 0xffffff80095e6128 (read 0xffffff8008a8a850, write 0xffffff8008a8aa30 through RELATIVE relocations at 0xffffff80095e6138/0x...6140). Read: gtp_i2c_read of 0x8047 + 240 bytes, text "0x%02X," per byte. Write: count must be <= 240. If not, the write returns -EFAULT. Data goes to config+2, then gtp_send_cfg_update writes all 240 bytes (0x8047-0x8136) for all count values. The kernel does not calculate a checksum.
+  WHY: Borderline. The old text is a sentence ("count must be <= 240, else -EFAULT"). No code token changed. The other changes are word substitutions.
+## platform_changes.tsv:195 | re/platform/07_thermal_cpufreq/tsens.tsv L11 | C2 claim | c | keep
+  OLD: Init requires SROT+0x4 bit 0 (TSENS_EN) = 1, else "TSENS device is not enabled" and -ENODEV. The kernel does not enable the controller. Boot firmware enables it.
+  NEW: Init needs SROT+0x4 bit 0 (TSENS_EN) = 1. Otherwise the result is "TSENS device is not enabled" and -ENODEV. The kernel does not enable the controller. Boot firmware enables it.
+  expected in line: True | other text in line: False
+  CELL: Init needs SROT+0x4 bit 0 (TSENS_EN) = 1. Otherwise the result is "TSENS device is not enabled" and -ENODEV. The kernel does not enable the controller. Boot firmware enables it.
+  WHY: Borderline. The old text is a sentence ("Init requires ... = 1, else <log string> and -ENODEV"). No code token changed.
+## residual_changes.tsv:28 | re/platform/03_backlight/userspace_brightness.tsv L10 | claim | c | keep
+  OLD: (night when lamp on, else day)
+  NEW: (night when lamp on; if not, day)
+  expected in line: True | other text in line: False
+  CELL: onAppNotifySysChangeBrightness: percent = level*5 (night when lamp on; if not, day). It broadcasts ZXW_ACTION_CHANGE_BRIGHTNESS_SETTINGS with that percent.
+  WHY: Borderline. "(night when lamp on, else day)" has no operator and no code operand.
+## residual_changes.tsv:52 | re/kernel/lt8911exb/spec_interfaces.tsv L4 | claim | c | keep
+  OLD: It returns 4 when i2c_transfer returns 1, else the i2c_transfer value.
+  NEW: It returns 4 when i2c_transfer returns 1. If not, it returns the i2c_transfer value.
+  expected in line: True | other text in line: False
+  CELL: i2c_write sends one i2c_msg {addr, flags 0, len 2, buf = {reg, val}} with i2c_transfer(adapter, &msg, 1). It returns 4 when i2c_transfer returns 1. If not, it returns the i2c_transfer value.
+  WHY: Borderline. Full sentence with a subject and a verb ("It returns 4 when i2c_transfer returns 1, else the i2c_transfer value."). No operator.
+## residual_changes.tsv:137 | linux-6.18/drivers/media/i2c/design_trace.tsv L24 | behaviour | c | keep
+  OLD: It uses the detected mode, else the first usable mode (NTSC).
+  NEW: It uses the detected mode. If not, it uses the first usable mode (NTSC).
+  expected in line: True | other text in line: False
+  CELL: The driver detects the input at probe. It uses the detected mode. If not, it uses the first usable mode (NTSC).
+  WHY: Borderline. Full sentence ("It uses the detected mode, else the first usable mode (NTSC)."). No operator.

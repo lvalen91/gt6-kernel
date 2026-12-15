@@ -1,0 +1,99 @@
+== 0. main tree equals HEAD + old patches
+main_tree_old_state rc=0
+== 1. worktree + git apply --index
+worktree_add rc=0
+apply 0001-drm-bridge-add-lontium-lt8911exb.patch rc=0
+apply 0002-input-misc-add-zxw-io.patch rc=0
+apply 0003-media-i2c-add-pr2000-and-lt8918.patch rc=0
+apply 0004-i2c-qcom-cci-add-sm6125.patch rc=0
+apply 0005-media-qcom-camss-add-sm6125.patch rc=0
+apply 0006-arm64-dts-qcom-sm6125-add-cci-and-camss.patch rc=0
+apply_all rc=0
+== 2. sha256 compare with edited sources
+SHA EQ  Documentation/devicetree/bindings/display/bridge/lontium,lt8911exb.yaml
+SHA EQ  Documentation/devicetree/bindings/i2c/qcom,i2c-cci.yaml
+SHA EQ  Documentation/devicetree/bindings/input/zxw,zxw-io.yaml
+SHA EQ  Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+SHA EQ  Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+SHA EQ  Documentation/devicetree/bindings/media/qcom,sm6125-camss.yaml
+SHA EQ  arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi
+SHA EQ  arch/arm64/boot/dts/qcom/gt6-lt8911exb-display.dtsi
+SHA EQ  arch/arm64/boot/dts/qcom/gt6-zxw-io.dtsi
+SHA EQ  arch/arm64/boot/dts/qcom/sm6125.dtsi
+no source (Kconfig/Makefile): drivers/gpu/drm/bridge/Kconfig
+no source (Kconfig/Makefile): drivers/gpu/drm/bridge/Makefile
+SHA EQ  drivers/gpu/drm/bridge/lontium-lt8911exb.c
+no source (Kconfig/Makefile): drivers/input/misc/Kconfig
+no source (Kconfig/Makefile): drivers/input/misc/Makefile
+SHA EQ  drivers/input/misc/zxw-io.c
+no source (Kconfig/Makefile): drivers/media/i2c/Kconfig
+no source (Kconfig/Makefile): drivers/media/i2c/Makefile
+SHA EQ  drivers/media/i2c/lt8918.c
+SHA EQ  drivers/media/i2c/pr2000.c
+SHA EQ  drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
+SHA EQ  drivers/media/platform/qcom/camss/camss-csiphy.c
+SHA EQ  drivers/media/platform/qcom/camss/camss-ispif.c
+SHA EQ  drivers/media/platform/qcom/camss/camss-vfe.c
+SHA EQ  drivers/media/platform/qcom/camss/camss.c
+SHA EQ  drivers/media/platform/qcom/camss/camss.h
+SHA EQ  gt6-camera-inputs.dtsi at 0003 stage
+FRAG EQ  drivers/gpu/drm/bridge/Kconfig
+FRAG EQ  drivers/gpu/drm/bridge/Makefile
+FRAG EQ  drivers/input/misc/Kconfig
+FRAG EQ  drivers/input/misc/Makefile
+FRAG EQ  drivers/media/i2c/Kconfig
+FRAG EQ  drivers/media/i2c/Makefile
+compare files=20 mismatches=0
+== 3. build W=1
+olddefconfig rc=0
+modules_prepare rc=0
+build_W1 rc=0
+warnings: 0  errors: 0
+built drivers/gpu/drm/bridge/lontium-lt8911exb.o
+built drivers/input/misc/zxw-io.o
+built drivers/media/i2c/pr2000.o
+built drivers/media/i2c/lt8918.o
+built drivers/media/platform/qcom/camss/
+built drivers/i2c/busses/i2c-qcom-cci.o
+== 4. checkpatch --strict (new, then old for reference)
+checkpatch 0001-drm-bridge-add-lontium-lt8911exb.patch new rc=1 (total: 0 errors, 2 warnings, 0 checks, 1638 lines checked) | old rc=1 (total: 0 errors, 2 warnings, 0 checks, 1633 lines checked)
+   new       1 WARNING:DT_SPLIT_BINDING_PATCH
+   new       1 WARNING:FILE_PATH_CHANGES
+   same warning types as old patch
+checkpatch 0002-input-misc-add-zxw-io.patch new rc=1 (total: 0 errors, 4 warnings, 0 checks, 2085 lines checked) | old rc=1 (total: 0 errors, 4 warnings, 0 checks, 2078 lines checked)
+   new       1 WARNING:DT_SPLIT_BINDING_PATCH
+   new       1 WARNING:FILE_PATH_CHANGES
+   new       2 WARNING:UNDOCUMENTED_DT_STRING
+   same warning types as old patch
+checkpatch 0003-media-i2c-add-pr2000-and-lt8918.patch new rc=1 (total: 0 errors, 4 warnings, 0 checks, 3181 lines checked) | old rc=1 (total: 0 errors, 4 warnings, 0 checks, 3178 lines checked)
+   new       1 WARNING:DT_SPLIT_BINDING_PATCH
+   new       1 WARNING:FILE_PATH_CHANGES
+   new       2 WARNING:UNDOCUMENTED_DT_STRING
+   same warning types as old patch
+checkpatch 0004-i2c-qcom-cci-add-sm6125.patch new rc=0 () | old rc=0 ()
+   same warning types as old patch
+checkpatch 0005-media-qcom-camss-add-sm6125.patch new rc=1 (total: 0 errors, 2 warnings, 0 checks, 765 lines checked) | old rc=1 (total: 0 errors, 2 warnings, 0 checks, 764 lines checked)
+   new       1 WARNING:DT_SPLIT_BINDING_PATCH
+   new       1 WARNING:FILE_PATH_CHANGES
+   same warning types as old patch
+checkpatch 0006-arm64-dts-qcom-sm6125-add-cci-and-camss.patch new rc=1 (total: 0 errors, 1 warnings, 0 checks, 386 lines checked) | old rc=1 (total: 0 errors, 1 warnings, 0 checks, 386 lines checked)
+   new       1 WARNING:UNDOCUMENTED_DT_STRING
+   same warning types as old patch
+== 5. dt_binding_check
+dt_binding_check lontium,lt8911exb.yaml rc=0 warnings/errors=1
+/tmp/ste_wt/Documentation/devicetree/bindings/firmware/gunyah-cma-mem.yaml: ignoring, error parsing file
+dt_binding_check zxw,zxw-io.yaml rc=0 warnings/errors=0
+dt_binding_check techpoint,pr2000.yaml rc=0 warnings/errors=0
+dt_binding_check lontium,lt8918.yaml rc=0 warnings/errors=0
+dt_binding_check qcom,sm6125-camss.yaml rc=0 warnings/errors=0
+dt_binding_check qcom,i2c-cci.yaml rc=0 warnings/errors=0
+== 6. sync main tree, rebuild in ~/kernel/build-ack618-lt8911
+main tree status:
+26
+main build_W1 rc=0
+main warnings: 0 errors: 0
+== 7. cleanup
+worktree_remove rc=0
+out_remove rc=0
+~/kernel/trees/ack-6.18  58e1a36bc [android17-6.18]
+58e1a36bc ANDROID: selftest: wrapfd: Fix uninitialized variable usage warning

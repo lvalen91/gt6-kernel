@@ -1,0 +1,86 @@
+ffffff80085f9c48: stp      x29, x30, [sp, #-0x60]!                  
+ffffff80085f9c4c: str      x27, [sp, #0x10]                         
+ffffff80085f9c50: mov      x29, sp                                  
+ffffff80085f9c54: stp      x26, x25, [sp, #0x20]                    
+ffffff80085f9c58: stp      x24, x23, [sp, #0x30]                    
+ffffff80085f9c5c: stp      x22, x21, [sp, #0x40]                    
+ffffff80085f9c60: stp      x20, x19, [sp, #0x50]                    
+ffffff80085f9c64: ldrsw    x8, [x0]                                 
+ffffff80085f9c68: mov      x19, x0                                  
+ffffff80085f9c6c: mov      w20, w2                                  
+ffffff80085f9c70: mov      x21, x1                                  
+ffffff80085f9c74: mov      w23, w5                                  
+ffffff80085f9c78: mov      w24, w4                                  
+ffffff80085f9c7c: mov      x22, x3                                  
+ffffff80085f9c80: add      x0, x1, x8                               
+ffffff80085f9c84: sub      w8, w2, w8                               
+ffffff80085f9c88: adrp     x2, #0xffffff8009953000                  
+ffffff80085f9c8c: sxtw     x1, w8                                   
+ffffff80085f9c90: add      x2, x2, #0xaa4                           ; =0xffffff8009953aa4 '\nMas BW:\n'
+ffffff80085f9c94: bl       #0xffffff80091e7320                      ; scnprintf+0x0
+ffffff80085f9c98: ldr      w8, [x19]                                
+ffffff80085f9c9c: cmp      w24, #1                                  
+ffffff80085f9ca0: add      w8, w8, w0                               
+ffffff80085f9ca4: sub      w9, w20, w8                              
+ffffff80085f9ca8: add      x0, x21, w8, sxtw                        
+ffffff80085f9cac: sxtw     x1, w9                                   
+ffffff80085f9cb0: str      w8, [x19]                                
+ffffff80085f9cb4: b.lt     #0xffffff80085f9d0c                      
+ffffff80085f9cb8: mov      w27, w24                                 
+ffffff80085f9cbc: adrp     x24, #0xffffff8009953000                 
+ffffff80085f9cc0: mov      x25, xzr                                 
+ffffff80085f9cc4: mov      x26, xzr                                 
+ffffff80085f9cc8: add      x24, x24, #0xaae                         ; =0xffffff8009953aae '%d: %llu\t'
+ffffff80085f9ccc: ldr      x8, [x22]                                
+ffffff80085f9cd0: mov      x2, x24                                  
+ffffff80085f9cd4: add      x8, x8, x25                              
+ffffff80085f9cd8: ldr      w3, [x8, #4]                             
+ffffff80085f9cdc: ldr      x4, [x8, #8]                             
+ffffff80085f9ce0: bl       #0xffffff80091e7320                      ; scnprintf+0x0
+ffffff80085f9ce4: ldr      w8, [x19]                                
+ffffff80085f9ce8: add      x26, x26, #1                             
+ffffff80085f9cec: add      x25, x25, #0x10                          
+ffffff80085f9cf0: cmp      x26, x27                                 
+ffffff80085f9cf4: add      w8, w8, w0                               
+ffffff80085f9cf8: sub      w9, w20, w8                              
+ffffff80085f9cfc: add      x0, x21, w8, sxtw                        
+ffffff80085f9d00: sxtw     x1, w9                                   
+ffffff80085f9d04: str      w8, [x19]                                
+ffffff80085f9d08: b.ne     #0xffffff80085f9ccc                      
+ffffff80085f9d0c: adrp     x2, #0xffffff8009953000                  
+ffffff80085f9d10: add      x2, x2, #0xab8                           ; =0xffffff8009953ab8 '\nSlave BW:\n'
+ffffff80085f9d14: bl       #0xffffff80091e7320                      ; scnprintf+0x0
+ffffff80085f9d18: ldr      w8, [x19]                                
+ffffff80085f9d1c: cmp      w23, #1                                  
+ffffff80085f9d20: add      w8, w8, w0                               
+ffffff80085f9d24: str      w8, [x19]                                
+ffffff80085f9d28: b.lt     #0xffffff80085f9d80                      
+ffffff80085f9d2c: mov      w26, w23                                 
+ffffff80085f9d30: adrp     x23, #0xffffff8009953000                 
+ffffff80085f9d34: mov      x24, xzr                                 
+ffffff80085f9d38: mov      x25, xzr                                 
+ffffff80085f9d3c: add      x23, x23, #0xaae                         ; =0xffffff8009953aae '%d: %llu\t'
+ffffff80085f9d40: ldr      x9, [x22, #8]                            
+ffffff80085f9d44: add      x0, x21, w8, sxtw                        
+ffffff80085f9d48: sub      w8, w20, w8                              
+ffffff80085f9d4c: mov      x2, x23                                  
+ffffff80085f9d50: sxtw     x1, w8                                   
+ffffff80085f9d54: add      x9, x9, x24                              
+ffffff80085f9d58: ldr      w3, [x9, #4]                             
+ffffff80085f9d5c: ldr      x4, [x9, #8]                             
+ffffff80085f9d60: bl       #0xffffff80091e7320                      ; scnprintf+0x0
+ffffff80085f9d64: ldr      w8, [x19]                                
+ffffff80085f9d68: add      x25, x25, #1                             
+ffffff80085f9d6c: add      x24, x24, #0x10                          ; =0xffffff8009953abe ' BW:\n'
+ffffff80085f9d70: cmp      x25, x26                                 
+ffffff80085f9d74: add      w8, w8, w0                               
+ffffff80085f9d78: str      w8, [x19]                                
+ffffff80085f9d7c: b.ne     #0xffffff80085f9d40                      
+ffffff80085f9d80: ldp      x20, x19, [sp, #0x50]                    
+ffffff80085f9d84: ldr      x27, [sp, #0x10]                         
+ffffff80085f9d88: ldp      x22, x21, [sp, #0x40]                    
+ffffff80085f9d8c: ldp      x24, x23, [sp, #0x30]                    
+ffffff80085f9d90: ldp      x26, x25, [sp, #0x20]                    
+ffffff80085f9d94: ldp      x29, x30, [sp], #0x60                    
+ffffff80085f9d98: ret                                               
+ffffff80085f9d9c: nop                                               

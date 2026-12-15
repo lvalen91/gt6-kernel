@@ -1,0 +1,142 @@
+ffffff80085f9fe8: stp      x29, x30, [sp, #-0x30]!                  
+ffffff80085f9fec: stp      x22, x21, [sp, #0x10]                    
+ffffff80085f9ff0: mov      x29, sp                                  
+ffffff80085f9ff4: stp      x20, x19, [sp, #0x20]                    
+ffffff80085f9ff8: mov      w22, w3                                  
+ffffff80085f9ffc: mov      x21, x2                                  
+ffffff80085fa000: mov      w20, w1                                  
+ffffff80085fa004: cmp      w0, #1                                   
+ffffff80085fa008: b.eq     #0xffffff80085fa01c                      
+ffffff80085fa00c: mov      w8, #1                                   
+ffffff80085fa010: cmp      w0, #0                                   
+ffffff80085fa014: csel     w0, w0, w8, ne                           
+ffffff80085fa018: b        #0xffffff80085fa020                      ; msm_bus_rpm_req+0x38
+ffffff80085fa01c: mov      w0, wzr                                  
+ffffff80085fa020: ldr      w2, [x21, #4]                            
+ffffff80085fa024: mov      w1, w20                                  
+ffffff80085fa028: mov      w3, #1                                   
+ffffff80085fa02c: bl       #0xffffff8008e765c8                      ; msm_rpm_create_request+0x0
+ffffff80085fa030: cbz      x0, #0xffffff80085fa07c                  
+ffffff80085fa034: mov      x19, x0                                  
+ffffff80085fa038: tbz      w22, #0, #0xffffff80085fa0a8             
+ffffff80085fa03c: add      x2, x21, #8                              
+ffffff80085fa040: mov      w1, #0x7762                              
+ffffff80085fa044: mov      x0, x19                                  
+ffffff80085fa048: mov      w3, #8                                   
+ffffff80085fa04c: bl       #0xffffff8008e76730                      ; msm_rpm_add_kvp_data+0x0
+ffffff80085fa050: cbz      w0, #0xffffff80085fa0c0                  
+ffffff80085fa054: mov      w21, w0                                  
+ffffff80085fa058: adrp     x0, #0xffffff8009953000                  
+ffffff80085fa05c: adrp     x1, #0xffffff8009953000                  
+ffffff80085fa060: add      x0, x0, #0xbbe                           ; =0xffffff8009953bbe 'AXI: %s(): RPM: Add KVP failed for RPM Req:%u\n'
+ffffff80085fa064: add      x1, x1, #0xbae                           ; =0xffffff8009953bae 'msm_bus_rpm_req'
+ffffff80085fa068: mov      w2, w20                                  
+ffffff80085fa06c: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085fa070: mov      x0, x19                                  
+ffffff80085fa074: bl       #0xffffff8008e76550                      ; msm_rpm_free_request+0x0
+ffffff80085fa078: b        #0xffffff80085fa094                      ; msm_bus_rpm_req+0xac
+ffffff80085fa07c: adrp     x0, #0xffffff8009953000                  
+ffffff80085fa080: adrp     x1, #0xffffff8009953000                  
+ffffff80085fa084: add      x0, x0, #0xb7f                           ; =0xffffff8009953b7f "AXI: %s(): RPM: Couldn't create RPM Request\n"
+ffffff80085fa088: add      x1, x1, #0xbae                           ; =0xffffff8009953bae 'msm_bus_rpm_req'
+ffffff80085fa08c: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085fa090: mov      w21, #-6                                 
+ffffff80085fa094: mov      w0, w21                                  
+ffffff80085fa098: ldp      x20, x19, [sp, #0x20]                    
+ffffff80085fa09c: ldp      x22, x21, [sp, #0x10]                    
+ffffff80085fa0a0: ldp      x29, x30, [sp], #0x30                    
+ffffff80085fa0a4: ret                                               
+ffffff80085fa0a8: mov      x0, x19                                  
+ffffff80085fa0ac: mov      w1, wzr                                  
+ffffff80085fa0b0: mov      x2, xzr                                  
+ffffff80085fa0b4: mov      w3, wzr                                  
+ffffff80085fa0b8: bl       #0xffffff8008e76730                      ; msm_rpm_add_kvp_data+0x0
+ffffff80085fa0bc: cbnz     w0, #0xffffff80085fa054                  
+ffffff80085fa0c0: mov      x0, x19                                  
+ffffff80085fa0c4: bl       #0xffffff8008e77908                      ; msm_rpm_send_request+0x0
+ffffff80085fa0c8: cbz      w0, #0xffffff80085fa0f0                  
+ffffff80085fa0cc: bl       #0xffffff8008e77948                      ; msm_rpm_wait_for_ack+0x0
+ffffff80085fa0d0: mov      w21, w0                                  
+ffffff80085fa0d4: cbz      w0, #0xffffff80085fa070                  
+ffffff80085fa0d8: adrp     x0, #0xffffff8009953000                  
+ffffff80085fa0dc: adrp     x1, #0xffffff8009953000                  
+ffffff80085fa0e0: add      x0, x0, #0xc18                           ; =0xffffff8009953c18 'AXI: %s(): RPM: Ack failed\n'
+ffffff80085fa0e4: add      x1, x1, #0xbae                           ; =0xffffff8009953bae 'msm_bus_rpm_req'
+ffffff80085fa0e8: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085fa0ec: b        #0xffffff80085fa070                      ; msm_bus_rpm_req+0x88
+ffffff80085fa0f0: adrp     x0, #0xffffff8009953000                  
+ffffff80085fa0f4: adrp     x1, #0xffffff8009953000                  
+ffffff80085fa0f8: add      x0, x0, #0xbef                           ; =0xffffff8009953bef 'AXI: %s(): RPM: No message ID for req\n'
+ffffff80085fa0fc: add      x1, x1, #0xbae                           ; =0xffffff8009953bae 'msm_bus_rpm_req'
+ffffff80085fa100: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085fa104: mov      w21, #-6                                 
+ffffff80085fa108: b        #0xffffff80085fa070                      ; msm_bus_rpm_req+0x88
+ffffff80085fa10c: udf      #0                                       
+ffffff80085fa110: sub      sp, sp, #0x50                            
+ffffff80085fa114: stp      x29, x30, [sp, #0x10]                    
+ffffff80085fa118: add      x29, sp, #0x10                           
+ffffff80085fa11c: stp      x24, x23, [sp, #0x20]                    
+ffffff80085fa120: stp      x22, x21, [sp, #0x30]                    
+ffffff80085fa124: stp      x20, x19, [sp, #0x40]                    
+ffffff80085fa128: subs     x22, x0, #0x1c0                          
+ffffff80085fa12c: b.eq     #0xffffff80085fa1a8                      
+ffffff80085fa130: ldr      w8, [x22, #0x10]                         
+ffffff80085fa134: mov      x19, x2                                  
+ffffff80085fa138: cmp      w8, #1                                   
+ffffff80085fa13c: b.lt     #0xffffff80085fa1b0                      
+ffffff80085fa140: adrp     x21, #0xffffff8009953000                 
+ffffff80085fa144: mov      x24, xzr                                 
+ffffff80085fa148: mov      w23, wzr                                 
+ffffff80085fa14c: mov      x20, xzr                                 
+ffffff80085fa150: add      x21, x21, #0xc36                         ; =0xffffff8009953c36 '[%d]:%s:Act_IB %llu Act_AB %llu Slp_IB %llu Slp_AB %llu\n'
+ffffff80085fa154: b        #0xffffff80085fa168                      ; bw_show+0x58
+ffffff80085fa158: add      x20, x20, #1                             
+ffffff80085fa15c: add      x24, x24, #0x50                          
+ffffff80085fa160: cmp      x20, w8, sxtw                            
+ffffff80085fa164: b.ge     #0xffffff80085fa1b4                      
+ffffff80085fa168: ldr      x9, [x22, #0x18]                         
+ffffff80085fa16c: add      x9, x9, x24                              
+ffffff80085fa170: ldr      w10, [x9, #0x40]                         
+ffffff80085fa174: cbz      w10, #0xffffff80085fa158                 
+ffffff80085fa178: ldr      x4, [x9, #0x48]                          
+ffffff80085fa17c: add      x0, x19, w23, sxtw                       
+ffffff80085fa180: ldp      x7, x5, [x9]                             
+ffffff80085fa184: mov      w1, #0x1000                              
+ffffff80085fa188: mov      x2, x21                                  
+ffffff80085fa18c: ldp      x8, x6, [x9, #0x10]                      
+ffffff80085fa190: mov      w3, w20                                  
+ffffff80085fa194: str      x8, [sp]                                 
+ffffff80085fa198: bl       #0xffffff80091e7320                      ; scnprintf+0x0
+ffffff80085fa19c: ldr      w8, [x22, #0x10]                         
+ffffff80085fa1a0: add      w23, w0, w23                             
+ffffff80085fa1a4: b        #0xffffff80085fa158                      ; bw_show+0x48
+ffffff80085fa1a8: mov      x0, #-0x16                               
+ffffff80085fa1ac: b        #0xffffff80085fa200                      ; bw_show+0xf0
+ffffff80085fa1b0: mov      w23, wzr                                 
+ffffff80085fa1b4: ldr      x3, [x22, #0x70]                         
+ffffff80085fa1b8: adrp     x2, #0xffffff8009953000                  
+ffffff80085fa1bc: ldr      x4, [x22, #0x60]                         
+ffffff80085fa1c0: add      x0, x19, w23, sxtw                       
+ffffff80085fa1c4: ldp      w5, w6, [x22, #0x88]                     
+ffffff80085fa1c8: add      x2, x2, #0xc6f                           ; =0xffffff8009953c6f 'Max_Act_IB %llu Sum_Act_AB %llu Act_Util_fact %d Act_Vrail_comp %d\n'
+ffffff80085fa1cc: mov      w1, #0x1000                              
+ffffff80085fa1d0: bl       #0xffffff80091e7320                      ; scnprintf+0x0
+ffffff80085fa1d4: add      w20, w0, w23                             
+ffffff80085fa1d8: ldr      x3, [x22, #0x30]                         
+ffffff80085fa1dc: ldr      x4, [x22, #0x20]                         
+ffffff80085fa1e0: adrp     x2, #0xffffff8009953000                  
+ffffff80085fa1e4: ldp      w5, w6, [x22, #0x48]                     
+ffffff80085fa1e8: add      x0, x19, w20, sxtw                       
+ffffff80085fa1ec: add      x2, x2, #0xcb3                           ; =0xffffff8009953cb3 'Max_Slp_IB %llu Sum_Slp_AB %llu Slp_Util_fact %d Slp_Vrail_comp %d\n'
+ffffff80085fa1f0: mov      w1, #0x1000                              
+ffffff80085fa1f4: bl       #0xffffff80091e7320                      ; scnprintf+0x0
+ffffff80085fa1f8: add      w8, w0, w20                              
+ffffff80085fa1fc: sxtw     x0, w8                                   
+ffffff80085fa200: ldp      x20, x19, [sp, #0x40]                    
+ffffff80085fa204: ldp      x22, x21, [sp, #0x30]                    
+ffffff80085fa208: ldp      x24, x23, [sp, #0x20]                    
+ffffff80085fa20c: ldp      x29, x30, [sp, #0x10]                    
+ffffff80085fa210: add      sp, sp, #0x50                            
+ffffff80085fa214: ret                                               
+ffffff80085fa218: mov      x0, x3                                   
+ffffff80085fa21c: ret                                               

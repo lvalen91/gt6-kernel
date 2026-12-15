@@ -1,0 +1,31 @@
+## V2 fix3 generator (sha256 8d78..., from fix3-harness, = fix3_verify_logs/V1_8_sha256sums_xcheck.log:23) vs fix4 generator, same templates
+8d7884438a1986dca6254aa61f1c62f071c52f531c253d5e57588e79750090cd  fix3gen/a.py
+259cb8531435653217b4f8560992c0fed6a0418c9a2ab9c123b146b136fa62cc  tree/linux-6.18/drivers/media/i2c/generator/gen_cam_tables.py
+gen3_exit=0
+gen4_exit=0
+-- diff pr2000.c
+diff_exit=0
+-- diff gen_out.tsv
+diff_exit=0
+-- diff lt8918.c
+230c230
+< 	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode else 0x0c */
+---
+> 	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode */
+diff_exit=1
+-- fix3 output vs fix3 lt8918.c from the old patch state: see V3
+-- diff of the two generators
+184,187c184
+<             # The TSV text "; if not, W " becomes " else " in the C comment.
+<             # This keeps the output equal to lt8918.c (step 95).
+<             note = val[2:].replace("; if not, W ", " else ")
+<             ops.append("LT8918_C(%s, %d),\t/* step %d: %s */" % (reg, st, st, note.split(";")[0].strip()[:40]))
+---
+>             ops.append("LT8918_C(%s, %d),\t/* step %d: %s */" % (reg, st, st, val[2:].split(";")[0].strip()[:40]))
+diff_exit=1
+## xcheck.py
+checked 1953 entries, 0 mismatches
+xcheck_exit=0
+## spec_registers.tsv sha256
+84dbfb243719c421c7499546a5ab54fc545a561b6d3b9d1d1035e3ac55ea078d  /Volumes/stuff/projects/GT6-Kernel/re/kernel/lt8918/spec_registers.tsv
+ls_grep_exit=1

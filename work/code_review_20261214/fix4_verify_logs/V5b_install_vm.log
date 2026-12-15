@@ -1,0 +1,25 @@
+NOTE: first run used a source dir without Kconfig.fragment (FileNotFoundError, exit 1, the C files were copied before the Python step). Rerun with the full linux-6.18 copy (l618.tar, sha256 e953c26c...).
+## T5.4a idx None: Kconfig menu with no config name after VIDEO_LT8918
+before: Kconfig sha=6ffc7b98e7c0620c Makefile sha=90ba467bc93cd347
+files in worktree: ./drivers/media/i2c/Kconfig ./drivers/media/i2c/Makefile 
+error: no position for config VIDEO_LT8918 in the menu "Video decoders" of <V5>/fakehome2/kernel/review/a/drivers/media/i2c/Kconfig
+exit=1
+after: Kconfig sha=6ffc7b98e7c0620c Makefile sha=90ba467bc93cd347
+files in worktree: ./Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml ./Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml ./drivers/media/i2c/Kconfig ./drivers/media/i2c/lt8918.c ./drivers/media/i2c/Makefile ./drivers/media/i2c/pr2000.c 
+## T5.4b Kconfig OK, Makefile with no VIDEO_ name after VIDEO_LT8918 and VIDEO_PR2000
+before: Kconfig sha=d6d91843344e0ec8 Makefile sha=2bf593cd1b2aa22e
+files in worktree: ./drivers/media/i2c/Kconfig ./drivers/media/i2c/Makefile 
+ drivers/media/i2c/Kconfig | 33 +++++++++++++++++++++++++++++++++
+ 1 file changed, 33 insertions(+)
+exit=0
+after: Kconfig sha=74a3220776a4f76d Makefile sha=2bf593cd1b2aa22e
+files in worktree: ./Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml ./Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml ./drivers/media/i2c/Kconfig ./drivers/media/i2c/lt8918.c ./drivers/media/i2c/Makefile ./drivers/media/i2c/pr2000.c 
+obj lines for LT8918/PR2000 in Makefile: 0
+config lines in Kconfig: 2
+## T5.4c Makefile with a later name for VIDEO_LT8918 only (OV5640 < PR2000)
+exit=0
+obj lines: obj-$(CONFIG_VIDEO_LT8918) += lt8918.o;
+## T5.4d positive: later names in Kconfig and Makefile
+exit=0
+obj lines: obj-$(CONFIG_VIDEO_LT8918) += lt8918.o;obj-$(CONFIG_VIDEO_PR2000) += pr2000.o;
+config lines: 2:config VIDEO_ADV7180;4:config VIDEO_LT8918;21:config VIDEO_PR2000;37:config VIDEO_TVP5150;

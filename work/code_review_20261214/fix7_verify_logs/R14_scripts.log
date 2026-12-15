@@ -1,0 +1,22 @@
+=== R1 reverse-apply the fix7 diffs to copies; sha256 of the result (expected old values: fix7 SHA256SUMS diff; fix6_verify_logs/V1_vm_checks.log:10-11)
+patch -R gen_cam_tables.py exit=0
+5e1e220e0f471f251f82bf7f57cea3e1521de04fbb53acbc3d5833f874a5c3c7  <SCRATCH>/rev/gen_cam_tables.py
+patch -R patch_check.sh exit=0
+92185892144af48094044914cda583e943e48aa9f318a448a66ea25860447c96  <SCRATCH>/rev/patch_check.sh
+patch -R rebuild.sh exit=0
+8c81fac3da0fef468ca64974f09fa85f298dff8cf9ceed17ef62da5d467e4118  <SCRATCH>/rev/rebuild.sh
+=== R2 code lines (comment lines and blank lines removed) old vs new
+diff code lines patch_check.sh exit=0
+diff code lines rebuild.sh exit=0
+=== R3 lines 8, 24 (patch_check.sh) and 13, 43 (rebuild.sh)
+#   The script refuses kernel/review/ and the paths with //, /./ or a /. end.
+	# Refuse the review root and the paths with //, /./ or a /. end.
+#   The script refuses kernel/review/ and the paths with //, /./ or a /. end.
+		# Refuse the review root and the paths with //, /./ or a /. end.
+=== R4 refusal of forms that the comment does not name (first argument refused; the script exits before limactl)
+refused path: kernel/review/a..b
+patch_check kernel/review/a..b exit=2
+refused path: kernel/review/build-ack618-x
+patch_check kernel/review/build-ack618-x exit=2
+refused path: kernel/trees/x
+patch_check kernel/trees/x exit=2

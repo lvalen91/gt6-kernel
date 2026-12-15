@@ -1,0 +1,21 @@
+data rows: 106
+LINE 5 | SoC	DT selection	qcom,msm-id (live DT)	0x000001d3 0x00010000	RUNTIME	03_dt_model.txt:5 (xxd of /proc/device-tree/qcom,msm-id)	YES	project patch 0007 must match (ABL contract, re/firmware/abl_boot)
+LINE 6 | SoC	DT selection	qcom,board-id (live DT)	0x00000022 0x00000000	RUNTIME	03_dt_model.txt:6	YES	project patch 0007
+LINE 9 | SoC	DT selection	dtb / dtbo index (cmdline)	androidboot.dtb_idx=0, androidboot.dtbo_idx=2, androidboot.bid=0, slot _b	RUNTIME	04_memory.txt:284	YES	n/a
+LINE 11 | SoC	CPU	silver cluster frequencies (kHz)	300000 614400 864000 1017600 1305600 1420800 1612800 1804800	RUNTIME	02_cpu.txt:77-80	YES	cpufreq-hw not in first images (D40)
+LINE 12 | SoC	CPU	gold cluster frequencies (kHz)	300000 652800 902400 1056000 1401600 1536000 1804800 2016000	RUNTIME	02_cpu.txt:81-84	YES	cpufreq-hw not in first images (D40)
+LINE 13 | SoC	CPU	CPU frequency provider	qcom,clk-cpu-osm-trinket at 0xf521000 / 0xf523000; LUT read from hardware	RAW (DOC verified)	re/platform/07_thermal_cpufreq/cpu_clock.tsv "compatible \"qcom,clk-cpu-osm-trinket\""	YES (RUNTIME: osm-cpufreq up, cpu_clock.tsv K.19)	missing: needs qcom,sm6125-cpufreq-hw compatible (DOC: 07_thermal_cpufreq/feeds_next_items.tsv F.14)
+LINE 16 | SoC	firmware builds	image build IDs	BOOT.XF.4.0-00228; TZ.XF.5.1.1.2-00060; RPM.BF.1.10-00171; MPSS.AT.4.3.1-00417; ADSP.VT.5.4-00305; CDSP.VT.2.4-00183; VIDEO.VE.5.4-00041; WLAN.HL.3.0.2-00854; BTFM.CHE.2.1.4-00589; WDSP.9340.3.0-00036; meta QCM6125.LA.2.0-00011-STD.PROD-2	RUNTIME	05_fw_versions.txt:5-23	YES (files on unit)	firmware path D37
+LINE 17 | SoC	modem image	OEM variant	MPSS image variant nicobar.gen.prodQ, version :FIBOCOM	RUNTIME	01_soc0.txt:29-31	YES	remoteproc mpss PAS: decided D35, no code
+LINE 23 | Storage	UFS	device	SAMSUNG KM8V9001JM-B813 rev 0600	RUNTIME	06_ufs.txt:7-12; 14_dmesg.txt:513	YES	upstream UFS + QMP PHY in sm6125.dtsi (DOC: reports/GT6_firmware_report.md "UFS + QMP PHY")
+LINE 32 | PMIC	PM8008	regulators	L1 1.2 V, L2 1.104 V, L3-L5 2.8 V, L6-L7 3.0 V; all disabled at capture	RUNTIME	08_regulators.txt:49-55	YES	n/a
+LINE 40 | Display	LT8911EXB	bus / address / ID	I2C bus 0 (i2c@4a84000, 100 kHz) address 0x29; compatible lht,lt8911; chip ID 0x17 0x05 0xe0	RUNTIME + RAW	09_i2c_buses.txt:17; 14_dmesg.txt:512-519; field_20261213_dpcd/03_B1_fixed.txt:5; re/inputs/base_dtb0.dts:5696-5698	YES (chip ID read)	project patch 0001 (written, not tested on unit)
+LINE 41 | Display	LT8911EXB	control GPIOs	reset TLMM 90, backlight enable TLMM 97, LDO enable TLMM 84 (DSI panel node properties)	RAW	re/inputs/ov2.dts:1175-1177	YES (INFERENCE: used by the active panel node)	patch 0007 (DOC: re/platform/02_display_rails/linux618_mapping.tsv)
+LINE 45 | Display	DSI side EDID	value	Kernel synthetic EDID "QCM" product 1 text "td4330 1080p", 148500 kHz	RUNTIME	field_20261212_display/12_dsi1_edid.bin sha256 cd1ab870fc182695...; command C03	n/a (software EDID)	n/a
+LINE 72 | Audio	ADSP	state	adsp ONLINE (subsys1)	RUNTIME	28_remoteproc_subsys.txt:4	YES	PAS compatible decided D35, no code
+LINE 75 | MCU	MCU link	protocol	115200 8N1 raw; frame 0D 0A LEN CMD DATA CHK; CHK = ~(LEN + sum(payload))	DOC (verified RE)	DOC: re/vendor/apps_audio_can_mcu/can_mcu_protocol.tsv "115200, raw 8N1"	YES (runtime frames in logcat)	userspace only
+LINE 80 | WLAN	integrated WLAN	interface	icnss c800000; interfaces wlan0, wlan1; board data bdwlan.bin loaded	RUNTIME	14_dmesg.txt:344-347,1400; 18_wireless.txt:122-123; 13_logcat_all.txt:4947	YES	missing
+LINE 85 | Modem	SC138 modem	state / build	modem ONLINE; baseband 19003.1000.00.01.31.10; MPSS.AT.4.3.1-00417 FIBOCOM	RUNTIME	28_remoteproc_subsys.txt:3; 00_identity.txt:5; 01_soc0.txt:29-31	YES	PAS decided D35, rmtfs D36, no code
+LINE 89 | USB	USB 2.0 hub	identity	1a40:0101 "USB 2.0 Hub", bcd 0111, 4 ports, port 1-1	RUNTIME	12_usb.txt:8,13; 14_dmesg.txt:1219-1220	YES	generic hub driver
+LINE 94 | USB	other zxw_io GPIOs	GPIO	led-blink TLMM 86, camera2-reset TLMM 48, wakeup_status TLMM 89, usb_power TLMM 92	RAW	re/inputs/base_dtb0.dts:14788-14795	YES (zxw_io_probe ran, 14_dmesg.txt:425)	project patch 0002
+LINE 106 | Board	board photos	files	board_photos IMG_0504-0512; pcb_photos_20261211 (11 files)	RAW (photo)	source/hardware/aucar_bench/	n/a	n/a

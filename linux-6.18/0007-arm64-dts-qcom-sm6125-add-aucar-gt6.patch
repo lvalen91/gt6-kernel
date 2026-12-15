@@ -1,0 +1,228 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 14 Dec 2026 06:00:00 -0900
+Subject: [PATCH 7/10] arm64: dts: qcom: sm6125: Add AuCAR GT6-CAR minimal board
+
+Add a minimal device tree for the AuCAR GT6-CAR head unit (QCM6125).
+The board file enables only the parts for a first boot test from the
+recovery_a partition: the XBL splash buffer as a simple framebuffer,
+a ramoops region, the QUP SE4 UART, the APSS watchdog, UFS with its
+four RPM-SMD supplies, and the TLMM 84 enable line of the display LDO.
+
+The ABL of the unit selects the DTB by qcom,msm-id <0x1d3 0x0> and
+qcom,board-id <0x22 0x0>. Build the DTB with dtc -@ for a later DTBO.
+
+The display bridge, camera and zxw-io nodes are not in this file.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+  arch/arm64/boot/dts/qcom/Makefile             |    2 
+  arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts |  184 +++++++++++++++++++++++++
+  2 files changed, 186 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/Makefile b/arch/arm64/boot/dts/qcom/Makefile
+index 296688f7c..a2c030b74 100644
+--- a/arch/arm64/boot/dts/qcom/Makefile
++++ b/arch/arm64/boot/dts/qcom/Makefile
+@@ -265,6 +265,8 @@ dtb-$(CONFIG_ARCH_QCOM)	+= sm4250-oneplus-billie2.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= sm4450-qrd.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= sm6115-fxtec-pro1x.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= sm6115p-lenovo-j606f.dtb
++dtb-$(CONFIG_ARCH_QCOM)	+= sm6125-aucar-gt6.dtb
++DTC_FLAGS_sm6125-aucar-gt6 := -@
+ dtb-$(CONFIG_ARCH_QCOM)	+= sm6125-sony-xperia-seine-pdx201.dtb
+ dtb-$(CONFIG_ARCH_QCOM) += sm6125-xiaomi-ginkgo.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= sm6125-xiaomi-laurel-sprout.dtb
+diff --git a/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts b/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
+new file mode 100644
+index 000000000..da6c9f904
+--- /dev/null
++++ b/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
+@@ -0,0 +1,184 @@
++// SPDX-License-Identifier: BSD-3-Clause
++/*
++ * AuCAR GT6-CAR head unit (QCM6125 / SM6125).
++ *
++ * This is a minimal board file for the first boot test from recovery_a.
++ * It enables only the parts that are necessary for boot logs:
++ * the XBL splash framebuffer, ramoops, the QUP SE4 UART, UFS and
++ * the APSS watchdog. The display bridge, camera and zxw-io nodes are
++ * not in this file. Do not enable a driver here that can change the
++ * display path. XBL keeps the eDP link and the splash scanout on.
++ */
++
++/dts-v1/;
++
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/interrupt-controller/arm-gic.h>
++#include "sm6125.dtsi"
++#include "pm6125.dtsi"
++
++/ {
++	model = "AuCAR GT6-CAR";
++	compatible = "aucar,gt6-car", "qcom,sm6125";
++	chassis-type = "embedded";
++
++	/*
++	 * The ABL of this unit selects a DTB with chip id 0x1d3 (QCM6125).
++	 * The ABL also matches platform type 0x22 and subtype 0.
++	 * Source: re/firmware/abl_boot/requirements_for_618.tsv R7, R8.
++	 */
++	qcom,msm-id = <0x1d3 0x0>;
++	qcom,board-id = <0x22 0x0>;
++
++	aliases {
++		serial0 = &uart4;
++	};
++
++	chosen {
++		#address-cells = <2>;
++		#size-cells = <2>;
++		ranges;
++
++		/* Keep the framebuffer console as the primary output. */
++		stdout-path = "/chosen/framebuffer@5c000000";
++
++		/*
++		 * XBL DisplayDxe scans out 1920x1080, 32 bpp, stride 7680
++		 * from 0x5c000000 (re/firmware/xbl_displaydxe/splash_framebuffer.tsv).
++		 */
++		framebuffer0: framebuffer@5c000000 {
++			compatible = "simple-framebuffer";
++			reg = <0x0 0x5c000000 0x0 (1920 * 1080 * 4)>;
++			memory-region = <&cont_splash_mem>;
++			width = <1920>;
++			height = <1080>;
++			stride = <(1920 * 4)>;
++			format = "x8r8g8b8";
++		};
++	};
++
++	/*
++	 * TLMM 84 enables an external LDO of the display path. XBL and
++	 * stock set it high and never set it low. Keep it high
++	 * (re/platform/02_display_rails, row TLMM 84). The output voltage
++	 * of the LDO is not known, thus no voltage is given.
++	 */
++	vreg_disp_ldo: regulator-disp-ldo {
++		compatible = "regulator-fixed";
++		regulator-name = "disp_ldo_en";
++		gpio = <&tlmm 84 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++		regulator-boot-on;
++		regulator-always-on;
++	};
++
++	reserved-memory {
++		/*
++		 * No stock region uses 0x61600000-0x61a00000. The runtime iomem
++		 * shows it as System RAM. ABL does not load the kernel, ramdisk
++		 * or DTB here (all below 0x45700000).
++		 */
++		ramoops@61600000 {
++			compatible = "ramoops";
++			reg = <0x0 0x61600000 0x0 0x400000>;
++			record-size = <0x80000>;
++			console-size = <0x100000>;
++			pmsg-size = <0x200000>;
++		};
++	};
++};
++
++&qupv3_id_0 {
++	status = "okay";
++
++	/*
++	 * Stock enables a GENI UART on SE4 (re/inputs/base_dtb0.dts
++	 * "qupv3_se4_2uart: qcom,qup_uart@0x4a90000"). SE4 uses SPI 331.
++	 */
++	uart4: serial@4a90000 {
++		compatible = "qcom,geni-debug-uart";
++		reg = <0x04a90000 0x4000>;
++		clocks = <&gcc GCC_QUPV3_WRAP0_S4_CLK>;
++		clock-names = "se";
++		interrupts = <GIC_SPI 331 IRQ_TYPE_LEVEL_HIGH>;
++		pinctrl-0 = <&qup_uart4_default>;
++		pinctrl-1 = <&qup_uart4_sleep>;
++		pinctrl-names = "default", "sleep";
++	};
++};
++
++&rpm_requests {
++	/*
++	 * Only the four UFS rails are here. The values are the stock
++	 * values. Do not add L12 or L18 here: they supply the display path.
++	 */
++	regulators-0 {
++		compatible = "qcom,rpm-pm6125-regulators";
++
++		vreg_l4a: l4 {
++			regulator-min-microvolt = <872000>;
++			regulator-max-microvolt = <976000>;
++			regulator-allow-set-load;
++		};
++
++		vreg_l10a: l10 {
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1896000>;
++			regulator-allow-set-load;
++		};
++
++		vreg_l11a: l11 {
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1952000>;
++			regulator-allow-set-load;
++		};
++
++		vreg_l24a: l24 {
++			regulator-min-microvolt = <2944000>;
++			regulator-max-microvolt = <3304000>;
++			regulator-allow-set-load;
++		};
++	};
++};
++
++&{/soc@0} {
++	/* D30: stock bark time is 15 s. SPI 3 is the bark interrupt. */
++	watchdog@f017000 {
++		compatible = "qcom,apss-wdt-sm6125", "qcom,kpss-wdt";
++		reg = <0x0f017000 0x1000>;
++		interrupts = <GIC_SPI 3 IRQ_TYPE_EDGE_RISING>;
++		clocks = <&sleep_clk>;
++		timeout-sec = <15>;
++	};
++};
++
++&tlmm {
++	/* Stock "qupv3_se4_2uart_active" and "qupv3_se4_2uart_sleep". */
++	qup_uart4_default: qup-uart4-default-state {
++		pins = "gpio16", "gpio17";
++		function = "qup04";
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	qup_uart4_sleep: qup-uart4-sleep-state {
++		pins = "gpio16", "gpio17";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-pull-down;
++	};
++};
++
++&ufs_mem_hc {
++	vcc-supply = <&vreg_l24a>;
++	vcc-max-microamp = <600000>;
++	vccq2-supply = <&vreg_l11a>;
++	vccq2-max-microamp = <600000>;
++	status = "okay";
++};
++
++&ufs_mem_phy {
++	vdda-phy-supply = <&vreg_l4a>;
++	vdda-pll-supply = <&vreg_l10a>;
++	status = "okay";
++};
+-- 
+2.43.0
+

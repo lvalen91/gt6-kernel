@@ -1,0 +1,791 @@
+### FILE 01_i2c_pmic/consumers_by_function.tsv  (13 lines)
+    columns: C1=function | C2=depends_on_pm8008 [FROZEN] | C3=claim | C4=label [FROZEN] | C5=evidence | C6=command_id [FROZEN]
+L2	id=camera (CCI sensor camera@1, cci-master 1, pinctrl cam_sensor_pr2000_*)
+  C3	camera@1 takes cam_vana=L3P 2.8 V, cam_vdig=L2P 1.104 V, cam_vaf=L5P 2.8 V. cam_vio comes from L12A (PM6125) at 1.8 V.
+L3	id=camera (CCI sensor camera@2, cci-master 0, pinctrl cam_sensor_rear_*)
+  C3	camera@2 takes the same three PM8008 LDOs as camera@1.
+L4	id=camera actuators actuator@0 / actuator@1
+  C3	Both actuators reference L5P but have status "disable".
+L5	id=camera driver binding
+  C3	Driver qcom,camera bound to camera@1 and camera@2 at capture time.
+L6	id=camera rails state at capture
+  C3	All PM8008 LDOs were disabled with users=0 at capture time. No camera stream ran at that moment (INFERENCE).
+L7	id=display panel / LCDB
+  C3	PM8008 has no LCDB node. No display node references a pm8008 phandle.
+  C5	C06 phandle grep; C32 lcdb grep (no LCDB node in DTs)
+L8	id=backlight
+  C3	PM8008 has no LPG/PWM node. The only kernel LPG node is pm6125@1 qcom,pwms@b300 (status disabled).
+L9	id=LT8911EXB eDP bridge (0-0029)
+  C3	LT8911EXB is on the same I2C bus 0 (qupv3_se1). Its node has no supply properties.
+L10	id=touch
+  C3	Touch controllers are on bus 1 (1-0014, 1-0038). No pm8008 phandle in any touch node.
+L11	id=audio
+  C3	No audio node references a pm8008 phandle. No vendor audio module contains a pm8008 string.
+  C5	C06; C26 (grep rc=1 over vendor_fs/lib/modules/*.ko)
+L12	id=USB / charger / power_supply
+  C3	PM8008 has no charger or BMS node. /sys/class/power_supply is empty at runtime.
+L13	id=haptics / flash
+  C3	No haptics or flash child under pm8008. Camera flash nodes use other drivers (qcom,camera-flash, qcom,camera-gpio-flash).
+### FILE 01_i2c_pmic/dt_nodes.tsv  (41 lines)
+    columns: C1=node_path [FROZEN] | C2=label [FROZEN] | C3=property [FROZEN] | C4=value [FROZEN] | C5=decoded | C6=file:line [FROZEN] | C7=label_class [FROZEN] | C8=command_id [FROZEN]
+L2	id=/soc/i2c@4a84000
+  C5	parent I2C bus; runtime bus number i2c-0
+L4	id=/soc/i2c@4a84000
+  C5	GIC SPI 328
+L7	id=/soc/i2c@4a84000
+  C5	bus pin states (not decoded in this item)
+L11	id=/soc/i2c@4a84000/qcom,pm8008@8
+  C5	node has no summary IRQ and is not an interrupt controller; inherits root interrupt-parent <0x01> = qcom,mpm-gic (#interrupt-cells 3)
+L14	id=.../qcom,pm8008@8/qcom,pm8008-chip@900
+  C5	MISC peripheral base 0x0900
+L15	id=.../qcom,pm8008@8/qcom,pm8008-chip@900
+  C5	pm8008_active = TLMM gpio49, function gpio, bias-pull-up, output-high, 2 mA
+L16	id=.../qcom,pm8008-chip@900/qcom,pm8008-chip-en
+  C5	chip-enable regulator, phandle 0xa8
+L17	id=.../qcom,pm8008@8/qcom,revid@100
+  C5	REVID peripheral base 0x0100; no subtype property in DT (subtype is read from hardware)
+L19	id=.../qcom,pm8008@8/pinctrl@c000
+  C5	2 GPIO peripherals (0xc000, 0xc100)
+L20	id=.../qcom,pm8008@8/pinctrl@c000
+  C5	4-cell tuples (sid, periph 0xc0/0xc1, irq, type); parent resolves to 3-cell mpm-gic because pm8008_8 has no interrupt-controller
+L23	id=.../pinctrl@c000/gpio1_active/pm8008_gpio1_active
+  C5	empty pin state
+L26	id=/soc/i2c@4a84000/qcom,pm8008@9
+  C5	pm8008_gpio1_active (empty state on PM8008 GPIO1)
+L27	id=/soc/i2c@4a84000/qcom,pm8008@9
+  C5	no IRQ
+L29	id=.../qcom,pm8008@9/qcom,pm8008-regulator
+  C5	PM8008_EN (pm8008-chip-en)
+L30	id=.../qcom,pm8008@9/qcom,pm8008-regulator
+  C5	S6A pm6125_s6 RPM SMPS (936000-1421000 uV)
+L31	id=.../qcom,pm8008@9/qcom,pm8008-regulator
+  C5	driver knows these supply names (vmlinux off 0x18ddaad); DT gives none
+L37	id=.../qcom,pm8008-regulator/qcom,pm8008-l6@4400
+  C5	0x4500; unit address @4400 does not match reg
+L38	id=.../qcom,pm8008-regulator/qcom,pm8008-l7@4400
+  C5	0x4600; unit address @4400 does not match reg
+L39	id=/__symbols__
+  C5	labels confirm the node paths above
+L40	id=/soc/i2c@4a84000 (same bus)
+  C5	co-resident on bus 0; no supply properties
+L41	id=ov2.dts (overlay entry 2)
+  C5	overlay does not change the pm8008 nodes; it only references L2P/L3P/L5P
+### FILE 01_i2c_pmic/feeds_next_items.tsv  (6 lines)
+    columns: C1=next_item | C2=what this item gives | C3=label [FROZEN] | C4=evidence | C5=command_id [FROZEN]
+L2	id=step 2 display rails
+  C2	Nothing. PM8008 supplies no display node. Display rails come from PM6125 (XBL disp_prim: ldo18, smps5) and TLMM GPIO 84.
+  C4	C06 phandle grep; firmware/xbl_displaydxe/gpio_power_sequence.tsv:4,7
+L3	id=step 3 backlight
+  C2	Nothing. PM8008 has no PWM/LPG and only 2 GPIOs. Backlight enable "PMIC device 1 GPIO6" is on another PMIC. Kernel LPG node is pm6125@1 pwms@b300 (inputs/base_dtb0.dts:4794, disabled).
+L4	id=step 6 ADC / watchdog
+  C2	Nothing. PM8008 has no ADC, temp-alarm or watchdog node in the stock DT.
+L5	id=camss camera rails
+  C2	L2P pm8008_l2 1.104 V = cam_vdig; L3P pm8008_l3 2.8 V = cam_vana; L5P pm8008_l5 2.8 V = cam_vaf, for camera@1 and camera@2. Parent of L1/L2 = S6A (PM6125 S6). PM8008 reset = TLMM gpio49 high. I2C bus 0 (qupv3_se1, 100 kHz) must be up before camera probe.
+L6	id=LT8911 driver supplies
+  C2	No supply. LT8911EXB (0x29) shares I2C bus 0 with PM8008 (0x08/0x09). Bus pinctrl/clock setup is common.
+### FILE 01_i2c_pmic/method.tsv  (53 lines)
+    columns: C1=command_id [FROZEN] | C2=command [FROZEN] | C3=exit_code [FROZEN] | C4=output_path [FROZEN] | C5=note
+L13	id=C12
+  C5	FAILED: stalled, stopped; replaced by C44
+L31	id=C26
+  C5	rc=1: no match (absence result)
+L41	id=C36
+  C5	rc=1: no match (absence result)
+L46	id=C41
+  C5	rc=1: no match (absence result)
+### FILE 01_i2c_pmic/part_identity.tsv  (15 lines)
+    columns: C1=claim | C2=label [FROZEN] | C3=evidence | C4=command_id [FROZEN]
+L2	id=The part at I2C 0-0008/0-0009 is a Qualcomm PM8008 (I2C companion LDO PMIC, 7 LDOs, 2 GPIOs).
+  C1	The part at I2C 0-0008/0-0009 is a Qualcomm PM8008 (I2C companion LDO PMIC, 7 LDOs, 2 GPIOs).
+  C3	DT node names/labels pm8008_8, pm8008_9 (inputs/base_dtb0.dts:5565, 5608); revid boot line "PMIC@SID0: PM8008 v1.0 options: 0, 0, 0, 0" (captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:504, sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7; same line in captures/aucar_runtime/field_slotA_20261210_133352/dmesg.txt:504, sha256 1bf25e49d551802a1bdbc3d3e2ba823b8ea369578bc116fc5f151acf6193ae98)
+L3	id=The dmesg build matches the analysed kernel: "Linux version 4.14.190-perf ... #54 SMP PREEMPT Tue Jan 13 17:26:28 CST 2026".
+  C1	The dmesg build matches the analysed kernel: "Linux version 4.14.190-perf ... #54 SMP PREEMPT Tue Jan 13 17:26:28 CST 2026".
+L4	id=Revision of the part is v1.0 (major 1, minor 0).
+  C1	Revision of the part is v1.0 (major 1, minor 0).
+  C3	same dmesg line :504
+L5	id=The revid driver name table maps subtype index 0x2c to "PM8008" and 0x2d to "PM6125"; no other index maps to "PM8008".
+  C1	The revid driver name table maps subtype index 0x2c to "PM8008" and 0x2d to "PM6125"; no other index maps to "PM8008".
+  C3	vmlinux pmic_names VA 0xffffff8009618240 (file off 0x1598480); entry 0x2c at VA 0xffffff80096183a0 (off 0x15985e0) -> RELA target 0xffffff8009a726b9 (off 0x19f28f9) "PM8008"; vmlinux sha256 677aef07...1c04
+L6	id=The PMIC_SUBTYPE register (0x0105 on 0-0008) held 0x2c at boot.
+  C1	The PMIC_SUBTYPE register (0x0105 on 0-0008) held 0x2c at boot.
+  C3	derived from the revid name "PM8008" printed from pmic_names[subtype] (C21) and the dmesg line (C45); no direct register dump of 0x0105 exists
+L7	id=The DT gives no PMIC subtype value. The revid node holds only compatible and reg.
+  C1	The DT gives no PMIC subtype value. The revid node holds only compatible and reg.
+L8	id=The revid driver bound to the PM8008 revid node.
+  C1	The revid driver bound to the PM8008 revid node.
+L9	id=The runtime regmap dumps of 0-0008 and 0-0009 do not include the REVID peripheral. They show only registers 0x0000-0x0027, all 0x00 (dump truncated by head -40).
+  C1	The runtime regmap dumps of 0-0008 and 0-0009 do not include the REVID peripheral. They show only registers 0x0000-0x0027, all 0x00 (dump truncated by head -40).
+L10	id=Both I2C clients bind to driver i2c_pmic and show as UU in i2cdetect on bus 0.
+  C1	Both I2C clients bind to driver i2c_pmic and show as UU in i2cdetect on bus 0.
+L11	id=i2c_pmic probe reported success twice (one per client).
+  C1	i2c_pmic probe reported success twice (one per client).
+L12	id=i2c_pmic regmap uses 16-bit register addresses and 8-bit values; max_register 0xffff.
+  C1	i2c_pmic regmap uses 16-bit register addresses and 8-bit values; max_register 0xffff.
+  C3	i2c_pmic_regmap_config VA 0xffffff800a0f75a8: +0x08=0x10, +0x14=0x08, +0x64=0xffff
+L13	id=The part is not PMI632, PM6125, SMB1355 or another SPMI PMIC. SPMI bus shows only pm6125@0 and pm6125@1.
+  C1	The part is not PMI632, PM6125, SMB1355 or another SPMI PMIC. SPMI bus shows only pm6125@0 and pm6125@1.
+L14	id=The PM6125 at SPMI SID0 is a separate part: "PMIC@SID0: PM6125 v1.1".
+  C1	The PM6125 at SPMI SID0 is a separate part: "PMIC@SID0: PM6125 v1.1".
+L15	id=Hardware reset voltages read back at boot: L2 1200000 uV, L5 1800000 uV, L6 2800000 uV, L7 2800000 uV (kernel then forces DT ranges). L1, L3, L4 boot values were in range (no message).
+  C1	Hardware reset voltages read back at boot: L2 1200000 uV, L5 1800000 uV, L6 2800000 uV, L7 2800000 uV (kernel then forces DT ranges). L1, L3, L4 boot values were in range (no message).
+### FILE 01_i2c_pmic/resources.tsv  (16 lines)
+    columns: C1=resource | C2=type | C3=value/config | C4=provider node file:line | C5=consumers file:line | C6=driver in vmlinux | C7=evidence | C8=label [FROZEN] | C9=command_id [FROZEN]
+L2	id=pm8008_l1 (L1P)
+  C2	LDO regulator
+  C3	528000-1200000 uV; min-dropout 100000 uV; hpm-min-load 10000 uA; reg 0x4000; parent vdd_l1_l2 = S6A pm6125_s6
+  C5	none (grep for phandle 0x254 and label L1P: no consumer)
+  C6	pm8008-regulator driver: of_match pm8008_regulator_match_table VA 0xffffff800958bff8 'qcom,pm8008-regulator'; probe pm8008_regulator_probe 0xffffff800862c548 (kallsyms_54.map:19467)
+  C7	DT; runtime 08_regulators.txt:49 disabled, users=0
+L3	id=pm8008_l2 (L2P)
+  C2	LDO regulator
+  C3	528000-1104000 uV; dropout 100000 uV; hpm 10000 uA; reg 0x4100; parent S6A
+  C5	inputs/ov2.dts:5228 camera@1 cam_vdig (1104000 uV, op 105000 uA); inputs/ov2.dts:5264 camera@2 cam_vdig (same)
+  C6	pm8008-regulator driver: of_match pm8008_regulator_match_table VA 0xffffff800958bff8 'qcom,pm8008-regulator'; probe pm8008_regulator_probe 0xffffff800862c548 (kallsyms_54.map:19467); consumer msm_sensor_driver_probe 0xffffff8008bacb98 (msm_sensor_driver_dt_match 'qcom,camera')
+  C7	DT; runtime 08_regulators.txt:50 disabled, users=0
+L4	id=pm8008_l3 (L3P)
+  C2	LDO regulator
+  C3	2800000 uV fixed; dropout 200000 uV; hpm 10000 uA; reg 0x4200; parent vdd_l3_l4 not in DT
+  C5	inputs/ov2.dts:5227 camera@1 cam_vana (2800000 uV, op 80000 uA); inputs/ov2.dts:5263 camera@2 cam_vana
+  C6	pm8008-regulator driver: of_match pm8008_regulator_match_table VA 0xffffff800958bff8 'qcom,pm8008-regulator'; probe pm8008_regulator_probe 0xffffff800862c548 (kallsyms_54.map:19467); msm_sensor_driver_probe
+  C7	DT; runtime 08_regulators.txt:51
+L5	id=pm8008_l4 (L4P)
+  C2	LDO regulator
+  C3	2800000 uV fixed; dropout 200000 uV; hpm 10000 uA; reg 0x4300
+  C6	pm8008-regulator driver: of_match pm8008_regulator_match_table VA 0xffffff800958bff8 'qcom,pm8008-regulator'; probe pm8008_regulator_probe 0xffffff800862c548 (kallsyms_54.map:19467)
+L6	id=pm8008_l5 (L5P)
+  C2	LDO regulator
+  C3	2800000 uV fixed; dropout 300000 uV; hpm 10000 uA; reg 0x4400; parent vdd_l5 not in DT
+  C5	inputs/ov2.dts:5230 camera@1 cam_vaf (op 100000 uA); inputs/ov2.dts:5266 camera@2 cam_vaf; inputs/ov2.dts:5196 actuator@0 and inputs/ov2.dts:5210 actuator@1 cam_vaf (both status "disable")
+  C6	pm8008-regulator driver: of_match pm8008_regulator_match_table VA 0xffffff800958bff8 'qcom,pm8008-regulator'; probe pm8008_regulator_probe 0xffffff800862c548 (kallsyms_54.map:19467); msm_sensor_driver_probe; actuator driver not checked
+  C7	DT; runtime 08_regulators.txt:53
+L7	id=pm8008_l6 (L6P)
+  C2	LDO regulator
+  C3	3000000 uV fixed; dropout 300000 uV; hpm 10000 uA; reg 0x4500 (node name @4400)
+  C6	pm8008-regulator driver: of_match pm8008_regulator_match_table VA 0xffffff800958bff8 'qcom,pm8008-regulator'; probe pm8008_regulator_probe 0xffffff800862c548 (kallsyms_54.map:19467)
+L8	id=pm8008_l7 (L7P)
+  C2	LDO regulator
+  C3	3000000 uV fixed; dropout 300000 uV; hpm 10000 uA; reg 0x4600 (node name @4400)
+  C6	pm8008-regulator driver: of_match pm8008_regulator_match_table VA 0xffffff800958bff8 'qcom,pm8008-regulator'; probe pm8008_regulator_probe 0xffffff800862c548 (kallsyms_54.map:19467)
+L9	id=pm8008-chip-en (PM8008_EN)
+  C2	enable regulator (MISC 0x900)
+  C3	no voltage; kernel disables it at late init when no user holds it ("pm8008-chip-en: disabling")
+  C5	inputs/base_dtb0.dts:5619 pm8008_regulators pm8008_en-supply
+  C6	pm8008-chip driver: pm8008_chip_match_table VA 0xffffff800958c230; probe pm8008_chip_probe 0xffffff800862d798 (kallsyms:19478); ops pm8008_enable_reg_ops 0xffffff800a0b5450
+L10	id=PM8008 GPIO1
+  C2	PMIC GPIO
+  C3	runtime: in, vin-1, pull-down 10 uA, low; DT pin state pm8008_gpio1_active is empty
+  C5	inputs/base_dtb0.dts:5614 pm8008_9 pinctrl-0 (empty state, no electrical effect)
+  C6	pinctrl-spmi-gpio: pmic_gpio_of_match VA 0xffffff800956cef8 entry 4 'qcom,spmi-gpio'; pmic_gpio_probe 0xffffff800852f480
+L11	id=PM8008 GPIO2
+  C2	PMIC GPIO
+  C3	runtime: in, vin-1, no pull, reads high
+L12	id=PM8008 GPIO IRQs
+  C3	pm8008_gpio1 periph 0xc0, pm8008_gpio2 periph 0xc1; no interrupt-controller on pm8008_8 so parent is mpm-gic
+  C6	i2c_pmic irq chip exists (i2c_pmic_irq_chip VA 0xffffff800a0f7680) but DT gives no client IRQ
+  C7	24_interrupts.txt: no i2c_pmic/pm8008 entry (grep rc=1)
+L13	id=PM8008 summary IRQ (i2c client IRQ)
+  C3	absent in DT for both clients
+  C6	i2c_pmic_irq_handler 0xffffff80088b8870 (unused when no IRQ: INFERENCE)
+  C7	grep rc=1 in 24_interrupts.txt
+L14	id=PM8008 reset/enable line
+  C2	TLMM GPIO 49 (SoC side)
+  C3	pinctrl pm8008_active: gpio49, func gpio, pull-up, output-high, 2 mA; applied by pm8008-chip probe
+  C4	inputs/base_dtb0.dts:8356-8370 (consumer pinctrl-0 at inputs/base_dtb0.dts:5576)
+  C7	23_gpio_pinctrl.txt:214 "pin 49 ... qcom,pm8008-chip@900 ... function gpio"
+L15	id=REVID
+  C2	identification peripheral 0x0100
+  C5	none (no qcom,pmic-revid phandle to it)
+  C6	qpnp-revid: qpnp_revid_match_table VA 0xffffff80096180b0; qpnp_revid_probe 0xffffff8008d1e400
+L16	id=LPG/PWM, LCDB, flash, haptics, charger, BMS, temp-alarm, ADC
+  C3	not present: no such child nodes under pm8008_8 or pm8008_9
+  C7	full node dump C02/C03; grep for lcdb/lpg in DTs: only pm6125@1 pwms@b300 (inputs/base_dtb0.dts:4794-4797, status disabled)
+### FILE 01_i2c_pmic/upstream_candidates.tsv  (11 lines)
+    columns: C1=downstream_item | C2=upstream_candidate (6.18) | C3=claim | C4=label [FROZEN] | C5=status | C6=evidence | C7=command_id [FROZEN]
+L2	id=qcom,i2c-pmic @0x08 + @0x09 (two DT nodes)
+  C3	Upstream describes PM8008 as one node at reg 0x8. The driver creates the second client (0x9) itself. Two downstream nodes become one upstream node.
+  C5	needs verification against the ACK tree / v6.18 source
+  C6	model knowledge; downstream nodes inputs/base_dtb0.dts:5565, 5608
+L3	id=qcom,pm8008-regulator (L1-L7)
+  C2	drivers/regulator/qcom-pm8008-regulator.c, "regulators" subnode of the qcom,pm8008 node
+  C3	Upstream regulator names ldo1..ldo7. Supplies vdd-l1-l2, vdd-l3-l4, vdd-l5, vdd-l6, vdd-l7 (hyphen names).
+  C5	needs verification against the ACK tree / v6.18 source
+  C6	downstream supply names in vmlinux off 0x18ddaad-0x18ddb15
+L4	id=vdd_l1_l2-supply = S6A (RPM SMD regulator)
+  C2	upstream qcom,rpm-sm6125-regulators (SMD RPM) s6 or equivalent
+  C3	Upstream SM6125 RPM regulator node must supply vdd-l1-l2. vdd-l3-l4, vdd-l5, vdd-l6, vdd-l7 sources are UNKNOWN (absent in stock DT).
+  C5	needs verification against the ACK tree / v6.18 source
+L5	id=qcom,pm8008-chip / pm8008-chip-en (MISC 0x900)
+  C2	no separate node upstream; chip enable handled inside qcom-pm8008 MFD / regulator
+  C3	Upstream has no "qcom,pm8008-chip" compatible.
+  C5	needs verification against the ACK tree / v6.18 source
+L6	id=TLMM gpio49 output-high (pm8008_active)
+  C2	reset-gpios = <&tlmm 49 GPIO_ACTIVE_LOW> on the qcom,pm8008 node
+  C3	Upstream binding has a reset-gpios property. Polarity of gpio49 is INFERENCE (stock drives it high).
+  C5	needs verification against the ACK tree / v6.18 source
+L7	id=qcom,spmi-gpio @0xc000 (2 GPIOs)
+  C2	"qcom,pm8008-gpio" in pinctrl-spmi-gpio, as a child or gpio-controller of the pm8008 MFD
+  C3	Upstream PM8008 GPIO support exists in pinctrl-spmi-gpio.
+  C5	needs verification against the ACK tree / v6.18 source
+L8	id=summary interrupt
+  C2	interrupts property on qcom,pm8008 node (TLMM line); interrupt-controller with #interrupt-cells
+  C3	Stock DT has no PM8008 IRQ line. The TLMM pin for PM8008 INT is UNKNOWN. Upstream binding may require interrupts.
+  C5	needs verification against the ACK tree / v6.18 source
+L9	id=qcom,qpnp-revid
+  C2	none upstream (no revid driver)
+  C3	Identity check is not needed upstream.
+  C5	needs verification against the ACK tree / v6.18 source
+L10	id=temp-alarm (not in stock DT)
+  C2	qcom,spmi-temp-alarm child of qcom,pm8008 (upstream PM8008 binding has one)
+  C3	Optional. Stock DT has none.
+  C5	needs verification against the ACK tree / v6.18 source
+L11	id=camera consumers (msm_sensor qcom,camera)
+  C2	upstream camss + sensor driver per sensor (sensor identity outside this item)
+  C3	Upstream sensor nodes must name avdd/dvdd/vaf supplies from the PM8008 ldo2/ldo3/ldo5 nodes.
+  C5	needs verification against the ACK tree / v6.18 source
+### FILE 01_i2c_pmic/xbl_crosscheck.tsv  (8 lines)
+    columns: C1=claim | C2=label [FROZEN] | C3=evidence | C4=command_id [FROZEN]
+L2	id=XBL PmicDxe (pe_03fe704.efi, sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) has no "pm8008" or "8008" string (ASCII and UTF-16LE).
+  C1	XBL PmicDxe (pe_03fe704.efi, sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) has no "pm8008" or "8008" string (ASCII and UTF-16LE).
+  C3	scratchpad/re/gpio124/pe_*.efi, 72 files; xbl_dxe_fv.bin sha256 23fcd241bcd031049c98183d8c4a9f3f9d06f75096d92fc69d65f607d517036b; rc 0, 0 hits
+L3	id=XBL PmicDxe has no "i2c" string. Its access strings name SPMI only ("SPMI API read Failure").
+  C1	XBL PmicDxe has no "i2c" string. Its access strings name SPMI only ("SPMI API read Failure").
+  C3	pe_03fe704.efi off 0x18f21
+L4	id=XBL DXE does not configure PM8008. PM8008 LDOs are first set by the kernel (dmesg "Bringing ... into ..." lines).
+  C1	XBL DXE does not configure PM8008. PM8008 LDOs are first set by the kernel (dmesg "Bringing ... into ..." lines).
+  C3	C29-C31 absence + 14_dmesg.txt:506-509; XBL SEC/loader stages were not searched
+L5	id=XBL DisplayDxe "PMIC device 1 GPIO index 5 (GPIO6)" for backlight enable is not on PM8008. PM8008 has only 2 GPIOs.
+  C1	XBL DisplayDxe "PMIC device 1 GPIO index 5 (GPIO6)" for backlight enable is not on PM8008. PM8008 has only 2 GPIOs.
+L6	id=XBL DisplayDxe "PMIC device 1 LCDB" (+/-5.5 V, conditional) is not on PM8008. PM8008 has no LCDB peripheral in DT, and PmicDxe LCDB code (pm_lcdb.c) uses SPMI.
+  C1	XBL DisplayDxe "PMIC device 1 LCDB" (+/-5.5 V, conditional) is not on PM8008. PM8008 has no LCDB peripheral in DT, and PmicDxe LCDB code (pm_lcdb.c) uses SPMI.
+  C3	firmware/xbl_displaydxe/gpio_power_sequence.tsv:G.12 (line 14); pe_03fe704.efi strings pm_lcdb.c, pm_lcdb_driver.c
+L7	id=XBL DisplayDxe NPA disp_prim rails (PMIC A ldo18, smps5) are PM6125 rails, not PM8008.
+  C1	XBL DisplayDxe NPA disp_prim rails (PMIC A ldo18, smps5) are PM6125 rails, not PM8008.
+L8	id=Which part XBL calls "PMIC device 1" (PM6125 SID1 or another PMIC) is not resolved by this item.
+  C1	Which part XBL calls "PMIC device 1" (PM6125 SID1 or another PMIC) is not resolved by this item.
+  C3	runtime SPMI shows SIDs 0 and 1 only (07_spmi_pmic.txt:4-9)
+### FILE 02_display_rails/feeds_next_items.tsv  (8 lines)
+    columns: C1=next item | C2=what this item gives | C3=label [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=step 3 backlight
+  C2	TLMM 97 = bklight-en (kernel: 1 after reset, 0 at power-off; XBL: HIGH, then LOW/HIGH in the LT8911 path). PWM = &pm6125_pwm channel 0, period 100 us, levels 1..4095, default 102. XBL: PMIC device 1 GPIO index 5 config and PWM duty 50 % of 511.
+  C4	inputs/ov2.dts:253-258, 260; gpio_actions.tsv TLMM 97; firmware/xbl_displaydxe/gpio_power_sequence.tsv:33-36
+L3	id=step 6 ADC
+  C2	Nothing found in this step. A display-rail ADC channel search was NOT RUN.
+L4	id=LT8911 driver supplies
+  C2	Stock node lt8911exb@29 on i2c@4a84000 (qupv3_se1) has no supply and no GPIO. Power candidates: TLMM 84 LDO enable (HIGH), L12A 1.8 V (INFERENCE), PM6125 GPIO2 dp_power (HIGH, function UNKNOWN), TLMM 95 (XBL HIGH, function UNKNOWN). Reset candidate: TLMM 90. Kernel bridge init runs only from dsi_panel_post_enable and skips the first call.
+  C4	inputs/base_dtb0.dts:5695-5700; gpio_actions.tsv; power_sequence.tsv K07
+L5	id=GPU rails
+  C2	pm6125_s5_level (MX) is shared by the DSI PHY and gpucc vdd_mx. An MX vote change for the GPU also changes the DSI PHY rail.
+L6	id=camss rails
+  C2	L18A 1.232 V (kernel request) is shared by DSI vdda and CSID 0-3 qcom,mipi-csi-vdd-supply. L12A 1.8 V is panel vddio and camera cam_vio.
+L7	id=UFS / storage
+  C2	L18A also feeds the UFS ref-clk pad (1.2-1.232 V, 100 uA). L18 must stay on while UFS is on.
+L8	id=runtime GPIO level evidence
+  C2	The hwscan TLMM lines show the mux function, not the level. The claim "TLMM 84/90/95/97 read low" has no support. A new level capture is required.
+  C4	gpio_actions.tsv last row
+### FILE 02_display_rails/gpio_actions.tsv  (10 lines)
+    columns: C1=gpio | C2=stock kernel action / timing / address | C3=XBL action / address | C4=runtime level | C5=decision for 6.18 | C6=label [FROZEN] | C7=evidence | C8=command id [FROZEN]
+L2	id=TLMM 84 (qcom,platform-LDO17285v-en-gpio_evk)
+  C2	Parse: of_get_named_gpio -> panel+0x4fc (0xffffff800879d3f4-0xffffff800879d410). Request label LDO285_gpio_evk (0xffffff800879e2b8-0xffffff800879e2cc). dsi_panel_power_on: gpiod_direction_output_raw(84, 1) at 0xffffff80087a0010-0xffffff80087a0024, after vddio (20 ms) + lab + ibb (20 ms) and pinctrl panel_active, before the reset sequence, no delay. Power-off (0xffffff80087a1580): not driven (only panel+0x4f8 is set 0). The non-evk property is absent: rc=-2.
+  C3	Power-up: ConfigGpio out, pull-up, 8 mA (0x1a54c), GpioOut HIGH (0x1a560), 10 ms after the disp_prim request.
+  C4	UNKNOWN level. Capture shows out, function 0, 8 mA, pull-up; requested by 400000.pinctrl:84. The number after out is the mux function, not the level.
+  C5	Drive HIGH from boot and keep HIGH. Use a regulator-fixed with gpio enable (enable-active-high, regulator-boot-on) or a gpio-hog output-high. INFERENCE: the name says it enables an external LDO.
+  C7	inputs/ov2.dts:261; A05 rc=1; inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) (addresses in column 2, of_utils+0x68 = of_get_named_gpio via RELA at 0xffffff80095a97b0); captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):399; firmware/xbl_displaydxe/gpio_power_sequence.tsv:7-8; captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt:88, 249; format decode inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) msm_gpio_dbg_show 0xffffff800852caec-0xffffff800852cb38
+L3	id=TLMM 90 (qcom,platform-reset-gpio)
+  C2	Parse panel+0x4ec (0xffffff800879d440-0xffffff800879d458). Request label reset_gpio. Power-on: pinctrl panel_active (gpio90 func gpio, 8 mA, bias-disable) at 0xffffff80087a00d0; direction_output(seq[0]=1) at 0xffffff80087a009c-0xffffff80087a00b4; loop set_raw_value + usleep_range(ms*1000, ms*1000+100) at 0xffffff80087a0148-0xffffff80087a0184: 1, 200 ms, 0, 200 ms, 1, 50 ms. Power-off: set 0 at 0xffffff80087a15ec-0xffffff80087a1600, then pinctrl panel_suspend (2 mA, pull-down).
+  C3	Detect: HIGH, 1000 us, LOW, 10 us, HIGH, 10 ms (G.14-G.17). SetMode XML reset: HIGH, 10 ms, LOW, 10 us, HIGH, 10 ms (G.30). LT8911 path: LOW (0x829c), then 97 LOW/HIGH, 50 ms, HIGH (0x8364), 50 ms (G.37-G.42).
+  C4	UNKNOWN level. Capture shows out, function 0, 8 mA, pull-up. This is the XBL configuration, not the kernel panel_active bias-disable.
+  C5	Use as the LT8911EXB reset line (active low, normal state HIGH). Do not pulse it at probe while the splash is live. INFERENCE: XBL pulses it just before init_lt8911exb.
+  C7	inputs/ov2.dts:249, 259; inputs/base_dtb0.dts:7617-7645; inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) (column 2); captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):400; firmware/xbl_displaydxe/gpio_power_sequence.tsv:16-19, 32, 39-44; firmware/xbl_displaydxe/compare_with_kernel.tsv:22; captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt:94, 255
+L4	id=TLMM 95
+  C2	No action. No DT property references it. Not requested at runtime.
+  C3	Chip select (ScreenChip 0): ConfigGpio out, pull-up, 8 mA (0x83f8), GpioOut HIGH (0x8424), after the 3000 ms delay and before the LT8911 I2C probe.
+  C4	UNKNOWN level. Capture shows out, function 0, 8 mA, pull-up (= XBL configuration); GPIO UNCLAIMED.
+  C5	Leave alone: do not reference it and do not reconfigure it. Function UNKNOWN. A gpio-hog output-high is an option only after a hardware check.
+  C7	D32 (grep for 0x5f gpio refs, rc=1); firmware/xbl_displaydxe/gpio_power_sequence.tsv:26-27; captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt:99, 260
+L5	id=TLMM 97 (qcom,platform-bklight-en-gpio)
+  C2	Parse panel+0x4b8 (0xffffff800879d8e4-0xffffff800879d8f4). Request label bklt_en_gpio. Power-on: direction_output 1 at 0xffffff80087a018c-0xffffff80087a01a0, after the reset sequence. Power-off: set 0 at 0xffffff80087a15bc-0xffffff80087a15d0. Error path: set 0 at 0xffffff80087a0254-0xffffff80087a0268.
+  C3	Power-up: out, pull-up, 8 mA, HIGH (0x1a574, 0x1a590). LT8911 path: LOW (0x82fc), HIGH (0x8330), 50 ms.
+  C4	UNKNOWN level. Capture shows out, function 0, 8 mA, pull-up; requested by 400000.pinctrl:97.
+  C5	Use as backlight enable (active high), for example enable-gpios of a pwm-backlight node. Detail goes to step 3.
+  C7	inputs/ov2.dts:260; inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) (column 2); firmware/xbl_displaydxe/gpio_power_sequence.tsv:9-10, 41-43; captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt:101, 262
+L6	id=PM6125 GPIO2 (qcom,dp-power-pmic-gpio = <&pm6125_gpios 2 1>, Linux gpio 1272)
+  C2	dsi_display_dev_probe: of_get_named_gpio at 0xffffff8008791928-0xffffff8008791940, gpio_request "dppower" at 0xffffff80087923d0-0xffffff80087923dc, gpiod_direction_output_raw(1) at 0xffffff80087923fc-0xffffff8008792408. The raw call ignores the active-low flag. Pinctrl "default" = dp_power_default (gpio2 normal, output-low) applies before probe (INFERENCE: driver core default state).
+  C3	No call found. DisplayDxe uses the PMIC GPIO protocol only at 0x1a8e0 (device 1, index 5). The power-up and power-down handlers locate it but do not call it.
+  C4	HIGH. Capture shows out, normal, vin-0, pull-up 30 uA, push-pull, high (out_value); owner soc:qcom,dsi-display:1272. dmesg: dp_power=1272, request success.
+  C5	Drive HIGH at boot (gpio-hog output-high in pm6125_gpios, or regulator-fixed enable). Function UNKNOWN (name says DP power).
+  C7	inputs/ov2.dts:5129-5137, 6183-6198; inputs/base_dtb0.dts:4719-4727; inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) (column 2); captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):405-406; captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt:142, 154; format decode inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) pmic_gpio_config_dbg_show 0xffffff80085307d0-0xffffff80085307f8
+L7	id=TLMM 84 non-evk (qcom,platform-LDO17285v-en-gpio)
+  C2	Parsed into panel+0x4f8; absent in DT; rc=-2 logged. Power-on would set it 1 first; power-off sets it 0 first.
+  C5	Nothing to do. The property is absent.
+  C7	A05 rc=1; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):399; inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800879d38c-0xffffff800879d3f0, 0xffffff80087a15a4-0xffffff80087a15b8
+L8	id=TLMM 21 (qcom,platform-te-gpio)
+  C2	Parsed as TE gpio; dmesg says invalid vsync source selection. Video mode does not use TE.
+  C3	ConfigGpio func 1, input, no pull, 2 mA (0x1a5a8).
+  C4	in, function 1, 2 mA, no pull (TE function).
+  C5	Not needed for the video-mode bridge path. Leave alone. INFERENCE.
+  C7	inputs/ov2.dts:5133; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):393; firmware/xbl_displaydxe/gpio_power_sequence.tsv:11; captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt:25
+L9	id=TLMM 86, TLMM 87
+  C2	Not used by the display driver. 87 is the touch reset (owner 1-0014).
+  C3	86 HIGH (LED power, 0x81c0); 87 HIGH (touch reset, 0x1a5d0).
+  C4	out, function 0; 86 8 mA pull-up unclaimed; 87 2 mA pull-up claimed by 1-0014.
+  C5	Out of the display power path. Leave to the LED and touch items.
+L10	id=capture format check (all TLMM rows)
+  C2	msm_gpio_dbg_show prints " %-8s: %-3s %d" with %d = (ctl_reg >> mux_bit) & 7. It reads only the CTL register.
+  C4	gpio4/gpio5 show "in 0 2mA pull up" = the qupv3_se1_i2c_sleep state (function gpio, pull-up). This agrees with the decode.
+  C5	Do not use the hwscan TLMM capture as level evidence. A level capture needs /sys/kernel/debug/gpio of a newer kernel or a register read. NOT RUN.
+  C7	inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800852cae8-0xffffff800852cb38, string 0xffffff8009929eee; captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt:8-9, 169-170; inputs/base_dtb0.dts:6211-6237
+### FILE 02_display_rails/linux618_mapping.tsv  (16 lines)
+    columns: C1=stock item | C2=Linux 6.18 node / property (proposal) | C3=value | C4=claim | C5=label [FROZEN] | C6=status | C7=evidence | C8=command id [FROZEN]
+L2	id=RPM SMD regulators (qcom,rpm-smd-regulator-resource ldoa N)
+  C3	subnodes l12, l18 (names l1..l24, s1..s8 in the upstream PM6125 table)
+  C4	Upstream SMD RPM regulator driver describes PM6125 rails by name.
+  C6	needs ACK-tree verification
+  C7	inputs/base_dtb0.dts:3204-3705 (stock nodes)
+L3	id=pm6125_l18 (ldoa 18)
+  C3	1232000 uV (XBL, kernel DSI, runtime agree)
+  C4	L18 feeds DSI vdda, CSID and UFS ref-clk. Do not let it turn off while UFS runs.
+  C6	needs ACK-tree verification
+L4	id=pm6125_l12 (ldoa 12)
+  C4	L12 is the stock panel vddio and camera cam_vio. Put it on the bridge node as a supply, or mark it regulator-always-on until the bridge driver takes it.
+  C6	needs ACK-tree verification
+L5	id=mdss_dsi0 vdda-1p2-supply
+  C3	1.2 V class supply
+  C4	The upstream DSI controller binding uses vdda-supply for the 1.2 V rail.
+  C6	needs ACK-tree verification
+L6	id=mdss_dsi0 refgen
+  C2	no property
+  C4	Stock refgen resolves to dummy. Nothing to write.
+  C6	needs ACK-tree verification
+  C7	captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):388; A02 rc=1
+L7	id=mdss_dsi_phy0 vdda-0p9 = pm6125_s5_level >= 256
+  C2	&mdss_dsi0_phy: power-domains = <&rpmpd SM6125_VDDMX>; required-opps = <&rpmpd_opp_nom>
+  C3	MX level NOM (256)
+  C4	Upstream SM6125 exposes MX through rpmpd, not a regulator. Whether the 14nm PHY also needs vcca-supply on SM6125 is UNKNOWN.
+  C6	needs ACK-tree verification
+L8	id=mdss_core_gdsc
+  C2	mdss node power-domains = <&dispcc MDSS_GDSC>
+  C4	The display clock controller provides the MDSS GDSC upstream. No proxy vote is needed if the splash handoff keeps it on.
+  C6	needs ACK-tree verification
+L9	id=lab / ibb / LCDB
+  C2	no node
+  C4	Stock kernel uses dummy lab/ibb. XBL does not enable LCDB. No PMI632 on SPMI.
+  C7	A01 rc=1; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):734-735; captures/aucar_runtime/field_20261213_hwscan/hwscan/07_spmi_pmic.txt:8-9
+L10	id=TLMM 84 LDO17285v-en
+  C2	regulator-fixed (e.g. vreg_bridge_ldo) gpio = <&tlmm 84 GPIO_ACTIVE_HIGH>; enable-active-high; regulator-boot-on; or gpio-hog output-high
+  C3	HIGH always
+  C4	Stock kernel drives it high and never drives it low.
+  C6	needs hardware check of the rail
+  C7	gpio_actions.tsv row TLMM 84
+L11	id=TLMM 90 reset
+  C2	LT8911EXB node reset-gpios = <&tlmm 90 GPIO_ACTIVE_LOW>
+  C3	normal state HIGH
+  C4	XBL pulses it before the bridge init.
+  C6	needs ACK-tree verification of the bridge binding
+  C7	gpio_actions.tsv row TLMM 90
+L12	id=TLMM 97 backlight enable
+  C2	pwm-backlight enable-gpios = <&tlmm 97 GPIO_ACTIVE_HIGH>
+  C3	HIGH when the backlight is on
+  C4	Stock kernel sets it after the reset sequence and clears it at power-off.
+  C7	gpio_actions.tsv row TLMM 97
+L13	id=TLMM 95
+  C2	no property
+  C4	Leave alone. Function UNKNOWN.
+  C7	gpio_actions.tsv row TLMM 95
+L14	id=PM6125 GPIO2 dp_power
+  C2	&pm6125_gpios { dp-power-hog { gpio-hog; gpios = <2 GPIO_ACTIVE_HIGH>; output-high; }; }
+  C4	Stock kernel drives it high at probe. Runtime shows high.
+  C6	needs ACK-tree verification (pm6125 gpio cell numbering)
+  C7	gpio_actions.tsv row PM6125 GPIO2
+L15	id=LT8911EXB supplies
+  C2	bridge node supply properties: UNKNOWN
+  C4	The stock node has no supply and no GPIO. The upstream status of an LT8911EXB driver and its supply names in 6.18 is UNKNOWN.
+  C6	needs ACK-tree verification
+L16	id=PM6125 regulator input supplies (vdd_* of the rpm node)
+  C4	The stock DT has no input supply map except parent-supply on L4 (= L7) and L15 (= L10).
+  C6	needs ACK-tree verification
+### FILE 02_display_rails/method.tsv  (73 lines)
+    columns: C1=command id [FROZEN] | C2=command [FROZEN] | C3=exit code [FROZEN] | C4=output path [FROZEN] | C5=note
+L8	id=D07
+  C5	FAILED partly: zsh parsed echo === as a command (error "== not found"); the regulator part ran; replaced by D08
+L16	id=D15
+  C5	FAILED as a search: the pattern matched hex offsets, not string text; replaced by D16
+L17	id=D16
+  C5	first run: FAILED (see second row of this id)
+L18	id=D16
+  C5	first run FAILED (macOS grep has no -P); rerun with the same id and awk; output file holds the rerun
+L21	id=D19
+  C5	input file dsi_panel_get.dis made by: python3 -I bin/dis.py vmlinux54.elf kallsyms_54.map ffffff800879c358 0x1b88
+L23	id=D21
+  C5	input files drv_init.dis (ffffff800879e128 0x578) and post_enable.dis (ffffff80087a1270 0x160) made by bin/dis.py
+L24	id=D22
+  C5	input file dsi_all.dis made by bin/dis.py ffffff8008770000 0x40000
+L37	id=X08
+  C5	first run: FAILED (see second row of this id)
+L38	id=X08
+  C5	first run used a disassembly without skipdata (48 lines only) = FAILED; rerun with skipdata and the same id; output file holds the rerun
+L52	id=A01
+  C5	absence: rc=1 = no match
+L53	id=A02
+  C5	absence: rc=1 = no match
+L54	id=A03
+  C5	absence: rc=1 = no match
+L55	id=A04
+  C5	absence: rc=1 = no match
+L56	id=A05
+  C5	absence: rc=1 = no match
+L57	id=A06
+  C5	absence: rc=0, 0 output lines = no reference to 0xd59e0..0xd59ec
+L58	id=A07
+  C5	absence: rc=1 = no match
+L73	id=NOTE
+  C5	run.sh saves stdout+stderr per id in <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/work_p02/out
+### FILE 02_display_rails/power_sequence.tsv  (28 lines)
+    columns: C1=step | C2=stage | C3=action | C4=rail / gpio / value | C5=delay / timing | C6=claim | C7=label [FROZEN] | C8=evidence | C9=command id [FROZEN]
+L2	id=P01
+  C2	XBL DisplayDxe
+  C3	MDPInit, then MDPPower(on); POWERUP runs for platform type 34 (in mask 0x400000902)
+  C6	DisplayDxe starts power-up from the entry function.
+L3	id=P02
+  C2	XBL DisplayDxe
+  C3	NPA client create "DisplayPrim" on /pmic/client/disp_prim
+  C6	DisplayDxe opens the disp_prim client.
+  C8	firmware/xbl_displaydxe/DisplayDxe.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2, = pe_03125b4.efi) 0x1a484
+L4	id=P03
+  C2	XBL DisplayDxe -> RPM
+  C3	NPA request 1
+  C4	RPM ldoa18 ON, lsmd 4, 1232000 uV; RPM smpa5 ON, ssmd 4, 856000 uV
+  C6	Request 1 selects PAM mode 1 (INFERENCE).
+  C8	firmware/xbl_displaydxe/DisplayDxe.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2, = pe_03125b4.efi) 0x1a520-0x1a528; scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x14eec, +0x14f58
+L5	id=P04
+  C2	XBL DisplayDxe
+  C6	DisplayDxe waits 10 ms after the rail request.
+  C8	firmware/xbl_displaydxe/DisplayDxe.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2, = pe_03125b4.efi) 0x1a52c-0x1a530
+L6	id=P05
+  C2	XBL DisplayDxe
+  C3	TLMM 84 out pull-up 8 mA, HIGH
+  C6	The LDO enable goes high.
+  C8	firmware/xbl_displaydxe/DisplayDxe.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2, = pe_03125b4.efi) 0x1a538-0x1a560
+L7	id=P06
+  C2	XBL DisplayDxe
+  C3	TLMM 97 out pull-up 8 mA, HIGH
+  C6	The backlight enable goes high.
+  C8	firmware/xbl_displaydxe/DisplayDxe.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2, = pe_03125b4.efi) 0x1a564-0x1a590
+L8	id=P07
+  C2	XBL DisplayDxe
+  C3	TLMM 21 TE input; TLMM 87 HIGH
+  C6	TE input and touch reset release.
+  C8	firmware/xbl_displaydxe/DisplayDxe.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2, = pe_03125b4.efi) 0x1a594-0x1a5d0
+L9	id=P08
+  C2	XBL DisplayDxe
+  C3	LCDB enable step
+  C4	not executed
+  C6	The LCDB gate field stays 0.
+  C8	xbl_disp_prim.tsv rows LCDB*
+L10	id=P09
+  C2	XBL DisplayDxe
+  C3	DETECT: DSI init, reset TLMM 90
+  C5	1000 us after HIGH, 10 us after LOW, 10 ms after HIGH
+  C6	First reset pulse.
+L11	id=P10
+  C2	XBL DisplayDxe
+  C3	DSI DCS panel ID read, XML load, chip select
+  C5	3000 ms after I2C open
+  C6	LED power, I2C open, long wait.
+L12	id=P11
+  C2	XBL DisplayDxe
+  C3	TLMM 95 out pull-up 8 mA, HIGH; LT8911EXB I2C probe
+  C5	20 ms between 2 probe tries
+  C6	TLMM 95 goes high before the bridge probe.
+L13	id=P12
+  C2	XBL DisplayDxe SetMode
+  C3	framebuffer, XML reset of TLMM 90
+  C6	Second reset pulse from XML DisplayResetInfo.
+L14	id=P13
+  C2	XBL DisplayDxe SetMode
+  C3	backlight: PMIC device 1 GPIO index 5 config; PWM duty 50 %
+  C6	Backlight path. Detail goes to step 3.
+L15	id=P14
+  C2	XBL DisplayDxe SetMode
+  C3	LT8911 path: probe, TLMM 90 LOW, TLMM 97 LOW, TLMM 97 HIGH, wait, TLMM 90 HIGH, wait
+  C5	50 ms after 97 HIGH; 50 ms after 90 HIGH
+  C6	Bridge reset pulse before init.
+L16	id=P15
+  C2	XBL DisplayDxe SetMode
+  C4	I2C 0x29 register writes, eDP link training
+  C5	500 ms before the first write
+  C6	The eDP video starts here.
+L17	id=P16
+  C2	XBL ExitBootServices
+  C3	MDPExitBoot: no power-down by default
+  C4	rails and GPIOs stay on
+  C6	XBL hands over a lit display.
+L18	id=K01
+  C3	RPM SMD regulators register
+  C4	pm6125_s5_level, pm6125_s5_level_ao brought into 16-16
+  C6	MX level regulators exist from early boot.
+  C8	captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):259, 261
+L19	id=K02
+  C3	dsi_phy and dsi_ctrl probe
+  C4	gdsc and refgen dummy
+  C6	PHY and controller probe without real gdsc/refgen supplies.
+  C8	captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):386-391
+L20	id=K03
+  C3	dsi_display_dev_probe: parse panel GPIOs; request and drive PM6125 GPIO2 HIGH
+  C6	dp_power goes high at probe. The non-evk LDO gpio is absent.
+  C8	captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):392-406; inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff80087923b8-0xffffff8008792408
+L21	id=K04
+  C3	dsi_display_bind: panel regulators get
+  C4	vddio = L12A; lab, ibb = dummy
+  C6	The panel gets L12 and two dummy supplies.
+  C8	captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):734-736
+L22	id=K05
+  C2	kernel bind / cont splash
+  C3	dsi_display_cont_splash_config: GDSC vote, DSI clocks on, panel vregs on (no GPIO change)
+  C4	mdss_core_gdsc; DSI ctrl L18 1232000 uV 21.8 mA and PHY S5 level >= 256 (INFERENCE: pre-clk callback); panel vddio L12 1.8 V 62 mA, post-on 20 ms; lab, ibb dummy, ibb post-on 20 ms
+  C6	The kernel takes votes over the XBL rails. It does not touch TLMM 84/90/97.
+  C8	inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008790a00-0xffffff8008790d94 (dsi_pwr_enable_regulator(panel+0x480) at 0xffffff8008790ca0); captures/aucar_runtime/field_20261213_hwscan/hwscan/08_regulators.txt:6, 16, 32, 39
+L23	id=K06
+  C3	proxy consumer votes removed
+  C4	mdss_core_gdsc proxy vote ends
+  C6	Normal consumers keep the GDSC on.
+  C8	captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):814; captures/aucar_runtime/field_20261213_hwscan/hwscan/08_regulators.txt:6
+L24	id=K07
+  C3	first dsi_panel_post_enable: POST_ON cmds; first_init = 1 -> cleared, init_lt8911exb skipped
+  C6	The bridge keeps the XBL setup after boot.
+  C8	inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff80087a12f4-0xffffff80087a1304, first_init 0xffffff800a0d6bcc = 1; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):1383
+L25	id=K08
+  C2	kernel screen off
+  C3	dsi_panel_disable only; no dsi_panel_power_off message in the capture
+  C4	rails and GPIOs not changed (INFERENCE)
+  C6	The power-off print at 0xffffff80087a1618 is absent from the filtered dmesg.
+  C8	captures/aucar_runtime/field_20261212_display/11_lt8911_dmesg_full.txt (sha256 1fba674e8137760860e4187abe42754d720930c2ca972b118b134f57710aa0bd):85-86
+L26	id=K09
+  C2	kernel screen on (resume)
+  C3	dsi_panel_power_on: vregs on, pinctrl panel_active, TLMM 84 = 1, TLMM 90 reset sequence, TLMM 97 = 1
+  C4	vddio L12 (20 ms), lab, ibb (20 ms); TLMM 90: 1, 200 ms, 0, 200 ms, 1, 50 ms
+  C5	~490 ms total
+  C6	The kernel order is rails, then LDO enable, then reset, then backlight enable.
+  C8	inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800879ff70-0xffffff80087a02d4; captures/aucar_runtime/field_20261212_display/11_lt8911_dmesg_full.txt (sha256 1fba674e8137760860e4187abe42754d720930c2ca972b118b134f57710aa0bd):94 (124.839999 s)
+L27	id=K10
+  C2	kernel screen on
+  C3	dsi_panel_enable (on cmds), then post_enable -> init_lt8911exb(ScreenWidth, ScreenHeight, BitDepth, FrameRate, EDPDriveStrength)
+  C5	enable 459 ms after the reset print; post_enable 977 ms after enable
+  C6	The bridge init runs after the DSI on commands.
+  C8	inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff80087a1308-0xffffff80087a1388; captures/aucar_runtime/field_20261212_display/11_lt8911_dmesg_full.txt (sha256 1fba674e8137760860e4187abe42754d720930c2ca972b118b134f57710aa0bd):96, 102-103
+L28	id=K11
+  C2	kernel power-off path (code)
+  C3	dsi_panel_power_off: LDO non-evk 0, TLMM 97 = 0, disp_en 0, TLMM 90 = 0, mode gpio 0, pinctrl panel_suspend, vregs off
+  C4	TLMM 84 not driven
+  C6	Power-off leaves TLMM 84 high.
+  C8	inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff80087a15a4-0xffffff80087a1698
+### FILE 02_display_rails/rpm_regulators.tsv  (10 lines)
+    columns: C1=regulator-name | C2=DT label | C3=resource-name | C4=resource-id | C5=regulator-type / hw-type | C6=qcom,set | C7=min | C8=max | C9=init | C10=hpm-min-load uA | C11=always-on / boot-on / proxy | C12=runtime (08_regulators.txt) | C13=switched or always-on | C14=claim | C15=label [FROZEN] | C16=evidence | C17=command id [FROZEN]
+L2	id=pm6125_l12
+  C12	enabled 1800000 uV users=1 (line 32)
+  C13	switched by kernel (consumer: panel vddio via sde_dsi; camera cam_vio)
+  C14	L12 has no always-on flag. The kernel enables it for the panel vddio entry. INFERENCE: the cont-splash vote at 0xffffff8008790ca0 gives users=1.
+  C16	inputs/base_dtb0.dts:3436-3455; A03 rc=1; inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) dsi_display_cont_splash_config call dsi_pwr_enable_regulator(panel+0x480) at 0xffffff8008790c94-0xffffff8008790ca0
+L3	id=pm6125_l18
+  C12	enabled 1232000 uV users=2 (line 39)
+  C13	switched by kernel; shared with UFS ref-clk and CSID, so on whenever UFS is on (INFERENCE)
+  C14	The runtime voltage 1232000 uV equals the DSI vdda-1p2 request. The init value is 1200000 uV.
+L4	id=pm6125_s5_level
+  C2	S5A_LEVEL / VDD_MX_LEVEL (phandle 0x17)
+  C12	enabled level 256 users=1 (line 16)
+  C13	MX system rail; kernel votes a level only. INFERENCE: RPM keeps MX powered for the SoC.
+  C14	The DSI PHY vote (min 256) matches the runtime level 256.
+L5	id=pm6125_s5_floor_level
+  C2	S5A_FLOOR_LEVEL (phandle 0x20e)
+  C5	1, qcom,use-voltage-floor-level, qcom,always-send-voltage
+  C12	disabled level 16 users=0 (line 17)
+  C13	not used by display
+  C14	No display node references 0x20e.
+L6	id=pm6125_s5_level_ao
+  C2	S5A_LEVEL_AO (phandle 0x20f)
+  C6	1 (active only)
+  C12	disabled level 16 users=0 (line 18)
+  C13	not used by display
+  C14	No display node references 0x20f.
+L7	id=pm6125_s5
+  C2	(no label)
+  C12	not registered
+  C13	status disabled
+  C14	The plain S5 voltage regulator node is disabled. Only level regulators exist for MX.
+L8	id=(XBL only) smpa5
+  C5	SMPS (XBL ssmd key)
+  C7	856000 uV (XBL request)
+  C13	XBL requests smpa 5 by uV. The kernel requests rwmx 0 by level. INFERENCE: both reach the same physical S5 (node name rpm-regulator-smpa5, label VDD_MX).
+  C14	Different RPM resource and unit than the kernel.
+  C16	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x394c8 -> +0x151e0 "smpa" id 5; inputs/base_dtb0.dts:3113-3117
+L9	id=all rpm-smd regulators
+  C11	no regulator-always-on, no regulator-boot-on in base or overlay
+  C14	No RPM SMD regulator node has always-on or boot-on. The only proxy consumer flag in the DT is on mdss_core_gdsc.
+  C16	A03: grep regulator-always-on|regulator-boot-on over inputs/base_dtb0.dts inputs/ov2.dts rc=1; D08: proxy-consumer grep, 1 hit base_dtb0.dts:8519
+L10	id=rpm-smd regulator driver mode decode
+  C14	rpm_vreg_ldo_get_mode returns NORMAL (2) for lsmd 1 or 7 and IDLE (4) for other values. rpm_vreg_ldo_set_load selects IDLE when load < hpm-min-load.
+  C16	inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) rpm_vreg_ldo_get_mode 0xffffff800862ffc8-0xffffff800862fff8; rpm_vreg_ldo_set_load 0xffffff8008630020-0xffffff8008630088
+### FILE 02_display_rails/supplies_dt.tsv  (16 lines)
+    columns: C1=consumer node | C2=supply name | C3=provider (label -> PMIC rail, RPM type/id) | C4=min | C5=max | C6=enable load uA | C7=disable load uA | C8=sleeps (ms) | C9=enable order | C10=runtime state | C11=claim | C12=label [FROZEN] | C13=evidence | C14=command id [FROZEN]
+L2	id=dsi_td4330_truly_video (panel, active display dsi_td4330_truly_vid_display)
+  C9	entry reg 0, 1, 2
+  C11	The active panel takes its supply list from dsi_panel_pwr_supply. The display list selects dsi_td4330_truly_vid_display.
+L3	id=sde_dsi (soc:qcom,dsi-display) for the panel
+  C2	vddio (panel-supply-entry@0)
+  C3	vddio-supply = <&L12A> -> pm6125_l12, RPM ldoa id 0x0c
+  C10	pm6125_l12 enabled, 1800000 uV, users=1
+  C11	Panel entry 0 is vddio. The supply is PM6125 L12 (RPM SMD ldoa 12) at 1.8 V. The driver gets it on the sde_dsi device.
+L4	id=sde_dsi for the panel
+  C2	lab (panel-supply-entry@1)
+  C3	none in DT -> dummy regulator
+  C10	regulator-dummy users=0
+  C11	No lab-supply property exists. The kernel uses the dummy regulator.
+  C13	inputs/ov2.dts:4954-4961; A01 rc=1; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):734; captures/aucar_runtime/field_20261213_hwscan/hwscan/08_regulators.txt:3
+L5	id=sde_dsi for the panel
+  C2	ibb (panel-supply-entry@2)
+  C3	none in DT -> dummy regulator
+  C10	regulator-dummy users=0
+  C11	No ibb-supply property exists. The kernel uses the dummy regulator. The 20 ms post-on sleep still runs.
+  C13	inputs/ov2.dts:4963-4971; A01 rc=1; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):735
+L6	id=mdss_dsi0 (qcom,mdss_dsi_ctrl0@5e94000, dsi-ctrl-hw-v2.3)
+  C3	vdda-1p2-supply = <0xdd> -> L18A pm6125_l18, RPM ldoa id 0x12
+  C9	1 (only ctrl entry)
+  C10	pm6125_l18 enabled, 1232000 uV, users=2
+  C11	The DSI controller takes PM6125 L18 at 1.232 V and 21.8 mA.
+L7	id=mdss_dsi0
+  C2	refgen (core-supply-entry@0)
+  C3	no refgen-supply property -> dummy
+  C9	1 (only core entry)
+  C11	The refgen entry has no provider. The kernel uses the dummy regulator.
+  C13	inputs/base_dtb0.dts:13493-13499; A02 rc=1; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):388
+L8	id=mdss_dsi_phy0 (qcom,mdss_dsi_phy0@5e94400, dsi-phy-v2.0)
+  C3	vdda-0p9-supply = <0x17> -> pm6125_s5_level (VDD_MX_LEVEL), RPM rwmx id 0, voltage-level mode
+  C8	off-min level 16 (0x10)
+  C9	1 (only phy entry)
+  C10	pm6125_s5_level enabled, 256, users=1
+  C11	The DSI PHY votes the MX rail level. Level 256 is RPM NOM (INFERENCE: qcom rpm-smd level numbering).
+L9	id=mdss_dsi_phy0 (driver lookup)
+  C3	no gdsc-supply on the PHY node -> dummy
+  C11	The PHY driver asks for gdsc. It gets the dummy regulator.
+  C13	captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):386
+L10	id=mdss_dsi0_pll (qcom,mdss_dsi_pll@5e94400)
+  C2	gdsc (platform-supply-entry@0)
+  C10	mdss_core_gdsc enabled, users=2
+  C11	The DSI PLL votes the MDSS core GDSC.
+L11	id=mdss_mdp (qcom,mdss_mdp@5e00000, qcom,sde-kms)
+  C2	sde-vdd (platform-supply-entry@0)
+  C10	mdss_core_gdsc enabled, users=2
+  C11	The MDP votes the MDSS core GDSC.
+L12	id=mdss_rotator (qcom,mdss_rotator@5e00000)
+  C11	The rotator votes the MDSS core GDSC.
+L13	id=mdss_core_gdsc (qcom,gdsc@5f03000)
+  C3	GDSC register 0x5f03000; qcom,support-hw-trigger; proxy-supply = self; qcom,proxy-consumer-enable
+  C10	enabled, users=2
+  C11	The MDSS GDSC is the only display node with a proxy vote. The proxy vote ends at regulator_proxy_consumer_remove_all.
+  C13	inputs/base_dtb0.dts:8512-8521; D08 (only proxy hit 8519); captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):814
+L14	id=other consumers of L18A (0xdd)
+  C6	UFS max 100
+  C11	L18 is shared with CSID 0-3 and the UFS reference clock pad supply.
+L15	id=other consumers of pm6125_s5_level (0x17)
+  C11	The MX level is shared with the GPU clock controller and the MX cooling device.
+L16	id=other consumers of L12A
+  C11	L12 is shared with camera@1 and camera@2 as cam_vio.
+### FILE 02_display_rails/xbl_disp_prim.tsv  (28 lines)
+    columns: C1=item | C2=decoded value | C3=claim | C4=label [FROZEN] | C5=evidence | C6=command id [FROZEN]
+L2	id=module that holds the PAM data
+  C2	DALSys.dll (pe_021f06c.efi), DALSYS config
+  C3	The PMIC NPA client and PAM tables are in the DALSys module, not in PmicDxe. PmicDxe holds only zero KVP templates.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) string +0x3a234 DALSys.dll; scratchpad/re/gpio124/pe_03fe704.efi (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) +0x1ade0, +0x1ae00 templates with value 0
+L3	id=client resource /pmic/client/disp_prim
+  C2	entry +0x20070: name ptr 0x937e, u32 2 (rails), u32 3 (modes), rail table ptr 0x135d8
+  C3	The disp_prim client has 2 rails and 3 modes.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x20070-0x20087
+L4	id=node /node/pmic/client/disp_prim
+  C2	entry +0x20088: deps ptr 0x1fee0, count 4: ldo18/vec (0x400), ldo18/vec (0x1400), smps5/vec (0x400), smps5/vec (0x1400)
+  C3	The node depends on PMIC A ldo18 and smps5 vector resources.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x20088-0x200af, +0x1fee0-0x1ff37
+L5	id=rail 0 of disp_prim
+  C2	rail table +0x135d8: KVP ptr 0x14ec8, type 0 (LDO, key lsmd)
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x135d8-0x135e7; +0x1fee0
+L6	id=rail 1 of disp_prim
+  C2	rail table +0x135e8: KVP ptr 0x14f34, type 1 (SMPS, key ssmd)
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x135e8-0x135f7
+L7	id=ldo18 mode 0
+  C3	Mode 0 is OFF at 1.232 V.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x14ec8-0x14eeb
+L8	id=ldo18 mode 1
+  C3	Mode 1 is ON, LDO mode 4, 1.232 V.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x14eec-0x14f0f
+L9	id=ldo18 mode 2
+  C3	Mode 2 is ON, LDO mode 7, 1.232 V.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x14f10-0x14f33
+L10	id=smps5 mode 0
+  C3	Mode 0 is OFF at 0.856 V.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x14f34-0x14f57
+L11	id=smps5 mode 1
+  C3	Mode 1 is ON, SMPS mode 4, 0.856 V.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x14f58-0x14f7b
+L12	id=smps5 mode 2
+  C3	Mode 2 is ON, SMPS mode 7, 0.856 V.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x14f7c-0x14f9f
+L13	id=RPM resource of ldo18
+  C3	XBL ldo18 is RPM ldoa 18. The kernel L18A uses the same resource (ldoa, 0x12).
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x394b8 -> +0x151d7; inputs/base_dtb0.dts:3565-3566
+L14	id=RPM resource of smps5
+  C3	XBL smps5 is RPM smpa 5. The kernel addresses MX as rwmx 0 by level.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x394c8 -> +0x151e0; inputs/base_dtb0.dts:3113-3117
+L15	id=mode value meaning
+  C2	lsmd 4 = IDLE/LPM, lsmd 7 = NORMAL/HPM
+  C3	The kernel RPM driver treats lsmd 7 as NORMAL and lsmd 4 as IDLE. The SMPS ssmd 4/7 meaning is taken as the same (INFERENCE, no SMPS decode).
+  C5	inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) rpm_vreg_ldo_get_mode 0xffffff800862ffc8
+L16	id=DisplayDxe request
+  C2	NPA client create at 0x1a484 (bl 0x19700); scalar request value 1 at 0x1a520-0x1a528 (bl 0x17d2c); then stall 10 ms at 0x1a52c-0x1a530
+  C3	DisplayDxe requests value 1 on disp_prim and waits 10 ms.
+  C5	firmware/xbl_displaydxe/DisplayDxe.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2, = pe_03125b4.efi) 0x1a484, 0x1a520-0x1a530
+L17	id=selected mode
+  C2	request 1 -> mode index 1: ldoa18 ON, lsmd 4, 1232000 uV; smpa5 ON, ssmd 4, 856000 uV
+  C3	INFERENCE: the request value is the PAM mode index (3 modes, request values 0 and 1 in DisplayDxe).
+  C5	X07 + X16 rows above
+L18	id=power-down request
+  C2	table +0x18 handler 0x1a5dc: TLMM reset gpio cfg pull-down, TLMM 21 cfg, NPA complete request (bl 0x17da8)
+  C3	The power-down path releases the disp_prim request. It runs only when MDPExitBoot powers down (default: no).
+  C5	firmware/xbl_displaydxe/DisplayDxe.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2, = pe_03125b4.efi) 0x1a5dc-0x1a6d4; firmware/xbl_displaydxe/gpio_power_sequence.tsv:47 (G.45)
+L19	id=disp_ext_dp client
+  C2	rail table +0x135b8: ldo (0x14df0) and smps (0x14e5c) with the same values as disp_prim
+  C3	disp_ext_dp uses the same ldo18 / smps5 values.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x135b8-0x135d7, +0x20030-0x20068
+L20	id=LCDB enable gate
+  C2	FUN 0x1a99c: field = [arg1 + 0x48 + 4*display]; runs LCDB +/-5.5 V only when state == 1 and field == 1 (0x1aa68-0x1aa7c)
+  C3	The LCDB step needs field +0x48 = 1 in the power struct.
+  C5	firmware/xbl_displaydxe/DisplayDxe.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2, = pe_03125b4.efi) 0x1a99c-0x1aab8
+L21	id=power struct of the gate
+  C2	arg1 = 0xd5998 (0xd5920 + 0x78), passed at 0x19a10, 0x19a70, 0x19f94
+  C3	The gate reads 0xd59e0 for display 0.
+  C5	firmware/xbl_displaydxe/DisplayDxe.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2, = pe_03125b4.efi) 0x19884-0x19888, 0x19a10, 0x19f8c-0x19fa0
+L22	id=power struct init
+  C2	0x19864-0x1986c: 0x10d04(0xd5998, 0x78) = gBS->SetMem(buf, size, 0)
+  C3	DisplayDxe fills the struct with zero one time.
+  C5	firmware/xbl_displaydxe/DisplayDxe.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2, = pe_03125b4.efi) 0x19864-0x1986c, 0x10d04-0x10d14 (gBS+0x168)
+L23	id=writes to 0xd59e0
+  C2	none found
+  C3	No adrp/add, ldr/str or base+0xc0 store reaches 0xd59e0 in DisplayDxe .text.
+  C5	A06 (xref d59e0, rc 0, 0 hits); A07 (str [x2N,#0xc?] in FUN_1980c, rc 1); X08 (str #0x48 list, 0 hits on the struct)
+L24	id=LCDB result for Panel_truly_td4330_fhd_vid.xml branch
+  C2	LCDB not enabled
+  C3	INFERENCE: the field stays 0, so the LCDB branch does not run. The XML has no power key. Runtime SPMI shows only PM6125 SID 0 and SID 1.
+  C5	A06 A07 X14 (XML key grep); captures/aucar_runtime/field_20261213_hwscan/hwscan/07_spmi_pmic.txt:8-9 (sha256 cd2db8bcfba28f22b165450fe93b0a376878b5e0b49a9995af9ae61fee97839b)
+L25	id=compare: L18 voltage
+  C2	XBL ldoa18 1232000 uV; kernel DSI vdda-1p2 1232000 uV; runtime 1232000 uV
+  C3	Same voltage in XBL, kernel DT and runtime.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x14eec; inputs/base_dtb0.dts:13482-13483; captures/aucar_runtime/field_20261213_hwscan/hwscan/08_regulators.txt:39
+L26	id=compare: L18 mode
+  C2	XBL lsmd 4 (IDLE); kernel load 21800 uA >= hpm-min-load 10000 uA -> NORMAL
+  C3	The kernel asks a higher LDO mode than XBL.
+  C5	inputs/base_dtb0.dts:3569, 13484; inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008630064-0xffffff8008630088
+L27	id=compare: MX / S5
+  C2	XBL smpa5 856000 uV ON; kernel rwmx level >= 256 (NOM)
+  C3	Different RPM resource and unit. Equivalence of 856 mV and level 256 is UNKNOWN.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x14f58; inputs/base_dtb0.dts:13524
+L28	id=compare: L12 (panel vddio)
+  C2	XBL disp_prim has no L12; kernel enables L12 1.8 V
+  C3	XBL does not request L12 through disp_prim. Who turns L12 on before the kernel is UNKNOWN.
+  C5	scratchpad/re/gpio124/pe_021f06c.efi (DALSys.dll, sha256 93d45583a9386a9c963d1c70022cf5293f08a899a31c76b0aa9b0cfe4343f1e4, PE base 0, file offset = RVA) +0x1fee0 deps (ldo18, smps5 only)

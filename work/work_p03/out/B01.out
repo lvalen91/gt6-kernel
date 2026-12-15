@@ -1,0 +1,7 @@
+rc=1
+step	function	i2c_addr	page/bank	reg	value or mask	condition	evidence	label
+R.000	dsi_panel_post_enable	-	-	-	call init_lt8911exb(ScreenWidth, ScreenHeight, ScreenBitDepth!=0, FrameRate, EDPDriveStrength) from ini section zxw_Config	first_init == 0 (first call only clears first_init @0x7a1300)	0xffffff80087a1388 (bl init_lt8911exb)	RAW
+R.001	init_lt8911exb	-	-	-	return without action	lt8911_probe_success == 0	0xffffff80087a8f20 (cbz w8)	RAW
+     663 kernel/lt8911exb/spec_registers.tsv
+     280 firmware/xbl_displaydxe/lt8911_sequence_xbl.tsv
+     943 total

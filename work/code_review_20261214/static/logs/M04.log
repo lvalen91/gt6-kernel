@@ -1,0 +1,51 @@
+## M04
+## cmd: cd ~/kernel/trees/ack-6.18 && git show HEAD:drivers/input/input.c > ~/kernel/review/tools/pristine/input.c && grep -n "filter\|event_lock\|INPUT_IGNORE_EVENT\|static void input_pass_values\|static int input_handle_abs_event\|is_new_slot" ~/kernel/review/tools/pristine/input.c | head -60
+## date: 2026-12-14T19:22:15-09:00
+104: * Pass values first through all filters and then, if event has not been
+105: * filtered out, through all open handles. This order is achieved by placing
+106: * filters at the head of the list of handles attached to the device, and
+109: * This function is called with dev->event_lock held and interrupts disabled.
+111:static void input_pass_values(struct input_dev *dev,
+117:	lockdep_assert_held(&dev->event_lock);
+149:#define INPUT_IGNORE_EVENT	0
+156:static int input_handle_abs_event(struct input_dev *dev,
+160:	bool is_new_slot = false;
+172:		return INPUT_IGNORE_EVENT;
+181:		is_new_slot = mt->slot != dev->absinfo[ABS_MT_SLOT].value;
+184:		 * Bypass filtering for multi-touch events when
+194:			return INPUT_IGNORE_EVENT;
+200:	if (is_new_slot) {
+211:	int disposition = INPUT_IGNORE_EVENT;
+214:	/* filter-out events from inhibited devices */
+216:		return INPUT_IGNORE_EVENT;
+363:	lockdep_assert_held(&dev->event_lock);
+366:	if (disposition != INPUT_IGNORE_EVENT) {
+395:		guard(spinlock_irqsave)(&dev->event_lock);
+419:		guard(spinlock_irqsave)(&dev->event_lock);
+672: * The function must be called with dev->event_lock held.
+679:	lockdep_assert_held(&dev->event_lock);
+706:	guard(spinlock_irq)(&dev->event_lock);
+875:	guard(spinlock_irqsave)(&dev->event_lock);
+898:	guard(spinlock_irqsave)(&dev->event_lock);
+1186:	if (handler->filter)
+1187:		seq_puts(seq, " (filter)");
+1730:	guard(spinlock_irqsave)(&dev->event_lock);
+1752:	scoped_guard(spinlock_irq, &dev->event_lock) {
+1785:	scoped_guard(spinlock_irq, &dev->event_lock)
+1795:	guard(spinlock_irq)(&input_dev->event_lock);
+1814:	guard(spinlock_irq)(&input_dev->event_lock);
+1826:	guard(spinlock_irq)(&input_dev->event_lock);
+1842:	guard(spinlock_irq)(&input_dev->event_lock);
+1907:	spin_lock_init(&dev->event_lock);
+2213: * dev->event_lock here to avoid racing with input_event
+2220:	guard(spinlock_irqsave)(&dev->event_lock);
+2278:	scoped_guard(spinlock_irq, &dev->event_lock) {
+2428:	if (handler->filter)
+2548: * handler->filter() method for each event one by one and removes events
+2549: * that were filtered out from the "vals" array.
+2551:static unsigned int input_handle_events_filter(struct input_handle *handle,
+2560:		if (handler->filter(handle, v->type, v->code, v->value))
+2588:	if (handler->filter)
+2589:		handle->handle_events = input_handle_events_filter;
+2624:		if (handler->filter)
+## exit: 0

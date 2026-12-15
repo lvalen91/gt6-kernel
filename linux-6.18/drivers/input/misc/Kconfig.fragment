@@ -1,0 +1,15 @@
+config INPUT_ZXW_IO
+	tristate "AuCAR zxw_io board helper (GT6-CAR head unit)"
+	depends on OF && GPIOLIB_LEGACY && OF_GPIO
+	depends on ARCH_QCOM || COMPILE_TEST
+	help
+	  Say Y here to enable the board helper of the GT6-CAR head unit.
+	  It provides the /dev/zxw_io device, the /sys/touch_type and
+	  /sys/board_properties files of the vendor kernel, the board
+	  GPIOs (status LED, camera resets, USB hub switch, USB power and
+	  microphone detect), and the "TouchScreenZXW" virtual touchscreen.
+	  The virtual touchscreen applies the board orientation to the events
+	  of the real touchscreen.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called zxw-io.

@@ -1,0 +1,76 @@
+# V2 stock disassembly check of step 95 (work/work_decoders/text.dis; vmlinux54.elf)
+$ grep -n FlagNormalMode re/inputs/kallsyms_54.map
+113252:ffffff800a2df700 b FlagNormalMode
+exit=0
+$ sed -n 6113,6121p text.dis
+ffffff8008bb73e0:      	ldr	x0, [x24, #0x6f8]
+ffffff8008bb73e4:      	mov	w9, #0x10       // =16
+ffffff8008bb73e8:      	mov	w20, #0x33      // =51
+ffffff8008bb73ec:      	mov	w1, w20
+ffffff8008bb73f0:      	ldrb	w8, [x8, #0x700]
+ffffff8008bb73f4:      	cmp	w8, #0x0
+ffffff8008bb73f8:      	mov	w8, #0xc        // =12
+ffffff8008bb73fc:      	csel	w2, w9, w8, ne
+ffffff8008bb7400:      	bl	0xffffff8008bb8e40 <icci_smbus_write_byte_data>
+$ sed -n 7283,7294p text.dis
+ffffff8008bb85c8:      	adrp	x8, 0xffffff800a2df000 <msm_v4l2_pm_qos_request+0xd8>
+ffffff8008bb85cc:      	ldrb	w8, [x8, #0x700]
+ffffff8008bb85d0:      	tbz	w8, #0x0, 0xffffff8008bb85e8 <vdInit_LT8918L_State+0x68>
+ffffff8008bb85d4:      	adrp	x0, 0xffffff8009a31000 <CSIPHY_LANES_MASKS+0x410c>
+ffffff8008bb85d8:      	add	x0, x0, #0xb53
+ffffff8008bb85dc:      	bl	0xffffff8008142ee8 <printk>
+ffffff8008bb85e0:      	bl	0xffffff8008bb8508 <vdLT8918L_Pattern_Mode>
+ffffff8008bb85e4:      	b	0xffffff8008bb85f8 <vdInit_LT8918L_State+0x78>
+ffffff8008bb85e8:      	adrp	x0, 0xffffff8009a31000 <CSIPHY_LANES_MASKS+0x410c>
+ffffff8008bb85ec:      	add	x0, x0, #0xb43
+ffffff8008bb85f0:      	bl	0xffffff8008142ee8 <printk>
+ffffff8008bb85f4:      	bl	0xffffff8008bb8380 <vdLT8918L_Normal_Mode>
+$ shasum -a 256 vmlinux54.elf
+677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04  /Volumes/stuff/projects/GT6-Kernel/re/inputs/vmlinux54.elf
+$ sed -n 225,235p lt8918.c
+ */
+static const struct lt8918_op lt8918_seq_txpll[] = {
+	LT8918_D(10),		/* step 92 */
+	LT8918_W(0xff, 0x80),	/* step 93 bank */
+	LT8918_W(0x38, 0x16),	/* step 94 */
+	LT8918_C(0x33, 95),	/* step 95: 0x10 pattern mode, 0x0c normal */
+	LT8918_D(30),		/* step 96 */
+	LT8918_D(10),		/* step 97 */
+	LT8918_W(0xff, 0x80),	/* step 98 bank */
+	LT8918_R(0x30),		/* step 99 */
+	LT8918_R(0x31),		/* step 100 */
+$ sed -n 475,490p lt8918.c
+	case 40:
+		return t->hact & 0xff;
+	case 41:
+		return t->vact >> 8;
+	case 42:
+		return t->vact & 0xff;
+	/* vdLT8918L_TxPll_Output_Config */
+	case 95:
+		return pattern ? 0x10 : 0x0c;
+	case 106:
+		return (u8)(byte_clk * 16 / 25 - 2);
+	/* vdLT8918L_TxDPhy_Config */
+	case 124:
+		return (u8)(b / 12 + 8);
+	case 125:
+		return (u8)(b / 12 + 1);
+$ sed -n 17,18p spec_interfaces.tsv
+mode	FlagNormalMode==0 (default .bss)	Normal_Mode: MLRX_Init, Input_Config (BT601 input), RX reset, TX DPHY reset, Video_check, TxPll, TxDPhy, TxPrtcl	printk "Normal Mode"	vdInit_LT8918L_State 0xffffff8008bb8580; 0xffffff8008bb8380
+mode	FlagNormalMode==1	Pattern_Mode: DesscPll_Init, TxPll, PtnData_Config (internal pattern from timing), TX DPHY reset, TxDPhy, TxPrtcl	printk "Pattern Mode"	0xffffff8008bb8508
+$ sed -n 96p spec_registers.tsv
+95	vdLT8918L_TxPll_Output_Config	UNKNOWN(slave_info->slave_addr from userspace; not in vmlinux)	0x80	0x33	W 0x10 if FlagNormalMode; if not, W 0x0c	Normal_Mode and Pattern_Mode	0xffffff8008bb7400	"clock-meter source select before Byte clock read (inferred from following reads + printk ""Byte clock"" 0xffffff8009a31a0d)"
+$ grep -n 'test_pattern->val' lt8918.c
+416:static const char * const lt8918_test_pattern_menu[] = {
+417-	"Disabled",
+418-	"Internal Pattern",
+419-};
+--
+456:	bool pattern = lt->test_pattern->val;
+457-	u8 b, byte_clk;
+458-
+459-	/* (clock meter / 1000) as u8: TxPll and TxDPhy */
+--
+692:	if (!lt->test_pattern->val) {
+693-		/* vdLT8918L_Normal_Mode() */

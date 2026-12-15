@@ -1,0 +1,64 @@
+#!/bin/busybox sh
+# GT6-NA mainline RAM recovery init (PID 1; never exits). Writes nothing to UFS.
+# USB gadget: ACM serial shell + NCM network. On usb0 (172.16.42.1):
+#   telnet  :23   root shell                      (busybox-extras telnetd)
+#   DHCP          hands the host 172.16.42.2      (busybox-extras udhcpd)
+#   HTTP    :80   /cgi-bin/parts  partition list  (busybox-extras httpd)
+#                 /cgi-bin/dump?NAME  raw stream of one partition/LUN (read-only dd)
+# Power cycle returns the unit to its installed system.
+/bin/busybox --install -s /bin
+export PATH=/bin
+X=/bin/busybox-extras
+mkdir -p /proc /sys /dev /tmp /mnt /var/run /sys/kernel/config
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts && mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /tmp
+mount -t configfs configfs /sys/kernel/config
+mount -t debugfs debugfs /sys/kernel/debug 2>/dev/null
+log(){ echo "gt6na-recovery: $*" > /dev/kmsg; }
+log "init start, kernel $(uname -r)"
+
+# --- USB gadget: create now, bind whenever a UDC appears (dwc3 may probe late) ---
+G=/sys/kernel/config/usb_gadget/g1
+if mkdir -p $G 2>/dev/null && cd $G; then
+  echo 0x18d1 > idVendor
+  echo 0x4ee7 > idProduct
+  echo 0x0200 > bcdUSB
+  mkdir -p strings/0x409
+  echo "AuCar" > strings/0x409/manufacturer
+  echo "GT6-NA mainline recovery" > strings/0x409/product
+  echo "gt6na-rec" > strings/0x409/serialnumber
+  mkdir -p configs/c.1/strings/0x409
+  echo "ACM+NCM" > configs/c.1/strings/0x409/configuration
+  mkdir -p functions/acm.usb0 functions/ncm.usb0
+  ln -sf $G/functions/acm.usb0 configs/c.1/
+  ln -sf $G/functions/ncm.usb0 configs/c.1/
+  cd /
+  (
+    until U=$(ls /sys/class/udc 2>/dev/null | head -1); [ -n "$U" ] && echo "$U" > $G/UDC 2>/dev/null; do sleep 1; done
+    log "gadget bound to $U"
+    for i in $(seq 1 30); do ifconfig usb0 >/dev/null 2>&1 && break; sleep 1; done
+    ifconfig usb0 172.16.42.1 netmask 255.255.255.0 up && log "usb0 172.16.42.1"
+    printf 'start 172.16.42.2\nend 172.16.42.2\ninterface usb0\noption subnet 255.255.255.0\nlease_file /tmp/udhcpd.leases\n' > /tmp/udhcpd.conf
+    touch /tmp/udhcpd.leases
+    $X udhcpd /tmp/udhcpd.conf && log "udhcpd (host gets 172.16.42.2)"
+    $X telnetd -l /bin/sh -p 23 && log "telnetd :23" || log "telnetd FAILED"
+    $X httpd -p 80 -h /www && log "httpd :80 (/cgi-bin/parts, /cgi-bin/dump?NAME)" || log "httpd FAILED"
+  ) &
+  ( while true; do
+      if [ -c /dev/ttyGS0 ]; then setsid cttyhack sh -c 'exec sh </dev/ttyGS0 >/dev/ttyGS0 2>&1'; fi
+      sleep 1
+    done ) &
+else
+  log "configfs gadget unavailable"
+fi
+
+# --- inventory to kmsg ---
+sleep 3
+log "block: $(ls /sys/block | tr '\n' ' ')"
+log "i2c: $(ls /dev | grep -E '^i2c-' | tr '\n' ' ')"
+
+# --- UART console shell, forever ---
+while true; do setsid cttyhack sh; sleep 1; done

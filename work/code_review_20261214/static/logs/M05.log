@@ -1,0 +1,105 @@
+## M05
+## cmd: cd ~/kernel/trees/ack-6.18 && git show HEAD:drivers/gpu/drm/display/drm_dp_aux_bus.c > ~/kernel/review/tools/pristine/drm_dp_aux_bus.c && grep -n "done_probing" -B2 -A8 ~/kernel/review/tools/pristine/drm_dp_aux_bus.c | sed -n 1,140p
+## date: 2026-12-14T19:22:25-09:00
+26-struct dp_aux_ep_device_with_data {
+27-	struct dp_aux_ep_device aux_ep;
+28:	int (*done_probing)(struct drm_dp_aux *aux);
+29-};
+30-
+31-/**
+32- * dp_aux_ep_match() - The match function for the dp_aux_bus.
+33- * @dev: The device to match.
+34- * @drv: The driver to try to match against.
+35- *
+36- * At the moment, we just match on device tree.
+--
+67-		goto err_attached;
+68-
+69:	if (aux_ep_with_data->done_probing) {
+70:		ret = aux_ep_with_data->done_probing(aux_ep->aux);
+71-		if (ret) {
+72-			/*
+73:			 * The done_probing() callback should not return
+74-			 * -EPROBE_DEFER to us. If it does, we treat it as an
+75-			 * error. Passing it on as-is would cause the _panel_
+76-			 * to defer.
+77-			 */
+78-			if (ret == -EPROBE_DEFER) {
+79-				dev_err(dev,
+80:					"DP AUX done_probing() can't defer\n");
+81-				ret = -EINVAL;
+82-			}
+83-			goto err_probed;
+84-		}
+85-	}
+86-
+87-	return 0;
+88-err_probed:
+--
+225- * @aux: The AUX channel whose device we want to populate. It is required that
+226- *       drm_dp_aux_init() has already been called for this AUX channel.
+227: * @done_probing: Callback functions to call after EP device finishes probing.
+228- *                Will not be called if there are no EP devices and this
+229- *                function will return -ENODEV.
+230- *
+231- * This will populate the device (expected to be an eDP panel) under the
+232- * "aux-bus" node of the device providing the AUX channel (AKA aux->dev).
+233- *
+234- * When this function finishes, it is _possible_ (but not guaranteed) that
+235- * our sub-device will have finished probing. It should be noted that if our
+--
+250- *
+251- * Return: 0 if no error or negative error code; returns -ENODEV if there are
+252: *         no children. The done_probing() function won't be called in that
+253- *         case.
+254- */
+255-int of_dp_aux_populate_bus(struct drm_dp_aux *aux,
+256:			   int (*done_probing)(struct drm_dp_aux *aux))
+257-{
+258-	struct device_node *bus = NULL, *np = NULL;
+259-	struct dp_aux_ep_device *aux_ep;
+260-	struct dp_aux_ep_device_with_data *aux_ep_with_data;
+261-	int ret;
+262-
+263-	/* drm_dp_aux_init() should have been called already; warn if not */
+264-	WARN_ON_ONCE(!aux->ddc.algo);
+--
+287-	}
+288-
+289:	aux_ep_with_data->done_probing = done_probing;
+290-
+291-	aux_ep = &aux_ep_with_data->aux_ep;
+292-	aux_ep->aux = aux;
+293-	aux_ep->dev.parent = aux->dev;
+294-	aux_ep->dev.bus = &dp_aux_bus_type;
+295-	aux_ep->dev.type = &dp_aux_device_type_type;
+296-	device_set_node(&aux_ep->dev, of_fwnode_handle(of_node_get(np)));
+297-	dev_set_name(&aux_ep->dev, "aux-%s", dev_name(aux->dev));
+--
+330- * devm_of_dp_aux_populate_bus() - devm wrapper for of_dp_aux_populate_bus()
+331- * @aux: The AUX channel whose device we want to populate
+332: * @done_probing: Callback functions to call after EP device finishes probing.
+333- *                Will not be called if there are no EP devices and this
+334- *                function will return -ENODEV.
+335- *
+336- * Handles freeing w/ devm on the device "aux->dev".
+337- *
+338- * Return: 0 if no error or negative error code; returns -ENODEV if there are
+339: *         no children. The done_probing() function won't be called in that
+340- *         case.
+341- */
+342-int devm_of_dp_aux_populate_bus(struct drm_dp_aux *aux,
+343:				int (*done_probing)(struct drm_dp_aux *aux))
+344-{
+345-	int ret;
+346-
+347:	ret = of_dp_aux_populate_bus(aux, done_probing);
+348-	if (ret)
+349-		return ret;
+350-
+351-	return devm_add_action_or_reset(aux->dev,
+352-					of_dp_aux_depopulate_bus_void, aux);
+353-}
+354-EXPORT_SYMBOL_GPL(devm_of_dp_aux_populate_bus);
+355-
+## exit: 0

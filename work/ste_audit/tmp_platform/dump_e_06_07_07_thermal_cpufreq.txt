@@ -1,0 +1,441 @@
+### FILE 07_thermal_cpufreq/cpu_clock.tsv  (23 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=K.01
+  C2	CPU clock provider: label clock_cpucc, path /soc/qcom,cpucc@f521000, compatible "qcom,clk-cpu-osm-trinket", #clock-cells = 1.
+L3	id=K.02
+  C2	reg = <0xf521000 0x1400 0xf523000 0x1400>; reg-names "osm_pwrcl_base" (silver, CPU0-3) and "osm_perfcl_base" (gold, CPU4-7). No osm_l3_base and no osm_perfpcl_base in the DT.
+L4	id=K.03
+  C2	The CPU nodes have no clocks, no qcom,freq-domain and no operating-points-v2. The driver maps CPUs to clocks by MPIDR (logical_cpu_to_clk, clk_cpu_map).
+  C4	ABS.out A05 (count 0); re_drivers/inputs/vmlinux54.elf logical_cpu_to_clk VA ffffff80085b36a0 (file off 0x5338e0)
+L5	id=K.04
+  C2	Driver: clk_cpu_osm_driver_probe tests the compatibles "qcom,clk-cpu-osm-trinket", "-sdmmagpie", "-sm6150", "-sdmshrike", "-atoll". For trinket it sets the LUT row limit to 12 (pwrcl_clk and perfcl_clk +0x2c4 = 0xc).
+  C4	re_drivers/inputs/vmlinux54.elf clk_cpu_osm_driver_probe VA ffffff80085b29b0 (file off 0x532bf0); mov w10 #0xc at VA ffffff80085b2ae4 (file off 0x532d24)
+L6	id=K.05
+  C2	Per-core DCVS flag: the probe reads base+0xbc bit 0 for each cluster.
+  C4	clk_cpu_osm_driver_probe VA ffffff80085b2c64 (file off 0x532ea4): add x23 x8 #0xbc, tbz w8 #0
+L7	id=K.06
+  C2	LUT source: hardware. clk_osm_read_lut and osm_cpufreq_cpu_init read the LUT from OSM registers. vmlinux has no static CPU frequency table for trinket.
+  C4	clk_osm_read_lut VA ffffff80085b3440 (file off 0x533680); osm_cpufreq_cpu_init VA ffffff80085b3c88 (file off 0x533ec8)
+L8	id=K.07
+  C2	LUT row i: frequency word at base + 0x110 + 0x20*i; voltage word at base + 0x114 + 0x20*i (row size 32 bytes).
+  C4	clk_osm_read_lut: add #0x110, add #0x114, row step add w26 #0x20 (VA ffffff80085b3474, ffffff80085b34c4, ffffff80085b3530)
+L9	id=K.08
+  C2	Frequency word: bits [31:30] = source; bits [7:0] = L-value; bits [18:16] = core count. Source != 0: rate = L x 19.2 MHz. Source = 0: rate = 300 MHz (constant 0x11e1a300 in clk driver, 300000 kHz in cpufreq table).
+  C4	clk_osm_read_lut VA ffffff80085b34a0-ffffff80085b34c8 (0x124f800, 0x11e1a300); osm_cpufreq_cpu_init VA ffffff80085b3e0c-ffffff80085b3e28 (0x4b00 = 19200 kHz, 0x493e0 = 300000 kHz, mask 0x70000)
+L10	id=K.09
+  C2	Voltage word: bits [21:16] = virtual corner (6 bits), bits [11:0] = open-loop voltage (mV). The driver stores both. It does not use them to set a regulator.
+  C4	clk_osm_read_lut VA ffffff80085b3500-ffffff80085b3510 (ubfx #0x10 #6, and #0xfff); ACK 6.18 git 58e1a36 HEAD:drivers/cpufreq/qcom-cpufreq-hw.c:26,246-248
+L11	id=K.10
+  C2	Table end: the first row with the same frequency as the row before ends the table. Core count = 1 marks the entry invalid (turbo); a duplicate after it becomes a boost entry (flags 1).
+  C4	osm_cpufreq_cpu_init VA ffffff80085b3e24-ffffff80085b3e7c (file off 0x534064-0x5340bc)
+L12	id=K.11
+  C2	Perf state (DCVS request): write the table index to base + 0x920 + 4*core_index. Read-back of the current index: same register. core_index = 0 for pwrcl and perfcl clocks in trinket mode.
+  C4	osm_cpufreq_target_index VA ffffff80085b3f48 (file off 0x534188): add w8 #0x920; osm_cpufreq_get VA ffffff80085b4158 (file off 0x534398)
+L13	id=K.12
+  C2	The stock OSM layout is the same as upstream qcom_soc_data: reg_enable 0x0, reg_dcvs_ctrl 0xbc, reg_freq_lut 0x110, reg_volt_lut 0x114, reg_current_vote 0x704, reg_perf_state 0x920, lut_row_size 32.
+L14	id=K.13
+  C2	Silver cluster (CPU0-3) frequencies kHz: 300000, 614400, 864000, 1017600, 1305600, 1420800, 1612800, 1804800 (8 entries).
+L15	id=K.14
+  C2	Gold cluster (CPU4-7) frequencies kHz: 300000, 652800, 902400, 1056000, 1401600, 1536000, 1804800, 2016000 (8 entries).
+L16	id=K.15
+  C2	L-values (rate / 19200 kHz): silver 300000 = source 0 (GPLL0 path), then 32, 45, 53, 68, 74, 84, 94. Gold 300000 = source 0, then 34, 47, 55, 73, 80, 94, 105. Each value divides exactly.
+L17	id=K.16
+  C2	The DT sched-energy-costs tables use the same 8 frequencies: CPU_COST_0/CLUSTER_COST_0 = silver list, CPU_COST_1/CLUSTER_COST_1 = gold list. This cross-checks K.13 and K.14.
+L18	id=K.17
+  C2	Per-row voltages and virtual corners: UNKNOWN. They are only in the hardware LUT. No capture has them.
+  C4	work_p07: grep -rl -a -i "osm|open_loop|virtual_corner" captures/ found no LUT dump (only dmesg, DT and logs); A-list command C06
+L19	id=K.18
+  C2	Runtime clock tree: pwrcl_clk and perfcl_clk (19200000 Hz reported, enable 0) are children of bi_tcxo_ao; cpuN_pwrcl_clk / cpuN_perfcl_clk are children. gpll0_out_early = 600000000 Hz; gpll0_out_main = 300000000 Hz.
+L20	id=K.19
+  C2	Runtime: f521000.qcom,cpucc is bound to clk-cpu-osm. dmesg: "cpufreq: driver osm-cpufreq up and running" and "OSM CPUFreq driver inited".
+L21	id=K.20
+  C2	Kernel config: CONFIG_CLOCK_CPU_OSM=y; CONFIG_CPU_FREQ_DEFAULT_GOV_PERFORMANCE=y; schedutil, ondemand, conservative, userspace, powersave are built in.
+L22	id=K.21
+  C2	Upstream 300 MHz row: qcom-cpufreq-hw computes source-0 rows as clk_get_rate("alternate") / 2. With alternate = <&gcc GPLL0_OUT_EARLY> (600 MHz) the result is 300 MHz, the same as stock.
+L23	id=K.22
+  C2	OPP table in DT: not needed for frequency. qcom-cpufreq-hw builds OPPs from the hardware LUT (frequency and LUT voltage). An OPP table is optional (only for interconnect votes).
+### FILE 07_thermal_cpufreq/cpu_topology.tsv  (19 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=P.01
+  C2	8 CPUs, 2 clusters. cluster0 = CPU0-3 (reg 0x0-0x3), cluster1 = CPU4-7 (reg 0x100-0x103). enable-method psci; compatible "arm,armv8".
+L3	id=P.02
+  C2	Runtime MIDR: CPU0-3 implementer 0x51, part 0x801, variant 0xa, rev 4. CPU4-7 part 0x800, variant 0xa, rev 2.
+L4	id=P.03
+  C2	capacity-dmips-mhz: CPU0-3 = 0x400 (1024); CPU4-7 = 0x666 (1638). Upstream sm6125.dtsi has the same values.
+L5	id=P.04
+  C2	Caches: L1 I/D 32 KiB silver, 64 KiB gold; L2_0 512 KiB (cluster0), L2_1 1 MiB (cluster1).
+L6	id=P.05
+  C2	dynamic-power-coefficient: absent in the stock DT. Stock uses sched-energy-costs = <CPU_COST_x CLUSTER_COST_x> (EAS cost tables, kernel 4.14).
+L7	id=P.06
+  C2	Stock busy-cost-data (freq kHz, cost): CPU_COST_0 = 300000/12, 614400/22, 864000/39, 1017600/54, 1305600/83, 1420800/102, 1612800/130, 1804800/172. CPU_COST_1 = 300000/211, 652800/417, 902400/722, 1056000/991, 1401600/1577, 1536000/1932, 1804800/2579, 2016000/3391.
+L8	id=P.07
+  C2	Stock cluster costs: CLUSTER_COST_0 = 5, 8, 9, 12, 18, 21, 27, 36; CLUSTER_COST_1 = 38, 46, 52, 68, 88, 100, 108, 120 (same frequency order). idle-cost-data: CPU_COST_0 10 8 6 4; CPU_COST_1 100 60 40 20; clusters 4 3 2 1.
+L9	id=P.08
+  C2	A dynamic-power-coefficient for 6.18 cannot be computed from stock data: the LUT voltages are UNKNOWN (cpu_clock.tsv K.17). Sister-SoC values in upstream sm6115.dtsi: 100 (silver) and 282 (gold).
+L10	id=P.09
+  C2	The stock cpu nodes have no cpu-idle-states. Idle states come from qcom,lpm-levels (driver lpm-levels, qcom,use-psci).
+L11	id=P.10
+  C2	LPM silver CPU levels (qcom,cpu = CPU0-3): wfi psci-cpu-mode 1 (entry 49, exit 42, residency 91 us); pc psci-cpu-mode 3 (entry 290, exit 376, residency 1182 us), is-reset, use-broadcast-timer. Mode shift 0, mask 0xf.
+L12	id=P.11
+  C2	LPM gold CPU levels (CPU4-7): wfi mode 1 (29, 39, 68 us); pc mode 3 (297, 324, 1110 us), is-reset, use-broadcast-timer.
+L13	id=P.12
+  C2	LPM cluster "pwr" (L2, mode shift 4): pwr-l2-wfi mode 1 (38, 51, 89 us); pwr-l2-gdhs mode 2 (360, 421, 782 us); pwr-l2-pc mode 4 (800, 2118, 7376 us, is-reset).
+L14	id=P.13
+  C2	LPM cluster "perf" (L2, mode shift 4): perf-l2-wfi mode 1 (38, 51, 89 us); perf-l2-gdhs mode 2 (314, 345, 660 us); perf-l2-pc mode 4 (640, 1654, 8094 us, is-reset).
+L15	id=P.14
+  C2	LPM system cluster (mode shift 8, spm "cci"): system-wfi mode 0 (640, 1654, 2294 us); system-pc mode 3 (10831, 4506, 15338 us), notify-rpm, is-reset, min-child-idx 2.
+L16	id=P.15
+  C2	The stock LPM latencies are equal to the upstream sm6115.dtsi idle-states values (cpu PC 290/376/1182 and 297/324/1110; cluster GDHS 360/421/782 and 314/345/660; cluster PC 800/2118/7376 and 640/1654/8094).
+L17	id=P.16
+  C2	The PSCI suspend-param encoding for SM6125 6.18 idle-states is UNKNOWN from stock data. Stock gives only mode values and shifts (cpu 3 at shift 0, L2 2/4 at shift 4, system 3 at shift 8). The sm6115.dtsi parameters (0x40000003, 0x40000022/0x40000042, 0x41000044) are a candidate only.
+L18	id=P.17
+  C2	Runtime: soc:qcom,lpm-levels is bound to driver lpm-levels. CONFIG_CPU_IDLE=y, CONFIG_MSM_PM=y.
+L19	id=P.18
+  C2	Upstream sm6125.dtsi has cpus, cpu-map and capacity-dmips-mhz only. It has no idle-states, no power-domains, no clocks, no qcom,freq-domain and no #cooling-cells in cpu nodes.
+### FILE 07_thermal_cpufreq/feeds_next_items.tsv  (15 lines)
+    columns: C1=id | C2=next step | C3=item | C4=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C5=evidence | C6=command id [FROZEN]
+L2	id=F.01
+  C3	Zone gpu-step (TSENS hw_id 15, step_wise, passive delay 10 ms): gpu-trip 95000 hyst 0 -> msm_gpu (kgsl-3d0@5900000, phandle 0x18) <THERMAL_NO_LIMIT THERMAL_NO_LIMIT>. gpu-cx-mon 100000 hyst 5000 -> msm_gpu max, modem_proc 3, modem_pa 3, msm_cdsp_rm 4.
+  C5	re_drivers/inputs/base_dtb0.dts:1360-1411; thermal_zones.tsv TZ.23
+L3	id=F.02
+  C3	GPU cooling device at runtime: thermal-devfreq-0, max_state 6. The DT has one qcom,gpu-pwrlevels set with 8 levels (pwrlevel@7 freq 0). kgsl node has #cooling-cells = 2.
+L4	id=F.03
+  C3	For 6.18: add #cooling-cells = <2> to the Adreno node and a gpu-thermal zone on <&tsens0 15> with a 95000 passive trip mapped to the GPU. Keep the trip <= 120000 (tsens limit).
+L5	id=F.04
+  C3	CX current-protection maps: cdsp-step, wlan-step, camera-step, video-step, mdm-core-step, display-step and gpu-step each have a *-cx-mon trip 100000 hyst 5000 -> msm_gpu max, modem_proc 3, modem_pa 3, msm_cdsp_rm 4 (mdm-core adds modem_skin 3).
+  C5	thermal_zones.tsv TZ.23, TZ.43-TZ.48; base_dtb0.dts:2506-2779
+L6	id=F.05
+  C3	QMI TMD cooling devices (qcom,qmi-cooling-devices): modem instance 0 = pa, modem, modem_current, modem_skin, cpuv_restriction_cold; adsp instance 1 = cpuv_restriction_cold; cdsp instance 0x43 = cpuv_restriction_cold. Runtime max: modem_pa 3, modem_proc 3, modem_current 3, modem_skin 3, modem_vdd 1, adsp_vdd 1, cdsp_vdd 1.
+L7	id=F.06
+  C3	CDSP cooling: msm_cdsp_rm (qcom,msm-cdsp-rm under glink cdsp rpmsg "cdsprmglink-apps-dsp") runtime max 10; msm_hvx_rm runtime "hvx" max 10. cdsp-step: cdsp-trip0 95000 hyst 20000 -> cxip_cdev 1; cdsp-trip1 95000 -> msm_cdsp_rm <THERMAL_NO_LIMIT 4>.
+L8	id=F.07
+  C3	Whether 6.18 has a QMI TMD cooling driver or a CDSP RM cooling driver: NOT RUN in this step.
+L9	id=F.08
+  C3	cx_cdev (qcom,regulator-cooling-device) supply = pm6125_s3_floor_level (VDD_CX floor, phandle 0x57); mx_cdev supply = pm6125_s5_level (VDD_MX level, phandle 0x17). Both regulator-levels <0x100 0x00>. Only the *-lowf zones (cold floor) use them.
+L10	id=F.09
+  C3	cxip_cdev: qcom,cxip-lm-cooling-device, reg <0x3ed000 0xc00c>, thermal-client-offset 0x9000, bypass-client-list 0xa004 0xc004 0xc008. Runtime cxip-cdev max 1. Only cdsp-step trip0 uses it.
+L11	id=F.10
+  C3	ov2 fragment@1 adds #cooling-cells = <2> to mdss_mdp. Runtime has cooling device panel0-backlight, max 255. No stock thermal zone maps it.
+  C5	ov2.dts:98-104; 05_thermal.txt:137; grep of cooling-device phandles in thermal_zones.tsv (no mdss_mdp)
+L12	id=F.11
+  C3	TSENS hw_id 14 (display) zones: display-usr (user_space), display-lowf, display-step (cx-mon only). No display cooling action in the kernel DT.
+  C5	thermal_zones.tsv TZ.20, TZ.41, TZ.48
+L13	id=F.12
+  C3	memlat core-dev-table CPU frequencies match the OSM tables: silver 864000/1305600/1804800 (0xd2f00/0x13ec00/0x1b8a00), gold 1056000/1401600/2016000 (0x101d00/0x156300/0x1ec300). They are a cross-check for the LUT.
+L14	id=F.13
+  C2	step 6 ADC (closes F.01 of step 06)
+  C3	pm6125-tz reads TSENS hw_id 6 (cpuss-0). In 6.18 it is the cpuss0-thermal zone on <&tsens0 6>, not a PMIC zone.
+L15	id=F.14
+  C2	kernel build
+  C3	Enable CONFIG_QCOM_TSENS, CONFIG_ARM_QCOM_CPUFREQ_HW, CONFIG_CPU_FREQ_THERMAL. Add 2 binding compatibles (qcom,sm6125-tsens, qcom,sm6125-cpufreq-hw).
+### FILE 07_thermal_cpufreq/lmh_and_isolation.tsv  (17 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=L.01
+  C2	Two LMh nodes are children of clock_cpucc: lmh_dcvs0 qcom,limits-dcvs@f521000 (qcom,affinity 0, phandle 0x05) and lmh_dcvs1 qcom,limits-dcvs@f523000 (affinity 1, phandle 0x09). compatible "qcom,msm-hw-limits".
+L3	id=L.02
+  C2	Each LMh node: reg = <0xf550800 0x1000 0xf5x1000 0x1000> (LLM base 0xf550800 shared, then the OSM base of its cluster); interrupts = <0 0x25 4> (GIC SPI 37, level high, shared by both); qcom,plat-mitigation-disable; #thermal-sensor-cells = 0.
+L4	id=L.03
+  C2	CPU0-3 have qcom,lmh-dcvs = <0x05>; CPU4-7 have qcom,lmh-dcvs = <0x09>.
+L5	id=L.04
+  C2	Driver limits_dcvs_probe: qcom,plat-mitigation-disable sets a flag; the SCM algorithm enable (THERM, CRNT, REL, BCL via SCM 0x02001310) runs only if qcom,legacy-lmh-enable is present. The DT does not have it, so the kernel does not enable LMh algorithms.
+  C4	re_drivers/inputs/vmlinux54.elf limits_dcvs_probe VA ffffff8008c4ddf8 (file off 0xbce038); flag and branch at VA ffffff8008c4e03c-ffffff8008c4e070 (file off 0xbce27c); ABS.out A08 (exit 1)
+L6	id=L.05
+  C2	Register map: OSM base + 0x704 (current limit read), LLM base + 0x8 (interrupt clear, poll writes 0xff). LLM base + 0x3c0 (min frequency enable) is mapped only without plat-mitigation-disable, so it is not used on GT6.
+  C4	limits_dcvs_probe VA ffffff8008c4e3c0-ffffff8008c4e520 (file off 0xbce600-0xbce760): add #0x704, add #0x8, add #0x3c0 after cbnz on flag
+L7	id=L.06
+  C2	The LMh IRQ is requested with flags 0x6084 (IRQF_SHARED + IRQF_TRIGGER_HIGH + IRQF_ONESHOT + IRQF_NO_SUSPEND), handler lmh_dcvs_handle_isr. Runtime: mpm-gic hwirq 69 (= SPI 37) Level "limits_sensor-00, limits_sensor-01", count 0.
+  C4	limits_dcvs_probe VA ffffff8008c4e54c; captures/aucar_runtime/field_20261213_hwscan/hwscan/24_interrupts.txt:106
+L8	id=L.07
+  C2	lmh_get_temp returns a constant 75000 mC. Zone lmh-dcvs-00 (sensor lmh_dcvs0, trip 95000 hyst 30000 passive, user_space, no map) reads 75000 in both captures.
+  C4	lmh_get_temp VA ffffff8008c4ebf8 (file off 0xbcee38): mov 0x124f8; base_dtb0.dts:1343-1358; 21_thermal_sensors.txt:17; 05_thermal.txt:55-56
+L9	id=L.08
+  C2	Runtime: both LMh nodes are bound to msm_lmh_dcvs. No lmh cooling device appears in the cooling device list.
+L10	id=L.09
+  C2	CPU isolation cooling: no qcom,cpu-isolate node, no config symbol and no "qcom,cpu-isolate" string in vmlinux.
+L11	id=L.10
+  C2	Stock isolation is inside the cpufreq cooling device. max_state = number of valid frequencies (8). States 0-7 select a frequency. State 8 (= max_state) calls sched_isolate_cpu() for that CPU.
+  C4	__cpufreq_cooling_register VA ffffff8008c4b3a8 (file off 0xbcb5e8): count loop VA ffffff8008c4b40c-ffffff8008c4b420, max_level = count + 1 - 1 at VA ffffff8008c4b4f0-ffffff8008c4b52c; cpufreq_set_cur_state VA ffffff8008c4bb90 (file off 0xbcbdd0), sched_isolate_cpu at VA ffffff8008c4bc3c
+L12	id=L.11
+  C2	Runtime: thermal-cpufreq-0..7 each have max_state 8 and cur 0. This agrees with L.10 and 8 frequencies per CPU.
+L13	id=L.12
+  C2	Stock cooling freq table is in descending order: state 0 = highest frequency, state 7 = 300000 kHz. Silver state 3 = 1305600 kHz; gold state 3 = 1401600 kHz.
+  C4	cooling_table_fill VA ffffff8008c4b5a0 (file off 0xbcb7e0); K.13, K.14
+L14	id=L.13
+  C2	Low-limit zones (*-lowf, governor low_limits_floor, tracks-low, trip 5000 mC, hyst 5000) map CPU0-7 at state 3 and cx_cdev, mx_cdev, modem_vdd, adsp_vdd, cdsp_vdd at 0. The stock driver has a separate cpufreq_set_min_state (floor) op.
+  C4	base_dtb0.dts:1636-2504; cpufreq_set_min_state VA ffffff8008c4c510 (file off 0xbcc750); kernel_54.config:2797
+L15	id=L.14
+  C2	Upstream 6.18 cpufreq cooling: max_level = valid frequencies - 1 (= 7 for 8 frequencies). It has no isolation state and no set_min_state. Upstream has no low_limits_floor governor (governors: bang_bang, fair_share, power_allocator, step_wise, user_space).
+  C4	ACK 6.18 git 58e1a36 HEAD:drivers/thermal/cpufreq_cooling.c:57,559; work_p07/out/U03_thermal_core.out (ls drivers/thermal/gov_*.c)
+L16	id=L.15
+  C2	Upstream LMh: drivers/thermal/qcom/lmh.c matches only qcom,sc8180x-lmh, qcom,sdm845-lmh, qcom,sm8150-lmh. No SM6125 entry. GT6 stock does not enable LMh algorithms (L.04), so no lmh node is needed in 6.18.
+L17	id=L.16
+  C2	Upstream qcom-cpufreq-hw can read the LMh limit (reg_current_vote 0x704) from an optional per-domain IRQ "dcvsh-irq-N". It requests the IRQ without IRQF_SHARED. SPI 37 is one line for both domains, so a second request fails; the driver then continues without throttle IRQ.
+### FILE 07_thermal_cpufreq/method.tsv  (37 lines)
+    columns: C1=command id [FROZEN] | C2=command [FROZEN] | C3=exit code [FROZEN] | C4=output path [FROZEN] | C5=note
+L2	id=KEY
+  C5	re_drivers/... and captures/... are relative to /Volumes/stuff/projects/GT6_capture_20261209. work_p07/... is relative to <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/. Scripts in work_p07/bin: kdis.py, kv.py, dtsparse.py (copied from work_p06), p.py (struct dump helper), zones.py and gen_zones.py (new). All Python ran with python3 -I.
+L3	id=KEY
+  C5	RAW = DT, config or vmlinux opened by this agent. RUNTIME = capture under captures/ (provenance UNVERIFIED). DOC = pristine ACK 6.18 tree, git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, read with limactl shell gt6-dev -- bash -lc 'cd ~/kernel/trees/ack-6.18 && git show HEAD:<path>'. CALC = arithmetic. INFERENCE gives its basis. UNKNOWN = no evidence.
+L4	id=KEY
+  C5	vmlinux54.elf sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04 (shasum run in this step); other inputs as in re_drivers/inputs/SHA256SUMS.tsv. Upstream exports: work_p07/ack/SHA256SUMS.tsv.
+L5	id=KEY
+  C5	File offsets from ELF program headers (kv.v2o). Pointer tables (tsens_table data, ops_tsens2xxx, qti_virtual_sensors name pointers) read through .rela.dyn R_AARCH64_RELATIVE addends (kv.ptr). List: work_p07/out/V00_offsets.out.
+L6	id=C01
+  C5	cpu nodes, cpucc, LMh, tsens0, qfprom, energy costs, memlat tables
+L7	id=C02
+  C5	gen_zones.py ran twice: the first state rewrite also changed non-CPU devices (wrong); fixed and regenerated.
+L8	id=C03
+  C5	QMI TMD, cx/mx cdev, cdsp rm, LPM levels, GPU OPP and pwrlevels
+L9	id=C04
+  C5	fragment@0 pm6125-tz maps, @1 mdss_mdp #cooling-cells, @14 quiet-therm-step disabled
+L10	id=C05
+  C5	config lines
+L11	id=C06
+  C5	listed 20 files; not inspected line by line. Superseded by C06c/C06d.
+L12	id=C06b
+  C5	cause UNKNOWN (inference: a special or slow file under captures/)
+L13	id=C06c
+  C5	only symbol names in captures/aucar_runtime/field_20261211_ais_test/enum/kallsyms_live.txt; no governor or current-frequency value
+L14	id=C06d
+  C5	no LUT voltage dump in text captures. Binary files (png, tar) not searched.
+L15	id=R01
+  C5	MIDR, frequency lists
+L16	id=R02
+  C5	zones, trips, cooling devices
+L17	id=R03
+  C5	zone temperatures
+L18	id=R04
+  C5	OSM clock tree, GPLL0 rates
+L19	id=R05
+  C5	IRQ lines 8, 9, 106
+L20	id=R06
+  C5	bound drivers
+L22	id=V01
+  C5	of_device_id stride 0xc8, compatible +0x40, data +0xc0
+L23	id=V02
+  C5	the kdis string annotation at VA ffffff8008c562c4 ("write prior to scm") is a false string match; the register is TM base + 0xa0
+L27	id=V06
+  C5	first dump attempt failed: ModuleNotFoundError kv (python -I ignores cwd); fixed with sys.path insert in p.py
+L29	id=U00
+  C5	HEAD 58e1a36bc54cdd07a88ad6196c92340ba2797a9f. No sm6125 CPU clock driver in drivers/clk/qcom (only dispcc, gcc, gpucc sm6125).
+L30	id=U01
+  C5	sm6125.dtsi, sm6115.dtsi, 3 sm6125 board dts, cpufreq-dt-platdev.c, qcom-cpufreq-hw.c, lmh.c, tsens-v2.c, tsens.c, tsens.h, thermal/qcom/Kconfig, qcom-tsens.yaml, cpufreq-qcom-hw.yaml, qcom-lmh.yaml, cpufreq/Kconfig.arm
+L32	id=U03
+  C5	DEVIATION: this wrote and then deleted one temporary file /tmp/tz.yaml inside the VM. The brief says no VM writes. The kernel tree was not changed.
+L34	id=U05
+  C5	only thermal-sensors is required in a zone
+L35	id=A01-A15
+  C5	A01 1, A02 1, A03 1 (count 0), A04 1, A05 1 (count 0), A06 1, A07 1 (count 0), A08 1, A09 1, A10 FAILED (2, wrong path), A10b 1 (x4), A11 1, A12 0, A13 0, A14 0, A15 0
+L36	id=NOTRUN
+  C5	NOT RUN: not necessary for the claims in this step.
+L37	id=NOTRUN2
+  C5	NOT RUN (feeds_next_items.tsv F.07).
+### FILE 07_thermal_cpufreq/runtime_values.tsv  (19 lines)
+    columns: C1=id | C2=item | C3=value | C4=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C5=evidence | C6=command id [FROZEN]
+L2	id=RV.00
+  C2	capture time stamps (provenance UNVERIFIED)
+  C3	hwscan device clock 2026-01-22T01:37:01Z (02_cpu.txt) and 01:37:04Z (21, 22, 24); gap host_utc 2026-12-13T02:37:15Z
+L3	id=RV.01
+  C2	thermal zone count
+  C3	47 zones (thermal_zone0-46). DT has 48 zones; ov2 disables quiet-therm-step. 48 - 1 = 47.
+  C5	05_thermal.txt:3-131; 21_thermal_sensors.txt:3-49; thermal_zones.tsv TZ.48
+L4	id=RV.02
+  C2	silver cpufreq table (CPU0-3)
+L5	id=RV.03
+  C2	gold cpufreq table (CPU4-7)
+L6	id=RV.04
+  C2	cooling devices
+  C3	thermal-devfreq-0 max 6; thermal-cpufreq-0..7 max 8; cx-cdev-lvl 1; mx-cdev-lvl 1; cxip-cdev 1; panel0-backlight 255; cdsp 10; hvx 10; adsp_vdd 1; cdsp_vdd 1; modem_pa 3; modem_proc 3; modem_vdd 1; modem_current 3; modem_skin 3. All cur 0.
+L7	id=RV.05
+  C2	*-usr trip0 differs from DT
+  C3	DT active-config0 = 125000 for all 15 *-usr zones. Runtime trip_point_0 = 100000 for cdsp, wlan, camera, video, mdm-core, display, gpu -usr; 125000 for aoss0, cpuss-0/1/2, cpu-1-0..3 -usr.
+L8	id=RV.06
+  C2	cause of RV.05
+  C3	A user-space agent wrote the trip values. Basis: CONFIG_THERMAL_WRITABLE_TRIPS=y and these zones use the user_space governor. The writer process is UNKNOWN.
+  C5	kernel_54.config:2788; thermal_zones.tsv TZ.07-TZ.21
+L9	id=RV.07
+  C2	TSENS IRQs
+  C3	tsens-upper-lower: mpm-gic 307 Level, 0 counts; tsens-critical: mpm-gic 222 Level, 0 counts
+L10	id=RV.08
+  C2	LMh IRQ
+L11	id=RV.09
+  C3	75000 in both captures (driver constant)
+L12	id=RV.10
+  C2	TSENS sensor 6 cross-check
+  C3	hwscan: pm6125-tz 40600 and cpuss-0-usr 40300 (both hw_id 6, read in one loop pass); gap: 30600 and 32200
+L13	id=RV.11
+  C2	hepta-cpu-max-step cross-check
+  C3	hwscan 40300 = max of its 7 input zones (40300 cpuss-0-usr)
+L14	id=RV.12
+  C3	119420 (gap) / 119528 (hwscan): ADC zone, not TSENS. Value is near its 125000 trip. Step 06 owns this channel.
+L15	id=RV.13
+  C2	OSM clocks
+  C3	pwrcl_clk and perfcl_clk 19200000 Hz in clk_summary, enable count 0; cpu0-7 child clocks 0 Hz
+L16	id=RV.14
+  C3	gpll0_out_early 600000000 Hz; gpll0_out_aux2 and gpll0_out_main 300000000 Hz
+L17	id=RV.15
+  C2	bound drivers
+  C3	clk-cpu-osm -> f521000.qcom,cpucc; msm-tsens -> 4410000.tsens; msm_lmh_dcvs -> both limits-dcvs nodes; lpm-levels; qmi-cooling-device -> soc:qmi-tmd-devices; cx-ipeak-cooling-device -> 3ed000.cxip-cdev
+L18	id=RV.16
+  C2	OSM driver start in dmesg
+  C3	"cpufreq: driver osm-cpufreq up and running"; "clk_cpu_osm_driver_probe: OSM CPUFreq driver inited"
+L19	id=RV.17
+  C2	scaling governor, current frequency, LUT voltages
+  C3	not in any capture
+  C5	C06 (grep over captures/)
+### FILE 07_thermal_cpufreq/thermal_zones.tsv  (49 lines)
+    columns: C1=id | C2=zone | C3=sensor (tsens0 = /soc/tsens@4410000, phandle 0x23) | C4=trips name=temp mC | C5=hysteresis mC (per trip, same order) | C6=type / governor / polling (passive ms, poll ms) / flags | C7=cooling map (node:trip->device[min..max]; CPUn = thermal-cpufreq cdev, stock max_state 8) | C8=file:line [FROZEN] | C9=GT6 overlay changes | C10=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C11=command id [FROZEN]
+L2	id=TZ.01
+  C9	ov2 fragment@0 (ov2.dts:10-96) adds cooling-maps: trip0 (95000) -> CPU0..CPU7 <0xfffffffd 0xfffffffd> = state 7; trip1 (120000) -> CPU1..CPU7 <0xfffffffe 0xfffffffe> = state 8 (isolate). trip2 145000 has no map.
+L49	id=TZ.48
+  C9	ov2 fragment@14 (ov2.dts:5543-5551) sets status = "disabled". Zone absent at runtime (05_thermal.txt lists 47 zones, no quiet-therm-step).
+### FILE 07_thermal_cpufreq/tsens.tsv  (21 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=T.01
+  C2	The stock DT has one TSENS instance: label tsens0, path /soc/tsens@4410000, compatible "qcom,sm6150-tsens", phandle 0x23, #thermal-sensor-cells = 1.
+L3	id=T.02
+  C2	reg = <0x4410000 0x08 0x4411000 0x1ff>; reg-names "tsens_srot_physical" (SROT, 8 bytes) and "tsens_tm_physical" (TM, 0x1ff bytes).
+L4	id=T.03
+  C2	interrupts = <0 0x113 0>, <0 0xbe 0>: GIC SPI 275 "tsens-upper-lower" and GIC SPI 190 "tsens-critical". The DT trigger cell is 0.
+L5	id=T.04
+  C2	At runtime both IRQs are Level: mpm-gic hwirq 307 (= SPI 275) "tsens-upper-lower" and hwirq 222 (= SPI 190) "tsens-critical". Counts are 0.
+L6	id=T.05
+  C2	The driver requests both IRQs with flags 0x2004 (IRQF_ONESHOT + IRQF_TRIGGER_HIGH) and sets each IRQ as a wake source (irq_set_irq_wake 1).
+  C4	re_drivers/inputs/vmlinux54.elf tsens2xxx_register_interrupts VA ffffff8008c56980 (file off 0xbd6bc0), mov w4 #0x2004 at VA ffffff8008c569d0 and ffffff8008c56a60; work_p07/out/V_tsens2xxx_regirq.dis
+L7	id=T.06
+  C2	The DT has no #qcom,sensors, no nvmem-cells, no tsens_eeprom_physical and no tsens-reinit-wa property.
+  C4	grep exit 1 (ABS.out A06)
+L8	id=T.07
+  C2	Match: tsens_table entry 6 "qcom,sm6150-tsens" -> data_tsens23xx; ops = ops_tsens2xxx (hw_init, get_temp, set_trip_temp, register_interrupts, dbg, sensor_en; calibrate slot +0x30 = NULL).
+  C4	re_drivers/inputs/vmlinux54.elf tsens_table VA ffffff8009607f40 (file off 0x1588180), entry 6 VA ffffff80096083f0 (file off 0x1588630); ops_tsens2xxx VA ffffff8009608968 (file off 0x1588ba8) via .rela.dyn RELATIVE; work_p07/out/V01_tsens_table.out
+L9	id=T.08
+  C2	data_tsens23xx: num_sensors (+0x0) = 0; +0x1c = 1 and +0x20 = 1 (cycle-completion monitor mask: TM+0x1c bit 30 set); +0x24 = 1 and +0x28 = 1 (watchdog bark mask: TM+0x1c bit 31 set); +0x2c (MTC) = 0; +0x30 = 2, +0x34 = 3.
+  C4	re_drivers/inputs/vmlinux54.elf data_tsens23xx VA ffffff80096089e8 (file off 0x1588c28); __tsens2xxx_hw_init VA ffffff8008c56b00 (file off 0xbd6d40) orr #0x40000000 / #0x80000000 on TM+0x1c
+L10	id=T.09
+  C2	Sensor count is not in the DT and not in the driver data. The probe tests sensors 0..15 and registers each sensor whose enable bit is set: SROT+0x4 (CTRL) bit (3 + n).
+  C4	tsens_tm_probe VA ffffff8008c55790 (file off 0xbd59d0), loop at VA ffffff8008c55aac (cmp x21 #0x10); tsens2xxx_hw_sensor_en VA ffffff8008c56a98 (file off 0xbd6cd8): (ctrl >> 3) & (1 << n)
+L11	id=T.10
+  C2	Init requires SROT+0x4 bit 0 (TSENS_EN) = 1, else "TSENS device is not enabled" and -ENODEV. The kernel does not enable the controller. Boot firmware enables it.
+  C4	__tsens2xxx_hw_init VA ffffff8008c56b00 (file off 0xbd6d40), tbnz w8 #0 at VA ffffff8008c56b48
+L12	id=T.11
+  C2	Init writes TM+0x10 (upper/lower IRQ mask) = 0xffffffff and TM+0x4 (INT_EN) = 7 (upper, lower, critical).
+  C4	__tsens2xxx_hw_init VA ffffff8008c56ca0-ffffff8008c56d00 (file off 0xbd6ee0-0xbd6f40)
+L13	id=T.12
+  C2	Temperature read: TM+0xe4 bit 3 = first round done (TRDY). Sensor n status = TM+0xa0+4n; bits [11:0] signed deci-C; bit 21 = valid. The driver reads up to 3 times, takes a matching value, multiplies by 100 (mC).
+  C4	tsens2xxx_get_temp VA ffffff8008c55ee8 (file off 0xbd6128): add x24 x23 #0xe4 / tbnz #3; status read at VA ffffff8008c562c4 (file off 0xbd6504), and #0xfff, tbnz #0x15, mul #0x64 at VA ffffff8008c5635c
+L14	id=T.13
+  C2	Thresholds: TM+0x20+4n, low field [11:0], high field [23:12], deci-C (value / 100 from mC). IRQ mask at TM+0x10.
+  C4	tsens2xxx_set_trip_temp VA ffffff8008c564d8 (file off 0xbd6718): add #0x20, ubfiz/bfi #0xc #0xc, magic 0x51eb851f
+L15	id=T.14
+  C2	Calibration: the kernel does no software calibration. The optional "tsens_eeprom_physical" resource is absent, so the calibrate op is not called. The controller reports temperature directly.
+  C4	tsens_tm_probe VA ffffff8008c55930-ffffff8008c55990 (file off 0xbd5b70-0xbd5bd0); A06
+L16	id=T.15
+  C2	QFPROM fuse addresses and bit fields for TSENS calibration: none in the kernel path. The only qfprom node is qfprom@1b46018 (4 bytes, read-only, no cells).
+L17	id=T.16
+  C2	Re-init path: if TRDY stays 0 and tsens-reinit-wa is absent, the driver prints "tsens controller got reset" and executes BRK (BUG). With the property, it calls SCM 0x02001e05.
+  C4	tsens2xxx_get_temp VA ffffff8008c563c0-ffffff8008c563d4 and VA ffffff8008c560fc (file off 0xbd633c)
+L18	id=T.17
+  C2	Kernel config: CONFIG_THERMAL_TSENS=y (vendor driver); CONFIG_QCOM_TSENS is not set.
+L19	id=T.18
+  C2	Runtime: platform device 4410000.tsens is bound to driver msm-tsens (of qcom,sm6150-tsens).
+L20	id=T.19
+  C2	Upstream tsens-v2 uses the same register layout: SROT CTRL 0x4 (TSENS_EN bit 0, SENSOR_EN bits 3-18), TM INT_EN 0x4, mask 0x10, threshold 0x20, critical 0x60, status 0xa0 (temp 0-11, valid 21), TRDY 0xe4. data_tsens_v2 has no calibrate op.
+L21	id=T.V1
+  C2	Verifier observation 2026-12-14 (verify_p07): the TRDY register offset 0xe4 is the same in stock and upstream, but the bit is different. The stock driver tests bit 3 (tbnz w2,#3 at 0xffffff8008c55f30). Upstream tsens-v2 uses REG_FIELD(0xe4, 0, 0), which is bit 0. Which bit is correct on SM6125 is UNKNOWN; a 6.18 boot with tsens enabled shows it (TRDY timeout or not).
+  C4	vmlinux 0xffffff8008c55f30; git show HEAD:drivers/thermal/qcom/tsens-v2.c TRDY REG_FIELD
+### FILE 07_thermal_cpufreq/tsens_sensors.tsv  (19 lines)
+    columns: C1=id | C2=tsens0 hw_id | C3=location (from stock zone names) | C4=stock zones that read it | C5=runtime temp hwscan (mC) / gap (mC), zone used | C6=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C7=evidence | C8=command id [FROZEN]
+L2	id=S.00
+  C4	aoss0-usr, aoss0-lowf
+L3	id=S.01
+  C4	cdsp-usr, cdsp-lowf, cdsp-step
+L4	id=S.02
+  C4	wlan-usr, wlan-lowf, wlan-step
+L5	id=S.03
+  C4	camera-usr, camera-lowf, camera-step
+L6	id=S.04
+  C4	video-usr, video-lowf, video-step
+L7	id=S.05
+  C4	none (no zone uses sensor 5)
+  C5	no zone, no value
+  C7	grep 'thermal-sensors = <0x23 0x05>' exit 1 (ABS.out A09). The enable bit for sensor 5 (SROT CTRL bit 8) is not captured.
+L8	id=S.06
+  C3	cpuss-0 (silver cluster subsystem)
+  C4	cpuss-0-usr, cpuss-0-step, cpuss-0-lowf, pm6125-tz, hepta-cpu-max-step (virtual input)
+L9	id=S.07
+  C4	cpuss-1-usr, cpuss-1-step (maps CPU5, CPU7), hepta input
+L10	id=S.08
+  C4	cpuss-2-usr, cpuss-2-step (maps CPU4, CPU6), hepta input
+L11	id=S.09
+  C3	cpu-1-0 (gold CPU4)
+  C4	cpu-1-0-usr, cpu-1-0-step (CPU4), cpu-1-0-lowf, hepta input
+L12	id=S.10
+  C3	cpu-1-1 (gold CPU5)
+  C4	cpu-1-1-usr, cpu-1-1-step (CPU5), hepta input
+L13	id=S.11
+  C3	cpu-1-2 (gold CPU6)
+  C4	cpu-1-2-usr, cpu-1-2-step (CPU6), hepta input
+L14	id=S.12
+  C3	cpu-1-3 (gold CPU7)
+  C4	cpu-1-3-usr, cpu-1-3-step (CPU7), hepta input
+L15	id=S.13
+  C3	mdm-core (modem)
+  C4	mdm-core-usr, mdm-core-lowf, mdm-core-step
+L16	id=S.14
+  C4	display-usr, display-lowf, display-step
+L17	id=S.15
+  C4	gpu-usr, gpu-step, gpu-lowf
+L18	id=S.16
+  C3	hepta-cpu-max-step = MAXIMUM (logic 1) of cpu-1-0-usr, cpu-1-1-usr, cpu-1-2-usr, cpu-1-3-usr, cpuss-0-usr, cpuss-1-usr, cpuss-2-usr (= hw_id 9, 10, 11, 12, 6, 7, 8).
+  C4	hepta-cpu-max-step (no thermal-sensors property; trip 120000, no cooling map)
+  C7	re_drivers/inputs/vmlinux54.elf qti_virtual_sensors entry 14 VA ffffff8009606e50 (file off 0x1587090), stride 0xa0, name ptrs via .rela.dyn RELATIVE; base_dtb0.dts:1413-1427; 21_thermal_sensors.txt:6-12,19
+L19	id=S.17
+  C3	The hwid -> location names come only from zone names. Physical die positions are UNKNOWN. The upstream sm6115.dtsi zone list is a different SoC map and is not used here.
+### FILE 07_thermal_cpufreq/upstream_618.tsv  (26 lines)
+    columns: C1=id | C2=kind (HAVE/MISSING/ADD/LINE/DECIDE) [FROZEN] | C3=target | C4=content | C5=label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN) [FROZEN] | C6=evidence | C7=command id [FROZEN]
+L2	id=U.01
+  C4	cpus with 8 cpu nodes (compatible qcom,kryo260), cpu-map cluster0/cluster1, capacity-dmips-mhz 1024/1638, L2 caches.
+L3	id=U.02
+  C3	arch/arm64/boot/dts/qcom/sm6125.dtsi and 3 sm6125 board dts
+  C4	No tsens node, no thermal-zones on TSENS, no cpufreq node, no qcom,freq-domain, no clocks in cpu nodes, no #cooling-cells, no idle-states, no LMh.
+  C6	ABS.out A10b (4 x exit 1); A10 FAILED (path error), replaced by A10b
+L4	id=U.03
+  C4	Generic match "qcom,tsens-v2" -> data_tsens_v2 (ops_generic_v2: init_common, get_temp_tsens_valid; no calibrate). #qcom,sensors gives the sensor count; hw_id = index. Same registers as stock (tsens.tsv T.19). Kconfig QCOM_TSENS.
+L5	id=U.04
+  C4	No "qcom,sm6125-tsens" in the tsens-v2 enum. Add it after qcom,sdm845-tsens (alphabetic list lines 52-77). No driver change is necessary.
+L7	id=U.06
+  C4	16 registers hw_id 0-15. Sensor 5 has no stock zone and its enable bit is UNKNOWN; upstream registers only sensors that have a thermal zone. 16 is safe.
+L8	id=U.07
+  C4	Generic match "qcom,cpufreq-hw" -> qcom_soc_data (LUT 0x110/0x114, row 32, perf state 0x920, dcvs ctrl 0xbc, current vote 0x704, enable 0x0). This is the stock OSM layout (cpu_clock.tsv K.12). It can drive SM6125. Kconfig ARM_QCOM_CPUFREQ_HW.
+L9	id=U.08
+  C4	"qcom,sm6125" is in the blocklist (list lines 106-210). cpufreq-dt does not bind on SM6125. No platdev change is needed.
+L10	id=U.09
+  C4	No "qcom,sm6125-cpufreq-hw". Add it to the qcom,cpufreq-hw enum (lines 23-33) and to the 2-domain reg/clock group (lines 133-150, next to qcom,sm6115-cpufreq-hw).
+L12	id=U.11
+  C3	cpufreq_hw reg size
+  C4	Stock uses 0x1400; sm6115 uses 0x1000. All used offsets (max 0x920 + 4*core) are below 0x1000. Both work.
+L15	id=U.14
+  C3	cpu nodes dynamic-power-coefficient
+  C4	Stock has no value (uses sched-energy-costs). Voltages are UNKNOWN. Leave it out, or use the sm6115 values 100/282 as an unverified candidate.
+L16	id=U.15
+  C4	Stock LPM latencies equal sm6115 values (cpu_topology.tsv P.15). The PSCI parameter encoding for SM6125 is UNKNOWN. This is a separate step (needs psci power-domains). Not required for cpufreq or thermal.
+L20	id=U.19
+  C3	stock state 8 (CPU isolation) at 120000
+  C4	Upstream 6.18 has no isolation cooling state. Options: map 120000 trips to <&cpuN THERMAL_NO_LIMIT THERMAL_NO_LIMIT> (lowest frequency), or add a critical trip. Stock has no critical TSENS trip (pm6125-tz trip2 145000 is passive with no map). Owner decision.
+L21	id=U.20
+  C3	upstream tsens trip limit
+  C4	tsens_v2_feat.trip_max_temp = 120000. The stock *-usr trips at 125000 (and reset-mon 110000/115000, user_space) exceed or have no kernel action. Do not port the *-usr trips. Keep trips <= 120000 on TSENS zones.
+  C6	tsens-v2.c:50-58; tsens.c:709-710; thermal_zones.tsv TZ.07-TZ.21
+L22	id=U.21
+  C3	low_limits_floor governor, tracks-low, set_min_state, wake-capable-sensor, thermal-governor property
+  C4	Not in 6.18. Do not port the 10 *-lowf zones (cold floor at 5000 mC).
+  C6	U03_thermal_core.out (gov_*.c list); thermal_zones.tsv TZ.33-TZ.42
+L23	id=U.22
+  C3	gpu-step, cdsp-step, *-cx-mon zones
+  C4	Cooling devices msm_gpu, modem_proc/modem_pa (QMI TMD), msm_cdsp_rm, cxip_cdev, cx_cdev/mx_cdev have no direct 6.18 equivalent in sm6125.dtsi. See feeds_next_items.tsv.
+  C6	thermal_zones.tsv TZ.23, TZ.43-TZ.48
+L24	id=U.23
+  C4	drivers/thermal/qcom/lmh.c has no SM6125 match. Stock does not enable LMh algorithms (legacy-lmh-enable absent). Do not add an lmh node. Do not add cpufreq_hw interrupts: SPI 37 is shared and qcom-cpufreq-hw does not request it as shared.
+L25	id=U.24
+  C3	runtime prerequisite
+  C4	qcom-cpufreq-hw requires freq-domain base+0x0 bit 0 = 1 ("cpufreq hardware not enabled"). The stock driver does not test this bit. The value on GT6 is UNKNOWN until a 6.18 boot.

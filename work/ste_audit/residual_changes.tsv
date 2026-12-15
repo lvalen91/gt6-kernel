@@ -1,0 +1,443 @@
+file	row id or line	column	old	new	rule
+reports/GT6_firmware_report.md	L166	-	## 8. Independent verification	## 8. Independent check	"check" replaces "verification"
+re/firmware/xbl_displaydxe/lt8911_sequence_xbl.tsv	L17 (X.015)	value	(PanelType 13) else 0x56408	(PanelType 13); if not, 0x56408	If not, replaces "else" (word not approved)
+re/firmware/xbl_displaydxe/lt8911_sequence_xbl.tsv	L18 (X.016)	value	table = 0x56434 if PanelType == 0x50 else 0x56460	table = 0x56434 if PanelType == 0x50; if not, table = 0x56460	If not, replaces "else" (word not approved)
+re/firmware/xbl_displaydxe/lt8911_sequence_xbl.tsv	L19 (X.017)	value	fps = FrameRate if >= 15 else 60	fps = FrameRate if FrameRate >= 15; if not, fps = 60	If not, replaces "else" (word not approved)
+re/firmware/xbl_displaydxe/lt8911_sequence_xbl.tsv	L100 (X.098)	value	(u16)pclk_10khz * (8 if pclk<=8799 else 4) / 2500	(u16)pclk_10khz * postdiv / 2500, postdiv = 8 if pclk<=8799; if not, postdiv = 4	If not, replaces "else" (word not approved)
+re/firmware/xbl_displaydxe/lt8911_sequence_xbl.tsv	L236 (X.234)	value	exit when bit5 set; else print	exit when bit5 set; if not, print	If not, replaces "else" (word not approved)
+re/firmware/xbl_displaydxe/compare_with_kernel.tsv	L12 (TxSwing Level from EDPDriveStrength)	XBL DisplayDxe (this work)	when 1..9, else default 6	when 1..9; if not, default 6	If not, replaces "else" (word not approved)
+re/firmware/xbl_displaydxe/compare_with_kernel.tsv	L19 (table select)	XBL DisplayDxe (this work)	12/13/other; else PanelType	12/13/other; other resolutions: PanelType	If not, replaces "else" (word not approved)
+re/firmware/xbl_displaydxe/compare_with_kernel.tsv	L19 (table select)	kernel spec (spec_registers.tsv / spec_interfaces.tsv)	12/13/other; else 1920x1080	12/13/other; other resolutions: 1920x1080	If not, replaces "else" (word not approved)
+re/firmware/xbl_displaydxe/compare_with_kernel.tsv	L20 (pclk scaling)	XBL DisplayDxe (this work)	fps = FrameRate if >= 15 else 60,	fps = FrameRate if FrameRate >= 15 (if not, fps = 60),	If not, replaces "else" (word not approved)
+re/firmware/xbl_displaydxe/settings_source.tsv	L18 (output variable)	default when absent	-> 0; else 3 (isLandScreen 0)	-> 0; if not, 3 (isLandScreen 0)	If not, replaces "else" (word not approved)
+re/firmware/xbl_displaydxe/splash_framebuffer.tsv	L22 (continuous splash)	value	does not power down the display unless panel flag	powers down the display only when panel flag	"only when" replaces "unless"
+re/firmware/xbl_displaydxe/gpio_power_sequence.tsv	L4 (G.02)	label	(PAM tables not decoded)	(the RE did not decode the PAM tables)	Active voice; "decode" replaces "decoded" participle
+re/firmware/xbl_displaydxe/gpio_power_sequence.tsv	L47 (G.45)	action	bit 13 via override	bit 13 through override	"through" replaces "via"
+re/vendor/zxw_io_userspace/abi.tsv	L7 (/sys/touch_type/touch_type)	semantics	when value==9, else returns (value>3) unless an INI key overrides it	when value==9. If not, it returns (value>3) if no INI key overrides it	If not, replaces "else" (word not approved); "if no" replaces "unless"
+re/vendor/zxw_io_userspace/abi.tsv	L7 (/sys/touch_type/touch_type)	semantics	(kernel zxw_get_touch_mirror not fully decoded)	(the RE did not fully decode kernel zxw_get_touch_mirror)	Active voice; "decode" replaces "decoded" participle
+re/platform/07_thermal_cpufreq/method.tsv	L11 (C06)	note	Superseded by C06c/C06d.	Later commands replace this result: C06c/C06d.	Active voice; "replace" replaces "superseded"
+re/platform/07_thermal_cpufreq/cpu_clock.tsv	L23 (K.22)	claim	not needed for frequency	not necessary for frequency	"necessary" replaces "needed"/"required" (approved word)
+re/platform/07_thermal_cpufreq/cpu_topology.tsv	L9 (P.08)	claim	A dynamic-power-coefficient for 6.18 cannot be computed from stock data:	It is not possible to calculate a dynamic-power-coefficient for 6.18 from stock data:	Active voice; replaces "cannot be computed"
+re/platform/07_thermal_cpufreq/lmh_and_isolation.tsv	L16 (L.15)	claim	no lmh node is needed in 6.18	no lmh node is necessary in 6.18	"necessary" replaces "needed"/"required" (approved word)
+re/platform/07_thermal_cpufreq/upstream_618.tsv	L9 (U.08)	content	No platdev change is needed.	No platdev change is necessary.	"necessary" replaces "needed"/"required" (approved word)
+re/platform/07_thermal_cpufreq/upstream_618.tsv	L17 (U.16)	label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN)	only thermal-sensors is required	only thermal-sensors is necessary	"necessary" replaces "needed"/"required" (approved word)
+re/platform/07_thermal_cpufreq/upstream_618.tsv	L24 (U.23)	kind (HAVE/MISSING/ADD/LINE/DECIDE)	MISSING (not needed)	MISSING (not necessary)	"necessary" replaces "needed"/"required" (approved word)
+re/platform/02_display_rails/linux618_mapping.tsv	L8 (mdss_core_gdsc)	claim	A proxy vote is not needed if	A proxy vote is not necessary if	"necessary" replaces "needed"/"required" (approved word)
+re/platform/02_display_rails/gpio_actions.tsv	L8 (TLMM 21 (qcom,platform-te-gpio))	decision for 6.18	It is not needed for	It is not necessary for	"necessary" replaces "needed"/"required" (approved word)
+re/platform/04_touch/method.tsv	L47 (ABS)	note	(leads only, not needed)	(leads only, not necessary)	"necessary" replaces "needed"/"required" (approved word)
+re/platform/03_backlight/userspace_brightness.tsv	L10 (U.09)	claim	(night when lamp on, else day)	(night when lamp on; if not, day)	If not, replaces "else" (word not approved)
+re/platform/03_backlight/userspace_brightness.tsv	L11 (U.10)	claim	(standard framework path, not decoded)	(standard framework path; the RE did not decode it)	Active voice; "decode" replaces "decoded" participle
+re/platform/03_backlight/linux618_mapping.tsv	L3 (L.02)	claim	Needed lpg_data entry	Necessary lpg_data entry	"necessary" replaces "needed"/"required" (approved word)
+re/platform/03_backlight/linux618_mapping.tsv	L10 (L.09)	claim	Prefer L.08.	L.08 is the better choice.	"better choice" replaces "prefer"
+re/platform/03_backlight/kernel_pwm_path.tsv	L6 (K.05)	action	The op target and any bl_scale step were not decoded.	The RE did not decode the op target or any bl_scale step.	Active voice; "decode" replaces "decoded" participle
+re/platform/03_backlight/kernel_pwm_path.tsv	L15 (K.14)	action	mask 0x07 if subtype == 0x0b else 0x13; value = size_idx << (2 if 0x0b else 4) | (clk_idx + 1).	mask 0x07 if subtype == 0x0b; if not, mask 0x13. value = size_idx << shift | (clk_idx + 1), with shift = 2 if subtype == 0x0b; if not, shift = 4.	If not, replaces "else" (word not approved)
+re/platform/03_backlight/block_decision.tsv	L10 (D.09)	claim	a PWM write inside that set cannot be excluded.	it is not possible to exclude a PWM write inside that set.	Active voice; replaces "cannot be excluded"
+re/platform/06_wdt_adc/method.tsv	L32 (A01-A16)	note	(binary match only; superseded by A06b)	(binary match only; A06b replaces it)	Active voice; "replaces" replaces "superseded"
+re/platform/06_wdt_adc/watchdog.tsv	L11 (W.10)	claim	EN = 3 when wakeup-enable is set, else 1;	EN = 3 when wakeup-enable is set; if not, EN = 1;	If not, replaces "else" (word not approved)
+re/platform/06_wdt_adc/watchdog.tsv	L14 (W.13)	claim	when the IRQ is a PPI, else request_irq	when the IRQ is a PPI; if not, request_irq	If not, replaces "else" (word not approved)
+re/platform/06_wdt_adc/adc_channels.tsv	L14 (C.12)	upstream ADC5 macro / upstream adc5_chans_pmic name and scale	(no read attribute) unless a table entry is added	(no read attribute) if a patch does not add a table entry	"if ... not" replaces "unless"; active voice
+re/platform/06_wdt_adc/upstream_618.tsv	L15 (U.10d)	evidence	; binding required clocks ACK	; binding: clocks are necessary ACK	"necessary" replaces "needed"/"required" (approved word)
+re/platform/06_wdt_adc/upstream_618.tsv	L49 (U.18)	content	Needed symbols:	Necessary symbols:	"necessary" replaces "needed"/"required" (approved word)
+re/platform/08_remoteprocs/method.tsv	L14 (V03)	note	the third run succeeded.	the third run did not fail.	"did not fail" replaces "succeeded"
+re/platform/08_remoteprocs/method.tsv	L55 (A12)	note	no SoC list needed	no SoC list necessary	"necessary" replaces "needed"/"required" (approved word)
+re/platform/08_remoteprocs/qmi_services.tsv	L10 (Q.09)	upstream 6.18 counterpart	not needed for boot	not necessary for boot	"necessary" replaces "needed"/"required" (approved word)
+re/platform/08_remoteprocs/feeds_next_items.tsv	L12 (F.11)	item	none is needed to match stock	none is necessary to match stock	"necessary" replaces "needed"/"required" (approved word)
+re/platform/08_remoteprocs/rmtfs.tsv	L8 (T.07)	claim	Contents were not decoded.	The RE did not decode the contents.	Active voice; "decode" replaces "decoded" participle
+re/platform/01_i2c_pmic/dt_nodes.tsv	L7 (/soc/i2c@4a84000)	decoded	bus pin states (not decoded in this item)	bus pin states (this item does not decode them)	Active voice; "decode" replaces "decoded" participle
+re/platform/01_i2c_pmic/upstream_candidates.tsv	L9 (qcom,qpnp-revid)	claim	is not needed upstream	is not necessary upstream	"necessary" replaces "needed"/"required" (approved word)
+re/kernel/lt9211c/method.tsv	L22 (M-L4)	output	in the same function, else the "inherited:" value	in the same function; if there is none, the "inherited:" value	If not, replaces "else" (word not approved)
+re/kernel/lt9211c/spec_interfaces.tsv	L7 (i2c)	detail	msm_camera_cci_i2c_write/read, else msm_camera_qup_i2c_*	msm_camera_cci_i2c_write/read, if not, through msm_camera_qup_i2c_*	If not, replaces "else" (word not approved)
+re/kernel/lt9211c/spec_interfaces.tsv	L62 (csv)	detail	27/33-token forms; else fresh_camera_param	27/33-token forms; if not, fresh_camera_param	If not, replaces "else" (word not approved)
+re/kernel/lt9211c/spec_interfaces.tsv	L129 (driver B)	value	panel_chip_type == 0x17 else -1; i2c_check_functionality(I2C_FUNC_I2C) else -ENODEV	panel_chip_type == 0x17, if not -1; i2c_check_functionality(I2C_FUNC_I2C), if not -ENODEV	If not, replaces "else" (word not approved)
+re/kernel/lt8911exb/spec_interfaces.tsv	L4 (i2c)	claim	It returns 4 when i2c_transfer returns 1, else the i2c_transfer value.	It returns 4 when i2c_transfer returns 1. If not, it returns the i2c_transfer value.	If not, replaces "else" (word not approved)
+re/kernel/lt8911exb/spec_interfaces.tsv	L38 (runtime)	claim	with fps = FrameRate when >= 15, else 60.	with fps = FrameRate when FrameRate >= 15. If not, fps = 60.	If not, replaces "else" (word not approved)
+re/kernel/lt8911exb/spec_registers.tsv	L4 (R.002)	condition	always when probe succeeded	always when probe does not fail	"does not fail" replaces "succeeded"
+re/kernel/lt8911exb/spec_registers.tsv	L5 (R.003)	value or mask	(fps = FrameRate if >= 15 else 60)	(fps = FrameRate if FrameRate >= 15; if not, fps = 60)	If not, replaces "else" (word not approved)
+re/kernel/lt8911exb/spec_registers.tsv	L85 (R.084)	value or mask	postdiv=8 if pclk_10khz<8800 else 4	postdiv=8 if pclk_10khz<8800; if not, postdiv=4	If not, replaces "else" (word not approved)
+re/kernel/lt8911exb/spec_registers.tsv	L182 (R.181)	condition	ScrambleMode != 0; else value 0x02	ScrambleMode != 0; if not, value 0x02	If not, replaces "else" (word not approved)
+re/kernel/lt8911exb/spec_registers.tsv	L221 (R.220)	condition	exit when bit5 set; else printk	exit when bit5 set; if not, printk	If not, replaces "else" (word not approved)
+re/kernel/lt8911exb/spec_registers.tsv	L228 (R.227)	condition	ScrambleMode != 0; else value 0x02	ScrambleMode != 0; if not, value 0x02	If not, replaces "else" (word not approved)
+re/kernel/lt8911exb/spec_registers.tsv	L235 (R.234)	condition	(else printk "mipi clk unstable")	(if not, printk "mipi clk unstable")	If not, replaces "else" (word not approved)
+re/kernel/lt8911exb/spec_registers.tsv	L620 (N.015)	condition	ScrambleMode != 0; else value 0x02	ScrambleMode != 0; if not, value 0x02	If not, replaces "else" (word not approved)
+re/kernel/lt8911exb/spec_registers.tsv	L638 (N.033)	condition	ScrambleMode != 0; else value 0x02	ScrambleMode != 0; if not, value 0x02	If not, replaces "else" (word not approved)
+re/kernel/xs9922b/spec_interfaces.tsv	L14 (ioctl)	value	(0x78), else printk	(0x78); if not, printk	If not, replaces "else" (word not approved)
+re/kernel/xs9922b/spec_interfaces.tsv	L15 (ioctl)	value	_IOC_NR(cmd) <= 2, else printk	_IOC_NR(cmd) <= 2; if not, printk	If not, replaces "else" (word not approved)
+re/kernel/xs9922b/spec_interfaces.tsv	L16 (ioctl)	value	access_ok(arg, size); else _IOC_READ	access_ok(arg, size); if not _IOC_WRITE, _IOC_READ	If not, replaces "else" (word not approved)
+re/kernel/xs9922b/spec_interfaces.tsv	L22 (signal)	value	0x45/0x85->6, else 0	0x45/0x85->6, all other values->0	"all other values" replaces "else"
+re/kernel/xs9922b/spec_interfaces.tsv	L27 (bus)	value	(return 0 if xs9922b0_match else -EINVAL, no ID read)	(return 0 if xs9922b0_match; if not, -EINVAL; no ID read)	If not, replaces "else" (word not approved)
+re/kernel/xs9922b/spec_registers.tsv	L2 (1)	label	0x45/0x85->6, else 0 (	0x45/0x85->6, all other codes->0 (	"all other codes" replaces "else"
+re/kernel/xs9922b/spec_registers.tsv	L3 (2)	label	0x45/0x85->6, else 0 (	0x45/0x85->6, all other codes->0 (	"all other codes" replaces "else"
+re/kernel/xs9922b/spec_registers.tsv	L4 (3)	label	0x45/0x85->6, else 0 (	0x45/0x85->6, all other codes->0 (	"all other codes" replaces "else"
+re/kernel/xs9922b/spec_registers.tsv	L5 (4)	label	0x45/0x85->6, else 0 (	0x45/0x85->6, all other codes->0 (	"all other codes" replaces "else"
+re/kernel/pr2000/spec_interfaces.tsv	L25 (bus)	value	sensor_device_type==1, else QUP i2c	sensor_device_type==1; if not, QUP i2c	If not, replaces "else" (word not approved)
+re/kernel/pr2000/spec_registers.tsv	L31 (30)	label	=1->6 1080P30, else 0;	=1->6 1080P30, all other values->0;	"all other values" replaces "else"
+re/kernel/pr2000/spec_registers.tsv	L37 (36)	value/mask	W 0x23 if vin_channel==1 else 0x21	W 0x23 if vin_channel==1; if not, W 0x21	If not, replaces "else" (word not approved)
+re/kernel/zxw_io/spec_interfaces.tsv	L12 (chardev)	detail	(release); else y=bits15..0	(release); bit31=0: y=bits15..0	"bit31=0:" replaces "else"
+re/kernel/zxw_io/spec_interfaces.tsv	L13 (chardev)	value	no command decoded;	the RE found no command;	Active voice; "decode" replaces "decoded" participle
+re/kernel/zxw_io/spec_interfaces.tsv	L30 (sysfs)	detail	led_delay=d*100 ms, else 1000 ms	led_delay=d*100 ms; other input -> 1000 ms	"other input" replaces "else"
+re/kernel/zxw_io/spec_interfaces.tsv	L31 (sysfs)	detail	reads 0, else "0";	reads 0; if not, "0";	If not, replaces "else" (word not approved)
+re/kernel/zxw_io/spec_interfaces.tsv	L33 (sysfs)	detail	(set 1 by scsi_probe_and_add_lun+0x97c) else "0";	(set 1 by scsi_probe_and_add_lun+0x97c); if not, "0";	If not, replaces "else" (word not approved)
+re/kernel/zxw_io/spec_interfaces.tsv	L77 (exported symbol (global, no __ksymtab))	detail	0 if touch_config==9; else TouchSwap	0 if touch_config==9; in all other conditions, TouchSwap	"in all other conditions" replaces "else"
+re/kernel/zxw_io/spec_interfaces.tsv	L82 (exported symbol (global, no __ksymtab))	detail	1 if not initialized else INI TouchType (cached)	1 if not initialized; if initialized, INI TouchType (cached)	"if initialized" replaces "else"
+re/kernel/lt8918/spec_interfaces.tsv	L16 (sysfs)	value	(then reset), else 1;	(then reset); if not, 1;	If not, replaces "else" (word not approved)
+re/kernel/lt8918/spec_interfaces.tsv	L24 (bus)	value	sensor_device_type==1, else QUP;	sensor_device_type==1; if not, QUP;	If not, replaces "else" (word not approved)
+re/kernel/lt8918/spec_interfaces.tsv	L26 (bus)	details	return 0; else write	return 0; if not, write	If not, replaces "else" (word not approved)
+re/kernel/lt8918/spec_registers.tsv	L96 (95)	value/mask	W 0x10 if FlagNormalMode else 0x0c	W 0x10 if FlagNormalMode; if not, W 0x0c	If not, replaces "else" (word not approved)
+re/vendor/apps_audio_can_mcu/can_mcu_protocol.tsv	L14 (CAN tunnel (ARM->CAN box))	detail	Else prefix 0x30.	If not, prefix 0x30.	If not, replaces "else" (word not approved)
+re/vendor/apps_audio_can_mcu/can_mcu_protocol.tsv	L24 (MCU firmware update)	value	F = 1 if A<=0xBFFF else 0, T = 0x06 for the last record else 0x40,	F = 1 if A<=0xBFFF (if not, 0), T = 0x06 for the last record (if not, 0x40),	If not, replaces "else" (word not approved)
+re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv	L89 (MCU)	meaning	onCmdMcuAstlPosition; else broadcast	onCmdMcuAstlPosition; if not, broadcast	If not, replaces "else" (word not approved)
+re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv	L132 (CAN box 0x2E (Jeep parser SPJeepCan))	meaning	meaning UNKNOWN unless stated.	meaning UNKNOWN if this row gives no meaning.	"if ... no" replaces "unless"
+re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv	L133 (CAN box 0x2E (Jeep parser SPJeepCan))	meaning	meaning UNKNOWN unless stated.	meaning UNKNOWN if this row gives no meaning.	"if ... no" replaces "unless"
+re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv	L134 (CAN box 0x2E (Jeep parser SPJeepCan))	meaning	meaning UNKNOWN unless stated.	meaning UNKNOWN if this row gives no meaning.	"if ... no" replaces "unless"
+re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv	L135 (CAN box 0x2E (Jeep parser SPJeepCan))	meaning	meaning UNKNOWN unless stated.	meaning UNKNOWN if this row gives no meaning.	"if ... no" replaces "unless"
+re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv	L136 (CAN box 0x2E (Jeep parser SPJeepCan))	meaning	meaning UNKNOWN unless stated.	meaning UNKNOWN if this row gives no meaning.	"if ... no" replaces "unless"
+re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv	L137 (CAN box 0x2E (Jeep parser SPJeepCan))	meaning	meaning UNKNOWN unless stated.	meaning UNKNOWN if this row gives no meaning.	"if ... no" replaces "unless"
+re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv	L138 (CAN box 0x2E (Jeep parser SPJeepCan))	meaning	meaning UNKNOWN unless stated.	meaning UNKNOWN if this row gives no meaning.	"if ... no" replaces "unless"
+re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv	L139 (CAN box 0x2E (Jeep parser SPJeepCan))	meaning	meaning UNKNOWN unless stated.	meaning UNKNOWN if this row gives no meaning.	"if ... no" replaces "unless"
+re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv	L140 (CAN box 0x2E (Jeep parser SPJeepCan))	meaning	meaning UNKNOWN unless stated.	meaning UNKNOWN if this row gives no meaning.	"if ... no" replaces "unless"
+re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv	L141 (CAN box 0x2E (Jeep parser SPJeepCan))	meaning	meaning UNKNOWN unless stated.	meaning UNKNOWN if this row gives no meaning.	"if ... no" replaces "unless"
+re/vendor/ais_camera/ipc_and_services.tsv	L5 (init_property_source)	details	Else: sys.camera.config=1	If not: sys.camera.config=1	If not, replaces "else" (word not approved)
+re/vendor/ais_camera/sensor_backends.tsv	L16 (xs9922b)	value	1280x720 -> 720p; else -1.	1280x720 -> 720p; all other values -> -1.	"all other values" replaces "else"
+re/vendor/ais_camera/sensor_backends.tsv	L35 (lib_xs9922b (NI SDK))	value	UNKNOWN (not decoded).	UNKNOWN (the RE did not decode them).	Active voice; "decode" replaces "decoded" participle
+re/vendor/ais_camera/kernel_interfaces.tsv	L40 (sys.xs9922.config)	struct_or_layout	; else ais_camera_config.xml	; all other values -> ais_camera_config.xml	"all other values" replaces "else"
+re/vendor/ais_camera/kernel_interfaces.tsv	L42 (persist.camera.sensor360.resolution)	struct_or_layout	0 -> 1080p, else 720p	0 -> 1080p, all other values -> 720p	"all other values" replaces "else"
+re/vendor/ais_camera/register_tables.tsv	L1826 (xs9922b)	evidence_note	v=x*127 if x>=0 else ((-x*128)^0xff)+1	v=x*127 if x>=0; if not, v=((-x*128)^0xff)+1	If not, replaces "else" (word not approved)
+re/vendor/ais_camera/register_tables.tsv	L1830 (xs9922b)	evidence_note	v=x*127 if x>=0 else ((-x*128)^0xff)+1	v=x*127 if x>=0; if not, v=((-x*128)^0xff)+1	If not, replaces "else" (word not approved)
+re/vendor/ais_camera/register_tables.tsv	L1834 (xs9922b)	evidence_note	v=x*127 if x>=0 else ((-x*128)^0xff)+1	v=x*127 if x>=0; if not, v=((-x*128)^0xff)+1	If not, replaces "else" (word not approved)
+re/vendor/ais_camera/register_tables.tsv	L1838 (xs9922b)	evidence_note	v=x*127 if x>=0 else ((-x*128)^0xff)+1	v=x*127 if x>=0; if not, v=((-x*128)^0xff)+1	If not, replaces "else" (word not approved)
+linux-6.18/design_trace.tsv	L167 (D.166)	value	0x82 if scramble else 0x02	0x82 if scramble; if not, 0x02	If not, replaces "else" (word not approved)
+linux-6.18/design_trace.tsv	L199 (D.198)	value	0x82 if scramble else 0x02	0x82 if scramble; if not, 0x02	If not, replaces "else" (word not approved)
+linux-6.18/design_trace.tsv	L220 (D.219)	register_or_behaviour	== 0x0c else AUX reset	== 0x0c; if not, AUX reset	If not, replaces "else" (word not approved)
+linux-6.18/soc_camera/method.tsv	L7 (M.06)	output	generated from the decoded sequence	generated from the sequence that the RE found	Active voice; "decode" replaces "decoded" participle
+linux-6.18/soc_camera/hw_version.tsv	L2 (CCI)	stock version evidence (DT compatible, version register reads in vmlinux code, hw-version tables)	sets queue sizes 64/16, else 128/32	sets queue sizes 64/16, and version >= 0x10060000 sets queue sizes 128/32	Condition stated; replaces "else"
+linux-6.18/drivers/input/misc/abi_compat.tsv	L12 (/sys/touch_type/led_delay)	stock_behaviour	store digit*100 ms else 1000 ms	store digit*100 ms; other input 1000 ms	"other input" replaces "else"
+linux-6.18/drivers/input/misc/abi_compat.tsv	L15 (/sys/touch_type/ota_verify)	stock_behaviour	for Micron MT128G UFS else "0"	for Micron MT128G UFS; if not, "0"	If not, replaces "else" (word not approved)
+linux-6.18/drivers/input/misc/design_trace.tsv	L6 (Z.005)	behaviour	Else base from prefix (0x: 16, 0: 8, else 10).	If not, base from prefix (0x: 16, 0: 8, other: 10).	If not, replaces "else" (word not approved)
+linux-6.18/drivers/input/misc/design_trace.tsv	L8 (Z.007)	behaviour	Touch type = 1 when not initialized, else INI TouchType.	Touch type = 1 when not initialized. If not, touch type = INI TouchType.	If not, replaces "else" (word not approved)
+linux-6.18/drivers/input/misc/design_trace.tsv	L9 (Z.008)	behaviour	Else Goodix mode.	All other touch types: Goodix mode.	"All other" replaces "else"
+linux-6.18/drivers/input/misc/design_trace.tsv	L10 (Z.009)	behaviour	Else ScreenWidth < 1 gives 1280	Initialized: ScreenWidth < 1 gives 1280	"Initialized:" replaces "else"
+linux-6.18/drivers/input/misc/design_trace.tsv	L13 (Z.012)	behaviour	Else TouchSwap if not 0, else (touch_config > 3).	All other conditions: TouchSwap if not 0; if TouchSwap is 0, (touch_config > 3).	"All other conditions" replaces "else"
+linux-6.18/drivers/input/misc/design_trace.tsv	L14 (Z.013)	behaviour	Else origin1 =	Other touch_config values: origin1 =	"Other ... values" replaces "else"
+linux-6.18/drivers/input/misc/design_trace.tsv	L15 (Z.014)	note	The stock fts phys/vendor/product values are not decoded (O.10).	The RE did not decode the stock fts phys/vendor/product values (O.10).	Active voice; "decode" replaces "decoded" participle
+linux-6.18/drivers/input/misc/design_trace.tsv	L25 (Z.024)	behaviour	Else SLOT id,	If not, SLOT id,	If not, replaces "else" (word not approved)
+linux-6.18/drivers/input/misc/design_trace.tsv	L25 (Z.024)	behaviour	; else TmpValue + 1 >= 5	; if not, TmpValue + 1 >= 5	If not, replaces "else" (word not approved)
+linux-6.18/drivers/input/misc/design_trace.tsv	L29 (Z.028)	behaviour	xmax-y (if >= 0, else y)	xmax-y (if >= 0; if not, y)	If not, replaces "else" (word not approved)
+linux-6.18/drivers/input/misc/design_trace.tsv	L29 (Z.028)	behaviour	ymax-y (if >= 0, else y)	ymax-y (if >= 0; if not, y)	If not, replaces "else" (word not approved)
+linux-6.18/drivers/input/misc/design_trace.tsv	L29 (Z.028)	behaviour	(if >= 0, else x)	(if >= 0; if not, x)	If not, replaces "else" (word not approved)
+linux-6.18/drivers/input/misc/design_trace.tsv	L36 (Z.035)	behaviour	Else slot = bits 31..29	If not, slot = bits 31..29	If not, replaces "else" (word not approved)
+linux-6.18/drivers/input/misc/design_trace.tsv	L37 (Z.036)	behaviour	Else SLOT slot, TRACKING_ID slot	If not, SLOT slot, TRACKING_ID slot	If not, replaces "else" (word not approved)
+linux-6.18/drivers/input/misc/design_trace.tsv	L41 (Z.040)	behaviour	; else touch_debug = v.	; all other v: touch_debug = v.	"all other" replaces "else"
+linux-6.18/drivers/input/misc/design_trace.tsv	L43 (Z.042)	behaviour	d * 100 ms; else 1000 ms.	d * 100 ms; other input gives 1000 ms.	"other input" replaces "else"
+linux-6.18/drivers/input/misc/design_trace.tsv	L44 (Z.043)	behaviour	raw level is 0, else "0" (1 byte)	raw level is 0; if not, "0" (1 byte)	If not, replaces "else" (word not approved)
+linux-6.18/drivers/input/misc/design_trace.tsv	L45 (Z.044)	behaviour	sets output raw 0, else no action;	sets output raw 0, other input: no action;	"other input" replaces "else"
+linux-6.18/drivers/input/misc/design_trace.tsv	L46 (Z.045)	behaviour	with "MT128G", else "0" (1 byte)	with "MT128G"; if not, "0" (1 byte)	If not, replaces "else" (word not approved)
+linux-6.18/drivers/input/misc/open_items.tsv	L10 (O.09)	fact	This path is not decoded.	The RE did not decode this path.	Active voice; "decode" replaces "decoded" participle
+linux-6.18/drivers/input/misc/open_items.tsv	L11 (O.10)	fact	The fts input identity (bustype, phys) is not decoded.	The RE did not decode the fts input identity (bustype, phys).	Active voice; "decode" replaces "decoded" participle
+linux-6.18/drivers/input/misc/open_items.tsv	L14 (O.13)	action	if needed.	if necessary.	"necessary" replaces "needed"/"required" (approved word)
+linux-6.18/drivers/media/i2c/design_trace.tsv	L24 (P.021)	behaviour	It uses the detected mode, else the first usable mode (NTSC).	It uses the detected mode. If not, it uses the first usable mode (NTSC).	If not, replaces "else" (word not approved)
+linux-6.18/drivers/media/i2c/open_items.tsv	L3 (O.02)	fact	The AIS format word 0x07080003 is not decoded.	The RE did not decode the AIS format word 0x07080003.	Active voice; "decode" replaces "decoded" participle
+linux-6.18/drivers/media/i2c/open_items.tsv	L4 (O.03)	fact	The PLL registers of the decoder tables are not decoded.	The RE did not decode the PLL registers of the decoder tables.	Active voice; "decode" replaces "decoded" participle
+linux-6.18/drivers/media/i2c/open_items.tsv	L13 (O.12)	action	when needed.	when necessary.	"necessary" replaces "needed"/"required" (approved word)
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L10 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L11 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L12 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L13 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L14 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L19 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L20 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L21 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L22 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L23 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L24 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L25 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L26 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L27 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L28 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L29 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L30 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L31 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L32 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L33 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L34 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L35 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L36 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L37 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L38 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L39 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L40 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L41 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L42 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L43 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L44 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L45 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L46 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L47 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L48 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L49 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L50 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L51 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L52 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L53 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L54 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L55 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L56 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L57 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L58 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L59 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L60 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L60 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L61 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L61 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L62 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L62 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L63 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L63 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L64 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L64 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L65 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L65 (audio)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L86 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L87 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L88 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L89 (audio)	upstream_equivalent	ACDB cal via q6dsp	ACDB cal through q6dsp	"through" replaces "via"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L163 (bt)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L164 (bt)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L165 (bt)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L199 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L200 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L201 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L202 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L203 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L204 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L205 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L206 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L207 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L208 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L209 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L210 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L211 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L212 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L213 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L214 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L215 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L216 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L217 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L218 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L219 (camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L322 (display)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L323 (display)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L324 (display)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L325 (display)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L326 (display)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L327 (display)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L328 (display)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L474 (dsp rpc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L475 (dsp rpc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L476 (dsp rpc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L477 (dsp rpc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L478 (dsp rpc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L479 (dsp rpc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L480 (dsp rpc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L481 (dsp rpc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L613 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L614 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L615 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L616 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L617 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L618 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L619 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L620 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L621 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L622 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L623 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L624 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L625 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L626 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L627 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L628 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L629 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L630 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L631 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L632 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L633 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L634 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L635 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L636 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L637 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L638 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L639 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L640 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L641 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L642 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L643 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L644 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L645 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L646 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L647 (graphics)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L722 (input)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L723 (input)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L724 (input)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L725 (input)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L732 (ipc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L733 (ipc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L734 (ipc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L735 (ipc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L736 (ipc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L737 (ipc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L738 (ipc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L739 (ipc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L740 (ipc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L741 (ipc)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L837 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L838 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L839 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L840 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L841 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L842 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L843 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L844 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L845 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L846 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L847 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L848 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L849 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L850 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L851 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L852 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L853 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L854 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L855 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L856 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L857 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L858 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L859 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L860 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L861 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L862 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L863 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L864 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L865 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L866 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L867 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L868 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L869 (modem/data)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1235 (nfc/ese)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1236 (nfc/ese)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1237 (nfc/ese)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1238 (nfc/ese)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1239 (nfc/ese)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1240 (nfc/ese)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1248 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1249 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1250 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1251 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1252 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1253 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1254 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1255 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1256 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1257 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1258 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1259 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1260 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1261 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1262 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1263 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1264 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1265 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1266 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1267 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1268 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1269 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1270 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1271 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1272 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1273 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1274 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1275 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1276 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1277 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1278 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1279 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1280 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1281 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1282 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1283 (other)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1572 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1573 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1574 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1575 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1576 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1577 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1578 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1579 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1580 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1581 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1582 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1583 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1584 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1585 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1586 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1587 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1588 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1589 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1590 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1591 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1592 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1593 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1594 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1595 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1596 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1597 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1598 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1599 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1600 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1601 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1602 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1603 (platform)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1685 (power/thermal/perf)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1686 (power/thermal/perf)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1687 (power/thermal/perf)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1688 (power/thermal/perf)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1689 (power/thermal/perf)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1992 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1993 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1994 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1995 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1996 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1997 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1998 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L1999 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2000 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2001 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2002 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2003 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2004 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2005 (security/TEE)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2024 (storage/crypto)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2025 (storage/crypto)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2026 (storage/crypto)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2027 (storage/crypto)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2028 (storage/crypto)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2029 (storage/crypto)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2030 (storage/crypto)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2112 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2113 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2114 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2115 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2116 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2117 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2118 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2119 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2120 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2121 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2122 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2123 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2124 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2125 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2126 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2127 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2128 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2129 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2130 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"
+re/vendor/qcom_hal_interfaces/interfaces.tsv	L2131 (video codec/camera)	label	; constants decoded from disassembly	; constants found in disassembly	"found" replaces "decoded"

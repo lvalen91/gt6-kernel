@@ -1,0 +1,61 @@
+targets: 34 (5 fixed + 29 changed TSVs + output if present)
+--- Q1 account names (VM and host), -i -F, files with a match
+exit=1
+--- Q2 <NAME-TERM>
+work/code_review_20261214/fix7/tests.tsv:28:T6 PII	-	PASS: account names 0 files (grep exit 1); <NAME-TERM> 0 lines; email addresses other than the placeholder 0 lines; control search exit 0	logs/Q01_pii
+work/code_review_20261214/fix7/logs/Q01_pii.log:4:--- Q2 the name <NAME-TERM>, case ignored
+work/code_review_20261214/fix7/logs/scripts/pii.sh:12:echo "--- Q2 the name <NAME-TERM>, case ignored"
+work/code_review_20261214/fix7/logs/scripts/pii.sh:14:grep -rIn -i '<NAME-TERM>' $T | grep -v 'logs/scripts/pii.sh\|logs/Q01_pii.log'; echo "exit=$?"
+work/code_review_20261214/fix7/commands.tsv:19:Q01	host, /bin/bash: logs/scripts/pii.sh <project> <name file>: grep -rIl -i -F for the account names; grep -rIn -i <NAME-TERM>; grep -rIno -E for email add
+exit=0
+--- Q3 email addresses other than gt6-port@example.org and noreply@anthropic.com
+exit=0 (grep for emails); see list above
+--- Q4 home paths /Users/ or /home/
+exit=1
+--- Q5 GPS: words latitude/longitude/GPS fix, or decimal coordinate pairs
+exit=1
+--- Q6 SSID/BSSID words
+exit=1
+--- Q7 full VIN candidates (17 chars of A-HJ-NPR-Z0-9 with a digit and a letter, last 6 not XXXXXX)
+exit=1
+--- Q8 control: a known string (gt6-port@example.org) in the generator dir or patches region
+work/code_review_20261214/fix7/tests.tsv
+work/code_review_20261214/fix7/logs/A3_changed_cells.tsv
+exit=0
+--- note: Q2 hits are the search term itself (fix7 test and command text, fix7 pii.sh, fix7 Q01 log). This log replaces the term with <NAME-TERM>.
+--- note: Q3 list after the filter is empty: only gt6-port@example.org occurs.
+--- Q9 (outside the fix7 target set) account names in the old audit TSVs and re/platform/02_display_rails/method.tsv: grep -c -i -F -f <names>
+work/ste_audit/platform_changes.tsv:1
+work/ste_audit/residual_changes.tsv:0
+work/ste_audit/linux618_changes.tsv:0
+work/ste_audit/re_changes.tsv:0
+work/ste_audit/docs_changes.tsv:0
+re/platform/02_display_rails/method.tsv:0
+exit=0
+--- Q9 line numbers
+72
+=== second run after fix7_verify.tsv was written (fix7/ hit lines removed; they are in the first run)
+targets: 35 (5 fixed + 29 changed TSVs + output if present)
+--- Q1 account names (VM and host), -i -F, files with a match
+exit=1
+--- Q2 <NAME-TERM>
+exit=0
+--- Q3 email addresses other than gt6-port@example.org and noreply@anthropic.com
+   1 noreply@anthropic.com
+exit=0 (grep for emails); see list above
+--- Q4 home paths /Users/ or /home/
+work/code_review_20261214/fix7_verify_logs/Q_pii.log
+work/code_review_20261214/fix7_verify.tsv
+exit=0
+--- Q5 GPS: words latitude/longitude/GPS fix, or decimal coordinate pairs
+work/code_review_20261214/fix7_verify_logs/Q_pii.log:15:--- Q5 GPS: words latitude/longitude/GPS fix, or decimal coordinate pairs
+exit=0
+--- Q6 SSID/BSSID words
+work/code_review_20261214/fix7_verify_logs/Q_pii.log:17:--- Q6 SSID/BSSID words
+work/code_review_20261214/fix7_verify.tsv:42:V8.1	PII: no VM or host account name, no home path, no GPS, no SSID/BSSID, no full VIN, no email other than gt6-por
+exit=0
+--- Q7 full VIN candidates (17 chars of A-HJ-NPR-Z0-9 with a digit and a letter, last 6 not XXXXXX)
+exit=1
+--- Q8 control: a known string (gt6-port@example.org) in the generator dir or patches region
+exit=0
+--- note (second run): all new hits are self-references. Q3 noreply@anthropic.com is the Q3 header text of this log. Q4 hits are the search text "/Users/|/home/" in this log and in fix7_verify.tsv V8.1 (command column). Q5 and Q6 hits are header or claim text. Q2 hits are only in fix7/ (fix7_verify.tsv count 0).

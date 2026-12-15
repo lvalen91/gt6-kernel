@@ -1,0 +1,27 @@
+
+The GT6-CAR head unit (QCM6125) has two analog camera inputs: a
+Techpoint PR2000 AHD/CVBS decoder and a Lontium LT8918 BT601 to MIPI
+CSI-2 bridge. The vendor software programs the chips from a kernel glue
+driver and from the AIS camera user space. Add V4L2 subdev drivers that
+do all of the programming in the kernel, in the vendor sequence.
+
+PR2000: the driver writes the vendor init table and finds the input
+type (NTSC, PAL, PAL-60, AHD 720p25/30/60, AHD 1080p25/30). Then it
+writes the vendor decoder table and the AIS start table of the selected
+mode. The s_std operation selects the analog standard. The s_dv_timings
+operation selects the AHD mode. The querystd, query_dv_timings and
+g_input_status operations give the detected input. The CVBS and 720p
+modes use 2 data lanes. The 1080p modes use 4 data lanes.
+
+LT8918: the driver runs the vendor normal mode sequence (BT601 input)
+or the internal pattern generator (V4L2_CID_TEST_PATTERN). The driver
+supports only the 800x480 input timing of the vendor kernel.
+
+A generator script makes the register tables from the
+reverse-engineering data of the vendor binaries. The function of most
+values is not known.
+
+The vendor-prefixes.yaml file does not have the "techpoint" prefix yet.
+Thus this patch is not for upstream inclusion in its current form.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>

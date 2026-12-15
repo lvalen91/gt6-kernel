@@ -1,0 +1,63 @@
+1a5dc: sub     sp, sp, #0x40                        
+1a5e0: str     x21, [sp, #0x10]                     
+1a5e4: stp     x20, x19, [sp, #0x20]                
+1a5e8: stp     x29, x30, [sp, #0x30]                
+1a5ec: add     x29, sp, #0x30                       
+1a5f0: mov     x19, x1                              
+1a5f4: mov     w20, w0                              
+1a5f8: ldr     x8, [x19, w20, uxtw #3]              
+1a5fc: str     xzr, [sp, #0x18]                     
+1a600: str     xzr, [sp, #8]                        
+1a604: cbz     x8, #0x1a638                         
+1a608: adrp    x21, #0xd0000                        
+1a60c: adrp    x0, #0x56000                         
+1a610: add     x0, x0, #0x258                       ; =0x56258 
+1a614: ldr     x8, [x21, #0xd18]                    
+1a618: add     x2, sp, #0x18                        
+1a61c: mov     x1, xzr                              
+1a620: ldr     x9, [x8, #0x140]                     
+1a624: blr     x9                                   
+1a628: cbz     x0, #0x1a644                         
+1a62c: adrp    x1, #0x2b000                         
+1a630: add     x1, x1, #0x258                       ; =0x2b258 
+1a634: b       #0x1a66c                             
+1a638: adrp    x1, #0x51000                         
+1a63c: add     x1, x1, #0xda6                       ; =0x51da6 
+1a640: b       #0x1a66c                             
+1a644: ldr     x9, [x21, #0xd18]                    
+1a648: adrp    x0, #0x56000                         
+1a64c: add     x0, x0, #0x248                       ; =0x56248 
+1a650: add     x2, sp, #8                           
+1a654: mov     x1, xzr                              
+1a658: ldr     x10, [x9, #0x140]                    
+1a65c: blr     x10                                  
+1a660: cbz     x0, #0x1a68c                         
+1a664: adrp    x1, #0x51000                         
+1a668: add     x1, x1, #0xd77                       ; =0x51d77 
+1a66c: mov     w0, #-0x80000000                     
+1a670: bl      #0x3660                              
+1a674: mov     w0, #4                               
+1a678: ldp     x29, x30, [sp, #0x30]                
+1a67c: ldp     x20, x19, [sp, #0x20]                
+1a680: ldr     x21, [sp, #0x10]                     
+1a684: add     sp, sp, #0x40                        
+1a688: ret                                          
+1a68c: ldr     x10, [sp, #0x18]                     
+1a690: mov     w0, #0xc000                          
+1a694: ldr     w8, [x19, #0x6c]                     
+1a698: movk    w0, #0x200f, lsl #16                 
+1a69c: mov     w1, wzr                              
+1a6a0: mov     w20, w20                             
+1a6a4: ldr     x11, [x10, #8]                       
+1a6a8: bfi     w0, w8, #4, #0xa                     
+1a6ac: blr     x11                                  
+1a6b0: ldr     x11, [sp, #0x18]                     
+1a6b4: mov     w0, #0x8151                          
+1a6b8: movk    w0, #0x2000, lsl #16                 
+1a6bc: mov     w1, wzr                              
+1a6c0: ldr     x12, [x11, #8]                       
+1a6c4: blr     x12                                  
+1a6c8: ldr     x0, [x19, x20, lsl #3]               
+1a6cc: bl      #0x17da8                             
+1a6d0: mov     w0, wzr                              
+1a6d4: b       #0x1a678                             

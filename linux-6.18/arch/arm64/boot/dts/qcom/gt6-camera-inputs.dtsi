@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * GT6-CAR head unit (SM6125): camera inputs PR2000 and LT8918.
+ *
+ * Include this file from the board .dts after sm6125.dtsi.
+ *
+ * The vendor camera stack (boot argument CameraConfig=0) uses:
+ *  - PR2000 AHD/CVBS decoder: I2C address 0x5c on CCI master 1
+ *    (vendor node qcom,camera@1), CSIPHY 1 and CSID 1, reset on TLMM 115.
+ *  - LT8918 BT601 to CSI-2 bridge: I2C address 0x20 on CCI master 0
+ *    (vendor node qcom,camera@2), CSIPHY 2 and CSID 2.
+ *
+ * The CAMSS port number is the CSIPHY number. The CAMSS endpoints use
+ * physical data lanes 0 and 1 (vendor 2-lane mask 0x7: lane 0, clock
+ * lane, lane 1).
+ *
+ * Here, PR2000 uses two data lanes. The vendor stack uses two lanes for
+ * the CVBS and 720p modes and four lanes for the 1080p modes. But CAMSS
+ * reads the lane count from its endpoint only once. With two lanes, the
+ * PR2000 driver does not offer the 1080p modes.
+ *
+ * MISSING: the CSI receiver supply. The vendor CSID nodes use PM6125 L18
+ * at 1.232 V (vdd_sec-supply). Set vdda-supply in &camss in the board
+ * .dts to that regulator.
+ */
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/media/video-interfaces.h>
+
+&camss {
+	status = "okay";
+
+	ports {
+		port@1 {
+			reg = <1>;
+
+			camss_csiphy1_ep: endpoint {
+				data-lanes = <0 1>;
+				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
+				remote-endpoint = <&pr2000_out>;
+			};
+		};
+
+		port@2 {
+			reg = <2>;
+
+			camss_csiphy2_ep: endpoint {
+				data-lanes = <0 1>;
+				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
+				remote-endpoint = <&lt8918_out>;
+			};
+		};
+	};
+};
+
+&cci {
+	status = "okay";
+};
+
+/* CCI master 0: vendor qcom,camera@2, I2C standard mode */
+&cci_i2c0 {
+	clock-frequency = <100000>;
+
+	/*
+	 * The vendor reset line of this chip (camera2-reset-gpio,
+	 * TLMM 48) belongs to the zxw_io node in gt6-zxw-io.dtsi, so
+	 * this node has no reset-gpios property.
+	 */
+	lt8918: bridge@20 {
+		compatible = "lontium,lt8918";
+		reg = <0x20>;
+
+		port {
+			lt8918_out: endpoint {
+				data-lanes = <1 2>;
+				link-frequencies = /bits/ 64 <104755200>;
+				remote-endpoint = <&camss_csiphy2_ep>;
+			};
+		};
+	};
+};
+
+/* CCI master 1: vendor qcom,camera@1, I2C standard mode */
+&cci_i2c1 {
+	clock-frequency = <100000>;
+
+	pr2000: video-decoder@5c {
+		compatible = "techpoint,pr2000";
+		reg = <0x5c>;
+		/* Vendor: pr2000-reset-gpio = <&tlmm 115 1> */
+		reset-gpios = <&tlmm 115 GPIO_ACTIVE_LOW>;
+		pinctrl-0 = <&gt6_pr2000_reset_default>;
+		pinctrl-names = "default";
+
+		port {
+			pr2000_out: endpoint {
+				data-lanes = <1 2>;
+				link-frequencies = /bits/ 64 <297000000>;
+				remote-endpoint = <&camss_csiphy1_ep>;
+			};
+		};
+	};
+};
+
+&tlmm {
+	/* Vendor: cam_sensor_pr2000_active */
+	gt6_pr2000_reset_default: gt6-pr2000-reset-default-state {
+		pins = "gpio115";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-disable;
+	};
+};

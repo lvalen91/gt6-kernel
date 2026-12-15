@@ -1,0 +1,13 @@
+function	depends_on_pm8008	claim	label	evidence	command_id
+camera (CCI sensor camera@1, cci-master 1, pinctrl cam_sensor_pr2000_*)	YES	camera@1 takes cam_vana=L3P 2.8 V, cam_vdig=L2P 1.104 V, cam_vaf=L5P 2.8 V. cam_vio comes from L12A (PM6125) at 1.8 V.	RAW	inputs/ov2.dts:5219-5251	C10
+camera (CCI sensor camera@2, cci-master 0, pinctrl cam_sensor_rear_*)	YES	camera@2 takes the same three PM8008 LDOs as camera@1.	RAW	inputs/ov2.dts:5253-5287	C10
+camera actuators actuator@0 / actuator@1	NO (disabled)	Both actuators reference L5P but have status "disable".	RAW	inputs/ov2.dts:5191-5217	C10
+camera driver binding	YES (runtime)	The qcom,camera driver bound to camera@1 and camera@2 at capture time.	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/26_bound_drivers.txt:133	C33
+camera rails state at capture	-	All PM8008 LDOs were disabled with users=0 at capture time. No camera stream ran at that moment (INFERENCE).	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/08_regulators.txt:47-55	C24
+display panel / LCDB	NO	PM8008 has no LCDB node. No display node references a pm8008 phandle.	RAW	C06 phandle grep; C32 lcdb grep (no LCDB node in DTs)	C06 C32
+backlight	NO	PM8008 has no LPG/PWM node. The only kernel LPG node is pm6125@1 qcom,pwms@b300 (status disabled).	RAW	inputs/base_dtb0.dts:4788-4800	C32 C47
+LT8911EXB eDP bridge (0-0029)	NO (supply); bus shared	LT8911EXB is on the same I2C bus 0 (qupv3_se1). Its node has no supply properties.	RAW	inputs/base_dtb0.dts:5695-5700	C03
+touch	NO	Touch controllers are on bus 1 (1-0014, 1-0038). No touch node has a pm8008 phandle.	RAW / RUNTIME	C06; captures/aucar_runtime/field_20261213_hwscan/hwscan/09_i2c_buses.txt:22-23	C06 C23
+audio	NO	No audio node references a pm8008 phandle. No vendor audio module contains a pm8008 string.	RAW	C06; C26 (grep rc=1 over vendor_fs/lib/modules/*.ko)	C06 C26
+USB / charger / power_supply	NO	PM8008 has no charger or BMS node. /sys/class/power_supply is empty at runtime.	RAW / RUNTIME	inputs/base_dtb0.dts:5565-5693; captures/aucar_runtime/field_20261213_hwscan/hwscan/20_power_supply.txt:3-4	C02 C23
+haptics / flash	NO	pm8008 has no haptics or flash child node. Camera flash nodes use other drivers (qcom,camera-flash, qcom,camera-gpio-flash).	RAW / RUNTIME	inputs/base_dtb0.dts:5565-5693; captures/aucar_runtime/field_20261213_hwscan/hwscan/26_bound_drivers.txt:134-135	C02 C33

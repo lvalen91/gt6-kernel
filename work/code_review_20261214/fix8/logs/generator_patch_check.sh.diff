@@ -1,0 +1,21 @@
+--- <SCRATCH>/oldgen/patch_check.sh	2026-12-15 00:22:46
++++ linux-6.18/drivers/media/i2c/generator/patch_check.sh	2026-12-15 00:23:36
+@@ -5,7 +5,8 @@
+ #
+ # <VM worktree>, <VM work dir>: paths in the Lima VM gt6-dev, relative to the
+ #   VM home dir. Each path must be a sub dir of kernel/review/.
+-#   The script refuses kernel/review/ and the paths with //, /./ or a /. end.
++#   The script refuses kernel/review/, the paths with //, /./, .. or
++#   build-ack618-, and a /. end.
+ #   The worktree must be a git worktree of the ACK tree. The paths of the
+ #   patch 0003 must be in the HEAD state.
+ # The script copies the project sources into <VM work dir>/src. It writes the
+@@ -21,6 +22,8 @@
+ for p in "$W" "$D"; do
+ 	case $p in
+ 	*..*|*build-ack618-*|kernel/trees/*) echo "refused path: $p" >&2; exit 2;;
++	# The line above refuses each path with .. or build-ack618-, also below
++	# kernel/review/.
+ 	# Refuse the review root and the paths with //, /./ or a /. end.
+ 	kernel/review/|*//*|*/./*|*/.)
+ 		echo "refused path (not a sub dir of kernel/review/): $p" >&2; exit 2;;

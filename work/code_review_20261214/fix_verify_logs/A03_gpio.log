@@ -1,0 +1,235 @@
+1153:	return video_usercopy(file, cmd, arg, subdev_do_ioctl_lock);
+1324:struct gpio_device *gpio_device_find(const void *data,
+1350:EXPORT_SYMBOL_GPL(gpio_device_find);
+1370:EXPORT_SYMBOL_GPL(gpio_device_find_by_label);
+1372:static int gpio_chip_match_by_fwnode(struct gpio_chip *gc, const void *fwnode)
+1378: * gpio_device_find_by_fwnode() - wrapper around gpio_device_find() finding
+1386:struct gpio_device *gpio_device_find_by_fwnode(const struct fwnode_handle *fwnode)
+1390:EXPORT_SYMBOL_GPL(gpio_device_find_by_fwnode);
+1399:struct gpio_device *gpio_device_get(struct gpio_device *gdev)
+1410:void gpio_device_put(struct gpio_device *gdev)
+1414:EXPORT_SYMBOL_GPL(gpio_device_put);
+### git show HEAD:drivers/gpio/gpiolib.c lines 1304-1399
+1304:  * gpio_device_find() - find a specific GPIO device
+1305:  * @data: data to pass to match function
+1306:  * @match: Callback function to check gpio_chip
+1307:  *
+1308:  * Returns:
+1309:  * New reference to struct gpio_device.
+1310:  *
+1311:  * Similar to bus_find_device(). It returns a reference to a gpio_device as
+1312:  * determined by a user supplied @match callback. The callback should return
+1313:  * 0 if the device doesn't match and non-zero if it does. If the callback
+1314:  * returns non-zero, this function will return to the caller and not iterate
+1315:  * over any more gpio_devices.
+1316:  *
+1317:  * The callback takes the GPIO chip structure as argument. During the execution
+1318:  * of the callback function the chip is protected from being freed. TODO: This
+1319:  * actually has yet to be implemented.
+1320:  *
+1321:  * If the function returns non-NULL, the returned reference must be freed by
+1322:  * the caller using gpio_device_put().
+1323:  */
+1324: struct gpio_device *gpio_device_find(const void *data,
+1325: 				     int (*match)(struct gpio_chip *gc,
+1326: 						  const void *data))
+1327: {
+1328: 	struct gpio_device *gdev;
+1329: 	struct gpio_chip *gc;
+1330: 
+1331: 	might_sleep();
+1332: 
+1333: 	guard(srcu)(&gpio_devices_srcu);
+1334: 
+1335: 	list_for_each_entry_srcu(gdev, &gpio_devices, list,
+1336: 				 srcu_read_lock_held(&gpio_devices_srcu)) {
+1337: 		if (!device_is_registered(&gdev->dev))
+1338: 			continue;
+1339: 
+1340: 		guard(srcu)(&gdev->srcu);
+1341: 
+1342: 		gc = srcu_dereference(gdev->chip, &gdev->srcu);
+1343: 
+1344: 		if (gc && match(gc, data))
+1345: 			return gpio_device_get(gdev);
+1346: 	}
+1347: 
+1348: 	return NULL;
+1349: }
+1350: EXPORT_SYMBOL_GPL(gpio_device_find);
+1351: 
+1352: static int gpio_chip_match_by_label(struct gpio_chip *gc, const void *label)
+1353: {
+1354: 	return gc->label && !strcmp(gc->label, label);
+1355: }
+1356: 
+1357: /**
+1358:  * gpio_device_find_by_label() - wrapper around gpio_device_find() finding the
+1359:  *                               GPIO device by its backing chip's label
+1360:  * @label: Label to lookup
+1361:  *
+1362:  * Returns:
+1363:  * Reference to the GPIO device or NULL. Reference must be released with
+1364:  * gpio_device_put().
+1365:  */
+1366: struct gpio_device *gpio_device_find_by_label(const char *label)
+1367: {
+1368: 	return gpio_device_find((void *)label, gpio_chip_match_by_label);
+1369: }
+1370: EXPORT_SYMBOL_GPL(gpio_device_find_by_label);
+1371: 
+1372: static int gpio_chip_match_by_fwnode(struct gpio_chip *gc, const void *fwnode)
+1373: {
+1374: 	return device_match_fwnode(&gc->gpiodev->dev, fwnode);
+1375: }
+1376: 
+1377: /**
+1378:  * gpio_device_find_by_fwnode() - wrapper around gpio_device_find() finding
+1379:  *                                the GPIO device by its fwnode
+1380:  * @fwnode: Firmware node to lookup
+1381:  *
+1382:  * Returns:
+1383:  * Reference to the GPIO device or NULL. Reference must be released with
+1384:  * gpio_device_put().
+1385:  */
+1386: struct gpio_device *gpio_device_find_by_fwnode(const struct fwnode_handle *fwnode)
+1387: {
+1388: 	return gpio_device_find((void *)fwnode, gpio_chip_match_by_fwnode);
+1389: }
+1390: EXPORT_SYMBOL_GPL(gpio_device_find_by_fwnode);
+1391: 
+1392: /**
+1393:  * gpio_device_get() - Increase the reference count of this GPIO device
+1394:  * @gdev: GPIO device to increase the refcount for
+1395:  *
+1396:  * Returns:
+1397:  * Pointer to @gdev.
+1398:  */
+1399: struct gpio_device *gpio_device_get(struct gpio_device *gdev)
+### git show HEAD:drivers/gpio/gpiolib.c lines 1402-1415
+1402: }
+1403: EXPORT_SYMBOL_GPL(gpio_device_get);
+1404: 
+1405: /**
+1406:  * gpio_device_put() - Decrease the reference count of this GPIO device and
+1407:  *                     possibly free all resources associated with it.
+1408:  * @gdev: GPIO device to decrease the reference count for
+1409:  */
+1410: void gpio_device_put(struct gpio_device *gdev)
+1411: {
+1412: 	put_device(&gdev->dev);
+1413: }
+1414: EXPORT_SYMBOL_GPL(gpio_device_put);
+1415: 
+640:void gpio_device_put(struct gpio_device *gdev);
+642:DEFINE_FREE(gpio_device_put, struct gpio_device *,
+643:	    if (!IS_ERR_OR_NULL(_T)) gpio_device_put(_T))
+831:struct gpio_device *gpio_device_find_by_fwnode(const struct fwnode_handle *fwnode);
+868:static inline struct gpio_device *gpio_device_find_by_fwnode(const struct fwnode_handle *fwnode)
+121:static int of_gpiochip_match_node_and_xlate(struct gpio_chip *chip,
+132:of_find_gpio_device_by_xlate(const struct of_phandle_args *gpiospec)
+134:	return gpio_device_find(gpiospec, of_gpiochip_match_node_and_xlate);
+416:	ret = of_parse_phandle_with_args_map(np, propname, "gpio", index,
+425:				of_find_gpio_device_by_xlate(&gpiospec);
+427:		desc = ERR_PTR(-EPROBE_DEFER);
+461:int of_get_named_gpio(const struct device_node *np, const char *propname,
+1151:			return -EPROBE_DEFER;
+### git show HEAD:drivers/gpio/gpiolib-of.c lines 121-166
+121: static int of_gpiochip_match_node_and_xlate(struct gpio_chip *chip,
+122: 					    const void *data)
+123: {
+124: 	const struct of_phandle_args *gpiospec = data;
+125: 
+126: 	return device_match_of_node(&chip->gpiodev->dev, gpiospec->np) &&
+127: 				chip->of_xlate &&
+128: 				chip->of_xlate(chip, gpiospec, NULL) >= 0;
+129: }
+130: 
+131: static struct gpio_device *
+132: of_find_gpio_device_by_xlate(const struct of_phandle_args *gpiospec)
+133: {
+134: 	return gpio_device_find(gpiospec, of_gpiochip_match_node_and_xlate);
+135: }
+136: 
+137: static struct gpio_desc *of_xlate_and_get_gpiod_flags(struct gpio_chip *chip,
+138: 					struct of_phandle_args *gpiospec,
+139: 					enum of_gpio_flags *flags)
+140: {
+141: 	int ret;
+142: 
+143: 	if (chip->of_gpio_n_cells != gpiospec->args_count)
+144: 		return ERR_PTR(-EINVAL);
+145: 
+146: 	ret = chip->of_xlate(chip, gpiospec, flags);
+147: 	if (ret < 0)
+148: 		return ERR_PTR(ret);
+149: 
+150: 	return gpiochip_get_desc(chip, ret);
+151: }
+152: 
+153: /*
+154:  * Overrides stated polarity of a gpio line and warns when there is a
+155:  * discrepancy.
+156:  */
+157: static void of_gpio_quirk_polarity(const struct device_node *np,
+158: 				   bool active_high,
+159: 				   enum of_gpio_flags *flags)
+160: {
+161: 	if (active_high) {
+162: 		if (*flags & OF_GPIO_ACTIVE_LOW) {
+163: 			pr_warn("%s GPIO handle specifies active low - ignored\n",
+164: 				of_node_full_name(np));
+165: 			*flags &= ~OF_GPIO_ACTIVE_LOW;
+166: 		}
+### git show HEAD:drivers/gpio/gpiolib-of.c lines 409-459
+409: static struct gpio_desc *of_get_named_gpiod_flags(const struct device_node *np,
+410: 		     const char *propname, int index, enum of_gpio_flags *flags)
+411: {
+412: 	struct of_phandle_args gpiospec;
+413: 	struct gpio_desc *desc;
+414: 	int ret;
+415: 
+416: 	ret = of_parse_phandle_with_args_map(np, propname, "gpio", index,
+417: 					     &gpiospec);
+418: 	if (ret) {
+419: 		pr_debug("%s: can't parse '%s' property of node '%pOF[%d]'\n",
+420: 			__func__, propname, np, index);
+421: 		return ERR_PTR(ret);
+422: 	}
+423: 
+424: 	struct gpio_device *gdev __free(gpio_device_put) =
+425: 				of_find_gpio_device_by_xlate(&gpiospec);
+426: 	if (!gdev) {
+427: 		desc = ERR_PTR(-EPROBE_DEFER);
+428: 		goto out;
+429: 	}
+430: 
+431: 	desc = of_xlate_and_get_gpiod_flags(gpio_device_get_chip(gdev),
+432: 					    &gpiospec, flags);
+433: 	if (IS_ERR(desc))
+434: 		goto out;
+435: 
+436: 	if (flags)
+437: 		of_gpio_flags_quirks(np, propname, flags, index);
+438: 
+439: 	pr_debug("%s: parsed '%s' property of node '%pOF[%d]' - status (%d)\n",
+440: 		 __func__, propname, np, index,
+441: 		 PTR_ERR_OR_ZERO(desc));
+442: 
+443: out:
+444: 	of_node_put(gpiospec.np);
+445: 
+446: 	return desc;
+447: }
+448: 
+449: /**
+450:  * of_get_named_gpio() - Get a GPIO number to use with GPIO API
+451:  * @np:		device node to get GPIO from
+452:  * @propname:	Name of property containing gpio specifier(s)
+453:  * @index:	index of the GPIO
+454:  *
+455:  * **DEPRECATED** This function is deprecated and must not be used in new code.
+456:  *
+457:  * Returns:
+458:  * GPIO number to use with Linux generic GPIO API, or one of the errno
+459:  * value on the error condition.

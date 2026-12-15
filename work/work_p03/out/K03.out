@@ -1,0 +1,234 @@
+ffffff800853deb8: stp      x29, x30, [sp, #-0x40]!                  
+ffffff800853debc: stp      x24, x23, [sp, #0x10]                    
+ffffff800853dec0: mov      x29, sp                                  
+ffffff800853dec4: stp      x22, x21, [sp, #0x20]                    
+ffffff800853dec8: stp      x20, x19, [sp, #0x30]                    
+ffffff800853decc: ldp      w10, w9, [x0, #8]                        
+ffffff800853ded0: mov      w8, #-0x16                               
+ffffff800853ded4: mov      x19, x0                                  
+ffffff800853ded8: cmp      w10, #9                                  
+ffffff800853dedc: csinc    w8, w8, wzr, ne                          
+ffffff800853dee0: cmp      w10, #6                                  
+ffffff800853dee4: csel     w8, wzr, w8, eq                          
+ffffff800853dee8: cmp      w9, #0x400                               
+ffffff800853deec: b.eq     #0xffffff800853df10                      
+ffffff800853def0: mov      w10, #0xf800                             
+ffffff800853def4: movk     w10, #0x124, lsl #16                     
+ffffff800853def8: cmp      w9, w10                                  
+ffffff800853defc: b.eq     #0xffffff800853df18                      
+ffffff800853df00: cmp      w9, #8, lsl #12                          
+ffffff800853df04: b.ne     #0xffffff800853df20                      
+ffffff800853df08: mov      w9, #1                                   
+ffffff800853df0c: b        #0xffffff800853df24                      ; qpnp_lpg_set_pwm_config+0x6c
+ffffff800853df10: mov      w9, wzr                                  
+ffffff800853df14: b        #0xffffff800853df24                      ; qpnp_lpg_set_pwm_config+0x6c
+ffffff800853df18: mov      w9, #2                                   
+ffffff800853df1c: b        #0xffffff800853df24                      ; qpnp_lpg_set_pwm_config+0x6c
+ffffff800853df20: mov      w9, #-0x16                               
+ffffff800853df24: ldr      w10, [x19, #0x10]                        
+ffffff800853df28: mov      w20, #-0x16                              
+ffffff800853df2c: mov      w23, w20                                 
+ffffff800853df30: sub      w10, w10, #1                             
+ffffff800853df34: cmp      w10, #5                                  
+ffffff800853df38: b.hi     #0xffffff800853df48                      
+ffffff800853df3c: adrp     x11, #0xffffff8009574000                 
+ffffff800853df40: add      x11, x11, #0x4ec                         ; =0xffffff80095744ec clk_freq_hz+0xc
+ffffff800853df44: ldr      w23, [x11, w10, sxtw #2]                 
+ffffff800853df48: ldr      w10, [x19, #0x14]                        
+ffffff800853df4c: orr      w11, w9, w8                              
+ffffff800853df50: cmp      w10, #8                                  
+ffffff800853df54: csel     w24, w10, w20, lo                        
+ffffff800853df58: orr      w10, w11, w23                            
+ffffff800853df5c: orr      w10, w10, w24                            
+ffffff800853df60: tbnz     w10, #0x1f, #0xffffff800853e244          
+ffffff800853df64: ldrb     w10, [x19, #0x59]                        
+ffffff800853df68: mov      w11, #4                                  
+ffffff800853df6c: mov      w12, #2                                  
+ffffff800853df70: add      w9, w9, #1                               
+ffffff800853df74: mov      w13, #7                                  
+ffffff800853df78: cmp      w10, #0xb                                
+ffffff800853df7c: ldr      x10, [x19]                               
+ffffff800853df80: csel     w11, w12, w11, eq                        
+ffffff800853df84: mov      w12, #0x13                               
+ffffff800853df88: csel     w21, w13, w12, eq                        
+ffffff800853df8c: add      x0, x10, #0x60                           
+ffffff800853df90: lsl      w8, w8, w11                              
+ffffff800853df94: orr      w20, w8, w9                              
+ffffff800853df98: bl       #0xffffff80091f1388                      ; mutex_lock+0x0
+ffffff800853df9c: ldr      x8, [x19]                                
+ffffff800853dfa0: and      w22, w20, #0xff                          
+ffffff800853dfa4: ldr      w9, [x19, #0x4c]                         
+ffffff800853dfa8: mov      w2, w21                                  
+ffffff800853dfac: mov      w3, w22                                  
+ffffff800853dfb0: mov      x4, xzr                                  
+ffffff800853dfb4: mov      w5, wzr                                  
+ffffff800853dfb8: mov      w6, wzr                                  
+ffffff800853dfbc: ldr      x0, [x8, #0x40]                          
+ffffff800853dfc0: add      w1, w9, #0x41                            
+ffffff800853dfc4: bl       #0xffffff8008883788                      ; regmap_update_bits_base+0x0
+ffffff800853dfc8: ldr      x8, [x19]                                
+ffffff800853dfcc: tbnz     w0, #0x1f, #0xffffff800853e11c           
+ffffff800853dfd0: add      x0, x8, #0x60                            
+ffffff800853dfd4: bl       #0xffffff80091f13d8                      ; mutex_unlock+0x0
+ffffff800853dfd8: ldr      x8, [x19]                                
+ffffff800853dfdc: orr      w20, w24, w23, lsl #5                    
+ffffff800853dfe0: add      x0, x8, #0x60                            
+ffffff800853dfe4: bl       #0xffffff80091f1388                      ; mutex_lock+0x0
+ffffff800853dfe8: ldr      x8, [x19]                                
+ffffff800853dfec: mov      w2, #0x67                                
+ffffff800853dff0: ldr      w9, [x19, #0x4c]                         
+ffffff800853dff4: mov      x4, xzr                                  
+ffffff800853dff8: mov      w5, wzr                                  
+ffffff800853dffc: mov      w6, wzr                                  
+ffffff800853e000: ldr      x0, [x8, #0x40]                          
+ffffff800853e004: mov      w8, #0xef                                
+ffffff800853e008: and      w21, w20, w8                             
+ffffff800853e00c: add      w1, w9, #0x42                            
+ffffff800853e010: mov      w3, w21                                  
+ffffff800853e014: bl       #0xffffff8008883788                      ; regmap_update_bits_base+0x0
+ffffff800853e018: ldr      x8, [x19]                                
+ffffff800853e01c: tbnz     w0, #0x1f, #0xffffff800853e160           
+ffffff800853e020: add      x0, x8, #0x60                            
+ffffff800853e024: bl       #0xffffff80091f13d8                      ; mutex_unlock+0x0
+ffffff800853e028: ldrb     w8, [x19, #0x58]                         
+ffffff800853e02c: cbz      w8, #0xffffff800853e1a4                  
+ffffff800853e030: ldr      x8, [x19]                                
+ffffff800853e034: ldrh     w9, [x19, #0x18]                         
+ffffff800853e038: add      x0, x8, #0x60                            
+ffffff800853e03c: lsr      w21, w9, #8                              
+ffffff800853e040: bl       #0xffffff80091f1388                      ; mutex_lock+0x0
+ffffff800853e044: ldr      x8, [x19]                                
+ffffff800853e048: mov      w2, #1                                   
+ffffff800853e04c: ldr      w9, [x19, #0x4c]                         
+ffffff800853e050: mov      w3, w21                                  
+ffffff800853e054: mov      x4, xzr                                  
+ffffff800853e058: mov      w5, wzr                                  
+ffffff800853e05c: mov      w6, wzr                                  
+ffffff800853e060: ldr      x0, [x8, #0x40]                          
+ffffff800853e064: add      w1, w9, #0x45                            
+ffffff800853e068: bl       #0xffffff8008883788                      ; regmap_update_bits_base+0x0
+ffffff800853e06c: ldr      x8, [x19]                                
+ffffff800853e070: tbnz     w0, #0x1f, #0xffffff800853e1ac           
+ffffff800853e074: add      x0, x8, #0x60                            
+ffffff800853e078: bl       #0xffffff80091f13d8                      ; mutex_unlock+0x0
+ffffff800853e07c: ldr      x8, [x19]                                
+ffffff800853e080: ldrb     w21, [x19, #0x18]                        
+ffffff800853e084: add      x0, x8, #0x60                            
+ffffff800853e088: bl       #0xffffff80091f1388                      ; mutex_lock+0x0
+ffffff800853e08c: ldr      x8, [x19]                                
+ffffff800853e090: mov      w2, w21                                  
+ffffff800853e094: ldr      w9, [x19, #0x4c]                         
+ffffff800853e098: ldr      x0, [x8, #0x40]                          
+ffffff800853e09c: add      w1, w9, #0x44                            
+ffffff800853e0a0: bl       #0xffffff8008883540                      ; regmap_write+0x0
+ffffff800853e0a4: mov      w20, w0                                  
+ffffff800853e0a8: tbz      w0, #0x1f, #0xffffff800853e0d0           
+ffffff800853e0ac: ldr      x8, [x19]                                
+ffffff800853e0b0: adrp     x1, #0xffffff800992c000                  
+ffffff800853e0b4: ldr      w9, [x19, #0x4c]                         
+ffffff800853e0b8: add      x1, x1, #0xbd9                           ; =0xffffff800992cbd9 'Write addr 0x%x with value 0x%x failed, rc=%d\n'
+ffffff800853e0bc: mov      w3, w21                                  
+ffffff800853e0c0: mov      w4, w20                                  
+ffffff800853e0c4: ldr      x0, [x8, #0x48]                          
+ffffff800853e0c8: add      w2, w9, #0x44                            
+ffffff800853e0cc: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800853e0d0: ldr      x8, [x19]                                
+ffffff800853e0d4: add      x0, x8, #0x60                            
+ffffff800853e0d8: bl       #0xffffff80091f13d8                      ; mutex_unlock+0x0
+ffffff800853e0dc: ldr      x8, [x19]                                
+ffffff800853e0e0: tbnz     w20, #0x1f, #0xffffff800853e1f0          
+ffffff800853e0e4: add      x0, x8, #0x60                            
+ffffff800853e0e8: bl       #0xffffff80091f1388                      ; mutex_lock+0x0
+ffffff800853e0ec: ldr      x8, [x19]                                
+ffffff800853e0f0: mov      w2, #1                                   
+ffffff800853e0f4: ldr      w9, [x19, #0x4c]                         
+ffffff800853e0f8: ldr      x0, [x8, #0x40]                          
+ffffff800853e0fc: add      w1, w9, #0x47                            
+ffffff800853e100: bl       #0xffffff8008883540                      ; regmap_write+0x0
+ffffff800853e104: ldr      x8, [x19]                                
+ffffff800853e108: mov      w20, w0                                  
+ffffff800853e10c: tbnz     w0, #0x1f, #0xffffff800853e200           
+ffffff800853e110: add      x0, x8, #0x60                            
+ffffff800853e114: bl       #0xffffff80091f13d8                      ; mutex_unlock+0x0
+ffffff800853e118: b        #0xffffff800853e244                      ; qpnp_lpg_set_pwm_config+0x38c
+ffffff800853e11c: ldr      w9, [x19, #0x4c]                         
+ffffff800853e120: mov      w20, w0                                  
+ffffff800853e124: ldr      x0, [x8, #0x48]                          
+ffffff800853e128: adrp     x1, #0xffffff800992c000                  
+ffffff800853e12c: add      x1, x1, #0xadb                           ; =0xffffff800992cadb 'Update addr 0x%x to val 0x%x with mask 0x%x failed, rc=%d\n'
+ffffff800853e130: mov      w3, w22                                  
+ffffff800853e134: mov      w4, w21                                  
+ffffff800853e138: mov      w5, w20                                  
+ffffff800853e13c: add      w2, w9, #0x41                            
+ffffff800853e140: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800853e144: ldr      x8, [x19]                                
+ffffff800853e148: add      x0, x8, #0x60                            
+ffffff800853e14c: bl       #0xffffff80091f13d8                      ; mutex_unlock+0x0
+ffffff800853e150: ldr      x8, [x19]                                
+ffffff800853e154: adrp     x1, #0xffffff800992c000                  
+ffffff800853e158: add      x1, x1, #0xb16                           ; =0xffffff800992cb16 'Write LPG_PWM_SIZE_CLK failed, rc=%d\n'
+ffffff800853e15c: b        #0xffffff800853e238                      ; qpnp_lpg_set_pwm_config+0x380
+ffffff800853e160: ldr      w9, [x19, #0x4c]                         
+ffffff800853e164: mov      w20, w0                                  
+ffffff800853e168: ldr      x0, [x8, #0x48]                          
+ffffff800853e16c: adrp     x1, #0xffffff800992c000                  
+ffffff800853e170: add      x1, x1, #0xadb                           ; =0xffffff800992cadb 'Update addr 0x%x to val 0x%x with mask 0x%x failed, rc=%d\n'
+ffffff800853e174: mov      w4, #0x67                                
+ffffff800853e178: mov      w3, w21                                  
+ffffff800853e17c: mov      w5, w20                                  
+ffffff800853e180: add      w2, w9, #0x42                            
+ffffff800853e184: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800853e188: ldr      x8, [x19]                                
+ffffff800853e18c: add      x0, x8, #0x60                            
+ffffff800853e190: bl       #0xffffff80091f13d8                      ; mutex_unlock+0x0
+ffffff800853e194: ldr      x8, [x19]                                
+ffffff800853e198: adrp     x1, #0xffffff800992c000                  
+ffffff800853e19c: add      x1, x1, #0xb3c                           ; =0xffffff800992cb3c 'Write LPG_PWM_FREQ_PREDIV_CLK failed, rc=%d\n'
+ffffff800853e1a0: b        #0xffffff800853e238                      ; qpnp_lpg_set_pwm_config+0x380
+ffffff800853e1a4: mov      w20, wzr                                 
+ffffff800853e1a8: b        #0xffffff800853e244                      ; qpnp_lpg_set_pwm_config+0x38c
+ffffff800853e1ac: ldr      w9, [x19, #0x4c]                         
+ffffff800853e1b0: mov      w20, w0                                  
+ffffff800853e1b4: ldr      x0, [x8, #0x48]                          
+ffffff800853e1b8: adrp     x1, #0xffffff800992c000                  
+ffffff800853e1bc: add      x1, x1, #0xadb                           ; =0xffffff800992cadb 'Update addr 0x%x to val 0x%x with mask 0x%x failed, rc=%d\n'
+ffffff800853e1c0: mov      w3, w21                                  
+ffffff800853e1c4: mov      w4, #1                                   
+ffffff800853e1c8: mov      w5, w20                                  
+ffffff800853e1cc: add      w2, w9, #0x45                            
+ffffff800853e1d0: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800853e1d4: ldr      x8, [x19]                                
+ffffff800853e1d8: add      x0, x8, #0x60                            
+ffffff800853e1dc: bl       #0xffffff80091f13d8                      ; mutex_unlock+0x0
+ffffff800853e1e0: ldr      x8, [x19]                                
+ffffff800853e1e4: adrp     x1, #0xffffff800992c000                  
+ffffff800853e1e8: add      x1, x1, #0xb69                           ; =0xffffff800992cb69 'Write LPG_PWM_VALUE_MSB failed, rc=%d\n'
+ffffff800853e1ec: b        #0xffffff800853e238                      ; qpnp_lpg_set_pwm_config+0x380
+ffffff800853e1f0: ldr      x0, [x8, #0x48]                          
+ffffff800853e1f4: adrp     x1, #0xffffff800992c000                  
+ffffff800853e1f8: add      x1, x1, #0xb90                           ; =0xffffff800992cb90 'Write LPG_PWM_VALUE_LSB failed, rc=%d\n'
+ffffff800853e1fc: b        #0xffffff800853e23c                      ; qpnp_lpg_set_pwm_config+0x384
+ffffff800853e200: ldr      w9, [x19, #0x4c]                         
+ffffff800853e204: adrp     x1, #0xffffff800992c000                  
+ffffff800853e208: ldr      x0, [x8, #0x48]                          
+ffffff800853e20c: add      x1, x1, #0xbd9                           ; =0xffffff800992cbd9 'Write addr 0x%x with value 0x%x failed, rc=%d\n'
+ffffff800853e210: mov      w3, #1                                   
+ffffff800853e214: mov      w4, w20                                  
+ffffff800853e218: add      w2, w9, #0x47                            
+ffffff800853e21c: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800853e220: ldr      x8, [x19]                                
+ffffff800853e224: add      x0, x8, #0x60                            
+ffffff800853e228: bl       #0xffffff80091f13d8                      ; mutex_unlock+0x0
+ffffff800853e22c: ldr      x8, [x19]                                
+ffffff800853e230: adrp     x1, #0xffffff800992c000                  
+ffffff800853e234: add      x1, x1, #0xbb7                           ; =0xffffff800992cbb7 'Write LPG_PWM_SYNC failed, rc=%d\n'
+ffffff800853e238: ldr      x0, [x8, #0x48]                          
+ffffff800853e23c: mov      w2, w20                                  
+ffffff800853e240: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800853e244: mov      w0, w20                                  
+ffffff800853e248: ldp      x20, x19, [sp, #0x30]                    
+ffffff800853e24c: ldp      x22, x21, [sp, #0x20]                    
+ffffff800853e250: ldp      x24, x23, [sp, #0x10]                    
+ffffff800853e254: ldp      x29, x30, [sp], #0x40                    
+ffffff800853e258: ret                                               
+ffffff800853e25c: nop                                               

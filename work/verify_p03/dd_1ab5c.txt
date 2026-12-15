@@ -1,0 +1,68 @@
+            0x0001ab5c      sub sp, sp, 0x30
+            0x0001ab60      stp x20, x19, [sp, 0x10]
+            0x0001ab64      stp x29, x30, [sp, 0x20]
+            0x0001ab68      add x29, sp, 0x20
+            0x0001ab6c      ldr w10, [x1, 0x10]
+            0x0001ab70      mov w19, 0x64                              ; 'd'
+            0x0001ab74      ldr w20, [x1, 8]
+            0x0001ab78      str xzr, [sp, 8]
+            0x0001ab7c      cmp w10, 3
+        ┌─< 0x0001ab80      b.eq 0x1abc8
+        │   0x0001ab84      cmp w10, 1
+       ┌──< 0x0001ab88      b.ne 0x1ac7c
+       ││   0x0001ab8c      adrp x8, 0xd0000
+       ││   0x0001ab90      adrp x0, 0x56000
+       ││   0x0001ab94      add x0, x0, 0x288
+       ││   0x0001ab98      ldr x9, [x8, 0xd18]
+       ││   0x0001ab9c      add x2, sp, 8
+       ││   0x0001aba0      mov x1, xzr
+       ││   0x0001aba4      ldr x10, [x9, 0x140]
+       ││   0x0001aba8      blr x10
+      ┌───< 0x0001abac      cbz x0, 0x1ac2c
+      │││   0x0001abb0      adrp x1, 0x51000
+      │││   0x0001abb4      add x1, x1, 0xe18
+      │││   0x0001abb8      mov w0, -0x80000000
+      │││   0x0001abbc      bl 0x3660
+      │││   0x0001abc0      mov w19, 4
+     ┌────< 0x0001abc4      b 0x1acd0
+     │││└─> 0x0001abc8      ldr w9, [x1, 0xc]
+     │││    0x0001abcc      cmp w9, 0x11
+     │││┌─< 0x0001abd0      b.lo 0x1abec
+     ││││   0x0001abd4      adrp x1, 0x51000
+     ││││   0x0001abd8      add x1, x1, 0xf3d
+     ││││   0x0001abdc      mov w0, -0x80000000
+     ││││   0x0001abe0      bl 0x3660
+     ││││   0x0001abe4      mov w19, 2
+    ┌─────< 0x0001abe8      b 0x1acd0
+    ││││└─> 0x0001abec      mov w10, 0x5100
+    ││││    0x0001abf0      cmp w9, 9
+    ││││    0x0001abf4      str w10, [sp, 4]
+    ││││┌─< 0x0001abf8      b.lo 0x1ac84
+    │││││   0x0001abfc      mov w11, 1
+    │││││   0x0001ac00      lsl w11, w11, w9
+    │││││   0x0001ac04      sub w12, w11, 1
+    │││││   0x0001ac08      mov w0, 0x39                               ; '9'
+    │││││   0x0001ac0c      mul w13, w12, w20
+    │││││   0x0001ac10      mov w9, 2
+    │││││   0x0001ac14      add w14, w13, 0x32
+    │││││   0x0001ac18      strb w0, [sp, 4]
+    │││││   0x0001ac1c      udiv w12, w14, w19
+    │││││   0x0001ac20      lsr w8, w12, 8
+    │││││   0x0001ac24      strb w12, [sp, 6]
+   ┌──────< 0x0001ac28      b 0x1aca4
+   │││└───> 0x0001ac2c      ldr x10, [sp, 8]
+   │││ ││   0x0001ac30      lsl w8, w20, 9
+   │││ ││   0x0001ac34      sub w9, w8, w20
+   │││ ││   0x0001ac38      mov w3, 1
+   │││ ││   0x0001ac3c      udiv w2, w9, w19
+   │││ ││   0x0001ac40      mov w4, 2
+   │││ ││   0x0001ac44      ldr x11, [x10, 8]
+   │││ ││   0x0001ac48      mov w5, 3
+   │││ ││   0x0001ac4c      mov w6, 1
+   │││ ││   0x0001ac50      mov w1, wzr
+   │││ ││   0x0001ac54      blr x11
+   │││ ││   0x0001ac58      mov x8, x0
+   │││┌───< 0x0001ac5c      cbz x8, 0x1ac7c
+   ││││││   0x0001ac60      adrp x1, 0x51000
+   ││││││   0x0001ac64      add x1, x1, 0xe45
+   ││││││   0x0001ac68      mov w0, -0x80000000

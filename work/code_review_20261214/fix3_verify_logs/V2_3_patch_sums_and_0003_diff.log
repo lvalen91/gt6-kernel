@@ -1,0 +1,62 @@
+== V2.3 patches in build-verify3/in (fix2 verify input) and in the new project tar
+3c3
+< 41ba8d9104bdd4e6e1040db280ecf36646d05a915647fdde41f49e2319a7bc28  0003-media-i2c-add-pr2000-and-lt8918.patch
+---
+> b6897de1395d21c1e3a9aa8a30f16aeaa2a32057fa4b313ae0ee2bef669bc29d  0003-media-i2c-add-pr2000-and-lt8918.patch
+diff_patch_sums_exit=1
+== fix2 project hashes in fix2 records
+/Volumes/stuff/projects/GT6-Kernel/work/code_review_20261214/fix2/changes.tsv:13:P1	linux-6.18/0002-input-misc-add-zxw-io.patch; linux-6.18/0003-media-i2c-add-pr2000-and-lt8918.patch	sha256 0002: old 088094b202cc6db66546234cec79c87aeb38ffc4e8febcd0919cac8ffd10a754, new 483117e5dc977b1fbdb40cab865ba4
+/Volumes/stuff/projects/GT6-Kernel/work/code_review_20261214/fix2_verify.tsv:4:V1.3	fix2 P1: new sha256 of 0002 = 483117e5dc977b1fbdb40cab865ba46d41fea5e07ab61a62a609fadf4fa188a4	CONFIRMED	RAW	fix2_verify_logs/V01.log APPLY 0002 line; fix2/changes.tsv row P1	V01; shasum -a 256 linux-6.18/*.patch (ho
+/Volumes/stuff/projects/GT6-Kernel/work/code_review_20261214/fix2_verify.tsv:5:V1.4	fix2 P1: new sha256 of 0003 = 41ba8d9104bdd4e6e1040db280ecf36646d05a915647fdde41f49e2319a7bc28	CONFIRMED	RAW	fix2_verify_logs/V01.log APPLY 0003 line; fix2/changes.tsv row P1	V01; shasum (host)	0
+grep_exit=0
+== V2.4 diff old 0003 (fix2) and new 0003
+50c50
+<  drivers/media/i2c/lt8918.c                    | 1201 ++++++++++++
+---
+>  drivers/media/i2c/lt8918.c                    | 1203 ++++++++++++
+52c52
+<  7 files changed, 3227 insertions(+)
+---
+>  7 files changed, 3229 insertions(+)
+434c434
+< index 000000000..f1806ed8c
+---
+> index 000000000..1e70cad2e
+437c437
+< @@ -0,0 +1,1201 @@
+---
+> @@ -0,0 +1,1203 @@
+1596,1597c1596,1599
+< + * the suspend callback of this device. Then the chip gets the stream start
+< + * sequence while it has its register values, as at a second stream start.
+---
+> + * the suspend callback of this device. Two conditions are possible. If zxw-io
+> + * did not suspend, the chip has its register values. Then the sequence runs
+> + * as at a second stream start. If zxw-io suspended, the reset line was low
+> + * and the chip has no register values. Then the sequence is necessary.
+diff_exit=1
+== fix3 logs/patch_0003.diff
+50c50
+<  drivers/media/i2c/lt8918.c                    | 1201 ++++++++++++
+---
+>  drivers/media/i2c/lt8918.c                    | 1203 ++++++++++++
+52c52
+<  7 files changed, 3227 insertions(+)
+---
+>  7 files changed, 3229 insertions(+)
+434c434
+< index 000000000..f1806ed8c
+---
+> index 000000000..1e70cad2e
+437c437
+< @@ -0,0 +1,1201 @@
+---
+> @@ -0,0 +1,1203 @@
+1596,1597c1596,1599
+< + * the suspend callback of this device. Then the chip gets the stream start
+< + * sequence while it has its register values, as at a second stream start.
+---
+> + * the suspend callback of this device. Two conditions are possible. If zxw-io
+> + * did not suspend, the chip has its register values. Then the sequence runs
+> + * as at a second stream start. If zxw-io suspended, the reset line was low
+> + * and the chip has no register values. Then the sequence is necessary.

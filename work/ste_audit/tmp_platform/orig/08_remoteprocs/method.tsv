@@ -1,0 +1,57 @@
+command id	command	exit code	output path	note
+KEY	path roots	-	-	re_drivers/..., captures/..., firmware/... are relative to /Volumes/stuff/projects/GT6_capture_20261209. work_p08/... is relative to <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/. vendor_fs/firmware is relative to the scratchpad. Scripts: work_p08/bin (kv.py, kdis.py from work_p07; disf.py, mdt.py, export.sh, gen1.py, gen2.py, gen3.py new). All Python ran with python3 -I.
+KEY	labels	-	-	RAW = DT, config, vmlinux or firmware file opened by this agent. RUNTIME = capture under captures/ (provenance UNVERIFIED). DOC = ACK 6.18 tree git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, read only with limactl shell gt6-dev -- bash -lc "cd ~/kernel/trees/ack-6.18 && git show HEAD:<path>" (the work tree has local changes; only HEAD was read). CALC = arithmetic. INFERENCE gives its basis. UNKNOWN = no evidence.
+KEY	input hashes	-	-	vmlinux54.elf 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04; base_dtb0.dts d4c61006b64a2220406d4d3bbf0dcc422903f143c3fedac873633b9d186ce2d3; ov2.dts 522b373dd0fe8c4f195a091711aee910b6d49e035a9fc617943f5b873050dc9c; kallsyms b7940a4f...; config fa6dbf8e... (re_drivers/inputs/SHA256SUMS.tsv). 14_dmesg.txt b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7. Partition hashes in work_p08/out/F00_part_sha.out. Upstream exports: work_p08/out/U01_export.out (sha256 per file).
+KEY	vmlinux offsets	-	work_p08/out/V00_offsets.out	File offsets from ELF program headers (kv.v2o). Pointer tables (rpm_clk_trinket -> trinket_clks, video_cc_trinket_clocks) read through .rela.dyn R_AARCH64_RELATIVE addends (kv.ptr).
+KEY	LINE rows	-	-	upstream_618.tsv LINE content: the two characters "\t" mean one tab of indent; "(empty line)" means a blank line.
+C01	grep -n -E "pil|subsys|smp2p|glink|rmtfs|rmt_storage|qcom,mss|pas-id|sysmon|ssctl|ipa_fw|wlan_msa|modem|adsp|cdsp|qmi" base_dtb0.dts; awk/sed line ranges 420-480, 556-566, 750-770, 3000-3060, 3058-3095, 3775-3830, 3990-4445, 4800-4815, 4990-5125, 11805-11820, 14200-14215, 14362-14372, 14660-14800, 14880-15075, 8380-8422	0	work_p08/out/C01_grep.out	Line ranges were read on screen; all file:line citations point into base_dtb0.dts.
+C02	grep -n -i -E "pil|subsys|smp2p|glink|rmtfs|sharedmem|mss|lpass|turing|venus|ipa_fws|kgsl-hyp|reserved|region|icnss|modem|adsp|cdsp|qmi|memshare|target" ov2.dts; grep -n -E "target(-path)? =" ov2.dts	0	work_p08/out/C02_ov2grep.out; work_p08/out/C02_ov2targets.out	Hits are camera (cam_clk-supply) and audio (lpass clk ids) only. ov2 changes no remoteproc, smp2p, glink, rmtfs or reserved-memory node.
+C03	grep "phandle = <X>;" base_dtb0.dts for each phandle + awk to the enclosing node	0	work_p08/out/C03_phandles.out	39 phandles resolved.
+C04	grep -n -E "PIL|SUBSYS|SSR|SMP2P|GLINK|SMEM|QRTR|SYSMON|SHAREDMEM|UIO|...|MAILBOX|APCS" kernel_54.config	0	work_p08/out/C04_config.out	-
+C05	grep each reserved-region phandle as a reference (not "phandle =") in base_dtb0.dts	0 (per-phandle exit 1 where NONE)	work_p08/out/C05_region_refs.out	0x3c8, 0x3c9, 0x3ca, 0x3cb, 0x3cc, 0x3cd: no reference.
+V01	python3 -I: kv.ptr(rpm_clk_trinket) -> clks table 0xffffff800a091570; entries 0x83, 0x85, 0x86	0	work_p08/out/V01_rpmcc.out	rpm_clk_trinket file off 0x14ff4c8.
+V02	grep kallsyms for pil_/subsys/smp2p/glink/rmt_storage/sharedmem/qrtr/sysmon/ssctl/ssr/mdt/pas_	0	work_p08/out/V02_syms.out	-
+V03	python3 -I disf.py (capstone, kdis.py) on 18 functions	0	work_p08/out/V03_dislist.out; work_p08/out/V_<function>.dis	pil_tz_driver_probe, __qcom_scm_pas_*, pil_*_trusted, pil_auth_and_reset, pil_make_proxy_vote, msm_sharedmem_probe, qcom_smp2p_probe, glink_probe, qcom_glink_smem_register, pil_desc_init, pil_boot, subsys_register. First run FAILED (macOS awk has no strtonum; then a relative kdis.py path); the third run succeeded.
+V04	LC_ALL=C grep -a -b -o "<property>\0" vmlinux54.elf	0 (gpio-force-stop: no match)	work_p08/out/V04_strings.out	-
+V05	python3 -I: kv.ptr(video_cc_trinket_clocks + 8*i), i = 0..11	0	work_p08/out/V05_videocc.out	Index 0xb is past the table end (garbage value).
+R01	grep -n -i subsystem terms in hwscan/24_interrupts.txt	0	work_p08/out/R01_irq.out	-
+R02	grep -a -n -i in hwscan/25_platform_devices.txt (file has NUL bytes; first grep without -a matched 1 line only)	0	work_p08/out/R02_pdev.out	-
+R03	grep -n -i in hwscan/26_bound_drivers.txt	0	work_p08/out/R03_drivers.out	-
+R04	grep in captures/aucar_runtime/field_20261210_125956/dmesg.txt	0	work_p08/out/R04_dmesg_125956.out	Build #60, not #54: not used for claims.
+R05	find captures -iname "*dmesg*"; banner/#build scan; grep -a -n -i subsystem terms in field_20261211_probe_05/14_dmesg.txt (#54)	0	work_p08/out/R05_dmesg54.out	8 captures carry the #54 banner; 14_dmesg.txt was used.
+R06	cat -n hwscan/28_remoteproc_subsys.txt	0	work_p08/out/R06_subsys.out	05_fw_versions.txt read with cat -n on screen.
+F00	shasum -a 256 partbackup {modem_a,dsp_a,bluetooth_a,modemst1,modemst2,fsg}.img	0	work_p08/out/F00_part_sha.out	Equal to firmware/partbackup_20261210/MANIFEST.tsv.
+F01	7z l -slt modem_a.img	0	work_p08/out/F01_modem_list.out	351 files, 297 folders.
+F02	7z x modem_a.img "image/*" "verinfo/*" -x!image/modem_pr -o work_p08/ext/modem_a	0	work_p08/out/F02_modem_x.out	91 MiB extracted (modem_pr carrier configs not extracted).
+F03	7z x dsp_a.img -o work_p08/ext/dsp_a	0	work_p08/out/F03_dsp_x.out	-
+F04	7z x bluetooth_a.img -o work_p08/ext/bluetooth_a	2	work_p08/out/F04_bt_x.out	FAILED partly: "Open Errors: 1"; 10 files were extracted.
+F05	python3 -I mdt.py on 21 mdt/mbn/elf files (ELF phdrs, MBN header, SHA-256/384 segment check, DER certs with openssl x509)	0	work_p08/out/F05_mdt.out; work_p08/out/F05/certs/*.der	Only headers, hash segments and certificates were parsed. No DSP code was disassembled. For dual-signed TZ apps (cmnlib*, haventkn, rtic) the second chain order was not resolved (not in scope).
+F06	stat -f %z + shasum -a 256 per firmware file	0	work_p08/out/F06_filesha.out	-
+F07	compare runtime ls sizes (05_fw_versions.txt) with extracted sizes	0	work_p08/out/F07_rt_size_cmp.out	77 MATCH, 0 DIFF.
+F08	xxd -p -l 16 and byte counts of modemst1/modemst2/fsg	0	work_p08/out/F08_efs_hdr.out	-
+F09	python3 -I span calculation from F05 phdrs	0	work_p08/out/F09_span.out	-
+F10	LC_ALL=C grep -a -b -o "QC_IMAGE_VERSION_STRING=|IMAGE_VARIANT_STRING=|OEM_IMAGE_VERSION_STRING=" on image blobs	0	work_p08/out/F10_verstr.out	a610_zap and ipa_fws: no match.
+U00	limactl ... git rev-parse HEAD; git status --porcelain | head; ls bindings and dts	0	work_p08/out/U00_tree.out	HEAD 58e1a36; work tree has local changes (sm6125.dtsi modified); only HEAD content was used.
+U01	bash export.sh: git show HEAD:<path> for 24 files	0 (all)	work_p08/out/U01_export.out; work_p08/ack/	qcom_q6v5_pas.c, qcom_q6v5.c, qcom_sysmon.c, smp2p.c, rmtfs_mem.c, qcom_glink_smem.c, mdt_loader.c, qcom_pd_mapper.c, rpmpd.c, clk-smd-rpm.c, sm6125.dtsi, sm6115.dtsi, 4 board dts, 5 bindings, 3 headers, remoteproc Kconfig. The first loop FAILED (zsh parse error near done); export.sh replaced it.
+U02	git cat-file -e HEAD:<path> for qcom_pd_mapper.c, pdr_interface.c, qmi-cooling.c, memshare.c, ...; git ls-tree drivers/thermal/qcom drivers/soc/qcom	0 / 128 (absent)	work_p08/out/U02_presence.out	qmi-cooling.c and memshare.c: exit 128 (absent).
+U03	git grep IPA compatibles/versions and ath10k sm6115/sm6125	0	work_p08/out/U03_ipa_ath10k.out	First pattern (compatible in ipa_main.c) gave no lines; versions listed from data/.
+U04	git grep "^config (QCOM_RMTFS_MEM|QCOM_PD_MAPPER|...)$"	0	work_p08/out/U04_kconfig.out	-
+U05	git grep -B1 entry-name "wlan"|"ipa" in sdm845/sm6350/sc7180 dtsi	0	work_p08/out/U05_smp2p_children.out	Only "ipa" entries found.
+U06	cc -E -P -x assembler-with-cpp -nostdinc work_p08/dtc/test.dts; dtc -I dts -O dtb	0	work_p08/out/U06_dtc.out; work_p08/dtc/test.dts	First dtc run FAILED (stub error: properties after subnodes in the stub root); fixed stub, second run exit 0.
+A01	grep -n -E "qcom,signal-aop|qcom,aop|qcom,qmp" base_dtb0.dts ov2.dts	0	work_p08/out/ABS.out	Matched only qcom,qmp-phy-* (USB PHY). Replaced by A01b.
+A01b	grep -n -E "signal-aop" base_dtb0.dts ov2.dts	1	work_p08/out/ABS.out	Absent.
+A02	grep -n -E "gpio-force-stop|gpio-shutdown-ack|qcom,gpio-err" base_dtb0.dts ov2.dts	1	work_p08/out/ABS.out	Absent.
+A03	grep -n -E "smp2p|rmtfs|remoteproc@|-pas\"|glink-edge \{" sm6125.dtsi (HEAD export)	0	work_p08/out/ABS.out	One hit: line 188 (rpm glink-edge). No smp2p, rmtfs, remoteproc@ or -pas.
+A04	grep -n -i sm6125 qcom_q6v5_pas.c, qcom,sm6115-pas.yaml, qcom,pas-common.yaml	1	work_p08/out/ABS.out	Absent.
+A05	grep kallsyms pil_mss|q6v5_ | head	0 (exit of head)	work_p08/out/ABS.out	Exit code not valid (pipe). Replaced by A05c.
+A05c	grep -c -E " (pil_mss_[a-z_]+|q6v5_[a-z_]+|pil_q6v5[a-z_]*)$" kallsyms_54.map	1 (count 0)	work_p08/out/ABS.out	Absent.
+A06	grep memory-region in base_dtb0.dts:11808-11813 (kgsl-hyp)	1	work_p08/out/ABS.out	Absent.
+A07	grep -r -a -l "Shared mem alloc client|rmtfs.*0x...|uio0/maps" captures/	0	work_p08/out/ABS.out	Hits were 3 recovery .img files (kernel strings), not runtime values. Replaced by A07b.
+A07b	grep -r -a -l --include=*.txt *.log *.out "Shared mem alloc client|uio0/maps|/sys/class/uio/uio0" captures/	1	work_p08/out/ABS.out	No rmtfs physical address in text captures.
+A08	grep -n -E "4ab00000|camera_mem" base_dtb0.dts	1	work_p08/out/ABS.out	Absent.
+A09	grep -n -i sm6125 qcom_pd_mapper.c	1	work_p08/out/ABS.out	Absent.
+A10	grep -n -E "qcom,rmtfs-mem|qcom,vmid|use-guard-pages" base_dtb0.dts	1	work_p08/out/ABS.out	Absent.
+A11	grep interconnect|qcom,msm-bus in base_dtb0.dts:3008-3033,3781-3827	1	work_p08/out/ABS.out	Absent.
+A12	grep sm6125 in qcom,smp2p.yaml and qcom,rmtfs-mem.yaml	1	work_p08/out/ABS.out	Absent (generic bindings, no SoC list needed).
+A13	grep firmware-name|remoteproc|smp2p in 3 sm6125 board dts	1	work_p08/out/ABS.out	Absent.
+NOTE	not run	-	-	No device access, no network, no VM writes. Not run: runtime rmtfs address read, IPA version mapping of qcom,ipa-hw-ver 0x10, content decode of modemst1/modemst2/fsg, hashes of runtime /vendor/firmware_mnt files.

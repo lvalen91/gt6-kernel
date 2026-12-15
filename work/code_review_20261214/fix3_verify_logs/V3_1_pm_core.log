@@ -1,0 +1,98 @@
+== kernel/power/suspend.c
+536:	error = dpm_suspend_start(PMSG_SUSPEND);
+541:		goto Recover_platform;
+545:		goto Recover_platform;
+551: Resume_devices:
+554:	dpm_resume_end(PMSG_RESUME);
+566: Recover_platform:
+== drivers/base/power/main.c
+63:static LIST_HEAD(dpm_suspended_list);
+1076:		list_move_tail(&dev->power.entry, &dpm_suspended_list);
+1118:static void device_resume(struct device *dev, pm_message_t state, bool async)
+1231:void dpm_resume(pm_message_t state)
+1247:	list_for_each_entry(dev, &dpm_suspended_list, power.entry) {
+1253:	while (!list_empty(&dpm_suspended_list)) {
+1254:		dev = to_device(dpm_suspended_list.next);
+1337:void dpm_complete(pm_message_t state)
+1377:void dpm_resume_end(pm_message_t state)
+1379:	dpm_resume(state);
+1381:	dpm_complete(state);
+1832:	list_for_each_entry_reverse(dev, &dpm_suspended_list, power.entry) {
+1838:	while (!list_empty(&dpm_suspended_list)) {
+1839:		dev = to_device(dpm_suspended_list.prev);
+1857:			dpm_async_suspend_complete_all(&dpm_suspended_list);
+1862:			list_splice_init(&dpm_suspended_list, &dpm_late_early_list);
+2105:int dpm_suspend(pm_message_t state)
+2135:		list_move(&dev->power.entry, &dpm_suspended_list);
+2156:			list_splice_init(&dpm_prepared_list, &dpm_suspended_list);
+2377:int dpm_suspend_start(pm_message_t state)
+530 error = platform_suspend_begin(state);
+531 if (error)
+532 goto Close;
+533
+534 console_suspend_all();
+535 suspend_test_start();
+536 error = dpm_suspend_start(PMSG_SUSPEND);
+537 if (error) {
+538 pr_err("Some devices failed to suspend, or early wake event detected\n");
+539 log_suspend_abort_reason(
+540 "Some devices failed to suspend, or early wake event detected");
+541 goto Recover_platform;
+542 }
+543 suspend_test_finish("suspend devices");
+544 if (suspend_test(TEST_DEVICES))
+545 goto Recover_platform;
+546
+547 do {
+548 error = suspend_enter(state, &wakeup);
+549 } while (!error && !wakeup && platform_suspend_again(state));
+550
+551 Resume_devices:
+552 trace_android_vh_resume_begin(NULL);
+553 suspend_test_start();
+554 dpm_resume_end(PMSG_RESUME);
+555 suspend_test_finish("resume devices");
+556 trace_suspend_resume(TPS("console_resume_all"), state, true);
+557 console_resume_all();
+558 trace_suspend_resume(TPS("console_resume_all"), state, false);
+559
+560 Close:
+561 platform_resume_end(state);
+562 pm_suspend_target_state = PM_SUSPEND_ON;
+563 trace_android_vh_resume_end(NULL);
+564 return error;
+565
+566 Recover_platform:
+567 platform_recover(state);
+568 goto Resume_devices;
+569 }
+570
+571 /**
+572 * suspend_finish - Clean up before finishing the suspend sequence.
+573 *
+574 * Call platform code to clean up, restart processes, and free the console that
+575 * we've allocated. This routine is not called for hibernation.
+2377 int dpm_suspend_start(pm_message_t state)
+2378 {
+2379 ktime_t starttime = ktime_get();
+2380 int error;
+2381
+2382 error = dpm_prepare(state);
+2383 if (error)
+2384 dpm_save_failed_step(SUSPEND_PREPARE);
+2385 else {
+2386 pm_restrict_gfp_mask();
+2387 error = dpm_suspend(state);
+2388 }
+2389
+2390 dpm_show_time(starttime, state, error, "start");
+2391 return error;
+2392 }
+2393 EXPORT_SYMBOL_GPL(dpm_suspend_start);
+2394
+2395 void __suspend_report_result(const char *function, struct device *dev, void *fn, int ret)
+2396 {
+2397 if (ret)
+2398 dev_err(dev, "%s(): %ps returns %d\n", function, fn, ret);
+2399 }
+2400 EXPORT_SYMBOL_GPL(__suspend_report_result);

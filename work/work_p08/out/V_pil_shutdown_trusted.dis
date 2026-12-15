@@ -1,0 +1,226 @@
+ffffff80085f7568: sub      sp, sp, #0xd0                            
+ffffff80085f756c: stp      x29, x30, [sp, #0x90]                    
+ffffff80085f7570: add      x29, sp, #0x90                           
+ffffff80085f7574: str      x23, [sp, #0xa0]                         
+ffffff80085f7578: stp      x22, x21, [sp, #0xb0]                    
+ffffff80085f757c: stp      x20, x19, [sp, #0xc0]                    
+ffffff80085f7580: adrp     x8, #0xffffff800a00d000                  
+ffffff80085f7584: mov      w20, wzr                                 
+ffffff80085f7588: ldr      x8, [x8, #0xf08]                         
+ffffff80085f758c: stur     x8, [x29, #-8]                           
+ffffff80085f7590: stp      xzr, xzr, [sp, #0x78]                    
+ffffff80085f7594: stp      xzr, xzr, [sp, #0x68]                    
+ffffff80085f7598: stp      xzr, xzr, [sp, #0x58]                    
+ffffff80085f759c: stp      xzr, xzr, [sp, #0x48]                    
+ffffff80085f75a0: stp      xzr, xzr, [sp, #0x38]                    
+ffffff80085f75a4: stp      xzr, xzr, [sp, #0x28]                    
+ffffff80085f75a8: ldrb     w8, [x0, #0x294]                         
+ffffff80085f75ac: str      wzr, [sp]                                
+ffffff80085f75b0: stp      xzr, xzr, [sp, #0x18]                    
+ffffff80085f75b4: stp      xzr, xzr, [sp, #8]                       
+ffffff80085f75b8: cbz      w8, #0xffffff80085f75ec                  
+ffffff80085f75bc: adrp     x9, #0xffffff800a00d000                  
+ffffff80085f75c0: ldur     x8, [x29, #-8]                           
+ffffff80085f75c4: ldr      x9, [x9, #0xf08]                         
+ffffff80085f75c8: cmp      x9, x8                                   
+ffffff80085f75cc: b.ne     #0xffffff80085f78e8                      
+ffffff80085f75d0: mov      w0, w20                                  
+ffffff80085f75d4: ldr      x23, [sp, #0xa0]                         
+ffffff80085f75d8: ldp      x20, x19, [sp, #0xc0]                    
+ffffff80085f75dc: ldp      x22, x21, [sp, #0xb0]                    
+ffffff80085f75e0: ldp      x29, x30, [sp, #0x90]                    
+ffffff80085f75e4: add      sp, sp, #0xd0                            
+ffffff80085f75e8: ret                                               
+ffffff80085f75ec: sub      x19, x0, #0x98                           
+ffffff80085f75f0: mov      x21, x0                                  
+ffffff80085f75f4: mov      w9, #1                                   
+ffffff80085f75f8: ldp      w8, w0, [x19, #0x48]                     
+ffffff80085f75fc: stp      w8, w9, [sp, #4]                         
+ffffff80085f7600: str      x8, [sp, #0x10]                          
+ffffff80085f7604: cbz      w0, #0xffffff80085f7630                  
+ffffff80085f7608: mov      w1, #1                                   
+ffffff80085f760c: bl       #0xffffff80085f85b0                      ; msm_bus_scale_client_update_request+0x0
+ffffff80085f7610: cbz      w0, #0xffffff80085f7638                  
+ffffff80085f7614: mov      w20, w0                                  
+ffffff80085f7618: ldr      x0, [x21, #0x10]                         
+ffffff80085f761c: adrp     x1, #0xffffff8009952000                  
+ffffff80085f7620: mov      w2, w20                                  
+ffffff80085f7624: add      x1, x1, #0x975                           ; =0xffffff8009952975 'bandwidth request failed(rc:%d)\n'
+ffffff80085f7628: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff80085f762c: b        #0xffffff80085f75bc                      ; pil_shutdown_trusted+0x54
+ffffff80085f7630: ldrb     w8, [x19, #0x50]                         
+ffffff80085f7634: cbnz     w8, #0xffffff80085f78b4                  
+ffffff80085f7638: ldr      x1, [x21, #0x10]                         
+ffffff80085f763c: mov      x0, x19                                  
+ffffff80085f7640: ldur     x2, [x21, #-0x90]                        
+ffffff80085f7644: mov      w4, #1                                   
+ffffff80085f7648: ldur     w3, [x21, #-0x74]                        
+ffffff80085f764c: bl       #0xffffff80085f7998                      ; enable_regulators+0x0
+ffffff80085f7650: mov      w20, w0                                  
+ffffff80085f7654: cbz      w0, #0xffffff80085f766c                  
+ffffff80085f7658: ldr      w0, [x19, #0x4c]                         
+ffffff80085f765c: cbz      w0, #0xffffff80085f76e8                  
+ffffff80085f7660: mov      w1, wzr                                  
+ffffff80085f7664: bl       #0xffffff80085f85b0                      ; msm_bus_scale_client_update_request+0x0
+ffffff80085f7668: b        #0xffffff80085f75bc                      ; pil_shutdown_trusted+0x54
+ffffff80085f766c: ldr      x0, [x21, #0x10]                         
+ffffff80085f7670: ldur     x1, [x21, #-0x80]                        
+ffffff80085f7674: ldur     w2, [x21, #-0x6c]                        
+ffffff80085f7678: bl       #0xffffff80085f7c00                      ; prepare_enable_clocks+0x0
+ffffff80085f767c: cbz      w0, #0xffffff80085f7708                  
+ffffff80085f7680: ldr      w21, [x19, #0x24]                        
+ffffff80085f7684: mov      w20, w0                                  
+ffffff80085f7688: cmp      w21, #1                                  
+ffffff80085f768c: b.lt     #0xffffff80085f7658                      
+ffffff80085f7690: ldr      x22, [x19, #8]                           
+ffffff80085f7694: mov      x23, xzr                                 
+ffffff80085f7698: b        #0xffffff80085f76b0                      ; pil_shutdown_trusted+0x148
+ffffff80085f769c: ldr      x0, [x22], #0x10                         
+ffffff80085f76a0: bl       #0xffffff800861f888                      ; regulator_disable+0x0
+ffffff80085f76a4: add      x23, x23, #1                             
+ffffff80085f76a8: cmp      x23, x21                                 
+ffffff80085f76ac: b.eq     #0xffffff80085f7658                      
+ffffff80085f76b0: ldr      w8, [x22, #8]                            
+ffffff80085f76b4: cmp      w8, #1                                   
+ffffff80085f76b8: b.lt     #0xffffff80085f76cc                      
+ffffff80085f76bc: ldr      x0, [x22]                                
+ffffff80085f76c0: mov      w1, wzr                                  
+ffffff80085f76c4: mov      w2, #0x7fffffff                          
+ffffff80085f76c8: bl       #0xffffff8008620178                      ; regulator_set_voltage+0x0
+ffffff80085f76cc: ldr      w8, [x22, #0xc]                          
+ffffff80085f76d0: cmp      w8, #1                                   
+ffffff80085f76d4: b.lt     #0xffffff80085f769c                      
+ffffff80085f76d8: ldr      x0, [x22]                                
+ffffff80085f76dc: mov      w1, wzr                                  
+ffffff80085f76e0: bl       #0xffffff8008621618                      ; regulator_set_load+0x0
+ffffff80085f76e4: b        #0xffffff80085f769c                      ; pil_shutdown_trusted+0x134
+ffffff80085f76e8: ldrb     w8, [x19, #0x50]                         
+ffffff80085f76ec: cbz      w8, #0xffffff80085f75bc                  
+ffffff80085f76f0: ldr      x1, [x19, #0x180]                        
+ffffff80085f76f4: adrp     x0, #0xffffff8009952000                  
+ffffff80085f76f8: add      x0, x0, #0x996                           ; =0xffffff8009952996 'Bus scaling not set up for %s!\n'
+ffffff80085f76fc: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085f7700: brk      #0x800                                   
+ffffff80085f7704: b        #0xffffff80085f75bc                      ; pil_shutdown_trusted+0x54
+ffffff80085f7708: bl       #0xffffff80085daeb8                      ; is_scm_armv8+0x0
+ffffff80085f770c: tbz      w0, #0, #0xffffff80085f7730              
+ffffff80085f7710: mov      w0, #0x206                               
+ffffff80085f7714: add      x1, sp, #8                               
+ffffff80085f7718: movk     w0, #0x200, lsl #16                      
+ffffff80085f771c: bl       #0xffffff80085daf98                      ; scm_call2+0x0
+ffffff80085f7720: ldr      x8, [sp, #0x60]                          
+ffffff80085f7724: mov      w20, w0                                  
+ffffff80085f7728: str      w8, [sp]                                 
+ffffff80085f772c: b        #0xffffff80085f7750                      ; pil_shutdown_trusted+0x1e8
+ffffff80085f7730: add      x2, sp, #4                               
+ffffff80085f7734: mov      x4, sp                                   
+ffffff80085f7738: mov      w0, #2                                   
+ffffff80085f773c: mov      w1, #6                                   
+ffffff80085f7740: mov      w3, #4                                   
+ffffff80085f7744: mov      w5, #4                                   
+ffffff80085f7748: bl       #0xffffff80085db968                      ; scm_call+0x0
+ffffff80085f774c: mov      w20, w0                                  
+ffffff80085f7750: ldr      w8, [x19, #0x2c]                         
+ffffff80085f7754: subs     w8, w8, #1                               
+ffffff80085f7758: b.mi     #0xffffff80085f7788                      
+ffffff80085f775c: ldr      x22, [x19, #0x18]                        
+ffffff80085f7760: mov      w23, w8                                  
+ffffff80085f7764: ldr      x21, [x22, x23, lsl #3]                  
+ffffff80085f7768: mov      x0, x21                                  
+ffffff80085f776c: bl       #0xffffff8008595d60                      ; clk_disable+0x0
+ffffff80085f7770: mov      x0, x21                                  
+ffffff80085f7774: bl       #0xffffff8008595b68                      ; clk_unprepare+0x0
+ffffff80085f7778: sub      x8, x23, #1                              
+ffffff80085f777c: cmp      x23, #0                                  
+ffffff80085f7780: mov      x23, x8                                  
+ffffff80085f7784: b.gt     #0xffffff80085f7764                      
+ffffff80085f7788: ldr      w21, [x19, #0x24]                        
+ffffff80085f778c: cmp      w21, #1                                  
+ffffff80085f7790: b.lt     #0xffffff80085f77ec                      
+ffffff80085f7794: ldr      x22, [x19, #8]                           
+ffffff80085f7798: mov      x23, xzr                                 
+ffffff80085f779c: b        #0xffffff80085f77b4                      ; pil_shutdown_trusted+0x24c
+ffffff80085f77a0: ldr      x0, [x22], #0x10                         
+ffffff80085f77a4: bl       #0xffffff800861f888                      ; regulator_disable+0x0
+ffffff80085f77a8: add      x23, x23, #1                             
+ffffff80085f77ac: cmp      x23, x21                                 
+ffffff80085f77b0: b.eq     #0xffffff80085f77ec                      
+ffffff80085f77b4: ldr      w8, [x22, #8]                            
+ffffff80085f77b8: cmp      w8, #1                                   
+ffffff80085f77bc: b.lt     #0xffffff80085f77d0                      
+ffffff80085f77c0: ldr      x0, [x22]                                
+ffffff80085f77c4: mov      w1, wzr                                  
+ffffff80085f77c8: mov      w2, #0x7fffffff                          
+ffffff80085f77cc: bl       #0xffffff8008620178                      ; regulator_set_voltage+0x0
+ffffff80085f77d0: ldr      w8, [x22, #0xc]                          
+ffffff80085f77d4: cmp      w8, #1                                   
+ffffff80085f77d8: b.lt     #0xffffff80085f77a0                      
+ffffff80085f77dc: ldr      x0, [x22]                                
+ffffff80085f77e0: mov      w1, wzr                                  
+ffffff80085f77e4: bl       #0xffffff8008621618                      ; regulator_set_load+0x0
+ffffff80085f77e8: b        #0xffffff80085f77a0                      ; pil_shutdown_trusted+0x238
+ffffff80085f77ec: ldr      w0, [x19, #0x4c]                         
+ffffff80085f77f0: cbz      w0, #0xffffff80085f7804                  
+ffffff80085f77f4: mov      w1, wzr                                  
+ffffff80085f77f8: bl       #0xffffff80085f85b0                      ; msm_bus_scale_client_update_request+0x0
+ffffff80085f77fc: cbnz     w20, #0xffffff80085f75bc                 
+ffffff80085f7800: b        #0xffffff80085f7810                      ; pil_shutdown_trusted+0x2a8
+ffffff80085f7804: ldrb     w8, [x19, #0x50]                         
+ffffff80085f7808: cbnz     w8, #0xffffff80085f78cc                  
+ffffff80085f780c: cbnz     w20, #0xffffff80085f75bc                 
+ffffff80085f7810: ldr      w8, [x19, #0x28]                         
+ffffff80085f7814: subs     w8, w8, #1                               
+ffffff80085f7818: b.mi     #0xffffff80085f7848                      
+ffffff80085f781c: ldr      x21, [x19, #0x10]                        
+ffffff80085f7820: mov      w22, w8                                  
+ffffff80085f7824: ldr      x20, [x21, x22, lsl #3]                  
+ffffff80085f7828: mov      x0, x20                                  
+ffffff80085f782c: bl       #0xffffff8008595d60                      ; clk_disable+0x0
+ffffff80085f7830: mov      x0, x20                                  
+ffffff80085f7834: bl       #0xffffff8008595b68                      ; clk_unprepare+0x0
+ffffff80085f7838: sub      x8, x22, #1                              
+ffffff80085f783c: cmp      x22, #0                                  
+ffffff80085f7840: mov      x22, x8                                  
+ffffff80085f7844: b.gt     #0xffffff80085f7824                      
+ffffff80085f7848: ldr      w20, [x19, #0x20]                        
+ffffff80085f784c: cmp      w20, #1                                  
+ffffff80085f7850: b.lt     #0xffffff80085f78ac                      
+ffffff80085f7854: ldr      x19, [x19]                               
+ffffff80085f7858: mov      x21, xzr                                 
+ffffff80085f785c: b        #0xffffff80085f7874                      ; pil_shutdown_trusted+0x30c
+ffffff80085f7860: ldr      x0, [x19], #0x10                         
+ffffff80085f7864: bl       #0xffffff800861f888                      ; regulator_disable+0x0
+ffffff80085f7868: add      x21, x21, #1                             
+ffffff80085f786c: cmp      x21, x20                                 
+ffffff80085f7870: b.eq     #0xffffff80085f78ac                      
+ffffff80085f7874: ldr      w8, [x19, #8]                            
+ffffff80085f7878: cmp      w8, #1                                   
+ffffff80085f787c: b.lt     #0xffffff80085f7890                      
+ffffff80085f7880: ldr      x0, [x19]                                
+ffffff80085f7884: mov      w1, wzr                                  
+ffffff80085f7888: mov      w2, #0x7fffffff                          
+ffffff80085f788c: bl       #0xffffff8008620178                      ; regulator_set_voltage+0x0
+ffffff80085f7890: ldr      w8, [x19, #0xc]                          
+ffffff80085f7894: cmp      w8, #1                                   
+ffffff80085f7898: b.lt     #0xffffff80085f7860                      
+ffffff80085f789c: ldr      x0, [x19]                                
+ffffff80085f78a0: mov      w1, wzr                                  
+ffffff80085f78a4: bl       #0xffffff8008621618                      ; regulator_set_load+0x0
+ffffff80085f78a8: b        #0xffffff80085f7860                      ; pil_shutdown_trusted+0x2f8
+ffffff80085f78ac: ldr      w20, [sp]                                
+ffffff80085f78b0: b        #0xffffff80085f75bc                      ; pil_shutdown_trusted+0x54
+ffffff80085f78b4: ldr      x1, [x19, #0x180]                        
+ffffff80085f78b8: adrp     x0, #0xffffff8009952000                  
+ffffff80085f78bc: add      x0, x0, #0x996                           ; =0xffffff8009952996 'Bus scaling not set up for %s!\n'
+ffffff80085f78c0: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085f78c4: brk      #0x800                                   
+ffffff80085f78c8: b        #0xffffff80085f7638                      ; pil_shutdown_trusted+0xd0
+ffffff80085f78cc: ldr      x1, [x19, #0x180]                        
+ffffff80085f78d0: adrp     x0, #0xffffff8009952000                  
+ffffff80085f78d4: add      x0, x0, #0x996                           ; =0xffffff8009952996 'Bus scaling not set up for %s!\n'
+ffffff80085f78d8: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085f78dc: brk      #0x800                                   
+ffffff80085f78e0: cbnz     w20, #0xffffff80085f75bc                 
+ffffff80085f78e4: b        #0xffffff80085f7810                      ; pil_shutdown_trusted+0x2a8
+ffffff80085f78e8: bl       #0xffffff80080bd628                      ; __stack_chk_fail+0x0
+ffffff80085f78ec: nop                                               

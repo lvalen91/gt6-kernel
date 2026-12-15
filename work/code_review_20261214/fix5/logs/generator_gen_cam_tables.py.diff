@@ -1,0 +1,91 @@
+--- old/generator/gen_cam_tables.py
++++ gen_cam_tables.py
+@@ -7,8 +7,13 @@
+ The templates hold the markers @@PR2000_TABLES@@ and @@LT8918_TABLES@@.
+ Every value comes from a TSV row. The script stops on any row that it cannot
+ classify.
++
++The file comment_overrides.tsv in the dir of this script holds comment rules.
++A row replaces the comment text of one computed LT8918 step. A row does not
++change a table value. The script stops on a row that it cannot use.
+ """
+ import csv
++import os
+ import re
+ import sys
+ 
+@@ -16,6 +21,10 @@
+ PR_SPEC = base + "/kernel/pr2000/spec_registers.tsv"
+ LT_SPEC = base + "/kernel/lt8918/spec_registers.tsv"
+ AIS = base + "/vendor/ais_camera/register_tables.tsv"
++OVERRIDES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
++                         "comment_overrides.tsv")
++OVR_HDR = ["device", "step", "comment text", "evidence"]
++OVR_TEXT = re.compile(r"^[ -~]{1,40}$")
+ HEX8 = re.compile(r"^0x[0-9a-f]{2}$")
+ 
+ 
+@@ -36,6 +45,39 @@
+     sys.exit(1)
+ 
+ 
++def load_overrides(path):
++    """Read the comment rules. Return {(device, step): comment text}."""
++    if not os.path.isfile(path):
++        die("no file " + path)
++    with open(path, newline="") as f:
++        hdr = next(csv.reader(f, delimiter="\t"), None)
++    if hdr != OVR_HDR:
++        die("bad header in " + path)
++    out = {}
++    for r in rows(path):
++        where = "%s line %d" % (path, r["_line"])
++        if len(r) != len(OVR_HDR) + 1:
++            die("bad column count in " + where)
++        if r["device"] != "lt8918" or not r["step"].isdigit():
++            die("bad device or step in " + where)
++        if not r["evidence"].strip():
++            die("no evidence in " + where)
++        key = (r["device"], int(r["step"]))
++        if key in out:
++            die("second row for one step in " + where)
++        # The text has the same limit as a comment from the spec TSV.
++        text = r["comment text"]
++        prefix = "step %d: " % key[1]
++        if (not text.startswith(prefix) or "*/" in text or "/*" in text
++                or not OVR_TEXT.match(text[len(prefix):])):
++            die("bad comment text in " + where)
++        out[key] = text
++    return out
++
++
++overrides = load_overrides(OVERRIDES)
++used_overrides = set()
++
+ # ---------------------------------------------------------------- PR2000
+ pr = rows(PR_SPEC)
+ PR_TABLES = [
+@@ -181,7 +223,13 @@
+             ops.append("LT8918_R(%s),\t\t/* step %d */" % (reg, st))
+             continue
+         if val.startswith("W "):
+-            ops.append("LT8918_C(%s, %d),\t/* step %d: %s */" % (reg, st, st, val[2:].split(";")[0].strip()[:40]))
++            # A row of comment_overrides.tsv replaces the text from the spec TSV.
++            text = overrides.get(("lt8918", st))
++            if text is None:
++                text = "step %d: %s" % (st, val[2:].split(";")[0].strip()[:40])
++            else:
++                used_overrides.add(("lt8918", st))
++            ops.append("LT8918_C(%s, %d),\t/* %s */" % (reg, st, text))
+             calc_steps.append(st)
+             continue
+         die("cannot classify lt8918 step %d (%r)" % (st, val))
+@@ -202,6 +250,8 @@
+     lparts.append(s)
+     trace.append(t)
+ lt_frag = "\n\n".join(lparts)
++for dev, st in sorted(set(overrides) - used_overrides):
++    die("comment_overrides.tsv: %s step %d is not a computed step" % (dev, st))
+ 
+ 
+ def fill(tpl, out, marker, frag):

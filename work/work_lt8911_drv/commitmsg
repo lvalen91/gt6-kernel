@@ -1,0 +1,17 @@
+The Lontium LT8911EXB converts a MIPI DSI input to an embedded
+DisplayPort (eDP) output. Add a DRM bridge driver for it, its DT
+binding, and a board DT fragment for the GT6 head unit (SM6125).
+
+The register programming follows the sequence of the vendor kernel and
+boot firmware of the GT6 unit. The timing values come from the
+drm_display_mode. The chip needs DSI video before it is configured, so
+the setup runs in atomic_enable.
+
+The driver implements the eDP AUX channel over the chip AUX FIFO
+(native and I2C-over-AUX transfers), so an eDP panel under an "aux-bus"
+node can read its EDID through panel-edp. A panel or bridge on OF graph
+port 1 is also supported.
+
+The "lontium,init-mode" property selects the bring-up: full
+configuration after register level soft resets (default), handoff of
+the configuration of the boot firmware, or a GPIO reset pulse first.

@@ -1,0 +1,49 @@
+== v4l2_subdev_s_stream_helper and v4l2_subdev_enable_streams locking (HEAD)
+511:			state = v4l2_subdev_lock_and_get_active_state(sd); \
+514:			v4l2_subdev_unlock_state(state);                   \
+1142:			v4l2_subdev_unlock_state(state);
+1309:		state = v4l2_subdev_lock_and_get_active_state(sd);
+1314:		v4l2_subdev_unlock_state(state);
+1360:		v4l2_subdev_unlock_state(state);
+1549:	state = v4l2_subdev_lock_and_get_active_state(sd);
+1561:			v4l2_subdev_unlock_state(state);
+1566:	v4l2_subdev_unlock_state(state);
+1608:		v4l2_subdev_unlock_state(state);
+2276:int v4l2_subdev_enable_streams(struct v4l2_subdev *sd, u32 pad,
+2311:		state = v4l2_subdev_lock_and_get_active_state(sd);
+2372:		v4l2_subdev_unlock_state(state);
+2378:int v4l2_subdev_disable_streams(struct v4l2_subdev *sd, u32 pad,
+2412:		state = v4l2_subdev_lock_and_get_active_state(sd);
+2464:		v4l2_subdev_unlock_state(state);
+2471:int v4l2_subdev_s_stream_helper(struct v4l2_subdev *sd, int enable)
+2499:		state = v4l2_subdev_lock_and_get_active_state(sd);
+2504:		v4l2_subdev_unlock_state(state);
+== git worktree list
+/home/<VM-USER>/kernel/trees/ack-6.18                     58e1a36bc [android17-6.18]
+/home/<VM-USER>/kernel/review/fix2                        58e1a36bc (detached HEAD)
+/home/<VM-USER>/kernel/review/fix2-harness/fixwork/clean  58e1a36bc (detached HEAD)
+/home/<VM-USER>/kernel/review/sim                         58e1a36bc (detached HEAD)
+/home/<VM-USER>/kernel/review/static                      58e1a36bc (detached HEAD)
+/home/<VM-USER>/kernel/review/verify                      58e1a36bc (detached HEAD)
+/home/<VM-USER>/kernel/review/verify2                     58e1a36bc (detached HEAD)
+/home/<VM-USER>/kernel/review/verify3                     58e1a36bc (detached HEAD)
+== verify3 commits after base: 0
+== pristine HEAD 58e1a36bc54cdd07a88ad6196c92340ba2797a9f porcelain lines 31
+7:		state = v4l2_subdev_lock_and_get_active_state(sd);
+37:		ret = v4l2_subdev_call(sd, pad, enable_streams, state, pad,
+     1	#define _DEFINE_DEV_PM_OPS(name, \
+     2				   suspend_fn, resume_fn, \
+     3				   runtime_suspend_fn, runtime_resume_fn, idle_fn) \
+     4	const struct dev_pm_ops name = { \
+     5		SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+     6		RUNTIME_PM_OPS(runtime_suspend_fn, runtime_resume_fn, idle_fn) \
+     7	}
+     8	
+     9	#define _EXPORT_PM_OPS(name, license, ns)				\
+    10		const struct dev_pm_ops name;					\
+    11		__EXPORT_SYMBOL(name, license, ns);				\
+    12		const struct dev_pm_ops name
+    13	
+    14	#define DEFINE_SIMPLE_DEV_PM_OPS(name, suspend_fn, resume_fn) \
+    15		_DEFINE_DEV_PM_OPS(name, suspend_fn, resume_fn, NULL, NULL, NULL)
+    16	

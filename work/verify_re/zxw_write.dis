@@ -1,0 +1,68 @@
+# zxw_write 0xffffff80088b6da8 0xffffff80088b6eb0
+ffffff80088b6da8 <zxw_write>:
+ffffff80088b6da8:      	sub	sp, sp, #0x30
+ffffff80088b6dac:      	stp	x29, x30, [sp, #0x10]
+ffffff80088b6db0:      	add	x29, sp, #0x10
+ffffff80088b6db4:      	str	x19, [sp, #0x20]
+ffffff80088b6db8:      	adrp	x8, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80088b6dbc:      	mov	x19, x2
+ffffff80088b6dc0:      	mov	w12, #-0x1      // =-1
+ffffff80088b6dc4:      	lsl	x9, x1, #8
+ffffff80088b6dc8:      	ldr	x8, [x8, #0xf08]
+ffffff80088b6dcc:      	str	x8, [sp, #0x8]
+ffffff80088b6dd0:      	mrs	x8, SP_EL0
+ffffff80088b6dd4:      	ldrb	w11, [x8, #0x6e]
+ffffff80088b6dd8:      	ldr	x10, [x8, #0x40]
+ffffff80088b6ddc:      	str	w12, [sp, #0x4]
+ffffff80088b6de0:      	tbnz	w11, #0x5, 0xffffff80088b6df0 <zxw_write+0x48>
+ffffff80088b6de4:      	ldr	x12, [x8]
+ffffff80088b6de8:      	mov	x11, x1
+ffffff80088b6dec:      	tbz	w12, #0x18, 0xffffff80088b6df4 <zxw_write+0x4c>
+ffffff80088b6df0:      	and	x11, x1, x9, asr #8
+ffffff80088b6df4:      	adds	x11, x11, #0x4
+ffffff80088b6df8:      	csel	x10, xzr, x10, hi
+ffffff80088b6dfc:      	csinv	x11, x11, xzr, lo
+ffffff80088b6e00:      	sbcs	xzr, x11, x10
+ffffff80088b6e04:      	cset	x11, ls
+ffffff80088b6e08:      	cbz	x11, 0xffffff80088b6e4c <zxw_write+0xa4>
+ffffff80088b6e0c:      	ldr	x10, [x8, #0x40]
+ffffff80088b6e10:      	and	x9, x1, x9, asr #8
+ffffff80088b6e14:      	bics	xzr, x9, x10
+ffffff80088b6e18:      	csel	x8, x1, xzr, eq
+ffffff80088b6e1c:      	add	x0, sp, #0x4
+ffffff80088b6e20:      	mov	x1, x8
+ffffff80088b6e24:      	mov	w2, #0x4        // =4
+ffffff80088b6e28:      	csdb
+ffffff80088b6e2c:      	bl	0xffffff80091d3d80 <__arch_copy_from_user+0x0> <__arch_copy_from_user>
+ffffff80088b6e30:      	cbnz	x0, 0xffffff80088b6e54 <zxw_write+0xac>
+ffffff80088b6e34:      	ldr	w8, [sp, #0x4]
+ffffff80088b6e38:      	tbnz	w8, #0x1f, 0xffffff80088b6e74 <zxw_write+0xcc>
+ffffff80088b6e3c:      	and	w2, w8, #0xffff
+ffffff80088b6e40:      	ubfx	w1, w8, #16, #13
+ffffff80088b6e44:      	lsr	w0, w8, #29
+ffffff80088b6e48:      	b	0xffffff80088b6e80 <zxw_write+0xd8> <zxw_write+0xd8>
+ffffff80088b6e4c:      	mov	w2, #0x4        // =4
+ffffff80088b6e50:      	b	0xffffff80088b6e58 <zxw_write+0xb0> <zxw_write+0xb0>
+ffffff80088b6e54:      	mov	x2, x0
+ffffff80088b6e58:      	add	x8, sp, #0x4
+ffffff80088b6e5c:      	mov	w1, wzr
+ffffff80088b6e60:      	sub	x8, x8, x2
+ffffff80088b6e64:      	add	x0, x8, #0x4
+ffffff80088b6e68:      	bl	0xffffff80091d4d00 <memset+0x0> <memset>
+ffffff80088b6e6c:      	ldr	w8, [sp, #0x4]
+ffffff80088b6e70:      	tbz	w8, #0x1f, 0xffffff80088b6e3c <zxw_write+0x94>
+ffffff80088b6e74:      	mov	w1, #-0x1       // =-1
+ffffff80088b6e78:      	ubfx	w0, w8, #29, #2
+ffffff80088b6e7c:      	mov	w2, w1
+ffffff80088b6e80:      	bl	0xffffff8008a88fe0 <serial_report_value+0x0> <serial_report_value>
+ffffff80088b6e84:      	adrp	x9, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80088b6e88:      	ldr	x8, [sp, #0x8]
+ffffff80088b6e8c:      	ldr	x9, [x9, #0xf08]
+ffffff80088b6e90:      	cmp	x9, x8
+ffffff80088b6e94:      	b.ne	0xffffff80088b6eac <zxw_write+0x104>
+ffffff80088b6e98:      	mov	x0, x19
+ffffff80088b6e9c:      	ldr	x19, [sp, #0x20]
+ffffff80088b6ea0:      	ldp	x29, x30, [sp, #0x10]
+ffffff80088b6ea4:      	add	sp, sp, #0x30
+ffffff80088b6ea8:      	ret
+ffffff80088b6eac:      	bl	0xffffff80080bd628 <__stack_chk_fail+0x0> <__stack_chk_fail>

@@ -1,0 +1,206 @@
+ffffff8008c572d8: stp      x29, x30, [sp, #-0x60]!                  
+ffffff8008c572dc: stp      x28, x27, [sp, #0x10]                    
+ffffff8008c572e0: mov      x29, sp                                  
+ffffff8008c572e4: stp      x26, x25, [sp, #0x20]                    
+ffffff8008c572e8: stp      x24, x23, [sp, #0x30]                    
+ffffff8008c572ec: stp      x22, x21, [sp, #0x40]                    
+ffffff8008c572f0: stp      x20, x19, [sp, #0x50]                    
+ffffff8008c572f4: ldr      x8, [x1, #0xbb8]                         
+ffffff8008c572f8: mov      x19, x1                                  
+ffffff8008c572fc: ldr      x21, [x1, #0x38]                         
+ffffff8008c57300: ldr      w9, [x8, #0x30]                          
+ffffff8008c57304: cmp      w9, #2                                   
+ffffff8008c57308: b.ne     #0xffffff8008c57328                      
+ffffff8008c5730c: ldr      w9, [x8, #0x34]                          
+ffffff8008c57310: cmp      w9, #3                                   
+ffffff8008c57314: b.ne     #0xffffff8008c57328                      
+ffffff8008c57318: mov      w23, #0x170                              
+ffffff8008c5731c: ldrb     w8, [x8, #0x24]                          
+ffffff8008c57320: cbnz     w8, #0xffffff8008c57334                  
+ffffff8008c57324: b        #0xffffff8008c57368                      ; tsens_tm_critical_irq_thread+0x90
+ffffff8008c57328: mov      w23, #0x13c                              
+ffffff8008c5732c: ldrb     w8, [x8, #0x24]                          
+ffffff8008c57330: cbz      w8, #0xffffff8008c57368                  
+ffffff8008c57334: add      x20, x21, #0x14                          
+ffffff8008c57338: mov      w0, #1                                   
+ffffff8008c5733c: mov      x1, x20                                  
+ffffff8008c57340: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff8008c57344: b        #0xffffff8008c57348                      ; tsens_tm_critical_irq_thread+0x70
+ffffff8008c57348: nop                                               
+ffffff8008c5734c: b        #0xffffff8008c57350                      ; tsens_tm_critical_irq_thread+0x78
+ffffff8008c57350: nop                                               
+ffffff8008c57354: ldr      w22, [x20]                               
+ffffff8008c57358: cbz      w0, #0xffffff8008c57364                  
+ffffff8008c5735c: dsb      sy                                       
+ffffff8008c57360: isb                                               
+ffffff8008c57364: tbnz     w22, #0x1f, #0xffffff8008c57530          
+ffffff8008c57368: mov      x24, xzr                                 
+ffffff8008c5736c: add      x20, x21, #0x1c                          
+ffffff8008c57370: add      x25, x21, #0xa0                          
+ffffff8008c57374: add      x21, x19, #0xbb0                         
+ffffff8008c57378: add      x26, x19, #0xc10                         
+ffffff8008c5737c: b        #0xffffff8008c573a0                      ; tsens_tm_critical_irq_thread+0xc8
+ffffff8008c57380: str      wzr, [x26, #0x20]                        
+ffffff8008c57384: mov      x0, x21                                  
+ffffff8008c57388: mov      x1, x22                                  
+ffffff8008c5738c: bl       #0xffffff80091f57d0                      ; _raw_spin_unlock_irqrestore+0x0
+ffffff8008c57390: add      x24, x24, #1                             
+ffffff8008c57394: add      x26, x26, #0x48                          
+ffffff8008c57398: cmp      x24, #0x10                               
+ffffff8008c5739c: b.eq     #0xffffff8008c5750c                      
+ffffff8008c573a0: ldr      x8, [x26]                                
+ffffff8008c573a4: cmn      x8, #1, lsl #12                          
+ffffff8008c573a8: b.hi     #0xffffff8008c57390                      
+ffffff8008c573ac: mov      x0, x21                                  
+ffffff8008c573b0: bl       #0xffffff80091f56a0                      ; _raw_spin_lock_irqsave+0x0
+ffffff8008c573b4: ldr      w8, [x26, #8]                            
+ffffff8008c573b8: mov      x22, x0                                  
+ffffff8008c573bc: mov      w0, #1                                   
+ffffff8008c573c0: lsl      w8, w8, #2                               
+ffffff8008c573c4: add      x23, x25, x8                             
+ffffff8008c573c8: mov      x1, x23                                  
+ffffff8008c573cc: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff8008c573d0: b        #0xffffff8008c573d4                      ; tsens_tm_critical_irq_thread+0xfc
+ffffff8008c573d4: nop                                               
+ffffff8008c573d8: b        #0xffffff8008c573dc                      ; tsens_tm_critical_irq_thread+0x104
+ffffff8008c573dc: nop                                               
+ffffff8008c573e0: ldr      w23, [x23]                               
+ffffff8008c573e4: cbz      w0, #0xffffff8008c573f0                  
+ffffff8008c573e8: dsb      sy                                       
+ffffff8008c573ec: isb                                               
+ffffff8008c573f0: mov      w0, #1                                   
+ffffff8008c573f4: mov      x1, x20                                  
+ffffff8008c573f8: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff8008c573fc: b        #0xffffff8008c57400                      ; tsens_tm_critical_irq_thread+0x128
+ffffff8008c57400: nop                                               
+ffffff8008c57404: b        #0xffffff8008c57408                      ; tsens_tm_critical_irq_thread+0x130
+ffffff8008c57408: nop                                               
+ffffff8008c5740c: ldr      w8, [x20]                                
+ffffff8008c57410: cbz      w0, #0xffffff8008c5741c                  
+ffffff8008c57414: dsb      sy                                       
+ffffff8008c57418: isb                                               
+ffffff8008c5741c: tbz      w23, #0x13, #0xffffff8008c57384          
+ffffff8008c57420: ldr      w9, [x26, #8]                            
+ffffff8008c57424: lsr      w8, w8, w9                               
+ffffff8008c57428: tbnz     w8, #0, #0xffffff8008c57384              
+ffffff8008c5742c: mov      w0, #1                                   
+ffffff8008c57430: mov      x1, x20                                  
+ffffff8008c57434: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff8008c57438: b        #0xffffff8008c5743c                      ; tsens_tm_critical_irq_thread+0x164
+ffffff8008c5743c: nop                                               
+ffffff8008c57440: b        #0xffffff8008c57444                      ; tsens_tm_critical_irq_thread+0x16c
+ffffff8008c57444: nop                                               
+ffffff8008c57448: ldr      w27, [x20]                               
+ffffff8008c5744c: cbz      w0, #0xffffff8008c57458                  
+ffffff8008c57450: dsb      sy                                       
+ffffff8008c57454: isb                                               
+ffffff8008c57458: ldr      x8, [x19, #0x38]                         
+ffffff8008c5745c: mov      w0, #2                                   
+ffffff8008c57460: ldr      w9, [x26, #8]                            
+ffffff8008c57464: add      x23, x8, #0x1c                           
+ffffff8008c57468: mov      w8, #1                                   
+ffffff8008c5746c: mov      x1, x23                                  
+ffffff8008c57470: lsl      w28, w8, w9                              
+ffffff8008c57474: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff8008c57478: b        #0xffffff8008c5747c                      ; tsens_tm_critical_irq_thread+0x1a4
+ffffff8008c5747c: nop                                               
+ffffff8008c57480: b        #0xffffff8008c57484                      ; tsens_tm_critical_irq_thread+0x1ac
+ffffff8008c57484: orr      w8, w28, w27                             
+ffffff8008c57488: nop                                               
+ffffff8008c5748c: str      w8, [x23]                                
+ffffff8008c57490: cbz      w0, #0xffffff8008c5749c                  
+ffffff8008c57494: dsb      sy                                       
+ffffff8008c57498: isb                                               
+ffffff8008c5749c: ldr      x8, [x19, #0x38]                         
+ffffff8008c574a0: mov      w0, #2                                   
+ffffff8008c574a4: add      x23, x8, #0x18                           
+ffffff8008c574a8: mov      x1, x23                                  
+ffffff8008c574ac: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff8008c574b0: b        #0xffffff8008c574b4                      ; tsens_tm_critical_irq_thread+0x1dc
+ffffff8008c574b4: nop                                               
+ffffff8008c574b8: b        #0xffffff8008c574bc                      ; tsens_tm_critical_irq_thread+0x1e4
+ffffff8008c574bc: nop                                               
+ffffff8008c574c0: str      w28, [x23]                               
+ffffff8008c574c4: cbz      w0, #0xffffff8008c574d0                  
+ffffff8008c574c8: dsb      sy                                       
+ffffff8008c574cc: isb                                               
+ffffff8008c574d0: ldr      x8, [x19, #0x38]                         
+ffffff8008c574d4: mov      w0, #2                                   
+ffffff8008c574d8: add      x23, x8, #0x18                           
+ffffff8008c574dc: mov      x1, x23                                  
+ffffff8008c574e0: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff8008c574e4: b        #0xffffff8008c574e8                      ; tsens_tm_critical_irq_thread+0x210
+ffffff8008c574e8: nop                                               
+ffffff8008c574ec: b        #0xffffff8008c574f0                      ; tsens_tm_critical_irq_thread+0x218
+ffffff8008c574f0: mov      w8, wzr                                  
+ffffff8008c574f4: nop                                               
+ffffff8008c574f8: str      w8, [x23]                                
+ffffff8008c574fc: cbz      w0, #0xffffff8008c57380                  
+ffffff8008c57500: dsb      sy                                       
+ffffff8008c57504: isb                                               
+ffffff8008c57508: b        #0xffffff8008c57380                      ; tsens_tm_critical_irq_thread+0xa8
+ffffff8008c5750c: dsb      sy                                       
+ffffff8008c57510: ldp      x20, x19, [sp, #0x50]                    
+ffffff8008c57514: mov      w0, #1                                   
+ffffff8008c57518: ldp      x22, x21, [sp, #0x40]                    
+ffffff8008c5751c: ldp      x24, x23, [sp, #0x30]                    
+ffffff8008c57520: ldp      x26, x25, [sp, #0x20]                    
+ffffff8008c57524: ldp      x28, x27, [sp, #0x10]                    
+ffffff8008c57528: ldp      x29, x30, [sp], #0x60                    
+ffffff8008c5752c: ret                                               
+ffffff8008c57530: ldr      x8, [x19, #0x38]                         
+ffffff8008c57534: add      x20, x21, x23                            
+ffffff8008c57538: mov      w0, #2                                   
+ffffff8008c5753c: add      x21, x8, #0x18                           
+ffffff8008c57540: mov      x1, x21                                  
+ffffff8008c57544: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff8008c57548: b        #0xffffff8008c5754c                      ; tsens_tm_critical_irq_thread+0x274
+ffffff8008c5754c: nop                                               
+ffffff8008c57550: b        #0xffffff8008c57554                      ; tsens_tm_critical_irq_thread+0x27c
+ffffff8008c57554: orr      w8, w22, #0x80000000                     
+ffffff8008c57558: nop                                               
+ffffff8008c5755c: str      w8, [x21]                                
+ffffff8008c57560: cbz      w0, #0xffffff8008c5756c                  
+ffffff8008c57564: dsb      sy                                       
+ffffff8008c57568: isb                                               
+ffffff8008c5756c: ldr      x8, [x19, #0x38]                         
+ffffff8008c57570: mov      w0, #2                                   
+ffffff8008c57574: add      x21, x8, #0x18                           
+ffffff8008c57578: mov      x1, x21                                  
+ffffff8008c5757c: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff8008c57580: b        #0xffffff8008c57584                      ; tsens_tm_critical_irq_thread+0x2ac
+ffffff8008c57584: nop                                               
+ffffff8008c57588: b        #0xffffff8008c5758c                      ; tsens_tm_critical_irq_thread+0x2b4
+ffffff8008c5758c: and      w8, w22, #0x7fffffff                     
+ffffff8008c57590: nop                                               
+ffffff8008c57594: str      w8, [x21]                                
+ffffff8008c57598: cbz      w0, #0xffffff8008c575a4                  
+ffffff8008c5759c: dsb      sy                                       
+ffffff8008c575a0: isb                                               
+ffffff8008c575a4: mov      w0, #1                                   
+ffffff8008c575a8: mov      x1, x20                                  
+ffffff8008c575ac: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff8008c575b0: b        #0xffffff8008c575b4                      ; tsens_tm_critical_irq_thread+0x2dc
+ffffff8008c575b4: nop                                               
+ffffff8008c575b8: b        #0xffffff8008c575bc                      ; tsens_tm_critical_irq_thread+0x2e4
+ffffff8008c575bc: nop                                               
+ffffff8008c575c0: ldr      w1, [x20]                                
+ffffff8008c575c4: cbz      w0, #0xffffff8008c575d0                  
+ffffff8008c575c8: dsb      sy                                       
+ffffff8008c575cc: isb                                               
+ffffff8008c575d0: cmp      w1, #5                                   
+ffffff8008c575d4: b.lo     #0xffffff8008c57510                      
+ffffff8008c575d8: adrp     x0, #0xffffff8009a54000                  
+ffffff8008c575dc: add      x0, x0, #0x329                           ; =0xffffff8009a54329 'Watchdog count:%d\n'
+ffffff8008c575e0: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c575e4: ldr      x8, [x19, #0x48]                         
+ffffff8008c575e8: ldr      x8, [x8, #0x20]                          
+ffffff8008c575ec: cbz      x8, #0xffffff8008c57604                  
+ffffff8008c575f0: mov      x0, x19                                  
+ffffff8008c575f4: mov      w1, wzr                                  
+ffffff8008c575f8: mov      w2, #3                                   
+ffffff8008c575fc: mov      x3, xzr                                  
+ffffff8008c57600: blr      x8                                       
+ffffff8008c57604: brk      #0x800                                   
+ffffff8008c57608: b        #0xffffff8008c57608                      ; tsens_tm_critical_irq_thread+0x330
+ffffff8008c5760c: udf      #0                                       

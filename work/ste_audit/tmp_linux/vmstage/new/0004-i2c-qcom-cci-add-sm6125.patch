@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 14 Dec 2026 03:00:00 -0900
+Subject: [PATCH 4/6] dt-bindings: i2c: qcom-cci: Add SM6125 compatible
+
+The Camera Control Interface (CCI) of the SM6125 (QCM6125) has two I2C
+masters and uses the CCI v2 register layout. The vendor 4.14 kernel of
+the GT6-CAR head unit writes the same per-master register offsets
+(0x100/0x200 SCL, SDA and MISC control) as the cci_v2_data of
+i2c-qcom-cci.c. It also writes the same standard, fast and fast-plus
+mode timings as cci_v2_data, with a 37.5 MHz CCI clock.
+
+Add "qcom,sm6125-cci" with the "qcom,msm8996-cci" fallback to the
+binding. The clocks are in the global clock controller and have the
+msm8996 names.
+
+The fallback compatible selects cci_v2_data. Thus the driver does not
+need a change.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+  .../devicetree/bindings/i2c/qcom,i2c-cci.yaml      |    2 ++
+  1 file changed, 2 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/i2c/qcom,i2c-cci.yaml b/Documentation/devicetree/bindings/i2c/qcom,i2c-cci.yaml
+index 9bc99d736..516855c87 100644
+--- a/Documentation/devicetree/bindings/i2c/qcom,i2c-cci.yaml
++++ b/Documentation/devicetree/bindings/i2c/qcom,i2c-cci.yaml
+@@ -31,6 +31,7 @@ properties:
+               - qcom,sc8280xp-cci
+               - qcom,sdm670-cci
+               - qcom,sdm845-cci
++              - qcom,sm6125-cci
+               - qcom,sm6350-cci
+               - qcom,sm8250-cci
+               - qcom,sm8450-cci
+@@ -146,6 +147,7 @@ allOf:
+             - contains:
+                 enum:
+                   - qcom,msm8916-cci
++                  - qcom,sm6125-cci
+ 
+             - const: qcom,msm8996-cci
+     then:
+-- 
+2.43.0
+

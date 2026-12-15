@@ -1,0 +1,207 @@
+== W5.5 rebuild.sh with 5 arguments
+old w55 rebuild_exit=0 stdout_lines=3 stderr_lines=0 out_dir_made=yes stub_calls=2 files_in_review_root=0
+  stub: STUB limactl copy (no copy): last argument gt6-dev:kernel/review/wt/drivers/media/i2c/
+  stub: STUB make called: O=<work>/vmhome_w55_old/kernel/review/bd ARCH=arm64 LLVM=1 -j8 W=1 drivers/media/i2c/pr2000.o drivers/media/i2c/lt8918.o
+new w55 rebuild_exit=2 stdout_lines=0 stderr_lines=4 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: error: too many arguments (5, the maximum is 4)
+  stderr: # usage: rebuild.sh <out dir>
+  stderr: #        rebuild.sh --install
+  stderr: #        rebuild.sh <out dir>|--install <VM worktree> <VM build dir> [log suffix]
+== W5.5 rebuild.sh (new) with 4 arguments and with 3 arguments (permitted)
+new four rebuild_exit=0 stdout_lines=3 stderr_lines=0 out_dir_made=yes stub_calls=2 files_in_review_root=0
+  stub: STUB limactl copy (no copy): last argument gt6-dev:kernel/review/wt/drivers/media/i2c/
+  stub: STUB make called: O=<work>/vmhome_four_new/kernel/review/bd ARCH=arm64 LLVM=1 -j8 W=1 drivers/media/i2c/pr2000.o drivers/media/i2c/lt8918.o
+new three rebuild_exit=0 stdout_lines=3 stderr_lines=0 out_dir_made=yes stub_calls=2 files_in_review_root=0
+  stub: STUB limactl copy (no copy): last argument gt6-dev:kernel/review/wt/drivers/media/i2c/
+  stub: STUB make called: O=<work>/vmhome_three_new/kernel/review/bd ARCH=arm64 LLVM=1 -j8 W=1 drivers/media/i2c/pr2000.o drivers/media/i2c/lt8918.o
+== W5.5 rebuild.sh (new) with 6 arguments, with 2 arguments, with 1 argument, with 0 arguments
+new six rebuild_exit=2 stdout_lines=0 stderr_lines=4 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: error: too many arguments (6, the maximum is 4)
+  stderr: # usage: rebuild.sh <out dir>
+  stderr: #        rebuild.sh --install
+  stderr: #        rebuild.sh <out dir>|--install <VM worktree> <VM build dir> [log suffix]
+new two rebuild_exit=2 stdout_lines=0 stderr_lines=4 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: error: <VM worktree> without <VM build dir>
+  stderr: # usage: rebuild.sh <out dir>
+  stderr: #        rebuild.sh --install
+  stderr: #        rebuild.sh <out dir>|--install <VM worktree> <VM build dir> [log suffix]
+new one rebuild_exit=0 stdout_lines=1 stderr_lines=0 out_dir_made=yes stub_calls=0 files_in_review_root=0
+one_argument_cmp_lt8918_exit=0
+new zero rebuild_exit=2
+== W5.6 rebuild.sh with the review root as worktree and build dir
+old w56 rebuild_exit=0 stdout_lines=3 stderr_lines=0 out_dir_made=yes stub_calls=2 files_in_review_root=1
+  stub: STUB limactl copy (no copy): last argument gt6-dev:kernel/review//drivers/media/i2c/
+  stub: STUB make called: O=<work>/vmhome_w56_old/kernel/review/ ARCH=arm64 LLVM=1 -j8 W=1 drivers/media/i2c/pr2000.o drivers/media/i2c/lt8918.o
+new w56 rebuild_exit=2 stdout_lines=0 stderr_lines=1 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: refused path (not a sub dir of kernel/review/): kernel/review/
+== W5.6 rebuild.sh (new): other forms of the review root and the forbidden paths
+new root_wt rebuild_exit=2 stdout_lines=0 stderr_lines=1 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: refused path (not a sub dir of kernel/review/): kernel/review/
+new root_bd rebuild_exit=2 stdout_lines=0 stderr_lines=1 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: refused path (not a sub dir of kernel/review/): kernel/review/
+new root_noslash rebuild_exit=2 stdout_lines=0 stderr_lines=1 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: refused path (not below kernel/review/): kernel/review
+new root_2slash rebuild_exit=2 stdout_lines=0 stderr_lines=1 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: refused path (not a sub dir of kernel/review/): kernel/review//
+new root_dot rebuild_exit=2 stdout_lines=0 stderr_lines=1 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: refused path (not a sub dir of kernel/review/): kernel/review/.
+new root_dotslash rebuild_exit=2 stdout_lines=0 stderr_lines=1 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: refused path (not a sub dir of kernel/review/): kernel/review/./
+new root_slash_sub rebuild_exit=2 stdout_lines=0 stderr_lines=1 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: refused path (not a sub dir of kernel/review/): kernel/review//wt
+new trees rebuild_exit=2 stdout_lines=0 stderr_lines=1 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: refused path: kernel/trees/ack-6.18
+new protected_bd rebuild_exit=2 stdout_lines=0 stderr_lines=1 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: refused path: kernel/build-ack618-lt8911
+new dotdot rebuild_exit=2 stdout_lines=0 stderr_lines=1 out_dir_made=no stub_calls=0 files_in_review_root=0
+  stderr: refused path: kernel/review/../trees/ack-6.18
+== W5.8 case a: Kconfig with no config name after VIDEO_LT8918 (idx None)
+old a install_exit=1 stderr_lines=1
+  stderr: error: no position for config VIDEO_LT8918 in the menu "Video decoders" of <work>/home_a_old/kernel/review/t/drivers/media/i2c/Kconfig
+old a WORKTREE CHANGED:
+  > dir ./Documentation/devicetree
+  > dir ./Documentation/devicetree/bindings
+  > dir ./Documentation/devicetree/bindings/media
+  > dir ./Documentation/devicetree/bindings/media/i2c
+  > 262e414f99711a3525aec8d98c228e9ff7b740c1315f797d2f228d3118325287 ./Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+  > fa6f1aef3e30de7accf7e26b2810197fb46157fb31d1ca180157db317f0adf46 ./Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+  > 07c24496f5077fc38b8ded52e5117bd4f64caad2b30d487485d68f4a350367ca ./drivers/media/i2c/lt8918.c
+  > fe8f4e2d5a0fec30030fe85a85bb298cc31a07c523f9b5b44911ffbbc364073f ./drivers/media/i2c/pr2000.c
+old a config lines in Kconfig: 0; obj lines in Makefile: 
+new a install_exit=1 stderr_lines=1
+  stderr: error: no position for config VIDEO_LT8918 in the menu "Video decoders" of <work>/home_a_new/kernel/review/t/drivers/media/i2c/Kconfig
+new a WORKTREE NOT CHANGED (7 entries, list and sha256 equal)
+new a config lines in Kconfig: 0; obj lines in Makefile: 
+== W5.8 case a2: Kconfig with a later name for VIDEO_LT8918 only (idx None for VIDEO_PR2000)
+old a2 install_exit=1 stderr_lines=1
+  stderr: error: no position for config VIDEO_PR2000 in the menu "Video decoders" of <work>/home_a2_old/kernel/review/t/drivers/media/i2c/Kconfig
+old a2 WORKTREE CHANGED:
+  > dir ./Documentation/devicetree
+  > dir ./Documentation/devicetree/bindings
+  > dir ./Documentation/devicetree/bindings/media
+  > dir ./Documentation/devicetree/bindings/media/i2c
+  > 262e414f99711a3525aec8d98c228e9ff7b740c1315f797d2f228d3118325287 ./Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+  > fa6f1aef3e30de7accf7e26b2810197fb46157fb31d1ca180157db317f0adf46 ./Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+  > 07c24496f5077fc38b8ded52e5117bd4f64caad2b30d487485d68f4a350367ca ./drivers/media/i2c/lt8918.c
+  > fe8f4e2d5a0fec30030fe85a85bb298cc31a07c523f9b5b44911ffbbc364073f ./drivers/media/i2c/pr2000.c
+old a2 config lines in Kconfig: 0; obj lines in Makefile: 
+new a2 install_exit=1 stderr_lines=1
+  stderr: error: no position for config VIDEO_PR2000 in the menu "Video decoders" of <work>/home_a2_new/kernel/review/t/drivers/media/i2c/Kconfig
+new a2 WORKTREE NOT CHANGED (7 entries, list and sha256 equal)
+new a2 config lines in Kconfig: 0; obj lines in Makefile: 
+== W5.8 and W5.9 case b: Kconfig OK, Makefile with no VIDEO_ name after the 2 new names
+old b install_exit=0 stderr_lines=0
+old b WORKTREE CHANGED:
+  > dir ./Documentation/devicetree
+  > dir ./Documentation/devicetree/bindings
+  > dir ./Documentation/devicetree/bindings/media
+  > dir ./Documentation/devicetree/bindings/media/i2c
+  > 262e414f99711a3525aec8d98c228e9ff7b740c1315f797d2f228d3118325287 ./Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+  > fa6f1aef3e30de7accf7e26b2810197fb46157fb31d1ca180157db317f0adf46 ./Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+  < d6d91843344e0ec824069db0c452c21894ab3aaa66199d9ba4ff5fdf7fef020d ./drivers/media/i2c/Kconfig
+  > 74a3220776a4f76df68dee3118cc41a3f686ab1df1b14d4b57d4e82d7acfb0f9 ./drivers/media/i2c/Kconfig
+  > 07c24496f5077fc38b8ded52e5117bd4f64caad2b30d487485d68f4a350367ca ./drivers/media/i2c/lt8918.c
+  > fe8f4e2d5a0fec30030fe85a85bb298cc31a07c523f9b5b44911ffbbc364073f ./drivers/media/i2c/pr2000.c
+old b config lines in Kconfig: 2; obj lines in Makefile: 
+new b install_exit=1 stderr_lines=1
+  stderr: error: no position for the line obj-$(CONFIG_VIDEO_LT8918) in <work>/home_b_new/kernel/review/t/drivers/media/i2c/Makefile
+new b WORKTREE NOT CHANGED (7 entries, list and sha256 equal)
+new b config lines in Kconfig: 0; obj lines in Makefile: 
+== W5.8 and W5.9 case c: Makefile with a later name for VIDEO_LT8918 only (OV5640)
+old c install_exit=0 stderr_lines=0
+old c WORKTREE CHANGED:
+  > dir ./Documentation/devicetree
+  > dir ./Documentation/devicetree/bindings
+  > dir ./Documentation/devicetree/bindings/media
+  > dir ./Documentation/devicetree/bindings/media/i2c
+  > 262e414f99711a3525aec8d98c228e9ff7b740c1315f797d2f228d3118325287 ./Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+  > fa6f1aef3e30de7accf7e26b2810197fb46157fb31d1ca180157db317f0adf46 ./Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+  < d6d91843344e0ec824069db0c452c21894ab3aaa66199d9ba4ff5fdf7fef020d ./drivers/media/i2c/Kconfig
+  < 26dfb61bc4ddbf0b8c05064151c267044513a02092a3cddaeb50b0aee35ee95b ./drivers/media/i2c/Makefile
+  > 74a3220776a4f76df68dee3118cc41a3f686ab1df1b14d4b57d4e82d7acfb0f9 ./drivers/media/i2c/Kconfig
+  > 07c24496f5077fc38b8ded52e5117bd4f64caad2b30d487485d68f4a350367ca ./drivers/media/i2c/lt8918.c
+  > 656ab6017c498626a109663fdc34afbf3e54cfc8cc093fb1f13107ebe4f42b5f ./drivers/media/i2c/Makefile
+  > fe8f4e2d5a0fec30030fe85a85bb298cc31a07c523f9b5b44911ffbbc364073f ./drivers/media/i2c/pr2000.c
+old c config lines in Kconfig: 2; obj lines in Makefile: obj-$(CONFIG_VIDEO_LT8918) += lt8918.o;
+new c install_exit=1 stderr_lines=1
+  stderr: error: no position for the line obj-$(CONFIG_VIDEO_PR2000) in <work>/home_c_new/kernel/review/t/drivers/media/i2c/Makefile
+new c WORKTREE NOT CHANGED (7 entries, list and sha256 equal)
+new c config lines in Kconfig: 0; obj lines in Makefile: 
+== W5.8 case e: Kconfig without the menu "Video decoders"
+old e install_exit=1 stderr_lines=3
+  stderr: Traceback (most recent call last):
+  stderr:   File "<stdin>", line 14, in <module>
+  stderr: ValueError: list.index(x): x not in list
+old e WORKTREE CHANGED:
+  > dir ./Documentation/devicetree
+  > dir ./Documentation/devicetree/bindings
+  > dir ./Documentation/devicetree/bindings/media
+  > dir ./Documentation/devicetree/bindings/media/i2c
+  > 262e414f99711a3525aec8d98c228e9ff7b740c1315f797d2f228d3118325287 ./Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+  > fa6f1aef3e30de7accf7e26b2810197fb46157fb31d1ca180157db317f0adf46 ./Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+  > 07c24496f5077fc38b8ded52e5117bd4f64caad2b30d487485d68f4a350367ca ./drivers/media/i2c/lt8918.c
+  > fe8f4e2d5a0fec30030fe85a85bb298cc31a07c523f9b5b44911ffbbc364073f ./drivers/media/i2c/pr2000.c
+old e config lines in Kconfig: 0; obj lines in Makefile: 
+new e install_exit=1 stderr_lines=3
+  stderr: Traceback (most recent call last):
+  stderr:   File "<stdin>", line 14, in <module>
+  stderr: ValueError: list.index(x): x not in list
+new e WORKTREE NOT CHANGED (7 entries, list and sha256 equal)
+new e config lines in Kconfig: 0; obj lines in Makefile: 
+== W5.8 case f: <src dir> without lt8918.c
+old f install_exit=1 stderr_lines=1
+  stderr: cp: <work>/src_f/drivers/media/i2c/lt8918.c: No such file or directory
+old f WORKTREE CHANGED:
+  > fe8f4e2d5a0fec30030fe85a85bb298cc31a07c523f9b5b44911ffbbc364073f ./drivers/media/i2c/pr2000.c
+old f config lines in Kconfig: 0; obj lines in Makefile: 
+new f install_exit=1 stderr_lines=1
+  stderr: error: no file <work>/src_f/drivers/media/i2c/lt8918.c
+new f WORKTREE NOT CHANGED (7 entries, list and sha256 equal)
+new f config lines in Kconfig: 0; obj lines in Makefile: 
+== case d (positive): later names in Kconfig and Makefile
+old d install_exit=0 stderr_lines=0
+old d WORKTREE CHANGED:
+  > dir ./Documentation/devicetree
+  > dir ./Documentation/devicetree/bindings
+  > dir ./Documentation/devicetree/bindings/media
+  > dir ./Documentation/devicetree/bindings/media/i2c
+  > 262e414f99711a3525aec8d98c228e9ff7b740c1315f797d2f228d3118325287 ./Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+  > fa6f1aef3e30de7accf7e26b2810197fb46157fb31d1ca180157db317f0adf46 ./Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+  < d6d91843344e0ec824069db0c452c21894ab3aaa66199d9ba4ff5fdf7fef020d ./drivers/media/i2c/Kconfig
+  < 90ba467bc93cd347590318d9607df32d7821dad6d2a18117f4d7e0745203710b ./drivers/media/i2c/Makefile
+  > 74a3220776a4f76df68dee3118cc41a3f686ab1df1b14d4b57d4e82d7acfb0f9 ./drivers/media/i2c/Kconfig
+  > 07c24496f5077fc38b8ded52e5117bd4f64caad2b30d487485d68f4a350367ca ./drivers/media/i2c/lt8918.c
+  > c37811089b02641a6ad28b856338249dea6b74327796cc7af82f1055d7b0b747 ./drivers/media/i2c/Makefile
+  > fe8f4e2d5a0fec30030fe85a85bb298cc31a07c523f9b5b44911ffbbc364073f ./drivers/media/i2c/pr2000.c
+old d config lines in Kconfig: 2; obj lines in Makefile: obj-$(CONFIG_VIDEO_LT8918) += lt8918.o;obj-$(CONFIG_VIDEO_PR2000) += pr2000.o;
+1:menu "Video decoders";2:config VIDEO_ADV7180;4:config VIDEO_LT8918;21:config VIDEO_PR2000;37:config VIDEO_TVP5150;39:endmenu;
+new d install_exit=0 stderr_lines=0
+new d WORKTREE CHANGED:
+  > dir ./Documentation/devicetree
+  > dir ./Documentation/devicetree/bindings
+  > dir ./Documentation/devicetree/bindings/media
+  > dir ./Documentation/devicetree/bindings/media/i2c
+  > 262e414f99711a3525aec8d98c228e9ff7b740c1315f797d2f228d3118325287 ./Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+  > fa6f1aef3e30de7accf7e26b2810197fb46157fb31d1ca180157db317f0adf46 ./Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+  < d6d91843344e0ec824069db0c452c21894ab3aaa66199d9ba4ff5fdf7fef020d ./drivers/media/i2c/Kconfig
+  < 90ba467bc93cd347590318d9607df32d7821dad6d2a18117f4d7e0745203710b ./drivers/media/i2c/Makefile
+  > 74a3220776a4f76df68dee3118cc41a3f686ab1df1b14d4b57d4e82d7acfb0f9 ./drivers/media/i2c/Kconfig
+  > 07c24496f5077fc38b8ded52e5117bd4f64caad2b30d487485d68f4a350367ca ./drivers/media/i2c/lt8918.c
+  > c37811089b02641a6ad28b856338249dea6b74327796cc7af82f1055d7b0b747 ./drivers/media/i2c/Makefile
+  > fe8f4e2d5a0fec30030fe85a85bb298cc31a07c523f9b5b44911ffbbc364073f ./drivers/media/i2c/pr2000.c
+new d config lines in Kconfig: 2; obj lines in Makefile: obj-$(CONFIG_VIDEO_LT8918) += lt8918.o;obj-$(CONFIG_VIDEO_PR2000) += pr2000.o;
+1:menu "Video decoders";2:config VIDEO_ADV7180;4:config VIDEO_LT8918;21:config VIDEO_PR2000;37:config VIDEO_TVP5150;39:endmenu;
+case_d_Kconfig_old_new_cmp_exit=0
+case_d_Makefile_old_new_cmp_exit=0
+== case d2 (new): second run on the result of case d
+Kconfig already patched
+Makefile already patched
+second_run_exit=0
+second_run_state_cmp_exit=0
+== install_vm.sh (new): the review root and a path that is not below the review root
+refused worktree (not below ~/kernel/review/): <work>/home_d_new/kernel/review
+review_root_exit=2
+refused worktree (not below ~/kernel/review/): <work>/stub
+other_path_exit=2
+== temporary dirs of install_vm.sh that stay: not measured (the script removes its dir with a trap)
+== symlinks in the work dir: 0; symlinks in the generator dir: 0; files in the generator dir: 13

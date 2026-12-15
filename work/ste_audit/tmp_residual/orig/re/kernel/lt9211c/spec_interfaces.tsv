@@ -1,0 +1,134 @@
+category	name	value	detail	evidence
+driver A	platform_driver lt9211c_driver	name "zxw_lt9211c_csi"	probe only (no remove); of_match lt9211c_of_match; pm lt9211c_dev_pm_ops	lt9211c_driver@0xffffff800a14de90: +0x0 probe=0xffffff8008bc3758 (RELA), +0x28 name, +0x50 of_match, +0x90 pm
+driver A	of_device_id lt9211c_of_match	compatible "zxw,lt9211c_csi"	one entry + sentinel	lt9211c_of_match@0xffffff80095ff5a0 +0x40
+driver A	init/exit	lt9211c_init -> __platform_driver_register; lt9211c_exit empty	device_initcall	lt9211c_init@0xffffff8009c5dfe8; __initcall_lt9211c_init6@0xffffff8009ce03a0; lt9211c_exit@0xffffff8009c8cb18
+pm	lt9211c_dev_pm_ops	SIMPLE_DEV_PM_OPS(lt9211c_suspend, lt9211c_resume)	suspend: reset GPIO low; resume: reset GPIO high + is_first_init=0 (no register write)	lt9211c_dev_pm_ops@0xffffff80095ff730 +0x10..+0x38; lt9211c_suspend@0xffffff8008bc36f0; lt9211c_resume@0xffffff8008bc3718
+dt property / gpio	lt9211-reset-gpio	of_get_named_gpio_flags(np,"lt9211-reset-gpio",0,NULL)	reset pulse: low, 100 ms, high, 50 ms (Mod_LT9211C_Reset); DTB node has "lt9211c-reset-gpio" instead -> lookup fails -> gpio = -1 -> no reset pulse	string@0xffffff8009a326e5 (file off 0x19b2925 = "lt9211-reset-gpio"); Mod_LT9211C_System_Init@0xffffff8008bbbe60; Mod_LT9211C_Reset@0xffffff8008bbbeb8 delays BL@0xffffff8008bbbefc(100) @0xffffff8008bbbf14(50)
+i2c	register access path A	HDMI_WriteI2C_Byte/HDMI_ReadI2C_Byte -> icci_smbus_*_byte_data(g_lt9211c_ctrl)	CCI (sensor_device_type==1 at s_ctrl+0x10) through msm_camera_cci_i2c_write/read, else msm_camera_qup_i2c_*; 8-bit register, 8-bit data; slave address = msm sensor slave_info from user space (not a kernel constant)	HDMI_WriteI2C_Byte@0xffffff8008bc3628; HDMI_ReadI2C_Byte@0xffffff8008bc35c0; icci_smbus_write_byte_data@0xffffff8008bb8e40 (s_ctrl+0xb60 sensor_i2c_client)
+hook	init_sensor_lt9211(s_ctrl)	sets g_lt9211c_ctrl	msm_sensor_driver_probe calls it one time when slave_info->sensor_id (+0xb2) == 0x3e1 (lt9211_probe_times guard)	BL@0xffffff8008bad118 (msm_sensor_driver_probe+0x580); lt9211_probe_times@0xffffff800a2df604
+hook	get_sensor_lt9211	returns Mod_LT9211C_ChipID_Read()	no caller found (BL/B/ADRP/RELA scan)	get_sensor_lt9211@0xffffff8008bc3698
+hook	lt9211_match (msm_sensor CU)	byte flag; when 1 and sensor_name=="lt9211", msm_sensor_match_id returns match	ADRP page scan found no store to lt9211_match	LDRB at msm_sensor_match_id+0xd8 (0xffffff8008baf248); string "lt9211"@0xffffff8009a30aee
+chip id	Mod_LT9211C_ChipID_Read	page 0x81 regs 0x00,0x01,0x02 == 0x21,0x03,0xE0|0xE1	returns bool; printk "LT9211C Code Version: U2 ..."	Mod_LT9211C_ChipID_Read@0xffffff8008bbc070
+sysfs	/sys/lt9211	kobject_create_and_add("lt9211", NULL)	parent = /sys root	lt9211c_probe@0xffffff8008bc3758
+sysfs	/sys/lt9211/lt9211	0664 read: "%d\n" signal_signal (1 ok/non-TTL, 0 no TTL video, 102 overflow); read also re-runs fresh_camera_param in modes 7/12 when TtlRx/TtlTx check flags are set	write: first char c=nop, r=reset flag, s<h><l>=poke page0x85 0xc4=0,0xc5=nibbles, v[n]=dummy 960x640@60 mode 12, 0=chip id, other=CSV setup (see csv rows)	dev_attr_lt9211@0xffffff800a14df40; lt9211c_show@0xffffff8008bc3860; lt9211c_store@0xffffff8008bc39b0
+sysfs	/sys/lt9211/lt9211_resolution	0664 read: "hact,vact,fps,lanes" (no newline)	write: exact "StreamOn"/"StreamOff" -> Mod_LT9211C_MipiTx_Enable(1/0) in chip_mode 1,4,7,12 (mask 0x1092); the store copies count bytes into a 100-byte stack buffer with no bound check	dev_attr_lt9211_resolution@0xffffff800a14df60; show@0xffffff8008bc5110; store@0xffffff8008bc51d0
+sysfs	/sys/lt9211/lt9211_status	0664 read: "%d" of chip-id check (1/0)	write: ignored, returns count	dev_attr_lt9211_status@0xffffff800a14df80; show@0xffffff8008bc52d8; store@0xffffff8008bc5318
+csv token	token[0]	hact (+0x06)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x8] then store (dis_setup_camera_param.txt)
+csv token	token[1]	vact (+0x10)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x10] then store (dis_setup_camera_param.txt)
+csv token	token[2]	hfp (+0x00)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x18] then store (dis_setup_camera_param.txt)
+csv token	token[3]	hbp (+0x02, inferred)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x20] then store (dis_setup_camera_param.txt)
+csv token	token[4]	hs (+0x04, inferred)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x28] then store (dis_setup_camera_param.txt)
+csv token	token[5]	vfp (+0x0a)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x30] then store (dis_setup_camera_param.txt)
+csv token	token[6]	vbp (+0x0c, inferred)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x38] then store (dis_setup_camera_param.txt)
+csv token	token[7]	vs (+0x0e, inferred)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x40] then store (dis_setup_camera_param.txt)
+csv token	token[8]	not read	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x48] then store (dis_setup_camera_param.txt)
+csv token	token[9]	ttlrx_c7_a (+0x18)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x50] then store (dis_setup_camera_param.txt)
+csv token	token[10]	ttlrx_c7_b (+0x19)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x58] then store (dis_setup_camera_param.txt)
+csv token	token[11]	pclk (+0x14, u32)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x60] then store (dis_setup_camera_param.txt)
+csv token	token[12]	mipi_lanes (+0x1a)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x68] then store (dis_setup_camera_param.txt)
+csv token	token[13]	chip_mode (+0x1c)	all forms; decimal; inline atoi parses it (no sign)	setup_camera_param@0xffffff8008bc3e28; ldr x19,[sp,#0x70] then store (dis_setup_camera_param.txt)
+csv token	token[14] (chip_mode 7/12, 27 tokens)	ttlrx_ddr_mode +0x1d	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[15] (chip_mode 7/12, 27 tokens)	ttlrx_self_timing +0x1e	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[16] (chip_mode 7/12, 27 tokens)	ttlrx_de_sync_mode +0x1f	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[17] (chip_mode 7/12, 27 tokens)	ttlrx_interlace +0x20	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[18] (chip_mode 7/12, 27 tokens)	csc_in +0x21	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[19] (chip_mode 7/12, 27 tokens)	ttlrx_embedded_sync +0x22	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[20] (chip_mode 7/12, 27 tokens)	ttlrx_mapping +0x23	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[21] (chip_mode 7/12, 27 tokens)	mipitx +0x30	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[22] (chip_mode 7/12, 27 tokens)	mipitx_port +0x31	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[23] (chip_mode 7/12, 27 tokens)	mipitx_burst +0x32	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[24] (chip_mode 7/12, 27 tokens)	csi_frame_cnt +0x33	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[25] (chip_mode 7/12, 27 tokens)	csc_out +0x34	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[26] (chip_mode 7/12, 27 tokens)	mipitx_format +0x35	only when token count == 27 (cmp w20,#0x1b @0xffffff8008bc4590)	store sequence 0xffffff8008bc45f0..0xffffff8008bc50f0
+csv token	token[14] (chip_mode 1, 33 tokens)	lvdsrx +0x24	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[15] (chip_mode 1, 33 tokens)	+0x25	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[16] (chip_mode 1, 33 tokens)	+0x26	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[17] (chip_mode 1, 33 tokens)	+0x27	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[18] (chip_mode 1, 33 tokens)	+0x28	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[19] (chip_mode 1, 33 tokens)	csc_in +0x21	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[20] (chip_mode 1, 33 tokens)	+0x29	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[21] (chip_mode 1, 33 tokens)	+0x2a	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[22] (chip_mode 1, 33 tokens)	+0x2b	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[23] (chip_mode 1, 33 tokens)	+0x2c	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[24] (chip_mode 1, 33 tokens)	+0x2d	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[25] (chip_mode 1, 33 tokens)	+0x2e	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[26] (chip_mode 1, 33 tokens)	+0x2f	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[27] (chip_mode 1, 33 tokens)	mipitx +0x30	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[28] (chip_mode 1, 33 tokens)	mipitx_port +0x31	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[29] (chip_mode 1, 33 tokens)	mipitx_burst +0x32	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[30] (chip_mode 1, 33 tokens)	csi_frame_cnt +0x33	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[31] (chip_mode 1, 33 tokens)	csc_out +0x34	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv token	token[32] (chip_mode 1, 33 tokens)	mipitx_format +0x35	only when token count == 33 (cmp w20,#0x21 @0xffffff8008bc4a5c)	store sequence 0xffffff8008bc4abc..0xffffff8008bc50f0
+csv	derived	htotal=hfp+hbp+hs+hact; vtotal=vfp+vbp+vs+vact; frame_rate=pclk/htotal/vtotal	g_Lt9211cProbe=1 only for the complete 27/33-token forms; else fresh_camera_param prints "g_Lt9211cProbe=0" and does nothing	0xffffff8008bc4290, 0xffffff8008bc43b4, udiv @0xffffff8008bc4520/4528, strb g_Lt9211cProbe @0xffffff8008bc50f4
+csv	dummy (store "v")	960x640@60: hfp24 hbp10 hs60 htotal1054, vfp33 vbp10 vs2 vtotal685, pclk 43319400, lanes 1, chip_mode 12, port 2 (A&B), burst 1, format 6, csc_in 1, csc_out 1	g_Lt9211cProbe=1	constants at 0xffffff8008bc3e58..0xffffff8008bc3edc
+chip_mode	0	LVDS Rx->LVDS Tx	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+chip_mode	1	LVDS Rx->MIPI Tx	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+chip_mode	2	LVDS Rx->TTL Tx	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+chip_mode	3	MIPI Rx->LVDS Tx	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+chip_mode	4	MIPI Rx->MIPI Tx	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+chip_mode	5	MIPI Rx->TTL Tx	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+chip_mode	6	TTL Rx->LVDS Tx	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+chip_mode	7	TTL Rx->MIPI Tx	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+chip_mode	8	TTL Rx->TTL Tx	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+chip_mode	9	MIPI repeater	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+chip_mode	10	MIPI level shift	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+chip_mode	11	pattern out	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+chip_mode	12	TTL Rx->MIPI Tx (same handlers as 7)	fresh_camera_param calls the handlers in a loop until RxState(g_stmChipRx[4])==6 and TxState(g_stChipTx[2])==5; no timeout	switch @0xffffff8008bc3c5c in fresh_camera_param@0xffffff8008bc3bf0
+timing	lt9211c_show TTL check	page 0x86 reg 0x90=0x19, 5 ms, reg 0x98 bits5|6 both set -> 1	modes 6,7,8,12 (mask 0x11c0)	Mod_LT9211C_TtlRx_VidChk@0xffffff8008bbc108
+irq	none	no request_irq in range 0xffffff8008bb9c30..0xffffff8008bc5320	-	blscan call-target list (method M-XREF)
+regulator	none	no regulator_* call in range	-	same list
+chardev	none	no misc_register/cdev in range; probe initialises mutexes lt9211c_i2c_operation/lt9211c_file_operation, but no code locks them	-	__mutex_init BLs in lt9211c_probe only
+table	g_stMipiRxResolution[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 24,96,40,640,800,33,2,10,480,525,60	Lontium order	@0xffffff80095ff33e
+table	g_stMipiRxResolution[1]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 16,62,60,720,858,9,6,30,480,525,60	Lontium order	@0xffffff80095ff354
+table	g_stMipiRxResolution[2]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 12,64,88,720,864,5,5,39,576,625,50	Lontium order	@0xffffff80095ff36a
+table	g_stMipiRxResolution[3]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 16,16,48,800,880,8,8,16,1280,1312,60	Lontium order	@0xffffff80095ff380
+table	g_stMipiRxResolution[4]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 110,40,220,1280,1650,5,5,20,720,750,30	Lontium order	@0xffffff80095ff396
+table	g_stMipiRxResolution[5]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 440,40,220,1280,1980,5,5,20,720,750,50	Lontium order	@0xffffff80095ff3ac
+table	g_stMipiRxResolution[6]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 110,40,220,1280,1650,5,5,20,720,750,60	Lontium order	@0xffffff80095ff3c2
+table	g_stMipiRxResolution[7]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 24,136,160,1024,1344,3,6,29,768,806,60	Lontium order	@0xffffff80095ff3d8
+table	g_stMipiRxResolution[8]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 26,110,110,1366,1592,13,6,13,768,800,60	Lontium order	@0xffffff80095ff3ee
+table	g_stMipiRxResolution[9]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 110,40,220,1280,1650,5,5,20,720,750,30	Lontium order	@0xffffff80095ff404
+table	g_stMipiRxResolution[10]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 48,32,80,1920,2080,5,5,20,720,750,60	Lontium order	@0xffffff80095ff41a
+table	g_stMipiRxResolution[11]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 48,112,248,1280,1688,1,3,38,1024,1066,60	Lontium order	@0xffffff80095ff430
+table	g_stMipiRxResolution[12]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 88,44,148,1920,2200,4,5,36,1080,1125,30	Lontium order	@0xffffff80095ff446
+table	g_stMipiRxResolution[13]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 88,44,148,1920,2200,4,5,36,1080,1125,60	Lontium order	@0xffffff80095ff45c
+table	g_stMipiRxResolution[14]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 88,44,148,1920,2200,4,5,36,1080,1125,90	Lontium order	@0xffffff80095ff472
+table	g_stMipiRxResolution[15]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 64,192,304,1600,2160,1,3,46,1200,1250,60	Lontium order	@0xffffff80095ff488
+table	g_stMipiRxResolution[16]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 48,32,80,1920,2080,3,6,26,1200,1235,60	Lontium order	@0xffffff80095ff49e
+table	g_stMipiRxResolution[17]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 32,48,80,2048,2208,6,3,28,1280,1317,60	Lontium order	@0xffffff80095ff4b4
+table	g_stMipiRxResolution[18]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 50,48,80,2304,2482,6,3,32,1440,1481,60	Lontium order	@0xffffff80095ff4ca
+table	g_stMipiRxResolution[19]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 48,32,80,2560,2720,3,5,33,1440,1481,60	Lontium order	@0xffffff80095ff4e0
+table	g_stMipiRxResolution[20]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 1276,88,296,3840,5500,8,10,72,2160,2250,24	Lontium order	@0xffffff80095ff4f6
+table	g_stMipiRxResolution[21]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 1056,88,296,3840,5280,8,10,72,2160,2250,25	Lontium order	@0xffffff80095ff50c
+table	g_stMipiRxResolution[22]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 176,88,296,3840,4400,8,10,72,2160,2250,30	Lontium order	@0xffffff80095ff522
+table	pattern_640x480_15Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 24,96,40,640,800,33,2,10,480,525,15	Lontium order	@0xffffff800a14dc64
+table	pattern_640x480_60Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 24,96,40,640,800,33,2,10,480,525,60	Lontium order	@0xffffff800a14dc7a
+table	pattern_720x480_60Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 16,62,60,720,858,9,6,30,480,525,60	Lontium order	@0xffffff800a14dc90
+table	pattern_1280x720_60Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 110,40,220,1280,1650,5,5,20,720,750,60	Lontium order	@0xffffff800a14dca6
+table	pattern_1920x720_60Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 48,32,80,1920,2080,5,5,20,720,750,60	Lontium order	@0xffffff800a14dcbc
+table	pattern_1920x1080_30Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 88,44,148,1920,2200,4,5,36,1080,1125,30	Lontium order	@0xffffff800a14dcd2
+table	pattern_1920x1080_60Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 88,44,148,1920,2200,4,5,36,1080,1125,60	Lontium order	@0xffffff800a14dce8
+table	pattern_1920x1080_90Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 88,44,148,1920,2200,4,5,36,1080,1125,90	Lontium order	@0xffffff800a14dcfe
+table	pattern_1920x1080_100Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 88,44,148,1920,2200,4,5,36,1080,1125,100	Lontium order	@0xffffff800a14dd14
+table	pattern_2560x1440_60Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 48,32,80,2560,2720,3,5,33,1440,1481,60	Lontium order	@0xffffff800a14dd2a
+table	pattern_3840x2160_30Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 176,88,296,3840,4400,8,10,72,2160,2250,30	Lontium order	@0xffffff800a14dd40
+table	pattern_720x288_50Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 12,64,68,720,864,2,2,20,288,312,50	Lontium order	@0xffffff800a14dd56
+table	pattern_1024x600_60Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 160,20,140,1024,1344,12,3,20,600,635,60	Lontium order	@0xffffff800a14dd6c
+table	pattern_440x1920_60Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 53,4,53,440,550,16,4,12,1920,1952,60	Lontium order	@0xffffff800a14dd82
+table	pattern_800x480_60Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 162,128,88,800,1178,8,2,34,480,524,60	Lontium order	@0xffffff800a14dd98
+table	pattern_800x480_60Hz_1[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 40,128,88,800,1056,9,2,30,480,521,60	Lontium order	@0xffffff800a14ddae
+table	pattern_768x1024_50Hz[0]	hfp,hs,hbp,hact,htotal,vfp,vs,vbp,vact,vtotal,fps = 310,76,146,768,1300,27,2,26,1024,1079,50	Lontium order	@0xffffff800a14ddc4
+table	g_stTtlRxResolution	58002c00940080079808040005002400380465043c000000	raw .data bytes	@0xffffff800a14de78
+table	g_stLvdsRxVidTiming	08006000280080022003210002000a00e0010d02a86100000000000000000000	raw .data bytes	@0xffffff800a14dde0
+table	ptn_timing	36014c009200000314051b0002001a00000437047011010000000000	raw .data bytes	@0xffffff800a14dc48
+table	g_szLt9211cStrRxFormat[15]	|DSI YUV422 10bit|DSI YUV422 12bit|YUV422 8bit|RGB 10bit|RGB 12Bit|YUV420 8bit|RGB 565|RGB 666|DSI RGB 6L|RGB 8Bit|RAW8|RAW10|RAW12|CSI YUV422 10	pointers through RELA	@0xffffff800a14de00
+table	g_szStrTxFormat[11]	RGB 6bit|RGB 6bit L|RGB 565bit|RGB 8bit|RGB 10bit|RGB 12bit|YUV422 8bit|YUV422 10bit|YUV422 12bit|YUV420 8bit|YUV420 10bit	pointers through RELA	@0xffffff800a14dbe8
+driver B	i2c_driver lt9211c_driver	name "lt9211c"	probe lt9211c_probe@0xffffff80087aed50, remove lt9211c_remove@0xffffff80087aedc0, of_match lt9211c_match	lt9211c_driver@0xffffff800a0d7118 +0x10 probe, +0x18 remove, +0x40 name ptr 0xffffff8009a33c05, +0x68 of_match (RELA)
+driver B	of_device_id lt9211c_match	compatible "zxw,lt9211c"	-	lt9211c_match@0xffffff80095aa108 +0x40
+driver B	init/exit	i2c_register_driver(NULL,&lt9211c_driver) / i2c_del_driver	device_initcall	lt9211c_driver_init@0xffffff8009c4d2e8; __initcall_lt9211c_driver_init6@0xffffff8009cdfb98; lt9211c_driver_exit@0xffffff8009c898c8
+driver B	probe condition	panel_chip_type == 0x17 else -1; i2c_check_functionality(I2C_FUNC_I2C) else -ENODEV	set_i2c_client(client) allocates 0x330 B devm (unused) and stores g_client	lt9211c_probe@0xffffff80087aed50; panel_chip_type@0xffffff800a2b0870
+cmdline	zxw.config_mipi_chip=	early_param; parse_chip_cmd_lines: panel_chip_type = simple_strtol(val,NULL,10)	0x17 (23) selects LT9211 DSI->LVDS path	__setup_parse_chip_cmd_lines {str "zxw.config_mipi_chip", fn parse_chip_cmd_lines@0xffffff8009c4d090, early=1}
+i2c	register access path B	WriteI2C_Byte(0x2d,reg,val) / ReadI2C_Byte(0x2d,reg)	7-bit address 0x2d (constant first argument; also DT reg=<0x2d>); each call overwrites client->addr	WriteI2C_Byte@0xffffff80087abe48; ReadI2C_Byte@0xffffff80087abda0 (lt8911exb unit)
+hook	lt9211d_mipi2lvds_init	chip id read, Mod_MipiRx_Init (MIPI DSI Rx), Mod_LvdsTx_Init (LVDS Tx)	dsi_panel_post_enable+0x11c calls it when first_init==0, after init_lt8911exb	BL@0xffffff80087a138c (dsi_panel_post_enable+0x11c)
+table	resolution (DSI)	40,40,64,1440,1584,10,10,20,1920,1960,60	single expected DSI timing 1440x1920@60 for Drv_MipiRx_VidTiming_Sel	resolution@0xffffff800a0d7088 raw 280028004000a00530060a000a0014008007a8073c000000
+delays B	Mod_MipiRx_Init	msleep(100) x3	after lane set, after timing select, after PCR	msleep BLs in Mod_MipiRx_Init@0xffffff80087addb0 (spec_registers.tsv D1 rows)

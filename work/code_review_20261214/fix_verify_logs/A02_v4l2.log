@@ -1,0 +1,146 @@
+### git show HEAD:drivers/media/v4l2-core/v4l2-ioctl.c lines 2093-2115
+2093: static int v4l_querystd(const struct v4l2_ioctl_ops *ops, struct file *file,
+2094: 			void *arg)
+2095: {
+2096: 	struct video_device *vfd = video_devdata(file);
+2097: 	v4l2_std_id *p = arg;
+2098: 	int ret;
+2099: 
+2100: 	ret = v4l_enable_media_source(vfd);
+2101: 	if (ret)
+2102: 		return ret;
+2103: 	/*
+2104: 	 * If no signal is detected, then the driver should return
+2105: 	 * V4L2_STD_UNKNOWN. Otherwise it should return tvnorms with
+2106: 	 * any standards that do not apply removed.
+2107: 	 *
+2108: 	 * This means that tuners, audio and video decoders can join
+2109: 	 * their efforts to improve the standards detection.
+2110: 	 */
+2111: 	*p = vfd->tvnorms;
+2112: 	return ops->vidioc_querystd(file, NULL, arg);
+2113: }
+2114: 
+2115: static int v4l_s_hw_freq_seek(const struct v4l2_ioctl_ops *ops,
+### git show HEAD:drivers/media/v4l2-core/v4l2-ioctl.c lines 3269-3314
+3269: static int video_get_user(void __user *arg, void *parg,
+3270: 			  unsigned int real_cmd, unsigned int cmd,
+3271: 			  bool *always_copy)
+3272: {
+3273: 	unsigned int n = _IOC_SIZE(real_cmd);
+3274: 	int err = 0;
+3275: 
+3276: 	if (!(_IOC_DIR(cmd) & _IOC_WRITE)) {
+3277: 		/* read-only ioctl */
+3278: 		memset(parg, 0, n);
+3279: 		return 0;
+3280: 	}
+3281: 
+3282: 	/*
+3283: 	 * In some cases, only a few fields are used as input,
+3284: 	 * i.e. when the app sets "index" and then the driver
+3285: 	 * fills in the rest of the structure for the thing
+3286: 	 * with that index.  We only need to copy up the first
+3287: 	 * non-input field.
+3288: 	 */
+3289: 	if (v4l2_is_known_ioctl(real_cmd)) {
+3290: 		u32 flags = v4l2_ioctls[_IOC_NR(real_cmd)].flags;
+3291: 
+3292: 		if (flags & INFO_FL_CLEAR_MASK)
+3293: 			n = (flags & INFO_FL_CLEAR_MASK) >> 16;
+3294: 		*always_copy = flags & INFO_FL_ALWAYS_COPY;
+3295: 	}
+3296: 
+3297: 	if (cmd == real_cmd) {
+3298: 		if (copy_from_user(parg, (void __user *)arg, n))
+3299: 			err = -EFAULT;
+3300: 	} else if (in_compat_syscall()) {
+3301: 		memset(parg, 0, n);
+3302: 		err = v4l2_compat_get_user(arg, parg, cmd);
+3303: 	} else {
+3304: 		memset(parg, 0, n);
+3305: #if !defined(CONFIG_64BIT) && defined(CONFIG_COMPAT_32BIT_TIME)
+3306: 		switch (cmd) {
+3307: 		case VIDIOC_QUERYBUF_TIME32:
+3308: 		case VIDIOC_QBUF_TIME32:
+3309: 		case VIDIOC_DQBUF_TIME32:
+3310: 		case VIDIOC_PREPARE_BUF_TIME32: {
+3311: 			struct v4l2_buffer_time32 vb32;
+3312: 			struct v4l2_buffer *vb = parg;
+3313: 
+3314: 			if (copy_from_user(&vb32, arg, sizeof(vb32)))
+2962:	IOCTL_INFO(VIDIOC_QUERYSTD, v4l_querystd, v4l_print_std, 0),
+### git show HEAD:drivers/media/v4l2-core/v4l2-subdev.c lines 982-984
+982: 	case VIDIOC_SUBDEV_QUERYSTD:
+983: 		return v4l2_subdev_call(sd, video, querystd, arg);
+984: 
+297:#define VIDIOC_SUBDEV_QUERYSTD			_IOR('V', 63, v4l2_std_id)
+2769:#define VIDIOC_QUERYSTD		 _IOR('V', 63, v4l2_std_id)
+### git show HEAD:include/media/v4l2-subdev.h lines 1831-1853
+1831: 	return sd->active_state;
+1832: }
+1833: 
+1834: /**
+1835:  * v4l2_subdev_lock_and_get_active_state() - Locks and returns the active subdev
+1836:  *					     state for the subdevice
+1837:  * @sd: The subdevice
+1838:  *
+1839:  * Returns the locked active state for the subdevice, or NULL if the subdev
+1840:  * does not support active state.
+1841:  *
+1842:  * The state must be unlocked with v4l2_subdev_unlock_state() after use.
+1843:  */
+1844: static inline struct v4l2_subdev_state *
+1845: v4l2_subdev_lock_and_get_active_state(struct v4l2_subdev *sd)
+1846: {
+1847: 	if (sd->active_state)
+1848: 		v4l2_subdev_lock_state(sd->active_state);
+1849: 	return sd->active_state;
+1850: }
+1851: 
+1852: /**
+1853:  * v4l2_subdev_init - initializes the sub-device struct
+### git show HEAD:include/media/v4l2-subdev.h lines 1794-1814
+1794:  * v4l2_subdev_get_unlocked_active_state() - Checks that the active subdev state
+1795:  *					     is unlocked and returns it
+1796:  * @sd: The subdevice
+1797:  *
+1798:  * Returns the active state for the subdevice, or NULL if the subdev does not
+1799:  * support active state. If the state is not NULL, calls
+1800:  * lockdep_assert_not_held() to issue a warning if the state is locked.
+1801:  *
+1802:  * This function is to be used e.g. when getting the active state for the sole
+1803:  * purpose of passing it forward, without accessing the state fields.
+1804:  */
+1805: static inline struct v4l2_subdev_state *
+1806: v4l2_subdev_get_unlocked_active_state(struct v4l2_subdev *sd)
+1807: {
+1808: 	if (sd->active_state)
+1809: 		lockdep_assert_not_held(sd->active_state->lock);
+1810: 	return sd->active_state;
+1811: }
+1812: 
+1813: /**
+1814:  * v4l2_subdev_get_locked_active_state() - Checks that the active subdev state
+### git show HEAD:include/media/v4l2-subdev.h lines 1815-1835
+1815:  *					   is locked and returns it
+1816:  *
+1817:  * @sd: The subdevice
+1818:  *
+1819:  * Returns the active state for the subdevice, or NULL if the subdev does not
+1820:  * support active state. If the state is not NULL, calls lockdep_assert_held()
+1821:  * to issue a warning if the state is not locked.
+1822:  *
+1823:  * This function is to be used when the caller knows that the active state is
+1824:  * already locked.
+1825:  */
+1826: static inline struct v4l2_subdev_state *
+1827: v4l2_subdev_get_locked_active_state(struct v4l2_subdev *sd)
+1828: {
+1829: 	if (sd->active_state)
+1830: 		lockdep_assert_held(sd->active_state->lock);
+1831: 	return sd->active_state;
+1832: }
+1833: 
+1834: /**
+1835:  * v4l2_subdev_lock_and_get_active_state() - Locks and returns the active subdev

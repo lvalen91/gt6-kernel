@@ -1,0 +1,76 @@
+ffffff8008c4e988: stp      x29, x30, [sp, #-0x50]!                  
+ffffff8008c4e98c: str      x25, [sp, #0x10]                         
+ffffff8008c4e990: mov      x29, sp                                  
+ffffff8008c4e994: stp      x24, x23, [sp, #0x20]                    
+ffffff8008c4e998: stp      x22, x21, [sp, #0x30]                    
+ffffff8008c4e99c: stp      x20, x19, [sp, #0x40]                    
+ffffff8008c4e9a0: add      x19, x0, #0x120                          
+ffffff8008c4e9a4: mov      x21, x0                                  
+ffffff8008c4e9a8: mov      x0, x19                                  
+ffffff8008c4e9ac: bl       #0xffffff80091f1388                      ; mutex_lock+0x0
+ffffff8008c4e9b0: ldr      x8, [x21, #0x60]!                        
+ffffff8008c4e9b4: mov      w9, #-1                                  
+ffffff8008c4e9b8: cmp      x8, x9                                   
+ffffff8008c4e9bc: sub      x20, x21, #0xb0                          
+ffffff8008c4e9c0: b.ne     #0xffffff8008c4e9cc                      
+ffffff8008c4e9c4: mov      x0, x20                                  
+ffffff8008c4e9c8: bl       #0xffffff8008c4eeb0                      ; limits_dcvs_get_freq_limits+0x0
+ffffff8008c4e9cc: mov      x0, x20                                  
+ffffff8008c4e9d0: bl       #0xffffff8008c4f400                      ; limits_mitigation_notify+0x0
+ffffff8008c4e9d4: add      x22, x20, #0x40                          
+ffffff8008c4e9d8: mov      x23, x0                                  
+ffffff8008c4e9dc: mov      w0, #-1                                  
+ffffff8008c4e9e0: mov      x1, x22                                  
+ffffff8008c4e9e4: bl       #0xffffff80091d60c0                      ; cpumask_next+0x0
+ffffff8008c4e9e8: adrp     x25, #0xffffff800a00e000                 
+ffffff8008c4e9ec: ldr      w8, [x25, #0xf8]                         
+ffffff8008c4e9f0: cmp      w0, w8                                   
+ffffff8008c4e9f4: b.hs     #0xffffff8008c4ea20                      
+ffffff8008c4e9f8: mov      w24, wzr                                 
+ffffff8008c4e9fc: mov      x1, x22                                  
+ffffff8008c4ea00: ldr      x8, [x21], #8                            
+ffffff8008c4ea04: cmp      x23, x8                                  
+ffffff8008c4ea08: cinc     w24, w24, hs                             
+ffffff8008c4ea0c: bl       #0xffffff80091d60c0                      ; cpumask_next+0x0
+ffffff8008c4ea10: ldr      w8, [x25, #0xf8]                         
+ffffff8008c4ea14: cmp      w0, w8                                   
+ffffff8008c4ea18: b.lo     #0xffffff8008c4e9fc                      
+ffffff8008c4ea1c: b        #0xffffff8008c4ea24                      ; limits_dcvs_poll+0x9c
+ffffff8008c4ea20: mov      w24, wzr                                 
+ffffff8008c4ea24: ldrb     w0, [x22]                                
+ffffff8008c4ea28: bl       #0xffffff80084fd040                      ; __sw_hweight64+0x0
+ffffff8008c4ea2c: cmp      w24, w0                                  
+ffffff8008c4ea30: b.hs     #0xffffff8008c4ea50                      
+ffffff8008c4ea34: adrp     x8, #0xffffff800a00d000                  
+ffffff8008c4ea38: add      x2, x20, #0x50                           
+ffffff8008c4ea3c: mov      w0, #8                                   
+ffffff8008c4ea40: mov      w3, #1                                   
+ffffff8008c4ea44: ldr      x1, [x8, #0xf78]                         
+ffffff8008c4ea48: bl       #0xffffff80080dee88                      ; mod_delayed_work_on+0x0
+ffffff8008c4ea4c: b        #0xffffff8008c4ea94                      ; limits_dcvs_poll+0x10c
+ffffff8008c4ea50: ldr      x21, [x20, #0x30]                        
+ffffff8008c4ea54: mov      w0, #2                                   
+ffffff8008c4ea58: mov      x1, x21                                  
+ffffff8008c4ea5c: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff8008c4ea60: b        #0xffffff8008c4ea64                      ; limits_dcvs_poll+0xdc
+ffffff8008c4ea64: nop                                               
+ffffff8008c4ea68: b        #0xffffff8008c4ea6c                      ; limits_dcvs_poll+0xe4
+ffffff8008c4ea6c: mov      w8, #0xff                                
+ffffff8008c4ea70: nop                                               
+ffffff8008c4ea74: str      w8, [x21]                                
+ffffff8008c4ea78: cbz      w0, #0xffffff8008c4ea84                  
+ffffff8008c4ea7c: dsb      sy                                       
+ffffff8008c4ea80: isb                                               
+ffffff8008c4ea84: ldr      w0, [x20, #0x20]                         
+ffffff8008c4ea88: mov      w8, #1                                   
+ffffff8008c4ea8c: strb     w8, [x20, #0x168]                        
+ffffff8008c4ea90: bl       #0xffffff80081492e8                      ; enable_irq+0x0
+ffffff8008c4ea94: mov      x0, x19                                  
+ffffff8008c4ea98: bl       #0xffffff80091f13d8                      ; mutex_unlock+0x0
+ffffff8008c4ea9c: ldp      x20, x19, [sp, #0x40]                    
+ffffff8008c4eaa0: ldr      x25, [sp, #0x10]                         
+ffffff8008c4eaa4: ldp      x22, x21, [sp, #0x30]                    
+ffffff8008c4eaa8: ldp      x24, x23, [sp, #0x20]                    
+ffffff8008c4eaac: ldp      x29, x30, [sp], #0x50                    
+ffffff8008c4eab0: ret                                               
+ffffff8008c4eab4: nop                                               

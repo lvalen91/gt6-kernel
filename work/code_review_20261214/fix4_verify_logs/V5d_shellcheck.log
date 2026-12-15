@@ -1,0 +1,40 @@
+version: 0.9.0
+shellcheck check_equal.sh exit=0
+bash -n check_equal.sh exit=0
+shellcheck dts_test.sh exit=0
+bash -n dts_test.sh exit=0
+shellcheck install_vm.sh exit=0
+bash -n install_vm.sh exit=0
+shellcheck mkpatch_vm.sh exit=0
+bash -n mkpatch_vm.sh exit=0
+shellcheck patch_check.sh exit=0
+bash -n patch_check.sh exit=0
+shellcheck rebuild.sh exit=0
+bash -n rebuild.sh exit=0
+## directives with reason
+mkpatch_vm.sh:31:# shellcheck disable=SC2086 # The lists are words.
+mkpatch_vm.sh:44:# shellcheck disable=SC2086 # The lists are words.
+mkpatch_vm.sh:48:	# shellcheck disable=SC2086 # The lists are words.
+mkpatch_vm.sh:51:	# shellcheck disable=SC2086 # The lists are words.
+patch_check.sh:32:# shellcheck disable=SC2016 # The VM shell expands the variables.
+patch_check.sh:35:# shellcheck disable=SC2016 # The VM shell expands the variables.
+rebuild.sh:52:# shellcheck disable=SC2016 # The VM shell expands the variables.
+## mkpatch_vm.sh without the directives
+mkpatch_nodir.sh:31:34: note: Double quote to prevent globbing and word splitting. [SC2086]
+mkpatch_nodir.sh:31:39: note: Double quote to prevent globbing and word splitting. [SC2086]
+mkpatch_nodir.sh:43:12: note: Double quote to prevent globbing and word splitting. [SC2086]
+mkpatch_nodir.sh:46:29: note: Double quote to prevent globbing and word splitting. [SC2086]
+mkpatch_nodir.sh:46:34: note: Double quote to prevent globbing and word splitting. [SC2086]
+mkpatch_nodir.sh:48:19: note: Double quote to prevent globbing and word splitting. [SC2086]
+mkpatch_nodir.sh:48:24: note: Double quote to prevent globbing and word splitting. [SC2086]
+exit=1
+## embedded python of install_vm.sh: py_compile
+py_compile exit=0
+37
+gen_cam_tables ast exit=0
+host bash -n check_equal.sh exit=0
+host bash -n dts_test.sh exit=0
+host bash -n install_vm.sh exit=0
+host bash -n mkpatch_vm.sh exit=0
+host bash -n patch_check.sh exit=0
+host bash -n rebuild.sh exit=0

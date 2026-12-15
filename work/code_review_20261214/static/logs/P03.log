@@ -1,0 +1,31 @@
+## P03
+## cmd: cd ~/kernel/review/static && make O=~/kernel/review/build-static/chk ARCH=arm64 -j2 C=2 CHECK="~/kernel/review/tools/smatch/smatch -p=kernel --file-output" drivers/gpu/drm/bridge/lontium-lt8911exb.o drivers/input/misc/zxw-io.o drivers/media/i2c/pr2000.o drivers/media/i2c/lt8918.o drivers/media/platform/qcom/camss/camss.o drivers/media/platform/qcom/camss/camss-csiphy.o drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.o drivers/media/platform/qcom/camss/camss-ispif.o drivers/media/platform/qcom/camss/camss-vfe.o ; for f in drivers/gpu/drm/bridge/lontium-lt8911exb.c drivers/input/misc/zxw-io.c drivers/media/i2c/pr2000.c drivers/media/i2c/lt8918.c drivers/media/platform/qcom/camss/camss.c drivers/media/platform/qcom/camss/camss-csiphy.c drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c drivers/media/platform/qcom/camss/camss-ispif.c drivers/media/platform/qcom/camss/camss-vfe.c; do echo "=== $f"; cat ~/kernel/review/static/$f.smatch 2>/dev/null || echo NO_OUTPUT_FILE; done
+## date: 2026-12-14T19:26:24-09:00
+make[1]: Entering directory '~/kernel/review/build-static/chk'
+  GEN     Makefile
+  CHECK   ~/kernel/review/static/scripts/mod/empty.c
+  CALL    ~/kernel/review/static/scripts/checksyscalls.sh
+  CHECK   ~/kernel/review/static/arch/arm64/kernel/vdso/vgettimeofday.c
+  CHECK   ~/kernel/review/static/arch/arm64/kernel/vdso/vgetrandom.c
+  CHECK   ~/kernel/review/static/drivers/input/misc/zxw-io.c
+  CHECK   ~/kernel/review/static/drivers/gpu/drm/bridge/lontium-lt8911exb.c
+  CHECK   ~/kernel/review/static/drivers/media/i2c/pr2000.c
+  CHECK   ~/kernel/review/static/drivers/media/platform/qcom/camss/camss.c
+  CHECK   ~/kernel/review/static/drivers/media/i2c/lt8918.c
+  CHECK   ~/kernel/review/static/drivers/media/platform/qcom/camss/camss-csiphy.c
+  CHECK   ~/kernel/review/static/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
+  CHECK   ~/kernel/review/static/drivers/media/platform/qcom/camss/camss-ispif.c
+  CHECK   ~/kernel/review/static/drivers/media/platform/qcom/camss/camss-vfe.c
+make[1]: Leaving directory '~/kernel/review/build-static/chk'
+=== drivers/gpu/drm/bridge/lontium-lt8911exb.c
+~/kernel/review/static/drivers/gpu/drm/bridge/lontium-lt8911exb.c:1008 lt8911exb_mode_valid() warn: impossible condition '(mode->htotal > 65535) => (0-u16max > u16max)'
+~/kernel/review/static/drivers/gpu/drm/bridge/lontium-lt8911exb.c:1010 lt8911exb_mode_valid() warn: impossible condition '(mode->vtotal > 65535) => (0-u16max > u16max)'
+=== drivers/input/misc/zxw-io.c
+=== drivers/media/i2c/pr2000.c
+=== drivers/media/i2c/lt8918.c
+=== drivers/media/platform/qcom/camss/camss.c
+=== drivers/media/platform/qcom/camss/camss-csiphy.c
+=== drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
+=== drivers/media/platform/qcom/camss/camss-ispif.c
+=== drivers/media/platform/qcom/camss/camss-vfe.c
+## exit: 0

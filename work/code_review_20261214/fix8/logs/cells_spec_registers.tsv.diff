@@ -1,0 +1,38 @@
+--- <SCRATCH>/base/spec_registers.tsv	2026-12-15 00:22:46
++++ re/kernel/lt8911exb/spec_registers.tsv	2026-12-15 00:23:09
+@@ -180,7 +180,7 @@
+ R.179	DpcdRead	0x29 (DT reg; driver uses client->addr)	0xa6	0x2b	read	only when (reg 0x25 & 0x0f) == 0x0c and reg 0x39 == 0x22; the code discards the first read; the second read is the return value	0xffffff80087a5d3c (bl i2c_transfer)	RAW
+ R.180	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	always (skipped when g_client == NULL)	0xffffff80087a5d9c (bl i2c_write)	RAW
+ R.181	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x82	ScrambleMode != 0; else value 0x02 (path @0x7a5f80)	0xffffff80087a5dc4 (bl i2c_write)	RAW
+-R.182	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	ScrambleMode == 0 (mov w8,#0x2 @0x7a5f80; write through 0x7a5dc4)	0xffffff80087a5f80 (mov w8,#0x2) then shared bl i2c_write	RAW
++R.182	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	ScrambleMode == 0 (mov w8,#0x2 @0x7a5f80; write via 0x7a5dc4)	0xffffff80087a5f80 (mov w8,#0x2) then shared bl i2c_write	RAW
+ R.183	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xac	always (skipped when g_client == NULL)	0xffffff80087a5de0 (bl i2c_write)	RAW
+ R.184	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	0xac	0x00	0x60	always (skipped when g_client == NULL)	0xffffff80087a5dfc (bl i2c_write)	RAW
+ R.185	LT8911EX_link_train	0x29 (DT reg; driver uses client->addr)	page select	0xff	0xa6	always (skipped when g_client == NULL)	0xffffff80087a5e18 (bl i2c_write)	RAW
+@@ -226,7 +226,7 @@
+ R.225	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0x40	0xf7	always (skipped when g_client == NULL)	0xffffff80087a5160 (bl i2c_write)	RAW
+ R.226	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0x41	0x30	always (skipped when g_client == NULL)	0xffffff80087a517c (bl i2c_write)	RAW
+ R.227	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x82	ScrambleMode != 0; else value 0x02 (path @0x7a5230)	0xffffff80087a51b8 (bl i2c_write)	RAW
+-R.228	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	ScrambleMode == 0 (mov w8,#0x2 @0x7a5230; write through 0x7a51b8)	0xffffff80087a5230 (mov w8,#0x2) then shared bl i2c_write	RAW
++R.228	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	ScrambleMode == 0 (mov w8,#0x2 @0x7a5230; write via 0x7a51b8)	0xffffff80087a5230 (mov w8,#0x2) then shared bl i2c_write	RAW
+ R.229	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	always (skipped when g_client == NULL)	0xffffff80087a51d4 (bl i2c_write)	RAW
+ R.230	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0x7d	always (skipped when g_client == NULL)	0xffffff80087a51f0 (bl i2c_write)	RAW
+ R.231	LT8911EXB_video_check	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfd	always (skipped when g_client == NULL)	0xffffff80087a520c (bl i2c_write)	RAW
+@@ -618,7 +618,7 @@
+ N.013	LT8911EX_ChipID	0x29 (DT reg; driver uses client->addr)	0x81	0x02	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a3960 (bl i2c_transfer)	RAW
+ N.014	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a62dc (bl i2c_write)	RAW
+ N.015	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x82	function has no caller (see method C22); ScrambleMode != 0; else value 0x02 (path @0x7a63f0)	0xffffff80087a6304 (bl i2c_write)	RAW
+-N.016	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	function has no caller (see method C22); ScrambleMode == 0 (path @0x7a63f0; write through 0x7a6304)	0xffffff80087a63f0 (mov w8,#0x2) then shared bl i2c_write	RAW
++N.016	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	function has no caller (see method C22); ScrambleMode == 0 (path @0x7a63f0; write via 0x7a6304)	0xffffff80087a63f0 (mov w8,#0x2) then shared bl i2c_write	RAW
+ N.017	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6320 (bl i2c_write)	RAW
+ N.018	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0x7d	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a633c (bl i2c_write)	RAW
+ N.019	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfd	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6358 (bl i2c_write)	RAW
+@@ -636,7 +636,7 @@
+ N.031	LT8911EXB_MainLoop	0x29 (DT reg; driver uses client->addr)	0xd0	0x87	read	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6634 (bl i2c_transfer)	RAW
+ N.032	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x85	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6a18 (bl i2c_write)	RAW
+ N.033	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x82	function has no caller (see method C22); ScrambleMode != 0; else value 0x02 (path @0x7a6b30)	0xffffff80087a6a40 (bl i2c_write)	RAW
+-N.034	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	function has no caller (see method C22); ScrambleMode == 0 (path @0x7a6b30; write through 0x7a6a40)	0xffffff80087a6b30 (mov w8,#0x2) then shared bl i2c_write	RAW
++N.034	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x85	0xa1	0x02	function has no caller (see method C22); ScrambleMode == 0 (path @0x7a6b30; write via 0x7a6a40)	0xffffff80087a6b30 (mov w8,#0x2) then shared bl i2c_write	RAW
+ N.035	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	page select	0xff	0x81	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6a5c (bl i2c_write)	RAW
+ N.036	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0x7d	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6a78 (bl i2c_write)	RAW
+ N.037	LT8911_MainLoop	0x29 (DT reg; driver uses client->addr)	0x81	0x09	0xfd	function has no caller (see method C22); always (skipped when g_client == NULL)	0xffffff80087a6a94 (bl i2c_write)	RAW

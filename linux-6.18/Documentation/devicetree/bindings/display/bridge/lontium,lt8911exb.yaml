@@ -1,0 +1,165 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/display/bridge/lontium,lt8911exb.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Lontium LT8911EXB MIPI DSI to eDP bridge
+
+maintainers:
+  - GT6 Port Maintainer <gt6-port@example.org>
+
+description:
+  The LT8911EXB converts a MIPI DSI input (up to 4 lanes) to an embedded
+  DisplayPort (eDP) output. The chip has an eDP AUX channel. Thus you can
+  put the eDP panel node under an "aux-bus" child node.
+
+properties:
+  compatible:
+    const: lontium,lt8911exb
+
+  reg:
+    maxItems: 1
+
+  reset-gpios:
+    maxItems: 1
+    description: GPIO connected to the active low RESET_N pin.
+
+  enable-gpios:
+    maxItems: 1
+    description: GPIO that enables the bridge power, if present.
+
+  vdd-supply:
+    description: Regulator for the 1.8 V core supply.
+
+  vcc-supply:
+    description: Regulator for the 3.3 V IO supply.
+
+  lontium,init-mode:
+    $ref: /schemas/types.yaml#/definitions/string
+    enum:
+      - soft-reset
+      - handoff
+      - gpio-reset
+    default: soft-reset
+    description: |
+      How the driver starts the chip when the display is enabled.
+      soft-reset: register level resets, then a full configuration from
+      the display mode.
+      handoff: keep the configuration and the trained eDP link of the boot
+      firmware if the TX PLL is locked, the link is trained and the
+      measured vertical total is equal to the mode value. The driver starts
+      only the pixel clock recovery again. If one of these conditions is
+      not true, the driver uses soft-reset.
+      gpio-reset: pulse reset-gpios, then do soft-reset. Needs reset-gpios.
+
+  lontium,tx-swing-level:
+    $ref: /schemas/types.yaml#/definitions/uint32
+    minimum: 0
+    maximum: 12
+    default: 6
+    description:
+      Index in the eDP TX swing table of the vendor driver.
+
+  aux-bus:
+    $ref: /schemas/display/dp-aux-bus.yaml#
+
+  ports:
+    $ref: /schemas/graph.yaml#/properties/ports
+
+    properties:
+      port@0:
+        $ref: /schemas/graph.yaml#/$defs/port-base
+        unevaluatedProperties: false
+        description: MIPI DSI input.
+
+        properties:
+          endpoint:
+            $ref: /schemas/media/video-interfaces.yaml#
+            unevaluatedProperties: false
+
+            properties:
+              data-lanes:
+                minItems: 1
+                maxItems: 4
+                items:
+                  enum: [0, 1, 2, 3]
+
+      port@1:
+        $ref: /schemas/graph.yaml#/properties/port
+        description: eDP output (panel).
+
+    required:
+      - port@0
+      - port@1
+
+required:
+  - compatible
+  - reg
+  - ports
+
+allOf:
+  - if:
+      properties:
+        lontium,init-mode:
+          const: gpio-reset
+      required:
+        - lontium,init-mode
+    then:
+      required:
+        - reset-gpios
+
+additionalProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/gpio/gpio.h>
+
+    i2c {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        bridge@29 {
+            compatible = "lontium,lt8911exb";
+            reg = <0x29>;
+            reset-gpios = <&tlmm 90 GPIO_ACTIVE_LOW>;
+            lontium,init-mode = "handoff";
+            lontium,tx-swing-level = <6>;
+
+            ports {
+                #address-cells = <1>;
+                #size-cells = <0>;
+
+                port@0 {
+                    reg = <0>;
+
+                    bridge_in: endpoint {
+                        remote-endpoint = <&dsi0_out>;
+                        data-lanes = <0 1 2 3>;
+                    };
+                };
+
+                port@1 {
+                    reg = <1>;
+
+                    bridge_out: endpoint {
+                        remote-endpoint = <&panel_in>;
+                    };
+                };
+            };
+
+            aux-bus {
+                panel {
+                    compatible = "edp-panel";
+                    power-supply = <&panel_vcc>;
+                    no-hpd;
+
+                    port {
+                        panel_in: endpoint {
+                            remote-endpoint = <&bridge_out>;
+                        };
+                    };
+                };
+            };
+        };
+    };

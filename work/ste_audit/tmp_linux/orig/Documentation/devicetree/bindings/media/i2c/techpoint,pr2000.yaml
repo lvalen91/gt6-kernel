@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/media/i2c/techpoint,pr2000.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Techpoint PR2000 AHD/CVBS video decoder
+
+maintainers:
+  - GT6 Port Maintainer <gt6-port@example.org>
+
+description:
+  The PR2000 decodes one analog video input, either analog HD (AHD 720p
+  at 25, 30 or 60 Hz, AHD 1080p at 25 or 30 Hz) or CVBS (NTSC, PAL,
+  PAL-60), and sends YUV 4:2:2 8-bit data on a MIPI CSI-2 D-PHY output.
+  The chip uses 2 data lanes for CVBS and AHD 720p, and 4 data lanes for
+  AHD 1080p.
+
+allOf:
+  - $ref: /schemas/media/video-interface-devices.yaml#
+
+properties:
+  compatible:
+    const: techpoint,pr2000
+
+  reg:
+    maxItems: 1
+
+  reset-gpios:
+    description:
+      GPIO connected to the reset input of the chip. The reset input is
+      active low.
+    maxItems: 1
+
+  vio-supply:
+    description: I/O voltage supply.
+
+  vana-supply:
+    description: Analog voltage supply.
+
+  vdig-supply:
+    description: Digital core voltage supply.
+
+  port:
+    $ref: /schemas/graph.yaml#/$defs/port-base
+    additionalProperties: false
+    description: MIPI CSI-2 output.
+
+    properties:
+      endpoint:
+        $ref: /schemas/media/video-interfaces.yaml#
+        unevaluatedProperties: false
+
+        properties:
+          data-lanes:
+            oneOf:
+              - items:
+                  - const: 1
+                  - const: 2
+              - items:
+                  - const: 1
+                  - const: 2
+                  - const: 3
+                  - const: 4
+
+          link-frequencies:
+            maxItems: 1
+            items:
+              enum: [ 297000000 ]
+
+        required:
+          - data-lanes
+          - link-frequencies
+
+required:
+  - compatible
+  - reg
+  - port
+
+unevaluatedProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/gpio/gpio.h>
+
+    i2c {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        video-decoder@5c {
+            compatible = "techpoint,pr2000";
+            reg = <0x5c>;
+            reset-gpios = <&tlmm 115 GPIO_ACTIVE_LOW>;
+
+            port {
+                pr2000_out: endpoint {
+                    remote-endpoint = <&csiphy1_in>;
+                    data-lanes = <1 2 3 4>;
+                    link-frequencies = /bits/ 64 <297000000>;
+                };
+            };
+        };
+    };
+...

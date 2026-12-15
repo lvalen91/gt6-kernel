@@ -1,0 +1,19 @@
+/* Mod_MipiLs_Handler @ 0xffffff8008bba168 body ffffff8008bba168-ffffff8008bba1b3 */
+
+void Mod_MipiLs_Handler(void)
+
+{
+  char cVar1;
+  
+  if (5 < g_stmChipRx[4]) {
+    cVar1 = Drv_MipiLsClk_Change();
+    if (cVar1 == '\x01') {
+      printk((char *)0xffffff8009a320ed);
+      Mod_SystemRx_SetState(2);
+    }
+  }
+  Mod_MipiLs_StateHandler();
+  return;
+}
+
+

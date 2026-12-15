@@ -1,0 +1,192 @@
+ffffff800853c0d0: sub      sp, sp, #0x80                            
+ffffff800853c0d4: stp      x29, x30, [sp, #0x20]                    
+ffffff800853c0d8: add      x29, sp, #0x20                           
+ffffff800853c0dc: stp      x28, x27, [sp, #0x30]                    
+ffffff800853c0e0: stp      x26, x25, [sp, #0x40]                    
+ffffff800853c0e4: stp      x24, x23, [sp, #0x50]                    
+ffffff800853c0e8: stp      x22, x21, [sp, #0x60]                    
+ffffff800853c0ec: stp      x20, x19, [sp, #0x70]                    
+ffffff800853c0f0: adrp     x8, #0xffffff800a00d000                  
+ffffff800853c0f4: mov      w24, #0x80c0                             
+ffffff800853c0f8: movk     w24, #0x140, lsl #16                     
+ffffff800853c0fc: add      x20, x0, #0x10                           
+ffffff800853c100: mov      w1, #0xb0                                
+ffffff800853c104: mov      x0, x20                                  
+ffffff800853c108: ldr      x8, [x8, #0xf08]                         
+ffffff800853c10c: mov      w2, w24                                  
+ffffff800853c110: stur     x8, [x29, #-8]                           
+ffffff800853c114: bl       #0xffffff8008862f28                      ; devm_kmalloc+0x0
+ffffff800853c118: cbz      x0, #0xffffff800853c2a8                  
+ffffff800853c11c: mov      x19, x0                                  
+ffffff800853c120: mov      x27, x0                                  
+ffffff800853c124: ldr      x0, [x20]                                
+ffffff800853c128: mov      x1, xzr                                  
+ffffff800853c12c: str      x20, [x27, #0x48]!                       
+ffffff800853c130: bl       #0xffffff8008882978                      ; dev_get_regmap+0x0
+ffffff800853c134: stur     x0, [x27, #-8]                           
+ffffff800853c138: cbz      x0, #0xffffff800853c2b0                  
+ffffff800853c13c: adrp     x1, #0xffffff800992c000                  
+ffffff800853c140: adrp     x2, #0xffffff800a245000                  
+ffffff800853c144: add      x0, x19, #0x60                           
+ffffff800853c148: add      x1, x1, #0x32b                           ; =0xffffff800992c32b '&chip->bus_lock'
+ffffff800853c14c: add      x2, x2, #0xaca                           ; =0xffffff800a245aca qpnp_lpg_probe.__key+0x0
+ffffff800853c150: bl       #0xffffff800813b300                      ; __mutex_init+0x0
+ffffff800853c154: ldr      x8, [x19, #0x48]                         
+ffffff800853c158: mov      w1, wzr                                  
+ffffff800853c15c: mov      x2, xzr                                  
+ffffff800853c160: mov      x3, xzr                                  
+ffffff800853c164: ldr      x0, [x8, #0x278]                         
+ffffff800853c168: bl       #0xffffff8008cfb8c0                      ; of_get_address+0x0
+ffffff800853c16c: cbz      x0, #0xffffff800853c2c8                  
+ffffff800853c170: ldr      x8, [x19, #0x48]                         
+ffffff800853c174: add      x21, x19, #0x98                          
+ffffff800853c178: ldr      w23, [x0]                                
+ffffff800853c17c: adrp     x1, #0xffffff800992c000                  
+ffffff800853c180: add      x1, x1, #0x3bf                           ; =0xffffff800992c3bf 'qcom,num-lpg-channels'
+ffffff800853c184: mov      x2, x21                                  
+ffffff800853c188: mov      w3, #1                                   
+ffffff800853c18c: mov      x4, xzr                                  
+ffffff800853c190: ldr      x0, [x8, #0x278]                         
+ffffff800853c194: bl       #0xffffff8008cf8870                      ; of_property_read_variable_u32_array+0x0
+ffffff800853c198: tbnz     w0, #0x1f, #0xffffff800853c2e8           
+ffffff800853c19c: ldr      w8, [x21]                                
+ffffff800853c1a0: ldr      x0, [x27]                                
+ffffff800853c1a4: cbz      w8, #0xffffff800853c304                  
+ffffff800853c1a8: mov      w9, #0x70                                
+ffffff800853c1ac: mov      w2, w24                                  
+ffffff800853c1b0: mul      x1, x8, x9                               
+ffffff800853c1b4: bl       #0xffffff8008862f28                      ; devm_kmalloc+0x0
+ffffff800853c1b8: str      x0, [x19, #0x50]                         
+ffffff800853c1bc: cbz      x0, #0xffffff800853ca2c                  
+ffffff800853c1c0: ldr      w8, [x21]                                
+ffffff800853c1c4: str      x21, [sp]                                
+ffffff800853c1c8: cbz      w8, #0xffffff800853c318                  
+ffffff800853c1cc: rev      w24, w23                                 
+ffffff800853c1d0: mov      w26, #0x70                               
+ffffff800853c1d4: mov      w28, #1                                  
+ffffff800853c1d8: sub      w20, w28, #1                             
+ffffff800853c1dc: mov      w9, #1                                   
+ffffff800853c1e0: smull    x8, w20, w26                             
+ffffff800853c1e4: str      x19, [x0, x8]                            
+ffffff800853c1e8: ldr      x8, [x19, #0x50]                         
+ffffff800853c1ec: smaddl   x8, w20, w26, x8                         
+ffffff800853c1f0: str      w20, [x8, #0x48]                         
+ffffff800853c1f4: ldr      x8, [x19, #0x50]                         
+ffffff800853c1f8: smaddl   x8, w20, w26, x8                         
+ffffff800853c1fc: str      w24, [x8, #0x4c]                         
+ffffff800853c200: ldr      x8, [x19, #0x50]                         
+ffffff800853c204: smaddl   x8, w20, w26, x8                         
+ffffff800853c208: strb     w9, [x8, #0x58]                          
+ffffff800853c20c: ldr      x21, [x19, #0x50]                        
+ffffff800853c210: smaddl   x25, w20, w26, x21                       
+ffffff800853c214: ldr      x8, [x25]                                
+ffffff800853c218: add      x0, x8, #0x60                            ; =0xffffff800a00d060 nf_conntrack_locks+0x5e0
+ffffff800853c21c: bl       #0xffffff80091f1388                      ; mutex_lock+0x0
+ffffff800853c220: mov      x23, x25                                 
+ffffff800853c224: sub      x2, x29, #0xc                            
+ffffff800853c228: ldr      x8, [x23], #0x4c                         
+ffffff800853c22c: ldr      x0, [x8, #0x40]                          
+ffffff800853c230: ldr      w9, [x23]                                
+ffffff800853c234: add      w1, w9, #5                               
+ffffff800853c238: bl       #0xffffff80088842d0                      ; regmap_read+0x0
+ffffff800853c23c: mov      w22, w0                                  
+ffffff800853c240: tbnz     w0, #0x1f, #0xffffff800853c258           
+ffffff800853c244: sxtw     x8, w20                                  
+ffffff800853c248: ldur     w9, [x29, #-0xc]                         
+ffffff800853c24c: madd     x8, x8, x26, x21                         
+ffffff800853c250: strb     w9, [x8, #0x59]                          
+ffffff800853c254: b        #0xffffff800853c278                      ; qpnp_lpg_probe+0x1a8
+ffffff800853c258: ldr      x8, [x25]                                
+ffffff800853c25c: adrp     x1, #0xffffff800992c000                  
+ffffff800853c260: ldr      w9, [x23]                                
+ffffff800853c264: add      x1, x1, #0x86d                           ; =0xffffff800992c86d 'Read addr 0x%x failed, rc=%d\n'
+ffffff800853c268: mov      w3, w22                                  
+ffffff800853c26c: ldr      x0, [x8, #0x48]                          
+ffffff800853c270: add      w2, w9, #5                               
+ffffff800853c274: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800853c278: ldr      x8, [x25]                                
+ffffff800853c27c: add      x0, x8, #0x60                            ; =0xffffff800a00d060 nf_conntrack_locks+0x5e0
+ffffff800853c280: bl       #0xffffff80091f13d8                      ; mutex_unlock+0x0
+ffffff800853c284: tbnz     w22, #0x1f, #0xffffff800853c3b4          
+ffffff800853c288: ldr      x21, [sp]                                
+ffffff800853c28c: ldr      w8, [x21]                                
+ffffff800853c290: cmp      w28, w8                                  
+ffffff800853c294: b.hs     #0xffffff800853c318                      
+ffffff800853c298: ldr      x0, [x19, #0x50]                         
+ffffff800853c29c: add      w24, w24, #0x100                         
+ffffff800853c2a0: add      w28, w28, #1                             
+ffffff800853c2a4: b        #0xffffff800853c1d8                      ; qpnp_lpg_probe+0x108
+ffffff800853c2a8: mov      w22, #-0xc                               
+ffffff800853c2ac: b        #0xffffff800853ca44                      ; qpnp_lpg_probe+0x974
+ffffff800853c2b0: ldr      x0, [x27]                                
+ffffff800853c2b4: adrp     x1, #0xffffff800992c000                  
+ffffff800853c2b8: add      x1, x1, #0x314                           ; =0xffffff800992c314 'Getting regmap failed\n'
+ffffff800853c2bc: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800853c2c0: mov      w22, #-0x16                              
+ffffff800853c2c4: b        #0xffffff800853ca44                      ; qpnp_lpg_probe+0x974
+ffffff800853c2c8: ldr      x0, [x27]                                
+ffffff800853c2cc: adrp     x1, #0xffffff800992c000                  
+ffffff800853c2d0: adrp     x2, #0xffffff800992c000                  
+ffffff800853c2d4: add      x1, x1, #0x39f                           ; =0xffffff800992c39f 'Get %s address failed\n'
+ffffff800853c2d8: add      x2, x2, #0x3b6                           ; =0xffffff800992c3b6 'lpg-base'
+ffffff800853c2dc: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800853c2e0: mov      w22, #-0x16                              
+ffffff800853c2e4: b        #0xffffff800853ca30                      ; qpnp_lpg_probe+0x960
+ffffff800853c2e8: mov      w22, w0                                  
+ffffff800853c2ec: ldr      x0, [x27]                                
+ffffff800853c2f0: adrp     x1, #0xffffff800992c000                  
+ffffff800853c2f4: add      x1, x1, #0x3d5                           ; =0xffffff800992c3d5 'Failed to get qcom,num-lpg-channels, rc=%d\n'
+ffffff800853c2f8: mov      w2, w22                                  
+ffffff800853c2fc: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800853c300: b        #0xffffff800853ca30                      ; qpnp_lpg_probe+0x960
+ffffff800853c304: adrp     x1, #0xffffff800992c000                  
+ffffff800853c308: add      x1, x1, #0x401                           ; =0xffffff800992c401 'No LPG channels specified\n'
+ffffff800853c30c: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff800853c310: mov      w22, #-0x16                              
+ffffff800853c314: b        #0xffffff800853ca30                      ; qpnp_lpg_probe+0x960
+ffffff800853c318: mov      w20, #0x80c0                             
+ffffff800853c31c: ldr      x0, [x19, #0x48]                         
+ffffff800853c320: movk     w20, #0x140, lsl #16                     
+ffffff800853c324: mov      w1, #0x38                                
+ffffff800853c328: sub      w2, w20, #8, lsl #12                     
+ffffff800853c32c: bl       #0xffffff8008862f28                      ; devm_kmalloc+0x0
+ffffff800853c330: str      x0, [x19, #0x58]                         
+ffffff800853c334: cbz      x0, #0xffffff800853ca2c                  
+ffffff800853c338: ldr      x0, [x19, #0x48]                         
+ffffff800853c33c: adrp     x1, #0xffffff800992c000                  
+ffffff800853c340: add      x1, x1, #0x438                           ; =0xffffff800992c438 'ppg_sdam'
+ffffff800853c344: bl       #0xffffff8008ecaf60                      ; devm_nvmem_device_get+0x0
+ffffff800853c348: str      x0, [x19, #0x88]                         
+ffffff800853c34c: cbz      x0, #0xffffff800853c3c4                  
+ffffff800853c350: cmn      x0, #0xfff                               
+ffffff800853c354: b.hs     #0xffffff800853c3c4                      
+ffffff800853c358: mov      w8, #1                                   
+ffffff800853c35c: ldr      x9, [x19, #0x48]                         
+ffffff800853c360: adrp     x1, #0xffffff800992c000                  
+ffffff800853c364: mov      w2, wzr                                  
+ffffff800853c368: add      x1, x1, #0x441                           ; =0xffffff800992c441 'qcom,pbs-client'
+ffffff800853c36c: strb     w8, [x19, #0xa8]                         
+ffffff800853c370: ldr      x0, [x9, #0x278]                         
+ffffff800853c374: bl       #0xffffff8008cf6528                      ; of_parse_phandle+0x0
+ffffff800853c378: mov      x8, x0                                   
+ffffff800853c37c: ldr      x0, [x19, #0x48]                         
+ffffff800853c380: str      x8, [x19, #0x90]                         
+ffffff800853c384: cbz      x8, #0xffffff800853c468                  
+ffffff800853c388: ldr      x8, [x19, #0x58]                         
+ffffff800853c38c: adrp     x1, #0xffffff800992c000                  
+ffffff800853c390: ldr      x0, [x0, #0x278]                         
+ffffff800853c394: add      x1, x1, #0x451                           ; =0xffffff800992c451 'qcom,lut-sdam-base'
+ffffff800853c398: mov      w3, #1                                   
+ffffff800853c39c: mov      x4, xzr                                  
+ffffff800853c3a0: add      x2, x8, #0x28                            ; =0xffffff800a00d028 nf_conntrack_locks+0x5a8
+ffffff800853c3a4: bl       #0xffffff8008cf8870                      ; of_property_read_variable_u32_array+0x0
+ffffff800853c3a8: tbnz     w0, #0x1f, #0xffffff800853c528           
+ffffff800853c3ac: mov      w23, #0x40                               
+ffffff800853c3b0: b        #0xffffff800853c3fc                      ; qpnp_lpg_probe+0x32c
+ffffff800853c3b4: ldr      x0, [x27]                                
+ffffff800853c3b8: adrp     x1, #0xffffff800992c000                  
+ffffff800853c3bc: add      x1, x1, #0x41c                           ; =0xffffff800992c41c 'Read subtype failed, rc=%d\n'
+ffffff800853c3c0: b        #0xffffff800853c2f8                      ; qpnp_lpg_probe+0x228
+ffffff800853c3c4: cmn      x0, #0x205                               
+ffffff800853c3c8: b.eq     #0xffffff800853c474                      
+ffffff800853c3cc: ldr      x8, [x27]                                

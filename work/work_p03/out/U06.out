@@ -1,0 +1,82 @@
+ 11110	        }
+ 11111	        DebugLog.i(TAG, "preProcessKeyEvt: " + i);
+ 11112	        notifyModeKeyEvt(i);
+ 11113	    }
+ 11114	
+ 11115	    public void sendBacklight(byte b, byte b2, boolean z) {
+ 11116	        byte[] bArr = {46, b, b2, (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SET_BACK_LIGHT_FINE_LOW_KEY, 80), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SET_BACK_LIGHT_FINE_HI_KEY, 200), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SET_BACK_LIGHT_PWM_FREQ_KEY, 0)};
+ 11117	        SendThread sendThread = this.mSendThread;
+ 11118	        if (sendThread != null) {
+ 11119	            sendThread.notifyToSend(bArr);
+ 11120	        }
+ 11121	        if (z) {
+ 11122	            return;
+ 11123	        }
+ 11124	        onAppNotifySysChangeBrightness(b & EventUtils.CAR_AIR_KEY_NONE, b2 & EventUtils.CAR_AIR_KEY_NONE);
+ 11125	    }
+ 11126	
+ 11127	    public void sendBacklight() {
+ 11128	        sendBacklight((byte) this.mSysProviderOpt.getRecordInteger("Set_Day_Light", 18), (byte) this.mSysProviderOpt.getRecordInteger("Set_Night_Light", 8));
+ 11129	    }
+ 11130	
+ 11131	    public void sendBacklight(byte b, byte b2) {
+ 11132	        sendBacklight(b, b2, false);
+ 11133	    }
+ 11134	
+ 11135	    void sendVolumeGain() {
+ 11136	        byte[] bArr = {73, 8, (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_RADIO_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_MUSIC_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_MOVIE_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_BT_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_BT_MUSIC_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_TV_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_DVD_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_AUX_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_CAR_USB_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_OTHER_VOLUME_GAIN, 20)};
+ 11137	        SendThread sendThread = this.mSendThread;
+ 11138	        if (sendThread != null) {
+ 11139	            sendThread.notifyToSend(bArr);
+ 11140	        }
+ 12125	        }
+ 12126	    }
+ 12127	
+ 12128	    /* JADX INFO: Access modifiers changed from: private */
+ 12129	    public void setSystemBrightness() {
+ 12130	        int recordInteger;
+ 12131	        int i;
+ 12132	        int recordInteger2 = 8;
+ 12133	        if (this.mLAMPConnected) {
+ 12134	            recordInteger2 = this.mSysProviderOpt.getRecordInteger("Set_Night_Light", 8);
+ 12135	            recordInteger = 18;
+ 12136	            i = recordInteger2;
+ 12137	        } else {
+ 12138	            recordInteger = this.mSysProviderOpt.getRecordInteger("Set_Day_Light", 20);
+ 12139	            i = recordInteger;
+ 12140	        }
+ 12141	        onAppNotifySysChangeBrightness(recordInteger, recordInteger2);
+ 12142	        if (Build.VERSION.SDK_INT <= 27) {
+ 12143	            setBrightness(i);
+ 12144	        }
+ 12145	    }
+ 12146	
+ 12147	    private void setBrightness(int i) {
+ 12148	        PowerManager powerManager = (PowerManager) getSystemService("power");
+ 12149	        if (powerManager != null) {
+ 12150	            if (i < 0) {
+ 12151	                i = 0;
+ 12152	            }
+ 12153	            if (i > 20) {
+ 12154	                i = 20;
+ 12155	            }
+ 12156	            int minimumScreenBrightnessSetting = powerManager.getMinimumScreenBrightnessSetting();
+ 12157	            int maximumScreenBrightnessSetting = powerManager.getMaximumScreenBrightnessSetting();
+ 12158	            DebugLog.i(TAG, "setBrightness min = " + minimumScreenBrightnessSetting + " max = " + maximumScreenBrightnessSetting);
+ 12159	            DebugLog.i(TAG, "setBrightness = " + (minimumScreenBrightnessSetting + (((maximumScreenBrightnessSetting - minimumScreenBrightnessSetting) * i) / 20)));
+ 12160	        }
+ 12161	    }
+ 12162	
+ 12163	    private void startSysDevStateThread() {
+ 12164	        exitSysDevStateThread();
+ 12165	        SysDevStateThread sysDevStateThread = new SysDevStateThread();
+ 12166	        this.mDevStateThread = sysDevStateThread;
+ 12167	        sysDevStateThread.start();
+ 12168	    }
+ 12169	
+ 12170	    private void exitSysDevStateThread() {
+ 12171	        SysDevStateThread sysDevStateThread = this.mDevStateThread;
+ 12172	        if (sysDevStateThread != null) {
+ 12173	            sysDevStateThread.exitThread();
+ 12174	            this.mDevStateThread = null;
+ 12175	        }

@@ -1,0 +1,37 @@
+## T5.1 dts_test.sh: forbidden build dir ~/kernel/build-ack618-lt8911 (fake HOME), stub mkdir
+refused path (not below ~/kernel/review/): <V5>/fakehome/kernel/build-ack618-lt8911
+exit=2
+mkdir calls: 0
+camtest dir exists: no
+## T5.1b dts_test.sh: forbidden worktree path, allowed build dir
+refused path (not below ~/kernel/review/): <V5>/fakehome/kernel/build-ack618-lt8911
+exit=2
+mkdir calls: 0
+## T5.1c dts_test.sh: path with .. that resolves outside review
+refused path (not below ~/kernel/review/): <V5>/fakehome/kernel/build-ack618-lt8911
+exit=2
+mkdir calls: 0
+## T5.2 rebuild.sh with 2 arguments
+exit=2
+stdout:
+stderr:
+error: <VM worktree> without <VM build dir>
+# usage: rebuild.sh <out dir>
+#        rebuild.sh --install
+#        rebuild.sh <out dir>|--install <VM worktree> <VM build dir> [log suffix]
+out dir exists: no
+## T5.2b rebuild.sh --install with 2 arguments (must not write project files; scratch copy only)
+exit=2
+## T5.2c rebuild.sh with 0 arguments
+exit=2
+## T5.3 rebuild.sh -j value with stub limactl, stub nproc, stub make
+nproc=10 exit=0 make_j=-j8
+nproc=8 exit=0 make_j=-j8
+nproc=4 exit=0 make_j=-j4
+nproc=1 exit=0 make_j=-j1
+## T5.3b rebuild.sh forbidden VM paths
+B=kernel/build-ack618-lt8911 exit=2 msg=refused path: kernel/build-ack618-lt8911 out_dir=no calls=0
+B=kernel/trees/ack-6.18 exit=2 msg=refused path: kernel/trees/ack-6.18 out_dir=no calls=0
+B=kernel/review/../trees/ack-6.18 exit=2 msg=refused path: kernel/review/../trees/ack-6.18 out_dir=no calls=0
+B=/abs/path exit=2 msg=refused path (not below kernel/review/): /abs/path out_dir=no calls=0
+NOTE: the stub limactl changes 'bash -lc' to 'bash -c'. Reason: a macOS login shell resets PATH (path_helper), and the stubs are not used. The first run gave exit 2 for each nproc value and no make call.

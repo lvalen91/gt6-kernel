@@ -1,0 +1,94 @@
+ffffff80085b3fe0: stp      x29, x30, [sp, #-0x30]!                  
+ffffff80085b3fe4: stp      x22, x21, [sp, #0x10]                    
+ffffff80085b3fe8: mov      x29, sp                                  
+ffffff80085b3fec: stp      x20, x19, [sp, #0x20]                    
+ffffff80085b3ff0: ldr      w11, [x0, #0xa0]                         
+ffffff80085b3ff4: mov      x19, x0                                  
+ffffff80085b3ff8: cbz      w11, #0xffffff80085b4130                 
+ffffff80085b3ffc: ldp      w9, w10, [x19, #0x34]                    
+ffffff80085b4000: ldr      x8, [x19, #0x98]                         
+ffffff80085b4004: cmp      w9, w1                                   
+ffffff80085b4008: csel     w9, w1, w9, lo                           
+ffffff80085b400c: cmp      w9, w10                                  
+ffffff80085b4010: csel     w10, w9, w10, lo                         
+ffffff80085b4014: sub      x9, x8, #0xc                             
+ffffff80085b4018: cmp      w11, #1                                  
+ffffff80085b401c: b.ne     #0xffffff80085b4054                      
+ffffff80085b4020: mov      x11, x8                                  
+ffffff80085b4024: b        #0xffffff80085b402c                      ; osm_cpufreq_fast_switch+0x4c
+ffffff80085b4028: add      x11, x11, #0xc                           
+ffffff80085b402c: ldr      w12, [x11, #8]                           
+ffffff80085b4030: cmn      w12, #1                                  
+ffffff80085b4034: b.eq     #0xffffff80085b4028                      
+ffffff80085b4038: cmn      w12, #2                                  
+ffffff80085b403c: b.eq     #0xffffff80085b40a0                      
+ffffff80085b4040: mov      x9, x11                                  
+ffffff80085b4044: cmp      w12, w10                                 
+ffffff80085b4048: b.lo     #0xffffff80085b4028                      
+ffffff80085b404c: mov      x9, x11                                  
+ffffff80085b4050: b        #0xffffff80085b40a0                      ; osm_cpufreq_fast_switch+0xc0
+ffffff80085b4054: mov      x12, x9                                  
+ffffff80085b4058: mov      x11, x8                                  
+ffffff80085b405c: b        #0xffffff80085b406c                      ; osm_cpufreq_fast_switch+0x8c
+ffffff80085b4060: mov      x0, x12                                  
+ffffff80085b4064: add      x11, x11, #0xc                           
+ffffff80085b4068: mov      x12, x0                                  
+ffffff80085b406c: ldr      w13, [x11, #8]                           
+ffffff80085b4070: cmn      w13, #1                                  
+ffffff80085b4074: b.eq     #0xffffff80085b4060                      
+ffffff80085b4078: cmn      w13, #2                                  
+ffffff80085b407c: b.eq     #0xffffff80085b409c                      
+ffffff80085b4080: cmp      w13, w10                                 
+ffffff80085b4084: b.eq     #0xffffff80085b404c                      
+ffffff80085b4088: mov      x0, x11                                  
+ffffff80085b408c: b.hi     #0xffffff80085b4064                      
+ffffff80085b4090: cmp      x12, x9                                  
+ffffff80085b4094: csel     x9, x11, x12, eq                         
+ffffff80085b4098: b        #0xffffff80085b40a0                      ; osm_cpufreq_fast_switch+0xc0
+ffffff80085b409c: mov      x9, x12                                  
+ffffff80085b40a0: sub      x8, x9, x8                               
+ffffff80085b40a4: mov      w9, #0xaaab                              
+ffffff80085b40a8: movk     w9, #0xaaaa, lsl #16                     
+ffffff80085b40ac: lsr      x8, x8, #2                               
+ffffff80085b40b0: mul      w20, w8, w9                              
+ffffff80085b40b4: tbnz     w20, #0x1f, #0xffffff80085b4144          
+ffffff80085b40b8: ldr      x22, [x19, #0x190]                       
+ffffff80085b40bc: mov      w0, #2                                   
+ffffff80085b40c0: ldr      w8, [x22, #0x2c0]                        
+ffffff80085b40c4: ldr      x9, [x22, #0x2a0]                        
+ffffff80085b40c8: lsl      w8, w8, #2                               
+ffffff80085b40cc: add      w8, w8, #0x920                           
+ffffff80085b40d0: add      x21, x9, x8                              
+ffffff80085b40d4: mov      x1, x21                                  
+ffffff80085b40d8: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff80085b40dc: b        #0xffffff80085b40e0                      ; osm_cpufreq_fast_switch+0x100
+ffffff80085b40e0: nop                                               
+ffffff80085b40e4: b        #0xffffff80085b40e8                      ; osm_cpufreq_fast_switch+0x108
+ffffff80085b40e8: nop                                               
+ffffff80085b40ec: str      w20, [x21]                               
+ffffff80085b40f0: cbz      w0, #0xffffff80085b40fc                  
+ffffff80085b40f4: dsb      sy                                       
+ffffff80085b40f8: isb                                               
+ffffff80085b40fc: ldr      x8, [x22, #0x2a0]                        
+ffffff80085b4100: mov      w21, #0xc                                
+ffffff80085b4104: ldr      w8, [x8]                                 
+ffffff80085b4108: ldr      w2, [x19, #0x28]                         
+ffffff80085b410c: ldr      x8, [x19, #0x98]                         
+ffffff80085b4110: add      x0, x19, #8                              
+ffffff80085b4114: umaddl   x8, w20, w21, x8                         
+ffffff80085b4118: ldr      w1, [x8, #8]                             
+ffffff80085b411c: bl       #0xffffff800888cde8                      ; arch_set_freq_scale+0x0
+ffffff80085b4120: ldr      x8, [x19, #0x98]                         
+ffffff80085b4124: umaddl   x8, w20, w21, x8                         
+ffffff80085b4128: ldr      w0, [x8, #8]                             
+ffffff80085b412c: b        #0xffffff80085b4148                      ; osm_cpufreq_fast_switch+0x168
+ffffff80085b4130: mov      x0, x19                                  
+ffffff80085b4134: mov      w2, wzr                                  
+ffffff80085b4138: bl       #0xffffff8008c843a8                      ; cpufreq_table_index_unsorted+0x0
+ffffff80085b413c: mov      w20, w0                                  
+ffffff80085b4140: tbz      w20, #0x1f, #0xffffff80085b40b8          
+ffffff80085b4144: mov      w0, wzr                                  
+ffffff80085b4148: ldp      x20, x19, [sp, #0x20]                    
+ffffff80085b414c: ldp      x22, x21, [sp, #0x10]                    
+ffffff80085b4150: ldp      x29, x30, [sp], #0x30                    
+ffffff80085b4154: ret                                               

@@ -1,0 +1,312 @@
+ffffff8008c55790: sub      sp, sp, #0x80                            
+ffffff8008c55794: stp      x29, x30, [sp, #0x30]                    
+ffffff8008c55798: add      x29, sp, #0x30                           
+ffffff8008c5579c: str      x25, [sp, #0x40]                         
+ffffff8008c557a0: stp      x24, x23, [sp, #0x50]                    
+ffffff8008c557a4: stp      x22, x21, [sp, #0x60]                    
+ffffff8008c557a8: stp      x20, x19, [sp, #0x70]                    
+ffffff8008c557ac: adrp     x8, #0xffffff800a00d000                  
+ffffff8008c557b0: ldr      x8, [x8, #0xf08]                         
+ffffff8008c557b4: stur     x8, [x29, #-8]                           
+ffffff8008c557b8: ldr      x8, [x0, #0x288]                         
+ffffff8008c557bc: cbz      x8, #0xffffff8008c55884                  
+ffffff8008c557c0: add      x21, x0, #0x10                           
+ffffff8008c557c4: mov      w2, #0x80c0                              
+ffffff8008c557c8: mov      x19, x0                                  
+ffffff8008c557cc: mov      w1, #0x1088                              
+ffffff8008c557d0: movk     w2, #0x140, lsl #16                      
+ffffff8008c557d4: mov      x0, x21                                  
+ffffff8008c557d8: bl       #0xffffff8008862f28                      ; devm_kmalloc+0x0
+ffffff8008c557dc: cbz      x0, #0xffffff8008c55a64                  
+ffffff8008c557e0: ldr      x22, [x19, #0x288]                       
+ffffff8008c557e4: mov      x20, x0                                  
+ffffff8008c557e8: adrp     x0, #0xffffff8009607000                  
+ffffff8008c557ec: add      x0, x0, #0xf40                           ; =0xffffff8009607f40 tsens_table+0x0
+ffffff8008c557f0: mov      x1, x22                                  
+ffffff8008c557f4: bl       #0xffffff8008cf5dc8                      ; of_match_node+0x0
+ffffff8008c557f8: cbz      x0, #0xffffff8008c5588c                  
+ffffff8008c557fc: adrp     x0, #0xffffff8009607000                  
+ffffff8008c55800: mov      x1, x22                                  
+ffffff8008c55804: add      x0, x0, #0xf40                           ; =0xffffff8009607f40 tsens_table+0x0
+ffffff8008c55808: bl       #0xffffff8008cf5dc8                      ; of_match_node+0x0
+ffffff8008c5580c: cbz      x0, #0xffffff8008c558ac                  
+ffffff8008c55810: ldr      x9, [x0, #0xc0]                          
+ffffff8008c55814: ldr      x8, [x9, #8]                             
+ffffff8008c55818: str      x9, [x20, #0xbb8]                        
+ffffff8008c5581c: str      x19, [x20, #8]                           
+ffffff8008c55820: str      x8, [x20, #0x48]                         
+ffffff8008c55824: cbz      x8, #0xffffff8008c5589c                  
+ffffff8008c55828: ldr      x9, [x8]                                 
+ffffff8008c5582c: cbz      x9, #0xffffff8008c5589c                  
+ffffff8008c55830: ldr      x8, [x8, #8]                             
+ffffff8008c55834: cbz      x8, #0xffffff8008c5589c                  
+ffffff8008c55838: adrp     x2, #0xffffff8009a53000                  
+ffffff8008c5583c: mov      x0, x19                                  
+ffffff8008c55840: add      x2, x2, #0xece                           ; =0xffffff8009a53ece 'tsens_srot_physical'
+ffffff8008c55844: mov      w1, #0x200                               
+ffffff8008c55848: bl       #0xffffff80088600d0                      ; platform_get_resource_byname+0x0
+ffffff8008c5584c: cbz      x0, #0xffffff8008c5591c                  
+ffffff8008c55850: mov      x1, x0                                   
+ffffff8008c55854: mov      x0, x21                                  
+ffffff8008c55858: bl       #0xffffff80084fc758                      ; devm_ioremap_resource+0x0
+ffffff8008c5585c: cmn      x0, #0xfff                               
+ffffff8008c55860: str      x0, [x20, #0x30]                         
+ffffff8008c55864: b.lo     #0xffffff8008c558cc                      
+ffffff8008c55868: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c5586c: mov      x0, x21                                  
+ffffff8008c55870: add      x1, x1, #0xf13                           ; =0xffffff8009a53f13 'Failed to IO map TSENS registers.\n'
+ffffff8008c55874: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008c55878: ldr      w21, [x20, #0x30]                        
+ffffff8008c5587c: cbnz     w21, #0xffffff8008c558bc                 
+ffffff8008c55880: b        #0xffffff8008c559cc                      ; tsens_tm_probe+0x23c
+ffffff8008c55884: mov      w21, #-0x13                              
+ffffff8008c55888: b        #0xffffff8008c55a68                      ; tsens_tm_probe+0x2d8
+ffffff8008c5588c: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c55890: mov      w21, #-0x13                              
+ffffff8008c55894: add      x0, x0, #0xe75                           ; =0xffffff8009a53e75 'Need to read SoC specific fuse map\n'
+ffffff8008c55898: b        #0xffffff8008c558b8                      ; tsens_tm_probe+0x128
+ffffff8008c5589c: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c558a0: mov      w21, #-0x16                              
+ffffff8008c558a4: add      x0, x0, #0xebf                           ; =0xffffff8009a53ebf 'Invalid ops\n'
+ffffff8008c558a8: b        #0xffffff8008c558b8                      ; tsens_tm_probe+0x128
+ffffff8008c558ac: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c558b0: mov      w21, #-0x13                              
+ffffff8008c558b4: add      x0, x0, #0xe9b                           ; =0xffffff8009a53e9b 'can not find tsens_table of_node\n'
+ffffff8008c558b8: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c558bc: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c558c0: add      x0, x0, #0xd0c                           ; =0xffffff8009a53d0c 'Error reading TSENS DT\n'
+ffffff8008c558c4: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c558c8: b        #0xffffff8008c55a68                      ; tsens_tm_probe+0x2d8
+ffffff8008c558cc: adrp     x2, #0xffffff8009a53000                  
+ffffff8008c558d0: mov      x0, x19                                  
+ffffff8008c558d4: add      x2, x2, #0xf36                           ; =0xffffff8009a53f36 'tsens_tm_physical'
+ffffff8008c558d8: mov      w1, #0x200                               
+ffffff8008c558dc: bl       #0xffffff80088600d0                      ; platform_get_resource_byname+0x0
+ffffff8008c558e0: cbz      x0, #0xffffff8008c5591c                  
+ffffff8008c558e4: mov      x23, x0                                  
+ffffff8008c558e8: mov      x0, x21                                  
+ffffff8008c558ec: mov      x1, x23                                  
+ffffff8008c558f0: bl       #0xffffff80084fc758                      ; devm_ioremap_resource+0x0
+ffffff8008c558f4: cmn      x0, #0xfff                               
+ffffff8008c558f8: str      x0, [x20, #0x38]                         
+ffffff8008c558fc: b.lo     #0xffffff8008c5592c                      
+ffffff8008c55900: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c55904: mov      x0, x21                                  
+ffffff8008c55908: add      x1, x1, #0xf48                           ; =0xffffff8009a53f48 'Failed to IO map TSENS TM registers.\n'
+ffffff8008c5590c: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008c55910: ldr      w21, [x20, #0x38]                        
+ffffff8008c55914: cbnz     w21, #0xffffff8008c558bc                 
+ffffff8008c55918: b        #0xffffff8008c559cc                      ; tsens_tm_probe+0x23c
+ffffff8008c5591c: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c55920: mov      w21, #-0x16                              
+ffffff8008c55924: add      x0, x0, #0xee2                           ; =0xffffff8009a53ee2 'Could not get tsens physical address resource\n'
+ffffff8008c55928: b        #0xffffff8008c558b8                      ; tsens_tm_probe+0x128
+ffffff8008c5592c: ldr      x8, [x23]                                
+ffffff8008c55930: adrp     x2, #0xffffff8009a53000                  
+ffffff8008c55934: add      x2, x2, #0xf6e                           ; =0xffffff8009a53f6e 'tsens_eeprom_physical'
+ffffff8008c55938: mov      x0, x19                                  
+ffffff8008c5593c: mov      w1, #0x200                               
+ffffff8008c55940: str      x8, [x20, #0x68]                         
+ffffff8008c55944: bl       #0xffffff80088600d0                      ; platform_get_resource_byname+0x0
+ffffff8008c55948: cbz      x0, #0xffffff8008c5597c                  
+ffffff8008c5594c: mov      x1, x0                                   
+ffffff8008c55950: mov      x0, x21                                  
+ffffff8008c55954: bl       #0xffffff80084fc758                      ; devm_ioremap_resource+0x0
+ffffff8008c55958: cmn      x0, #0xfff                               
+ffffff8008c5595c: str      x0, [x20, #0x40]                         
+ffffff8008c55960: b.lo     #0xffffff8008c55984                      
+ffffff8008c55964: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c55968: mov      x0, x21                                  
+ffffff8008c5596c: add      x1, x1, #0xf84                           ; =0xffffff8009a53f84 'Failed to IO map TSENS EEPROM registers.\n'
+ffffff8008c55970: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008c55974: ldr      w21, [x20, #0x40]                        
+ffffff8008c55978: b        #0xffffff8008c559a8                      ; tsens_tm_probe+0x218
+ffffff8008c5597c: mov      w21, wzr                                 
+ffffff8008c55980: b        #0xffffff8008c559a8                      ; tsens_tm_probe+0x218
+ffffff8008c55984: ldr      x8, [x20, #0x48]                         
+ffffff8008c55988: mov      x0, x20                                  
+ffffff8008c5598c: ldr      x8, [x8, #0x30]                          
+ffffff8008c55990: blr      x8                                       
+ffffff8008c55994: mov      w21, w0                                  
+ffffff8008c55998: cbz      w0, #0xffffff8008c559a8                  
+ffffff8008c5599c: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c559a0: add      x0, x0, #0xd26                           ; =0xffffff8009a53d26 'Error initializing TSENS controller\n'
+ffffff8008c559a4: b        #0xffffff8008c558b8                      ; tsens_tm_probe+0x128
+ffffff8008c559a8: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c559ac: mov      x0, x22                                  
+ffffff8008c559b0: add      x1, x1, #0xfae                           ; =0xffffff8009a53fae 'tsens-reinit-wa'
+ffffff8008c559b4: mov      x2, xzr                                  
+ffffff8008c559b8: bl       #0xffffff8008cf4aa8                      ; of_find_property+0x0
+ffffff8008c559bc: cmp      x0, #0                                   
+ffffff8008c559c0: cset     w8, ne                                   
+ffffff8008c559c4: strb     w8, [x20, #0xc00]                        
+ffffff8008c559c8: cbnz     w21, #0xffffff8008c558bc                 
+ffffff8008c559cc: ldr      x8, [x20, #0x48]                         
+ffffff8008c559d0: mov      x0, x20                                  
+ffffff8008c559d4: ldr      x8, [x8]                                 
+ffffff8008c559d8: blr      x8                                       
+ffffff8008c559dc: cbz      w0, #0xffffff8008c559f0                  
+ffffff8008c559e0: mov      w21, w0                                  
+ffffff8008c559e4: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c559e8: add      x0, x0, #0xd26                           ; =0xffffff8009a53d26 'Error initializing TSENS controller\n'
+ffffff8008c559ec: b        #0xffffff8008c558c4                      ; tsens_tm_probe+0x134
+ffffff8008c559f0: add      x22, x20, #0x68                          
+ffffff8008c559f4: adrp     x2, #0xffffff8009a53000                  
+ffffff8008c559f8: mov      w1, #0x28                                
+ffffff8008c559fc: add      x2, x2, #0xd4d                           ; =0xffffff8009a53d4d 'tsens_wq_%pa'
+ffffff8008c55a00: mov      x0, sp                                   
+ffffff8008c55a04: mov      x3, x22                                  
+ffffff8008c55a08: bl       #0xffffff80091e7290                      ; snprintf+0x0
+ffffff8008c55a0c: mov      x0, sp                                   
+ffffff8008c55a10: mov      w1, #0x10                                
+ffffff8008c55a14: mov      w2, wzr                                  
+ffffff8008c55a18: mov      x3, xzr                                  
+ffffff8008c55a1c: mov      x4, xzr                                  
+ffffff8008c55a20: bl       #0xffffff80080e0418                      ; __alloc_workqueue_key+0x0
+ffffff8008c55a24: str      x0, [x20, #0xbd8]                        
+ffffff8008c55a28: cbz      x0, #0xffffff8008c55a64                  
+ffffff8008c55a2c: adrp     x10, #0xffffff8008c55000                 
+ffffff8008c55a30: adrp     x24, #0xffffff800a159000                 
+ffffff8008c55a34: mov      w25, wzr                                 
+ffffff8008c55a38: mov      x21, xzr                                 
+ffffff8008c55a3c: mov      x8, #0xfffffffe0                         
+ffffff8008c55a40: add      x9, x20, #0xbe8                          
+ffffff8008c55a44: add      x10, x10, #0xc70                         ; =0xffffff8008c55c70 tsens_therm_fwk_notify+0x0
+ffffff8008c55a48: add      x23, x20, #0xc08                         
+ffffff8008c55a4c: add      x24, x24, #0x640                         ; =0xffffff800a159640 tsens_tm_thermal_zone_ops+0x0
+ffffff8008c55a50: str      x8, [x20, #0xbe0]                        
+ffffff8008c55a54: str      x9, [x20, #0xbe8]                        
+ffffff8008c55a58: str      x9, [x20, #0xbf0]                        
+ffffff8008c55a5c: str      x10, [x20, #0xbf8]                       
+ffffff8008c55a60: b        #0xffffff8008c55aac                      ; tsens_tm_probe+0x31c
+ffffff8008c55a64: mov      w21, #-0xc                               
+ffffff8008c55a68: adrp     x9, #0xffffff800a00d000                  
+ffffff8008c55a6c: ldur     x8, [x29, #-8]                           
+ffffff8008c55a70: ldr      x9, [x9, #0xf08]                         
+ffffff8008c55a74: cmp      x9, x8                                   
+ffffff8008c55a78: b.ne     #0xffffff8008c55c6c                      
+ffffff8008c55a7c: mov      w0, w21                                  
+ffffff8008c55a80: ldr      x25, [sp, #0x40]                         
+ffffff8008c55a84: ldp      x20, x19, [sp, #0x70]                    
+ffffff8008c55a88: ldp      x22, x21, [sp, #0x60]                    
+ffffff8008c55a8c: ldp      x24, x23, [sp, #0x50]                    
+ffffff8008c55a90: ldp      x29, x30, [sp, #0x30]                    
+ffffff8008c55a94: add      sp, sp, #0x80                            
+ffffff8008c55a98: ret                                               
+ffffff8008c55a9c: add      x21, x21, #1                             
+ffffff8008c55aa0: add      x23, x23, #0x48                          
+ffffff8008c55aa4: cmp      x21, #0x10                               
+ffffff8008c55aa8: b.eq     #0xffffff8008c55af4                      
+ffffff8008c55aac: str      x20, [x23]                               
+ffffff8008c55ab0: mov      x0, x20                                  
+ffffff8008c55ab4: str      w21, [x23, #0x10]                        
+ffffff8008c55ab8: mov      w1, w21                                  
+ffffff8008c55abc: ldr      x8, [x20, #0x48]                         
+ffffff8008c55ac0: ldr      x8, [x8, #0x28]                          
+ffffff8008c55ac4: blr      x8                                       
+ffffff8008c55ac8: cbz      w0, #0xffffff8008c55a9c                  
+ffffff8008c55acc: ldr      x8, [x20, #8]                            
+ffffff8008c55ad0: mov      w1, w21                                  
+ffffff8008c55ad4: mov      x2, x23                                  
+ffffff8008c55ad8: mov      x3, x24                                  
+ffffff8008c55adc: add      x0, x8, #0x10                            ; =0xffffff800a00d010 nf_conntrack_locks+0x590
+ffffff8008c55ae0: bl       #0xffffff8008c49e80                      ; devm_thermal_zone_of_sensor_register+0x0
+ffffff8008c55ae4: cmn      x0, #1, lsl #12                          
+ffffff8008c55ae8: str      x0, [x23, #8]                            
+ffffff8008c55aec: cinc     w25, w25, hi                             
+ffffff8008c55af0: b        #0xffffff8008c55a9c                      ; tsens_tm_probe+0x30c
+ffffff8008c55af4: cmp      w25, #0x10                               
+ffffff8008c55af8: b.ne     #0xffffff8008c55b1c                      
+ffffff8008c55afc: adrp     x0, #0xffffff8009a54000                  
+ffffff8008c55b00: add      x0, x0, #0x35                            ; =0xffffff8009a54035 'No TSENS sensors to register?\n'
+ffffff8008c55b04: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c55b08: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c55b0c: add      x0, x0, #0xd5a                           ; =0xffffff8009a53d5a 'Error registering the thermal zone\n'
+ffffff8008c55b10: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c55b14: mov      w21, #-0x13                              
+ffffff8008c55b18: b        #0xffffff8008c55a68                      ; tsens_tm_probe+0x2d8
+ffffff8008c55b1c: ldr      x8, [x20, #8]                            
+ffffff8008c55b20: add      x0, x8, #0x10                            ; =0xffffff800a00d010 nf_conntrack_locks+0x590
+ffffff8008c55b24: bl       #0xffffff8008c506e8                      ; qti_virtual_sensor_register+0x0
+ffffff8008c55b28: ldr      x8, [x20, #0x48]                         
+ffffff8008c55b2c: ldr      x8, [x8, #0x18]                          
+ffffff8008c55b30: cbz      x8, #0xffffff8008c55b58                  
+ffffff8008c55b34: mov      x0, x20                                  
+ffffff8008c55b38: blr      x8                                       
+ffffff8008c55b3c: mov      w21, w0                                  
+ffffff8008c55b40: tbz      w0, #0x1f, #0xffffff8008c55b5c           
+ffffff8008c55b44: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c55b48: mov      w1, w21                                  
+ffffff8008c55b4c: add      x0, x0, #0xd80                           ; =0xffffff8009a53d80 'TSENS interrupt register failed:%d\n'
+ffffff8008c55b50: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c55b54: b        #0xffffff8008c55a68                      ; tsens_tm_probe+0x2d8
+ffffff8008c55b58: mov      w21, wzr                                 
+ffffff8008c55b5c: adrp     x2, #0xffffff8009a53000                  
+ffffff8008c55b60: mov      w1, #0x28                                
+ffffff8008c55b64: add      x2, x2, #0xda6                           ; =0xffffff8009a53da6 'tsens_%pa_0'
+ffffff8008c55b68: mov      x0, sp                                   
+ffffff8008c55b6c: mov      x3, x22                                  
+ffffff8008c55b70: bl       #0xffffff80091e7290                      ; snprintf+0x0
+ffffff8008c55b74: mov      w0, #0xa                                 
+ffffff8008c55b78: mov      x1, sp                                   
+ffffff8008c55b7c: mov      w2, wzr                                  
+ffffff8008c55b80: bl       #0xffffff80081ce6a8                      ; ipc_log_context_create+0x0
+ffffff8008c55b84: str      x0, [x20, #0x50]                         
+ffffff8008c55b88: cbnz     x0, #0xffffff8008c55ba4                  
+ffffff8008c55b8c: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c55b90: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c55b94: add      x0, x0, #0xdb2                           ; =0xffffff8009a53db2 '%s : unable to create IPC Logging 0 for tsens %pa'
+ffffff8008c55b98: add      x1, x1, #0xde6                           ; =0xffffff8009a53de6 'tsens_tm_probe'
+ffffff8008c55b9c: mov      x2, x22                                  
+ffffff8008c55ba0: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c55ba4: adrp     x2, #0xffffff8009a53000                  
+ffffff8008c55ba8: mov      w1, #0x28                                
+ffffff8008c55bac: add      x2, x2, #0xdf5                           ; =0xffffff8009a53df5 'tsens_%pa_1'
+ffffff8008c55bb0: mov      x0, sp                                   
+ffffff8008c55bb4: mov      x3, x22                                  
+ffffff8008c55bb8: bl       #0xffffff80091e7290                      ; snprintf+0x0
+ffffff8008c55bbc: mov      w0, #0xa                                 
+ffffff8008c55bc0: mov      x1, sp                                   
+ffffff8008c55bc4: mov      w2, wzr                                  
+ffffff8008c55bc8: bl       #0xffffff80081ce6a8                      ; ipc_log_context_create+0x0
+ffffff8008c55bcc: str      x0, [x20, #0x58]                         
+ffffff8008c55bd0: cbnz     x0, #0xffffff8008c55bec                  
+ffffff8008c55bd4: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c55bd8: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c55bdc: add      x0, x0, #0xe01                           ; =0xffffff8009a53e01 '%s : unable to create IPC Logging 1 for tsens %pa'
+ffffff8008c55be0: add      x1, x1, #0xde6                           ; =0xffffff8009a53de6 'tsens_tm_probe'
+ffffff8008c55be4: mov      x2, x22                                  
+ffffff8008c55be8: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c55bec: adrp     x2, #0xffffff8009a53000                  
+ffffff8008c55bf0: mov      w1, #0x28                                
+ffffff8008c55bf4: add      x2, x2, #0xe35                           ; =0xffffff8009a53e35 'tsens_%pa_2'
+ffffff8008c55bf8: mov      x0, sp                                   
+ffffff8008c55bfc: mov      x3, x22                                  
+ffffff8008c55c00: bl       #0xffffff80091e7290                      ; snprintf+0x0
+ffffff8008c55c04: mov      w0, #0xa                                 
+ffffff8008c55c08: mov      x1, sp                                   
+ffffff8008c55c0c: mov      w2, wzr                                  
+ffffff8008c55c10: bl       #0xffffff80081ce6a8                      ; ipc_log_context_create+0x0
+ffffff8008c55c14: str      x0, [x20, #0x60]                         
+ffffff8008c55c18: cbnz     x0, #0xffffff8008c55c34                  
+ffffff8008c55c1c: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c55c20: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c55c24: add      x0, x0, #0xe41                           ; =0xffffff8009a53e41 '%s : unable to create IPC Logging 2 for tsens %pa'
+ffffff8008c55c28: add      x1, x1, #0xde6                           ; =0xffffff8009a53de6 'tsens_tm_probe'
+ffffff8008c55c2c: mov      x2, x22                                  
+ffffff8008c55c30: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c55c34: adrp     x24, #0xffffff800a159000                 
+ffffff8008c55c38: add      x23, x20, #0x10                          
+ffffff8008c55c3c: add      x24, x24, #0x580                         ; =0xffffff800a159580 tsens_device_list+0x0
+ffffff8008c55c40: mov      x0, x23                                  
+ffffff8008c55c44: mov      x2, x24                                  
+ffffff8008c55c48: ldr      x22, [x24, #8]                           
+ffffff8008c55c4c: mov      x1, x22                                  
+ffffff8008c55c50: bl       #0xffffff80084feb60                      ; __list_add_valid+0x0
+ffffff8008c55c54: tbz      w0, #0, #0xffffff8008c55c64              
+ffffff8008c55c58: str      x23, [x24, #8]                           
+ffffff8008c55c5c: stp      x24, x22, [x20, #0x10]                   
+ffffff8008c55c60: str      x23, [x22]                               
+ffffff8008c55c64: str      x20, [x19, #0xa8]                        
+ffffff8008c55c68: b        #0xffffff8008c55a68                      ; tsens_tm_probe+0x2d8
+ffffff8008c55c6c: bl       #0xffffff80080bd628                      ; __stack_chk_fail+0x0

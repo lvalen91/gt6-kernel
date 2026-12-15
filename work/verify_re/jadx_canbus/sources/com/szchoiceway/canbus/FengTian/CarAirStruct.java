@@ -1,0 +1,90 @@
+package com.szchoiceway.canbus.FengTian;
+
+import android.util.Log;
+
+/* JADX INFO: loaded from: classes.dex */
+public class CarAirStruct {
+    public static final String TAG = "CarAirStruct";
+    public boolean bAirOn = false;
+    public boolean bAcOn = false;
+    public boolean bOutCircleOn = false;
+    public boolean bBigAutoOn = false;
+    public boolean bSmallAutoOn = false;
+    public boolean bDualOn = false;
+    public boolean bMaxFrontOn = false;
+    public boolean bRearOn = false;
+    public boolean bFrontHotOn = false;
+    public boolean bFunDirectHead = false;
+    public boolean bFunDirectLevel = false;
+    public boolean bFunDirectFoot = false;
+    public boolean bRequestShowAirInfo = false;
+    public boolean bAcMax = false;
+    public int byFunStrength = 0;
+    public int m_byLeftTemp = 0;
+    public int m_byRighTemp = 0;
+    public int m_byTempUnit = 0;
+    public int m_OutSideTemp = 0;
+    public boolean bRearLock = false;
+    public boolean bHuaFenOn = false;
+    public boolean bShowLeftAQS = false;
+    public boolean bShowRightAQS = false;
+    public int byLeftAQSLevel = 0;
+    public int byRightAQSLevel = 0;
+    public int byLeftColdLevel = 0;
+    public int byRightColdLevel = 0;
+    public boolean byLeftSeatHotAuto = false;
+    public boolean byRightSeatHotAuto = false;
+    public boolean byLeftSeatColdAuto = false;
+    public boolean byRightSeatColdAuto = false;
+    public boolean bAQSInCircle = false;
+    public boolean bECOOn = false;
+    public boolean bAutoBaiDong = false;
+    public int byAirMode = 0;
+    public int m_iWheelTrackData = 0;
+    public byte[] mAirData = new byte[9];
+    public byte[] mAirDataWithRear = new byte[12];
+    public byte[] m_stBackRadarInfo = new byte[4];
+    public byte[] m_stHeadRadarInfo = new byte[4];
+    public byte[] m_stBackRadarInfoOld = null;
+    public byte[] m_stHeadRadarInfoOld = null;
+    public boolean bFWndWiperHeat = false;
+    public boolean bNanoeOn = false;
+    public boolean bESPOn = false;
+    public boolean bAutoStart_Stop_On = false;
+    public boolean bSportModeOn = false;
+    public boolean bNormalModeOn = false;
+    public boolean bECOModeOn = false;
+    public boolean bSnowModeOn = false;
+    public boolean bRadarOn = false;
+    public boolean bPrecollisionsystemOn = false;
+    public boolean bCarLockOn = false;
+    public boolean bStop_start_On = false;
+    public int byRearFunStrength = 0;
+    public int m_byRearLeftTemp = 0;
+    public int m_byRearRighTemp = 0;
+    public boolean bRearAutoOn = false;
+    public boolean bRearAirOn = false;
+    public boolean bRearFunDirectLevel = false;
+    public boolean bRearFunDirectFoot = false;
+    public boolean bFunDirectHeadFoot = false;
+    public boolean bFunDirectLevelFoot = false;
+    public boolean bAjustAirSoft = false;
+    public boolean bAjustAirFast = false;
+    public boolean bAjustAirAutoInOut = false;
+    public boolean bFrontHeat = false;
+    public boolean bWheelHeat = false;
+    public boolean bFanAuto = false;
+    public boolean bFanDirection = false;
+    public int bLeftHotLevel = 0;
+    public int bRightHotLevel = 0;
+    public boolean bRearDualOn = false;
+    public boolean bRearviewMirrorOn = false;
+    public int bRearHI_LO = 0;
+    public boolean bFunDirectHeadRight = false;
+    public boolean bFunDirectLevelRight = false;
+    public boolean bFunDirectFootRight = false;
+
+    public CarAirStruct() {
+        Log.i("CarAirStruct", "***CarAirStruct***");
+    }
+}

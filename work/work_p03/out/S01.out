@@ -1,0 +1,418 @@
+7a8536cd1e810e4e322df46618809dac726e627ff88efcbe7efe7171c82590c7  /Volumes/stuff/tools/src/msm-4.14/drivers/pwm/pwm-qti-lpg.c
+add548e092388074c58272bcde4db55ee1c4b569eaff56fc76c5515dccf5cabb  /Volumes/stuff/tools/src/msm-4.14/drivers/gpu/drm/msm/dsi-staging/dsi_panel.c
+     1	#define REG_SIZE_PER_LPG	0x100
+     2	#define LPG_BASE		"lpg-base"
+     3	#define LUT_BASE		"lut-base"
+     4	
+     5	/* LPG module registers */
+     6	#define REG_LPG_PERPH_SUBTYPE		0x05
+     7	#define REG_LPG_PATTERN_CONFIG		0x40
+     8	#define REG_LPG_PWM_SIZE_CLK		0x41
+     9	#define REG_LPG_PWM_FREQ_PREDIV_CLK	0x42
+    10	#define REG_LPG_PWM_TYPE_CONFIG		0x43
+    11	#define REG_LPG_PWM_VALUE_LSB		0x44
+    12	#define REG_LPG_PWM_VALUE_MSB		0x45
+    13	#define REG_LPG_ENABLE_CONTROL		0x46
+    14	#define REG_LPG_PWM_SYNC		0x47
+    15	#define REG_LPG_RAMP_STEP_DURATION_LSB	0x50
+    16	#define REG_LPG_RAMP_STEP_DURATION_MSB	0x51
+    17	#define SUBTYPE_PWM			0x0b
+    18	#define SUBTYPE_LPG_LITE		0x11
+    19	enum lpg_src {
+    20		LUT_PATTERN = 0,
+    21		PWM_VALUE,
+    22	};
+    23	
+    24	static const int pwm_size[NUM_PWM_SIZE] = {6, 9};
+    25	static const int clk_freq_hz[NUM_PWM_CLK] = {1024, 32768, 19200000};
+    26	static const int clk_prediv[NUM_CLK_PREDIV] = {1, 3, 5, 6};
+    27	static const int pwm_exponent[NUM_PWM_EXP] = {0, 1, 2, 3, 4, 5, 6, 7};
+    28	static int qpnp_lpg_set_pwm_config(struct qpnp_lpg_channel *lpg)
+    29	{
+    30		int rc;
+    31		u8 val, mask, shift;
+    32		int pwm_size_idx, pwm_clk_idx, prediv_idx, clk_exp_idx;
+    33	
+    34		pwm_size_idx = __find_index_in_array(lpg->pwm_config.pwm_size,
+    35				pwm_size, ARRAY_SIZE(pwm_size));
+    36		pwm_clk_idx = __find_index_in_array(lpg->pwm_config.pwm_clk,
+    37				clk_freq_hz, ARRAY_SIZE(clk_freq_hz));
+    38		prediv_idx = __find_index_in_array(lpg->pwm_config.prediv,
+    39				clk_prediv, ARRAY_SIZE(clk_prediv));
+    40		clk_exp_idx = __find_index_in_array(lpg->pwm_config.clk_exp,
+    41				pwm_exponent, ARRAY_SIZE(pwm_exponent));
+    42	
+    43		if (pwm_size_idx < 0 || pwm_clk_idx < 0
+    44				|| prediv_idx < 0 || clk_exp_idx < 0)
+    45			return -EINVAL;
+    46	
+    47		/* pwm_clk_idx is 1 bit lower than the register value */
+    48		pwm_clk_idx += 1;
+    49		if (lpg->subtype == SUBTYPE_PWM) {
+    50			shift = LPG_PWM_SIZE_PWM_SHIFT;
+    51			mask = LPG_PWM_SIZE_PWM_MASK;
+    52		} else {
+    53			shift = LPG_PWM_SIZE_LPG_SHIFT;
+    54			mask = LPG_PWM_SIZE_LPG_MASK;
+    55		}
+    56	
+    57		val = pwm_size_idx << shift | pwm_clk_idx;
+    58		mask |= LPG_PWM_CLK_FREQ_SEL_MASK;
+    59		rc = qpnp_lpg_masked_write(lpg, REG_LPG_PWM_SIZE_CLK, mask, val);
+    60		if (rc < 0) {
+    61			dev_err(lpg->chip->dev, "Write LPG_PWM_SIZE_CLK failed, rc=%d\n",
+    62								rc);
+    63			return rc;
+    64		}
+    65	
+    66		val = prediv_idx << LPG_PWM_FREQ_PREDIV_SHIFT | clk_exp_idx;
+    67		mask = LPG_PWM_FREQ_PREDIV_MASK | LPG_PWM_FREQ_EXPONENT_MASK;
+    68		rc = qpnp_lpg_masked_write(lpg, REG_LPG_PWM_FREQ_PREDIV_CLK, mask, val);
+    69		if (rc < 0) {
+    70			dev_err(lpg->chip->dev, "Write LPG_PWM_FREQ_PREDIV_CLK failed, rc=%d\n",
+    71								rc);
+    72			return rc;
+    73		}
+    74	
+    75		if (lpg->src_sel == LUT_PATTERN)
+    76			return 0;
+    77	
+    78		val = lpg->pwm_config.pwm_value >> 8;
+    79		mask = LPG_PWM_VALUE_MSB_MASK;
+    80		rc = qpnp_lpg_masked_write(lpg, REG_LPG_PWM_VALUE_MSB, mask, val);
+    81		if (rc < 0) {
+    82			dev_err(lpg->chip->dev, "Write LPG_PWM_VALUE_MSB failed, rc=%d\n",
+    83								rc);
+    84			return rc;
+    85		}
+    86	
+    87		val = lpg->pwm_config.pwm_value & LPG_PWM_VALUE_LSB_MASK;
+    88		rc = qpnp_lpg_write(lpg, REG_LPG_PWM_VALUE_LSB, val);
+    89		if (rc < 0) {
+    90			dev_err(lpg->chip->dev, "Write LPG_PWM_VALUE_LSB failed, rc=%d\n",
+    91								rc);
+    92			return rc;
+    93		}
+    94	
+    95		val = LPG_PWM_VALUE_SYNC;
+    96		rc = qpnp_lpg_write(lpg, REG_LPG_PWM_SYNC, val);
+    97		if (rc < 0) {
+    98			dev_err(lpg->chip->dev, "Write LPG_PWM_SYNC failed, rc=%d\n",
+    99								rc);
+   100			return rc;
+   101		}
+   102	
+   103		return rc;
+   104	}
+   105	
+   106	static void __qpnp_lpg_calc_pwm_period(u64 period_ns,
+   107				struct lpg_pwm_config *pwm_config)
+   108	{
+   109		struct qpnp_lpg_channel *lpg = container_of(pwm_config,
+   110				struct qpnp_lpg_channel, pwm_config);
+   111		struct lpg_pwm_config configs[NUM_PWM_SIZE];
+   112		int i, j, m, n;
+   113		u64 tmp1, tmp2;
+   114		u64 clk_period_ns = 0, pwm_clk_period_ns;
+   115		u64 clk_delta_ns = U64_MAX, min_clk_delta_ns = U64_MAX;
+   116		u64 pwm_period_delta = U64_MAX, min_pwm_period_delta = U64_MAX;
+   117		int pwm_size_step;
+   118	
+   119		/*
+   120		 *              (2^pwm_size) * (2^pwm_exp) * prediv * NSEC_PER_SEC
+   121		 * pwm_period = ---------------------------------------------------
+   122		 *                               clk_freq_hz
+   123		 *
+   124		 * Searching the closest settings for the requested PWM period.
+   125		 */
+   126		if (lpg->chip->use_sdam)
+   127			/* SDAM pattern control can only use 9 bit resolution */
+   128			n = 1;
+   129		else
+   130			n = 0;
+   131		for (; n < ARRAY_SIZE(pwm_size); n++) {
+   132			pwm_clk_period_ns = period_ns >> pwm_size[n];
+   133			for (i = ARRAY_SIZE(clk_freq_hz) - 1; i >= 0; i--) {
+   134				for (j = 0; j < ARRAY_SIZE(clk_prediv); j++) {
+   135					for (m = 0; m < ARRAY_SIZE(pwm_exponent); m++) {
+   136						tmp1 = 1 << pwm_exponent[m];
+   137						tmp1 *= clk_prediv[j];
+   138						tmp2 = NSEC_PER_SEC;
+   139						do_div(tmp2, clk_freq_hz[i]);
+   140	
+   141						clk_period_ns = tmp1 * tmp2;
+   142	
+   143						clk_delta_ns = abs(pwm_clk_period_ns
+   144							- clk_period_ns);
+   145						/*
+   146						 * Find the closest setting for
+   147						 * PWM frequency predivide value
+   148						 */
+   149						if (clk_delta_ns < min_clk_delta_ns) {
+   150							min_clk_delta_ns
+   151								= clk_delta_ns;
+   152							configs[n].pwm_clk
+   153								= clk_freq_hz[i];
+   154							configs[n].prediv
+   155								= clk_prediv[j];
+   156							configs[n].clk_exp
+   157								= pwm_exponent[m];
+   158							configs[n].pwm_size
+   159								= pwm_size[n];
+   160							configs[n].best_period_ns
+   161								= clk_period_ns;
+   162						}
+   163					}
+   164				}
+   165			}
+   166	
+   167			configs[n].best_period_ns *= 1 << pwm_size[n];
+   168			/* Find the closest setting for PWM period */
+   169			pwm_period_delta = min_clk_delta_ns << pwm_size[n];
+   170			if (pwm_period_delta < min_pwm_period_delta) {
+   171				min_pwm_period_delta = pwm_period_delta;
+   172				memcpy(pwm_config, &configs[n],
+   173						sizeof(struct lpg_pwm_config));
+   174			}
+   175		}
+   176	
+   177		/* Larger PWM size can achieve better resolution for PWM duty */
+   178		for (n = ARRAY_SIZE(pwm_size) - 1; n > 0; n--) {
+   179			if (pwm_config->pwm_size >= pwm_size[n])
+   180				break;
+   181			pwm_size_step = pwm_size[n] - pwm_config->pwm_size;
+   182			if (pwm_config->clk_exp >= pwm_size_step) {
+   183				pwm_config->pwm_size = pwm_size[n];
+   184				pwm_config->clk_exp -= pwm_size_step;
+   185			}
+   186		}
+   187		pr_debug("PWM setting for period_ns %llu: pwm_clk = %dHZ, prediv = %d, exponent = %d, pwm_size = %d\n",
+   188				period_ns, pwm_config->pwm_clk, pwm_config->prediv,
+   189				pwm_config->clk_exp, pwm_config->pwm_size);
+   190		pr_debug("Actual period: %lluns\n", pwm_config->best_period_ns);
+   191	}
+   192	
+   193	static void __qpnp_lpg_calc_pwm_duty(u64 period_ns, u64 duty_ns,
+   194				struct lpg_pwm_config *pwm_config)
+   195	{
+   196		u16 pwm_value, max_pwm_value;
+   197		u64 tmp;
+   198	
+   199		tmp = (u64)duty_ns << pwm_config->pwm_size;
+   200		pwm_value = (u16)div64_u64(tmp, period_ns);
+   201	
+   202		max_pwm_value = (1 << pwm_config->pwm_size) - 1;
+   203		if (pwm_value > max_pwm_value)
+   204			pwm_value = max_pwm_value;
+   205		pwm_config->pwm_value = pwm_value;
+   206	}
+   207	
+   208	static int qpnp_lpg_config(struct qpnp_lpg_channel *lpg,
+   209	static int qpnp_lpg_pwm_src_enable(struct qpnp_lpg_channel *lpg, bool en)
+   210	{
+   211		struct qpnp_lpg_chip *chip = lpg->chip;
+   212		struct qpnp_lpg_lut *lut = chip->lut;
+   213		struct pwm_device *pwm;
+   214		u8 mask, val;
+   215		int i, lpg_idx, rc;
+   216	
+   217		mask = LPG_PWM_SRC_SELECT_MASK | LPG_EN_LPG_OUT_BIT |
+   218						LPG_EN_RAMP_GEN_MASK;
+   219		val = lpg->src_sel << LPG_PWM_SRC_SELECT_SHIFT;
+   220	
+   221		if (lpg->src_sel == LUT_PATTERN && !chip->use_sdam)
+   222			val |= 1 << LPG_EN_RAMP_GEN_SHIFT;
+   223	
+   224		if (en)
+   225			val |= 1 << LPG_EN_LPG_OUT_SHIFT;
+   226	
+   227		rc = qpnp_lpg_masked_write(lpg, REG_LPG_ENABLE_CONTROL, mask, val);
+   228	static int qpnp_lpg_pwm_enable(struct pwm_chip *pwm_chip,
+   229					struct pwm_device *pwm)
+   230	{
+   231		struct qpnp_lpg_channel *lpg;
+   232		int rc = 0;
+   233	
+   234		lpg = pwm_dev_to_qpnp_lpg(pwm_chip, pwm);
+   235		if (lpg == NULL) {
+   236			dev_err(pwm_chip->dev, "lpg not found\n");
+   237			return -ENODEV;
+   238		}
+   239	
+   240		/*
+   241		 * Update PWM_VALUE_SYNC to make sure PWM_VALUE
+   242		 * will be updated everytime before enabling.
+   243		 */
+   244		if (lpg->src_sel == PWM_VALUE) {
+   245			rc = qpnp_lpg_write(lpg, REG_LPG_PWM_SYNC, LPG_PWM_VALUE_SYNC);
+   246			if (rc < 0) {
+   247				dev_err(lpg->chip->dev, "Write LPG_PWM_SYNC failed, rc=%d\n",
+   248						rc);
+   249				return rc;
+   250			}
+   251		}
+   252	
+   253		rc = qpnp_lpg_set_glitch_removal(lpg, true);
+   254		if (rc < 0) {
+   255			dev_err(lpg->chip->dev, "Enable glitch-removal failed, rc=%d\n",
+   256								rc);
+   257			return rc;
+   258		}
+   259	
+   260		rc = qpnp_lpg_pwm_src_enable(lpg, true);
+   261		if (rc < 0)
+   262			dev_err(pwm_chip->dev, "Enable PWM output failed for channel %d, rc=%d\n",
+   263							lpg->lpg_idx, rc);
+   264	
+   265		return rc;
+   266	}
+   267	
+   268	static void qpnp_lpg_pwm_disable(struct pwm_chip *pwm_chip,
+   269					struct pwm_device *pwm)
+   270	{
+   271		struct qpnp_lpg_channel *lpg;
+   272		int rc;
+   273	
+   274		lpg = pwm_dev_to_qpnp_lpg(pwm_chip, pwm);
+   275		if (lpg == NULL) {
+   276			dev_err(pwm_chip->dev, "lpg not found\n");
+   277			return;
+   278		}
+   279	
+   280		rc = qpnp_lpg_pwm_src_enable(lpg, false);
+   281		if (rc < 0) {
+   282			dev_err(pwm_chip->dev, "Disable PWM output failed for channel %d, rc=%d\n",
+   283							lpg->lpg_idx, rc);
+   284			return;
+   285		}
+   286	
+   287		rc = qpnp_lpg_set_glitch_removal(lpg, false);
+   288		if (rc < 0)
+   289			dev_err(lpg->chip->dev, "Disable glitch-removal failed, rc=%d\n",
+   290								rc);
+   291	}
+   292	
+   293	static int qpnp_lpg_pwm_output_types_supported(struct pwm_chip *pwm_chip,
+   294	static int qpnp_lpg_parse_dt(struct qpnp_lpg_chip *chip)
+   295	{
+   296		struct device_node *child;
+   297		struct qpnp_lpg_channel *lpg;
+   298		struct lpg_ramp_config *ramp;
+   299		int rc = 0, i;
+   300		u32 base, length, lpg_chan_id, tmp, max_count;
+   301		const __be32 *addr;
+   302	
+   303		addr = of_get_address(chip->dev->of_node, 0, NULL, NULL);
+   304		if (!addr) {
+   305			dev_err(chip->dev, "Get %s address failed\n", LPG_BASE);
+   306			return -EINVAL;
+   307		}
+   308	
+   309		base = be32_to_cpu(addr[0]);
+   310		rc = of_property_read_u32(chip->dev->of_node, "qcom,num-lpg-channels",
+   311							&chip->num_lpgs);
+   312		if (rc < 0) {
+   313			dev_err(chip->dev, "Failed to get qcom,num-lpg-channels, rc=%d\n",
+   314					rc);
+   315			return rc;
+   316		}
+   317	
+   318		if (chip->num_lpgs == 0) {
+   319			dev_err(chip->dev, "No LPG channels specified\n");
+   320			return -EINVAL;
+   321		}
+   322	
+   323		chip->lpgs = devm_kcalloc(chip->dev, chip->num_lpgs,
+   324				sizeof(*chip->lpgs), GFP_KERNEL);
+   325		if (!chip->lpgs)
+   326			return -ENOMEM;
+   327	
+   328		for (i = 0; i < chip->num_lpgs; i++) {
+   329			chip->lpgs[i].chip = chip;
+   330			chip->lpgs[i].lpg_idx = i;
+   331			chip->lpgs[i].reg_base = base + i * REG_SIZE_PER_LPG;
+   332			chip->lpgs[i].src_sel = PWM_VALUE;
+   333			rc = qpnp_lpg_read(&chip->lpgs[i], REG_LPG_PERPH_SUBTYPE,
+   334					&chip->lpgs[i].subtype);
+   335			if (rc < 0) {
+   336				dev_err(chip->dev, "Read subtype failed, rc=%d\n", rc);
+   337				return rc;
+static int dsi_panel_update_pwm_backlight(struct dsi_panel *panel,
+	u32 bl_lvl)
+{
+	int rc = 0;
+	u32 duty = 0;
+	u32 period_ns = 0;
+	struct dsi_backlight_config *bl;
+
+	if (!panel) {
+		pr_err("Invalid Params\n");
+		return -EINVAL;
+	}
+
+	bl = &panel->bl_config;
+	if (!bl->pwm_bl) {
+		pr_err("pwm device not found\n");
+		return -EINVAL;
+	}
+
+	period_ns = bl->pwm_period_usecs * NSEC_PER_USEC;
+	duty = bl_lvl * period_ns;
+	duty /= bl->bl_max_level;
+
+	rc = pwm_config(bl->pwm_bl, duty, period_ns);
+	if (rc) {
+		pr_err("[%s] failed to change pwm config, rc=%i\n",
+		       panel->name, rc);
+		goto error;
+	}
+
+	if (bl_lvl == 0 && bl->pwm_enabled) {
+		pwm_disable(bl->pwm_bl);
+		bl->pwm_enabled = false;
+		return 0;
+	}
+
+	if (!bl->pwm_enabled) {
+		rc = pwm_enable(bl->pwm_bl);
+		if (rc) {
+			pr_err("[%s] failed to enable pwm, rc=%i\n",
+			       panel->name, rc);
+			goto error;
+		}
+
+		bl->pwm_enabled = true;
+	}
+
+error:
+	return rc;
+}
+
+int dsi_panel_set_backlight(struct dsi_panel *panel, u32 bl_lvl)
+{
+	int rc = 0;
+	struct dsi_backlight_config *bl = &panel->bl_config;
+
+	if (panel->host_config.ext_bridge_num)
+		return 0;
+
+	pr_debug("backlight type:%d lvl:%d\n", bl->type, bl_lvl);
+	switch (bl->type) {
+	case DSI_BACKLIGHT_WLED:
+		rc = backlight_device_set_brightness(bl->raw_bd, bl_lvl);
+		break;
+	case DSI_BACKLIGHT_DCS:
+		rc = dsi_panel_update_backlight(panel, bl_lvl);
+		break;
+	case DSI_BACKLIGHT_EXTERNAL:
+		break;
+	case DSI_BACKLIGHT_PWM:
+		rc = dsi_panel_update_pwm_backlight(panel, bl_lvl);
+		break;
+	default:
+		pr_err("Backlight type(%d) not supported\n", bl->type);
+		rc = -ENOTSUPP;
+	}
+
+	return rc;
+}

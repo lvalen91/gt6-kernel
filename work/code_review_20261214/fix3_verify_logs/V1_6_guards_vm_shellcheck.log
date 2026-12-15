@@ -1,0 +1,56 @@
+== sha256 of the copied scripts
+f14b2b63eaa8f94dd02ad4af024a4aaca89bb16b0939958cffa0d42e82e8832d  check_equal.sh
+3f8e56707670c8654d3b18ec502cd5c77a6abf56caa6c58aaa36d7519e63a9eb  dts_test.sh
+8ddc42fb21bf1756f57e4a45b1c6cd606c9cb35c63a56e8f9e86656a7184f6d1  install_vm.sh
+66796f2f6a5abff418e2aa50c01679b6b67a4409b0dd443f5230f1d4b3e3e3a4  mkpatch_vm.sh
+833737e0c25ab6d584d17cc5f18cd28af20a17e60c1c0b128bfddf851d406cb9  patch_check.sh
+4f56042f0da9b4d86fb72aff57f8617e26e847dac05a6e47d099f157ac5ec802  rebuild.sh
+== shellcheck version: 0.9.0
+SHELLCHECK rebuild.sh exit=0
+BASH-N rebuild.sh exit=0
+SHELLCHECK check_equal.sh exit=0
+BASH-N check_equal.sh exit=0
+SHELLCHECK install_vm.sh exit=0
+BASH-N install_vm.sh exit=0
+SHELLCHECK mkpatch_vm.sh exit=0
+BASH-N mkpatch_vm.sh exit=0
+SHELLCHECK patch_check.sh exit=0
+BASH-N patch_check.sh exit=0
+SHELLCHECK dts_test.sh exit=0
+BASH-N dts_test.sh exit=0
+== shellcheck with the disable directives removed (to see what they hide)
+rebuild.sh:46:35: note: Expressions don't expand in single quotes, use double quotes for that. [SC2016]
+SHELLCHECK-NODIRECTIVE rebuild.sh exit=1
+mkpatch_vm.sh:31:34: note: Double quote to prevent globbing and word splitting. [SC2086]
+mkpatch_vm.sh:31:39: note: Double quote to prevent globbing and word splitting. [SC2086]
+mkpatch_vm.sh:43:12: note: Double quote to prevent globbing and word splitting. [SC2086]
+mkpatch_vm.sh:46:29: note: Double quote to prevent globbing and word splitting. [SC2086]
+mkpatch_vm.sh:46:34: note: Double quote to prevent globbing and word splitting. [SC2086]
+mkpatch_vm.sh:48:19: note: Double quote to prevent globbing and word splitting. [SC2086]
+mkpatch_vm.sh:48:24: note: Double quote to prevent globbing and word splitting. [SC2086]
+SHELLCHECK-NODIRECTIVE mkpatch_vm.sh exit=1
+patch_check.sh:32:35: note: Expressions don't expand in single quotes, use double quotes for that. [SC2016]
+patch_check.sh:34:35: note: Expressions don't expand in single quotes, use double quotes for that. [SC2016]
+SHELLCHECK-NODIRECTIVE patch_check.sh exit=1
+== working-copy status lines of ~/kernel/trees/ack-6.18 before the guard tests: 31
+-- install_vm.sh <src> ~/kernel/trees/ack-6.18
+refused worktree (not below ~/kernel/review/): /home/<VM-USER>/kernel/trees/ack-6.18
+exit=2
+-- install_vm.sh <src> ~/kernel/build-ack618-lt8911
+refused worktree (not below ~/kernel/review/): /home/<VM-USER>/kernel/build-ack618-lt8911
+exit=2
+-- mkpatch_vm.sh ~/kernel/trees/ack-6.18 ...
+refused worktree (not below ~/kernel/review/): /home/<VM-USER>/kernel/trees/ack-6.18
+exit=2 out_patch_created=no
+-- mkpatch_vm.sh on verify4 (all 10 patches applied; paths not in the HEAD state)
+refused: the paths of the patch 0003 are not in the HEAD state
+exit=2 out_patch_created=no
+-- dts_test.sh ~/kernel/trees/ack-6.18 <valid build dir>
+refused path (not below ~/kernel/review/): /home/<VM-USER>/kernel/trees/ack-6.18
+exit=2
+-- dts_test.sh <valid worktree> ~/kernel/build-ack618-lt8911, with mkdir replaced by a stub that prints the call
+STUB-MKDIR-CALLED -p ~/kernel/build-ack618-lt8911/camtest
+refused path (not below ~/kernel/review/): ~/kernel/build-ack618-lt8911
+exit=2
+== working-copy status lines of ~/kernel/trees/ack-6.18 after the guard tests: 31
+== nproc in the VM (rebuild.sh line 50 uses -j$(nproc)): 10

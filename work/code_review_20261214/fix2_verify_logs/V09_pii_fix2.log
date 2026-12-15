@@ -1,0 +1,54 @@
+== 1 VM/host account name (pattern = the VM account name, case-insensitive)
+exit=1
+== 2 emails (all, then other than gt6-port@example.org)
+   1 gt6-port@example.org
+exit=0
+exit(other)=0
+== 3 IPv4 addresses (all distinct)
+07.734.00.00
+exit=0
+== 4 GPS / SSID / BSSID / latitude words
+exit=0
+== 5 MAC-like patterns
+exit=0
+== 6 VIN-like 17-char tokens (A-HJ-NPR-Z0-9, with at least one letter and one digit)
+exit=0
+== 7 person-name markers (Signed-off-by, Author:, Reviewed-by, Co-developed)
+   1  Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+exit=0
+== 8 placeholder count
+<VM-USER> occurrences: 358
+PERSON-REDACTED occurrences: 58
+== direct grep exit codes (0 = match, 1 = no match, 2 = error); root: work/code_review_20261214/fix2
+P1_account_name: grep exit=1 matches=0
+P2_any_email: grep exit=0 matches=1
+P2 distinct emails: gt6-port@example.org 
+P3_ipv4_like: grep exit=0 matches=19
+P3 distinct: 07.734.00.00  (734 > 255: not an IPv4 address)
+fix2/logs/console_sensors_nominal.log:272:[    2.853001] megasas: 07.734.00.00-rc1
+fix2/logs/console_bad2.log:272:[    2.692187] megasas: 07.734.00.00-rc1
+fix2/logs/console_zxw_nominal.log:272:[    2.756549] megasas: 07.734.00.00-rc1
+fix2/logs/console_pm.log:272:[    3.052957] megasas: 07.734.00.00-rc1
+fix2/logs/console_ord_oldcode.log:268:[    2.712882] megasas: 07.734.00.00-rc1
+fix2/logs/console_p14.log:272:[    3.083475] megasas: 07.734.00.00-rc1
+fix2/logs/console_smoke.log:272:[    3.203049] megasas: 07.734.00.00-rc1
+fix2/logs/console_zxw_part2.log:272:[    3.027253] megasas: 07.734.00.00-rc1
+fix2/logs/console_b05e.log:268:[    2.937643] megasas: 07.734.00.00-rc1
+fix2/logs/console_ord.log:268:[    2.727561] megasas: 07.734.00.00-rc1
+fix2/logs/console_b05d.log:272:[    2.844560] megasas: 07.734.00.00-rc1
+fix2/logs/results/zxw_nominal.dmesg:275:[    2.756549] megasas: 07.734.00.00-rc1
+fix2/logs/results/zxw_part2.dmesg:275:[    3.027253] megasas: 07.734.00.00-rc1
+fix2/logs/results/b05e.dmesg:271:[    2.937643] megasas: 07.734.00.00-rc1
+fix2/logs/results/bad2.dmesg:275:[    2.692187] megasas: 07.734.00.00-rc1
+fix2/logs/results/smoke.dmesg:275:[    3.203049] megasas: 07.734.00.00-rc1
+fix2/logs/results/sensors_nominal.dmesg:275:[    2.853001] megasas: 07.734.00.00-rc1
+fix2/logs/results/p14.dmesg:275:[    3.083475] megasas: 07.734.00.00-rc1
+fix2/logs/results/b05d.dmesg:275:[    2.844560] megasas: 07.734.00.00-rc1
+P4_gps_ssid: grep exit=1 matches=0
+P5_mac: grep exit=1 matches=0
+P6_vin17: grep exit=1 matches=0
+P6 tokens: 
+P7_signoff_author: grep exit=0 matches=1
+P7 lines:  Signed-off-by: GT6 Port Maintainer <gt6-port@example.org> 
+P8_home_path: grep exit=1 matches=0
+P8 distinct: 

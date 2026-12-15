@@ -1,0 +1,35 @@
+test id	old result	new result PASS/FAILED/NOT RUN	evidence log:line	command id
+T1.1 V1.8 step = Arabic-Indic digits for 95	exit 0; the script accepts the row as step 95 and writes the C files	PASS: die message "bad device or step in <file> line 2"; exit 1; no traceback; no C file	logs/H01.log:6-8	H01
+T1.2 V1.8 step = superscript two	exit 1 with a Python traceback (ValueError)	PASS: die message "bad device or step"; exit 1; no traceback; no C file	logs/H01.log:9-10	H01
+T1.3 V1.8 step = 9, superscript two, 5	exit 1 with a Python traceback	PASS: die message; exit 1; no traceback	logs/H01.log:11-12	H01
+T1.4 V1.8 step = fullwidth digits for 95	exit 0; the script accepts the row	PASS: die message; exit 1; no traceback	logs/H01.log:13-15	H01
+T1.5 V1.8 control: empty step; step -95	die message; exit 1 (each)	PASS: same result (die message; exit 1)	logs/H01.log:16-19	H01
+T1.6 V1.8 control: ASCII step 95	exit 0; comment "step 95: abc"	PASS: same result	logs/H01.log:20-23	H01
+T2.1 N3 row with 3 columns	die message "bad column count"; exit 1	PASS: same result (die message; exit 1)	logs/H01.log:24-25	H01
+T2.2 N3 row with 5 columns (last column empty)	exit 0; no message; C files written	PASS: die message "bad column count in <file> line 2"; exit 1; no C file	logs/H01.log:26-28	H01
+T2.3 N3 row with 5 columns (last column with text)	exit 0; no message; C files written	PASS: die message; exit 1; no C file	logs/H01.log:29-31	H01
+T2.4 N3 row with 6 columns	exit 0; no message; C files written	PASS: die message; exit 1; no C file	logs/H01.log:32-34	H01
+T2.5 N3 control: blank last line; empty file; header with 5 columns	die message; exit 1 (each)	PASS: same message and exit 1 (each)	logs/H01.log:35-36, :41-44	H01
+T2.6 control: project comment_overrides.tsv; TSV with the header only	exit 0	PASS: exit 0; pr2000.c, lt8918.c and gen_out.tsv byte-equal to the old output (6 x cmp exit 0)	logs/H01.log:2-5, :37-40, :45-52	H01
+T3.1 N1 Kconfig without the menu line (host, fake HOME, plain dir, upstream Kconfig with the menu line renamed)	exit 1 with a Python traceback; worktree not changed	PASS: message "error: no line menu "Video decoders" in <Kconfig>"; exit 1; no traceback; 2 files before and after; sha256 list equal	logs/H01.log:155-164	H01
+T3.2 N1 Kconfig without the menu line (VM, real detached worktree ~/kernel/review/fix6-wt)	exit 1 with a Python traceback; 91764 files, sha256 list equal	PASS: message; exit 1; no traceback; file list and sha256 of 91764 files equal before and after (cmp exit 0)	logs/V01.log:11-23	V01
+T3.3 N1 menu line present, no endmenu after it; empty Kconfig	exit 1 with a Python traceback (each); worktree not changed	PASS: message; exit 1; no traceback; worktree not changed (each)	logs/H01.log:165-184	H01
+T3.4 N1 good run (VM, real worktree at HEAD 58e1a36b)	exit 0; 2 files changed, 4 new files	PASS: exit 0; sha256 of the 6 files and the git diff (71 lines) equal to the old script result; a second run gives "already patched" and the same diff	logs/V01.log:24-58	V01
+T4.1 N2 kernel/review/ (worktree, work dir, both)	exit 0; 3 limactl calls (mkdir, copy, shell); mktemp, tar, cp called	PASS: "refused path (not a sub dir of kernel/review/): kernel/review/"; exit 2; 0 limactl calls; 0 calls of mktemp, tar, cp, mkdir; script tree not changed	logs/H01.log:55-69	H01
+T4.2 N2 kernel/review//wt, kernel/review//d, kernel/review//	exit 0; 3 limactl calls (each)	PASS: refused; exit 2; 0 limactl calls; 0 write command calls (each)	logs/H01.log:70-84	H01
+T4.3 N2 kernel/review/. , kernel/review/wt/.	exit 0; 3 limactl calls (each)	PASS: refused; exit 2; 0 limactl calls; 0 write command calls (each)	logs/H01.log:85-99	H01
+T4.4 N2 kernel/review/x/./y, kernel/review/./	exit 0; 3 limactl calls (each)	PASS: refused; exit 2; 0 limactl calls; 0 write command calls (each)	logs/H01.log:100-114	H01
+T4.5 N2 controls: kernel/review (no slash), a path with .., kernel/trees/, build-ack618-, absolute path, 1 argument	refused; exit 2; 0 limactl calls (each)	PASS: same result (each)	logs/H01.log:115-126	H01
+T4.6 N2 good paths: kernel/review/wt kernel/review/d; with trailing slashes; names wt.x and .d	exit 0; 3 limactl calls (each)	PASS: exit 0; 3 limactl calls (each); the stub log of the good case is equal to the old stub log (cmp exit 0, 15 lines). NOTE: limactl is a stub. A real VM run of patch_check.sh was NOT RUN.	logs/H01.log:127-152	H01
+T5.1 check_equal.sh (generator output against pr2000.c, lt8918.c, gen_out.tsv)	fix5: exit 0	PASS: exit 0; 3 x EQUAL	logs/C01.log:1-6	C01
+T5.2 xcheck.py	fix5: 0 mismatches	PASS: "checked 1953 entries, 0 mismatches"; exit 0	logs/C01.log:7-9	C01
+T5.3 shellcheck 0.9.0 of the 6 scripts (VM; the VM copies have the sha256 of the project files)	fix5: exit 0	PASS: 6 x exit 0	logs/V01.log:59-66; logs/C01.log:24-35	V01
+T5.4 bash -n of the 6 scripts (host bash 3.2.57 and VM bash)	fix5: exit 0	PASS: 6 x exit 0 on the host; 6 x exit 0 in the VM	logs/C01.log:10-16; logs/V01.log:61-66	C01; V01
+T5.5 python3 -I py_compile: gen_cam_tables.py, xcheck.py, embedded Python of install_vm.sh (host Python 3.15.3; VM Python 3.12.3 without xcheck.py)	fix5: exit 0	PASS: exit 0 (each); no __pycache__ dir in the generator dir	logs/C01.log:17-22; logs/V01.log:67-68	C01; V01
+T5.6 shasum -a 256 -c SHA256SUMS.tsv	12 x OK before the changes (logs/X00.log:2-14)	PASS: 12 x OK; exit 0	logs/C01.log:23-37	C01
+T5.7 files that must not change	-	PASS: 9 x cmp exit 0 for the other generator files; pr2000.c and lt8918.c sha256 equal to X00; patch 0003 sha256 a70805d6... equal to the fix5 value	logs/C01.log:38-59; logs/X00.log:15-16	C01
+T6.1 VM state	-	PASS: ACK HEAD 58e1a36b before and after; git status of the ACK tree equal before and after (cmp exit 0, 31 lines); worktree fix6-wt removed; ~/kernel/review holds only tools; the worktree list has 1 line	logs/V01.log:1-7, :69-77; logs/X09.log:1-11	V01; X09
+T6.2 PII scan of the output dir and the generator dir (30 files)	-	PASS: VM account name: grep exit 1 (no match); host user name: grep exit 1; upstream person name: grep exit 1; email addresses: only gt6-port@example.org (grep -v exit 1); home dir paths: grep exit 1; control search for <VM-USER>: grep exit 0	logs/Q01_pii.log:1-13	Q01
+T6.3 real VM run of patch_check.sh, rebuild.sh VM build, dts_test.sh, QEMU tests	-	NOT RUN: not in the task (no kernel source or patch change)	-	-
+T6.4 independent verification agent	-	NOT RUN: this agent did not start one. The parent agent must start it (AGENTS.md section 2).	-	-
+T6.5 unit test	-	NOT RUN: no agent can access the unit	-	-

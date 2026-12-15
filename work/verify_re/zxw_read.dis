@@ -1,0 +1,78 @@
+# zxw_read 0xffffff80088b6c78 0xffffff80088b6da8
+ffffff80088b6c78 <zxw_read>:
+ffffff80088b6c78:      	sub	sp, sp, #0x60
+ffffff80088b6c7c:      	stp	x29, x30, [sp, #0x30]
+ffffff80088b6c80:      	add	x29, sp, #0x30
+ffffff80088b6c84:      	str	x21, [sp, #0x40]
+ffffff80088b6c88:      	stp	x20, x19, [sp, #0x50]
+ffffff80088b6c8c:      	adrp	x8, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80088b6c90:      	adrp	x21, 0xffffff800a2b5000 <hash_table+0x14a0>
+ffffff80088b6c94:      	mov	x19, x1
+ffffff80088b6c98:      	ldr	x8, [x8, #0xf08]
+ffffff80088b6c9c:      	stur	x8, [x29, #-0x8]
+ffffff80088b6ca0:      	ldr	w8, [x21, #0xc94]
+ffffff80088b6ca4:      	cbnz	w8, 0xffffff80088b6d08 <zxw_read+0x90>
+ffffff80088b6ca8:      	mov	x0, sp
+ffffff80088b6cac:      	mov	w1, wzr
+ffffff80088b6cb0:      	bl	0xffffff8008123e48 <init_wait_entry+0x0> <init_wait_entry>
+ffffff80088b6cb4:      	adrp	x0, 0xffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6cb8:      	mov	x1, sp
+ffffff80088b6cbc:      	add	x0, x0, #0xf8
+ffffff80088b6cc0:      	mov	w2, #0x1        // =1
+ffffff80088b6cc4:      	bl	0xffffff8008123ec8 <prepare_to_wait_event+0x0> <prepare_to_wait_event>
+ffffff80088b6cc8:      	ldr	w8, [x21, #0xc94]
+ffffff80088b6ccc:      	cbnz	w8, 0xffffff80088b6cf8 <zxw_read+0x80>
+ffffff80088b6cd0:      	adrp	x20, 0xffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6cd4:      	add	x20, x20, #0xf8
+ffffff80088b6cd8:      	cbnz	x0, 0xffffff80088b6d08 <zxw_read+0x90>
+ffffff80088b6cdc:      	bl	0xffffff80091f00c8 <schedule+0x0> <schedule>
+ffffff80088b6ce0:      	mov	x1, sp
+ffffff80088b6ce4:      	mov	x0, x20
+ffffff80088b6ce8:      	mov	w2, #0x1        // =1
+ffffff80088b6cec:      	bl	0xffffff8008123ec8 <prepare_to_wait_event+0x0> <prepare_to_wait_event>
+ffffff80088b6cf0:      	ldr	w8, [x21, #0xc94]
+ffffff80088b6cf4:      	cbz	w8, 0xffffff80088b6cd8 <zxw_read+0x60>
+ffffff80088b6cf8:      	adrp	x0, 0xffffff800a0f7000 <qpnp_misc_driver+0x50>
+ffffff80088b6cfc:      	mov	x1, sp
+ffffff80088b6d00:      	add	x0, x0, #0xf8
+ffffff80088b6d04:      	bl	0xffffff8008124150 <finish_wait+0x0> <finish_wait>
+ffffff80088b6d08:      	mrs	x8, SP_EL0
+ffffff80088b6d0c:      	ldrb	w11, [x8, #0x6e]
+ffffff80088b6d10:      	ldr	x10, [x8, #0x40]
+ffffff80088b6d14:      	lsl	x9, x19, #8
+ffffff80088b6d18:      	tbnz	w11, #0x5, 0xffffff80088b6d28 <zxw_read+0xb0>
+ffffff80088b6d1c:      	ldr	x12, [x8]
+ffffff80088b6d20:      	mov	x11, x19
+ffffff80088b6d24:      	tbz	w12, #0x18, 0xffffff80088b6d2c <zxw_read+0xb4>
+ffffff80088b6d28:      	and	x11, x19, x9, asr #8
+ffffff80088b6d2c:      	adds	x11, x11, #0x4
+ffffff80088b6d30:      	csel	x10, xzr, x10, hi
+ffffff80088b6d34:      	csinv	x11, x11, xzr, lo
+ffffff80088b6d38:      	sbcs	xzr, x11, x10
+ffffff80088b6d3c:      	cset	x11, ls
+ffffff80088b6d40:      	cbz	x11, 0xffffff80088b6d6c <zxw_read+0xf4>
+ffffff80088b6d44:      	adrp	x1, 0xffffff800a2b5000 <hash_table+0x14a0>
+ffffff80088b6d48:      	mov	w2, #0x4        // =4
+ffffff80088b6d4c:      	add	x1, x1, #0xc98
+ffffff80088b6d50:      	ldr	x8, [x8, #0x40]
+ffffff80088b6d54:      	and	x9, x19, x9, asr #8
+ffffff80088b6d58:      	bics	xzr, x9, x8
+ffffff80088b6d5c:      	csel	x0, x19, xzr, eq
+ffffff80088b6d60:      	csdb
+ffffff80088b6d64:      	bl	0xffffff80091d4400 <__arch_copy_to_user+0x0> <__arch_copy_to_user>
+ffffff80088b6d68:      	cbz	w0, 0xffffff80088b6d74 <zxw_read+0xfc>
+ffffff80088b6d6c:      	mov	x0, xzr
+ffffff80088b6d70:      	b	0xffffff80088b6d7c <zxw_read+0x104> <zxw_read+0x104>
+ffffff80088b6d74:      	mov	w0, #0x4        // =4
+ffffff80088b6d78:      	str	wzr, [x21, #0xc94]
+ffffff80088b6d7c:      	adrp	x9, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff80088b6d80:      	ldur	x8, [x29, #-0x8]
+ffffff80088b6d84:      	ldr	x9, [x9, #0xf08]
+ffffff80088b6d88:      	cmp	x9, x8
+ffffff80088b6d8c:      	b.ne	0xffffff80088b6da4 <zxw_read+0x12c>
+ffffff80088b6d90:      	ldp	x20, x19, [sp, #0x50]
+ffffff80088b6d94:      	ldr	x21, [sp, #0x40]
+ffffff80088b6d98:      	ldp	x29, x30, [sp, #0x30]
+ffffff80088b6d9c:      	add	sp, sp, #0x60
+ffffff80088b6da0:      	ret
+ffffff80088b6da4:      	bl	0xffffff80080bd628 <__stack_chk_fail+0x0> <__stack_chk_fail>

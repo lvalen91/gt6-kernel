@@ -1,0 +1,36 @@
+ffffff8008cdbd40: sub      sp, sp, #0x90                            
+ffffff8008cdbd44: stp      x29, x30, [sp, #0x80]                    
+ffffff8008cdbd48: add      x29, sp, #0x80                           
+ffffff8008cdbd4c: adrp     x8, #0xffffff800a00d000                  
+ffffff8008cdbd50: mov      w9, #1                                   
+ffffff8008cdbd54: add      x3, sp, #0x20                            
+ffffff8008cdbd58: mov      x4, sp                                   
+ffffff8008cdbd5c: mov      w2, #7                                   
+ffffff8008cdbd60: ldr      x8, [x8, #0xf08]                         
+ffffff8008cdbd64: stur     x8, [x29, #-8]                           
+ffffff8008cdbd68: mov      w8, w1                                   
+ffffff8008cdbd6c: mov      w1, #2                                   
+ffffff8008cdbd70: stp      xzr, xzr, [sp, #0x68]                    
+ffffff8008cdbd74: stp      xzr, xzr, [sp, #0x58]                    
+ffffff8008cdbd78: stp      xzr, xzr, [sp, #0x48]                    
+ffffff8008cdbd7c: stp      xzr, xzr, [sp, #0x38]                    
+ffffff8008cdbd80: stp      xzr, xzr, [sp, #0x28]                    
+ffffff8008cdbd84: stp      xzr, x8, [sp, #0x20]                     
+ffffff8008cdbd88: str      w9, [sp, #0x20]                          
+ffffff8008cdbd8c: bl       #0xffffff8008cdb910                      ; qcom_scm_call+0x0
+ffffff8008cdbd90: ldr      x9, [sp, #8]                             
+ffffff8008cdbd94: adrp     x11, #0xffffff800a00d000                 
+ffffff8008cdbd98: ldur     x10, [x29, #-8]                          
+ffffff8008cdbd9c: cmp      w0, #0                                   
+ffffff8008cdbda0: cset     w8, eq                                   
+ffffff8008cdbda4: ldr      x11, [x11, #0xf08]                       
+ffffff8008cdbda8: cmp      x9, #0                                   
+ffffff8008cdbdac: cset     w9, ne                                   
+ffffff8008cdbdb0: cmp      x11, x10                                 
+ffffff8008cdbdb4: b.ne     #0xffffff8008cdbdc8                      
+ffffff8008cdbdb8: ldp      x29, x30, [sp, #0x80]                    
+ffffff8008cdbdbc: and      w0, w8, w9                               
+ffffff8008cdbdc0: add      sp, sp, #0x90                            
+ffffff8008cdbdc4: ret                                               
+ffffff8008cdbdc8: bl       #0xffffff80080bd628                      ; __stack_chk_fail+0x0
+ffffff8008cdbdcc: nop                                               

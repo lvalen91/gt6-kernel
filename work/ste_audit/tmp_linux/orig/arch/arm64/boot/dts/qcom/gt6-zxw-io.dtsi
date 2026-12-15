@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * GT6-CAR head unit (SM6125): zxw_io board helper and touchscreen
+ * controllers.
+ *
+ * Include this file from the board .dts after sm6125.dtsi.
+ *
+ * The zxw_io GPIO specifiers are copied from the vendor device tree
+ * (flags cell 1 = GPIO_ACTIVE_LOW). The zxw-io driver uses raw values and
+ * does not use the flags, as the vendor driver.
+ *
+ * Touchscreen: the vendor kernel probes either a Goodix GT9xx at 0x14 or a
+ * FocalTech controller at 0x38 on the same bus, with the same interrupt
+ * (TLMM 88) and reset (TLMM 87) lines. The "TouchType" key of the
+ * "zxw.config_addr=" boot argument selects the controller (1: Goodix,
+ * 2: FocalTech). Enable one controller node only, because both nodes use
+ * the same GPIOs.
+ */
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+/ {
+	zxw_io: zxw-io {
+		compatible = "zxw,zxw_io";
+		led-blink-gpio = <&tlmm 86 GPIO_ACTIVE_LOW>;
+		camera2-reset-gpio = <&tlmm 48 GPIO_ACTIVE_LOW>;
+		/* Function unknown: hub reset or USB data path switch */
+		usb-hub-switch = <&tlmm 124 GPIO_ACTIVE_LOW>;
+		wakeup_status_gpio = <&tlmm 89 GPIO_ACTIVE_LOW>;
+		usb_power_gpio = <&tlmm 92 GPIO_ACTIVE_LOW>;
+		zxw,touchscreen = <&gt9xx_ts>, <&fts_ts>;
+	};
+};
+
+&qupv3_id_0 {
+	status = "okay";
+};
+
+/* Vendor: qupv3_se2_i2c, "qcom,clk-freq-out" = 100 kHz */
+&i2c2 {
+	clock-frequency = <100000>;
+	status = "okay";
+
+	/*
+	 * Vendor node: "goodix,gt9xx", max-x 1536, max-y 2048. The upstream
+	 * goodix driver reads the product ID from the chip, so the exact
+	 * GT9xx variant does not have to match the compatible.
+	 */
+	gt9xx_ts: touchscreen@14 {
+		compatible = "goodix,gt911";
+		reg = <0x14>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <88 IRQ_TYPE_LEVEL_LOW>;
+		/* The goodix driver drives these lines with physical levels */
+		irq-gpios = <&tlmm 88 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&tlmm 87 GPIO_ACTIVE_HIGH>;
+		pinctrl-0 = <&gt6_ts_default>;
+		pinctrl-names = "default";
+	};
+
+	/*
+	 * Vendor node: "focaltech,fts", display-coords 0 0 1199 1919,
+	 * max-touch-number 5. The chip model is UNKNOWN, so the match with a
+	 * compatible of the upstream edt-ft5x06 driver is not proven.
+	 */
+	fts_ts: touchscreen@38 {
+		compatible = "focaltech,ft5426";
+		reg = <0x38>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <88 IRQ_TYPE_EDGE_FALLING>;
+		reset-gpios = <&tlmm 87 GPIO_ACTIVE_LOW>;
+		touchscreen-size-x = <1200>;
+		touchscreen-size-y = <1920>;
+		pinctrl-0 = <&gt6_ts_default>;
+		pinctrl-names = "default";
+		status = "disabled";
+	};
+};
+
+&tlmm {
+	/* Vendor state "gt9xx_gpios" */
+	gt6_ts_default: gt6-ts-default-state {
+		pins = "gpio87", "gpio88";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-up;
+	};
+};

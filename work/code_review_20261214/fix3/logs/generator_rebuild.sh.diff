@@ -1,0 +1,64 @@
+2,8c2,56
+< # regenerate, install into the VM tree, build W=1; $1 = log suffix
+< W=/private/tmp/claude-501/-Users-<HOST-USER>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/work_cam_drv
+< P=/Volumes/stuff/projects/GT6_capture_20261209/software/re_drivers
+< O=$P/linux-6.18/drivers/media/i2c
+< cd $W && python3 -I gen_cam_tables.py $P pr2000.c.in $O/pr2000.c lt8918.c.in $O/lt8918.c > gen_out.tsv || exit 1
+< limactl shell gt6-dev -- bash -s < $W/install_vm.sh > /dev/null || exit 1
+< limactl shell gt6-dev -- bash -lc "B=~/kernel/build-ack618-lt8911; cd ~/kernel/trees/ack-6.18; make O=\$B ARCH=arm64 LLVM=1 -j10 W=1 drivers/media/i2c/pr2000.o drivers/media/i2c/lt8918.o > \$B/cam_build_$1.log 2>&1; echo exit=\$?; grep -c 'warning:' \$B/cam_build_$1.log; grep -A3 'warning:\|error:' \$B/cam_build_$1.log | head -60"
+---
+> # Make pr2000.c and lt8918.c again from the templates and the RE tables.
+> #
+> # usage: rebuild.sh <out dir>
+> #        rebuild.sh --install
+> #        rebuild.sh <out dir>|--install <VM worktree> <VM build dir> [log suffix]
+> #
+> # <out dir>: the script writes pr2000.c, lt8918.c and gen_out.tsv into it.
+> # --install: the script writes pr2000.c and lt8918.c into
+> #   linux-6.18/drivers/media/i2c/ and gen_out.tsv into the generator dir.
+> # <VM worktree>, <VM build dir>: paths in the Lima VM gt6-dev, relative to
+> #   the VM home dir. Each path must start with kernel/review/.
+> #   The worktree must have the patches 0001-0003 applied.
+> #   The build dir must have a .config with VIDEO_PR2000 and VIDEO_LT8918.
+> #   The script copies the two C files into the worktree. Then it builds the
+> #   two objects with W=1 and writes cam_build_<suffix>.log into the build dir.
+> #
+> # The script does not write into ~/kernel/trees/ack-6.18.
+> # The script does not build in ~/kernel/build-ack618-*.
+> set -euo pipefail
+> G=$(cd "$(dirname "$0")" && pwd)
+> I2C=$(dirname "$G")
+> RE=$(cd "$G/../../../../../re" && pwd)
+> [ $# -ge 1 ] || { sed -n '2,6p' "$0"; exit 2; }
+> W=${2:-}; B=${3:-}; SFX=${4:-run}
+> if [ $# -ge 3 ]; then
+> 	# Examine the VM paths before the script writes a file.
+> 	for p in "$W" "$B"; do
+> 		case $p in
+> 		*..*|*build-ack618-*|kernel/trees/*) echo "refused path: $p" >&2; exit 2;;
+> 		kernel/review/*) ;;
+> 		*) echo "refused path (not below kernel/review/): $p" >&2; exit 2;;
+> 		esac
+> 	done
+> fi
+> if [ "$1" = "--install" ]; then
+> 	O=$I2C; T=$G
+> else
+> 	mkdir -p "$1"; O=$(cd "$1" && pwd); T=$O
+> fi
+> python3 -I "$G/gen_cam_tables.py" "$RE" "$G/pr2000.c.in" "$O/pr2000.c" \
+> 	"$G/lt8918.c.in" "$O/lt8918.c" > "$T/gen_out.tsv"
+> echo "generated: $O/pr2000.c $O/lt8918.c $T/gen_out.tsv"
+> [ $# -ge 3 ] || exit 0
+> limactl copy "$O/pr2000.c" "$O/lt8918.c" "gt6-dev:$W/drivers/media/i2c/"
+> # shellcheck disable=SC2016 # The VM shell expands the variables.
+> limactl shell gt6-dev -- bash -lc '
+> W=$HOME/$1; B=$HOME/$2; L=$B/cam_build_$3.log
+> cd "$W" || exit 1
+> make O="$B" ARCH=arm64 LLVM=1 -j"$(nproc)" W=1 \
+> 	drivers/media/i2c/pr2000.o drivers/media/i2c/lt8918.o > "$L" 2>&1
+> rc=$?
+> echo "exit=$rc"
+> echo "warning_lines=$(grep -c "warning:" "$L")"
+> grep -A3 "warning:\|error:" "$L" | head -60
+> exit $rc' rebuild "$W" "$B" "$SFX"

@@ -1,0 +1,97 @@
+=== O1 old copy work/work_cam_drv/gen_cam_tables.py with the current re/ (output in <SCRATCH>/oc)
+exit=0
+230:	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode else 0x0c */
+=== O2 pre-STE original (work/ste_audit/tmp_linux/orig/drivers/media/i2c/lt8918.c:230)
+	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode else 0x0c */
+=== O3 diff old-copy output vs pre-STE original lt8918.c
+diff exit=0
+=== O4 diff old-copy output vs the project lt8918.c
+5,11c5,11
+<  * The register programming is a copy of the vendor software of the GT6-CAR
+<  * head unit (QCM6125): the "zxw_lt8918" kernel glue (kernel 4.14,
+<  * vmlinux54.elf, vdInit_LT8918L_State() and its helpers) and the
+<  * libais_lt8918.so camera backend. The meaning of most registers is not
+<  * known. The sequences are generated from the reverse-engineering data,
+<  * see design_trace.tsv. Addresses in comments are vmlinux54.elf addresses,
+<  * "AIS" refers to lib64/libais_lt8918.so, "step N" is a row of
+---
+>  * The register values are a copy of the vendor software of the GT6-CAR
+>  * head unit (QCM6125). The sources are the "zxw_lt8918" kernel glue (kernel
+>  * 4.14, vmlinux54.elf, vdInit_LT8918L_State() and its helpers) and the
+>  * libais_lt8918.so camera backend. The function of most registers is not
+>  * known. A script makes the sequences from the reverse-engineering data
+>  * (refer to design_trace.tsv). Addresses in comments are vmlinux54.elf
+>  * addresses. "AIS" is lib64/libais_lt8918.so. "step N" is a row of
+14,16c14,16
+<  * Only the default input timing of the vendor kernel (800x480) is
+<  * supported. The parallel source is not modelled; the subdev has a single
+<  * CSI-2 source pad.
+---
+>  * The driver supports only the default input timing of the vendor kernel
+>  * (800x480). The driver does not model the parallel source. The subdev has
+>  * one CSI-2 source pad.
+230c230
+< 	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode else 0x0c */
+---
+> 	LT8918_C(0x33, 95),	/* step 95: 0x10 pattern mode, 0x0c normal */
+777,778c777,779
+<  * the video check: no pixel clock or no active size means no signal.
+<  * While streaming, the result of the stream start is used.
+---
+>  * the video check. If there is no pixel clock or no active size, there is
+>  * no signal. During streaming, the driver uses the result of the stream
+>  * start.
+884c885
+< 		/* Applied at the next stream start, as FlagNormalMode */
+---
+> 		/* The driver applies the value at the next stream start, as FlagNormalMode */
+1086c1087
+< 	/* camss looks for MEDIA_ENT_F_CAM_SENSOR to get the link frequency */
+---
+> 	/* camss gets the link frequency from a MEDIA_ENT_F_CAM_SENSOR entity */
+1143,1144c1144,1168
+< static DEFINE_RUNTIME_DEV_PM_OPS(lt8918_pm_ops, lt8918_power_off,
+< 				 lt8918_power_on, NULL);
+---
+> /*
+>  * System resume, second part. The PM core calls this function after the
+>  * resume callbacks of all devices. If a stream is active, run the stream
+>  * start sequence again.
+>  *
+>  * A reset removes the register values of the chip. If the node has a
+>  * reset-gpios property, lt8918_power_on() pulses the reset line at system
+>  * resume. The GT6 board node has no reset-gpios property. On that board, the
+>  * zxw-io driver holds the reset line of the chip (camera2-reset-gpio) low
+>  * during system suspend. The resume callback of zxw-io releases the line.
+>  *
+>  * No device link sets the resume order of this device and zxw-io. Thus the
+>  * stream start sequence does not run in the resume callback of this driver.
+>  *
+>  * The PM core also calls this function when a system suspend stops before
+>  * the suspend callback of this device. Two conditions are possible. If zxw-io
+>  * did not suspend, the chip has its register values. Then the sequence runs
+>  * as at a second stream start. If zxw-io suspended, the reset line was low
+>  * and the chip has no register values. Then the sequence is necessary.
+>  */
+> static void lt8918_complete(struct device *dev)
+> {
+> 	struct v4l2_subdev *sd = dev_get_drvdata(dev);
+> 	struct lt8918 *lt = to_lt8918(sd);
+> 	int ret;
+1145a1170,1184
+> 	mutex_lock(&lt->lock);
+> 	if (lt->streaming) {
+> 		ret = lt8918_start(lt);
+> 		if (ret)
+> 			dev_err(dev, "failed to restart streaming: %d\n", ret);
+> 	}
+> 	mutex_unlock(&lt->lock);
+> }
+> 
+> static const struct dev_pm_ops lt8918_pm_ops = {
+> 	.complete = pm_sleep_ptr(lt8918_complete),
+> 	SYSTEM_SLEEP_PM_OPS(pm_runtime_force_suspend, pm_runtime_force_resume)
+> 	RUNTIME_PM_OPS(lt8918_power_off, lt8918_power_on, NULL)
+> };
+> 
+diff exit=1

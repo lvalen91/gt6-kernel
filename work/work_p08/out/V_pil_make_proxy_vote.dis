@@ -1,0 +1,74 @@
+ffffff80085f7050: stp      x29, x30, [sp, #-0x30]!                  
+ffffff80085f7054: stp      x22, x21, [sp, #0x10]                    
+ffffff80085f7058: mov      x29, sp                                  
+ffffff80085f705c: stp      x20, x19, [sp, #0x20]                    
+ffffff80085f7060: ldrb     w8, [x0, #0x294]                         
+ffffff80085f7064: cbz      w8, #0xffffff80085f7080                  
+ffffff80085f7068: mov      w19, wzr                                 
+ffffff80085f706c: mov      w0, w19                                  
+ffffff80085f7070: ldp      x20, x19, [sp, #0x20]                    
+ffffff80085f7074: ldp      x22, x21, [sp, #0x10]                    
+ffffff80085f7078: ldp      x29, x30, [sp], #0x30                    
+ffffff80085f707c: ret                                               
+ffffff80085f7080: sub      x20, x0, #0x98                           
+ffffff80085f7084: mov      x21, x0                                  
+ffffff80085f7088: ldr      w0, [x20, #0x4c]                         
+ffffff80085f708c: cbz      w0, #0xffffff80085f70b8                  
+ffffff80085f7090: mov      w1, #1                                   
+ffffff80085f7094: bl       #0xffffff80085f85b0                      ; msm_bus_scale_client_update_request+0x0
+ffffff80085f7098: cbz      w0, #0xffffff80085f70c0                  
+ffffff80085f709c: mov      w19, w0                                  
+ffffff80085f70a0: ldr      x0, [x21, #0x10]                         
+ffffff80085f70a4: adrp     x1, #0xffffff8009952000                  
+ffffff80085f70a8: mov      w2, w19                                  
+ffffff80085f70ac: add      x1, x1, #0x975                           ; =0xffffff8009952975 'bandwidth request failed(rc:%d)\n'
+ffffff80085f70b0: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff80085f70b4: b        #0xffffff80085f706c                      ; pil_make_proxy_vote+0x1c
+ffffff80085f70b8: ldrb     w8, [x20, #0x50]                         
+ffffff80085f70bc: cbnz     w8, #0xffffff80085f715c                  
+ffffff80085f70c0: ldr      x1, [x21, #0x10]                         
+ffffff80085f70c4: mov      x0, x20                                  
+ffffff80085f70c8: ldur     x2, [x21, #-0x90]                        
+ffffff80085f70cc: mov      w4, wzr                                  
+ffffff80085f70d0: ldur     w3, [x21, #-0x74]                        
+ffffff80085f70d4: bl       #0xffffff80085f7998                      ; enable_regulators+0x0
+ffffff80085f70d8: mov      w19, w0                                  
+ffffff80085f70dc: cbnz     w0, #0xffffff80085f706c                  
+ffffff80085f70e0: ldr      x0, [x21, #0x10]                         
+ffffff80085f70e4: ldur     x1, [x21, #-0x80]                        
+ffffff80085f70e8: ldur     w2, [x21, #-0x6c]                        
+ffffff80085f70ec: bl       #0xffffff80085f7c00                      ; prepare_enable_clocks+0x0
+ffffff80085f70f0: mov      w19, w0                                  
+ffffff80085f70f4: cbz      w0, #0xffffff80085f706c                  
+ffffff80085f70f8: ldr      w21, [x20, #0x24]                        
+ffffff80085f70fc: cmp      w21, #1                                  
+ffffff80085f7100: b.lt     #0xffffff80085f706c                      
+ffffff80085f7104: ldr      x20, [x20, #8]                           
+ffffff80085f7108: mov      x22, xzr                                 
+ffffff80085f710c: b        #0xffffff80085f7124                      ; pil_make_proxy_vote+0xd4
+ffffff80085f7110: ldr      x0, [x20], #0x10                         
+ffffff80085f7114: bl       #0xffffff800861f888                      ; regulator_disable+0x0
+ffffff80085f7118: add      x22, x22, #1                             
+ffffff80085f711c: cmp      x22, x21                                 
+ffffff80085f7120: b.eq     #0xffffff80085f706c                      
+ffffff80085f7124: ldr      w8, [x20, #8]                            
+ffffff80085f7128: cmp      w8, #1                                   
+ffffff80085f712c: b.lt     #0xffffff80085f7140                      
+ffffff80085f7130: ldr      x0, [x20]                                
+ffffff80085f7134: mov      w1, wzr                                  
+ffffff80085f7138: mov      w2, #0x7fffffff                          
+ffffff80085f713c: bl       #0xffffff8008620178                      ; regulator_set_voltage+0x0
+ffffff80085f7140: ldr      w8, [x20, #0xc]                          
+ffffff80085f7144: cmp      w8, #1                                   
+ffffff80085f7148: b.lt     #0xffffff80085f7110                      
+ffffff80085f714c: ldr      x0, [x20]                                
+ffffff80085f7150: mov      w1, wzr                                  
+ffffff80085f7154: bl       #0xffffff8008621618                      ; regulator_set_load+0x0
+ffffff80085f7158: b        #0xffffff80085f7110                      ; pil_make_proxy_vote+0xc0
+ffffff80085f715c: ldr      x1, [x20, #0x180]                        
+ffffff80085f7160: adrp     x0, #0xffffff8009952000                  
+ffffff80085f7164: add      x0, x0, #0x996                           ; =0xffffff8009952996 'Bus scaling not set up for %s!\n'
+ffffff80085f7168: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085f716c: brk      #0x800                                   
+ffffff80085f7170: b        #0xffffff80085f70c0                      ; pil_make_proxy_vote+0x70
+ffffff80085f7174: nop                                               

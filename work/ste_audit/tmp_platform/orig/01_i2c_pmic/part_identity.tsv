@@ -1,0 +1,15 @@
+claim	label	evidence	command_id
+The part at I2C 0-0008/0-0009 is a Qualcomm PM8008 (I2C companion LDO PMIC, 7 LDOs, 2 GPIOs).	RAW + RUNTIME	DT node names/labels pm8008_8, pm8008_9 (inputs/base_dtb0.dts:5565, 5608); revid boot line "PMIC@SID0: PM8008 v1.0 options: 0, 0, 0, 0" (captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:504, sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7; same line in captures/aucar_runtime/field_slotA_20261210_133352/dmesg.txt:504, sha256 1bf25e49d551802a1bdbc3d3e2ba823b8ea369578bc116fc5f151acf6193ae98)	C02 C45 C46
+The dmesg build matches the analysed kernel: "Linux version 4.14.190-perf ... #54 SMP PREEMPT Tue Jan 13 17:26:28 CST 2026".	RUNTIME	captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:4	C45
+Revision of the part is v1.0 (major 1, minor 0).	RUNTIME	same dmesg line :504	C45
+The revid driver name table maps subtype index 0x2c to "PM8008" and 0x2d to "PM6125"; no other index maps to "PM8008".	RAW	vmlinux pmic_names VA 0xffffff8009618240 (file off 0x1598480); entry 0x2c at VA 0xffffff80096183a0 (off 0x15985e0) -> RELA target 0xffffff8009a726b9 (off 0x19f28f9) "PM8008"; vmlinux sha256 677aef07...1c04	C21 C43
+The PMIC_SUBTYPE register (0x0105 on 0-0008) held 0x2c at boot.	INFERENCE	derived from the revid name "PM8008" printed from pmic_names[subtype] (C21) and the dmesg line (C45); no direct register dump of 0x0105 exists	C21 C45
+The DT gives no PMIC subtype value. The revid node holds only compatible and reg.	RAW	inputs/base_dtb0.dts:5585-5588	C02
+The revid driver bound to the PM8008 revid node.	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/26_bound_drivers.txt:142 (sha256 7f2b030f...81f8): "qcom,qpnp-revid -> ... 4a84000.i2c:qcom,pm8008@8:qcom,revid@100"	C23 C24
+The runtime regmap dumps of 0-0008 and 0-0009 do not include the REVID peripheral. They show only registers 0x0000-0x0027, all 0x00 (dump truncated by head -40).	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/11_i2c_regmap.txt:3-84 (sha256 75522d98...e8b5)	C24
+Both I2C clients bind to driver i2c_pmic and show as UU in i2cdetect on bus 0.	RUNTIME	09_i2c_buses.txt:15-16 (sha256 addac588...f6b5); 10_i2cdetect_all.txt:5 (sha256 add792d3...b335)	C23 C24
+i2c_pmic probe reported success twice (one per client).	RUNTIME	14_dmesg.txt:505 and :511	C46
+i2c_pmic regmap uses 16-bit register addresses and 8-bit values; max_register 0xffff.	RAW (bits) / INFERENCE (struct field offsets of 4.14 regmap_config)	i2c_pmic_regmap_config VA 0xffffff800a0f75a8: +0x08=0x10, +0x14=0x08, +0x64=0xffff	C37 C38
+The part is not PMI632, PM6125, SMB1355 or another SPMI PMIC. SPMI bus shows only pm6125@0 and pm6125@1.	RUNTIME	07_spmi_pmic.txt:4-9 (sha256 cd2db8bc...839b)	C23
+The PM6125 at SPMI SID0 is a separate part: "PMIC@SID0: PM6125 v1.1".	RUNTIME	14_dmesg.txt:239	C46
+Hardware reset voltages read back at boot: L2 1200000 uV, L5 1800000 uV, L6 2800000 uV, L7 2800000 uV (kernel then forces DT ranges). L1, L3, L4 boot values were in range (no message).	RUNTIME	14_dmesg.txt:506-509	C46

@@ -1,0 +1,138 @@
+ffffff8008601700: sub      sp, sp, #0xd0                            
+ffffff8008601704: stp      x29, x30, [sp, #0x80]                    
+ffffff8008601708: add      x29, sp, #0x80                           
+ffffff800860170c: str      x25, [sp, #0x90]                         
+ffffff8008601710: stp      x24, x23, [sp, #0xa0]                    
+ffffff8008601714: stp      x22, x21, [sp, #0xb0]                    
+ffffff8008601718: stp      x20, x19, [sp, #0xc0]                    
+ffffff800860171c: adrp     x8, #0xffffff800a00d000                  
+ffffff8008601720: ldr      x8, [x8, #0xf08]                         
+ffffff8008601724: stur     x8, [x29, #-8]                           
+ffffff8008601728: stp      xzr, xzr, [sp, #0x60]                    
+ffffff800860172c: stp      xzr, xzr, [sp, #0x50]                    
+ffffff8008601730: ldr      x23, [x0]                                
+ffffff8008601734: str      wzr, [sp, #0x70]                         
+ffffff8008601738: stp      xzr, xzr, [sp, #0x40]                    
+ffffff800860173c: stp      xzr, xzr, [sp, #0x30]                    
+ffffff8008601740: cbz      x23, #0xffffff80086018e4                 
+ffffff8008601744: mov      x19, x1                                  
+ffffff8008601748: ldr      w1, [x23, #0x18]                         
+ffffff800860174c: cbz      w1, #0xffffff80086018e4                  
+ffffff8008601750: ldr      w8, [x23, #0x28]                         
+ffffff8008601754: cmp      w8, #1                                   
+ffffff8008601758: b.ne     #0xffffff80086018e4                      
+ffffff800860175c: ldr      x0, [x0, #0x60]                          
+ffffff8008601760: mov      w20, w4                                  
+ffffff8008601764: bl       #0xffffff80085fc590                      ; msm_bus_div64+0x0
+ffffff8008601768: ldr      x8, [x23, #0x20]                         
+ffffff800860176c: cbz      x8, #0xffffff80086018e4                  
+ffffff8008601770: ldr      x8, [x23, #0x80]                         
+ffffff8008601774: mov      x21, x0                                  
+ffffff8008601778: ldr      w22, [x23, #8]                           
+ffffff800860177c: add      x8, x8, x0                               
+ffffff8008601780: str      x8, [sp]                                 
+ffffff8008601784: adrp     x8, #0xffffff800a1d0000                  
+ffffff8008601788: add      x8, x8, #0xad8                           ; =0xffffff800a1d0ad8 __tracepoint_bus_bimc_config_limiter+0x0
+ffffff800860178c: ldr      w9, [x8, #8]                             
+ffffff8008601790: cmp      w9, #1                                   
+ffffff8008601794: b.lt     #0xffffff8008601818                      
+ffffff8008601798: adrp     x10, #0xffffff8009ce2000                 
+ffffff800860179c: mrs      x9, tpidr_el1                            
+ffffff80086017a0: add      x10, x10, #0x18                          ; =0xffffff8009ce2018 cpu_number+0x0
+ffffff80086017a4: adrp     x11, #0xffffff800a00d000                 
+ffffff80086017a8: ldr      w9, [x9, x10]                            
+ffffff80086017ac: add      x11, x11, #0xf40                         ; =0xffffff800a00df40 __cpu_online_mask+0x0
+ffffff80086017b0: add      w10, w9, #0x3f                           
+ffffff80086017b4: cmp      w9, #0                                   
+ffffff80086017b8: csel     w10, w10, w9, lt                         
+ffffff80086017bc: asr      w10, w10, #6                             
+ffffff80086017c0: ldr      x10, [x11, w10, sxtw #3]                 
+ffffff80086017c4: lsr      x9, x10, x9                              
+ffffff80086017c8: tbz      w9, #0, #0xffffff8008601818              
+ffffff80086017cc: mrs      x24, sp_el0                              
+ffffff80086017d0: ldr      w9, [x24, #0x50]                         
+ffffff80086017d4: add      w9, w9, #1                               
+ffffff80086017d8: str      w9, [x24, #0x50]                         
+ffffff80086017dc: ldr      x25, [x8, #0x20]                         
+ffffff80086017e0: cbz      x25, #0xffffff8008601800                 
+ffffff80086017e4: ldr      x8, [x25], #0x18                         
+ffffff80086017e8: ldur     x0, [x25, #-0x10]                        
+ffffff80086017ec: mov      w1, w22                                  
+ffffff80086017f0: mov      x2, x21                                  
+ffffff80086017f4: blr      x8                                       
+ffffff80086017f8: ldr      x8, [x25], #0x18                         
+ffffff80086017fc: cbnz     x8, #0xffffff80086017e8                  
+ffffff8008601800: ldr      w8, [x24, #0x50]                         
+ffffff8008601804: subs     w8, w8, #1                               
+ffffff8008601808: str      w8, [x24, #0x50]                         
+ffffff800860180c: b.ne     #0xffffff8008601818                      
+ffffff8008601810: ldr      x8, [x24]                                
+ffffff8008601814: tbnz     w8, #1, #0xffffff8008601918              
+ffffff8008601818: ldp      w8, w9, [x23, #0x48]                     
+ffffff800860181c: mov      w10, #0x1388                             
+ffffff8008601820: cmp      w8, #0                                   
+ffffff8008601824: csel     w8, w10, w8, eq                          
+ffffff8008601828: cmp      w9, #0                                   
+ffffff800860182c: mov      w10, #0x32                               
+ffffff8008601830: csel     w9, w10, w9, eq                          
+ffffff8008601834: stp      w8, w9, [sp, #0x28]                      
+ffffff8008601838: cbz      x21, #0xffffff8008601858                 
+ffffff800860183c: ldr      w22, [x23, #0x28]                        
+ffffff8008601840: mov      w8, #1                                   
+ffffff8008601844: strb     wzr, [sp, #0x50]                         
+ffffff8008601848: strb     wzr, [sp, #0x5c]                         
+ffffff800860184c: strb     w8, [sp, #0x44]                          
+ffffff8008601850: strb     wzr, [sp, #0x68]                         
+ffffff8008601854: b        #0xffffff800860185c                      ; msm_bus_bimc_set_bw+0x15c
+ffffff8008601858: mov      w22, wzr                                 
+ffffff800860185c: ldr      w8, [x23, #0x18]                         
+ffffff8008601860: cmp      w8, #1                                   
+ffffff8008601864: b.lt     #0xffffff80086018e4                      
+ffffff8008601868: cbz      x21, #0xffffff80086018b8                 
+ffffff800860186c: mov      x21, xzr                                 
+ffffff8008601870: ldr      x8, [x23, #0x20]                         
+ffffff8008601874: lsl      x24, x21, #2                             
+ffffff8008601878: add      x3, sp, #0x30                            
+ffffff800860187c: mov      x0, x19                                  
+ffffff8008601880: mov      w2, w22                                  
+ffffff8008601884: ldr      w1, [x8, x24]                            
+ffffff8008601888: bl       #0xffffff8008601ac8                      ; msm_bus_bimc_set_qos_prio+0x0
+ffffff800860188c: ldr      x8, [x23, #0x20]                         
+ffffff8008601890: mov      x3, sp                                   
+ffffff8008601894: mov      x0, x19                                  
+ffffff8008601898: mov      w1, w20                                  
+ffffff800860189c: ldr      w2, [x8, x24]                            
+ffffff80086018a0: bl       #0xffffff8008601dc8                      ; bimc_set_static_qos_bw+0x0
+ffffff80086018a4: ldrsw    x8, [x23, #0x18]                         
+ffffff80086018a8: add      x21, x21, #1                             
+ffffff80086018ac: cmp      x21, x8                                  
+ffffff80086018b0: b.lt     #0xffffff8008601870                      
+ffffff80086018b4: b        #0xffffff80086018e4                      ; msm_bus_bimc_set_bw+0x1e4
+ffffff80086018b8: mov      x20, xzr                                 
+ffffff80086018bc: ldr      x8, [x23, #0x20]                         
+ffffff80086018c0: add      x3, sp, #0x30                            
+ffffff80086018c4: mov      x0, x19                                  
+ffffff80086018c8: mov      w2, w22                                  
+ffffff80086018cc: ldr      w1, [x8, x20, lsl #2]                    
+ffffff80086018d0: bl       #0xffffff8008601ac8                      ; msm_bus_bimc_set_qos_prio+0x0
+ffffff80086018d4: ldrsw    x8, [x23, #0x18]                         
+ffffff80086018d8: add      x20, x20, #1                             
+ffffff80086018dc: cmp      x20, x8                                  
+ffffff80086018e0: b.lt     #0xffffff80086018bc                      
+ffffff80086018e4: adrp     x9, #0xffffff800a00d000                  
+ffffff80086018e8: ldur     x8, [x29, #-8]                           
+ffffff80086018ec: ldr      x9, [x9, #0xf08]                         
+ffffff80086018f0: cmp      x9, x8                                   
+ffffff80086018f4: b.ne     #0xffffff8008601920                      
+ffffff80086018f8: ldp      x20, x19, [sp, #0xc0]                    
+ffffff80086018fc: mov      w0, wzr                                  
+ffffff8008601900: ldp      x22, x21, [sp, #0xb0]                    
+ffffff8008601904: ldr      x25, [sp, #0x90]                         
+ffffff8008601908: ldp      x24, x23, [sp, #0xa0]                    
+ffffff800860190c: ldp      x29, x30, [sp, #0x80]                    
+ffffff8008601910: add      sp, sp, #0xd0                            
+ffffff8008601914: ret                                               
+ffffff8008601918: bl       #0xffffff80091f0240                      ; preempt_schedule_notrace+0x0
+ffffff800860191c: b        #0xffffff8008601818                      ; msm_bus_bimc_set_bw+0x118
+ffffff8008601920: bl       #0xffffff80080bd628                      ; __stack_chk_fail+0x0
+ffffff8008601924: nop                                               

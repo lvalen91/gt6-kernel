@@ -1,0 +1,15 @@
+component	category	grade	basis
+pr2000.c	runtime correctness	C	F01 MEDIUM (lockdep WARNING on each S_STD and S_DV_TIMINGS, tests P12W, P14); F02 LOW (QUERYSTD gives 0 on the subdev node, P13); F03 LOW (detection writes while streaming, P15); F07 LOW (no stream restore after system resume). Probe, stream, runtime PM, v4l2-compliance 44/44 pass (P01-P06).
+pr2000.c	robustness (faults, cycles, leaks)	A	P10_5, P10_110 (38/38 probe faults handled), P11 (218/218 stream-on faults, runtime PM balanced), P07, P02/P03 (50 + 20 cycles), FS2, 0 KASAN/UBSAN/kmemleak reports.
+pr2000.c	performance	B	Probe 391-424 ms, of which 312 ms are code sleeps (CALC, vendor reset sequence); stream on 383-435 ms from runtime suspend, 41-46 ms when active; 251 I2C transfers per stream on (68 ms bus time at 100 kHz, CALC). perf.tsv.
+lt8918.c	runtime correctness	A	All functional tests pass (L01-L06, L09), v4l2-compliance 44/44; only the shared system-sleep item F07 LOW.
+lt8918.c	robustness (faults, cycles, leaks)	A	L10_5, L10_110, L11 (117/117 stream-on faults), L07, L02/L03, FS2; 0 sanitizer reports.
+lt8918.c	performance	C	Stream on 997-1037 ms from runtime suspend (800-823 ms active); 580 ms are vendor delays in the start sequence (CALC) plus 200 ms reset. The value is a copy of the vendor timing; no fault, but slow start for a reverse camera.
+lontium-lt8911exb.c	runtime correctness	B	Probe, DSI attach flags (E01), all four enable paths (E06_*), AUX (E10), wrong ID (E04), bad parameters (E13, M04, B03) pass with 0 sanitizer reports. F04 and F05 LOW: KASAN use-after-free and Oops when the DSI host or the bridge module goes away while bound (framework-level limits, tests E14, E15).
+lontium-lt8911exb.c	robustness (faults, cycles, leaks)	B	E05 (one fault absorbed by the chip-ID retry), E05b, E12 (40 fault points in atomic_enable, 0 sanitizer), E02/E03 cycles, FS2; E14/E15 crash on unusual removal orders.
+lontium-lt8911exb.c	performance	C	Enable 623-638 ms (handoff) and 1016-1136 ms (soft/gpio reset) in the model; AUX read 156-164 ms per request because of the fixed 50 ms wait (F08); 396 I2C transfers per full init (125 ms bus time at 100 kHz, CALC).
+zxw-io.c	runtime correctness	B	Z01-Z07, Z09-Z11, Z14, Z16, C02, M05 pass; ranges equal the live unit capture (Z03). F06 LOW: one bad GPIO specifier defers the whole device (B05).
+zxw-io.c	robustness (faults, cycles, leaks)	A	Z08 (50 cycles with a source), Z11 (20 cycles with active events), C02 concurrency, Z14, FS2; 0 sanitizer and 0 kmemleak reports.
+zxw-io.c	performance	A	Event latency p50 76 us, p99 205 us on the perf kernel in TCG (perf.tsv); no I2C traffic; module 28672 bytes.
+camss/CCI SM6125 (patches 0004-0006)	runtime correctness	not graded	X01 NOT RUN: no CCI or camss model in QEMU virt. Build only (C003).
+gt6min_init.c + unit Image (boot/minimal_recovery_a)	runtime logic in simulation	A	I01, I02a-I02d (600 pin-finder lines, 24 banners, countdown, restart, pstore tail on the next boot), I03a (K03 load at 0x40080000 reaches /init); F12, F13, F14 INFO only. Simulation only: no ABL, no SM6125 hardware.

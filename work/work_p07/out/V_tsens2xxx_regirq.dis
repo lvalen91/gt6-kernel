@@ -1,0 +1,70 @@
+ffffff8008c56980: stp      x29, x30, [sp, #-0x40]!                  
+ffffff8008c56984: str      x23, [sp, #0x10]                         
+ffffff8008c56988: mov      x29, sp                                  
+ffffff8008c5698c: stp      x22, x21, [sp, #0x20]                    
+ffffff8008c56990: stp      x20, x19, [sp, #0x30]                    
+ffffff8008c56994: cbz      x0, #0xffffff8008c56a0c                  
+ffffff8008c56998: ldr      x23, [x0, #8]                            
+ffffff8008c5699c: adrp     x22, #0xffffff8009a54000                 
+ffffff8008c569a0: add      x22, x22, #0x2d9                         ; =0xffffff8009a542d9 'tsens-upper-lower'
+ffffff8008c569a4: mov      x21, x0                                  
+ffffff8008c569a8: mov      x1, x22                                  
+ffffff8008c569ac: mov      x0, x23                                  
+ffffff8008c569b0: add      x20, x23, #0x10                          
+ffffff8008c569b4: bl       #0xffffff8008860168                      ; platform_get_irq_byname+0x0
+ffffff8008c569b8: mov      w19, w0                                  
+ffffff8008c569bc: tbnz     w0, #0x1f, #0xffffff8008c569f4           
+ffffff8008c569c0: adrp     x22, #0xffffff8009a54000                 
+ffffff8008c569c4: adrp     x3, #0xffffff8008c56000                  
+ffffff8008c569c8: add      x22, x22, #0x2d9                         ; =0xffffff8009a542d9 'tsens-upper-lower'
+ffffff8008c569cc: add      x3, x3, #0xd28                           ; =0xffffff8008c56d28 tsens_tm_irq_thread+0x0
+ffffff8008c569d0: mov      w4, #0x2004                              
+ffffff8008c569d4: mov      x0, x20                                  
+ffffff8008c569d8: mov      w1, w19                                  
+ffffff8008c569dc: mov      x2, xzr                                  
+ffffff8008c569e0: mov      x5, x22                                  
+ffffff8008c569e4: mov      x6, x21                                  
+ffffff8008c569e8: bl       #0xffffff800814dbc0                      ; devm_request_threaded_irq+0x0
+ffffff8008c569ec: cbz      w0, #0xffffff8008c56a28                  
+ffffff8008c569f0: mov      w19, w0                                  
+ffffff8008c569f4: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c569f8: mov      x0, x20                                  
+ffffff8008c569fc: add      x1, x1, #0xb11                           ; =0xffffff8009a53b11 'failed to get irq %s\n'
+ffffff8008c56a00: mov      x2, x22                                  
+ffffff8008c56a04: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008c56a08: b        #0xffffff8008c56a10                      ; tsens2xxx_register_interrupts+0x90
+ffffff8008c56a0c: mov      w19, #-0x16                              
+ffffff8008c56a10: mov      w0, w19                                  
+ffffff8008c56a14: ldr      x23, [sp, #0x10]                         
+ffffff8008c56a18: ldp      x20, x19, [sp, #0x30]                    
+ffffff8008c56a1c: ldp      x22, x21, [sp, #0x20]                    
+ffffff8008c56a20: ldp      x29, x30, [sp], #0x40                    
+ffffff8008c56a24: ret                                               
+ffffff8008c56a28: mov      w0, w19                                  
+ffffff8008c56a2c: mov      w1, #1                                   
+ffffff8008c56a30: bl       #0xffffff80081493d0                      ; irq_set_irq_wake+0x0
+ffffff8008c56a34: adrp     x22, #0xffffff8009a54000                 
+ffffff8008c56a38: mov      x0, x23                                  
+ffffff8008c56a3c: add      x22, x22, #0x2eb                         ; =0xffffff8009a542eb 'tsens-critical'
+ffffff8008c56a40: mov      x1, x22                                  
+ffffff8008c56a44: bl       #0xffffff8008860168                      ; platform_get_irq_byname+0x0
+ffffff8008c56a48: mov      w19, w0                                  
+ffffff8008c56a4c: tbnz     w0, #0x1f, #0xffffff8008c569f4           
+ffffff8008c56a50: adrp     x22, #0xffffff8009a54000                 
+ffffff8008c56a54: adrp     x3, #0xffffff8008c57000                  
+ffffff8008c56a58: add      x22, x22, #0x2eb                         ; =0xffffff8009a542eb 'tsens-critical'
+ffffff8008c56a5c: add      x3, x3, #0x2d8                           ; =0xffffff8008c572d8 tsens_tm_critical_irq_thread+0x0
+ffffff8008c56a60: mov      w4, #0x2004                              
+ffffff8008c56a64: mov      x0, x20                                  
+ffffff8008c56a68: mov      w1, w19                                  
+ffffff8008c56a6c: mov      x2, xzr                                  
+ffffff8008c56a70: mov      x5, x22                                  
+ffffff8008c56a74: mov      x6, x21                                  
+ffffff8008c56a78: bl       #0xffffff800814dbc0                      ; devm_request_threaded_irq+0x0
+ffffff8008c56a7c: cbnz     w0, #0xffffff8008c569f0                  
+ffffff8008c56a80: mov      w0, w19                                  
+ffffff8008c56a84: mov      w1, #1                                   
+ffffff8008c56a88: bl       #0xffffff80081493d0                      ; irq_set_irq_wake+0x0
+ffffff8008c56a8c: mov      w19, wzr                                 
+ffffff8008c56a90: b        #0xffffff8008c56a10                      ; tsens2xxx_register_interrupts+0x90
+ffffff8008c56a94: nop                                               

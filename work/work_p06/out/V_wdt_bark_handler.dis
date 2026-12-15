@@ -1,0 +1,58 @@
+ffffff80085e4058: stp      x29, x30, [sp, #-0x30]!                  
+ffffff80085e405c: stp      x22, x21, [sp, #0x10]                    
+ffffff80085e4060: mov      x29, sp                                  
+ffffff80085e4064: stp      x20, x19, [sp, #0x20]                    
+ffffff80085e4068: mov      x19, x1                                  
+ffffff80085e406c: bl       #0xffffff80081747a8                      ; sched_clock+0x0
+ffffff80085e4070: mov      x20, #0x5a53                             
+ffffff80085e4074: lsr      x8, x0, #9                               
+ffffff80085e4078: movk     x20, #0xa09b, lsl #16                    
+ffffff80085e407c: mov      w21, #0xca00                             
+ffffff80085e4080: movk     x20, #0xb82f, lsl #32                    
+ffffff80085e4084: movk     w21, #0x3b9a, lsl #16                    
+ffffff80085e4088: movk     x20, #0x44, lsl #48                      
+ffffff80085e408c: mov      w22, #0x4dd3                             
+ffffff80085e4090: movk     w22, #0x1062, lsl #16                    
+ffffff80085e4094: adrp     x1, #0xffffff800994b000                  
+ffffff80085e4098: umulh    x8, x8, x20                              
+ffffff80085e409c: add      x1, x1, #0x98d                           ; =0xffffff800994b98d 'Watchdog bark! Now = %lu.%06lu\n'
+ffffff80085e40a0: lsr      x2, x8, #0xb                             
+ffffff80085e40a4: msub     w8, w2, w21, w0                          
+ffffff80085e40a8: ldr      x0, [x19, #0x20]                         
+ffffff80085e40ac: umull    x8, w8, w22                              
+ffffff80085e40b0: lsr      x3, x8, #0x26                            
+ffffff80085e40b4: bl       #0xffffff8008857d20                      ; _dev_info+0x0
+ffffff80085e40b8: ldr      x8, [x19, #0x40]                         
+ffffff80085e40bc: adrp     x1, #0xffffff800994b000                  
+ffffff80085e40c0: ldr      x0, [x19, #0x20]                         
+ffffff80085e40c4: add      x1, x1, #0x9ad                           ; =0xffffff800994b9ad 'Watchdog last pet at %lu.%06lu\n'
+ffffff80085e40c8: lsr      x9, x8, #9                               
+ffffff80085e40cc: umulh    x9, x9, x20                              
+ffffff80085e40d0: lsr      x2, x9, #0xb                             
+ffffff80085e40d4: msub     w8, w2, w21, w8                          
+ffffff80085e40d8: str      x2, [x19, #0x40]                         
+ffffff80085e40dc: umull    x8, w8, w22                              
+ffffff80085e40e0: lsr      x3, x8, #0x26                            
+ffffff80085e40e4: bl       #0xffffff8008857d20                      ; _dev_info+0x0
+ffffff80085e40e8: ldrb     w8, [x19, #0x38]                         
+ffffff80085e40ec: cbz      w8, #0xffffff80085e412c                  
+ffffff80085e40f0: adrp     x8, #0xffffff800a00e000                  
+ffffff80085e40f4: adrp     x20, #0xffffff800a2a4000                 
+ffffff80085e40f8: add      x20, x20, #0x62                          ; =0xffffff800a2a4062 dump_cpu_alive_mask.alive_mask_buf+0x0
+ffffff80085e40fc: adrp     x2, #0xffffff800994b000                  
+ffffff80085e4100: add      x4, x19, #0x60                           
+ffffff80085e4104: add      x2, x2, #0xa0e                           ; =0xffffff800994ba0e '%*pb1'
+ffffff80085e4108: ldr      w3, [x8, #0xf8]                          
+ffffff80085e410c: mov      x0, x20                                  
+ffffff80085e4110: mov      w1, #0x20                                
+ffffff80085e4114: bl       #0xffffff80091e7320                      ; scnprintf+0x0
+ffffff80085e4118: ldr      x0, [x19, #0x20]                         
+ffffff80085e411c: adrp     x1, #0xffffff800994b000                  
+ffffff80085e4120: add      x1, x1, #0xa14                           ; =0xffffff800994ba14 'cpu alive mask from last pet %s\n'
+ffffff80085e4124: mov      x2, x20                                  
+ffffff80085e4128: bl       #0xffffff8008857d20                      ; _dev_info+0x0
+ffffff80085e412c: bl       #0xffffff80085e3178                      ; msm_trigger_wdog_bite+0x0
+ffffff80085e4130: adrp     x0, #0xffffff800994b000                  
+ffffff80085e4134: add      x0, x0, #0x9cd                           ; =0xffffff800994b9cd 'Failed to cause a watchdog bite! - Falling back to kernel panic!'
+ffffff80085e4138: bl       #0xffffff80080bcd48                      ; panic+0x0
+ffffff80085e413c: nop                                               

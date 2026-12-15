@@ -1,0 +1,35 @@
+--- <SCRATCH>/old/gen_cam_tables.py	2026-12-14 23:25:17
++++ gen_cam_tables.py	2026-12-14 23:42:56
+@@ -25,6 +25,8 @@
+                          "comment_overrides.tsv")
+ OVR_HDR = ["device", "step", "comment text", "evidence"]
+ OVR_TEXT = re.compile(r"^[ -~]{1,40}$")
++# A step number has only the ASCII digits 0-9.
++OVR_STEP = re.compile(r"[0-9]+")
+ HEX8 = re.compile(r"^0x[0-9a-f]{2}$")
+ 
+ 
+@@ -50,15 +52,17 @@
+     if not os.path.isfile(path):
+         die("no file " + path)
+     with open(path, newline="") as f:
+-        hdr = next(csv.reader(f, delimiter="\t"), None)
+-    if hdr != OVR_HDR:
++        raw = list(csv.reader(f, delimiter="\t"))
++    if not raw or raw[0] != OVR_HDR:
+         die("bad header in " + path)
+     out = {}
+-    for r in rows(path):
+-        where = "%s line %d" % (path, r["_line"])
+-        if len(r) != len(OVR_HDR) + 1:
++    for line_no, row in enumerate(raw[1:], start=2):
++        where = "%s line %d" % (path, line_no)
++        # Count the columns of the raw row. Each row must have 4 columns.
++        if len(row) != len(OVR_HDR):
+             die("bad column count in " + where)
+-        if r["device"] != "lt8918" or not r["step"].isdigit():
++        r = dict(zip(OVR_HDR, row))
++        if r["device"] != "lt8918" or not OVR_STEP.fullmatch(r["step"]):
+             die("bad device or step in " + where)
+         if not r["evidence"].strip():
+             die("no evidence in " + where)

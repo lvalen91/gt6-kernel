@@ -1,0 +1,30 @@
+test id	old result	new result PASS/FAILED/NOT RUN	evidence log:line	command id
+T1.1 check_equal.sh	exit 0 (baseline X0)	PASS: EQUAL pr2000.c, lt8918.c, gen_out.tsv; exit 0	logs/T01_tests.log:2-7	T01
+T1.2 xcheck.py	checked 1953 entries, 0 mismatches	PASS: checked 1953 entries, 0 mismatches; exit 0	logs/T01_tests.log:8-10	T01
+T1.3 generator output before and after (new generator, reverted TSVs)	-	PASS: cmp exit 0 for pr2000.c, lt8918.c and gen_out.tsv against the baseline output	logs/T01_tests.log:11-17	T01
+T1.4 old generator with the reverted TSVs	-	PASS: cmp exit 0 for the 3 files. The TSV revert alone does not change the output.	logs/T01_tests.log:18-25	T01
+T1.5 lt8918.c:230 keeps the override text	/* step 95: 0x10 pattern mode, 0x0c normal */	PASS: the same text in the project file and in the new generator output	logs/T01_tests.log:26-31	T01
+T1.6 step 95 cell	W 0x10 if FlagNormalMode; if not, W 0x0c	PASS: W 0x10 if FlagNormalMode else 0x0c	logs/T01_tests.log:32-33	T01
+T2.1 generator/xcheck.py with the pre-revert and the post-revert TSVs	-	PASS: equal output (cmp exit 0); 0 mismatches for each	logs/T01_tests.log:39-40, :44-45, :52-53	T01
+T2.2 work/work_cam_drv/xcheck.py pre and post	-	PASS: equal output (cmp exit 0); 0 mismatches for each	logs/T01_tests.log:37-38, :42-43, :50-51	T01
+T2.3 work/work_cam_drv/gen_cam_tables.py pre and post (old copy of the generator, no comment_overrides.tsv)	lt8918.c line 230: /* step 95: 0x10 if FlagNormalMode */	FAILED (output not equal): pr2000.c and gen_out.tsv are equal; lt8918.c has 1 different line: line 230 is now /* step 95: 0x10 if FlagNormalMode else 0x0c */. Only the comment text is different. No table value is different. Cause: this old copy makes the comment from the first 40 characters of the cell before ";". This script is not the project generator.	logs/T01_tests.log:36, :41, :46-49, :54-59	T01
+T2.4 work/verify_p08/sample.py and sample2.py	output of the baseline run (X0)	PASS: equal output (cmp exit 0). The revert changed none of their 5 input files.	logs/T01_tests.log:60-65	T01
+T2.5 work/verify_p03/sample.py, work/verify_p04/pick.py, work/verify_re/sample.py, work/verify_camss/t5pick.py, work/work_cam_drv/rebuild.sh	-	NOT RUN: each script has the fixed old path /Volumes/stuff/projects/GT6_capture_20261209/software/re_drivers, which does not exist. They cannot read a project TSV.	logs/N01_notes.log:16-24	N01
+T2.6 work/ste_audit/tmp_*/ tools (apply, validate, verify scripts)	-	NOT RUN: these are the tools of the earlier rewrite. They compare or write the rewrite state, and they are not in the write scope.	logs/S1_tsv_readers.log	S1
+T2.7 scripts in work/code_review_20261214/ (old review outputs)	-	NOT RUN: old review outputs (DO NOT TOUCH). They call the generator, which T1 tests.	logs/S1_tsv_readers.log	S1
+T3.1 R25: comment text with a newline at the end	exit 0; C output "/* step 95: abc" with " */" on the next line	PASS: "gen_cam_tables: bad comment text in <file> line 2"; exit 1; no C file	logs/T01_tests.log:67-70 (new), :71-75 (old)	T01
+T3.2 R25 controls	-	PASS: project comment_overrides.tsv gives exit 0 and an lt8918.c equal to the project file; 40 characters: exit 0; 41 characters: die, exit 1	logs/T01_tests.log:76-87	T01
+T3.3 R26: step 6 msleep with Arabic-Indic digits	exit 0; lt8918.c has 1 line with non-ASCII bytes	PASS: "gen_cam_tables: bad reg at step 6"; exit 1; no C file	logs/T01_tests.log:89-94 (new), :105-110 (old)	T01
+T3.4 R26 class: msleep cell and HEX8 cell with a newline at the end	exit 0; for the HEX8 cell the C output has a line break in LT8918_W(...)	PASS: die, exit 1, no C file for the 2 cases ("bad reg at step 6"; "cannot classify lt8918 step 7")	logs/T01_tests.log:95-104 (new), :111-123 (old)	T01
+T3.5 R26 controls: ASCII digits	-	PASS: msleep(123) gives "LT8918_D(123)," at line 92, exit 0, 0 lines with non-ASCII bytes; an unchanged spec copy gives an lt8918.c equal to the project file	logs/T01_tests.log:124-136	T01
+T4.1 bash -n of the 6 scripts	-	PASS: 6 x exit 0	logs/T01_tests.log:138-149	T01
+T4.2 shellcheck 0.9.0 of the 6 scripts (VM; the host has no shellcheck)	-	PASS: 6 x exit 0; the sha256 values in the VM are equal to the host values	logs/V01_shellcheck_vm.log:4-16, :22-28	V01
+T4.3 python3 -I -m py_compile gen_cam_tables.py and xcheck.py (copies in <SCRATCH>)	-	PASS: 2 x exit 0	logs/T01_tests.log:150-153	T01
+T4.4 shasum -a 256 -c generator/SHA256SUMS.tsv	-	PASS: 12 x OK; exit 0. No other checksum file had a row to update (S2).	logs/T01_tests.log:154-167; logs/S2_checksum_files.log	T01; S2
+T4.5 R14 behaviour control	-	PASS: patch_check.sh and rebuild.sh refuse the 4 path forms with exit 2 and do not make the out dir; the new comment lines are in place	logs/T01_tests.log:168-195	T01
+T5.1 no kernel source, patch or boot/ file changed	-	PASS: the changed set is 29 TSVs, 3 generator scripts, generator/SHA256SUMS.tsv, HANDOFF.md and the new revert_rule_1_1.tsv; 0 boot/ files in the diff	logs/T05_sha_compare.log sections 2-4	T05
+T5.2 patch 0003 sha256	a70805d6e771259892ed66571ce8890d221127efe298cedc3b064c98a5b6c45a	PASS: a70805d6e771259892ed66571ce8890d221127efe298cedc3b064c98a5b6c45a	logs/T05_sha_compare.log section "patch 0003"	T05
+T5.3 old audit TSVs, AGENTS.md, CLAUDE.md, DECISIONS.md, comment_overrides.tsv, pr2000.c, lt8918.c	-	PASS: 11 x EQUAL	logs/T05_sha_compare.log section "old audit TSVs and rule files"	T05
+T6 PII	-	PASS: account names 0 files (grep exit 1); upstream person name 0 lines; email addresses other than the placeholder 0 lines; control search exit 0	logs/Q01_pii.log	Q01
+T7 VM cleanup	~/kernel/review holds only tools	PASS: ls -A ~/kernel/review gives only "tools" after rm -rf of fix7_sc. No git commit. No write in ~/kernel/trees/ack-6.18 or ~/kernel/build-ack618-*.	logs/V01_shellcheck_vm.log:17-18	V01
+T8 independent verification agent (CLAUDE.md)	-	NOT RUN: this agent did not start a verifier. The parent agent must do it.	-	-

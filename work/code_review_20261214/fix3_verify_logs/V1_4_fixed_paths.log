@@ -1,0 +1,33 @@
+== V1.4 fixed paths in the generator scripts (grep -nE)
+-- pattern 'GT6_capture_20261209'
+grep_exit=1
+-- pattern '/private/tmp'
+grep_exit=1
+-- pattern 'build-ack618'
+patch_check.sh:21:	*..*|*build-ack618-*|kernel/trees/*) echo "refused path: $p" >&2; exit 2;;
+rebuild.sh:19:# The script does not build in ~/kernel/build-ack618-*.
+rebuild.sh:30:		*..*|*build-ack618-*|kernel/trees/*) echo "refused path: $p" >&2; exit 2;;
+grep_exit=0
+-- pattern 'trees/ack-6.18'
+dts_test.sh:14:# The script does not write into ~/kernel/trees/ack-6.18 or into the worktree.
+install_vm.sh:10:# The script does not write into ~/kernel/trees/ack-6.18.
+mkpatch_vm.sh:19:# The script does not write into ~/kernel/trees/ack-6.18.
+patch_check.sh:13:# The script does not write into ~/kernel/trees/ack-6.18.
+rebuild.sh:18:# The script does not write into ~/kernel/trees/ack-6.18.
+grep_exit=0
+-- pattern '<VM-USER>'
+grep_exit=1
+-- pattern '\.guest'
+grep_exit=1
+-- pattern '/Users/'
+grep_exit=1
+-- pattern '/home/'
+grep_exit=1
+== old install_vm.sh python block (fix2 state): the idx loop
+29:        idx = None
+33:                idx = i; break
+34:        k[idx:idx] = body
+== new install_vm.sh idx lines
+45:        idx = None
+49:                idx = i; break
+50:        k[idx:idx] = body

@@ -1,0 +1,50 @@
+# ResetRuntimeDxe PE (FFS 3ae17db7-3cc5-4b89-9304-9549211057ef) = work/xblfv/xbl_dxe_fv.bin [0xe19ac, +0xa000); fv sha256 23fcd241bcd031049c98183d8c4a9f3f9d06f75096d92fc69d65f607d517036b; extracted PE sha256 cb63952404fe3566c560ed05a02cdd6b8d761e135eba8d2e2e00728935b2ae72
+# ABL LinuxLoader_pe0.efi (sha256 76f01bac...) offset 0x53abc reset-reason protocol GUID bytes:
+5a1522a028483545a49911f15240b91b
+# same GUID bytes in the FV at 0xe9a44 = PE offset 0x8098; protocol struct at PE 0x80f8 (Revision u64, fn RVA, fn RVA):
+00008098: 5a15 22a0 2848 3545 a499 11f1 5240 b91b  Z.".(H5E....R@..
+000080f8: 0200 0100 0000 0000 4416 0000 0000 0000  ........D.......
+00008108: 5416 0000 0000 0000                      T.......
+# install call (InstallMultipleProtocolInterfaces, BS+0x148) with x1=GUID 0x18098, x2=struct 0x180f8:
+0x000115d0      00013fd6       blr x8
+0x000115d4      6ae240f9       ldr x10, [x19, 0x1c0]
+0x000115d8      210000f0       adrp x1, section..data
+0x000115dc      220000f0       adrp x2, section..data
+0x000115e0      21600291       add x1, x1, 0x98
+0x000115e4      42e00391       add x2, x2, 0xf8
+0x000115e8      49a540f9       ldr x9, [x10, 0x148]
+0x000115ec      e0230091       add x0, sp, 8
+0x000115f0      e3031faa       mov x3, xzr
+0x000115f4      e4031faa       mov x4, xzr
+0x000115f8      20013fd6       blr x9
+# clear function 0x11654 -> 0x12a5c; error string:
+6088 ERROR: Unable to clear reset reason
+0x00011654      02050014       b 0x12a5c
+0x00011658      fd7bbfa9       stp x29, x30, [sp, -0x10]!
+0x00012a5c      f30f1ef8       str x19, [sp, -0x20]!
+0x00012a60      fd7b01a9       stp x29, x30, [sp, 0x10]
+0x00012a64      fd430091       add x29, sp, 0x10
+0x00012a68      e0031f2a       mov w0, wzr
+0x00012a6c      3b000094       bl 0x12b58
+0x00012a70      f30300aa       mov x19, x0
+0x00012a74      b30000b4       cbz x19, 0x12a88
+0x00012a78      21000090       adrp x1, 0x16000
+0x00012a7c      21200291       add x1, x1, 0x88
+0x00012a80      e0030132       mov w0, -0x80000000
+0x00012a84      49fbff97       bl 0x117a8
+0x00012a88      fd7b41a9       ldp x29, x30, [sp, 0x10]
+0x00012a8c      e00313aa       mov x0, x19
+0x00012a90      f30742f8       ldr x19, [sp], 0x20
+0x00012a94      c0035fd6       ret
+0x00012a98      ff8300d1       sub sp, sp, 0x20
+# ABL caller: work/work_abl/ll_decomp.c:561-590 (fn 0x1b38): GetResetReason then, when Revision > 0x10001, call entry [2]
+  *plVar3 = lVar5 + -0x10;
+  lVar1 = DAT_000540c0;
+  *(longlong *)(lVar5 + -8) = DAT_000540c0;
+  lVar4 = (**(code **)(DAT_00059298 + 0x140))(&DAT_00053abc,0);
+  if (lVar4 == 0) {
+    (**(code **)(*(longlong *)(lVar5 + -0x10) + 8))(*(longlong *)(lVar5 + -0x10),param_1,0,0);
+    if (0x10001 < **(ulonglong **)(lVar5 + -0x10)) {
+      (*(code *)(*(ulonglong **)(lVar5 + -0x10))[2])();
+    }
+    unaff_w20 = 0;

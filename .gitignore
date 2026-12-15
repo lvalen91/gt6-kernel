@@ -1,0 +1,152 @@
+# .gitignore for GT6-Kernel
+#
+# The repository holds the rules, documents, patches, sources, RE results
+# (TSV, notes, reconstructed C), scripts and review records.
+# It does not hold raw device data, vendor firmware, extracted partitions,
+# build output, tool databases or local files.
+# CAUTION: Run the PII check of AGENTS.md section 4 before each push.
+
+# --- Local project rules and session handoff (owner decision) ---
+/AGENTS.md
+/CLAUDE.md
+/HANDOFF.md
+source/project_rules/AGENTS.md
+source/project_rules/CLAUDE.md
+
+# --- Operating system files ---
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+.TemporaryItems/
+.DocumentRevisions-V100/
+.VolumeIcon.icns
+Icon?
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.directory
+.nfs*
+*~
+
+# --- Editors and IDEs ---
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*.swo
+.*.sw?
+\#*\#
+.\#*
+
+# --- Python caches and environments ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.pkl
+
+# --- Local agent and tool settings ---
+.claude/settings.local.json
+.env
+.env.*
+
+# --- Keys and certificates ---
+# Also the AOSP test keys in work/avb/. Get them again from AOSP external/avb.
+*.pem
+*.pk8
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.x509.der
+
+# --- Kernel and C build output (builds run in the VM) ---
+*.o
+*.ko
+*.a
+*.mod
+*.mod.c
+*.cmd
+*.d
+*.dwo
+*.su
+*.order
+Module.symvers
+.tmp_versions/
+compile_commands.json
+*.smatch
+
+# --- Reverse-engineering tool databases ---
+# Ghidra projects (make them again from the binaries).
+*.rep/
+*.gpr
+*.lock
+*.lock~
+# radare2 and IDA databases
+*.r2
+*.idb
+*.i64
+*.qdb
+
+# --- Raw device data and vendor binaries ---
+# Partition dumps, OTA packages, photos and the cache of earlier AI documents.
+# They are large, can hold personal data, and hold vendor firmware.
+source/firmware/
+source/software/
+source/hardware/
+source/cache_gt6/
+# Runtime captures can hold personal data (AGENTS.md section 4).
+# Remove this line only after a PII check of source/captures/.
+source/captures/
+# Extracted partitions and payloads (make them again from source/).
+extracts/
+# Qualcomm signed firmware images and split segments
+*.mbn
+*.mdt
+*.b[0-9][0-9]
+# Partition images, firmware blobs, vendor libraries, device trees and ELF
+# binaries. The stock kernel re/inputs/vmlinux54.elf is also excluded;
+# re/inputs/SHA256SUMS.tsv keeps its hash.
+*.img
+*.bin
+*.so
+*.apk
+*.jar
+*.dtb
+*.dtbo
+*.elf
+*.efi
+
+# --- Large work data that scripts can make again ---
+work/verifier/
+work/work_apps/
+work/ln/
+work/**/ext/
+work/work_abl/unpack/
+work/work_abl/spotcheck_v2/
+work/work_abl/x/
+work/work_displaydxe/ffs/
+work/work_ais/dbg/
+work/verify_re/ec_unzip/
+# Tool scratch folders that hold their own git repository
+work/work_zxwio_drv/chk/
+work/ste_audit/tmp_linux/recon/
+
+# --- Boot image build output ---
+# Make the images again with boot/minimal_recovery_a/make_image.sh.
+# SHA256SUMS.tsv keeps the hashes of the tested images.
+boot/**/Image
+boot/**/Image.gz
+boot/**/initramfs.cpio
+boot/**/initramfs.cpio.gz
+*.img.gz

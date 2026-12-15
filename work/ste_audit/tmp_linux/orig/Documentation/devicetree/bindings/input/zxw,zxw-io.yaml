@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/input/zxw,zxw-io.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: AuCAR zxw_io board helper of the GT6-CAR head unit
+
+maintainers:
+  - GT6 Port Maintainer <gt6-port@example.org>
+
+description: |
+  Board helper of the GT6-CAR car head unit (QCM6125). It drives the
+  status LED, the camera reset lines, the USB hub switch, the wakeup
+  status line and the USB power switch, reads the microphone detect
+  line, and provides the "TouchScreenZXW" virtual touchscreen that
+  applies the board orientation to the events of the real touchscreen.
+
+  The GPIO property names are the names of the vendor device tree. The
+  driver uses raw GPIO values, so the flags cell is not used. A new
+  binding would use "*-gpios" names.
+
+properties:
+  compatible:
+    const: zxw,zxw_io
+
+  led-blink-gpio:
+    maxItems: 1
+    description: Status LED. It blinks while the system is active.
+
+  led-update-gpio:
+    maxItems: 1
+    description: Update LED, used with touch type 4 only.
+
+  camera1-reset-gpio:
+    maxItems: 1
+    description: Camera 1 reset, high when the camera runs.
+
+  camera2-reset-gpio:
+    maxItems: 1
+    description: Camera 2 reset, high when the camera runs.
+
+  camera3-reset-gpio:
+    maxItems: 1
+    description: Camera 3 reset, high when the camera runs.
+
+  usb-hub-switch:
+    $ref: /schemas/types.yaml#/definitions/phandle-array
+    maxItems: 1
+    description:
+      USB hub switch. Low at probe and in system suspend, high after
+      resume. The function of the line is not known.
+
+  wakeup_status_gpio:
+    $ref: /schemas/types.yaml#/definitions/phandle-array
+    maxItems: 1
+    description: Wakeup status output. It follows the status LED.
+
+  usb_power_gpio:
+    $ref: /schemas/types.yaml#/definitions/phandle-array
+    maxItems: 1
+    description:
+      USB power switch. User space sets it through /sys/touch_type/usb_power.
+
+  mic-detect-gpio:
+    maxItems: 1
+    description: External microphone detect input, low when a microphone
+      is connected.
+
+  zxw,touchscreen:
+    $ref: /schemas/types.yaml#/definitions/phandle-array
+    items:
+      maxItems: 1
+    description:
+      Touchscreen controller nodes. The first of them that registers an
+      input device is the source of the virtual touchscreen. Without this
+      property the first direct multitouch input device is used.
+
+required:
+  - compatible
+
+additionalProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/gpio/gpio.h>
+
+    zxw-io {
+        compatible = "zxw,zxw_io";
+        led-blink-gpio = <&tlmm 86 GPIO_ACTIVE_LOW>;
+        camera2-reset-gpio = <&tlmm 48 GPIO_ACTIVE_LOW>;
+        usb-hub-switch = <&tlmm 124 GPIO_ACTIVE_LOW>;
+        wakeup_status_gpio = <&tlmm 89 GPIO_ACTIVE_LOW>;
+        usb_power_gpio = <&tlmm 92 GPIO_ACTIVE_LOW>;
+        zxw,touchscreen = <&touchscreen>;
+    };

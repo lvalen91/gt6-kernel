@@ -1,0 +1,18 @@
+/* Drv_TTlTxPhy_Poweron @ 0xffffff8008bc30f8 body ffffff8008bc30f8-ffffff8008bc317f */
+
+void Drv_TTlTxPhy_Poweron(void)
+
+{
+  HDMI_WriteI2C_Byte(0xff,0x81);
+  HDMI_WriteI2C_Byte(0xd,0x7f);
+  HDMI_WriteI2C_Byte(0xff,0x82);
+  HDMI_WriteI2C_Byte(0x6d,0xff);
+  HDMI_WriteI2C_Byte(0x65,0x80);
+  HDMI_WriteI2C_Byte(99,0x1b);
+  HDMI_WriteI2C_Byte(99,0x3b);
+  HDMI_WriteI2C_Byte(99,0x3f);
+  printk(0xffffff8009a333c3);
+  return;
+}
+
+

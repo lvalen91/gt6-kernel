@@ -1,0 +1,100 @@
+/* Lt9211c_Drv_MipiRx_VideTiming_Get @ 0xffffff8008bbf6b8 body ffffff8008bbf6b8-ffffff8008bbf943 */
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined8 Lt9211c_Drv_MipiRx_VideTiming_Get(void)
+
+{
+  uint uVar1;
+  short sVar2;
+  ushort uVar3;
+  int iVar4;
+  uint uVar5;
+  uint uVar6;
+  undefined8 uVar7;
+  double dVar8;
+  
+  HDMI_WriteI2C_Byte(0xff,0xd0);
+  bRamffffff800a2df805 = HDMI_ReadI2C_Byte(0x88);
+  uRamffffff800a2df809 = HDMI_ReadI2C_Byte(0x89);
+  uRamffffff800a2df806 = HDMI_ReadI2C_Byte(0x8a);
+  uRamffffff800a2df80a = HDMI_ReadI2C_Byte(0x8b);
+  uRamffffff800a2df807 = HDMI_ReadI2C_Byte(0x8c);
+  uRamffffff800a2df80b = HDMI_ReadI2C_Byte(0x8d);
+  uRamffffff800a2df808 = HDMI_ReadI2C_Byte(0x8e);
+  uRamffffff800a2df80c = HDMI_ReadI2C_Byte(0x8f);
+  printk(0xffffff800999ff94,bRamffffff800a2df805,uRamffffff800a2df806,uRamffffff800a2df807,
+         uRamffffff800a2df808);
+  printk(0xffffff800999ffc0,uRamffffff800a2df809,uRamffffff800a2df80a,uRamffffff800a2df80b,
+         uRamffffff800a2df80c);
+  if (bRamffffff800a2df805 - 0x11 < 0x3f) {
+    printk(0xffffff800999ff5a,bRamffffff800a2df805 - 5);
+    HDMI_WriteI2C_Byte(0xff,0xd0);
+    iVar4 = bRamffffff800a2df805 - 5;
+  }
+  else {
+    printk(0xffffff8009a32d3e);
+    HDMI_WriteI2C_Byte(0xff,0xd0);
+    iVar4 = 3;
+  }
+  HDMI_WriteI2C_Byte(2,iVar4);
+  HDMI_WriteI2C_Byte(0xff,0xd0);
+  sVar2 = HDMI_ReadI2C_Byte(0x85);
+  uVar3 = HDMI_ReadI2C_Byte(0x86);
+  uRamffffff800a2df800 = uVar3 & 0xff | sVar2 << 8;
+  bRamffffff800a2df802 = HDMI_ReadI2C_Byte(0x84);
+  bRamffffff800a2df802 = bRamffffff800a2df802 & 0xf;
+  uRamffffff800a2df803 = HDMI_ReadI2C_Byte(0x9c);
+  iVar4 = HDMI_ReadI2C_Byte(0x82);
+  uVar5 = HDMI_ReadI2C_Byte(0x83);
+  uVar5 = uVar5 & 0xff;
+  uVar1 = iVar4 << 8;
+  uVar6 = uVar5 | uVar1;
+  _g_stLt9211cMipiRxVidTiming_Get = (undefined2)uVar6;
+  switch(bRamffffff800a2df802) {
+  case 1:
+  case 0xe:
+    dVar8 = 2.5;
+    break;
+  default:
+    uVar6 = (uVar5 | uVar1 & 0xffff) / 3;
+    goto LAB_ffffff8008bbf8c4;
+  case 3:
+  case 7:
+    uVar6 = uVar6 >> 1 & 0x7fff;
+    goto LAB_ffffff8008bbf8c4;
+  case 4:
+    dVar8 = 3.75;
+    break;
+  case 5:
+    dVar8 = 4.5;
+    break;
+  case 8:
+    dVar8 = 2.25;
+    break;
+  case 0xb:
+    goto LAB_ffffff8008bbf8c4;
+  case 0xc:
+    dVar8 = 1.25;
+    break;
+  case 0xd:
+    dVar8 = 1.5;
+  }
+  uVar6 = (uint)((double)(uVar5 | uVar1 & 0xffff) / dVar8);
+LAB_ffffff8008bbf8c4:
+  uRamffffff800a2df7fe = (undefined2)uVar6;
+  if (((uVar6 & 0xffff) < 400) || (uRamffffff800a2df800 < 400)) {
+    printk(0xffffff800999ffec);
+    uVar7 = 0;
+  }
+  else {
+    printk(0xffffff800999ffff,uVar6 & 0xffff);
+    printk(0xffffff80099a000c,uRamffffff800a2df800);
+    printk(0xffffff80099a0019,bRamffffff800a2df802);
+    printk(0xffffff80099a0029,uRamffffff800a2df803);
+    uVar7 = 1;
+  }
+  return uVar7;
+}
+
+

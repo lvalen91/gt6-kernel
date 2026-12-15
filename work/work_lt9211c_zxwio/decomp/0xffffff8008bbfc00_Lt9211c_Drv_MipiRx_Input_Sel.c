@@ -1,0 +1,13 @@
+/* Lt9211c_Drv_MipiRx_Input_Sel @ 0xffffff8008bbfc00 body ffffff8008bbfc00-ffffff8008bbfc3f */
+
+void Lt9211c_Drv_MipiRx_Input_Sel(void)
+
+{
+  HDMI_WriteI2C_Byte(0xff,0xd0);
+  HDMI_WriteI2C_Byte(4,0);
+  HDMI_WriteI2C_Byte(0x21,0x46);
+  printk(0xffffff80099a0088);
+  return;
+}
+
+

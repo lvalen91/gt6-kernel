@@ -1,0 +1,15 @@
+## M10
+## cmd: cd ~/kernel/trees/ack-6.18 && git grep -n "OF_EARLYCON_DECLARE" HEAD | grep -ci framebuffer; git grep -n "OF_EARLYCON_DECLARE" HEAD | grep -i "simple\|fb"; git show HEAD:drivers/of/fdt.c | grep -n "int __init early_init_dt_scan_chosen_stdout" -A45 | grep -n "stdout-path\|__earlycon_table\|compatible\|ENODEV\|of_setup_earlycon"
+## date: 2026-12-14T19:28:31-09:00
+0
+HEAD:drivers/tty/serial/sh-sci.c:3934:OF_EARLYCON_DECLARE(scifb, "renesas,scifb", scifb_early_console_setup);
+16:964-	p = fdt_getprop(fdt, offset, "stdout-path", &l);
+18:966-		p = fdt_getprop(fdt, offset, "linux,stdout-path", &l);
+27:975-	/* Get the node specified by stdout-path */
+30:978-		pr_warn("earlycon: stdout-path %.*s not found\n", l, p);
+34:982-	for (match = __earlycon_table; match < __earlycon_table_end; match++) {
+35:983-		if (!match->compatible[0])
+38:986-		if (fdt_node_check_compatible(fdt, offset, match->compatible))
+41:989-		ret = of_setup_earlycon(match, offset, options);
+45:993-	return -ENODEV;
+## exit: 0

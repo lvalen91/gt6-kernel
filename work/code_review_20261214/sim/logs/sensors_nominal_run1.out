@@ -1,0 +1,204 @@
+RESULT P01 FAILED bound=y subdev= san=0
+pr2000 rpm: after probe=ok reset_gpio= supply_gpio=; query: Cannot open device --get-detected-standard, exiting.; status during=suspended; later=ok; stats: pr2000	0x5c	0	0	0	0	0	0	0	0
+RESULT P04 FAILED s1=ok reset= supply= s3=ok
+PERF pr2000 stream_on: pr2000	0x5c	251	255	498	4	247	4	13	0 time_ns=0
+PERF pr2000 stream_off: pr2000	0x5c	4	4	8	0	4	0	1	0
+RESULT P05 PASS stream on/off ok, rpm active while streaming
+/host/usr/bin/v4l2-compliance: option requires an argument -- 'u'
+Usage:
+Common options:
+  -d, --device <dev> Use device <dev> as the video device.
+                     If <dev> starts with a digit, then /dev/video<dev> is used.
+                     Otherwise if -z was specified earlier, then <dev> is the entity name
+                     or interface ID (if prefixed with 0x) as found in the topology of the
+                     media device with the bus info string as specified by the -z option.
+  -V, --vbi-device <dev>
+                     Use device <dev> as the vbi device.
+                     If <dev> starts with a digit, then /dev/vbi<dev> is used.
+                     See the -d description of how <dev> is used in combination with -z.
+  -r, --radio-device <dev>
+                     Use device <dev> as the radio device.
+                     If <dev> starts with a digit, then /dev/radio<dev> is used.
+                     See the -d description of how <dev> is used in combination with -z.
+  -S, --sdr-device <dev>
+                     Use device <dev> as the SDR device.
+                     If <dev> starts with a digit, then /dev/swradio<dev> is used.
+                     See the -d description of how <dev> is used in combination with -z.
+  -t, --touch-device <dev>
+                     Use device <dev> as the touch device.
+                     If <dev> starts with a digit, then /dev/v4l-touch<dev> is used.
+                     See the -d description of how <dev> is used in combination with -z.
+  -u, --subdev-device <dev>
+                     Use device <dev> as the v4l-subdev device.
+                     If <dev> starts with a digit, then /dev/v4l-subdev<dev> is used.
+                     See the -d description of how <dev> is used in combination with -z.
+  -e, --expbuf-device <dev>
+                     Use video device <dev> to obtain DMABUF handles.
+                     If <dev> starts with a digit, then /dev/video<dev> is used.
+                     See the -d description of how <dev> is used in combination with -z.
+  -z, --media-bus-info <bus-info>
+                     Find the media device with the given bus info string. If set, then
+                     the options above can use the entity name or interface ID to refer
+                     to the device nodes.
+  -m, --media-device <dev>
+                     Use device <dev> as the media controller device. Besides this
+                     device it also tests all interfaces it finds.
+                     If <dev> starts with a digit, then /dev/media<dev> is used.
+                     If <dev> doesn't exist, then attempt to find a media device with a
+                     bus info string equal to <dev>.
+  -M, --media-device-only <dev>
+                     Use device <dev> as the media controller device. Only test this
+                     device, don't walk over all the interfaces.
+                     If <dev> starts with a digit, then /dev/media<dev> is used.
+                     If <dev> doesn't exist, then attempt to find a media device with a
+                     bus info string equal to <dev>.
+  -s, --streaming <count>
+                     Enable the streaming tests. Set <count> to the number of
+                     frames to stream (default 60). Requires a valid input/output
+                     and frequency (when dealing with a tuner). For DMABUF testing
+                     --expbuf-device needs to be set as well.
+  --stream-from [<pixelformat>=]<file>
+  --stream-from-hdr [<pixelformat>=]<file>
+                     Use the contents of the file to fill in output buffers.
+                     If the fourcc of the pixelformat is given, then use the file
+                     for output buffers using that pixelformat only.
+                     The --stream-from-hdr variant uses the format written by
+                     v4l2-ctl --stream-to-hdr where the payload sizes for each
+                     buffer are stored in a header. Useful for compressed formats.
+  -f, --stream-all-formats [<count>]
+                     Test streaming all available formats.
+                     This attempts to stream using MMAP mode or read/write
+                     for one second for all formats, at all sizes, at all intervals
+                     and with all field values. If <count> is given, then stream
+                     for that many frames instead of one second.
+  -a, --stream-all-io
+                     Do streaming tests for all inputs or outputs instead of just
+                     the current input or output. This requires that a valid video
+                     signal is present on all inputs and all outputs are hooked up.
+  -c, --stream-all-color color=red|green|blue,skip=<skip>,perc=<percentage>
+                     For all formats stream <skip + 1> frames and check if
+                     the last frame has at least <perc> percent of the pixels with
+                     a <color> component that is higher than the other two color
+                     components. This requires that a valid red, green or blue video
+                     signal is present on the input(s). If <skip> is not specified,
+                     then just capture the first frame. If <perc> is not specified,
+                     then this defaults to 90%.
+  -E, --exit-on-fail Exit on the first fail.
+  -h, --help         Display this help message.
+  -C, --color <when> Highlight OK/warn/fail/FAIL strings with colors
+                     <when> can be set to always, never, or auto (the default)
+  -n, --no-warnings  Turn off warning messages.
+  -P, --no-progress  Turn off progress messages.
+  -T, --trace        Trace all called ioctls.
+  -v, --verbose      Turn on verbose reporting.
+  --version          Show version information.
+  -w, --wrapper      Use the libv4l2 wrapper library.
+  -W, --exit-on-warn Exit on the first warning.
+RESULT P06 FAILED v4l2-compliance rc=1: 
+RESULT P03 FAILED bound 20/20 subdev= san=0
+
+PERF pr2000 slab_total before=106799872 after50=116654280 delta=9854408
+RESULT P02 PASS 50/50 probe+remove, 0 sanitizer, 0 kmemleak
+RESULT L01 PASS probe ok, subdev /dev/v4l-subdev1, stats: lt8918	0x20	5	6	9	2	4	2	2	0
+lt8918 rpm: after probe=ok reset_gpio= supply_gpio=; query: ret=0 status=0x0; status during=active; later=ok; stats: lt8918	0x20	66	92	106	26	40	26	13	0
+RESULT L04 FAILED s1=ok reset= supply= s3=ok
+PERF lt8918 stream_on: lt8918	0x20	117	149	202	32	85	32	23	0 time_ns=0
+PERF lt8918 stream_off: lt8918	0x20	1	1	2	0	1	0	1	0
+RESULT L05 PASS stream on/off ok, rpm active while streaming
+v4l2-compliance 1.26.1, 64 bits, 64-bit time_t
+
+Compliance test for device /dev/v4l-subdev1:
+
+Driver Info:
+	Driver version   : 6.18.39
+	Capabilities     : 0x00000000
+
+Required ioctls:
+	test VIDIOC_SUDBEV_QUERYCAP: OK
+	test invalid ioctls: OK
+
+Allow for multiple opens:
+	test second /dev/v4l-subdev1 open: OK
+	test VIDIOC_SUBDEV_QUERYCAP: OK
+	test for unlimited opens: OK
+
+Debug ioctls:
+	test VIDIOC_LOG_STATUS: OK (Not Supported)
+
+Input ioctls:
+	test VIDIOC_G/S_TUNER/ENUM_FREQ_BANDS: OK (Not Supported)
+	test VIDIOC_G/S_FREQUENCY: OK (Not Supported)
+	test VIDIOC_S_HW_FREQ_SEEK: OK (Not Supported)
+	test VIDIOC_ENUMAUDIO: OK (Not Supported)
+	test VIDIOC_G/S/ENUMINPUT: OK (Not Supported)
+	test VIDIOC_G/S_AUDIO: OK (Not Supported)
+	Inputs: 0 Audio Inputs: 0 Tuners: 0
+
+Output ioctls:
+	test VIDIOC_G/S_MODULATOR: OK (Not Supported)
+	test VIDIOC_G/S_FREQUENCY: OK (Not Supported)
+	test VIDIOC_ENUMAUDOUT: OK (Not Supported)
+	test VIDIOC_G/S/ENUMOUTPUT: OK (Not Supported)
+	test VIDIOC_G/S_AUDOUT: OK (Not Supported)
+	Outputs: 0 Audio Outputs: 0 Modulators: 0
+
+Input/Output configuration ioctls:
+	test VIDIOC_ENUM/G/S/QUERY_STD: OK (Not Supported)
+	test VIDIOC_ENUM/G/S/QUERY_DV_TIMINGS: OK (Not Supported)
+	test VIDIOC_DV_TIMINGS_CAP: OK (Not Supported)
+	test VIDIOC_G/S_EDID: OK (Not Supported)
+
+Control ioctls:
+	test VIDIOC_QUERY_EXT_CTRL/QUERYMENU: OK
+	test VIDIOC_QUERYCTRL: OK
+	test VIDIOC_G/S_CTRL: OK
+	test VIDIOC_G/S/TRY_EXT_CTRLS: OK
+	test VIDIOC_(UN)SUBSCRIBE_EVENT/DQEVENT: OK
+	test VIDIOC_G/S_JPEGCOMP: OK (Not Supported)
+	Standard Controls: 4 Private Controls: 0
+
+Format ioctls:
+	test VIDIOC_ENUM_FMT/FRAMESIZES/FRAMEINTERVALS: OK (Not Supported)
+	test VIDIOC_G/S_PARM: OK (Not Supported)
+	test VIDIOC_G_FBUF: OK (Not Supported)
+	test VIDIOC_G_FMT: OK (Not Supported)
+	test VIDIOC_TRY_FMT: OK (Not Supported)
+	test VIDIOC_S_FMT: OK (Not Supported)
+	test VIDIOC_G_SLICED_VBI_CAP: OK (Not Supported)
+	test Cropping: OK (Not Supported)
+	test Composing: OK (Not Supported)
+	test Scaling: OK (Not Supported)
+
+Codec ioctls:
+	test VIDIOC_(TRY_)ENCODER_CMD: OK (Not Supported)
+	test VIDIOC_G_ENC_INDEX: OK (Not Supported)
+	test VIDIOC_(TRY_)DECODER_CMD: OK (Not Supported)
+
+Buffer ioctls:
+	test VIDIOC_REQBUFS/CREATE_BUFS/QUERYBUF: OK (Not Supported)
+	test CREATE_BUFS maximum buffers: OK
+	test VIDIOC_EXPBUF: OK (Not Supported)
+	test Requests: OK (Not Supported)
+
+Total for device /dev/v4l-subdev1: 44, Succeeded: 44, Failed: 0, Warnings: 0
+RESULT L06 PASS v4l2-compliance: Total for device /dev/v4l-subdev1: 44, Succeeded: 44, Failed: 0, Warnings: 0
+RESULT L03 PASS 20/20 unbind/bind, subdev node back
+
+PERF lt8918 slab_total before=115645152 after50=118949384 delta=3304232
+RESULT L02 PASS 50/50 probe+remove, 0 sanitizer, 0 kmemleak
+P09 none: std: Video Standard = 0x00000000 	  | dv: VIDIOC_QUERY_DV_TIMINGS: failed: Link has been severed 	Active width: 0 	Active height: 0 
+P09 NTSC: std: Video Standard = 0x00000000 	  | dv: VIDIOC_QUERY_DV_TIMINGS: failed: Numerical result out of range 	Active width: 0 	Active height: 0 
+P09 PAL: std: Video Standard = 0x00000000 	  | dv: VIDIOC_QUERY_DV_TIMINGS: failed: Numerical result out of range 	Active width: 0 	Active height: 0 
+P09 720p25: std: Video Standard = 0x00000000 	  | dv: 	Active width: 1280 	Active height: 720 	Total width: 3960 
+P09 720p30: std: Video Standard = 0x00000000 	  | dv: 	Active width: 1280 	Active height: 720 	Total width: 3300 
+P09 720p60: std: Video Standard = 0x00000000 	  | dv: 	Active width: 1280 	Active height: 720 	Total width: 1650 
+P09 1080p25: std: Video Standard = 0x00000000 	  | dv: VIDIOC_QUERY_DV_TIMINGS: failed: Numerical result out of range 	Active width: 0 	Active height: 0 
+P09 1080p30: std: Video Standard = 0x00000000 	  | dv: VIDIOC_QUERY_DV_TIMINGS: failed: Numerical result out of range 	Active width: 0 	Active height: 0 
+P09 bad1080: std: Video Standard = 0x00000000 	  | dv: VIDIOC_QUERY_DV_TIMINGS: failed: Link has been severed 	Active width: 0 	Active height: 0 
+P09 bad: std: Video Standard = 0x00000000 	  | dv: VIDIOC_QUERY_DV_TIMINGS: failed: Link has been severed 	Active width: 0 	Active height: 0 
+RESULT P09 PASS detection codes run, see P09 lines
+P12 streaming: VIDIOC_S_STD: failed: Device or resource busy  | idle: Standard set to 0000b000  | fmt: ioctl: VIDIOC_SUBDEV_G_FMT (pad=0,stream=0) 	Width/Height      : 720/240 	Mediabus Code     : 0x200f (MEDIA_BUS_FMT_UYVY8_1X16) 	Field             : Alternating 	Colorspace        : SMPTE 170M 	Transfer Function : Rec. 709 	YCbCr/HSV Encoding: ITU-R 601 	Quantization      : Limited Range 
+RESULT P12 PASS s_std while streaming gives EBUSY; idle s_std ok
+PERF lt8918 stream_on_pattern: lt8918	0x20	88	96	168	8	80	8	16	0
+L09 ctrl set=0 while_streaming='test_pattern: Device or resource busy VIDIOC_S_EXT_CTRLS: failed: Device or resource busy ' status no-signal='ret=0 status=0x2' signal='ret=0 status=0x0'
+RESULT L09 PASS pattern ctrl, EBUSY while streaming, input_status follows the model

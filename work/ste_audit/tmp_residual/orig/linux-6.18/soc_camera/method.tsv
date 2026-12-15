@@ -1,0 +1,10 @@
+step	tool	input	output	note
+M.01	grep, sed	inputs/base_dtb0.dts, inputs/ov2.dts	camera node list, phandle targets (gcc 0x16, L18A 0xdd, tlmm 0x9d, pin states 0xe2-0xe5, apps_smmu 0x5a, GDSCs 0xdc/0xe0/0xe1)	hw_inventory.tsv cites the line numbers.
+M.02	python3 -I vm.py (own ELF reader; applies .rela.dyn R_AARCH64_RELATIVE)	inputs/vmlinux54.elf, inputs/kallsyms_54.map	stock GCC index-to-name table (gcc_trinket_clocks, 211 entries); csiphy_v3_5_3ph, csiphy_v5_0_1, csid_v3_5, csid_v3_0 dumps; of_device_id tables	Scratch: re/work_camss/stock_gcc_clocks.txt, csiphy_v35_dump.txt
+M.03	llvm-objdump -d (llvm 23.1.7) + adr.py (adrp/add resolver)	vmlinux ranges of csiphy_probe, msm_csiphy_2phase_lane_config, msm_csiphy_subdev_ioctl, camera range 0xffffff8008b80000-0xffffff8008c00000	annotated disassembly; IRQ request flags of all camera drivers	-
+M.04	Ghidra 12.2 analyzeHeadless, own project, -noanalysis, Decomp.java (targeted decompile)	msm_csiphy_subdev_ioctl, msm_cci_probe, msm_cci_config, msm_cci_set_clk_param, csid_probe, msm_csid_init, ispif_probe, msm_ispif_reset_hw, vfe_probe, msm_csiphy_cphy_irq_config	dec1.c, dec2.c (scratch)	This step did not use a Ghidra MCP tool.
+M.05	manual compare	stock sequences vs upstream camss / i2c-qcom-cci (ACK 6.18 tree copied to scratch)	hw_version.tsv, csiphy_lane_settings.tsv	Other SoCs checked: sdm660, qcm2290, msm8996, msm8953, sdm670; linux-7.3.8 has no sm6125 camss/cci.
+M.06	python3 -I scripts	new sources	lane_regs_sm6125 generated from the decoded sequence; sm6125.dtsi camss node generated from the stock values	xcheck_csiphy.py reads the vmlinux table again and compares it with the C table.
+M.07	limactl shell gt6-dev; make LLVM=1 W=1; checkpatch --strict; dt_binding_check; CHECK_DTBS=y	ACK tree with 0001-0006	build_log.tsv	This step uses the existing dtschema of the VM venv (~/kernel/build-ack618-lt8911/venv).
+M.08	git diff / git diff --no-index; git worktree (temporary, removed)	ACK tree	0004-0006 patches; apply test on HEAD + 0001-0006	No commit in the ACK tree.
+M.09	not used	/Volumes/stuff/cache/gt6/** and third-party sm61x5 trees	-	No value in this work comes from untrusted inputs.

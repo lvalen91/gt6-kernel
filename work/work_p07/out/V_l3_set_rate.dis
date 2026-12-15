@@ -1,0 +1,270 @@
+ffffff80085b3850: stp      x29, x30, [sp, #-0x30]!                  
+ffffff80085b3854: str      x21, [sp, #0x10]                         
+ffffff80085b3858: mov      x29, sp                                  
+ffffff80085b385c: stp      x20, x19, [sp, #0x20]                    
+ffffff80085b3860: cbz      x0, #0xffffff80085b39b0                  
+ffffff80085b3864: ldr      x10, [x0, #0x10]                         
+ffffff80085b3868: mov      x19, x0                                  
+ffffff80085b386c: mov      x20, x1                                  
+ffffff80085b3870: cbz      x1, #0xffffff80085b38d8                  
+ffffff80085b3874: ldr      w8, [x10, #0x38]                         
+ffffff80085b3878: cmp      w8, #1                                   
+ffffff80085b387c: b.lt     #0xffffff80085b391c                      
+ffffff80085b3880: ldr      x10, [x10, #0x30]                        
+ffffff80085b3884: mov      x9, xzr                                  
+ffffff80085b3888: mov      x11, xzr                                 
+ffffff80085b388c: b        #0xffffff80085b38a8                      ; l3_clk_set_rate+0x58
+ffffff80085b3890: mov      x9, x12                                  
+ffffff80085b3894: cmp      x12, x20                                 
+ffffff80085b3898: b.eq     #0xffffff80085b38e8                      
+ffffff80085b389c: add      x11, x11, #1                             
+ffffff80085b38a0: cmp      x11, x8                                  
+ffffff80085b38a4: b.eq     #0xffffff80085b38e0                      
+ffffff80085b38a8: ldr      x12, [x10], #8                           
+ffffff80085b38ac: cmn      x12, #1, lsl #12                         
+ffffff80085b38b0: b.hi     #0xffffff80085b389c                      
+ffffff80085b38b4: cmp      x12, x20                                 
+ffffff80085b38b8: b.lo     #0xffffff80085b38c4                      
+ffffff80085b38bc: cmp      x12, x9                                  
+ffffff80085b38c0: b.lo     #0xffffff80085b3890                      
+ffffff80085b38c4: cmp      x9, x20                                  
+ffffff80085b38c8: b.hs     #0xffffff80085b389c                      
+ffffff80085b38cc: cmp      x9, x12                                  
+ffffff80085b38d0: b.lo     #0xffffff80085b3890                      
+ffffff80085b38d4: b        #0xffffff80085b389c                      ; l3_clk_set_rate+0x4c
+ffffff80085b38d8: ldr      x8, [x10, #0x30]                         
+ffffff80085b38dc: ldr      x9, [x8]                                 
+ffffff80085b38e0: cmp      x9, x20                                  
+ffffff80085b38e4: b.ne     #0xffffff80085b3928                      
+ffffff80085b38e8: ldr      w8, [x19, #0x2b8]                        
+ffffff80085b38ec: cmp      w8, #1                                   
+ffffff80085b38f0: b.lt     #0xffffff80085b398c                      
+ffffff80085b38f4: mov      x21, xzr                                 
+ffffff80085b38f8: add      x9, x19, #0x20                           
+ffffff80085b38fc: ldr      x10, [x9]                                
+ffffff80085b3900: cmp      x10, x20                                 
+ffffff80085b3904: b.eq     #0xffffff80085b3944                      
+ffffff80085b3908: add      x21, x21, #1                             
+ffffff80085b390c: add      x9, x9, #0x10                            
+ffffff80085b3910: cmp      x21, x8                                  
+ffffff80085b3914: b.ne     #0xffffff80085b38fc                      
+ffffff80085b3918: b        #0xffffff80085b398c                      ; l3_clk_set_rate+0x13c
+ffffff80085b391c: mov      x9, xzr                                  
+ffffff80085b3920: cmp      x9, x20                                  
+ffffff80085b3924: b.eq     #0xffffff80085b38e8                      
+ffffff80085b3928: adrp     x0, #0xffffff8009940000                  
+ffffff80085b392c: adrp     x1, #0xffffff8009940000                  
+ffffff80085b3930: add      x0, x0, #0x95b                           ; =0xffffff800994095b 'clk: %s: invalid requested rate=%ld\n'
+ffffff80085b3934: add      x1, x1, #0x982                           ; =0xffffff8009940982 'l3_clk_set_rate'
+ffffff80085b3938: mov      x2, x20                                  
+ffffff80085b393c: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085b3940: b        #0xffffff80085b39b0                      ; l3_clk_set_rate+0x160
+ffffff80085b3944: tbnz     w21, #0x1f, #0xffffff80085b398c          
+ffffff80085b3948: ldr      x8, [x19, #0x2a0]                        
+ffffff80085b394c: mov      w0, #2                                   
+ffffff80085b3950: add      x20, x8, #0x920                          
+ffffff80085b3954: mov      x1, x20                                  
+ffffff80085b3958: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff80085b395c: b        #0xffffff80085b3960                      ; l3_clk_set_rate+0x110
+ffffff80085b3960: nop                                               
+ffffff80085b3964: b        #0xffffff80085b3968                      ; l3_clk_set_rate+0x118
+ffffff80085b3968: nop                                               
+ffffff80085b396c: str      w21, [x20]                               
+ffffff80085b3970: cbz      w0, #0xffffff80085b397c                  
+ffffff80085b3974: dsb      sy                                       
+ffffff80085b3978: isb                                               
+ffffff80085b397c: mov      w0, wzr                                  
+ffffff80085b3980: ldr      x8, [x19, #0x2a0]                        
+ffffff80085b3984: ldr      w8, [x8]                                 
+ffffff80085b3988: b        #0xffffff80085b39b4                      ; l3_clk_set_rate+0x164
+ffffff80085b398c: mov      x0, x19                                  
+ffffff80085b3990: bl       #0xffffff8008595270                      ; clk_hw_get_name+0x0
+ffffff80085b3994: mov      x2, x0                                   
+ffffff80085b3998: adrp     x0, #0xffffff8009940000                  
+ffffff80085b399c: adrp     x1, #0xffffff8009940000                  
+ffffff80085b39a0: add      x0, x0, #0x992                           ; =0xffffff8009940992 'clk: %s: cannot set %s to %lu\n'
+ffffff80085b39a4: add      x1, x1, #0x982                           ; =0xffffff8009940982 'l3_clk_set_rate'
+ffffff80085b39a8: mov      x3, x20                                  
+ffffff80085b39ac: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085b39b0: mov      w0, #-0x16                               
+ffffff80085b39b4: ldp      x20, x19, [sp, #0x20]                    
+ffffff80085b39b8: ldr      x21, [sp, #0x10]                         
+ffffff80085b39bc: ldp      x29, x30, [sp], #0x30                    
+ffffff80085b39c0: ret                                               
+ffffff80085b39c4: nop                                               
+ffffff80085b39c8: sub      sp, sp, #0x80                            
+ffffff80085b39cc: stp      x29, x30, [sp, #0x20]                    
+ffffff80085b39d0: add      x29, sp, #0x20                           
+ffffff80085b39d4: stp      x28, x27, [sp, #0x30]                    
+ffffff80085b39d8: stp      x26, x25, [sp, #0x40]                    
+ffffff80085b39dc: stp      x24, x23, [sp, #0x50]                    
+ffffff80085b39e0: stp      x22, x21, [sp, #0x60]                    
+ffffff80085b39e4: stp      x20, x19, [sp, #0x70]                    
+ffffff80085b39e8: ldr      x8, [x0, #0x10]                          
+ffffff80085b39ec: mov      w26, w2                                  
+ffffff80085b39f0: mov      x27, x1                                  
+ffffff80085b39f4: mov      w24, w2                                  
+ffffff80085b39f8: cmp      w2, #1                                   
+ffffff80085b39fc: ldr      w9, [x8, #0x38]                          
+ffffff80085b3a00: ldr      x8, [x8, #0x30]                          
+ffffff80085b3a04: sub      w9, w9, #1                               
+ffffff80085b3a08: ldr      x22, [x8]                                
+ffffff80085b3a0c: ldr      x20, [x8, w9, sxtw #3]                   
+ffffff80085b3a10: b.lt     #0xffffff80085b3b5c                      
+ffffff80085b3a14: adrp     x21, #0xffffff8009940000                 
+ffffff80085b3a18: mov      w12, wzr                                 
+ffffff80085b3a1c: add      x8, x0, #0x1a                            ; =0xffffff80099409ac 'o %lu\n'
+ffffff80085b3a20: mov      x23, x22                                 
+ffffff80085b3a24: add      x21, x21, #0xa7a                         ; =0xffffff8009940a7a 'add_opp'
+ffffff80085b3a28: str      w26, [sp, #0xc]                          
+ffffff80085b3a2c: str      x0, [sp]                                 
+ffffff80085b3a30: str      x8, [sp, #0x10]                          
+ffffff80085b3a34: ldr      w8, [x0, #0x2b8]                         
+ffffff80085b3a38: cmp      w8, #1                                   
+ffffff80085b3a3c: b.lt     #0xffffff80085b3a64                      
+ffffff80085b3a40: ldr      x10, [sp, #0x10]                         
+ffffff80085b3a44: mov      x9, xzr                                  
+ffffff80085b3a48: ldur     x11, [x10, #6]                           
+ffffff80085b3a4c: cmp      x11, x23                                 
+ffffff80085b3a50: b.eq     #0xffffff80085b3a70                      
+ffffff80085b3a54: add      x9, x9, #1                               
+ffffff80085b3a58: add      x10, x10, #0x10                          
+ffffff80085b3a5c: cmp      x9, x8                                   
+ffffff80085b3a60: b.ne     #0xffffff80085b3a48                      
+ffffff80085b3a64: mov      w8, #-0x16                               
+ffffff80085b3a68: mov      w25, w8                                  
+ffffff80085b3a6c: b        #0xffffff80085b3a80                      ; add_opp+0xb8
+ffffff80085b3a70: ldrh     w8, [x10]                                
+ffffff80085b3a74: cbz      w8, #0xffffff80085b3c68                  
+ffffff80085b3a78: mov      w9, #0x3e8                               
+ffffff80085b3a7c: mul      w25, w8, w9                              
+ffffff80085b3a80: mov      x19, xzr                                 
+ffffff80085b3a84: add      w12, w12, #1                             
+ffffff80085b3a88: mov      x26, x27                                 
+ffffff80085b3a8c: stur     w12, [x29, #-4]                          
+ffffff80085b3a90: ldr      x0, [x26]                                
+ffffff80085b3a94: mov      x1, x23                                  
+ffffff80085b3a98: mov      x2, x25                                  
+ffffff80085b3a9c: bl       #0xffffff8008875b58                      ; dev_pm_opp_add+0x0
+ffffff80085b3aa0: cbnz     w0, #0xffffff80085b3b3c                  
+ffffff80085b3aa4: add      x19, x19, #1                             
+ffffff80085b3aa8: add      x26, x26, #8                             
+ffffff80085b3aac: cmp      x19, x24                                 
+ffffff80085b3ab0: b.ne     #0xffffff80085b3a90                      
+ffffff80085b3ab4: ldr      w26, [sp, #0xc]                          
+ffffff80085b3ab8: cmp      w26, #1                                  
+ffffff80085b3abc: b.lt     #0xffffff80085b3b0c                      
+ffffff80085b3ac0: cmp      x23, x22                                 
+ffffff80085b3ac4: b.ne     #0xffffff80085b3b0c                      
+ffffff80085b3ac8: mov      x28, xzr                                 
+ffffff80085b3acc: mov      x19, x27                                 
+ffffff80085b3ad0: b        #0xffffff80085b3af8                      ; add_opp+0x130
+ffffff80085b3ad4: adrp     x0, #0xffffff8009940000                  
+ffffff80085b3ad8: mov      x1, x21                                  
+ffffff80085b3adc: add      x0, x0, #0xaa8                           ; =0xffffff8009940aa8 'clk: %s: Set OPP pair (%lu Hz, %d uv) on %s\n'
+ffffff80085b3ae0: mov      x2, x22                                  
+ffffff80085b3ae4: mov      w3, w25                                  
+ffffff80085b3ae8: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085b3aec: add      x28, x28, #1                             
+ffffff80085b3af0: cmp      x28, x24                                 
+ffffff80085b3af4: b.eq     #0xffffff80085b3b0c                      
+ffffff80085b3af8: ldr      x8, [x19], #8                            
+ffffff80085b3afc: ldr      x4, [x8, #0x50]                          
+ffffff80085b3b00: cbnz     x4, #0xffffff80085b3ad4                  
+ffffff80085b3b04: ldr      x4, [x8, #0x10]                          
+ffffff80085b3b08: b        #0xffffff80085b3ad4                      ; add_opp+0x10c
+ffffff80085b3b0c: cmp      x20, x22                                 
+ffffff80085b3b10: b.eq     #0xffffff80085b3b1c                      
+ffffff80085b3b14: cmp      x23, x20                                 
+ffffff80085b3b18: b.eq     #0xffffff80085b3bec                      
+ffffff80085b3b1c: cmp      x22, x20                                 
+ffffff80085b3b20: b.eq     #0xffffff80085b3c40                      
+ffffff80085b3b24: ldr      x0, [sp]                                 
+ffffff80085b3b28: ldur     w12, [x29, #-4]                          
+ffffff80085b3b2c: ldr      x8, [x0, #0x10]                          
+ffffff80085b3b30: ldr      x8, [x8, #0x30]                          
+ffffff80085b3b34: ldr      x23, [x8, w12, sxtw #3]                  
+ffffff80085b3b38: b        #0xffffff80085b3a34                      ; add_opp+0x6c
+ffffff80085b3b3c: mov      w28, w0                                  
+ffffff80085b3b40: adrp     x0, #0xffffff8009940000                  
+ffffff80085b3b44: adrp     x1, #0xffffff8009940000                  
+ffffff80085b3b48: add      x0, x0, #0xa82                           ; =0xffffff8009940a82 'clk: %s: failed to add OPP for %lu\n'
+ffffff80085b3b4c: add      x1, x1, #0xa7a                           ; =0xffffff8009940a7a 'add_opp'
+ffffff80085b3b50: mov      x2, x23                                  
+ffffff80085b3b54: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085b3b58: b        #0xffffff80085b3c44                      ; add_opp+0x27c
+ffffff80085b3b5c: ldr      w10, [x0, #0x2b8]                        
+ffffff80085b3b60: mov      w9, wzr                                  
+ffffff80085b3b64: add      x11, x0, #0x1a                           ; =0xffffff8009940a9c 'PP for %lu\n'
+ffffff80085b3b68: mov      w12, #-0x16                              
+ffffff80085b3b6c: mov      w13, #0x3e8                              
+ffffff80085b3b70: mov      x23, x22                                 
+ffffff80085b3b74: cmp      w10, #1                                  
+ffffff80085b3b78: b.ge     #0xffffff80085b3ba8                      
+ffffff80085b3b7c: b        #0xffffff80085b3b98                      ; add_opp+0x1d0
+ffffff80085b3b80: cmp      x22, x20                                 
+ffffff80085b3b84: b.eq     #0xffffff80085b3c40                      
+ffffff80085b3b88: add      w9, w9, #1                               
+ffffff80085b3b8c: ldr      x23, [x8, w9, sxtw #3]                   
+ffffff80085b3b90: cmp      w10, #1                                  
+ffffff80085b3b94: b.ge     #0xffffff80085b3ba8                      
+ffffff80085b3b98: mov      w25, w12                                 
+ffffff80085b3b9c: cmp      x20, x22                                 
+ffffff80085b3ba0: b.ne     #0xffffff80085b3be4                      
+ffffff80085b3ba4: b        #0xffffff80085b3b80                      ; add_opp+0x1b8
+ffffff80085b3ba8: mov      x14, xzr                                 
+ffffff80085b3bac: mov      x15, x11                                 
+ffffff80085b3bb0: ldur     x16, [x15, #6]                           
+ffffff80085b3bb4: cmp      x16, x23                                 
+ffffff80085b3bb8: b.eq     #0xffffff80085b3bd0                      
+ffffff80085b3bbc: add      x14, x14, #1                             
+ffffff80085b3bc0: add      x15, x15, #0x10                          
+ffffff80085b3bc4: cmp      x14, x10                                 
+ffffff80085b3bc8: b.ne     #0xffffff80085b3bb0                      
+ffffff80085b3bcc: b        #0xffffff80085b3b98                      ; add_opp+0x1d0
+ffffff80085b3bd0: ldrh     w14, [x15]                               
+ffffff80085b3bd4: cbz      w14, #0xffffff80085b3c68                 
+ffffff80085b3bd8: mul      w25, w14, w13                            
+ffffff80085b3bdc: cmp      x20, x22                                 
+ffffff80085b3be0: b.eq     #0xffffff80085b3b80                      
+ffffff80085b3be4: cmp      x23, x20                                 
+ffffff80085b3be8: b.ne     #0xffffff80085b3b80                      
+ffffff80085b3bec: cmp      w26, #1                                  
+ffffff80085b3bf0: b.lt     #0xffffff80085b3c40                      
+ffffff80085b3bf4: adrp     x21, #0xffffff8009940000                 
+ffffff80085b3bf8: adrp     x22, #0xffffff8009940000                 
+ffffff80085b3bfc: mov      x23, xzr                                 
+ffffff80085b3c00: add      x21, x21, #0xaa8                         ; =0xffffff8009940aa8 'clk: %s: Set OPP pair (%lu Hz, %d uv) on %s\n'
+ffffff80085b3c04: add      x22, x22, #0xa7a                         ; =0xffffff8009940a7a 'add_opp'
+ffffff80085b3c08: b        #0xffffff80085b3c2c                      ; add_opp+0x264
+ffffff80085b3c0c: mov      x0, x21                                  
+ffffff80085b3c10: mov      x1, x22                                  
+ffffff80085b3c14: mov      x2, x20                                  
+ffffff80085b3c18: mov      w3, w25                                  
+ffffff80085b3c1c: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085b3c20: add      x23, x23, #1                             
+ffffff80085b3c24: cmp      x23, x24                                 
+ffffff80085b3c28: b.eq     #0xffffff80085b3c40                      
+ffffff80085b3c2c: ldr      x8, [x27], #8                            
+ffffff80085b3c30: ldr      x4, [x8, #0x50]                          
+ffffff80085b3c34: cbnz     x4, #0xffffff80085b3c0c                  
+ffffff80085b3c38: ldr      x4, [x8, #0x10]                          
+ffffff80085b3c3c: b        #0xffffff80085b3c0c                      ; add_opp+0x244
+ffffff80085b3c40: mov      w28, wzr                                 
+ffffff80085b3c44: mov      w0, w28                                  
+ffffff80085b3c48: ldp      x20, x19, [sp, #0x70]                    
+ffffff80085b3c4c: ldp      x22, x21, [sp, #0x60]                    
+ffffff80085b3c50: ldp      x24, x23, [sp, #0x50]                    
+ffffff80085b3c54: ldp      x26, x25, [sp, #0x40]                    
+ffffff80085b3c58: ldp      x28, x27, [sp, #0x30]                    
+ffffff80085b3c5c: ldp      x29, x30, [sp, #0x20]                    
+ffffff80085b3c60: add      sp, sp, #0x80                            
+ffffff80085b3c64: ret                                               
+ffffff80085b3c68: adrp     x0, #0xffffff8009940000                  
+ffffff80085b3c6c: adrp     x1, #0xffffff8009940000                  
+ffffff80085b3c70: add      x0, x0, #0xa5a                           ; =0xffffff8009940a5a 'clk: %s: No voltage for %lu.\n'
+ffffff80085b3c74: add      x1, x1, #0xa7a                           ; =0xffffff8009940a7a 'add_opp'
+ffffff80085b3c78: mov      x2, x23                                  
+ffffff80085b3c7c: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085b3c80: mov      w28, #-0x16                              
+ffffff80085b3c84: b        #0xffffff80085b3c44                      ; add_opp+0x27c

@@ -1,0 +1,25 @@
+grep: /usr/bin/grep roots: work/code_review_20261214/fix4 linux-6.18/drivers/media/i2c/generator work/code_review_20261214/fix4_verify_logs
+## P1 VM account and host user name (account string <VM-USER>, case-insensitive)
+exit=1
+## P2 emails other than gt6-port@example.org
+exit=1,1
+## P3 person-name markers (Signed-off-by, Author:, Copyright (c), From: )
+exit=1
+## P4 IPv4 addresses
+exit=1
+## P5 GPS
+exit=1
+## P6a SSID/BSSID words
+exit=1
+## P6b MAC-format strings
+exit=1
+## P7 17-char VIN-alphabet tokens with a letter and a digit
+exit=1
+## P8 pps_core banner text
+work/code_review_20261214/fix4/tests.tsv:28:T6.2 PII: account name and upstream person name in the output dir	-	PASS: grep -rn of the account name in fix4/ and the generator dir: exit 1 (0 lines). grep -rni of the upstream person name (pps_core banner) in fix4/: exit 1 (0 lines)	-	X05
+work/code_review_20261214/fix4/commands.tsv:23:X05	host: sed of the VM home dir name, the VM account name and the scratchpad path in the logs; cp of the logs and the 4 test scripts into work/code_review_20261214/fix4/; grep -rn of the account name in fix4/ and in the generator dir (exit 1, 0 lines); grep -rni of the upstream person name (pps_core banner) in fix4/ (exit 1, 0 lines)	0	output in the agent report only
+exit=0
+## P9 upstream pps_core banner author name (the pattern is in the scratch script only)
+exit=1
+## P10 VM home path
+exit=1,1

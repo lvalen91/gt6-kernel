@@ -1,0 +1,396 @@
+### FILE 03_backlight/block_decision.tsv  (13 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/DOC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=D.01
+  C2	The backlight PWM generator is the PM6125 PWM/LPG channel 0: SPMI SID 1, base 0xb300 (SPMI address 0x1b300), one channel, driver qpnp-lpg ("qcom,pwm-lpg"), source = PWM value, no LUT.
+  C4	re_drivers/inputs/base_dtb0.dts:4788-4801; re_drivers/inputs/ov2.dts:253, 5715-5721; captures/aucar_runtime/field_20261212_display/07_backlight_pwm.txt (sha256 e18cdf9fd1d2761c9b3c807d1eb63df98a56384d54a0f56a5a569ab7d6dac6ea):12-20; re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) K.12-K.17; <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) table 0x1c850
+L3	id=D.02
+  C2	PWM parameters (stock): 9-bit, 19.2 MHz clock, prediv 1, exponent 2. Hardware period 106.667 us (9.375 kHz). Requested period 100 us; driver best period 106496 ns. Duty value 0..511.
+  C4	captures/aucar_runtime/field_20261212_display/07_backlight_pwm.txt (sha256 e18cdf9fd1d2761c9b3c807d1eb63df98a56384d54a0f56a5a569ab7d6dac6ea):15-20; C01 output
+L4	id=D.03
+  C2	LPG subtype: UNKNOWN as a direct read. INFERENCE 0x0b (PWM): XBL binds its pm_pwm_driver (0x41 size bit 2) only for subtype 0x0b, and XBL uses PMIC index 0 for the splash PWM.
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0x17e40-0x17e48; re_drivers/firmware/xbl_displaydxe/DisplayDxe.efi = gpio124/pe_03125b4.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2) 0x1a964
+L5	id=D.04
+  C2	Brightness mapping: sysfs brightness 0..255 -> bl_lvl = brightness*4095/255 -> duty_ns = bl_lvl*100000/4095 -> pwm_value = duty_ns*512/100000 (max 511). Initial brightness 102 (40 % duty, value 204).
+L6	id=D.05
+  C2	Enable line: TLMM 97, active high (kernel bklt_en_gpio, high after the panel reset sequence, low at power-off).
+  C4	re_drivers/inputs/ov2.dts:260; re_drivers/platform/02_display_rails/gpio_actions.tsv row "TLMM 97 (qcom,platform-bklight-en-gpio)"
+L7	id=D.06
+  C2	PWM output pin: INFERENCE PM6125 GPIO8. At runtime GPIO8 is the only PM6125 GPIO in a special-function output mode: out, func1, VIN0, no pull, push-pull, strength code 3 ("high"), enabled. No Linux driver claims it. The PM6125 pin-function table is not in scope (UNKNOWN).
+  C4	captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt (sha256 544241044bbe39dd09d16bc8be17b86bacc102d5a7c7c3e96f27fcf033d04d8c):148, 160; strength table re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800956d8b8 = {no, low, medium, high}; function table 0xffffff800956d820 index 2 = func1
+L8	id=D.07
+  C2	The agent that set GPIO8 to func1 is UNKNOWN. Linux does not (MUX UNCLAIMED). XBL DXE modules do not (X.20). The XBL loader, PBS sequence or OTP default were not examined.
+  C4	captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt (sha256 544241044bbe39dd09d16bc8be17b86bacc102d5a7c7c3e96f27fcf033d04d8c):160; X11, X12 output
+L9	id=D.08
+  C2	PM6125 GPIO6 is not the backlight PWM output and not the enable. At runtime GPIO6 prints "---" (EN_CTL bit 7 = 0, disabled). The DT only gives emmc_therm_default bias-high-impedance. The XBL "GPIO6" call targets PMIC index 1, which is absent (X.06).
+  C4	captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt (sha256 544241044bbe39dd09d16bc8be17b86bacc102d5a7c7c3e96f27fcf033d04d8c):146, 158; re_drivers/inputs/base_dtb0.dts:4737-4743; re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) pmic_gpio_config_dbg_show 0xffffff8008530670-0xffffff8008530710
+L10	id=D.09
+  C2	LT8911EXB bridge PWM role: NO evidence. The verified kernel and XBL LT8911 sequences contain no row that names PWM, backlight or duty (grep exit 1). Both write the same page:register set (pages 0x81, 0x82, 0x85, 0x87, 0xa0, 0xa6, 0xa8, 0xac, 0xd0). No LT8911 code uses the Linux PWM API. The LT8911EXB PWM register addresses are UNKNOWN (no datasheet in scope), so a PWM write inside that set cannot be excluded.
+  C4	re_drivers/kernel/lt8911exb/spec_registers.tsv; re_drivers/firmware/xbl_displaydxe/lt8911_sequence_xbl.tsv; B01 grep exit 1
+L11	id=D.10
+  C2	PM8008 has no LPG or PWM block.
+  C4	re_drivers/platform/01_i2c_pmic/consumers_by_function.tsv row "backlight"
+L12	id=D.11
+  C2	MCU backlight command: EventService sends frame {0x2E, day level, night level, fine low (default 80), fine high (default 200), PWM freq (default 0)} through SendThread; the MCU link is /dev/ttyHS1 at 115200. Whether the MCU drives any panel backlight hardware is UNKNOWN. The SoC LPG output is active at runtime in parallel.
+L13	id=D.12
+  C2	Decision: backlight = PM6125 LPG channel 0 (SID 1, 0xb300) + output pin PM6125 GPIO8 func1 (INFERENCE) + enable TLMM 97. The LT8911EXB has no shown PWM role. PM6125 GPIO6 and PMIC index 1 have no role on this unit.
+### FILE 03_backlight/dt_nodes.tsv  (16 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/DOC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=N.01
+  C2	Node pm6125_pwm is /soc/qcom,spmi@1c40000/qcom,pm6125@1/qcom,pwms@b300. The parent PMIC node has reg <0x01 0x00>, so the LPG is on SPMI SID 1.
+L3	id=N.02
+  C2	Node properties: compatible "qcom,pwm-lpg"; reg <0xb300 0x100>; reg-names "lpg-base"; qcom,num-lpg-channels <1>; #pwm-cells <2>; phandle 0x230. The SPMI address of the channel is 0x1b300.
+L4	id=N.03
+  C2	The node has no second reg entry (no LUT base), no nvmem "ppg_sdam", no qcom,pbs-client, no pinctrl property and no qcom,lpg-* child. The driver therefore runs one PWM_VALUE channel without LUT or SDAM.
+L5	id=N.04
+  C2	Base status is "disabled". Overlay fragment@22 targets &pm6125_pwm and sets status "ok".
+L6	id=N.05
+  C2	Runtime panel node dsi_td4330_truly_video (fragment@3): pwms = <&pm6125_pwm 0 0> (channel 0, period cell 0).
+L7	id=N.06
+  C2	Overlay __fixups__ entry pm6125_pwm lists 62 panel nodes plus the fragment@22 target. The ov2 file has 62 lines "pwms = <&pm6125_pwm>, <0x00 0x00>". All panels use channel 0.
+L8	id=N.07
+  C2	Panel backlight properties: bl-pmic-control-type "bl_ctrl_pwm"; qcom,bl-pmic-pwm-period-usecs <0x64> = 100 us; bl-min-level <0x01>; bl-max-level <0xfff> = 4095; bl-default-level <0x66> = 102.
+L9	id=N.08
+  C2	The panel node has no qcom,mdss-brightness-max-level. The kernel default is 255 (see kernel_pwm_path.tsv K.22).
+  C4	grep -c in re_drivers/inputs/ov2.dts = 0 (exit 1); re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) string 0x191d331
+L10	id=N.09
+  C2	The panel node has no qcom,mdss-dsi-ext-bridge property. The ext_bridge_num early return in dsi_panel_set_backlight does not apply (INFERENCE, basis: no property in node).
+  C4	grep -n -i -E "ext-bridge|ext_bridge" re_drivers/inputs/ov2.dts re_drivers/inputs/base_dtb0.dts: no line, grep exit 1
+L11	id=N.10
+  C2	Backlight enable: qcom,platform-bklight-en-gpio = <&tlmm 0x61 0x00> = TLMM 97, flags 0 (active high).
+L12	id=N.11
+  C2	pm6125_gpios is pinctrl@c000 on SID 0: compatible "qcom,spmi-gpio", reg <0xc000 0x900> (9 GPIOs, 0x100 each), interrupt-names pm6125_gpio1..gpio9.
+L13	id=N.12
+  C2	No DT pinctrl state sets a PM6125 GPIO to an LPG or PWM function. The only "func1" state is gpio1 (tasha_mclk_default). Other states: gpio2 normal (dp_power), gpio3/gpio5/gpio9 normal inputs, gpio6 emmc_therm_default bias-high-impedance. No state names gpio8.
+  C4	re_drivers/inputs/base_dtb0.dts:4704-4743; re_drivers/inputs/ov2.dts:5591-5635, 6183-6201; grep "gpio8" hits only TLMM qupv3 nodes under tlmm: pinctrl@400000 (re_drivers/inputs/base_dtb0.dts:6872-6892, parent re_drivers/inputs/base_dtb0.dts:6072)
+L14	id=N.13
+  C2	Pin index mapping: pinctrl pin 5 = gpio6 and pin 7 = gpio8 on pm6125@0:pinctrl@c000. gpiochip1 = GPIOs 1271-1279.
+  C4	captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt (sha256 544241044bbe39dd09d16bc8be17b86bacc102d5a7c7c3e96f27fcf033d04d8c):140, 158, 160
+L15	id=N.14
+  C2	The CAF reference pm6125.dtsi has the same pm6125_pwm node (qcom,pwms@b300, qcom,pwm-lpg, one channel, disabled).
+  C4	/Volumes/stuff/tools/src/msm-4.14 (CAF reference source, not the stock build)/arch/arm64/boot/dts/qcom/pm6125.dtsi:187-194
+L16	id=N.15
+  C2	The CAF reference IDP uses qcom,platform-bklight-en-gpio = <&pmi632_gpios 6 0> with pwms = <&pm6125_pwm 0 0>. The GT6 DT uses TLMM 97 for enable and has no PMI632 node.
+  C4	/Volumes/stuff/tools/src/msm-4.14 (CAF reference source, not the stock build)/arch/arm64/boot/dts/qcom/trinket-idp.dtsi:287-311; re_drivers/inputs/ov2.dts:260
+### FILE 03_backlight/feeds_next_items.tsv  (9 lines)
+    columns: C1=next item | C2=what this item gives | C3=label [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=6.18 board DT (sm6125 GT6)
+  C2	pm6125_pwm node under pmic@1, bl_pwm_default pin state (gpio8 func1), pwm-backlight node (period 106667 ns, TLMM 97 enable, levels 0..4095 in 256 steps, default 102).
+L3	id=6.18 driver patch leds-qcom-lpg
+  C2	pm6125_pwm_data { 1 channel, base 0xb300 } and compatible "qcom,pm6125-pwm"; binding update.
+L4	id=LT8911EXB bridge driver
+  C2	The bridge driver needs no PWM function. The panel node takes backlight = <&backlight>.
+L5	id=runtime capture (stock Android, read-only)
+  C2	Read PM6125 SID1 0xb305 (subtype) and 0xb341-0xb347; read PM6125 SID0 GPIO8 0xc740-0xc746 and GPIO6 0xc540-0xc546. This confirms D.03 and D.06. Also capture /sys/kernel/debug/pwm at brightness 0, 1, 255.
+L6	id=hardware check
+  C2	Scope the backlight driver PWM input. Expected 9.375 kHz, 39.8 % duty at brightness 102. Trace the PWM net to PM6125 GPIO8 or to the MCU.
+L7	id=MCU protocol RE
+  C2	Decode MCU command 0x2E fields (day, night, fine low, fine high, PWM freq) and find whether the MCU drives a backlight PWM.
+L8	id=Android userspace on 6.18
+  C2	Keep a backlight class device named panel0-backlight with max_brightness 255 for libsdmcore, lights HAL and libdpps.
+L9	id=docs/HARDWARE.md (needs 6 verifier agents)
+  C2	Backlight: PM6125 LPG ch0 SID1 0xb300, 9-bit 19.2 MHz /1 /4 = 9.375 kHz; enable TLMM 97; output pin UNKNOWN (INFERENCE GPIO8); PMI632 absent.
+### FILE 03_backlight/kernel_pwm_path.tsv  (23 lines)
+    columns: C1=id | C2=function | C3=address | C4=action | C5=register/value | C6=label [FROZEN] | C7=evidence | C8=command id [FROZEN]
+L2	id=K.01
+  C2	backlight core (sysfs)
+  C4	User space writes /sys/class/backlight/panel0-backlight/brightness (0..255). Backlight core calls ops->update_status.
+  C7	captures/aucar_runtime/field_20261212_display/07_backlight_pwm.txt (sha256 e18cdf9fd1d2761c9b3c807d1eb63df98a56384d54a0f56a5a569ab7d6dac6ea):8-11; sde_backlight_device_ops at 0xffffff80095a6810 in re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04)
+L3	id=K.02
+  C2	sde_connector_init (backlight setup, inlined)
+  C4	Registers "panel%u-backlight" with props: brightness = panel+0x4a4 (bl default level), max_brightness = panel+0x4a0 (brightness_max_level), type = 1 (BACKLIGHT_RAW).
+  C5	initial brightness 0x66 = 102; max_brightness 255
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008755750 ldr [x8,#0x4a0]; 0xffffff8008755754 ldr [x8,#0x4a4]; bl backlight_device_register 0xffffff800875577c
+L4	id=K.03
+  C4	brightness = props.brightness; 0 when power != 0 or state & 3. Clamp to bl_max_level. bl_lvl = mult_frac(brightness, bl_max_level, brightness_max_level). bl_lvl = 1 when bl_lvl == 0 and brightness != 0. When allow_bl_update == 0, store unset level. Else send DRM event and call c_conn->ops.set_backlight (blr x8 at 0xffffff8008756ff8).
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008756f4c-0xffffff8008756ff8
+L5	id=K.04
+  C4	Returns 0. Runtime actual_brightness = 0 agrees.
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff8008757040 mov w0,wzr; ret; captures/aucar_runtime/field_20261212_display/07_backlight_pwm.txt (sha256 e18cdf9fd1d2761c9b3c807d1eb63df98a56384d54a0f56a5a569ab7d6dac6ea):10
+L6	id=K.05
+  C2	c_conn->ops.set_backlight (dsi_display_set_backlight)
+  C3	UNKNOWN (pointer not resolved)
+  C4	The op target and any bl_scale step were not decoded. Runtime values fit a path without an extra scale (K.21).
+  C7	captures/aucar_runtime/field_20261212_display/07_backlight_pwm.txt (sha256 e18cdf9fd1d2761c9b3c807d1eb63df98a56384d54a0f56a5a569ab7d6dac6ea):8, 19
+L7	id=K.06
+  C4	If panel+0x3d0 (ext_bridge_num) != 0, return 0 without PWM action.
+  C5	ext_bridge_num = 0 for td4330 node (N.09)
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) ldr w8,[x0,#0x3d0]; cbz
+L8	id=K.07
+  C4	Switch on panel+0x490 (bl type) through a byte jump table; type > 3 prints "Backlight type(%d) not supported".
+  C5	type DSI_BACKLIGHT_PWM
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800879b748 cmp w3,#3; table 0xffffff80095a96b8
+L9	id=K.08
+  C2	dsi_panel_update_pwm_backlight (inlined)
+  C4	period_ns = panel+0x4cc (period us) * 1000. duty_ns = (period_ns * bl_lvl) / panel+0x49c (bl_max_level), 32-bit udiv.
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) mov w9,#0x3e8; mul; udiv
+L10	id=K.09
+  C2	dsi_panel_update_pwm_backlight (inlined)
+  C4	pwm_apply_state(panel+0x4c0 pwm, {period, duty}) when the state differs (pwm_config).
+  C5	period 100000 ns, duty duty_ns
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) bl pwm_apply_state
+L11	id=K.10
+  C2	dsi_panel_update_pwm_backlight (inlined)
+  C4	bl_lvl == 0 and pwm_enabled (panel+0x4c8): pwm_apply_state with enabled = 0, then clear pwm_enabled.
+  C5	LPG disable (K.17)
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) strb wzr,[sp,#0x20]; bl pwm_apply_state 0xffffff800879b920; strb wzr,[x19,#0x4c8]
+L12	id=K.11
+  C2	dsi_panel_update_pwm_backlight (inlined)
+  C4	bl_lvl != 0 and not enabled: pwm_apply_state with enabled = 1, then set pwm_enabled = 1.
+  C5	LPG enable (K.15, K.16)
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) strb w8(=1),[sp,#0x20]; bl pwm_apply_state 0xffffff800879b97c; strb w8,[x19,#0x4c8]
+L13	id=K.12
+  C2	qpnp_lpg_probe (parse_dt inlined)
+  C4	Per channel: reg_base = base + i*0x100 at lpg+0x4c; src_sel = 1 (PWM_VALUE) at lpg+0x58; subtype = read(reg_base + 0x05) at lpg+0x59. Looks up nvmem "ppg_sdam".
+  C5	reg_base 0xb300; src_sel PWM_VALUE
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) mov w9,#1; strb w9,[x8,#0x58]; add w1,w9,#5; bl regmap_read; strb [x8,#0x59]; add w24,w24,#0x100
+L14	id=K.13
+  C2	qpnp_lpg_config (period search)
+  C3	0xffffff800853d730 (not disassembled)
+  C4	Period search over pwm_size {6,9}, clk {1024, 32768, 19200000}, prediv {1,3,5,6}, exp 0..7. Result for 100000 ns: 19.2 MHz, prediv 1, exp 2, size 9, best 106496 ns. Duty: pwm_value = (duty_ns << size) / period_ns, max 2^size - 1.
+  C5	9-bit, clk 19.2 MHz, prediv 1, exp 2
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) pwm_size {6,9} at 0xffffff800992d240, clk_prediv {1,3,5,6} at 0xffffff800992d248; /Volumes/stuff/tools/src/msm-4.14 (CAF reference source, not the stock build)/drivers/pwm/pwm-qti-lpg.c:728-828; CALC C01 = captures/aucar_runtime/field_20261212_display/07_backlight_pwm.txt (sha256 e18cdf9fd1d2761c9b3c807d1eb63df98a56384d54a0f56a5a569ab7d6dac6ea):15-20
+L15	id=K.14
+  C4	0x41 PWM_SIZE_CLK: mask 0x07 if subtype == 0x0b else 0x13; value = size_idx << (2 if 0x0b else 4) | (clk_idx + 1). 0x42 FREQ_PREDIV_CLK: mask 0x67, value = prediv_idx << 5 | exp. If src_sel != LUT: 0x45 VALUE_MSB mask 0x01 = value >> 8; 0x44 VALUE_LSB = value & 0xff; 0x47 PWM_SYNC = 0x01.
+  C5	0x41 = 0x07 (subtype 0x0b) or 0x13 (other); 0x42 = 0x02; 0x45 = 0x00; 0x44 = 0xcc (value 204); 0x47 = 0x01
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) cmp w10,#0xb; mov w12,#0x13; mov w13,#7; add w1,w9,#0x41/#0x42/#0x45/#0x44/#0x47; mov w2,#0x67
+L16	id=K.15
+  C4	If src_sel == 1: 0x47 = 0x01. Then 0x43 PWM_TYPE_CONFIG mask 0x20 value 0x20 (glitch removal on). Then call qpnp_lpg_pwm_src_enable(true).
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) add w1,w8,#0x47; mov w2,#0x20; mov w3,#0x20; add w1,w8,#0x43; bl 0xffffff800853e260
+L17	id=K.16
+  C4	0x46 ENABLE_CONTROL mask 0x86: value = src_sel << 2 | 0x80 (enable) | 0x02 only for LUT without SDAM.
+  C5	0x46 = 0x84 (bits 7 and 2), bit 5 not written
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) lsl w8,w9,#2; orr #0x80; mov w2,#0x86; add w1,w9,#0x46
+L18	id=K.17
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) bl 0xffffff800853e260 at 0xffffff800853cef4; mov w2,#0x20; add w1,w8,#0x43
+L19	id=K.18
+  C2	pwm API callers
+  C4	pwm_apply_state / of_pwm_get callers: dsi_panel_set_backlight, dsi_panel_drv_init (devm_of_pwm_get), msm_ir_led, qpnp_haptics, qpnp_tri_led, PWM sysfs. No LT8911 or zxw driver uses the PWM API. Only panel nodes reference &pm6125_pwm (N.06).
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) BL scan output
+L20	id=K.19
+  C2	dsi_panel_get (backlight parse, inlined)
+  C4	bl-min-level -> panel+0x498 (default 0); bl-max-level -> panel+0x49c (default 0x1000); brightness-max-level -> panel+0x4a0 (default 0xff); bl-default-level -> panel+0x4a4 (default = brightness_max_level); bl-pmic-pwm-period-usecs -> panel+0x4cc (error when absent).
+  C7	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) strings at 0xffffff800999d0bb..0xffffff800999d1c5; csel with #0x1000 and #0xff
+L21	id=K.20
+  C2	runtime state (debugfs pwm)
+  C4	Chip "qcom,pm6125@1:qcom,pwms@b300, 1 PWM device". LPG 1 requested by qcom,mdss_dsi_td4330_truly_video, enabled, clk 19200000 Hz, pwm_size 9, prediv 1, exponent 2, pwm_value 204, requested period 100000 ns, best period 106496 ns. sysfs brightness 102, max_brightness 255, bl_power 0.
+  C7	captures/aucar_runtime/field_20261212_display/07_backlight_pwm.txt (sha256 e18cdf9fd1d2761c9b3c807d1eb63df98a56384d54a0f56a5a569ab7d6dac6ea):8-20
+L22	id=K.21
+  C2	mapping check
+  C4	brightness 102 -> bl_lvl = 102*4095/255 = 1638 -> duty_ns = 1638*100000/4095 = 40000 -> pwm_value = 40000*512/100000 = 204 (40000*512 = 20480000, /100000 = 204.8, truncated). This equals the runtime value. Output duty = 204/512 = 39.8 %. Hardware period = 512*4/19.2 MHz = 106.667 us (9.375 kHz).
+  C7	arithmetic from K.03, K.08, K.13; captures/aucar_runtime/field_20261212_display/07_backlight_pwm.txt (sha256 e18cdf9fd1d2761c9b3c807d1eb63df98a56384d54a0f56a5a569ab7d6dac6ea):19
+L23	id=K.22
+  C2	brightness extremes
+  C4	brightness 255 -> bl_lvl 4095 -> duty 100000 -> value 512 -> clamped to 511 (99.8 %). brightness 1 -> bl_lvl 16 -> duty 390 ns -> value 1. brightness 0 -> LPG disabled (0x46 bit7 = 0).
+  C5	value range 0..511
+### FILE 03_backlight/linux618_mapping.tsv  (15 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/DOC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=L.01
+  C2	ACK 6.18 leds-qcom-lpg.c has no PM6125 entry: no "qcom,pm6125-*" compatible and no pm6125 data. Compatibles present: pm660l-lpg, pm8150b-lpg, pm8150l-lpg, pm8350c-pwm, pm8916-pwm, pm8941-lpg, pm8994-lpg, pmi632-lpg, pmi8950-pwm, pmi8994-lpg, pmi8998-lpg, pmc8180c-lpg, pmk8550-pwm.
+  C4	/Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01)/drivers/leds/rgb/leds-qcom-lpg.c:1827-1839; grep -i pm6125 exit 1
+L3	id=L.02
+  C2	Needed lpg_data entry (pwm-only, model: pm8916_pwm_data / pmi8950_pwm_data): static const struct lpg_data pm6125_pwm_data = { .num_channels = 1, .channels = (const struct lpg_channel_data[]) { { .base = 0xb300 }, }, }; plus { .compatible = "qcom,pm6125-pwm", .data = &pm6125_pwm_data }. No lut_base, no triled_base, no sdam.
+  C4	/Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01)/drivers/leds/rgb/leds-qcom-lpg.c:1674-1680, 1702-1708
+L4	id=L.03
+  C2	The 6.18 driver reads the channel subtype (0x05) and supports subtype 0x0b with the 0x41 size bit 2, the same layout as stock and XBL. A subtype other than 0x0b/0x02/0x0c falls to the LPG_LITE layout (bit 4).
+  C4	/Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01)/drivers/leds/rgb/leds-qcom-lpg.c:19-29, 548-580, 1493
+L5	id=L.04
+  C2	The DT binding file for leds-qcom-lpg was not available: the cached ACK tree has no Documentation directory. A new compatible also needs a binding update (qcom,pm6125-pwm).
+  C4	ls /Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01)/Documentation -> "No such file or directory"
+L6	id=L.05
+  C2	pm6125.dtsi in ACK has an empty pmic@1 node (reg <0x1 SPMI_USID>). Add under it: pm6125_pwm: pwm { compatible = "qcom,pm6125-pwm"; #pwm-cells = <2>; status = "disabled"; }; and enable it in the board DT.
+  C4	/Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01)/arch/arm64/boot/dts/qcom/pm6125.dtsi:155-158; /Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01)/arch/arm64/boot/dts/qcom/pmi8950.dtsi:104-109
+L7	id=L.06
+  C2	PWM period: the 6.18 search picks the longest period not above the request, with resolution 2^n - 1. A request of 100000 ns gives 19.2 MHz, prediv 3, exp 0, 9-bit (80 us hardware), not the stock setting. A request >= 106459 ns gives the stock setting (19.2 MHz, prediv 1, exp 2, 9-bit, 106.667 us). Use pwms = <&pm6125_pwm 0 106667>.
+  C4	/Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01)/drivers/leds/rgb/leds-qcom-lpg.c:421-526; C01 output
+L8	id=L.07
+  C2	PMIC GPIO pin state for the PWM output (INFERENCE pin GPIO8, D.06): &pm6125_gpios { bl_pwm_default: bl-pwm-default-state { pins = "gpio8"; function = "func1"; output-low; bias-disable; power-source = <0>; qcom,drive-strength = <PMIC_GPIO_STRENGTH_HIGH>; drive-push-pull; }; }. PMIC_GPIO_STRENGTH_HIGH (1) maps to register code 3, the runtime value. output-low matches the runtime out value.
+  C4	captures/aucar_runtime/field_20261213_hwscan/hwscan/23_gpio_pinctrl.txt (sha256 544241044bbe39dd09d16bc8be17b86bacc102d5a7c7c3e96f27fcf033d04d8c):148; /Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01)/include/dt-bindings/pinctrl/qcom,pmic-gpio.h:14-17; /Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01)/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c:107-108, 542-550, 216; pm6125 compatible with 9 pins at pinctrl-spmi-gpio.c:1202
+L9	id=L.08
+  C2	Backlight node: backlight: backlight { compatible = "pwm-backlight"; pwms = <&pm6125_pwm 0 106667>; enable-gpios = <&tlmm 97 GPIO_ACTIVE_HIGH>; pinctrl-names = "default"; pinctrl-0 = <&bl_pwm_default>; brightness-levels = <0 4095>; num-interpolated-steps = <255>; default-brightness-level = <102>; }; Levels 0..255 then map to 0..4095 like stock mult_frac, and duty = level_value/4095 of the period.
+  C4	/Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01)/arch/arm64/boot/dts/qcom/msm8917-xiaomi-riva.dts:24-29
+L10	id=L.09
+  C2	Alternative mapping: brightness-levels = <0 4095>; num-interpolated-steps = <4095>; default-brightness-level = <1638>. This exposes max_brightness 4095 to user space. The Android HAL reads max_brightness, but vendor tuning assumes 255 (U.06). Prefer L.08.
+L11	id=L.10
+  C2	Panel link: the DSI/eDP panel node (via LT8911EXB bridge) uses backlight = <&backlight>. The backlight device name from pwm-backlight is the node name, not panel0-backlight. Android vendor code expects panel0-backlight (U.12). Name handling is UNKNOWN and needs a decision (udev symlink or label).
+L12	id=L.11
+  C2	Enable order: stock sets TLMM 97 high after the panel reset sequence and sets the PWM at the first brightness update. pwm-backlight sets PWM first, then the enable GPIO (post-pwm-on-delay-ms available). XBL leaves TLMM 97 high and the PWM at 50 %. Keep the splash state: do not pulse TLMM 97 at probe.
+  C4	re_drivers/platform/02_display_rails/gpio_actions.tsv row TLMM 97; X.17
+L13	id=L.12
+  C2	Register behaviour differences of 6.18 versus stock: 0x46 full write 0xa4 (bit 5 set) versus stock 0x84 with mask 0x86; 0x43 bit 5 written 1 then 0 (lpg_disable_glitch/lpg_enable_glitch) versus stock 1 on enable. Hardware meaning of these bits on PM6125 is UNKNOWN; verify the output with a scope.
+  C4	lpg_register_map.tsv rows 0x43, 0x46
+L14	id=L.13
+  C2	Kernel config for 6.18: CONFIG_LEDS_QCOM_LPG (drivers/leds/rgb), CONFIG_PWM, CONFIG_BACKLIGHT_PWM, CONFIG_PINCTRL_QCOM_SPMI_PMIC. Kconfig names were not checked in the ACK tree.
+L15	id=L.14
+  C2	All rows L.02-L.13 need ACK-tree build and hardware verification. The cached ACK source is under an UNTRUSTED root; its HEAD equals the build tree in re_drivers/linux-6.18/build_log.tsv B.01.
+  C4	/Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01); re_drivers/linux-6.18/build_log.tsv "B.01"
+### FILE 03_backlight/lpg_register_map.tsv  (11 lines)
+    columns: C1=offset (from 0xb300, SID 1) | C2=name | C3=fields used | C4=stock kernel 4.14 write | C5=XBL PmicDxe write | C6=Linux 6.18 leds-qcom-lpg write | C7=label [FROZEN] | C8=evidence | C9=command id [FROZEN]
+L2	id=0x05
+  C4	read at probe into lpg+0x59
+  C5	read by discovery: type 0x13 + subtype 0x0b -> pm_pwm_driver; subtype 0x11 -> pm_lpg_driver
+  C6	read in lpg_init_channels (LPG_SUBTYPE_REG 0x05)
+  C8	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800853c234; <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0x17e40-0x17e60, 0x17f88-0x17f94, jump table 0x1bae8 entry type 0x13; /Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01)/drivers/leds/rgb/leds-qcom-lpg.c:19-23, 1493
+L3	id=0x41
+  C3	bits 1:0 clk select (1 = 1.024 kHz, 2 = 32.768 kHz, 3 = 19.2 MHz); bit 2 size (0 = 6-bit, 1 = 9-bit) for subtype 0x0b; bit 4 size for other subtypes
+  C4	mask 0x07 val 0x07 (if 0x0b) or mask 0x13 val 0x13
+  C5	mask 0x07 val (bitsize<<2)|clk = 0x07
+  C6	full write: clk_sel | (resolution_sel << 2) for subtype 0x0b = 0x07
+  C8	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800853df64-0xffffff800853dfc4; <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0xc5ec-0xc620 (table 0x1c850 +4 = 0x41); /Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01)/drivers/leds/rgb/leds-qcom-lpg.c:25-29, 548-580
+L4	id=0x42
+  C3	bits 6:5 prediv index (1,3,5,6); bits 2:0 exponent
+  C5	mask 0x67 val ((prediv<<4)&0xe0)|exp = 0x02 for prediv arg 1, exp 2
+  C6	full write FIELD_PREP(pre_div, exp) = 0x02 for period >= 106459 ns
+  C8	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800853dfdc-0xffffff800853e014; <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0xc600-0xc640; /Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01) leds-qcom-lpg.c:548-580
+L5	id=0x43
+  C3	bit 5 glitch removal
+  C4	enable: mask 0x20 val 0x20; disable: val 0x00
+  C5	not written
+  C6	lpg_disable_glitch writes bit5 = 1 before apply; lpg_enable_glitch writes bit5 = 0 after apply (opposite polarity to stock)
+  C8	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800853cd5c-0xffffff800853cd80, 0xffffff800853cf10-0xffffff800853cf34; /Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01) leds-qcom-lpg.c:582-599, 788-800
+L6	id=0x44
+  C4	value & 0xff (0xcc for 204)
+  C5	value & 0xff (0xff for 255); 0xff if value > 0x1ff
+  C6	regmap_bulk_write 2 bytes at 0x44 (LSB, MSB)
+  C8	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800853e09c; <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0xc4c8-0xc50c; /Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01) leds-qcom-lpg.c:601-610
+L7	id=0x45
+  C4	mask 0x01 val value>>8
+  C5	mask 0x01 val value>>8 (1 if value > 0x1ff)
+  C6	second byte of bulk write
+  C8	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800853e064; <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0xc51c-0xc530
+L8	id=0x46
+  C3	bit 7 output enable; bit 5 buffer tristate (6.18 name); bit 2 source = PWM value; bit 1 ramp generator
+  C5	mask 0x80 val 0x80 (bit 2 not written)
+  C6	full write 0xa4 when enabled (0x80 | 0x20 | 0x04); 0x24 when disabled
+  C8	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800853e2d8-0xffffff800853e2f4; <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0xc440-0xc480 (table +0xe = 0x46); /Volumes/stuff/cache/gt6/kernel_analysis/trees/ack (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, android17-6.18, 6.18.39; same HEAD as re_drivers/linux-6.18/build_log.tsv B.01) leds-qcom-lpg.c:35, 697-700, 702-717
+L9	id=0x47
+  C3	bit 0 value sync
+  C4	0x01 after value write and at enable
+  C5	mask 0x01 val 0x01 after value write
+  C6	lpg_apply_sync writes sync (leds-qcom-lpg.c:729)
+  C8	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800853e0fc, 0xffffff800853cd30; <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0xc53c-0xc554
+L10	id=0x40, 0x50-0x57
+  C2	PATTERN_CONFIG, RAMP / pause / index
+  C3	LUT pattern
+  C4	not used (src_sel PWM_VALUE)
+  C5	not used by pm_pwm_driver (table 0x1c850 has 0x41-0x47 only)
+  C6	not used (no lut_base)
+  C8	/Volumes/stuff/tools/src/msm-4.14 (CAF reference source, not the stock build)/drivers/pwm/pwm-qti-lpg.c:37-51; <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0x1c850
+L11	id=channel stride
+  C4	0x100 per channel; one channel
+  C6	one channel entry { .base = 0xb300 }
+  C8	re_drivers/inputs/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) 0xffffff800853c29c; <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0x1c850-0x1c861
+### FILE 03_backlight/method.tsv  (68 lines)
+    columns: C1=command id [FROZEN] | C2=command [FROZEN] | C3=exit code [FROZEN] | C4=output path [FROZEN] | C5=note
+L2	id=KEY
+  C5	re_drivers/... and captures/... are relative to /Volumes/stuff/projects/GT6_capture_20261209. Scratch outputs are in <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/work_p03/out. Helper scripts: work_p03/bin (dis.py, relsym.py, relptr.py, elfva.py, pedis.py, qd.py, pe.py copied from work_p02/bin; blscan.py, lpgcalc.py, gen_p03.py new).
+L3	id=KEY
+  C5	RAW = binary, DT or source opened by this agent; RUNTIME captures are RAW with UNVERIFIED provenance; DOC = reference source (CAF msm-4.14, cached ACK 6.18 tree) or prior verified project result; CALC = arithmetic; INFERENCE gives its basis; UNKNOWN = no evidence.
+L38	id=B01
+  C5	FAILED as a find (expected): grep found no PWM/backlight/duty row in the LT8911 files; this is the absence evidence for D.09
+L42	id=K10
+  C5	last grep -c printed 0 (no brightness-max-level in ov2.dts); exit 1 = no match
+L45	id=L03
+  C5	sub-command grep -i pm6125 leds-qcom-lpg.c printed rc=1 (no match) = absence evidence for L.01
+L47	id=L04
+  C5	FAILED part: Documentation/devicetree/bindings/leds/leds-qcom-lpg.yaml not in the cached ACK tree
+L48	id=L05
+  C5	FAILED part: bindings/leds directory missing in cached ACK tree
+L49	id=L06
+  C5	FAILED part: Documentation directory missing in cached ACK tree
+L63	id=P05
+  C5	grep pipeline; matches listed in output
+L67	id=P07
+  C5	grep_rc=1 printed: no ext-bridge property in ov2.dts or base_dtb0.dts
+L68	id=GEN
+  C5	writes the 8 claim tables from rows in gen_p03.py
+### FILE 03_backlight/userspace_brightness.tsv  (13 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/DOC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=U.01
+  C2	The display HAL core (libsdmcore.so) writes the backlight through "/sys/class/backlight/panel%d-backlight/" and reads max_brightness. It also holds "/sys/class/leds/lcd-backlight/brightness" as a legacy path.
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/vendor_fs/lib64/libsdmcore.so (sha256 4b45167ef78de9b405452c4d11a09c05d1abe6b792452c8f0f3c660910cf7976) +0x2600b, +0x2224d, +0x20962
+L3	id=U.02
+  C2	lights.trinket.so (legacy lights HAL) holds "/sys/class/backlight/panel0-backlight/brightness" and "/sys/class/leds/lcd-backlight/brightness". The AIDL service android.hardware.lights-service.qti loads it through hw_get_module.
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/vendor_fs/lib64/hw/lights.trinket.so (sha256 d8a08471282ed6ddd512855b485c2e2b5420b69f547d9d3ac70d9dfe0ad8b2d2) +0xaa4, +0xa7b; <SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/vendor_fs/bin/hw/android.hardware.lights-service.qti (sha256 1033866befec2b8773565138c38df5238cd37c8211f58b0fb699d3524d57b506)
+L4	id=U.03
+  C2	init.qcom.rc gives system ownership of panel0/panel1-backlight brightness and max_brightness.
+L5	id=U.04
+  C2	libdpps.so reads and writes /sys/class/backlight/panel0-backlight/ (brightness, max_brightness).
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/vendor_fs/lib64/libdpps.so (sha256 e804543d0402eed708d32ef1c08a606d65fb08f07a2989ff6d198ce5dfc192c8) +0x1eec0, +0x1e1f7, +0x2243f
+L6	id=U.05
+  C2	thermal-engine uses /sys/class/leds/lcd-backlight/brightness and max_brightness. This path does not exist at runtime (only panel0-backlight and mmc0:: exist).
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/vendor_fs/bin/thermal-engine (sha256 5c8453a57c2b612ccd5cd85346c6d2b7dc267d03659b81cf56ca0f1eab5183b1) +0x4cf8, +0x5ffb; captures/aucar_runtime/field_20261212_display/07_backlight_pwm.txt (sha256 e18cdf9fd1d2761c9b3c807d1eb63df98a56384d54a0f56a5a569ab7d6dac6ea):3-7
+L7	id=U.06
+  C2	Kernel sysfs interface at runtime: /sys/class/backlight/panel0-backlight, brightness 102, max_brightness 255, actual_brightness 0, bl_power 0.
+  C4	captures/aucar_runtime/field_20261212_display/07_backlight_pwm.txt (sha256 e18cdf9fd1d2761c9b3c807d1eb63df98a56384d54a0f56a5a569ab7d6dac6ea):3-11
+L8	id=U.07
+  C2	AuCAR EventService (EventCenter): on an MCU status change of bit 3 (lamp / illumination) it stores SYS_LAMP_STATUS and calls setSystemBrightness().
+L9	id=U.08
+  C2	setSystemBrightness(): lamp on -> night level (Set_Night_Light, default 8); lamp off -> day level (Set_Day_Light, default 20). It calls onAppNotifySysChangeBrightness(day, night). setBrightness() runs only for SDK <= 27 and only logs a value.
+L10	id=U.09
+  C2	onAppNotifySysChangeBrightness: percent = level*5 (night when lamp on, else day). It broadcasts ZXW_ACTION_CHANGE_BRIGHTNESS_SETTINGS with that percent.
+L11	id=U.10
+  C2	SystemUI receives ZXW_ACTION_CHANGE_BRIGHTNESS_SETTINGS: CentralSurfacesImpl clamps it to 0..100 and stores mBrightness; BrightnessController animates the brightness slider to that value. The slider path then sets the Android display brightness (standard framework path, not decoded).
+L12	id=U.11
+  C2	MCU dimming command: sendBacklight() sends {0x2E, day, night, fine low 80, fine high 200, PWM freq 0} to the MCU on /dev/ttyHS1 115200. Kernel relevance: none in the SoC PWM path; MCU hardware role UNKNOWN.
+L13	id=U.12
+  C2	For Linux 6.18 the user-space contract is a backlight class device with brightness 0..max. Android HAL code uses panel%d-backlight names, so the 6.18 device name must be panel0-backlight for unchanged vendor binaries (INFERENCE, basis: U.01-U.04).
+### FILE 03_backlight/xbl_backlight_path.tsv  (21 lines)
+    columns: C1=id | C2=claim | C3=label (RAW/DOC/INFERENCE/UNKNOWN) [FROZEN] | C4=evidence | C5=command id [FROZEN]
+L2	id=X.01
+  C2	DisplayDxe backlight-enable function 0x1a86c locates the PMIC GPIO protocol (GUID at 0x56248, 139b7560-... (raw byte order; canonical GUID 60759b13-a8bf-46fe-b7e6-797bfb335df3)) and calls interface +0x10 at 0x1a8e0 with w0=1 (PMIC index 1), w1=5 (GPIO index 5 = GPIO6), w2=0, w3=0, w4=0, w5=1, w6=1. Error text: "Backlight enable gpio (6) config fialed".
+  C4	re_drivers/firmware/xbl_displaydxe/DisplayDxe.efi = gpio124/pe_03125b4.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2) 0x1a880-0x1a8fc; string 0x51ddd
+L3	id=X.02
+  C2	PmicDxe installs the GPIO protocol GUID (0x1c078) with interface 0x1c2e8. Interface +0x10 = 0x1d04, which calls 0x8530.
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0x17a0-0x17a8; 0x1c2e8 qwords; 0x1d04-0x1d20
+L4	id=X.03
+  C2	0x8530 signature: (pmic, gpio, out_buffer<=2, vin<=7, source<=9, strength<=3, level/invert). Context = table 0x1d5d8[pmic] (0x9110). A NULL context returns 4. The gpio index must be below the context count.
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0x8530-0x8594; 0x9110-0x912c
+L5	id=X.04
+  C2	GPIO register table 0x1c74a: base 0xc000, stride 0x100, MODE_CTL 0x40, DIG_VIN 0x41, DIG_PULL 0x42, DIG_IN 0x43, DIG_OUT_SRC 0x44, DIG_OUT 0x45, EN_CTL 0x46. GPIO6 base = 0xc500.
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0x1c74a-0x1c775
+L6	id=X.05
+  C2	Register writes of the call (LV/MV subtype path; context+0x11 = 1 when type 0x10 and subtype >= 0x10): 0x40 mask 0x03 = 0x01 (digital output; CORRECTED 2026-12-14 by verifier verify_p03: the csel at 0x7f04 selects mask 0x03/value=mode when context+0x11 = 1; mask 0x70/value=mode<<4 is the context+0x11 = 0 path); 0x41 mask 0x07 = 0 (VIN0); 0x44 mask 0x80 = 0x80 (output high); 0x45 mask 0x30 = 0 (CMOS push-pull); 0x45 mask 0x03 = 1 (strength code 1); 0x44 mask 0x0f = 0 (source normal); 0x46 mask 0x80 = 0x80 (enable). Result: a constant HIGH output, not a PWM output.
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0x7f04-0x7f68, 0x7f7c-0x7fec, 0x8084-0x8128, 0x8008-0x8080, 0x812c-0x81a4, 0x81a8-0x8264, 0x8268-0x82c0
+L7	id=X.06
+  C2	PMIC index 1 is absent on this unit. socinfo reports num_pmics=1 and pmic_model=65581. dmesg shows only "PMIC@SID0: PM6125 v1.1" and PM8008 on I2C. The GPIO call therefore returns 4 (no context); DisplayDxe prints the error, sets status 5, and continues with the PWM call.
+  C4	captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 b53a9e44e0a139bb86406a55c5e85ff12e78366759475d08c2eb5a8cfbac0ec7):207, 239, 504; re_drivers/firmware/xbl_displaydxe/DisplayDxe.efi = gpio124/pe_03125b4.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2) 0x1a8e4-0x1a90c
+L8	id=X.07
+  C2	The XBL GPIO call matches the CAF reference IDP design: backlight enable on PMI632 GPIO6 (second PMIC). The GT6 kernel DT uses TLMM 97 instead.
+  C4	/Volumes/stuff/tools/src/msm-4.14 (CAF reference source, not the stock build)/arch/arm64/boot/dts/qcom/trinket-idp.dtsi:299, 311; re_drivers/inputs/ov2.dts:260
+L9	id=X.08
+  C2	DisplayDxe locates the PMIC PWM protocol (GUID at 0x56288, ae5180e0-... (raw byte order; canonical GUID e08051ae-ac38-46db-a696-c56952b05616)) and calls interface +0x08 at 0x1a964 with w0=0 (PMIC index 0, from EFI_SUCCESS in x0), w1=0 (channel 0), w2=0 (value 0), w3=1, w4=2, w5=3, w6=1.
+  C4	re_drivers/firmware/xbl_displaydxe/DisplayDxe.efi = gpio124/pe_03125b4.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2) 0x1a90c-0x1a964
+L10	id=X.09
+  C2	Level function 0x1ab5c, BacklightType 1 (PWM): value = level*511/100 (u32), then the same PWM call at 0x1ac54 (w0=0, w1=0, w3=1, w4=2, w5=3, w6=1). Level 50 gives value 255. BacklightType 3 sends DCS 0x51 instead.
+  C4	re_drivers/firmware/xbl_displaydxe/DisplayDxe.efi = gpio124/pe_03125b4.efi (sha256 450d9e03009da0d16821f616e20e3a72b94d1af50b16aba1da7b01ac4f85a8d2) 0x1ab6c-0x1ac54; 0x1abc8-0x1ac28
+L11	id=X.10
+  C2	PmicDxe installs the PWM protocol GUID (0x1c128) with interface 0x1c658. Interface +0x08 = 0x3434.
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0x1678, 0x169c, 0x1690; 0x1c658 qwords
+L12	id=X.11
+  C2	0x3434 = PwmConfig(pmic, rsrc, value, prediv, exp, clk, bitsize): calls 0xc578(pmic, rsrc, bitsize, clk, prediv, exp), then 0xc424(pmic, rsrc, 1), then 0xc494(pmic, rsrc, value).
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0x3434-0x34a4
+L13	id=X.12
+  C2	0xc578 checks bitsize <= 1, clk <= 3, prediv <= 6, exp <= 7. It writes 0x41 mask 0x07 = (bitsize<<2)|clk = 0x07 and 0x42 mask 0x67 = ((prediv<<4)&0xe0)|exp = 0x02.
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0xc578-0xc644
+L14	id=X.13
+  C2	0xc424 writes 0x46 mask 0x80 = 0x80 (output enable). 0xc494 writes 0x44 = value & 0xff, 0x45 mask 0x01 = value >> 8, 0x47 mask 0x01 = 1 (sync). A value > 0x1ff gives 0x44 = 0xff, 0x45 = 1.
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0xc424-0xc490, 0xc494-0xc574
+L15	id=X.14
+  C2	pm_pwm_driver register table 0x1c850: base 0xb300, stride 0x100, then 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47. Context table 0x1d798[pmic]; channel count from 0x11340(0x6c, pmic).
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0x1c850; 0xc840-0xc8b8; string "pm_pwm_driver.c" 0x1ab00
+L16	id=X.15
+  C2	Driver binding at discovery: peripheral type 0x13 jumps to 0x17e40. Subtype 0x0b calls pm_pwm_driver init 0xc840. Subtype 0x11 calls pm_lpg_driver init 0xc2f4 (table 0x1c820, base 0xb000). Type 0x10 calls the GPIO driver init 0x9024.
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0x17d40-0x17d54, 0x17e40-0x17e64, 0x17f88-0x17f98; jump table 0x1bae8
+L17	id=X.16
+  C2	The SPMI slave of the PWM write comes from the discovery record of PMIC index 0. The kernel DT puts the same LPG at SID 1 (pm6125@1). PMIC index 0 = PM6125 with SIDs 0 and 1.
+  C4	<SCRATCH>/2fd545a1-7f73-4e65-82d6-7797578ac23e/scratchpad/re/gpio124/pe_03fe704.efi PmicDxe (sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) 0xc5ec-0xc610 (w0 = [ctx->comm]); re_drivers/inputs/base_dtb0.dts:4788-4794
+L18	id=X.17
+  C2	XBL register sequence for the 50 % splash: first call value 0: 0x41=0x07, 0x42=0x02, 0x46|=0x80, 0x44=0x00, 0x45=0, 0x47=1. Level call value 255: 0x41=0x07, 0x42=0x02, 0x46|=0x80, 0x44=0xff, 0x45=0, 0x47=1. Duty = 255/512 = 49.8 % at 9.375 kHz.
+L19	id=X.18
+  C2	Compare with stock kernel: same channel base 0xb300, same 0x41 value (0x07, if subtype 0x0b), same 0x42 = 0x02, same 9-bit / 19.2 MHz / prediv 1 / exp 2, same value registers. Differences: the kernel also writes 0x46 bit 2 (source = PWM value) and 0x43 bit 5; XBL does not.
+  C4	lpg_register_map.tsv rows 0x41-0x47
+L20	id=X.19
+  C2	XBL TLMM 97 actions (prior verified result): HIGH at power-up; LOW then HIGH with 50 ms in the LT8911 path.
+L21	id=X.20
+  C2	No XBL DXE module configures PM6125 GPIO8. PMIC GPIO protocol users: DisplayDxe, ButtonsDxe, AdcDxe, UsbConfigDxe. Internal PmicDxe callers of the GPIO setters are only the protocol thunks (0x1d0c, 0x36b0-0x3730) and the GPIO driver itself.
+  C4	GUID count output; BL scan output

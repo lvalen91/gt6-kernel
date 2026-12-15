@@ -1,0 +1,60 @@
+/* Drv_MipiRx_PcrCali @ 0xffffff80087acca0/*Drv_MipiRx_PcrCali*/ body ffffff80087acca0-ffffff80087acf3b */
+
+bool Drv_MipiRx_PcrCali(void)
+
+{
+  bool bVar1;
+  uint uVar2;
+  undefined4 uVar3;
+  int iVar4;
+  
+  WriteI2C_Byte(0x2d,0xff,0xd0);
+  WriteI2C_Byte(0x2d,10,2);
+  WriteI2C_Byte(0x2d,0x1e,0x51);
+  WriteI2C_Byte(0x2d,0x23,0x80);
+  WriteI2C_Byte(0x2d,0x24,0x70);
+  WriteI2C_Byte(0x2d,0x25,0x80);
+  WriteI2C_Byte(0x2d,0x2a,0x10);
+  WriteI2C_Byte(0x2d,0x21,0x4f);
+  WriteI2C_Byte(0x2d,0x22,0xf0);
+  WriteI2C_Byte(0x2d,0x38,4);
+  WriteI2C_Byte(0x2d,0x39,8);
+  WriteI2C_Byte(0x2d,0x3a,0x10);
+  WriteI2C_Byte(0x2d,0x3b,0x20);
+  WriteI2C_Byte(0x2d,0x3f,4);
+  WriteI2C_Byte(0x2d,0x40,8);
+  WriteI2C_Byte(0x2d,0x41,0x10);
+  WriteI2C_Byte(0x2d,0x42,0x20);
+  WriteI2C_Byte(0x2d,0x2b,0xa0);
+  uVar3 = 0x60;
+  if (0x55e < uRamffffff800a2b0d64 >> 5) {
+    uVar3 = 0x40;
+  }
+  WriteI2C_Byte(0x2d,0xc,uVar3);
+  WriteI2C_Byte(0x2d,0x1b,0);
+  WriteI2C_Byte(0x2d,0x1c,uVar3);
+  WriteI2C_Byte(0x2d,0xff,0x81);
+  WriteI2C_Byte(0x2d,9,0xdb);
+  WriteI2C_Byte(0x2d,9,0xdf);
+  WriteI2C_Byte(0x2d,0xff,0xd0);
+  WriteI2C_Byte(0x2d,8,0x80);
+  WriteI2C_Byte(0x2d,8,0);
+  msleep(10);
+  iVar4 = 0;
+  do {
+    msleep(100);
+    uVar2 = ReadI2C_Byte(0x2d,0x94);
+    printk(0xffffff800999ff28/*<KERN_3>"PCR unstable M = 0x%02x\n"*/,uVar2 & 0x7f);
+    if (iVar4 == 0x13) break;
+    iVar4 = iVar4 + 1;
+    uVar2 = ReadI2C_Byte(0x2d,0x87);
+  } while ((~uVar2 & 0x18) != 0);
+  uVar2 = ReadI2C_Byte(0x2d,0x87);
+  bVar1 = (~uVar2 & 0x18) != 0;
+  if (bVar1) {
+    printk(0xffffff800999ff43/*<KERN_3>"LT9211 pcr unstable\n"*/);
+  }
+  return !bVar1;
+}
+
+

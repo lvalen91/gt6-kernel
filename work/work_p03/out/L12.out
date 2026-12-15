@@ -1,0 +1,18 @@
+35:#define PWM_ENABLE_CONTROL_REG	0x46
+421:static int lpg_calc_freq(struct lpg_channel *chan, uint64_t period)
+528:static void lpg_calc_duty(struct lpg_channel *chan, uint64_t duty)
+548:static void lpg_apply_freq(struct lpg_channel *chan)
+582:#define LPG_ENABLE_GLITCH_REMOVAL	BIT(5)
+584:static void lpg_enable_glitch(struct lpg_channel *chan)
+589:			   LPG_ENABLE_GLITCH_REMOVAL, 0);
+592:static void lpg_disable_glitch(struct lpg_channel *chan)
+597:			   LPG_ENABLE_GLITCH_REMOVAL,
+598:			   LPG_ENABLE_GLITCH_REMOVAL);
+601:static void lpg_apply_pwm_value(struct lpg_channel *chan)
+702:static void lpg_apply_control(struct lpg_channel *chan)
+717:	regmap_write(lpg->map, chan->base + PWM_ENABLE_CONTROL_REG, ctrl);
+729:static void lpg_apply_sync(struct lpg_channel *chan)
+788:static void lpg_apply(struct lpg_channel *chan)
+129:	PMIC_GPIO_FUNC_INDEX_FUNC1,
+216:	[PMIC_GPIO_FUNC_INDEX_FUNC1]	= PMIC_GPIO_FUNC_FUNC1,
+1202:	{ .compatible = "qcom,pm6125-gpio", .data = (void *) 9 },

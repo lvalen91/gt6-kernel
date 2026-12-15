@@ -1,0 +1,315 @@
+## A02: old patches (state before this task) against the new patches in linux-6.18/
+SAME-BYTES 0001-drm-bridge-add-lontium-lt8911exb.patch 79703c5c1ccdbefa97e26b246f6bb9067034d079896f9e3ef1d019c3d125a7fa
+CHANGED 0002-input-misc-add-zxw-io.patch old=1d69760d0cc3205d7b0847302f921139d2bc8724f040db3abb96be38277e2651 new=088094b202cc6db66546234cec79c87aeb38ffc4e8febcd0919cac8ffd10a754
+CHANGED 0003-media-i2c-add-pr2000-and-lt8918.patch old=f41619dcee4045cf085b1988d2cb7ec7d3dd72ede79e3ce0b7db1299c207ccb8 new=84d9944473d6cca73bed21277621c6ef0fea119ac5ac9227b19ef7205639db69
+SAME-BYTES soc_camera/0004-i2c-qcom-cci-add-sm6125.patch cd3267c340eac2164856dcbf71867f4da4b69562b3562d6a599e67608203213a
+SAME-BYTES soc_camera/0005-media-qcom-camss-add-sm6125.patch 3d127a72c03685bdb3808b9a2370b374770a4c9af8f366c8927f916fc3068fe6
+SAME-BYTES soc_camera/0006-arm64-dts-qcom-sm6125-add-cci-and-camss.patch 6a0fe9bb35022d72ce3fe7fd9e6bc7b0a42768c18ee1d33a1a9940e8ff8f3649
+SAME-BYTES 0007-arm64-dts-qcom-sm6125-add-aucar-gt6.patch f060294ae7261d522bb5e600a695d974f8b7545de9df8ea7b287ff61653b2ff5
+SAME-BYTES 0008-dt-bindings-vendor-prefixes-add-aucar.patch 94189ce1b2de907092d794c2e36cb9df1d3f0ea795512965f517a0eab53096d5
+SAME-BYTES 0009-dt-bindings-arm-qcom-add-aucar-gt6-car.patch 5c97c467618346caa3cab0bd0ba0c510cae1f4537c5b4bff4bc9c857fded7993
+SAME-BYTES 0010-dt-bindings-watchdog-qcom-wdt-add-sm6125.patch 69bb3522d1ff4aa7df3ad5416d04e79afbc48ef7756dd2b557921bfe2a865e00
+## diff -u old new: 0002-input-misc-add-zxw-io.patch
+--- old/0002-input-misc-add-zxw-io.patch	2026-12-14 03:38:59
++++ 0002-input-misc-add-zxw-io.patch	2026-12-14 21:03:14
+@@ -28,14 +28,19 @@
+ property names for compatibility with the current user space. Thus
+ this driver is not for upstream inclusion.
+ 
++If a GPIO controller refuses a GPIO specifier (for example, a line
++number that is out of range), the driver disables only the related
++function. The driver defers its probe only while the GPIO controller
++of a specifier is not registered.
++
+ Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+ ---
+  .../devicetree/bindings/input/zxw,zxw-io.yaml |   98 +
+  arch/arm64/boot/dts/qcom/gt6-zxw-io.dtsi      |   89 +
+  drivers/input/misc/Kconfig                    |   16 +
+  drivers/input/misc/Makefile                   |    1 +
+- drivers/input/misc/zxw-io.c                   | 1873 +++++++++++++++++
+- 5 files changed, 2077 insertions(+)
++ drivers/input/misc/zxw-io.c                   | 1924 +++++++++++++++++
++ 5 files changed, 2128 insertions(+)
+ 
+ diff --git a/Documentation/devicetree/bindings/input/zxw,zxw-io.yaml b/Documentation/devicetree/bindings/input/zxw,zxw-io.yaml
+ new file mode 100644
+@@ -273,10 +278,10 @@
+  obj-$(CONFIG_INPUT_IDEAPAD_SLIDEBAR)	+= ideapad_slidebar.o
+ diff --git a/drivers/input/misc/zxw-io.c b/drivers/input/misc/zxw-io.c
+ new file mode 100644
+-index 000000000..7e699d58e
++index 000000000..ccb41d38e
+ --- /dev/null
+ +++ b/drivers/input/misc/zxw-io.c
+-@@ -0,0 +1,1873 @@
++@@ -0,0 +1,1924 @@
+ +// SPDX-License-Identifier: GPL-2.0
+ +/*
+ + * AuCAR "zxw_io" board helper for the GT6-CAR head unit (QCM6125)
+@@ -315,6 +320,7 @@
+ +#include <linux/fs.h>
+ +#include <linux/gpio.h>
+ +#include <linux/gpio/consumer.h>
+++#include <linux/gpio/driver.h>
+ +#include <linux/input.h>
+ +#include <linux/input/mt.h>
+ +#include <linux/jiffies.h>
+@@ -1851,7 +1857,57 @@
+ + * does not use the flags cell of the specifier, and all accesses use raw
+ + * values. If a property is missing or bad, the driver disables only the
+ + * related function.
+++ */
+++
+++/*
+++ * Tell if the GPIO controller of the specifier is registered. The controller
+++ * node is the node after a gpio-map translation, as in gpiolib.
+++ */
+++static bool zxw_io_gpio_provider_ready(struct device_node *np, const char *prop)
+++{
+++	struct of_phandle_args spec;
+++	struct gpio_device *gdev;
+++
+++	if (of_parse_phandle_with_args_map(np, prop, "gpio", 0, &spec))
+++		return true;
+++
+++	gdev = gpio_device_find_by_fwnode(of_fwnode_handle(spec.np));
+++	of_node_put(spec.np);
+++	if (!gdev)
+++		return false;
+++
+++	gpio_device_put(gdev);
+++	return true;
+++}
+++
+++/*
+++ * of_get_named_gpio() returns -EPROBE_DEFER when no GPIO controller accepts
+++ * the specifier. The cause is a controller that is not registered, or a
+++ * specifier that a registered controller refuses (for example, a line number
+++ * out of range). Keep -EPROBE_DEFER only for the first cause.
+ + */
+++static int zxw_io_of_get_gpio(struct device *dev, const char *prop)
+++{
+++	int gpio;
+++
+++	gpio = of_get_named_gpio(dev->of_node, prop, 0);
+++	if (gpio != -EPROBE_DEFER)
+++		return gpio;
+++
+++	if (!zxw_io_gpio_provider_ready(dev->of_node, prop))
+++		return -EPROBE_DEFER;
+++
+++	/* The controller is registered. A second failure is a bad specifier. */
+++	gpio = of_get_named_gpio(dev->of_node, prop, 0);
+++	if (gpio == -EPROBE_DEFER) {
+++		dev_warn(dev, "%s: the GPIO controller refuses the specifier\n",
+++			 prop);
+++		return -EINVAL;
+++	}
+++
+++	return gpio;
+++}
+++
+ +static int zxw_io_get_gpio(struct zxw_io *zxw, enum zxw_io_gpio_id id,
+ +			   enum zxw_io_gpio_init init)
+ +{
+@@ -1860,7 +1916,7 @@
+ +	unsigned long flags;
+ +	int gpio, ret;
+ +
+-+	gpio = of_get_named_gpio(dev->of_node, prop, 0);
+++	gpio = zxw_io_of_get_gpio(dev, prop);
+ +	if (gpio == -EPROBE_DEFER)
+ +		return gpio;
+ +	if (gpio < 0) {
+## diff -u old new: 0003-media-i2c-add-pr2000-and-lt8918.patch
+--- old/0003-media-i2c-add-pr2000-and-lt8918.patch	2026-12-14 03:38:59
++++ 0003-media-i2c-add-pr2000-and-lt8918.patch	2026-12-14 21:03:14
+@@ -28,16 +28,20 @@
+ The vendor-prefixes.yaml file does not have the "techpoint" prefix yet.
+ Thus this patch is not for upstream inclusion in its current form.
+ 
++The power-on sequence of each chip pulses its reset line. Thus, if a
++stream is active at system suspend, each driver runs its stream start
++sequence again at system resume.
++
+ Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+ ---
+-  .../bindings/media/i2c/lontium,lt8918.yaml         |   93 ++
+-  .../bindings/media/i2c/techpoint,pr2000.yaml       |  104 ++
+-  arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi    |   92 ++
+-  drivers/media/i2c/Kconfig                          |   33 +
+-  drivers/media/i2c/Makefile                         |    2 +
+-  drivers/media/i2c/lt8918.c                         | 1165 ++++++++++++++
+-  drivers/media/i2c/pr2000.c                         | 1668 ++++++++++++++++++++
+-  7 files changed, 3157 insertions(+)
++ .../bindings/media/i2c/lontium,lt8918.yaml    |   93 +
++ .../bindings/media/i2c/techpoint,pr2000.yaml  |  104 +
++ .../boot/dts/qcom/gt6-camera-inputs.dtsi      |   92 +
++ drivers/media/i2c/Kconfig                     |   33 +
++ drivers/media/i2c/Makefile                    |    2 +
++ drivers/media/i2c/lt8918.c                    | 1193 ++++++++++++
++ drivers/media/i2c/pr2000.c                    | 1702 +++++++++++++++++
++ 7 files changed, 3219 insertions(+)
+ 
+ diff --git a/Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml b/Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+ new file mode 100644
+@@ -419,10 +423,10 @@
+  obj-$(CONFIG_VIDEO_RJ54N1) += rj54n1cb0c.o
+ diff --git a/drivers/media/i2c/lt8918.c b/drivers/media/i2c/lt8918.c
+ new file mode 100644
+-index 000000000..8a1401f70
++index 000000000..7e531adc3
+ --- /dev/null
+ +++ b/drivers/media/i2c/lt8918.c
+-@@ -0,0 +1,1165 @@
++@@ -0,0 +1,1193 @@
+ +// SPDX-License-Identifier: GPL-2.0-only
+ +/*
+ + * Lontium LT8918(L) BT601 parallel to MIPI CSI-2 bridge.
+@@ -1566,8 +1570,36 @@
+ +	pm_runtime_set_suspended(&client->dev);
+ +}
+ +
+-+static DEFINE_RUNTIME_DEV_PM_OPS(lt8918_pm_ops, lt8918_power_off,
+-+				 lt8918_power_on, NULL);
+++/*
+++ * System resume. lt8918_power_on() pulses the reset, thus the chip loses its
+++ * register values. If a stream was active at system suspend, run the stream
+++ * start sequence again.
+++ */
+++static int lt8918_resume(struct device *dev)
+++{
+++	struct v4l2_subdev *sd = dev_get_drvdata(dev);
+++	struct lt8918 *lt = to_lt8918(sd);
+++	int ret;
+++
+++	ret = pm_runtime_force_resume(dev);
+++	if (ret)
+++		return ret;
+++
+++	mutex_lock(&lt->lock);
+++	if (lt->streaming) {
+++		ret = lt8918_start(lt);
+++		if (ret)
+++			dev_err(dev, "failed to restart streaming: %d\n", ret);
+++	}
+++	mutex_unlock(&lt->lock);
+++
+++	return ret;
+++}
+++
+++static const struct dev_pm_ops lt8918_pm_ops = {
+++	SYSTEM_SLEEP_PM_OPS(pm_runtime_force_suspend, lt8918_resume)
+++	RUNTIME_PM_OPS(lt8918_power_off, lt8918_power_on, NULL)
+++};
+ +
+ +static const struct of_device_id lt8918_of_match[] = {
+ +	{ .compatible = "lontium,lt8918" },
+@@ -1590,10 +1622,10 @@
+ +MODULE_LICENSE("GPL");
+ diff --git a/drivers/media/i2c/pr2000.c b/drivers/media/i2c/pr2000.c
+ new file mode 100644
+-index 000000000000..517cc65e0633
++index 000000000..1142474c6
+ --- /dev/null
+ +++ b/drivers/media/i2c/pr2000.c
+-@@ -0,0 +1,1668 @@
++@@ -0,0 +1,1702 @@
+ +// SPDX-License-Identifier: GPL-2.0-only
+ +/*
+ + * Techpoint PR2000 analog HD (AHD) / CVBS video decoder with MIPI CSI-2
+@@ -2688,8 +2720,12 @@
+ +		return ret;
+ +
+ +	mode = pr2000_find_mode(st);
+++	/*
+++	 * The subdev node calls this operation with *std = 0. A bridge driver
+++	 * can call it with the standards that the bridge supports.
+++	 */
+ +	if (mode && mode->std && pr2000_mode_supported(pr, mode))
+-+		*std &= mode->std;
+++		*std = *std ? (*std & mode->std) : mode->std;
+ +	else
+ +		*std = V4L2_STD_UNKNOWN;
+ +
+@@ -2715,6 +2751,7 @@
+ +static int pr2000_s_std(struct v4l2_subdev *sd, v4l2_std_id std)
+ +{
+ +	struct pr2000 *pr = to_pr2000(sd);
+++	struct v4l2_subdev_state *state;
+ +	const struct pr2000_mode *mode;
+ +	int ret;
+ +
+@@ -2730,9 +2767,9 @@
+ +	if (!pr2000_mode_supported(pr, mode))
+ +		return -EINVAL;
+ +
+-+	v4l2_subdev_lock_state(v4l2_subdev_get_unlocked_active_state(sd));
+++	state = v4l2_subdev_lock_and_get_active_state(sd);
+ +	ret = pr2000_set_mode(pr, mode);
+-+	v4l2_subdev_unlock_state(v4l2_subdev_get_unlocked_active_state(sd));
+++	v4l2_subdev_unlock_state(state);
+ +
+ +	return ret;
+ +}
+@@ -2788,6 +2825,7 @@
+ +			       struct v4l2_dv_timings *timings)
+ +{
+ +	struct pr2000 *pr = to_pr2000(sd);
+++	struct v4l2_subdev_state *state;
+ +	const struct pr2000_mode *mode;
+ +	int ret;
+ +
+@@ -2798,9 +2836,9 @@
+ +	if (!mode)
+ +		return -EINVAL;
+ +
+-+	v4l2_subdev_lock_state(v4l2_subdev_get_unlocked_active_state(sd));
+++	state = v4l2_subdev_lock_and_get_active_state(sd);
+ +	ret = pr2000_set_mode(pr, mode);
+-+	v4l2_subdev_unlock_state(v4l2_subdev_get_unlocked_active_state(sd));
+++	v4l2_subdev_unlock_state(state);
+ +	if (!ret)
+ +		*timings = mode->timings;
+ +
+@@ -3240,9 +3278,37 @@
+ +	pm_runtime_set_suspended(&client->dev);
+ +}
+ +
+-+static DEFINE_RUNTIME_DEV_PM_OPS(pr2000_pm_ops, pr2000_power_off,
+-+				 pr2000_power_on, NULL);
+++/*
+++ * System resume. pr2000_power_on() pulses the reset, thus the chip loses its
+++ * register values. If a stream was active at system suspend, write the stream
+++ * tables again.
+++ */
+++static int pr2000_resume(struct device *dev)
+++{
+++	struct v4l2_subdev *sd = dev_get_drvdata(dev);
+++	struct pr2000 *pr = to_pr2000(sd);
+++	int ret;
+ +
+++	ret = pm_runtime_force_resume(dev);
+++	if (ret)
+++		return ret;
+++
+++	mutex_lock(&pr->lock);
+++	if (pr->streaming) {
+++		ret = pr2000_start(pr);
+++		if (ret)
+++			dev_err(dev, "failed to restart streaming: %d\n", ret);
+++	}
+++	mutex_unlock(&pr->lock);
+++
+++	return ret;
+++}
+++
+++static const struct dev_pm_ops pr2000_pm_ops = {
+++	SYSTEM_SLEEP_PM_OPS(pm_runtime_force_suspend, pr2000_resume)
+++	RUNTIME_PM_OPS(pr2000_power_off, pr2000_power_on, NULL)
+++};
+++
+ +static const struct of_device_id pr2000_of_match[] = {
+ +	{ .compatible = "techpoint,pr2000" },
+ +	{ }

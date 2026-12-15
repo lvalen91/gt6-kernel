@@ -1,0 +1,50 @@
+ffffff80085f9da0: stp      x29, x30, [sp, #-0x30]!                  
+ffffff80085f9da4: str      x21, [sp, #0x10]                         
+ffffff80085f9da8: mov      x29, sp                                  
+ffffff80085f9dac: stp      x20, x19, [sp, #0x20]                    
+ffffff80085f9db0: ldp      x21, x20, [x2]                           
+ffffff80085f9db4: mov      x19, x0                                  
+ffffff80085f9db8: ldr      w8, [x0, #0x44]                          
+ffffff80085f9dbc: ldr      x0, [x20]                                
+ffffff80085f9dc0: ldr      x1, [x21]                                
+ffffff80085f9dc4: lsl      x2, x8, #5                               
+ffffff80085f9dc8: bl       #0xffffff80091d4824                      ; memcmp+0x0
+ffffff80085f9dcc: cbnz     w0, #0xffffff80085f9de4                  
+ffffff80085f9dd0: ldr      w8, [x19, #0x48]                         
+ffffff80085f9dd4: ldr      x0, [x20, #8]                            
+ffffff80085f9dd8: ldr      x1, [x21, #8]                            
+ffffff80085f9ddc: lsl      x2, x8, #5                               
+ffffff80085f9de0: bl       #0xffffff80091d4824                      ; memcmp+0x0
+ffffff80085f9de4: cmp      w0, #0                                   
+ffffff80085f9de8: mov      x0, x19                                  
+ffffff80085f9dec: cset     w3, ne                                   
+ffffff80085f9df0: mov      w1, wzr                                  
+ffffff80085f9df4: mov      x2, x21                                  
+ffffff80085f9df8: bl       #0xffffff80085f9e68                      ; msm_bus_rpm_commit_arb+0x0
+ffffff80085f9dfc: cbz      w0, #0xffffff80085f9e1c                  
+ffffff80085f9e00: ldr      w2, [x19]                                
+ffffff80085f9e04: adrp     x0, #0xffffff8009953000                  
+ffffff80085f9e08: adrp     x1, #0xffffff8009953000                  
+ffffff80085f9e0c: add      x0, x0, #0xac4                           ; =0xffffff8009953ac4 'AXI: %s(): Error comiting fabric:%d in %d ctx\n'
+ffffff80085f9e10: add      x1, x1, #0xaf5                           ; =0xffffff8009953af5 'msm_bus_remote_hw_commit'
+ffffff80085f9e14: mov      w3, wzr                                  
+ffffff80085f9e18: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085f9e1c: mov      x0, x19                                  
+ffffff80085f9e20: mov      w1, #1                                   
+ffffff80085f9e24: mov      x2, x20                                  
+ffffff80085f9e28: mov      w3, #1                                   
+ffffff80085f9e2c: bl       #0xffffff80085f9e68                      ; msm_bus_rpm_commit_arb+0x0
+ffffff80085f9e30: mov      w20, w0                                  
+ffffff80085f9e34: cbz      w0, #0xffffff80085f9e54                  
+ffffff80085f9e38: ldr      w2, [x19]                                
+ffffff80085f9e3c: adrp     x0, #0xffffff8009953000                  
+ffffff80085f9e40: adrp     x1, #0xffffff8009953000                  
+ffffff80085f9e44: add      x0, x0, #0xac4                           ; =0xffffff8009953ac4 'AXI: %s(): Error comiting fabric:%d in %d ctx\n'
+ffffff80085f9e48: add      x1, x1, #0xaf5                           ; =0xffffff8009953af5 'msm_bus_remote_hw_commit'
+ffffff80085f9e4c: mov      w3, #1                                   
+ffffff80085f9e50: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085f9e54: mov      w0, w20                                  
+ffffff80085f9e58: ldr      x21, [sp, #0x10]                         
+ffffff80085f9e5c: ldp      x20, x19, [sp, #0x20]                    
+ffffff80085f9e60: ldp      x29, x30, [sp], #0x30                    
+ffffff80085f9e64: ret                                               

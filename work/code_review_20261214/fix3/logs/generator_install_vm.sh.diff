@@ -1,0 +1,44 @@
+2c2,10
+< # Copy the camera input drivers into the ACK tree and hook Kconfig/Makefile.
+---
+> # Copy the camera input drivers into a review worktree and add the Kconfig
+> # and Makefile entries. Run this script in the Lima VM gt6-dev.
+> #
+> # usage: install_vm.sh <src dir> <review worktree>
+> #
+> # <src dir>: a copy of the project dir linux-6.18/ in the VM.
+> # <review worktree>: a git worktree below ~/kernel/review/.
+> # The script writes only into the review worktree.
+> # The script does not write into ~/kernel/trees/ack-6.18.
+4,7c12,20
+< SRC=/Users/<HOST-USER>/Desktop/GT6_capture_20261209/software/re_drivers/linux-6.18
+< T=~/kernel/trees/ack-6.18
+< cp $SRC/drivers/media/i2c/pr2000.c $SRC/drivers/media/i2c/lt8918.c $T/drivers/media/i2c/
+< mkdir -p $T/Documentation/devicetree/bindings/media/i2c
+---
+> [ $# -eq 2 ] || { sed -n '5p' "$0"; exit 2; }
+> SRC=$(cd "$1" && pwd)
+> T=$(cd "$2" && pwd -P)
+> case $T in
+> "$HOME"/kernel/review/*) ;;
+> *) echo "refused worktree (not below ~/kernel/review/): $T" >&2; exit 2;;
+> esac
+> cp "$SRC/drivers/media/i2c/pr2000.c" "$SRC/drivers/media/i2c/lt8918.c" "$T/drivers/media/i2c/"
+> mkdir -p "$T/Documentation/devicetree/bindings/media/i2c"
+9c22,24
+<   [ -f $SRC/Documentation/devicetree/bindings/media/i2c/$f ] && cp $SRC/Documentation/devicetree/bindings/media/i2c/$f $T/Documentation/devicetree/bindings/media/i2c/
+---
+> 	if [ -f "$SRC/Documentation/devicetree/bindings/media/i2c/$f" ]; then
+> 		cp "$SRC/Documentation/devicetree/bindings/media/i2c/$f" "$T/Documentation/devicetree/bindings/media/i2c/"
+> 	fi
+11,12c26,28
+< [ -f $SRC/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi ] && cp $SRC/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi $T/arch/arm64/boot/dts/qcom/
+< python3 - "$SRC/drivers/media/i2c/Kconfig.fragment" "$T/drivers/media/i2c/Kconfig" "$T/drivers/media/i2c/Makefile" <<'PY'
+---
+> # The script does not copy gt6-camera-inputs.dtsi. The project file holds the
+> # state after the patch soc_camera/0006. It needs the nodes of that patch.
+> python3 -I - "$SRC/drivers/media/i2c/Kconfig.fragment" "$T/drivers/media/i2c/Kconfig" "$T/drivers/media/i2c/Makefile" <<'PY'
+48c64
+< cd $T && git diff --stat drivers/media/i2c/Kconfig drivers/media/i2c/Makefile && git diff drivers/media/i2c/Makefile
+---
+> cd "$T" && git diff --stat drivers/media/i2c/Kconfig drivers/media/i2c/Makefile && git diff drivers/media/i2c/Makefile

@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * TEST ONLY: GT6 simulation nodes for QEMU virt. The node layout copies the
+ * board fragments after patch 0006 (gt6-camera-inputs.dtsi, gt6-zxw-io.dtsi,
+ * gt6-lt8911exb-display.dtsi). gpio-sim bank0 replaces TLMM. The variant
+ * files (nominal, minimal, bad) set the properties that change.
+ */
+/ {
+	gpio-sim {
+		compatible = "gpio-simulator";
+		simbank0: bank0 {
+			gpio-controller;
+			#gpio-cells = <2>;
+			ngpios = <32>;
+			gpio-sim,label = "gt6sim-bank0";
+		};
+	};
+
+	simcam: camera-host {
+		compatible = "gt6sim,camera-host";
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			port@0 {
+				reg = <0>;
+				simcam_in0: endpoint {
+					remote-endpoint = <&pr2000_out>;
+					data-lanes = <1 2>;
+				};
+			};
+			port@1 {
+				reg = <1>;
+				simcam_in1: endpoint {
+					remote-endpoint = <&lt8918_out>;
+					data-lanes = <1 2>;
+				};
+			};
+		};
+	};
+
+	simdsi: dsi-host {
+		compatible = "gt6sim,dsi-host";
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			port@1 {
+				reg = <1>;
+				simdsi_out: endpoint {
+					remote-endpoint = <&lt8911exb_in>;
+					data-lanes = <0 1 2 3>;
+				};
+			};
+		};
+	};
+
+	simpanel: panel {
+		compatible = "gt6sim,panel";
+		port {
+			simpanel_in: endpoint {
+				remote-endpoint = <&lt8911exb_out>;
+			};
+		};
+	};
+
+	simkms: display {
+		compatible = "gt6sim,kms";
+		gt6sim,bridge = <&lt8911exb>;
+	};
+};

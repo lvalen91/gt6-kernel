@@ -1,0 +1,30 @@
+9:#define GPLL0_OUT_AUX2				0
+10:#define GPLL0_OUT_MAIN				1
+15:#define GPLL0_OUT_EARLY				6
+46:#define RPM_SMD_XO_CLK_SRC				0
+1338:	F(600000000, P_GPLL0_OUT_EARLY, 1, 0, 0),
+6:#include <dt-bindings/clock/qcom,dispcc-sm6125.h>
+7:#include <dt-bindings/clock/qcom,dsi-phy-28nm.h>
+8:#include <dt-bindings/clock/qcom,gcc-sm6125.h>
+9:#include <dt-bindings/clock/qcom,rpmcc.h>
+10:#include <dt-bindings/dma/qcom-gpi.h>
+11:#include <dt-bindings/gpio/gpio.h>
+12:#include <dt-bindings/interrupt-controller/arm-gic.h>
+13:#include <dt-bindings/power/qcom-rpmpd.h>
+193:			mboxes = <&apcs_glb 0>;
+199:				rpmcc: clock-controller {
+200:					compatible = "qcom,rpmcc-sm6125", "qcom,rpmcc";
+666:		gcc: clock-controller@1400000 {
+673:			clocks = <&rpmcc RPM_SMD_XO_CLK_SRC>, <&sleep_clk>;
+682:				 <&rpmcc RPM_SMD_XO_CLK_SRC>;
+723:				 <&rpmcc RPM_SMD_XO_CLK_SRC>;
+750:				 <&rpmcc RPM_SMD_XO_CLK_SRC>;
+777:				 <&rpmcc RPM_SMD_XO_CLK_SRC>,
+816:			clocks = <&rpmcc RPM_SMD_XO_CLK_SRC>,
+1404:					 <&rpmcc RPM_SMD_XO_CLK_SRC>;
+1419:			clocks = <&rpmcc RPM_SMD_XO_CLK_SRC>,
+1516:		apcs_glb: mailbox@f111000 {
+27:#define CLK_HW_DIV			2
+641:	clk = clk_get(dev, "xo");
+648:	clk = clk_get(dev, "alternate");
+652:	cpu_hw_rate = clk_get_rate(clk) / CLK_HW_DIV;

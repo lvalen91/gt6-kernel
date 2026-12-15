@@ -1,0 +1,32 @@
+ffffff8008cdbf60: sub      sp, sp, #0x90                            
+ffffff8008cdbf64: stp      x29, x30, [sp, #0x80]                    
+ffffff8008cdbf68: add      x29, sp, #0x80                           
+ffffff8008cdbf6c: adrp     x8, #0xffffff800a00d000                  
+ffffff8008cdbf70: mov      w9, #1                                   
+ffffff8008cdbf74: add      x3, sp, #0x20                            
+ffffff8008cdbf78: mov      x4, sp                                   
+ffffff8008cdbf7c: mov      w2, #6                                   
+ffffff8008cdbf80: ldr      x8, [x8, #0xf08]                         
+ffffff8008cdbf84: stur     x8, [x29, #-8]                           
+ffffff8008cdbf88: mov      w8, w1                                   
+ffffff8008cdbf8c: mov      w1, #2                                   
+ffffff8008cdbf90: stp      xzr, xzr, [sp, #0x68]                    
+ffffff8008cdbf94: stp      xzr, xzr, [sp, #0x58]                    
+ffffff8008cdbf98: stp      xzr, xzr, [sp, #0x48]                    
+ffffff8008cdbf9c: stp      xzr, xzr, [sp, #0x38]                    
+ffffff8008cdbfa0: stp      xzr, xzr, [sp, #0x28]                    
+ffffff8008cdbfa4: stp      xzr, x8, [sp, #0x20]                     
+ffffff8008cdbfa8: str      w9, [sp, #0x20]                          
+ffffff8008cdbfac: bl       #0xffffff8008cdb910                      ; qcom_scm_call+0x0
+ffffff8008cdbfb0: adrp     x10, #0xffffff800a00d000                 
+ffffff8008cdbfb4: ldr      w8, [sp, #8]                             
+ffffff8008cdbfb8: ldur     x9, [x29, #-8]                           
+ffffff8008cdbfbc: cmp      w0, #0                                   
+ffffff8008cdbfc0: ldr      x10, [x10, #0xf08]                       
+ffffff8008cdbfc4: csel     w0, w8, w0, eq                           
+ffffff8008cdbfc8: cmp      x10, x9                                  
+ffffff8008cdbfcc: b.ne     #0xffffff8008cdbfdc                      
+ffffff8008cdbfd0: ldp      x29, x30, [sp, #0x80]                    
+ffffff8008cdbfd4: add      sp, sp, #0x90                            
+ffffff8008cdbfd8: ret                                               
+ffffff8008cdbfdc: bl       #0xffffff80080bd628                      ; __stack_chk_fail+0x0

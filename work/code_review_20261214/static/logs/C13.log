@@ -1,0 +1,69 @@
+## C13
+## cmd: cd ~/kernel/review/patches/linux-6.18 && for f in $(find . -type f \( -name "*.c" -o -name "*.h" -o -name "*.yaml" -o -name "*.dts" -o -name "*.dtsi" \) -not -path "./drivers/media/i2c/generator/*" | sort); do t=~/kernel/review/static/${f#./}; if [ -f $t ]; then if diff -u $t $f >/dev/null; then echo "SAME $f"; else echo "DIFF $f"; diff -u $t $f | head -40; fi; else echo "MISSING-IN-TREE $f"; fi; done; echo ---; cd ~/kernel/review/static && for t in $(git status --short | awk "{print \$2}"); do case $t in *.c|*.h|*.yaml|*.dts|*.dtsi) [ -f ~/kernel/review/patches/linux-6.18/$t ] || echo "NO-SOURCE-IN-linux-6.18 $t";; esac; done
+## date: 2026-12-14T19:16:01-09:00
+SAME ./Documentation/devicetree/bindings/display/bridge/lontium,lt8911exb.yaml
+SAME ./Documentation/devicetree/bindings/input/zxw,zxw-io.yaml
+SAME ./Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+SAME ./Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+DIFF ./arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi
+--- ~/kernel/review/static/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi	2026-12-14 19:15:54.964302163 -0900
++++ ./arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi	2026-12-14 03:37:06.000000000 -0900
+@@ -6,97 +6,76 @@
+  *
+  * The vendor camera stack (boot argument CameraConfig=0) uses:
+  *  - PR2000 AHD/CVBS decoder: I2C address 0x5c on CCI master 1
+- *    (vendor node qcom,camera@1), CSIPHY 1 and CSID 1, reset on TLMM 115.
++ *    (vendor node qcom,camera@1), CSIPHY 1, reset on TLMM 115.
+  *  - LT8918 BT601 to CSI-2 bridge: I2C address 0x20 on CCI master 0
+- *    (vendor node qcom,camera@2), CSIPHY 2 and CSID 2.
++ *    (vendor node qcom,camera@2), CSIPHY 2.
+  *
+- * The CAMSS port number is the CSIPHY number. The CAMSS endpoints use
+- * physical data lanes 0 and 1 (vendor 2-lane mask 0x7: lane 0, clock
+- * lane, lane 1).
+- *
+- * Here, PR2000 uses two data lanes. The vendor stack uses two lanes for
+- * the CVBS and 720p modes and four lanes for the 1080p modes. But CAMSS
+- * reads the lane count from its endpoint only once. With two lanes, the
+- * PR2000 driver does not offer the 1080p modes.
+- *
+- * MISSING: the CSI receiver supply. The vendor CSID nodes use PM6125 L18
+- * at 1.232 V (vdd_sec-supply). Set vdda-supply in &camss in the board
+- * .dts to that regulator.
++ * MISSING: sm6125.dtsi has no CCI node (vendor qcom,cci@5c0c000) and no
++ * CAMSS node (vendor CSIPHY 0x1628000/0x1629000/0x162a000, CSID
++ * 0x5c30000, ISPIF 0x5c31000, VFE 0x5c10000/0x5c14000). Until these
++ * nodes exist, the two devices are in disabled placeholder buses. When the
++ * SoC nodes are available, move each device node to the CCI I2C bus of its
++ * CCI master. Then connect its endpoint to the CSIPHY port of CAMSS.
+  */
+ 
+ #include <dt-bindings/gpio/gpio.h>
+-#include <dt-bindings/media/video-interfaces.h>
+-
+-&camss {
+-	status = "okay";
+-
+-	ports {
+-		port@1 {
+SAME ./arch/arm64/boot/dts/qcom/gt6-lt8911exb-display.dtsi
+SAME ./arch/arm64/boot/dts/qcom/gt6-zxw-io.dtsi
+SAME ./arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
+SAME ./drivers/gpu/drm/bridge/lontium-lt8911exb.c
+SAME ./drivers/input/misc/zxw-io.c
+SAME ./drivers/media/i2c/lt8918.c
+SAME ./drivers/media/i2c/pr2000.c
+---
+NO-SOURCE-IN-linux-6.18 Documentation/devicetree/bindings/arm/qcom.yaml
+NO-SOURCE-IN-linux-6.18 Documentation/devicetree/bindings/i2c/qcom,i2c-cci.yaml
+NO-SOURCE-IN-linux-6.18 Documentation/devicetree/bindings/vendor-prefixes.yaml
+NO-SOURCE-IN-linux-6.18 Documentation/devicetree/bindings/watchdog/qcom-wdt.yaml
+NO-SOURCE-IN-linux-6.18 arch/arm64/boot/dts/qcom/sm6125.dtsi
+NO-SOURCE-IN-linux-6.18 drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c
+NO-SOURCE-IN-linux-6.18 drivers/media/platform/qcom/camss/camss-csiphy.c
+NO-SOURCE-IN-linux-6.18 drivers/media/platform/qcom/camss/camss-ispif.c
+NO-SOURCE-IN-linux-6.18 drivers/media/platform/qcom/camss/camss-vfe.c
+NO-SOURCE-IN-linux-6.18 drivers/media/platform/qcom/camss/camss.c
+NO-SOURCE-IN-linux-6.18 drivers/media/platform/qcom/camss/camss.h
+NO-SOURCE-IN-linux-6.18 Documentation/devicetree/bindings/media/qcom,sm6125-camss.yaml
+## exit: 0

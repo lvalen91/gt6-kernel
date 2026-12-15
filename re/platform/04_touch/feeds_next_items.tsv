@@ -1,0 +1,8 @@
+next item	what this item gives	label	evidence	command id
+6.18 board DT (gt6-zxw-io.dtsi)	Node text in gt6_dt_node.tsv: compatible goodix,gt9271, reg 0x14, interrupts TLMM 88 IRQ_TYPE_EDGE_FALLING, irq-gpios TLMM 88 and reset-gpios TLMM 87 GPIO_ACTIVE_HIGH, pinctrl gt6_ts_default, i2c2 100 kHz.	DOC + CALC + RUNTIME	gt6_dt_node.tsv; changes_needed.tsv CH.01-CH.05	-
+rootfs / vendor image	Do not ship goodix_9271_cfg.bin.	DOC	changes_needed.tsv CH.06	-
+runtime test on 6.18 (read-only)	Check dmesg "ID 9271, version: 1020". Check /proc/interrupts (TLMM 88 Edge, name "gt9xx" or client name). Run echo 6 > /sys/touch_type/touch_type. Then check getevent on TouchScreenZXW at four known corners. Expected values: transform_check.tsv T.05.	NOT RUN	transform_check.tsv T.05, T.10	-
+runtime capture on stock (read-only)	Run getevent -lt on TouchScreenZXW and touch the four screen corners. This gives the stock reference for T.10.	NOT RUN	transform_check.tsv T.10	-
+power rails item	GT9271 supply rail (AVDD28/VDDIO): UNKNOWN. This item needs a schematic or a rail-switch test.	UNKNOWN	dt_nodes.tsv N.13	-
+I2C bus item (qup_i2c2)	Stock gpio6/gpio7 show pull-up; mainline qup_i2c2_default has bias-disable. External pull-up presence: UNKNOWN.	RUNTIME + DOC + UNKNOWN	captures/aucar_runtime/field_20261211_probe_02/09_gpio_state.txt:3-4; ACK 6.18 (git 58e1a36bc54cdd07a88ad6196c92340ba2797a9f, 6.18.39) HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi:469-474	R05 U00
+runtime_crosscheck_touch.tsv owner	This item gives two corrections (dmesg string sources, module_switch1 bits 1:0).	RAW + DOC	changes_needed.tsv CH.08, CH.09	-

@@ -1,0 +1,14 @@
+claim	label	evidence	command id
+UpdateDeviceTree (0x18608) checks the DT header, resizes the fdt in place, and finds "/memory" (a node named memory@... matches).	RAW	work/work_abl/ll_decomp.c:19378-19405	C02
+ABL adds the RAM partitions as reg entries to /memory. Root #address-cells and #size-cells must exist, be equal, and be 1 or 2.	RAW	work/work_abl/ll_decomp.c:19408-19516	C02
+ABL updates property "granule" in /mem-offline if the node exists (missing node: INFO log).	RAW	work/work_abl/ll_decomp.c:19519-19558	C02
+ABL adds ddr_device_type, ddr_device_rank_ch%d and ddr_device_hbb_ch%d_rank%d to /memory (DDR info protocol). Errors are logged only.	RAW	work/work_abl/ll_decomp.c:19561-19758	C02
+ABL updates /reserved-memory/splash_region reg from UEFI variable DisplaySplashBufferInfo. A missing node or wrong reg size is logged only.	RAW	work/work_abl/ll_decomp.c:19762-19842	C02
+ABL updates /reserved-memory/demura_region_0/1 and /soc/qcom,dsi-display-primary/secondary only if UEFI variable DisplayDemuraInfo is present.	RAW	work/work_abl/ll_decomp.c:19860-19882	C02
+/chosen must exist ("ERROR: Could not find chosen node ..." is fatal).	RAW	work/work_abl/ll_decomp.c:19884-19892	C02
+bootargs: if /chosen/bootargs exists, ABL replaces its NUL with a space and appends the ABL command line (fn 0x3ac18). Else it creates bootargs. A write failure is fatal.	RAW	work/work_abl/ll_decomp.c:43736-43775 (fn 0x3ac18), 19893-19910	C02
+The stock base DTB has /chosen/bootargs "rcupdate.rcu_expedited=1 rcu_nocbs=0-7". This explains the runtime cmdline prefix. The string is not in LinuxLoader.	RAW + RUNTIME	work/work_abl/C06_contract_check.tsv (T8); C09 (rcu_nocbs exit=1); field_20261211_mainline_probe/proc_cmdline.txt:1	C06, C09
+rng-seed: ABL appends 8 random bytes 64 times (512 bytes). kaslr-seed: 8 random bytes. Errors are logged only.	RAW + RUNTIME	work/work_abl/ll_decomp.c:19912-19985; proc_device-tree.dts:20659,20663 (kaslr-seed <0x00 0x00> after kernel use, rng-seed 128 cells)	C02
+linux,initrd-start and linux,initrd-end (64-bit values) are written when the ramdisk size is > 0. A write failure is fatal.	RAW + RUNTIME	work/work_abl/ll_decomp.c:20024-20070; proc_device-tree.dts:20661-20662	C02
+The fstab node update (0x19f38) and partial goods (0x25c58) run last. Partial goods disables nodes only if defective parts are reported. A partial goods error is fatal.	RAW	work/work_abl/ll_decomp.c:19989-20022, 27688-27791	C02
+ABL does not require a display node, a serial node or a cont_splash node for the boot to continue.	INFERENCE	basis: in fn 0x18608 only /memory, /chosen and root cells give a fatal return; display nodes are optional	C02

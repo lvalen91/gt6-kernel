@@ -1,0 +1,134 @@
+# git -C ack-6.18 rev-parse HEAD: 58e1a36bc54cdd07a88ad6196c92340ba2797a9f
+# git show HEAD:arch/arm64/kernel/pi/map_kernel.c (lines 241-289)
+   241	asmlinkage void __init early_map_kernel(u64 boot_status, phys_addr_t fdt)
+   242	{
+   243		static char const chosen_str[] __initconst = "/chosen";
+   244		u64 va_base, pa_base = (u64)&_text;
+   245		u64 kaslr_offset = pa_base % MIN_KIMG_ALIGN;
+   246		int root_level = 4 - CONFIG_PGTABLE_LEVELS;
+   247		int va_bits = VA_BITS;
+   248		int chosen;
+   249		void *fdt_mapped = map_fdt(fdt);
+   250	
+   251		/* Clear BSS and the initial page tables */
+   252		memset(__bss_start, 0, (char *)init_pg_end - (char *)__bss_start);
+   253	
+   254		/* Parse the command line for CPU feature overrides */
+   255		chosen = fdt_path_offset(fdt_mapped, chosen_str);
+   256		init_feature_override(boot_status, fdt_mapped, chosen);
+   257	
+   258		if (IS_ENABLED(CONFIG_ARM64_64K_PAGES) && !cpu_has_lva()) {
+   259			va_bits = VA_BITS_MIN;
+   260		} else if (IS_ENABLED(CONFIG_ARM64_LPA2) && !cpu_has_lpa2()) {
+   261			va_bits = VA_BITS_MIN;
+   262			root_level++;
+   263		}
+   264	
+   265		if (va_bits > VA_BITS_MIN)
+   266			sysreg_clear_set(tcr_el1, TCR_T1SZ_MASK, TCR_T1SZ(va_bits));
+   267	
+   268		/*
+   269		 * The virtual KASLR displacement modulo 2MiB is decided by the
+   270		 * physical placement of the image, as otherwise, we might not be able
+   271		 * to create the early kernel mapping using 2 MiB block descriptors. So
+   272		 * take the low bits of the KASLR offset from the physical address, and
+   273		 * fill in the high bits from the seed.
+   274		 */
+   275		if (IS_ENABLED(CONFIG_RANDOMIZE_BASE)) {
+   276			u64 kaslr_seed = kaslr_early_init(fdt_mapped, chosen);
+   277	
+   278			if (kaslr_seed && kaslr_requires_kpti())
+   279				arm64_use_ng_mappings = ng_mappings_allowed();
+   280	
+   281			kaslr_offset |= kaslr_seed & ~(MIN_KIMG_ALIGN - 1);
+   282		}
+   283	
+   284		if (IS_ENABLED(CONFIG_ARM64_LPA2) && va_bits > VA_BITS_MIN)
+   285			remap_idmap_for_lpa2();
+   286	
+   287		va_base = KIMAGE_VADDR + kaslr_offset;
+   288		map_kernel(kaslr_offset, va_base - pa_base, root_level);
+   289	}
+# git show HEAD:arch/arm64/include/asm/boot.h | grep KIMG
+18:#define MIN_KIMG_ALIGN		SZ_2M
+# git show HEAD:arch/arm64/kernel/pi/map_range.c (lines 29-60, 91-109)
+    29	void __init map_range(phys_addr_t *pte, u64 start, u64 end, phys_addr_t pa,
+    30			      pgprot_t prot, int level, pte_t *tbl, bool may_use_cont,
+    31			      u64 va_offset)
+    32	{
+    33		u64 cmask = (level == 3) ? CONT_PTE_SIZE - 1 : U64_MAX;
+    34		ptdesc_t protval = pgprot_val(prot) & ~PTE_TYPE_MASK;
+    35		int lshift = (3 - level) * PTDESC_TABLE_SHIFT;
+    36		u64 lmask = (PAGE_SIZE << lshift) - 1;
+    37	
+    38		start	&= PAGE_MASK;
+    39		pa	&= PAGE_MASK;
+    40	
+    41		/* Advance tbl to the entry that covers start */
+    42		tbl += (start >> (lshift + PAGE_SHIFT)) % PTRS_PER_PTE;
+    43	
+    44		/*
+    45		 * Set the right block/page bits for this level unless we are
+    46		 * clearing the mapping
+    47		 */
+    48		if (protval)
+    49			protval |= (level == 2) ? PMD_TYPE_SECT : PTE_TYPE_PAGE;
+    50	
+    51		while (start < end) {
+    52			u64 next = min((start | lmask) + 1, PAGE_ALIGN(end));
+    53	
+    54			if (level < 2 || (level == 2 && (start | next | pa) & lmask)) {
+    55				/*
+    56				 * This chunk needs a finer grained mapping. Create a
+    57				 * table mapping if necessary and recurse.
+    58				 */
+    59				if (pte_none(*tbl)) {
+    60					*tbl = __pte(__phys_to_pte_val(*pte) |
+    91	asmlinkage phys_addr_t __init create_init_idmap(pgd_t *pg_dir, ptdesc_t clrmask)
+    92	{
+    93		phys_addr_t ptep = (phys_addr_t)pg_dir + PAGE_SIZE; /* MMU is off */
+    94		pgprot_t text_prot = PAGE_KERNEL_ROX;
+    95		pgprot_t data_prot = PAGE_KERNEL;
+    96	
+    97		pgprot_val(text_prot) &= ~clrmask;
+    98		pgprot_val(data_prot) &= ~clrmask;
+    99	
+   100		/* MMU is off; pointer casts to phys_addr_t are safe */
+   101		map_range(&ptep, (u64)_stext, (u64)__initdata_begin,
+   102			  (phys_addr_t)_stext, text_prot, IDMAP_ROOT_LEVEL,
+   103			  (pte_t *)pg_dir, false, 0);
+   104		map_range(&ptep, (u64)__initdata_begin, (u64)_end,
+   105			  (phys_addr_t)__initdata_begin, data_prot, IDMAP_ROOT_LEVEL,
+   106			  (pte_t *)pg_dir, false, 0);
+   107	
+   108		return ptep;
+   109	}
+# git show HEAD:Documentation/arch/arm64/booting.rst (lines 138-143)
+The Image must be placed text_offset bytes from a 2MB aligned base
+address anywhere in usable system RAM and called there. The region
+between the 2 MB aligned base address and the start of the image has no
+special significance to the kernel, and may be used for other purposes.
+At least image_size bytes from the start of the image must be free for
+use by the kernel.
+# git show HEAD:arch/arm64/kernel/head.S (lines 58-63: text_offset 0)
+	/*
+	 * DO NOT MODIFY. Image header expected by Linux boot-loaders.
+	 */
+	efi_signature_nop			// special NOP to identity as PE/COFF executable
+	b	primary_entry			// branch to kernel start, magic
+	.quad	0				// Image load offset from start of RAM, little-endian
+# git show HEAD:drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c (lines 476-489)
+	for (i = 0; i < smmu->num_mapping_groups; i++) {
+		smr = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_SMR(i));
+
+		if (FIELD_GET(ARM_SMMU_SMR_VALID, smr)) {
+			/* Ignore valid bit for SMR mask extraction. */
+			smr &= ~ARM_SMMU_SMR_VALID;
+			smmu->smrs[i].id = FIELD_GET(ARM_SMMU_SMR_ID, smr);
+			smmu->smrs[i].mask = FIELD_GET(ARM_SMMU_SMR_MASK, smr);
+			smmu->smrs[i].valid = true;
+
+			smmu->s2crs[i].type = S2CR_TYPE_BYPASS;
+			smmu->s2crs[i].privcfg = S2CR_PRIVCFG_DEFAULT;
+			smmu->s2crs[i].cbndx = 0xff;
+		}

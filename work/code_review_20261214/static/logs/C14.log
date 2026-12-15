@@ -1,0 +1,185 @@
+## C14
+## cmd: cd ~/kernel/review/static; diff -u arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi ~/kernel/review/patches/linux-6.18/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi; grep -l gt6-camera-inputs.dtsi ~/kernel/review/patches/linux-6.18/*.patch ~/kernel/review/patches/linux-6.18/soc_camera/*.patch; ls -la --time-style=full-iso ~/kernel/review/patches/linux-6.18/arch/arm64/boot/dts/qcom/ ~/kernel/review/patches/linux-6.18/*.patch ~/kernel/review/patches/linux-6.18/soc_camera/*.patch
+## date: 2026-12-14T19:16:07-09:00
+--- arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi	2026-12-14 19:15:54.964302163 -0900
++++ ~/kernel/review/patches/linux-6.18/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi	2026-12-14 03:37:06.000000000 -0900
+@@ -6,97 +6,76 @@
+  *
+  * The vendor camera stack (boot argument CameraConfig=0) uses:
+  *  - PR2000 AHD/CVBS decoder: I2C address 0x5c on CCI master 1
+- *    (vendor node qcom,camera@1), CSIPHY 1 and CSID 1, reset on TLMM 115.
++ *    (vendor node qcom,camera@1), CSIPHY 1, reset on TLMM 115.
+  *  - LT8918 BT601 to CSI-2 bridge: I2C address 0x20 on CCI master 0
+- *    (vendor node qcom,camera@2), CSIPHY 2 and CSID 2.
++ *    (vendor node qcom,camera@2), CSIPHY 2.
+  *
+- * The CAMSS port number is the CSIPHY number. The CAMSS endpoints use
+- * physical data lanes 0 and 1 (vendor 2-lane mask 0x7: lane 0, clock
+- * lane, lane 1).
+- *
+- * Here, PR2000 uses two data lanes. The vendor stack uses two lanes for
+- * the CVBS and 720p modes and four lanes for the 1080p modes. But CAMSS
+- * reads the lane count from its endpoint only once. With two lanes, the
+- * PR2000 driver does not offer the 1080p modes.
+- *
+- * MISSING: the CSI receiver supply. The vendor CSID nodes use PM6125 L18
+- * at 1.232 V (vdd_sec-supply). Set vdda-supply in &camss in the board
+- * .dts to that regulator.
++ * MISSING: sm6125.dtsi has no CCI node (vendor qcom,cci@5c0c000) and no
++ * CAMSS node (vendor CSIPHY 0x1628000/0x1629000/0x162a000, CSID
++ * 0x5c30000, ISPIF 0x5c31000, VFE 0x5c10000/0x5c14000). Until these
++ * nodes exist, the two devices are in disabled placeholder buses. When the
++ * SoC nodes are available, move each device node to the CCI I2C bus of its
++ * CCI master. Then connect its endpoint to the CSIPHY port of CAMSS.
+  */
+ 
+ #include <dt-bindings/gpio/gpio.h>
+-#include <dt-bindings/media/video-interfaces.h>
+-
+-&camss {
+-	status = "okay";
+-
+-	ports {
+-		port@1 {
+-			reg = <1>;
+-
+-			camss_csiphy1_ep: endpoint {
+-				data-lanes = <0 1>;
+-				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
+-				remote-endpoint = <&pr2000_out>;
+-			};
+-		};
+-
+-		port@2 {
+-			reg = <2>;
+-
+-			camss_csiphy2_ep: endpoint {
+-				data-lanes = <0 1>;
+-				bus-type = <MEDIA_BUS_TYPE_CSI2_DPHY>;
+-				remote-endpoint = <&lt8918_out>;
+-			};
+-		};
+-	};
+-};
+ 
+-&cci {
+-	status = "okay";
+-};
+-
+-/* CCI master 0: vendor qcom,camera@2, I2C standard mode */
+-&cci_i2c0 {
+-	clock-frequency = <100000>;
+-
+-	/*
+-	 * The vendor reset line of this chip (camera2-reset-gpio,
+-	 * TLMM 48) belongs to the zxw_io node in gt6-zxw-io.dtsi, so
+-	 * this node has no reset-gpios property.
+-	 */
+-	lt8918: bridge@20 {
+-		compatible = "lontium,lt8918";
+-		reg = <0x20>;
+-
+-		port {
+-			lt8918_out: endpoint {
+-				data-lanes = <1 2>;
+-				link-frequencies = /bits/ 64 <104755200>;
+-				remote-endpoint = <&camss_csiphy2_ep>;
++/ {
++	/* Placeholder for CCI master 1 (missing node: cci i2c-bus@1) */
++	i2c-cci-master1 {
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "disabled";
++
++		pr2000: video-decoder@5c {
++			compatible = "techpoint,pr2000";
++			reg = <0x5c>;
++			/* Vendor: pr2000-reset-gpio = <&tlmm 115 1> */
++			reset-gpios = <&tlmm 115 GPIO_ACTIVE_LOW>;
++			pinctrl-0 = <&gt6_pr2000_reset_default>;
++			pinctrl-names = "default";
++			status = "disabled";
++
++			port {
++				/*
++				 * Missing: remote-endpoint to the CAMSS CSIPHY 1
++				 * port. Vendor AIS configuration: 4 lanes,
++				 * lane assignment 0x4320.
++				 */
++				pr2000_out: endpoint {
++					data-lanes = <1 2 3 4>;
++					link-frequencies = /bits/ 64 <297000000>;
++				};
+ 			};
+ 		};
+ 	};
+-};
+ 
+-/* CCI master 1: vendor qcom,camera@1, I2C standard mode */
+-&cci_i2c1 {
+-	clock-frequency = <100000>;
+-
+-	pr2000: video-decoder@5c {
+-		compatible = "techpoint,pr2000";
+-		reg = <0x5c>;
+-		/* Vendor: pr2000-reset-gpio = <&tlmm 115 1> */
+-		reset-gpios = <&tlmm 115 GPIO_ACTIVE_LOW>;
+-		pinctrl-0 = <&gt6_pr2000_reset_default>;
+-		pinctrl-names = "default";
+-
+-		port {
+-			pr2000_out: endpoint {
+-				data-lanes = <1 2>;
+-				link-frequencies = /bits/ 64 <297000000>;
+-				remote-endpoint = <&camss_csiphy1_ep>;
++	/* Placeholder for CCI master 0 (missing node: cci i2c-bus@0) */
++	i2c-cci-master0 {
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "disabled";
++
++		/*
++		 * The vendor reset line of this chip (camera2-reset-gpio,
++		 * TLMM 48) belongs to the zxw_io node in gt6-zxw-io.dtsi, so
++		 * this node has no reset-gpios property.
++		 */
++		lt8918: bridge@20 {
++			compatible = "lontium,lt8918";
++			reg = <0x20>;
++			status = "disabled";
++
++			port {
++				/*
++				 * Missing: remote-endpoint to the CAMSS CSIPHY 2
++				 * port. Vendor AIS configuration: 2 lanes,
++				 * lane assignment 0x20.
++				 */
++				lt8918_out: endpoint {
++					data-lanes = <1 2>;
++					link-frequencies = /bits/ 64 <104755200>;
++				};
+ 			};
+ 		};
+ 	};
+~/kernel/review/patches/linux-6.18/0003-media-i2c-add-pr2000-and-lt8918.patch
+~/kernel/review/patches/linux-6.18/soc_camera/0006-arm64-dts-qcom-sm6125-add-cci-and-camss.patch
+-rw-rw-r-- 1 user user  51951 2026-12-14 03:38:59.000000000 -0900 ~/kernel/review/patches/linux-6.18/0001-drm-bridge-add-lontium-lt8911exb.patch
+-rw-r--r-- 1 user user  59697 2026-12-14 03:38:59.000000000 -0900 ~/kernel/review/patches/linux-6.18/0002-input-misc-add-zxw-io.patch
+-rw-rw-r-- 1 user user 111085 2026-12-14 03:38:59.000000000 -0900 ~/kernel/review/patches/linux-6.18/0003-media-i2c-add-pr2000-and-lt8918.patch
+-rw-rw-r-- 1 user user   6797 2026-12-14 05:34:14.000000000 -0900 ~/kernel/review/patches/linux-6.18/0007-arm64-dts-qcom-sm6125-add-aucar-gt6.patch
+-rw-rw-r-- 1 user user    993 2026-12-14 05:34:14.000000000 -0900 ~/kernel/review/patches/linux-6.18/0008-dt-bindings-vendor-prefixes-add-aucar.patch
+-rw-rw-r-- 1 user user    912 2026-12-14 05:34:14.000000000 -0900 ~/kernel/review/patches/linux-6.18/0009-dt-bindings-arm-qcom-add-aucar-gt6-car.patch
+-rw-rw-r-- 1 user user   1175 2026-12-14 05:34:14.000000000 -0900 ~/kernel/review/patches/linux-6.18/0010-dt-bindings-watchdog-qcom-wdt-add-sm6125.patch
+-rw-r--r-- 1 user user   1784 2026-12-14 03:38:59.000000000 -0900 ~/kernel/review/patches/linux-6.18/soc_camera/0004-i2c-qcom-cci-add-sm6125.patch
+-rw-r--r-- 1 user user  27701 2026-12-14 03:38:59.000000000 -0900 ~/kernel/review/patches/linux-6.18/soc_camera/0005-media-qcom-camss-add-sm6125.patch
+-rw-r--r-- 1 user user  12308 2026-12-14 03:38:59.000000000 -0900 ~/kernel/review/patches/linux-6.18/soc_camera/0006-arm64-dts-qcom-sm6125-add-cci-and-camss.patch
+
+~/kernel/review/patches/linux-6.18/arch/arm64/boot/dts/qcom/:
+total 28
+drwxr-xr-x 2 user user 4096 2026-12-14 05:13:13.000000000 -0900 .
+drwxr-xr-x 3 user user 4096 2026-12-13 22:56:38.000000000 -0900 ..
+-rw-r--r-- 1 user user 2582 2026-12-14 03:37:06.000000000 -0900 gt6-camera-inputs.dtsi
+-rw-r--r-- 1 user user 3012 2026-12-14 03:36:16.000000000 -0900 gt6-lt8911exb-display.dtsi
+-rw-r--r-- 1 user user 2743 2026-12-14 03:36:37.000000000 -0900 gt6-zxw-io.dtsi
+-rw-r--r-- 1 user user 4656 2026-12-14 05:27:52.000000000 -0900 sm6125-aucar-gt6.dts
+## exit: 0

@@ -1,0 +1,10 @@
+#!/bin/sh
+# List readable block devices: NAME DEV BYTES. NAME = GPT PARTNAME, or the whole-LUN dev (sda..sdf).
+echo "Content-Type: text/plain"
+echo
+for d in /sys/class/block/sd*; do
+  dev=$(basename "$d")
+  name=$(sed -n 's/^PARTNAME=//p' "$d/uevent" 2>/dev/null)
+  [ -n "$name" ] || name=$dev
+  echo "$name $dev $(( $(cat "$d/size") * 512 ))"
+done

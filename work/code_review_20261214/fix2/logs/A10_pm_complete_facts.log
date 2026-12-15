@@ -1,0 +1,544 @@
+HEAD 58e1a36bc54cdd07a88ad6196c92340ba2797a9f
+== git show HEAD:include/linux/pm.h lines 96-118
+96:  *	hibernation notifiers to be executed before the freezing of tasks.]
+97:  *
+98:  * @complete: Undo the changes made by @prepare().  This method is executed for
+99:  *	all kinds of resume transitions, following one of the resume callbacks:
+100:  *	@resume(), @thaw(), @restore().  Also called if the state transition
+101:  *	fails before the driver's suspend callback: @suspend(), @freeze() or
+102:  *	@poweroff(), can be executed (e.g. if the suspend callback fails for one
+103:  *	of the other devices that the PM core has unsuccessfully attempted to
+104:  *	suspend earlier).
+105:  *	The PM core executes subsystem-level @complete() after it has executed
+106:  *	the appropriate resume callbacks for all devices.  If the corresponding
+107:  *	@prepare() at the beginning of the suspend transition returned a
+108:  *	positive number and the device was left in runtime suspend (without
+109:  *	executing any suspend and resume callbacks for it), @complete() will be
+110:  *	the only callback executed for the device during resume.  In that case,
+111:  *	@complete() must be prepared to do whatever is necessary to ensure the
+112:  *	proper functioning of the device after the system resume.  To this end,
+113:  *	@complete() can check the power.direct_complete flag of the device to
+114:  *	learn whether (unset) or not (set) the previous suspend and resume
+115:  *	callbacks have been executed for it.
+116:  *
+117:  * @suspend: Executed before putting the system into a sleep state in which the
+118:  *	contents of main memory are preserved.  The exact action to perform
+== git show HEAD:include/linux/pm.h lines 286-292
+286:  * callbacks in device runtime power management.
+287:  */
+288: struct dev_pm_ops {
+289: 	int (*prepare)(struct device *dev);
+290: 	void (*complete)(struct device *dev);
+291: 	int (*suspend)(struct device *dev);
+292: 	int (*resume)(struct device *dev);
+== git show HEAD:include/linux/pm.h lines 325-345
+325: 	.suspend_late = pm_sleep_ptr(suspend_fn), \
+326: 	.resume_early = pm_sleep_ptr(resume_fn), \
+327: 	.freeze_late = pm_sleep_ptr(suspend_fn), \
+328: 	.thaw_early = pm_sleep_ptr(resume_fn), \
+329: 	.poweroff_late = pm_sleep_ptr(suspend_fn), \
+330: 	.restore_early = pm_sleep_ptr(resume_fn),
+331: 
+332: #define NOIRQ_SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+333: 	.suspend_noirq = pm_sleep_ptr(suspend_fn), \
+334: 	.resume_noirq = pm_sleep_ptr(resume_fn), \
+335: 	.freeze_noirq = pm_sleep_ptr(suspend_fn), \
+336: 	.thaw_noirq = pm_sleep_ptr(resume_fn), \
+337: 	.poweroff_noirq = pm_sleep_ptr(suspend_fn), \
+338: 	.restore_noirq = pm_sleep_ptr(resume_fn),
+339: 
+340: #define RUNTIME_PM_OPS(suspend_fn, resume_fn, idle_fn) \
+341: 	.runtime_suspend = suspend_fn, \
+342: 	.runtime_resume = resume_fn, \
+343: 	.runtime_idle = idle_fn,
+344: 
+345: #ifdef CONFIG_PM_SLEEP
+== git show HEAD:include/linux/pm.h lines 432-475
+432: 	}
+433: #define EXPORT_NS_GPL_SIMPLE_DEV_PM_OPS(name, suspend_fn, resume_fn, ns)	\
+434: 	EXPORT_NS_GPL_DEV_SLEEP_PM_OPS(name, ns) = { \
+435: 		SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+436: 	}
+437: 
+438: /* Deprecated. Use DEFINE_SIMPLE_DEV_PM_OPS() instead. */
+439: #define SIMPLE_DEV_PM_OPS(name, suspend_fn, resume_fn) \
+440: const struct dev_pm_ops __maybe_unused name = { \
+441: 	SET_SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+442: }
+443: 
+444: /*
+445:  * Use this for defining a set of PM operations to be used in all situations
+446:  * (system suspend, hibernation or runtime PM).
+447:  * NOTE: In general, system suspend callbacks, .suspend() and .resume(), should
+448:  * be different from the corresponding runtime PM callbacks, .runtime_suspend(),
+449:  * and .runtime_resume(), because .runtime_suspend() always works on an already
+450:  * quiescent device, while .suspend() should assume that the device may be doing
+451:  * something when it is called (it should ensure that the device will be
+452:  * quiescent after it has returned).  Therefore it's better to point the "late"
+453:  * suspend and "early" resume callback pointers, .suspend_late() and
+454:  * .resume_early(), to the same routines as .runtime_suspend() and
+455:  * .runtime_resume(), respectively (and analogously for hibernation).
+456:  *
+457:  * Deprecated. You most likely don't want this macro. Use
+458:  * DEFINE_RUNTIME_DEV_PM_OPS() instead.
+459:  */
+460: #define UNIVERSAL_DEV_PM_OPS(name, suspend_fn, resume_fn, idle_fn) \
+461: const struct dev_pm_ops __maybe_unused name = { \
+462: 	SET_SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+463: 	SET_RUNTIME_PM_OPS(suspend_fn, resume_fn, idle_fn) \
+464: }
+465: 
+466: /*
+467:  * Use this if you want to have the suspend and resume callbacks be called
+468:  * with IRQs disabled.
+469:  */
+470: #define DEFINE_NOIRQ_DEV_PM_OPS(name, suspend_fn, resume_fn) \
+471: const struct dev_pm_ops name = { \
+472: 	NOIRQ_SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+473: }
+474: 
+475: #define pm_ptr(_ptr) PTR_IF(IS_ENABLED(CONFIG_PM), (_ptr))
+== git show HEAD:drivers/base/power/main.c lines 144-164
+144: /**
+145:  * device_pm_add - Add a device to the PM core's list of active devices.
+146:  * @dev: Device to add to the list.
+147:  */
+148: void device_pm_add(struct device *dev)
+149: {
+150: 	/* Skip PM setup/initialization. */
+151: 	if (device_pm_not_required(dev))
+152: 		return;
+153: 
+154: 	pr_debug("Adding info for %s:%s\n",
+155: 		 dev->bus ? dev->bus->name : "No Bus", dev_name(dev));
+156: 	device_pm_check_callbacks(dev);
+157: 	mutex_lock(&dpm_list_mtx);
+158: 	if (dev->parent && dev->parent->power.is_prepared)
+159: 		dev_warn(dev, "parent %s should not be sleeping\n",
+160: 			dev_name(dev->parent));
+161: 	list_add_tail(&dev->power.entry, &dpm_list);
+162: 	dev->power.in_dpm_list = true;
+163: 	mutex_unlock(&dpm_list_mtx);
+164: }
+== git show HEAD:drivers/base/power/main.c lines 214-225
+214: 
+215: /**
+216:  * device_pm_move_last - Move device to end of the PM core's list of devices.
+217:  * @dev: Device to move in dpm_list.
+218:  */
+219: void device_pm_move_last(struct device *dev)
+220: {
+221: 	pr_debug("Moving %s:%s to end of list\n",
+222: 		 dev->bus ? dev->bus->name : "No Bus", dev_name(dev));
+223: 	list_move_tail(&dev->power.entry, &dpm_list);
+224: }
+225: 
+== git show HEAD:drivers/base/power/main.c lines 1108-1200
+1108: EXPORT_SYMBOL_GPL(dpm_resume_start);
+1109: 
+1110: static void async_resume(void *data, async_cookie_t cookie);
+1111: 
+1112: /**
+1113:  * device_resume - Execute "resume" callbacks for given device.
+1114:  * @dev: Device to handle.
+1115:  * @state: PM transition of the system being carried out.
+1116:  * @async: If true, the device is being resumed asynchronously.
+1117:  */
+1118: static void device_resume(struct device *dev, pm_message_t state, bool async)
+1119: {
+1120: 	pm_callback_t callback = NULL;
+1121: 	const char *info = NULL;
+1122: 	int error = 0;
+1123: 	DECLARE_DPM_WATCHDOG_ON_STACK(wd);
+1124: 
+1125: 	TRACE_DEVICE(dev);
+1126: 	TRACE_RESUME(0);
+1127: 
+1128: 	if (dev->power.syscore)
+1129: 		goto Complete;
+1130: 
+1131: 	if (!dev->power.is_suspended)
+1132: 		goto Complete;
+1133: 
+1134: 	dev->power.is_suspended = false;
+1135: 
+1136: 	if (dev->power.direct_complete) {
+1137: 		/*
+1138: 		 * Allow new children to be added under the device after this
+1139: 		 * point if it has no PM callbacks.
+1140: 		 */
+1141: 		if (dev->power.no_pm_callbacks)
+1142: 			dev->power.is_prepared = false;
+1143: 
+1144: 		/* Match the pm_runtime_disable() in device_suspend(). */
+1145: 		pm_runtime_enable(dev);
+1146: 		goto Complete;
+1147: 	}
+1148: 
+1149: 	if (!dpm_wait_for_superior(dev, async))
+1150: 		goto Complete;
+1151: 
+1152: 	dpm_watchdog_set(&wd, dev);
+1153: 	device_lock(dev);
+1154: 
+1155: 	/*
+1156: 	 * This is a fib.  But we'll allow new children to be added below
+1157: 	 * a resumed device, even if the device hasn't been completed yet.
+1158: 	 */
+1159: 	dev->power.is_prepared = false;
+1160: 
+1161: 	if (dev->pm_domain) {
+1162: 		info = "power domain ";
+1163: 		callback = pm_op(&dev->pm_domain->ops, state);
+1164: 		goto Driver;
+1165: 	}
+1166: 
+1167: 	if (dev->type && dev->type->pm) {
+1168: 		info = "type ";
+1169: 		callback = pm_op(dev->type->pm, state);
+1170: 		goto Driver;
+1171: 	}
+1172: 
+1173: 	if (dev->class && dev->class->pm) {
+1174: 		info = "class ";
+1175: 		callback = pm_op(dev->class->pm, state);
+1176: 		goto Driver;
+1177: 	}
+1178: 
+1179: 	if (dev->bus) {
+1180: 		if (dev->bus->pm) {
+1181: 			info = "bus ";
+1182: 			callback = pm_op(dev->bus->pm, state);
+1183: 		} else if (dev->bus->resume) {
+1184: 			info = "legacy bus ";
+1185: 			callback = dev->bus->resume;
+1186: 			goto End;
+1187: 		}
+1188: 	}
+1189: 
+1190:  Driver:
+1191: 	if (!callback && dev->driver && dev->driver->pm) {
+1192: 		info = "driver ";
+1193: 		callback = pm_op(dev->driver->pm, state);
+1194: 	}
+1195: 
+1196:  End:
+1197: 	error = dpm_run_callback(callback, dev, state, info);
+1198: 
+1199: 	device_unlock(dev);
+1200: 	dpm_watchdog_clear(&wd);
+== git show HEAD:drivers/base/power/main.c lines 1226-1383
+1226:  * @state: PM transition of the system being carried out.
+1227:  *
+1228:  * Execute the appropriate "resume" callback for all devices whose status
+1229:  * indicates that they are suspended.
+1230:  */
+1231: void dpm_resume(pm_message_t state)
+1232: {
+1233: 	struct device *dev;
+1234: 	ktime_t starttime = ktime_get();
+1235: 
+1236: 	trace_suspend_resume(TPS("dpm_resume"), state.event, true);
+1237: 
+1238: 	pm_transition = state;
+1239: 	async_error = 0;
+1240: 
+1241: 	mutex_lock(&dpm_list_mtx);
+1242: 
+1243: 	/*
+1244: 	 * Start processing "async" root devices upfront so they don't wait for
+1245: 	 * the "sync" devices they don't depend on.
+1246: 	 */
+1247: 	list_for_each_entry(dev, &dpm_suspended_list, power.entry) {
+1248: 		dpm_clear_async_state(dev);
+1249: 		if (dpm_root_device(dev))
+1250: 			dpm_async_with_cleanup(dev, async_resume);
+1251: 	}
+1252: 
+1253: 	while (!list_empty(&dpm_suspended_list)) {
+1254: 		dev = to_device(dpm_suspended_list.next);
+1255: 		list_move_tail(&dev->power.entry, &dpm_prepared_list);
+1256: 
+1257: 		if (!dpm_async_fn(dev, async_resume)) {
+1258: 			get_device(dev);
+1259: 
+1260: 			mutex_unlock(&dpm_list_mtx);
+1261: 
+1262: 			device_resume(dev, state, false);
+1263: 
+1264: 			put_device(dev);
+1265: 
+1266: 			mutex_lock(&dpm_list_mtx);
+1267: 		}
+1268: 	}
+1269: 	mutex_unlock(&dpm_list_mtx);
+1270: 	async_synchronize_full();
+1271: 	dpm_show_time(starttime, state, 0, NULL);
+1272: 	if (READ_ONCE(async_error))
+1273: 		dpm_save_failed_step(SUSPEND_RESUME);
+1274: 
+1275: 	cpufreq_resume();
+1276: 	devfreq_resume();
+1277: 	trace_suspend_resume(TPS("dpm_resume"), state.event, false);
+1278: }
+1279: 
+1280: /**
+1281:  * device_complete - Complete a PM transition for given device.
+1282:  * @dev: Device to handle.
+1283:  * @state: PM transition of the system being carried out.
+1284:  */
+1285: static void device_complete(struct device *dev, pm_message_t state)
+1286: {
+1287: 	void (*callback)(struct device *) = NULL;
+1288: 	const char *info = NULL;
+1289: 	DECLARE_DPM_WATCHDOG_ON_STACK(wd);
+1290: 
+1291: 	if (dev->power.syscore)
+1292: 		goto out;
+1293: 
+1294: 	dpm_watchdog_set(&wd, dev);
+1295: 	device_lock(dev);
+1296: 
+1297: 	if (dev->pm_domain) {
+1298: 		info = "completing power domain ";
+1299: 		callback = dev->pm_domain->ops.complete;
+1300: 	} else if (dev->type && dev->type->pm) {
+1301: 		info = "completing type ";
+1302: 		callback = dev->type->pm->complete;
+1303: 	} else if (dev->class && dev->class->pm) {
+1304: 		info = "completing class ";
+1305: 		callback = dev->class->pm->complete;
+1306: 	} else if (dev->bus && dev->bus->pm) {
+1307: 		info = "completing bus ";
+1308: 		callback = dev->bus->pm->complete;
+1309: 	}
+1310: 
+1311: 	if (!callback && dev->driver && dev->driver->pm) {
+1312: 		info = "completing driver ";
+1313: 		callback = dev->driver->pm->complete;
+1314: 	}
+1315: 
+1316: 	if (callback) {
+1317: 		pm_dev_dbg(dev, state, info);
+1318: 		callback(dev);
+1319: 	}
+1320: 
+1321: 	device_unlock(dev);
+1322: 	dpm_watchdog_clear(&wd);
+1323: 
+1324: out:
+1325: 	/* If enabling runtime PM for the device is blocked, unblock it. */
+1326: 	pm_runtime_unblock(dev);
+1327: 	pm_runtime_put(dev);
+1328: }
+1329: 
+1330: /**
+1331:  * dpm_complete - Complete a PM transition for all non-sysdev devices.
+1332:  * @state: PM transition of the system being carried out.
+1333:  *
+1334:  * Execute the ->complete() callbacks for all devices whose PM status is not
+1335:  * DPM_ON (this allows new devices to be registered).
+1336:  */
+1337: void dpm_complete(pm_message_t state)
+1338: {
+1339: 	struct list_head list;
+1340: 
+1341: 	trace_suspend_resume(TPS("dpm_complete"), state.event, true);
+1342: 
+1343: 	INIT_LIST_HEAD(&list);
+1344: 	mutex_lock(&dpm_list_mtx);
+1345: 	while (!list_empty(&dpm_prepared_list)) {
+1346: 		struct device *dev = to_device(dpm_prepared_list.prev);
+1347: 
+1348: 		get_device(dev);
+1349: 		dev->power.is_prepared = false;
+1350: 		list_move(&dev->power.entry, &list);
+1351: 
+1352: 		mutex_unlock(&dpm_list_mtx);
+1353: 
+1354: 		trace_device_pm_callback_start(dev, "", state.event);
+1355: 		device_complete(dev, state);
+1356: 		trace_device_pm_callback_end(dev, 0);
+1357: 
+1358: 		put_device(dev);
+1359: 
+1360: 		mutex_lock(&dpm_list_mtx);
+1361: 	}
+1362: 	list_splice(&list, &dpm_list);
+1363: 	mutex_unlock(&dpm_list_mtx);
+1364: 
+1365: 	/* Allow device probing and trigger re-probing of deferred devices */
+1366: 	device_unblock_probing();
+1367: 	trace_suspend_resume(TPS("dpm_complete"), state.event, false);
+1368: }
+1369: 
+1370: /**
+1371:  * dpm_resume_end - Execute "resume" callbacks and complete system transition.
+1372:  * @state: PM transition of the system being carried out.
+1373:  *
+1374:  * Execute "resume" callbacks for all devices and complete the PM transition of
+1375:  * the system.
+1376:  */
+1377: void dpm_resume_end(pm_message_t state)
+1378: {
+1379: 	dpm_resume(state);
+1380: 	pm_restore_gfp_mask();
+1381: 	dpm_complete(state);
+1382: }
+1383: EXPORT_SYMBOL_GPL(dpm_resume_end);
+== git show HEAD:drivers/base/power/main.c lines 2118-2166
+2118: 	async_error = 0;
+2119: 
+2120: 	mutex_lock(&dpm_list_mtx);
+2121: 
+2122: 	/*
+2123: 	 * Start processing "async" leaf devices upfront so they don't need to
+2124: 	 * wait for the "sync" devices they don't depend on.
+2125: 	 */
+2126: 	list_for_each_entry_reverse(dev, &dpm_prepared_list, power.entry) {
+2127: 		dpm_clear_async_state(dev);
+2128: 		if (dpm_leaf_device(dev))
+2129: 			dpm_async_with_cleanup(dev, async_suspend);
+2130: 	}
+2131: 
+2132: 	while (!list_empty(&dpm_prepared_list)) {
+2133: 		dev = to_device(dpm_prepared_list.prev);
+2134: 
+2135: 		list_move(&dev->power.entry, &dpm_suspended_list);
+2136: 
+2137: 		if (dpm_async_fn(dev, async_suspend))
+2138: 			continue;
+2139: 
+2140: 		get_device(dev);
+2141: 
+2142: 		mutex_unlock(&dpm_list_mtx);
+2143: 
+2144: 		device_suspend(dev, state, false);
+2145: 
+2146: 		put_device(dev);
+2147: 
+2148: 		mutex_lock(&dpm_list_mtx);
+2149: 
+2150: 		if (READ_ONCE(async_error)) {
+2151: 			dpm_async_suspend_complete_all(&dpm_prepared_list);
+2152: 			/*
+2153: 			 * Move all devices to the target list to resume them
+2154: 			 * properly.
+2155: 			 */
+2156: 			list_splice_init(&dpm_prepared_list, &dpm_suspended_list);
+2157: 			break;
+2158: 		}
+2159: 	}
+2160: 
+2161: 	mutex_unlock(&dpm_list_mtx);
+2162: 
+2163: 	async_synchronize_full();
+2164: 
+2165: 	error = READ_ONCE(async_error);
+2166: 	if (error)
+== git show HEAD:drivers/base/power/main.c lines 2180-2260
+2180: 	/*
+2181: 	 * The "smart suspend" feature is enabled for devices whose drivers ask
+2182: 	 * for it and for devices without PM callbacks.
+2183: 	 *
+2184: 	 * However, if "smart suspend" is not enabled for the device's parent
+2185: 	 * or any of its suppliers that take runtime PM into account, it cannot
+2186: 	 * be enabled for the device either.
+2187: 	 */
+2188: 	if (!dev->power.no_pm_callbacks &&
+2189: 	    !dev_pm_test_driver_flags(dev, DPM_FLAG_SMART_SUSPEND))
+2190: 		return false;
+2191: 
+2192: 	if (dev->parent && !dev_pm_smart_suspend(dev->parent) &&
+2193: 	    !dev->parent->power.ignore_children && !pm_runtime_blocked(dev->parent))
+2194: 		return false;
+2195: 
+2196: 	idx = device_links_read_lock();
+2197: 
+2198: 	dev_for_each_link_to_supplier(link, dev) {
+2199: 		if (!device_link_test(link, DL_FLAG_PM_RUNTIME))
+2200: 			continue;
+2201: 
+2202: 		if (!dev_pm_smart_suspend(link->supplier) &&
+2203: 		    !pm_runtime_blocked(link->supplier)) {
+2204: 			ret = false;
+2205: 			break;
+2206: 		}
+2207: 	}
+2208: 
+2209: 	device_links_read_unlock(idx);
+2210: 
+2211: 	return ret;
+2212: }
+2213: 
+2214: /**
+2215:  * device_prepare - Prepare a device for system power transition.
+2216:  * @dev: Device to handle.
+2217:  * @state: PM transition of the system being carried out.
+2218:  *
+2219:  * Execute the ->prepare() callback(s) for given device.  No new children of the
+2220:  * device may be registered after this function has returned.
+2221:  */
+2222: static int device_prepare(struct device *dev, pm_message_t state)
+2223: {
+2224: 	int (*callback)(struct device *) = NULL;
+2225: 	bool smart_suspend;
+2226: 	int ret = 0;
+2227: 	DECLARE_DPM_WATCHDOG_ON_STACK(wd);
+2228: 
+2229: 	/*
+2230: 	 * If a device's parent goes into runtime suspend at the wrong time,
+2231: 	 * it won't be possible to resume the device.  To prevent this we
+2232: 	 * block runtime suspend here, during the prepare phase, and allow
+2233: 	 * it again during the complete phase.
+2234: 	 */
+2235: 	pm_runtime_get_noresume(dev);
+2236: 	/*
+2237: 	 * If runtime PM is disabled for the device at this point and it has
+2238: 	 * never been enabled so far, it should not be enabled until this system
+2239: 	 * suspend-resume cycle is complete, so prepare to trigger a warning on
+2240: 	 * subsequent attempts to enable it.
+2241: 	 */
+2242: 	smart_suspend = !pm_runtime_block_if_disabled(dev);
+2243: 
+2244: 	if (dev->power.syscore)
+2245: 		return 0;
+2246: 
+2247: 	dpm_watchdog_set(&wd, dev);
+2248: 	device_lock(dev);
+2249: 
+2250: 	dev->power.wakeup_path = false;
+2251: 	dev->power.out_band_wakeup = false;
+2252: 
+2253: 	if (dev->power.no_pm_callbacks)
+2254: 		goto unlock;
+2255: 
+2256: 	if (dev->pm_domain)
+2257: 		callback = dev->pm_domain->ops.prepare;
+2258: 	else if (dev->type && dev->type->pm)
+2259: 		callback = dev->type->pm->prepare;
+2260: 	else if (dev->class && dev->class->pm)
+== git show HEAD:drivers/base/dd.c lines 110-125
+110: 		 * Drop the mutex while probing each device; the probe path may
+111: 		 * manipulate the deferred list
+112: 		 */
+113: 		mutex_unlock(&deferred_probe_mutex);
+114: 
+115: 		/*
+116: 		 * Force the device to the end of the dpm_list since
+117: 		 * the PM code assumes that the order we add things to
+118: 		 * the list is a good order for suspend but deferred
+119: 		 * probe makes that very unsafe.
+120: 		 */
+121: 		device_pm_move_to_tail(dev);
+122: 
+123: 		dev_dbg(dev, "Retrying from deferred list\n");
+124: 		bus_probe_device(dev);
+125: 		mutex_lock(&deferred_probe_mutex);
+700:const struct bus_type i2c_bus_type = {
+1483:static const struct dev_pm_ops platform_dev_pm_ops = {
+1485:	USE_PLATFORM_PM_SLEEP_OPS
+1499:	.pm		= &platform_dev_pm_ops,
+316:#define SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+475:#define pm_ptr(_ptr) PTR_IF(IS_ENABLED(CONFIG_PM), (_ptr))
+476:#define pm_sleep_ptr(_ptr) PTR_IF(IS_ENABLED(CONFIG_PM_SLEEP), (_ptr))

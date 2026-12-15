@@ -1,0 +1,81 @@
+  5720			};
+  5721		};
+  5722	
+  5723		fragment@23 {
+  5724			target = <&qupv3_se2_i2c>;
+  5725	
+  5726			__overlay__ {
+  5727				status = "okay";
+  5728				qcom,clk-freq-out = <0x186a0>;
+  5729	
+  5730				gt9xx@14 {
+  5731					compatible = "goodix,gt9xx";
+  5732					reg = <0x14>;
+  5733					interrupt-parent = <&tlmm>;
+  5734					interrupts = <0x58 0x2008>;
+  5735					pinctrl-names = "default";
+  5736					pinctrl-0 = <&gt9xx_gpios>;
+  5737					touch-gpio = <&tlmm>, <0x58 0x2002>;
+  5738					reset-gpio = <&tlmm>, <0x57 0x01>;
+  5739					max-x = <0x600>;
+  5740					max-y = <0x800>;
+  5741					tp-size = <0x3ca>;
+  5742					status = "ok";
+  5743				};
+  5744	
+  5745				focaltech: focaltech@38 {
+  5746					compatible = "focaltech,fts";
+  5747					reg = <0x38>;
+  5748					interrupt-parent = <&tlmm>;
+  5749					interrupts = <0x58 0x2002>;
+  5750					focaltech,reset-gpio = <&tlmm>, <0x57 0x01>;
+  5751					focaltech,irq-gpio = <&tlmm>, <0x58 0x2002>;
+  5752					focaltech,max-touch-number = <0x05>;
+  5753					focaltech,display-coords = <0x00 0x00 0x4af 0x77f>;
+  5754					pinctrl-names = "pmx_tsa_active", "pmx_tsa_suspend", "pmx_tsa_release";
+  5755					pinctrl-0 = <&tsa_int_active>;
+  5756					pinctrl-1 = <&tsa_int_suspend>;
+  5757					pinctrl-2 = <&tsa_release>;
+  5758					status = "ok";
+  5759					phandle = <0x68>;
+  5760				};
+  5761	
+  5762				himax_ts@48 {
+  5763					status = "disabled";
+  5764					compatible = "himax,hxcommon";
+  5765					reg = <0x48>;
+  5766					interrupt-parent = <&tlmm>;
+  5767					interrupts = <0x58 0x2008>;
+  5768					pinctrl-names = "pmx_ts_active", "pmx_ts_suspend", "pmx_ts_release";
+  5769					pinctrl-0 = <&ts_int_active>, <&ts_reset_active>;
+  5770					pinctrl-1 = <&ts_int_suspend>, <&ts_reset_suspend>;
+  5771					pinctrl-2 = <&ts_release>;
+  5772					himax,panel-coords = <0x00 0x438 0x00 0x870>;
+  5773					himax,display-coords = <0x00 0x438 0x00 0x870>;
+  5774					himax,irq-gpio = <&tlmm>, <0x58 0x00>;
+  5775					himax,rst-gpio = <&tlmm>, <0x57 0x00>;
+  5776					report_type = <0x01>;
+  5777				};
+  5778			};
+  5779		};
+  5780	
+  5781		fragment@24 {
+  5782			target = <&bolero>;
+  5783	
+  5784			__overlay__ {
+  5785				qcom,num-macros = <0x03>;
+  5786				qcom,va-without-decimation;
+  5787				slew_rate_reg1 = <0xd8e000 0x00>;
+  5788				slew_rate_val1 = <0x03 0x00>;
+  5789	
+  5790				tx_macro: tx-macro@0a460000 {
+  5791					compatible = "qcom,tx-macro";
+  5792					reg = <0xa460000 0x00>;
+  5793					clock-names = "tx_core_clk", "tx_npl_clk";
+  5794					clocks = <&clock_audio_tx_1>, <0x00>, <&clock_audio_tx_2>, <0x00>;
+  5795					qcom,tx-swr-gpios = <&tx_swr_gpios>;
+  5796					qcom,tx-dmic-sample-rate = <0x249f00>;
+  5797					phandle = <0x69>;
+  5798	
+  5799					swr2: tx_swr_master {
+  5800						compatible = "qcom,swr-mstr";

@@ -1,0 +1,91 @@
+HEAD 58e1a36bc54cdd07a88ad6196c92340ba2797a9f
+== count of gpiochip_add calls in pinctrl-msm.c:
+1441:	ret = devm_gpiochip_add_data(pctrl->dev, &pctrl->chip, pctrl);
+1455:	 * utilize ACPI the driver has to call gpiochip_add_pin_range().
+1458:		ret = gpiochip_add_pin_range(&pctrl->chip,
+== git show HEAD:drivers/pinctrl/qcom/pinctrl-msm.c lines 1395-1445
+1395: 
+1396: 	if (WARN_ON(ngpio > MAX_NR_GPIO))
+1397: 		return -EINVAL;
+1398: 
+1399: 	chip = &pctrl->chip;
+1400: 	chip->base = -1;
+1401: 	chip->ngpio = ngpio;
+1402: 	chip->label = dev_name(pctrl->dev);
+1403: 	chip->parent = pctrl->dev;
+1404: 	chip->owner = THIS_MODULE;
+1405: 	if (msm_gpio_needs_valid_mask(pctrl))
+1406: 		chip->init_valid_mask = msm_gpio_init_valid_mask;
+1407: 
+1408: 	np = of_parse_phandle(pctrl->dev->of_node, "wakeup-parent", 0);
+1409: 	if (np) {
+1410: 		chip->irq.parent_domain = irq_find_matching_host(np,
+1411: 						 DOMAIN_BUS_WAKEUP);
+1412: 		of_node_put(np);
+1413: 		if (!chip->irq.parent_domain)
+1414: 			return -EPROBE_DEFER;
+1415: 		chip->irq.child_to_parent_hwirq = msm_gpio_wakeirq;
+1416: 		/*
+1417: 		 * Let's skip handling the GPIOs, if the parent irqchip
+1418: 		 * is handling the direct connect IRQ of the GPIO.
+1419: 		 */
+1420: 		skip = irq_domain_qcom_handle_wakeup(chip->irq.parent_domain);
+1421: 		for (i = 0; skip && i < pctrl->soc->nwakeirq_map; i++) {
+1422: 			gpio = pctrl->soc->wakeirq_map[i].gpio;
+1423: 			set_bit(gpio, pctrl->skip_wake_irqs);
+1424: 		}
+1425: 	}
+1426: 
+1427: 	girq = &chip->irq;
+1428: 	gpio_irq_chip_set_chip(girq, &msm_gpio_irq_chip);
+1429: 	girq->parent_handler = msm_gpio_irq_handler;
+1430: 	girq->fwnode = dev_fwnode(pctrl->dev);
+1431: 	girq->num_parents = 1;
+1432: 	girq->parents = devm_kcalloc(pctrl->dev, 1, sizeof(*girq->parents),
+1433: 				     GFP_KERNEL);
+1434: 	if (!girq->parents)
+1435: 		return -ENOMEM;
+1436: 	girq->default_type = IRQ_TYPE_NONE;
+1437: 	girq->handler = handle_bad_irq;
+1438: 	girq->parents[0] = pctrl->irq;
+1439: 	girq->init_valid_mask = msm_gpio_irq_init_valid_mask;
+1440: 
+1441: 	ret = devm_gpiochip_add_data(pctrl->dev, &pctrl->chip, pctrl);
+1442: 	if (ret) {
+1443: 		dev_err(pctrl->dev, "Failed register gpiochip\n");
+1444: 		return ret;
+1445: 	}
+== pinctrl-sm6125.c probe
+1246:	.ngpios = 134,
+1255:	return msm_pinctrl_probe(pdev, &sm6125_tlmm);
+1259:	{ .compatible = "qcom,sm6125-tlmm", },
+== sm6125.dtsi tlmm node
+388:		tlmm: pinctrl@500000 {
+389-			compatible = "qcom,sm6125-tlmm";
+390-			reg = <0x00500000 0x400000>,
+391-			      <0x00900000 0x400000>,
+392-			      <0x00d00000 0x400000>;
+393-			reg-names = "west", "south", "east";
+394-			interrupts = <GIC_SPI 227 IRQ_TYPE_LEVEL_HIGH>;
+395-			gpio-controller;
+396-			gpio-ranges = <&tlmm 0 0 134>;
+397-			#gpio-cells = <2>;
+398-			interrupt-controller;
+399-			#interrupt-cells = <2>;
+400-
+== gpio_device_find_by_fwnode
+1384- * gpio_device_put().
+1385- */
+1386:struct gpio_device *gpio_device_find_by_fwnode(const struct fwnode_handle *fwnode)
+1387-{
+1388-	return gpio_device_find((void *)fwnode, gpio_chip_match_by_fwnode);
+1389-}
+1390-EXPORT_SYMBOL_GPL(gpio_device_find_by_fwnode);
+1391-
+1392-/**
+1393- * gpio_device_get() - Increase the reference count of this GPIO device
+1394- * @gdev: GPIO device to increase the refcount for
+1395- *
+1396- * Returns:
+1397- * Pointer to @gdev.
+1398- */

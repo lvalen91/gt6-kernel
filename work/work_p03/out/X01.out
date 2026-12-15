@@ -1,0 +1,256 @@
+c380: bl      #0x112fc                             
+c384: ldr     x8, [sp, #8]                         
+c388: str     x0, [x8, #0x18]                      
+c38c: cbz     x0, #0xc3cc                          
+c390: str     x8, [x22, x21, lsl #3]               
+c394: b       #0xc328                              
+c398: mov     w0, #-0x80000000                     
+c39c: mov     x1, xzr                              
+c3a0: mov     w2, wzr                              
+c3a4: mov     w3, wzr                              
+c3a8: mov     w4, wzr                              
+c3ac: bl      #0x44b0                              
+c3b0: adrp    x0, #0x1a000                         
+c3b4: adrp    x2, #0x18000                         
+c3b8: add     x0, x0, #0xaf0                       ; =0x1aaf0 'pm_lpg_driver.c'
+c3bc: mov     w1, #0x43                            
+c3c0: add     x2, x2, #0xbd4                       ; =0x18bd4 
+c3c4: bl      #0x45b4                              
+c3c8: b       #0xc3c8                              
+c3cc: mov     w0, #-0x80000000                     
+c3d0: mov     x1, xzr                              
+c3d4: mov     w2, wzr                              
+c3d8: mov     w3, wzr                              
+c3dc: mov     w4, wzr                              
+c3e0: bl      #0x44b0                              
+c3e4: adrp    x0, #0x1a000                         
+c3e8: adrp    x2, #0x18000                         
+c3ec: add     x0, x0, #0xaf0                       ; =0x1aaf0 'pm_lpg_driver.c'
+c3f0: mov     w1, #0x46                            
+c3f4: add     x2, x2, #0xbd4                       ; =0x18bd4 
+c3f8: bl      #0x45b4                              
+c3fc: b       #0xc3fc                              
+c400: and     w8, w0, #0xff                        
+c404: cmp     w8, #6                               
+c408: b.hi    #0xc41c                              
+c40c: adrp    x9, #0x1d000                         
+c410: add     x9, x9, #0x760                       ; =0x1d760 
+c414: ldr     x0, [x9, w8, uxtw #3]                
+c418: ret                                          
+c41c: mov     x0, xzr                              
+c420: ret                                          
+c424: stp     x20, x19, [sp, #-0x20]!              
+c428: stp     x29, x30, [sp, #0x10]                
+c42c: add     x29, sp, #0x10                       
+c430: mov     w20, w2                              
+c434: mov     w19, w1                              
+c438: bl      #0xc900                              
+c43c: cbz     x0, #0xc484                          
+c440: ldrb    w8, [x0, #0x10]                      
+c444: cmp     w8, w19                              
+c448: b.ls    #0xc484                              
+c44c: ldp     x10, x8, [x0]                        
+c450: ldp     x29, x30, [sp, #0x10]                
+c454: tst     w20, #0xff                           
+c458: ldrh    w9, [x8]                             
+c45c: cset    w13, ne                              
+c460: ldrh    w11, [x8, #0xe]                      
+c464: mov     w2, #0x80                            
+c468: ldr     w0, [x10]                            
+c46c: lsl     w3, w13, #7                          
+c470: mov     w4, wzr                              
+c474: add     w12, w9, w19, lsl #8                 
+c478: add     w1, w12, w11                         
+c47c: ldp     x20, x19, [sp], #0x20                
+c480: b       #0x7564                              
+c484: ldp     x29, x30, [sp, #0x10]                
+c488: mov     w0, #4                               
+c48c: ldp     x20, x19, [sp], #0x20                
+c490: ret                                          
+c494: str     x23, [sp, #-0x40]!                   
+c498: stp     x22, x21, [sp, #0x10]                
+c49c: stp     x20, x19, [sp, #0x20]                
+c4a0: stp     x29, x30, [sp, #0x30]                
+c4a4: add     x29, sp, #0x30                       
+c4a8: mov     w20, w2                              
+c4ac: mov     w21, w1                              
+c4b0: bl      #0xc900                              
+c4b4: mov     x19, x0                              
+c4b8: cbz     x19, #0xc560                         
+c4bc: ldrb    w10, [x19, #0x10]                    
+c4c0: cmp     w10, w21                             
+c4c4: b.ls    #0xc560                              
+c4c8: ldr     x8, [x19, #8]                        
+c4cc: and     w9, w20, #0xffff                     
+c4d0: cmp     w9, #0x1ff                           
+c4d4: ldr     x9, [x19]                            
+c4d8: csinv   w2, w20, wzr, ls                     
+c4dc: mov     w3, wzr                              
+c4e0: ldrh    w11, [x8]                            
+c4e4: ubfx    w16, w20, #8, #8                     
+c4e8: ldrh    w12, [x8, #0xa]                      
+c4ec: csinc   w20, w16, wzr, ls                    
+c4f0: ldrh    w13, [x8, #0xc]                      
+c4f4: ldrh    w14, [x8, #0x10]                     
+c4f8: add     w15, w11, w21, lsl #8                
+c4fc: ldr     w0, [x9]                             
+c500: add     w1, w15, w12                         
+c504: add     w21, w15, w13                        
+c508: add     w22, w15, w14                        
+c50c: bl      #0x746c                              
+c510: ldr     x10, [x19]                           
+c514: mov     w23, w0                              
+c518: mov     w2, #1                               
+c51c: mov     w1, w21                              
+c520: mov     w3, w20                              
+c524: ldr     w8, [x10]                            
+c528: mov     w4, wzr                              
+c52c: mov     w0, w8                               
+c530: bl      #0x7564                              
+c534: ldr     x11, [x19]                           
+c538: orr     w21, w0, w23                         
+c53c: mov     w2, #1                               
+c540: mov     w3, #1                               
+c544: mov     w1, w22                              
+c548: ldr     w9, [x11]                            
+c54c: mov     w4, wzr                              
+c550: mov     w0, w9                               
+c554: bl      #0x7564                              
+c558: orr     w0, w21, w0                          
+c55c: b       #0xc564                              
+c560: mov     w0, #4                               
+c564: ldp     x29, x30, [sp, #0x30]                
+c568: ldp     x20, x19, [sp, #0x20]                
+c56c: ldp     x22, x21, [sp, #0x10]                
+c570: ldr     x23, [sp], #0x40                     
+c574: ret                                          
+c578: stp     x24, x23, [sp, #-0x40]!              
+c57c: stp     x22, x21, [sp, #0x10]                
+c580: stp     x20, x19, [sp, #0x20]                
+c584: stp     x29, x30, [sp, #0x30]                
+c588: add     x29, sp, #0x30                       
+c58c: mov     w19, w5                              
+c590: mov     w23, w4                              
+c594: mov     w21, w3                              
+c598: mov     w22, w2                              
+c59c: mov     w24, w1                              
+c5a0: bl      #0xc900                              
+c5a4: mov     x20, x0                              
+c5a8: cbz     x20, #0xc5d4                         
+c5ac: ldrb    w8, [x20, #0x10]                     
+c5b0: cmp     w8, w24                              
+c5b4: b.ls    #0xc5d4                              
+c5b8: cmp     w22, #1                              
+c5bc: ccmp    w21, #3, #2, ls                      
+c5c0: ccmp    w23, #6, #2, ls                      
+c5c4: ccmp    w19, #7, #2, ls                      
+c5c8: b.ls    #0xc5ec                              
+c5cc: mov     w0, #2                               
+c5d0: b       #0xc5d8                              
+c5d4: mov     w0, #4                               
+c5d8: ldp     x29, x30, [sp, #0x30]                
+c5dc: ldp     x20, x19, [sp, #0x20]                
+c5e0: ldp     x22, x21, [sp, #0x10]                
+c5e4: ldp     x24, x23, [sp], #0x40                
+c5e8: ret                                          
+c5ec: ldp     x9, x8, [x20]                        
+c5f0: orr     w3, w21, w22, lsl #2                 
+c5f4: mov     w2, #7                               
+c5f8: mov     w4, wzr                              
+c5fc: ldrh    w10, [x8]                            
+c600: lsl     w12, w23, #4                         
+c604: ldrh    w11, [x8, #4]                        
+c608: and     w23, w12, #0xffffffe0                
+c60c: ldrh    w13, [x8, #6]                        
+c610: ldr     w0, [x9]                             
+c614: add     w14, w10, w24, lsl #8                
+c618: add     w1, w14, w11                         
+c61c: add     w24, w14, w13                        
+c620: bl      #0x7564                              
+c624: ldr     x10, [x20]                           
+c628: mov     w21, w0                              
+c62c: orr     w3, w23, w19                         
+c630: mov     w2, #0x67                            
+c634: mov     w1, w24                              
+c638: ldr     w0, [x10]                            
+c63c: mov     w4, wzr                              
+c640: bl      #0x7564                              
+c644: orr     w0, w0, w21                          
+c648: b       #0xc5d8                              
+c64c: stp     x20, x19, [sp, #-0x20]!              
+c650: stp     x29, x30, [sp, #0x10]                
+c654: add     x29, sp, #0x10                       
+c658: mov     w20, w2                              
+c65c: mov     w19, w1                              
+c660: bl      #0xc900                              
+c664: cbz     x0, #0xc6a8                          
+c668: ldrb    w8, [x0, #0x10]                      
+c66c: cmp     w8, w19                              
+c670: b.ls    #0xc6a8                              
+c674: ldp     x9, x8, [x0]                         
+c678: ldp     x29, x30, [sp, #0x10]                
+c67c: tst     w20, #0xff                           
+c680: ldrh    w10, [x8]                            
+c684: mov     w2, #0x20                            
+c688: ldrh    w11, [x8, #8]                        
+c68c: csetm   w3, ne                               
+c690: ldr     w0, [x9]                             
+c694: mov     w4, wzr                              
+c698: add     w9, w10, w19, lsl #8                 
+c69c: add     w1, w9, w11                          
+c6a0: ldp     x20, x19, [sp], #0x20                
+c6a4: b       #0x7564                              
+c6a8: ldp     x29, x30, [sp, #0x10]                
+c6ac: mov     w0, #4                               
+c6b0: ldp     x20, x19, [sp], #0x20                
+c6b4: ret                                          
+c6b8: str     x25, [sp, #-0x50]!                   
+c6bc: stp     x24, x23, [sp, #0x10]                
+c6c0: stp     x22, x21, [sp, #0x20]                
+c6c4: stp     x20, x19, [sp, #0x30]                
+c6c8: stp     x29, x30, [sp, #0x40]                
+c6cc: add     x29, sp, #0x40                       
+c6d0: mov     x19, x2                              
+c6d4: mov     w21, w1                              
+c6d8: bl      #0xc900                              
+c6dc: mov     x20, x0                              
+c6e0: cbz     x20, #0xc824                         
+c6e4: ldp     x9, x8, [x20]                        
+c6e8: mov     w2, #0x80                            
+c6ec: add     x3, sp, #0xc                         
+c6f0: mov     w4, wzr                              
+c6f4: ldrh    w10, [x8]                            
+c6f8: ldrh    w11, [x8, #4]                        
+c6fc: ldrh    w12, [x8, #6]                        
+c700: ldrh    w13, [x8, #8]                        
+c704: ldrh    w14, [x8, #0xa]                      
+c708: add     w15, w10, w21, lsl #8                
+c70c: ldrh    w16, [x8, #0xc]                      
+c710: add     w22, w15, w11                        
+c714: ldrh    w8, [x8, #0xe]                       
+c718: add     w23, w15, w12                        
+c71c: ldr     w0, [x9]                             
+c720: add     w21, w15, w13                        
+c724: add     w24, w15, w14                        
+c728: add     w25, w15, w16                        
+c72c: add     w1, w15, w8                          
+c730: bl      #0x7520                              
+c734: ldrb    w9, [sp, #0xc]                       
+c738: mov     w2, #0xff                            
+c73c: add     x3, sp, #0xc                         
+c740: mov     w1, w24                              
+c744: mov     w4, wzr                              
+c748: lsr     w17, w9, #7                          
+c74c: strb    w17, [x19]                           
+c750: ldr     x10, [x20]                           
+c754: ldr     w0, [x10]                            
+c758: bl      #0x7520                              
+c75c: ldrb    w3, [sp, #0xc]                       
+c760: mov     w2, #1                               
+c764: mov     w1, w25                              
+c768: mov     w4, wzr                              
+c76c: strh    w3, [x19, #2]                        
+c770: add     x3, sp, #0xc                         
+c774: ldr     x11, [x20]                           
+c778: ldr     w0, [x11]                            
+c77c: bl      #0x7520                              

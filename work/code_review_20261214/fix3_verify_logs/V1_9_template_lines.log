@@ -1,0 +1,25 @@
+== work/ste_audit/residual_changes.tsv:85
+re/kernel/lt8918/spec_registers.tsv	L96 (95)	value/mask	W 0x10 if FlagNormalMode else 0x0c	W 0x10 if FlagNormalMode; if not, W 0x0c	If not, replaces "else" (word not approved)
+== pr2000.c.in lines 539-544, 570, 586-588, 644, 655-657, 1097-1127 (first and last lines)
+	/*
+		*std = *std ? (*std & mode->std) : mode->std;
+	struct v4l2_subdev_state *state;
+	state = v4l2_subdev_lock_and_get_active_state(sd);
+	v4l2_subdev_unlock_state(state);
+	struct v4l2_subdev_state *state;
+	state = v4l2_subdev_lock_and_get_active_state(sd);
+	v4l2_subdev_unlock_state(state);
+/*
+
+== lt8918.c.in lines 826, 866
+/*
+
+== markers
+linux-6.18/drivers/media/i2c/generator/lt8918.c.in:78:/* @@LT8918_TABLES@@ */
+linux-6.18/drivers/media/i2c/generator/pr2000.c.in:63:/* @@PR2000_TABLES@@ */
+== template diffs old to new (line counts)
+48
+42
+== fix3 logs/template_*.diff against own diff
+pr2000 template diff equal_exit=0
+lt8918 template diff equal_exit=0

@@ -1,0 +1,40 @@
+category	item	value	details	evidence
+driver	platform_driver	lt8918_driver	name "zxw_lt8918"; probe lt8918_probe; no remove; pm lt8918_dev_pm_ops	d 0xffffff800a14d128 (+0x00 reloc 0xffffff8008bb8618; +0x28 reloc 0xffffff8009a31b64; +0x50 reloc 0xffffff80095feec8; +0x90 reloc 0xffffff80095ff058)
+driver	of_match	"zxw,lt8918"	single entry + sentinel; data NULL	r 0xffffff80095feec8 (+0x40)
+driver	initcall	lt8918_init level 6	__platform_driver_register(&lt8918_driver, NULL)	0xffffff8009c5ddc8; __initcall_lt8918_init6 0xffffff8009ce0390
+driver	exit	lt8918_exit	empty (ret)	0xffffff8009c8cab8
+pm	dev_pm_ops	lt8918_suspend / lt8918_resume for all six slots	both return 0, no hardware access	r 0xffffff80095ff058; 0xffffff8008bb8608; 0xffffff8008bb8610
+dt_prop	none	-	lt8918_probe reads no DT property (calls: kobject_create_and_add, sysfs_create_file_ns, kobject_del, printk)	0xffffff8008bb8618
+gpio	none in this object	-	reset is done only by reset_camera2() (zxw_io driver, DT camera2-reset-gpio = tlmm gpio 48) from sysfs store 's'	BL 0xffffff8008bb8878; base_dtb0.dts /zxw_io line 14791
+regulator	none	-	no regulator_* call	method.tsv calls
+clock	none	-	no clk_* call	method.tsv calls
+delay	vdSet_Reg_Bank	msleep(10) before each bank write	inlined at each bank switch	0xffffff8008bb714c
+delay	reset pulses	msleep(5) between 0x00 and 0xff writes (bank 0x60 reg 0x10 / 0x0d)	RX_Reset / TX_DPHY_Logic_Reset (inlined)	0xffffff8008bb8484; 0xffffff8008bb84e8
+delay	clock meter	msleep(30) TxPll/TxDPhy; msleep(100) x2 Video_check; msleep(100) Input_Config	after write of bank 0x80 reg 0x33	spec_registers.tsv msleep rows
+delay	probe_setting	msm_camera_i2c_reg_setting.delay = 60	lt8918_probe_setting +0x14	D 0xffffff800a14ce14 (value 0x3c)
+sysfs	/sys/lt8918/lt8918	0664; show "%d\n" of lt8918_match; store commands '0' init, '2' video check, '3' pattern mode flag, '4' normal mode flag, 'h<9 csv>' timing + init, 'r<hhhh>' rd_dly, 's' reset_camera2	store does nothing when g_lt8918_ctrl==NULL	d 0xffffff800a14d1d8; show 0xffffff8008bb8690; store 0xffffff8008bb86d0
+sysfs	/sys/lt8918/lt8918_signal	0664; show 0 if sof_freeze_lt8918 or signal_overflow_value_lt8918 (then reset), else 1; returns 0 bytes if g_lt8918_ctrl==NULL; store returns strlen(buf)	mutex file_operation (b 0xffffff800a2df708, no mutex_init found)	d 0xffffff800a14d1f8; 0xffffff8008bb89c8; 0xffffff8008bb8a80
+mode	FlagNormalMode==0 (default .bss)	Normal_Mode: MLRX_Init, Input_Config (BT601 input), RX reset, TX DPHY reset, Video_check, TxPll, TxDPhy, TxPrtcl	printk "Normal Mode"	vdInit_LT8918L_State 0xffffff8008bb8580; 0xffffff8008bb8380
+mode	FlagNormalMode==1	Pattern_Mode: DesscPll_Init, TxPll, PtnData_Config (internal pattern from timing), TX DPHY reset, TxDPhy, TxPrtcl	printk "Pattern Mode"	0xffffff8008bb8508
+mode	timing default	hfp 20 hs 4 hbp 3 hact 800 htotal 827 vfp 6 vs 8 vbp 8 vact 480 vtotal 502; rd_dly 0x228	initial .data	D 0xffffff800a14d0f8 bytes 14000000 04000000 03000000 20030000 3b030000 06000000 08000000 08000000 e0010000 f6010000; D 0xffffff800a14d120 2802
+signal	detection	no register-based lock detect in this object; lt8918_signal reports ISP/SOF state only	lt8918_signal_show uses sof_freeze_lt8918 and signal_overflow_value_lt8918	0xffffff8008bb89c8
+signal	chip ID	bank 0x60 reg 0x00 == 0x16 and reg 0x01 == 0x03	vdLT8918L_CheckID; msm_sensor sensor_id 0x1603 matches the same bytes	0xffffff8008bb7268, 0xffffff8008bb7270; cmp 0xffffff8008bad094
+chardev	none	-	-	method.tsv calls
+ioctl	none	-	-	method.tsv calls
+bus	path	msm_sensor CCI when s_ctrl->sensor_device_type==1, else QUP; via icci_smbus_*_byte_data(g_lt8918_ctrl)	no lock around accesses	0xffffff8008bb70b0, 0xffffff8008bb70d8
+bus	binding to msm_sensor	init_sensor_lt8918(s_ctrl) from msm_sensor_driver_probe when slave_info->sensor_id == 0x1603 (first time only, lt8918_probe_times b 0xffffff800a2df5fc)	s_ctrl = g_sctrl[camera_id]	BL 0xffffff8008bad0ac; cmp 0xffffff8008bad094
+bus	sensor_name	"lt8918"	msm_sensor_match_id: when lt8918_match!=0 return 0; else write lt8918_probe_setting then normal ID read; sets lt8918_match=1	0xffffff8008baf170; string 0xffffff8009a31b68
+bus	i2c slave address	UNKNOWN	userspace msm_camera_sensor_slave_info.slave_addr	msm_sensor_driver_probe 0xffffff8008bacb98
+bus	CCI master	UNKNOWN (qcom,camera@1 master 1 or qcom,camera@2 master 0)	selected by userspace camera_id	ov2.dts lines 5219-5285
+bus	register addr/data width	BYTE address, BYTE data; bank register 0xff	icci_* data_type 1; probe setting addr_type 1 data_type 1	0xffffff8008bb8ef4; D 0xffffff800a14ce08
+external	icci_smbus_write_byte_data / icci_smbus_read_byte_data	124 / 33 call sites	../lt8918/icci_reconstructed.c	first 0xffffff8008bb70cc / 0xffffff8008bb7104
+external	msleep	41	first 0xffffff8008bb714c	method.tsv calls
+external	printk / sprintf / strlen	48 / 4 / 3	first 0xffffff8008bb7098	method.tsv calls
+external	mutex_lock / mutex_unlock	1 / 1	0xffffff8008bb89ec / 0xffffff8008bb8a64	method.tsv calls
+external	kobject_create_and_add / sysfs_create_file_ns / kobject_del	1 / 2 / 2	0xffffff8008bb8630 / 0xffffff8008bb8644 / 0xffffff8008bb8650	method.tsv calls
+external	reset_camera2	1 (zxw_io)	0xffffff8008bb8878 -> 0xffffff80088b57e0 (raw 0, msleep(100), raw 1, msleep(100) on camera2_reset_gpio)	decomp3.c reset_camera2
+external	__platform_driver_register	1	0xffffff8009c5dddc	init.dis
+external	icci helpers -> msm_camera_cci_i2c_read / _read_seq / _write; msm_camera_qup_i2c_read / _read_seq / _write; i2c_util (+0x38)	1 each	0xffffff8008bb8c58 / 8dbc / 8ef8; 8c28 / 8d8c / 8ec8	method.tsv calls
+external_global	sof_freeze_lt8918	read+cleared by lt8918_signal_show	written by msm_private_ioctl (str 0xffffff8008b8cecc)	B 0xffffff800a2def24
+external_global	signal_overflow_value_lt8918	read+cleared by lt8918_signal_show	written by msm_isp_process_irq (str 0xffffff8008bd6d78)	B 0xffffff800a2dfa7c
+external_global	lt8918_match	read by lt8918_status_show	written by msm_sensor_match_id	B 0xffffff800a2df668

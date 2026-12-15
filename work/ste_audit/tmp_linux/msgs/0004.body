@@ -1,0 +1,16 @@
+
+The Camera Control Interface (CCI) of the SM6125 (QCM6125) has two I2C
+masters and uses the CCI v2 register layout. The vendor 4.14 kernel of
+the GT6-CAR head unit writes the same per-master register offsets
+(0x100/0x200 SCL, SDA and MISC control) as the cci_v2_data of
+i2c-qcom-cci.c. It also writes the same standard, fast and fast-plus
+mode timings as cci_v2_data, with a 37.5 MHz CCI clock.
+
+Add "qcom,sm6125-cci" with the "qcom,msm8996-cci" fallback to the
+binding. The clocks are in the global clock controller and have the
+msm8996 names.
+
+The fallback compatible selects cci_v2_data. Thus the driver does not
+need a change.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>

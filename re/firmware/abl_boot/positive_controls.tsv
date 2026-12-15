@@ -1,0 +1,20 @@
+contract item	stock boot_a (4515f71b...)	stock recovery_a (e3f9e3e9...)	TWRP v4 (ae2290a2...)	mainline 7.3.8 v2 (e957c37d...)	label	evidence	command id
+magic ANDROID!	PASS	PASS	PASS	PASS	RAW	C06 H1	C06
+header version 2	PASS (2)	PASS (2)	PASS (2)	PASS (2)	RAW	C06 H2	C06
+header_size 1660	PASS	PASS	PASS	PASS	RAW	C06 H3	C06
+page size 4096	PASS	PASS	PASS	PASS	RAW	C06 H4	C06
+cmdline length <= 511	PASS (327)	PASS (327)	PASS (358)	PASS (401)	RAW	C06 H9	C06
+raw arm64 Image	PASS (text_offset 0x80000)	PASS (0x80000)	PASS (0x80000)	PASS (0x0)	RAW	C06 K1, K2	C06
+image_size <= DT addr - 0x40080000	PASS (0x22bc000 <= 0x5315000)	PASS (0x22b4000 <= 0x4c6d000)	PASS (0x22b4000 <= 0x4726000)	PASS (0x2b20000 <= 0x4726000)	CALC	C06 K5	C06
+recovery_dtbo valid table (recovery boot)	n/a (size 0; normal boot uses dtbo_a)	PASS (3 entries)	PASS (3 entries)	PASS (1 entry)	RAW	C06 D1; C05	C05, C06
+SoC DTB match msm-id 0x1d3	PASS (idx0)	PASS (idx0)	PASS (idx0)	PASS (idx0)	CALC	C06 T2	C06
+board overlay match 0x22 / subtype 0	PASS (dtbo_a idx2)	PASS (idx2)	PASS (idx2)	PASS (idx0)	CALC + RUNTIME	C06 O1; C05; runtime androidboot.dtbo_idx=2	C05, C06
+base DTB has /__symbols__	PASS (1013 labels)	PASS	PASS	FAIL	RAW	C06 T4; C07	C06, C07
+overlay has /__fixups__	PASS (119)	PASS	PASS	FAIL	RAW	C06 O2; C07	C06, C07
+all fixup labels in base __symbols__	PASS (0 missing)	PASS (0 missing)	PASS (0 missing)	n/a (no __fixups__)	RAW	C06 O3; C07	C06, C07
+/chosen and /memory in base	PASS	PASS	PASS	PASS	RAW	C06 T5, T6	C06
+root #address-cells = #size-cells in {1,2}	PASS (2/2)	PASS (2/2)	PASS (2/2)	PASS (2/2)	RAW	C06 T7	C06
+vbmeta hash descriptor for the partition	PASS (boot)	PASS (recovery)	PASS (recovery)	PASS (recovery)	RAW	C10	C10
+hash equal to vbmeta	PASS	FAIL (accepted when unlocked)	FAIL (accepted when unlocked)	FAIL (accepted when unlocked)	RAW	C10 digests and sizes	C10
+boots on the unit	YES	YES (recovery boot before TWRP)	YES (recovery_b, D22)	NO (fastboot, D23)	RUNTIME	field_20261211_probe_07/01_cmdline.txt; DECISIONS.md D22, D23; field_20261211_twrp_v2_boot/state.txt:70	-
+contract result	consistent	consistent	consistent	consistent: fails __symbols__ / __fixups__	CALC	rows above	C06

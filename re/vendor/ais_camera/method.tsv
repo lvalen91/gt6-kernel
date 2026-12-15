@@ -1,0 +1,26 @@
+step	command (roots: SYS=extracts/bk_fs/system/system, VEN=extracts/vendor_fs, W=work/work_ais, K=re/inputs)	exit	output / result
+1	stat -f %z; shasum -a 256; file -b for SYS/bin/{ais_server,fibo_carcam_*,xs9922b}, SYS/lib64/{libais*.so,lib_xs9922b.so}, SYS/lib/{libais*.so,lib_xs9922b.so}	0	sizes and sha256 in components.tsv. lib/libais_core_zxw.so and lib/libais_fibo_carcam_zxw.so share sha256 d2df3288...
+2	llvm-readelf -d (NEEDED, SONAME) on all targets	0	NEEDED/SONAME columns in components.tsv
+3	llvm-objcopy --dump-section .gnu_debugdata=W/dbg/<n>.xz; xz -dc; llvm-nm -n	0 (libais_core.so and libais_fibo_carcam.so: section absent)	symbol lists W/dbg/*.syms (mini debug info, function names and addresses)
+4	analyzeHeadless (Ghidra 12.2) W/gproj -import <bin> -postScript DecompAll.java <syms> W/decomp/<n>.c -deleteProject; image base 0x100000	0 for 15 imports (lib64 and bin/fibo_carcam_rvc)	W/decomp/*.c; file VA = Ghidra address - 0x100000
+5	strings -t x -n 4 on all targets > W/str/*.txt; grep for /dev /sys /proc /vendor /data .xml and property prefixes	0	paths and properties in kernel_interfaces.tsv
+6	grep -rIl -E 'ais_server|fibo_carcam|libais|xs9922|pr2000|lt8918|qcarcam|ais_camera' SYS/etc VEN	0	public.libraries.txt, compatibility_matrix.device.xml, init/hw/init.rc, VEN init.target.rc, camera XMLs, vendor_file_contexts, vendor_sepolicy.cil
+7	grep -c ais_server SYS/etc/selinux/*	1 (all counts 0)	no ais_server rule in platform policy
+8	python3 -I W/py/apkscan.py over SYS/{app,priv-app,system_ext,product,txz} (76 APKs; dex/so/xml entries)	0, no output	FAILED to find any APK that references ais_camera, _xs9922b, fibo_carcam, sensor360 or ais_server
+9	grep -r -a -l -E 'sys\.xs9922\.config|sys\.acc\.state|persist\.camera\.sensor360|sys\.lt8918\.video|camera_status' SYS VEN	0	matches only libais_*, ais_server, bin/init (sys.xs9922.config) and VEN/lib/libmmcamera2_sensor_modules.so. Setter of sys.acc.state: FAILED (not found)
+10	llvm-objdump -d SYS/bin/init > W/init.dis; grep '#0x9c6'; python3 read strings at 0x17608, 0x1e8a2, 0x1f418, 0x1dbe5	0	/proc/cmdline -> CameraConfig= -> sys.camera.config / sys.xs9922.config logic at 0x1199cc-0x119cbc
+11	grep -r -a -l -E 'libais_core_zxw|libais_fibo_carcam_zxw' SYS VEN	1 (no match)	no reference to the *_zxw file names
+12	llvm-objcopy --dump-section {.text,.rodata,.data,.data.rel.ro} for libais_core vs libais_core_zxw, libais_fibo_carcam vs _zxw; shasum	0 (fibo_carcam .data.rel.ro absent in both)	same section hashes
+13	cmp -l SYS/bin/fibo_carcam_all SYS/bin/fibo_carcam_rvc; llvm-objdump -d 0x2210-0x2240 for rvc/all/360	0 / 1 (cmp differ)	18 differing bytes; dev_idx 1 / -1 / 0
+14	python3 -I W/py/nz.py <lib> <sensor_lib VA> 0x18700 (non-zero dump of static sensor_lib image)	0	field values in sensor_backends.tsv
+15	python3 -I W/py/regdump.py and W/py/gen_regs.py -> register_tables.tsv	0	1850 rows (1823 static table entries + 27 code-derived rows: 16 param_config, 3 detect reads, 8 reset_mipi)
+16	python3 -I W/py/modes.py (.rodata mode tables of pr2000, lt8918, xs9922b)	0	mode tables in sensor_backends.tsv
+17	python3 -I W/py/ioctlctx.py W/decomp/{libais,libais_base,libais_core_zxw}.c	0	ioctl numbers with nearest log strings
+18	grep in K/kernel_54.config for AIS/MSMB/SPECTRA	0	CONFIG_MSMB_CAMERA=y, CONFIG_MSM_CAMERA_SENSOR=y, CONFIG_MSM_AIS not set, CONFIG_SPECTRA_CAMERA not set
+19	grep kallsyms_54.map for camera_v2 handlers and xs9922b/pr2000/lt8918/zxw symbols	0	handlers present; custom drivers listed in kernel_interfaces.tsv
+20	llvm-objdump -d K/vmlinux54.elf (sha256 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04) over csiphy_probe, csid_probe, vfe_hw_probe, ispif_probe, msm_cci_probe, msm_sensor_init_module, msm_sensor_driver_create_*_v4l_subdev; grep '#0xf0'	0	entity function values 0x10f00/02/03/06/0a/0d/0e
+21	llvm-objdump -d over msm_sensor_subdev_ioctl, msm_sensor_init_subdev_ioctl, msm_csiphy/csid/ispif_subdev_ioctl, msm_isp_ioctl; grep ioctl constants	0	accepted ioctl constants (kernel_interfaces.tsv); 0x56cf, 0x56c6, 0x56e0 not found by constant scan
+22	grep/sed K/base_dtb0.dts lines 8999-9200 and 14786-14825; K/ov2.dts lines 5180-5270	0	zxw_io, pr2000, lt8918, xs9922b, lt9211c_csi platform nodes; ov2.dts CCI children qcom,camera@1 (csiphy/csid 1, cci-master 1, pr2000 pinctrl) and qcom,camera@2 (csiphy/csid 2, cci-master 0). No qcom,camera@0 in ov2.dts
+23	find SYS VEN -name 'libais_lt9211*'	0, no output	FAILED: library absent
+24	find SYS VEN -name 'ais_log*.conf'	0, no output	FAILED: file absent
+25	untrusted inputs under firmware/update13-2/extract, hardware/, docs/, /Volumes/stuff/cache	not read	no value in this spec comes from them

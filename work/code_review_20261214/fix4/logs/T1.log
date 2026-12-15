@@ -1,0 +1,35 @@
+4bc6f271addc426a597742be3b4c4aa6d7fba4143ec2338d48eaf223b2771ac6  linux-6.18/drivers/media/i2c/generator/pr2000.c.in
+e4ba2323f532ac3f4b6bc0a80cc13f3d708bd2410db5f8197cb89469d1b64148  linux-6.18/drivers/media/i2c/generator/lt8918.c.in
+259cb8531435653217b4f8560992c0fed6a0418c9a2ab9c123b146b136fa62cc  linux-6.18/drivers/media/i2c/generator/gen_cam_tables.py
+fe8f4e2d5a0fec30030fe85a85bb298cc31a07c523f9b5b44911ffbbc364073f  linux-6.18/drivers/media/i2c/pr2000.c
+3acb8e624a732c9c1427018d0e1d7fddb40267e1eb0b4c3704814b9e4b3f936c  linux-6.18/drivers/media/i2c/lt8918.c
+84dbfb243719c421c7499546a5ab54fc545a561b6d3b9d1d1035e3ac55ea078d  re/kernel/lt8918/spec_registers.tsv
+EQUAL pr2000.c
+EQUAL lt8918.c
+EQUAL gen_out.tsv
+templates=/Volumes/stuff/projects/GT6-Kernel/linux-6.18/drivers/media/i2c/generator result=0
+check_equal_exit=0
+== generator output: fix3 script (old) against fix4 script (new), same templates
+gen_old_exit=0
+gen_new_exit=0
+-- diff pr2000.c
+diff_exit=0
+-- diff gen_out.tsv
+diff_exit=0
+-- diff lt8918.c
+230c230
+< 	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode else 0x0c */
+---
+> 	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode */
+diff_exit=1
+old output equal to the fix3 lt8918.c: cmp_exit=0
+== lines with "else" or "if not" in the generated tables of lt8918.c (lines 80-330)
+0
+== TSV rows with "; if not, W "
+1
+95	0x33	W 0x10 if FlagNormalMode; if not, W 0x0c
+== xcheck.py (not changed)
+checked 1953 entries, 0 mismatches
+xcheck_exit=0
+== spec_registers.tsv mtime
+-rw-r--r--  1 <VM-USER>  staff  40094 Dec 14 03:46 re/kernel/lt8918/spec_registers.tsv

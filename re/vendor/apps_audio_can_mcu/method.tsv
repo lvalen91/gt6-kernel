@@ -1,0 +1,17 @@
+step	command	root	exit_code	result
+1	7z x -y -snl super_x/product_a.img -> re/work_apps/product_fs	extracts/super_x (product_a.img sha256=3651b6e351f17ee0614c11722300febed83e870d7ba31c734c699aeb66e81a3b)	0	601 files; warning "data after end of archive" (tail 36782080 bytes)
+2	grep -rlaF {"/dev/zxw","zxw_io","ttyHS","persist.zxw","persist.sys.zxw","canbus"} over bk_fs/system/system, bk_fs/system_ext, vendor_fs, root init files	scratchpad	0,0,0,1,1,0	hits: init.rc (zxw_io, ttyHS), services.jar (canbus), blink, ueventd.rc, init.qcom.rc, Qualcomm BT/diag binaries (ttyHS false positives); persist.zxw and persist.sys.zxw: FAILED (no match)
+3	unzip -o classes*.dex lib/* assets/* for 410 APK/JAR -> re/work_apps/unz	all four trees	0	1.6 GB
+4	grep -rlaF {"/dev/zxw","zxw_io","ttyHS","ttyMSM","persist.zxw","persist.sys.zxw","sys.zxw","canbus","touch_type"} over unz	unz	1,0,0,1,0,1,0,0,0	ttyHS: only EventCenter; zxw_io: only EventCenter; persist.zxw: 8 APKs; ttyMSM: FAILED; persist.sys.zxw: FAILED
+5	grep -rlaF zxw over native dirs (bin, lib, lib64, etc) of all trees	scratchpad	0	real hits: init, blink, libaudiopolicyenginedefault.so, libaudiopolicyservice.so (through uevent_point), libais_camera.so, audio.primary.trinket.so, audio_machine_trinket.ko, init.target.rc; LLVM/cacert/radio hits are random substrings (false positives)
+6	grep -rlaF {"zxwauto.mic"} over system, system_ext, vendor, unz, product_fs	all	0 (HAL only) / 1 (unz, product)	socket server: FAILED (not found)
+7	aapt dump badging; aapt2 dump xmltree AndroidManifest.xml; apksigner verify --print-certs (build-tools 37.0.0); shasum -a 256	177 APKs in app/priv-app dirs	0 (esuper_systemuid_sign apksigner exit=1)	packages.tsv (29 AuCAR/zxw/choiceway/zlink/SysVar rows); platform cert d01e0aa4... equals framework-res.apk cert (O=choiceway)
+8	jadx -q --show-bad-code on EventCenter, Canbus, CanUpgrade, AUXCamera, ATSLCarConsole, CustomerUI, radio, btsuite, services.jar; jadx -q on 18 more zxw APKs, SysVarProvider, SystemUI	product, system, system_ext	3 for most (partial decompile errors), 0 for logCat, printinfo, SysVarProvider	sources used with line numbers as cited
+9	apktool d -f -r EventCenter.apk	product	0	smali of SerialReadThread.parseRxData (RX deframer, no checksum check)
+10	llvm-objdump -d (llvm 23.1.7_1) lib/arm64-v8a/libserial_port.so	EventCenter.apk	0	baud map and termios calls
+11	llvm-objdump -d libaudiopolicyservice.so, libaudiopolicyenginedefault.so, audio.primary.trinket.so + python string xref script (adrp page + add offset, next bl)	system, vendor	0	offsets in audio.tsv and properties.tsv
+12	python3 -I txcmds.py (scan EventService.java for byte[] literals sent via notifyToSend/sendData/sendDataWaitAck, resolve EventUtils byte constants)	jadx EventCenter	0	64 TX rows (can_mcu_commands.tsv)
+13	python3 -I props.py (SystemProperties.get/set literal keys in zxw app packages and services.jar com/android/server)	jadx	0	520 raw rows; 126 kept in properties.tsv
+14	python3 checksum recomputation on 5 TX frames and 2 RX CAN frames from untrusted runtime logs	captures (read only)	0	all pass (contradictions.tsv)
+15	NOTE: one grep (grep -rln canbus in jadx/services/sources) ran in an incorrect working directory. This work did not use its output. The grep on the correct path found OomAdjuster.java only.	-	0	-
+16	This work did not use the device, a serial port or the network.	-	-	-

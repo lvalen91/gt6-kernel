@@ -1,0 +1,131 @@
+				pm6125_gpios: pinctrl@c000 {
+					compatible = "qcom,spmi-gpio";
+					reg = <0xc000 0x900>;
+					interrupts = <0x00 0xc0 0x00 0x00 0x00 0xc1 0x00 0x00 0x00 0xc2 0x00 0x00 0x00 0xc3 0x00 0x00 0x00 0xc4 0x00 0x00 0x00 0xc5 0x00 0x00 0x00 0xc6 0x00 0x00 0
+					interrupt-names = "pm6125_gpio1", "pm6125_gpio2", "pm6125_gpio3", "pm6125_gpio4", "pm6125_gpio5", "pm6125_gpio6", "pm6125_gpio7", "pm6125_gpio8", "pm6125_g
+					gpio-controller;
+					#gpio-cells = <0x02>;
+					phandle = <0x22c>;
+
+					tasha_mclk {
+
+						tasha_mclk_default: tasha_mclk_default {
+							pins = "gpio1";
+							function = "func1";
+							qcom,drive-strength = <0x02>;
+							power-source = <0x00>;
+							bias-disable;
+							output-low;
+							phandle = <0x22d>;
+						};
+					};
+
+					dp_power_set {
+
+						dp_power_default: dp_power_default {
+							pins = "gpio2";
+							function = "normal";
+							power-source = <0x00>;
+							output-low;
+							bias-pull-up;
+							input-disable;
+							phandle = <0x22e>;
+						};
+					};
+
+					camera_therm {
+
+						camera_therm_default: camera_therm_default {
+							phandle = <0x86>;
+						};
+					};
+			};
+
+			pmx_sde: pmx_sde {
+				phandle = <0x2ba>;
+
+				sde_dsi_active: sde_dsi_active {
+					phandle = <0x2bb>;
+
+					mux {
+						pins = "gpio90";
+						function = "gpio";
+					};
+
+					config {
+						pins = "gpio90";
+						drive-strength = <0x08>;
+						bias-disable = <0x00>;
+					};
+				};
+
+				sde_dsi_suspend: sde_dsi_suspend {
+					phandle = <0x2bc>;
+
+					mux {
+						pins = "gpio90";
+						function = "gpio";
+					};
+
+					config {
+						pins = "gpio90";
+						drive-strength = <0x02>;
+						bias-pull-down;
+					};
+				};
+			};
+
+			pmx_sde_te {
+
+				sde_te_active: sde_te_active {
+					phandle = <0x2bd>;
+
+					mux {
+						pins = "gpio89";
+						function = "mdp_vsync";
+					};
+
+					config {
+						pins = "gpio89";
+						drive-strength = <0x02>;
+						bias-pull-down;
+					};
+				};
+
+				sde_te_suspend: sde_te_suspend {
+					phandle = <0x2be>;
+
+					mux {
+						pins = "gpio89";
+						function = "mdp_vsync";
+					};
+
+					config {
+						pins = "gpio89";
+						drive-strength = <0x02>;
+						bias-pull-down;
+					};
+				};
+			};
+
+--ov2
+	fragment@28 {
+		target = <&pm6125_gpios>;
+
+		__overlay__ {
+
+			dp_power_set {
+
+				dp_power_default: dp_power_default {
+					pins = "gpio2";
+					function = "normal";
+					power-source = <0x00>;
+					output-low;
+					bias-disable;
+					input-disable;
+					phandle = <0x41>;
+				};
+			};
+		};
+	};
+

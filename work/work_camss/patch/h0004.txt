@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 14 Dec 2026 03:00:00 -0900
+Subject: [PATCH 4/6] dt-bindings: i2c: qcom-cci: Document SM6125 compatible
+
+The SM6125 (QCM6125) Camera Control Interface has two I2C masters and
+the CCI v2 register layout. The vendor 4.14 kernel of the GT6-CAR head
+unit programs the same per-master register offsets (0x100/0x200 SCL,
+SDA and MISC control) and the same standard, fast and fast-plus mode
+timings as the cci_v2_data of i2c-qcom-cci.c, with a 37.5 MHz CCI
+clock.
+
+Document "qcom,sm6125-cci" with the "qcom,msm8996-cci" fallback. The
+clocks are in the global clock controller and have the msm8996 names.
+
+The fallback compatible selects cci_v2_data, so the driver needs no
+change.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---

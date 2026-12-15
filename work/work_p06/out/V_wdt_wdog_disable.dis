@@ -1,0 +1,64 @@
+ffffff80085e4498: stp      x29, x30, [sp, #-0x30]!                  
+ffffff80085e449c: str      x21, [sp, #0x10]                         
+ffffff80085e44a0: mov      x29, sp                                  
+ffffff80085e44a4: stp      x20, x19, [sp, #0x20]                    
+ffffff80085e44a8: ldr      x8, [x0, #0x10]                          
+ffffff80085e44ac: mov      x19, x0                                  
+ffffff80085e44b0: mov      w0, #2                                   
+ffffff80085e44b4: add      x20, x8, #8                              
+ffffff80085e44b8: mov      x1, x20                                  
+ffffff80085e44bc: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff80085e44c0: b        #0xffffff80085e44c4                      ; wdog_disable+0x2c
+ffffff80085e44c4: nop                                               
+ffffff80085e44c8: b        #0xffffff80085e44cc                      ; wdog_disable+0x34
+ffffff80085e44cc: mov      w8, wzr                                  
+ffffff80085e44d0: nop                                               
+ffffff80085e44d4: str      w8, [x20]                                
+ffffff80085e44d8: cbz      w0, #0xffffff80085e44e4                  
+ffffff80085e44dc: dsb      sy                                       
+ffffff80085e44e0: isb                                               
+ffffff80085e44e4: dsb      sy                                       
+ffffff80085e44e8: ldrb     w8, [x19, #0x88]                         
+ffffff80085e44ec: cbz      w8, #0xffffff80085e4508                  
+ffffff80085e44f0: ldr      w0, [x19, #0x30]                         
+ffffff80085e44f4: bl       #0xffffff800814a720                      ; disable_percpu_irq+0x0
+ffffff80085e44f8: ldr      w0, [x19, #0x30]                         
+ffffff80085e44fc: ldr      x1, [x19, #0x90]                         
+ffffff80085e4500: bl       #0xffffff800814a900                      ; free_percpu_irq+0x0
+ffffff80085e4504: b        #0xffffff80085e4518                      ; wdog_disable+0x80
+ffffff80085e4508: ldr      x0, [x19, #0x20]                         
+ffffff80085e450c: mov      x2, x19                                  
+ffffff80085e4510: ldr      w1, [x19, #0x30]                         
+ffffff80085e4514: bl       #0xffffff800814dd78                      ; devm_free_irq+0x0
+ffffff80085e4518: adrp     x8, #0xffffff800a0ad000                  
+ffffff80085e451c: adrp     x0, #0xffffff800a1ff000                  
+ffffff80085e4520: add      x1, x19, #0x98                           
+ffffff80085e4524: add      x0, x0, #0x9f0                           ; =0xffffff800a1ff9f0 panic_notifier_list+0x0
+ffffff80085e4528: mov      w21, wzr                                 
+ffffff80085e452c: str      wzr, [x8, #0xfd8]                        
+ffffff80085e4530: dmb      ish                                      
+ffffff80085e4534: bl       #0xffffff80080e9c10                      ; atomic_notifier_chain_unregister+0x0
+ffffff80085e4538: add      x0, x19, #0xc0                           
+ffffff80085e453c: bl       #0xffffff8008162020                      ; del_timer_sync+0x0
+ffffff80085e4540: ldr      x8, [x19, #0x10]                         
+ffffff80085e4544: mov      w0, #2                                   
+ffffff80085e4548: add      x20, x8, #8                              ; =0xffffff800a0ad008 qcom_smem_driver+0x58
+ffffff80085e454c: mov      x1, x20                                  
+ffffff80085e4550: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff80085e4554: b        #0xffffff80085e4558                      ; wdog_disable+0xc0
+ffffff80085e4558: nop                                               
+ffffff80085e455c: b        #0xffffff80085e4560                      ; wdog_disable+0xc8
+ffffff80085e4560: nop                                               
+ffffff80085e4564: str      w21, [x20]                               
+ffffff80085e4568: cbz      w0, #0xffffff80085e4574                  
+ffffff80085e456c: dsb      sy                                       
+ffffff80085e4570: isb                                               
+ffffff80085e4574: adrp     x0, #0xffffff800994b000                  
+ffffff80085e4578: dsb      sy                                       
+ffffff80085e457c: add      x0, x0, #0xb9a                           ; =0xffffff800994bb9a 'MSM Apps Watchdog deactivated.\n'
+ffffff80085e4580: strb     wzr, [x19, #0xb0]                        
+ffffff80085e4584: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff80085e4588: ldp      x20, x19, [sp, #0x20]                    
+ffffff80085e458c: ldr      x21, [sp, #0x10]                         
+ffffff80085e4590: ldp      x29, x30, [sp], #0x30                    
+ffffff80085e4594: ret                                               

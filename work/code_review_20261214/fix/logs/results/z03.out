@@ -1,0 +1,24 @@
+CHECK open_vdev_and_dev PASS vdev=6 zxw_io=4
+CHECK abs_x_range PASS min=0 max=1080
+CHECK abs_y_range PASS min=0 max=1920
+CHECK abs_slot_range PASS min=0 max=15
+CHECK abs_orient_range PASS min=0 max=1
+CHECK frame_first PASS x=500 y=900
+CHECK word_first_beep PASS word=0xffffffff 0
+CHECK frame_move PASS frames=500 0
+LATENCY_NS n=500 min=236088 p50=267144 p99=590768 max=758840
+CHECK frame_release PASS id=-1 0
+CHECK word_release_none PASS word=0xffffffff 0
+CHECK word_key_f1 PASS word=0x17701770 expect=0x17701770
+CHECK word_key_release PASS word=0x97701770 0
+CHECK offscreen_key_words PASS words=1 last=0x5dc02c1
+CHECK offscreen_pos_zero PASS zero_seen=1 0
+CHECK dev_write PASS ret 4 0
+CHECK dev_write_frame PASS slot=1 x=300
+CHECK dev_write_release PASS id=-1 0
+CHECK dev_short_write PASS errno=22 0
+CHECK dev_ioctl_enotty PASS errno=25 0
+BURST_NS 200 frames written in 51087168 ns
+CHECK burst_no_hang PASS vdev frames read=151 0
+FAILS 0
+RESULT Z03 PASS 20 checks pass, 0 sanitizer

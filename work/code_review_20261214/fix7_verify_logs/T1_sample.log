@@ -1,0 +1,303 @@
+seed 20261215 class a/b population 96 class c population 1252
+=== class a/b sample
+## residual_changes.tsv:69 | re/kernel/xs9922b/spec_registers.tsv L3 | label | a | reverted
+  OLD: 0x45/0x85->6, else 0 (
+  NEW: 0x45/0x85->6, all other codes->0 (
+  expected in line: True | other text in line: False
+  CELL: channel 1 status byte (printk 'reg 0x1001'); code 0x40/0x80->1 .. 0x45/0x85->6, else 0 (get_sensor_signal_type 0xffffff8008bb9bd8); meaning of codes UNKNOWN
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: -> 0 0x45 0x85 6.
+## residual_changes.tsv:6 | re/firmware/xbl_displaydxe/lt8911_sequence_xbl.tsv L100 | value | a | reverted
+  OLD: (u16)pclk_10khz * (8 if pclk<=8799 else 4) / 2500
+  NEW: (u16)pclk_10khz * postdiv / 2500, postdiv = 8 if pclk<=8799; if not, postdiv = 4
+  expected in line: True | other text in line: False
+  CELL: (u16)pclk_10khz * (8 if pclk<=8799 else 4) / 2500 (unit 14850*4/2500 = 0x17)
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: * 2500 4 8 8799 <=.
+## residual_changes.tsv:87 | re/vendor/apps_audio_can_mcu/can_mcu_protocol.tsv L24 | value | a | reverted
+  OLD: F = 1 if A<=0xBFFF else 0, T = 0x06 for the last record else 0x40,
+  NEW: F = 1 if A<=0xBFFF (if not, 0), T = 0x06 for the last record (if not, 0x40),
+  expected in line: True | other text in line: False
+  CELL: 0x0E + model byte or 4 ASCII chars of file name; then records AA A2 A1 A0 F T D[<=64] S: A = file offset + 0x4000 (24-bit big-endian), F = 1 if A<=0xBFFF else 0, T = 0x06 for the last record else 0x40, S = 8-bit sum of all previous record bytes; the sender puts each record inside a normal MCU frame and waits 2 s for the ack
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: 0 0x06 0x40 0xBFFF 1 <=.
+## residual_changes.tsv:58 | re/kernel/lt8911exb/spec_registers.tsv L221 | condition | a | reverted
+  OLD: exit when bit5 set; else printk
+  NEW: exit when bit5 set; if not, printk
+  expected in line: True | other text in line: False
+  CELL: loop i=0..9; exit when bit5 set; else printk "link trian on going..." and msleep(100) @0x7a60ac
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: (values and names).
+## residual_changes.tsv:100 | re/vendor/ais_camera/sensor_backends.tsv L16 | value | a | reverted
+  OLD: 1280x720 -> 720p; else -1.
+  NEW: 1280x720 -> 720p; all other values -> -1.
+  expected in line: True | other text in line: False
+  CELL: persist.camera.sensor360.resolution: atoi==0 -> 1080p (init_1080p tables, mode var 5, config_resolution w/h from .rodata 0x7d0 = 1920x1080); !=0 -> 720p (init_720p tables, mode var 1, .rodata 0x7d8 = 1280x720). config_resolution(w,h): (0,0) -> by property; 1920x1080 -> 1080p; 1280x720 -> 720p; else -1. Writes sensor_lib+0x14 (w,h).
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: -> 0x720 1.
+## residual_changes.tsv:103 | re/vendor/ais_camera/kernel_interfaces.tsv L42 | struct_or_layout | a | reverted
+  OLD: 0 -> 1080p, else 720p
+  NEW: 0 -> 1080p, all other values -> 720p
+  expected in line: True | other text in line: False
+  CELL: atoi: 0 -> 1080p, else 720p (default value string at .rodata 0xadb)
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: -> 0.
+## residual_changes.tsv:118 | linux-6.18/drivers/input/misc/design_trace.tsv L10 | behaviour | a | reverted
+  OLD: Else ScreenWidth < 1 gives 1280
+  NEW: Initialized: ScreenWidth < 1 gives 1280
+  expected in line: True | other text in line: False
+  CELL: Not initialized: 1080 x 1920. Else ScreenWidth < 1 gives 1280, ScreenHeight < 1 gives 720. TouchWidth 0 gives min(ScreenWidth, ScreenHeight). TouchHeight 0 gives max(ScreenWidth, ScreenHeight).
+  WHY: The old text is a conditional expression or a formula. Branch word: "Else". Code operands in the old text: 1 1280 <.
+## residual_changes.tsv:66 | re/kernel/xs9922b/spec_interfaces.tsv L22 | value | a | reverted
+  OLD: 0x45/0x85->6, else 0
+  NEW: 0x45/0x85->6, all other values->0
+  expected in line: True | other text in line: False
+  CELL: 0x40/0x80->1, 0x41/0x81->2, 0x42/0x82->3, 0x43/0x83->4, 0x44/0x84->5, 0x45/0x85->6, else 0
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: -> 0 0x45 0x85 6.
+## residual_changes.tsv:104 | re/vendor/ais_camera/register_tables.tsv L1826 | evidence_note | a+b | reverted
+  OLD: v=x*127 if x>=0 else ((-x*128)^0xff)+1
+  NEW: v=x*127 if x>=0; if not, v=((-x*128)^0xff)+1
+  expected in line: True | other text in line: False
+  CELL: xs9922b_sensor_param_config@0x2dc8 switch(src_id) selects reg; delay field=2 (CONCAT62(0x20000/0x20080,...)); QCARCAM_PARAM_BRIGHTNESS(5): v=x*127 if x>=0 else ((-x*128)^0xff)+1
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: * + 0 0xff 1 127. Generator input file: gen_cam_tables.py and xcheck.py parse each row of this file with the csv module.
+## residual_changes.tsv:127 | linux-6.18/drivers/input/misc/design_trace.tsv L36 | behaviour | a | reverted
+  OLD: Else slot = bits 31..29
+  NEW: If not, slot = bits 31..29
+  expected in line: True | other text in line: False
+  CELL: Read 4 bytes LE. Bit 31 set: slot = bits 30..29, x = y = -1. Else slot = bits 31..29, x = bits 28..16, y = bits 15..0. Inject. Return count.
+  WHY: The old text is a conditional expression or a formula. Branch word: "Else". Code operands in the old text: 31..29 =.
+## residual_changes.tsv:8 | re/firmware/xbl_displaydxe/compare_with_kernel.tsv L12 | XBL DisplayDxe (this work) | a | reverted
+  OLD: when 1..9, else default 6
+  NEW: when 1..9; if not, default 6
+  expected in line: True | other text in line: False
+  CELL: Level = EDPDriveStrength when 1..9, else default 6 (byte 0x563aa); no +2. Unit value 4 -> Level 4 -> 82:22/26 = 0x82, 82:23/27 = 0x80
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: 1..9 6.
+## residual_changes.tsv:51 | re/kernel/lt9211c/spec_interfaces.tsv L129 | value | a | reverted
+  OLD: panel_chip_type == 0x17 else -1; i2c_check_functionality(I2C_FUNC_I2C) else -ENODEV
+  NEW: panel_chip_type == 0x17, if not -1; i2c_check_functionality(I2C_FUNC_I2C), if not -ENODEV
+  expected in line: True | other text in line: False
+  CELL: panel_chip_type == 0x17 else -1; i2c_check_functionality(I2C_FUNC_I2C) else -ENODEV
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: 0x17 1 == panel_chip_type.
+## platform_changes.tsv:99 | re/platform/03_backlight/kernel_pwm_path.tsv L4 | C4 action | a | reverted
+  OLD: brightness = props.brightness; 0 when power != 0 or state & 3. Clamp to bl_max_level. bl_lvl = mult_frac(brightness, bl_max_level, brightness_max_level). bl_lvl = 1 when bl_lvl == 0 and brightness != 0. When allow_bl_update == 0, store unset level. Else send DRM event and call c_conn->ops.set_backlight (blr x8 at 0xffffff8008756ff8).
+  NEW: brightness = props.brightness; 0 when power != 0 or state & 3. Clamp to bl_max_level. bl_lvl = mult_frac(brightness, bl_max_level, brightness_max_level). bl_lvl = 1 when bl_lvl == 0 and brightness != 0. When allow_bl_update == 0, store unset level. If not, send DRM event and call c_conn->ops.set_backlight (blr x8 at 0xffffff8008756ff8).
+  expected in line: True | other text in line: False
+  CELL: brightness = props.brightness; 0 when power != 0 or state & 3. Clamp to bl_max_level. bl_lvl = mult_frac(brightness, bl_max_level, brightness_max_level). bl_lvl = 1 when bl_lvl == 0 and brightness != 0. When allow_bl_update == 0, store unset level. Else send DRM event and call c_conn->ops.set_backlight (blr x8 at 0xffffff8008756ff8).
+  WHY: "Else" is the branch word of a pseudo-code trace (assignments and calls: "When allow_bl_update == 0, store unset level. Else send DRM event and call c_conn->ops.set_backlight").
+## residual_changes.tsv:106 | re/vendor/ais_camera/register_tables.tsv L1834 | evidence_note | a+b | reverted
+  OLD: v=x*127 if x>=0 else ((-x*128)^0xff)+1
+  NEW: v=x*127 if x>=0; if not, v=((-x*128)^0xff)+1
+  expected in line: True | other text in line: False
+  CELL: xs9922b_sensor_param_config@0x2dc8 switch(src_id) selects reg; delay field=2 (CONCAT62(0x20000/0x20080,...)); QCARCAM_PARAM_BRIGHTNESS(5): v=x*127 if x>=0 else ((-x*128)^0xff)+1
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: * + 0 0xff 1 127. Generator input file: gen_cam_tables.py and xcheck.py parse each row of this file with the csv module.
+## residual_changes.tsv:57 | re/kernel/lt8911exb/spec_registers.tsv L182 | condition | a | reverted
+  OLD: ScrambleMode != 0; else value 0x02
+  NEW: ScrambleMode != 0; if not, value 0x02
+  expected in line: True | other text in line: False
+  CELL: ScrambleMode != 0; else value 0x02 (path @0x7a5f80)
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: != 0 0x02.
+## linux618_changes.tsv:26 | linux-6.18/design_trace.tsv L166 | register_or_behaviour | a | reverted
+  OLD: DPCD 0x10a bit 0 via AUX -> ctx->scramble
+  NEW: DPCD 0x10a bit 0 through AUX -> ctx->scramble
+  expected in line: True | other text in line: False
+  CELL: DPCD 0x10a bit 0 via AUX -> ctx->scramble
+  WHY: "via" is in the expression "DPCD 0x10a bit 0 via AUX -> ctx->scramble".
+## residual_changes.tsv:125 | linux-6.18/drivers/input/misc/design_trace.tsv L29 | behaviour | a | reverted
+  OLD: ymax-y (if >= 0, else y)
+  NEW: ymax-y (if >= 0; if not, y)
+  expected in line: True | other text in line: False
+  CELL: swap: x' = mirrorX ? ymax-x (if >= 0) : x; nx = mirrorY ? xmax-y (if >= 0, else y) : y; ny = x'. No swap: nx = mirrorX ? xmax-x (if >= 0, else x) : x; ny = mirrorY ? ymax-y (if >= 0, else y) : y. No scaling.
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: 0 >=.
+## residual_changes.tsv:60 | re/kernel/lt8911exb/spec_registers.tsv L235 | condition | a | reverted
+  OLD: (else printk "mipi clk unstable")
+  NEW: (if not, printk "mipi clk unstable")
+  expected in line: True | other text in line: False
+  CELL: only when reg 0x50 == 0x03 (else printk "mipi clk unstable")
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: (values and names).
+## re_changes.tsv:263 | re/vendor/ais_camera/register_tables.tsv L1841 | evidence_note | b | reverted
+  OLD: xs9922b_sensor_detect_device@0x230c reads 2 bytes via platform slot [2] (SlaveReadRegister)
+  NEW: xs9922b_sensor_detect_device@0x230c reads 2 bytes through platform slot [2] (SlaveReadRegister)
+  expected in line: True | other text in line: False
+  CELL: xs9922b_sensor_detect_device@0x230c reads 2 bytes via platform slot [2] (SlaveReadRegister)
+  WHY: Generator input file: gen_cam_tables.py and xcheck.py parse each row of this file with the csv module.
+## residual_changes.tsv:55 | re/kernel/lt8911exb/spec_registers.tsv L5 | value or mask | a | reverted
+  OLD: (fps = FrameRate if >= 15 else 60)
+  NEW: (fps = FrameRate if FrameRate >= 15; if not, fps = 60)
+  expected in line: True | other text in line: False
+  CELL: MIPI_Timing->pclk_10khz = pclk_10khz * fps / 60 (fps = FrameRate if >= 15 else 60); the code changes the .data table in place; the scale adds up with each call
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: 15 60 = >=.
+## residual_changes.tsv:119 | linux-6.18/drivers/input/misc/design_trace.tsv L13 | behaviour | a | reverted
+  OLD: Else TouchSwap if not 0, else (touch_config > 3).
+  NEW: All other conditions: TouchSwap if not 0; if TouchSwap is 0, (touch_config > 3).
+  expected in line: True | other text in line: False
+  CELL: Not initialized: 1. touch_config 9: 0. Else TouchSwap if not 0, else (touch_config > 3).
+  WHY: The old text is a conditional expression or a formula. Branch word: "else", "Else". Code operands in the old text: 0 3 > touch_config.
+## residual_changes.tsv:4 | re/firmware/xbl_displaydxe/lt8911_sequence_xbl.tsv L18 | value | a | reverted
+  OLD: table = 0x56434 if PanelType == 0x50 else 0x56460
+  NEW: table = 0x56434 if PanelType == 0x50; if not, table = 0x56460
+  expected in line: True | other text in line: False
+  CELL: delay 500 ms; table = 0x56434 if PanelType == 0x50 else 0x56460 (1920x1080: 88,44,148,1920,2200,4,5,36,1080,1125,14850)
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: 0x50 0x56434 0x56460 = ==.
+## residual_changes.tsv:128 | linux-6.18/drivers/input/misc/design_trace.tsv L37 | behaviour | a | reverted
+  OLD: Else SLOT slot, TRACKING_ID slot
+  NEW: If not, SLOT slot, TRACKING_ID slot
+  expected in line: True | other text in line: False
+  CELL: (x AND y) == -1: SLOT slot, TRACKING_ID -1, SYN. Else SLOT slot, TRACKING_ID slot, POSITION_X (x < 0 ? 1 : x), POSITION_Y y, TOUCH_MAJOR 1, WIDTH_MAJOR 1, SYN.
+  WHY: The old text is a conditional expression or a formula. Branch word: "Else". Code operands in the old text: TRACKING_ID.
+## residual_changes.tsv:77 | re/kernel/zxw_io/spec_interfaces.tsv L30 | detail | a | reverted
+  OLD: led_delay=d*100 ms, else 1000 ms
+  NEW: led_delay=d*100 ms; other input -> 1000 ms
+  expected in line: True | other text in line: False
+  CELL: led_delay_show: printk, return 0; led_delay_store: digit d -> led_delay=d*100 ms, else 1000 ms
+  WHY: The old text is a conditional expression or a formula. Branch word: "else". Code operands in the old text: * 100 1000 = led_delay.
+## residual_changes.tsv:86 | re/vendor/apps_audio_can_mcu/can_mcu_protocol.tsv L14 | detail | a | reverted
+  OLD: Else prefix 0x30.
+  NEW: If not, prefix 0x30.
+  expected in line: True | other text in line: False
+  CELL: Default path: SysProviderOpt SYS_CAN_UPDATE_KEY=true -> prefix 0x0D 0x08. Else prefix 0x30. Car types 1460/1470/3460/3470: the code changes 0x0D 0x08 to 0x30.
+  WHY: The old text is a conditional expression or a formula. Branch word: "Else". Code operands in the old text: 0x30.
+=== class c sample
+## residual_changes.tsv:351 | re/vendor/qcom_hal_interfaces/interfaces.tsv L1269 | label | c | keep
+  OLD: ; constants decoded from disassembly
+  NEW: ; constants found in disassembly
+  expected in line: True | other text in line: False
+  CELL: UNKNOWN; constants found in disassembly
+  WHY: Prose: a word or a sentence of a description changed ("found" replaces "decoded"). No operator or code operand changed.
+## re_changes.tsv:314 | re/vendor/qcom_hal_interfaces/interfaces.tsv L321 | upstream_equivalent | c | keep
+  OLD: drm HDCP helpers exist for DP/HDMI only; msm_hdcp char/sysfs absent upstream
+  NEW: drm HDCP helpers are available for DP/HDMI only; msm_hdcp char/sysfs absent upstream
+  expected in line: True | other text in line: False
+  CELL: drm HDCP helpers are available for DP/HDMI only; msm_hdcp char/sysfs absent upstream
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## residual_changes.tsv:40 | re/platform/06_wdt_adc/upstream_618.tsv L49 | content | c | keep
+  OLD: Needed symbols:
+  NEW: Necessary symbols:
+  expected in line: True | other text in line: False
+  CELL: Necessary symbols: CONFIG_WATCHDOG, CONFIG_QCOM_WDT, CONFIG_QCOM_SPMI_ADC5, CONFIG_QCOM_SPMI_ADC_TM5, CONFIG_QCOM_SPMI_TEMP_ALARM.
+  WHY: Prose: a word or a sentence of a description changed ("necessary" replaces "needed"/"required" (approved word)). No operator or code operand changed.
+## linux618_changes.tsv:3 | linux-6.18/design_trace.tsv L8 | note | c | keep
+  OLD: Dummy regulator when absent.
+  NEW: The driver uses a dummy regulator when the supply is absent.
+  expected in line: True | other text in line: False
+  CELL: The driver uses a dummy regulator when the supply is absent.
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## platform_changes.tsv:148 | re/platform/05_interconnect/consumers.tsv L22 | C6 master->slave pairs and usecases (ab/ib in KBps, names resolved from stock cell-ids) | c | keep
+  OLD: mas-qup-core-master-1(184)->slv-qup-core-slave-1(817) | mas-qhm-qup1(152)->slv-ebi(512) (ab/ib computed by driver)
+  NEW: mas-qup-core-master-1(184)->slv-qup-core-slave-1(817) | mas-qhm-qup1(152)->slv-ebi(512) (the driver computes ab/ib)
+  expected in line: True | other text in line: False
+  CELL: mas-qup-core-master-1(184)->slv-qup-core-slave-1(817) | mas-qhm-qup1(152)->slv-ebi(512) (the driver computes ab/ib)
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## re_changes.tsv:136 | re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv L28 | meaning | c | keep
+  OLD: Payload as built by method (DATA after CMD). Meaning from method name.
+  NEW: Payload that the method builds (DATA after CMD). Meaning comes from the method name.
+  expected in line: True | other text in line: False
+  CELL: Payload that the method builds (DATA after CMD). Meaning comes from the method name.
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## residual_changes.tsv:269 | re/vendor/qcom_hal_interfaces/interfaces.tsv L640 | label | c | keep
+  OLD: ; constants decoded from disassembly
+  NEW: ; constants found in disassembly
+  expected in line: True | other text in line: False
+  CELL: INFERENCE(upstream Linux knowledge); constants found in disassembly
+  WHY: Prose: a word or a sentence of a description changed ("found" replaces "decoded"). No operator or code operand changed.
+## re_changes.tsv:129 | re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv L21 | meaning | c | keep
+  OLD: Payload as built by method (DATA after CMD). Meaning from method name.
+  NEW: Payload that the method builds (DATA after CMD). Meaning comes from the method name.
+  expected in line: True | other text in line: False
+  CELL: Payload that the method builds (DATA after CMD). Meaning comes from the method name.
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## residual_changes.tsv:367 | re/vendor/qcom_hal_interfaces/interfaces.tsv L1573 | label | c | keep
+  OLD: ; constants decoded from disassembly
+  NEW: ; constants found in disassembly
+  expected in line: True | other text in line: False
+  CELL: INFERENCE(upstream Linux knowledge); constants found in disassembly
+  WHY: Prose: a word or a sentence of a description changed ("found" replaces "decoded"). No operator or code operand changed.
+## re_changes.tsv:402 | re/vendor/qcom_hal_interfaces/interfaces.tsv L701 | upstream_equivalent | c | keep
+  OLD: drm/msm Adreno a6xx GPU + Mesa freedreno/turnip; KGSL ABI absent upstream; blob libgsl/libGLESv2_adreno needs KGSL
+  NEW: drm/msm Adreno a6xx GPU + Mesa freedreno/turnip; KGSL ABI absent upstream; blob libgsl/libGLESv2_adreno must have KGSL
+  expected in line: True | other text in line: False
+  CELL: drm/msm Adreno a6xx GPU + Mesa freedreno/turnip; KGSL ABI absent upstream; blob libgsl/libGLESv2_adreno must have KGSL
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## platform_changes.tsv:89 | re/platform/02_display_rails/xbl_disp_prim.tsv L27 | C3 claim | c | keep
+  OLD: Different RPM resource and unit. Equivalence of 856 mV and level 256 is UNKNOWN.
+  NEW: XBL and the kernel use different RPM resources and units. It is UNKNOWN if 856 mV and level 256 are equivalent.
+  expected in line: True | other text in line: False
+  CELL: XBL and the kernel use different RPM resources and units. It is UNKNOWN if 856 mV and level 256 are equivalent.
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## residual_changes.tsv:137 | linux-6.18/drivers/media/i2c/design_trace.tsv L24 | behaviour | c | keep
+  OLD: It uses the detected mode, else the first usable mode (NTSC).
+  NEW: It uses the detected mode. If not, it uses the first usable mode (NTSC).
+  expected in line: True | other text in line: False
+  CELL: The driver detects the input at probe. It uses the detected mode. If not, it uses the first usable mode (NTSC).
+  WHY: Borderline. Full sentence ("It uses the detected mode, else the first usable mode (NTSC)."). No operator.
+## linux618_changes.tsv:187 | linux-6.18/drivers/media/i2c/design_trace.tsv L32 | note | c | keep
+  OLD: Steps 186-195 (RX_Reset, TX_DPHY_Logic_Reset functions) have no caller; steps 43-52 are the inlined copies.
+  NEW: Steps 186-195 (RX_Reset, TX_DPHY_Logic_Reset functions) have no caller. Steps 43-52 are the inlined copies.
+  expected in line: True | other text in line: False
+  CELL: Steps 186-195 (RX_Reset, TX_DPHY_Logic_Reset functions) have no caller. Steps 43-52 are the inlined copies.
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## re_changes.tsv:306 | re/vendor/qcom_hal_interfaces/interfaces.tsv L309 | upstream_equivalent | c | keep
+  OLD: drm HDCP helpers exist for DP/HDMI only; msm_hdcp char/sysfs absent upstream
+  NEW: drm HDCP helpers are available for DP/HDMI only; msm_hdcp char/sysfs absent upstream
+  expected in line: True | other text in line: False
+  CELL: drm HDCP helpers are available for DP/HDMI only; msm_hdcp char/sysfs absent upstream
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## residual_changes.tsv:371 | re/vendor/qcom_hal_interfaces/interfaces.tsv L1577 | label | c | keep
+  OLD: ; constants decoded from disassembly
+  NEW: ; constants found in disassembly
+  expected in line: True | other text in line: False
+  CELL: INFERENCE(upstream Linux knowledge); constants found in disassembly
+  WHY: Prose: a word or a sentence of a description changed ("found" replaces "decoded"). No operator or code operand changed.
+## residual_changes.tsv:28 | re/platform/03_backlight/userspace_brightness.tsv L10 | claim | c | keep
+  OLD: (night when lamp on, else day)
+  NEW: (night when lamp on; if not, day)
+  expected in line: True | other text in line: False
+  CELL: onAppNotifySysChangeBrightness: percent = level*5 (night when lamp on; if not, day). It broadcasts ZXW_ACTION_CHANGE_BRIGHTNESS_SETTINGS with that percent.
+  WHY: Borderline. "(night when lamp on, else day)" has no operator and no code operand.
+## linux618_changes.tsv:111 | linux-6.18/drivers/input/misc/design_trace.tsv L52 | note | c | keep
+  OLD: delayed_work replaces the kthread (design item 6). Started after all GPIOs (stock starts it before the camera GPIOs).
+  NEW: delayed_work replaces the kthread (design item 6). The driver starts it after all GPIOs. Stock starts it before the camera GPIOs.
+  expected in line: True | other text in line: False
+  CELL: delayed_work replaces the kthread (design item 6). The driver starts it after all GPIOs. Stock starts it before the camera GPIOs.
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## re_changes.tsv:189 | re/vendor/apps_audio_can_mcu/can_mcu_commands.tsv L112 | meaning | c | keep
+  OLD: Meaning from handler name; field decoding not listed here.
+  NEW: Meaning comes from the handler name; this table does not decode the fields.
+  expected in line: True | other text in line: False
+  CELL: Meaning comes from the handler name; this table does not decode the fields.
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## linux618_changes.tsv:294 | linux-6.18/soc_camera/csiphy_lane_settings.tsv L46 | difference | c | keep
+  OLD: DIFFERENT: stock 0x01, upstream 0x03. Table follows stock.
+  NEW: DIFFERENT: stock 0x01, upstream 0x03. The table uses the stock value.
+  expected in line: True | other text in line: False
+  CELL: DIFFERENT: stock 0x01, upstream 0x03. The table uses the stock value.
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## residual_changes.tsv:329 | re/vendor/qcom_hal_interfaces/interfaces.tsv L1240 | label | c | keep
+  OLD: ; constants decoded from disassembly
+  NEW: ; constants found in disassembly
+  expected in line: True | other text in line: False
+  CELL: INFERENCE(upstream Linux knowledge); constants found in disassembly
+  WHY: Prose: a word or a sentence of a description changed ("found" replaces "decoded"). No operator or code operand changed.
+## platform_changes.tsv:49 | re/platform/02_display_rails/linux618_mapping.tsv L2 | C6 status | c | keep
+  OLD: needs ACK-tree verification
+  NEW: must be examined against the ACK tree
+  expected in line: True | other text in line: False
+  CELL: must be examined against the ACK tree
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## residual_changes.tsv:290 | re/vendor/qcom_hal_interfaces/interfaces.tsv L741 | label | c | keep
+  OLD: ; constants decoded from disassembly
+  NEW: ; constants found in disassembly
+  expected in line: True | other text in line: False
+  CELL: INFERENCE(upstream Linux knowledge); constants found in disassembly
+  WHY: Prose: a word or a sentence of a description changed ("found" replaces "decoded"). No operator or code operand changed.
+## platform_changes.tsv:21 | re/platform/01_i2c_pmic/upstream_candidates.tsv L5 | C5 status | c | keep
+  OLD: needs verification against the ACK tree / v6.18 source
+  NEW: must be examined against the ACK tree / v6.18 source
+  expected in line: True | other text in line: False
+  CELL: must be examined against the ACK tree / v6.18 source
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## platform_changes.tsv:52 | re/platform/02_display_rails/linux618_mapping.tsv L5 | C6 status | c | keep
+  OLD: needs ACK-tree verification
+  NEW: must be examined against the ACK tree
+  expected in line: True | other text in line: False
+  CELL: must be examined against the ACK tree
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).
+## re_changes.tsv:393 | re/vendor/qcom_hal_interfaces/interfaces.tsv L692 | upstream_equivalent | c | keep
+  OLD: drm/msm Adreno a6xx GPU + Mesa freedreno/turnip; KGSL ABI absent upstream; blob libgsl/libGLESv2_adreno needs KGSL
+  NEW: drm/msm Adreno a6xx GPU + Mesa freedreno/turnip; KGSL ABI absent upstream; blob libgsl/libGLESv2_adreno must have KGSL
+  expected in line: True | other text in line: False
+  CELL: drm/msm Adreno a6xx GPU + Mesa freedreno/turnip; KGSL ABI absent upstream; blob libgsl/libGLESv2_adreno must have KGSL
+  WHY: Prose: the sentence structure or a word changed. The code tokens of the old and the new text are equal (token compare).

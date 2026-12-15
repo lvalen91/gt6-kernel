@@ -1,0 +1,129 @@
+-rwxrwxr-x 1 <VM-USER> <VM-USER> 233632 Dec 14 23:07 /home/<VM-USER>/kernel/review/build-fix4/gcc-y/scripts/dtc/dtc
+== V1.8 dts_test.sh with a forbidden build dir and a stub mkdir
+/home/<VM-USER>/kernel/build-ack618-lt8911/camtest
+ls_before_exit=0
+-- sc_old
+STUB mkdir called: -p /home/<VM-USER>/kernel/build-ack618-lt8911/camtest
+refused path (not below ~/kernel/review/): /home/<VM-USER>/kernel/build-ack618-lt8911
+sc_old dts_guard_exit=2
+-- sc
+refused path (not below ~/kernel/review/): /home/<VM-USER>/kernel/build-ack618-lt8911
+sc dts_guard_exit=2
+/home/<VM-USER>/kernel/build-ack618-lt8911/camtest
+ls_after_exit=0
+== V1.8 dts_test.sh (new) with a forbidden worktree
+refused path (not below ~/kernel/review/): /home/<VM-USER>/kernel/trees/ack-6.18
+guard_worktree_exit=2
+== V1.8 dts_test.sh (new) on gen (patch 0003 only), build dir build-fix4/gcc-y
+ M drivers/media/i2c/Kconfig
+ M drivers/media/i2c/Makefile
+?? Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+?? Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+?? arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi
+?? drivers/media/i2c/lt8918.c
+?? drivers/media/i2c/pr2000.c
+dtc_exit=0
+validate NOT RUN (no schema file or no dt-validate)
+dts_test_exit=0
+dtc.log
+gt6-camtest.dtb
+gt6-camtest.dts
+gt6-camtest.pre.dts
+gen status lines after dts_test.sh: 7
+== V1.11 install_vm.sh (new) on gen after a reset
+worktree status lines after reset: 0
+ drivers/media/i2c/Kconfig  | 33 +++++++++++++++++++++++++++++++++
+ drivers/media/i2c/Makefile |  2 ++
+ 2 files changed, 35 insertions(+)
+diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile
+index 57cdd8dc9..2593f03bd 100644
+--- a/drivers/media/i2c/Makefile
++++ b/drivers/media/i2c/Makefile
+@@ -66,6 +66,7 @@ obj-$(CONFIG_VIDEO_KS0127) += ks0127.o
+ obj-$(CONFIG_VIDEO_LM3560) += lm3560.o
+ obj-$(CONFIG_VIDEO_LM3646) += lm3646.o
+ obj-$(CONFIG_VIDEO_LT6911UXE) += lt6911uxe.o
++obj-$(CONFIG_VIDEO_LT8918) += lt8918.o
+ obj-$(CONFIG_VIDEO_M52790) += m52790.o
+ obj-$(CONFIG_VIDEO_MAX9271_LIB) += max9271.o
+ obj-$(CONFIG_VIDEO_MAX9286) += max9286.o
+@@ -120,6 +121,7 @@ obj-$(CONFIG_VIDEO_OV9282) += ov9282.o
+ obj-$(CONFIG_VIDEO_OV9640) += ov9640.o
+ obj-$(CONFIG_VIDEO_OV9650) += ov9650.o
+ obj-$(CONFIG_VIDEO_OV9734) += ov9734.o
++obj-$(CONFIG_VIDEO_PR2000) += pr2000.o
+ obj-$(CONFIG_VIDEO_RDACM20) += rdacm20.o
+ obj-$(CONFIG_VIDEO_RDACM21) += rdacm21.o
+ obj-$(CONFIG_VIDEO_RJ54N1) += rj54n1cb0c.o
+install_exit=0
+SAME-AS-PATCHED-TREE drivers/media/i2c/Kconfig
+SAME-AS-PATCHED-TREE drivers/media/i2c/Makefile
+SAME-AS-PATCHED-TREE drivers/media/i2c/pr2000.c
+SAME-AS-PATCHED-TREE drivers/media/i2c/lt8918.c
+SAME-AS-PATCHED-TREE Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+SAME-AS-PATCHED-TREE Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+== install_vm.sh guard
+refused worktree (not below ~/kernel/review/): /home/<VM-USER>/kernel/trees/ack-6.18
+guard_exit=2
+== V1.13 shellcheck and bash -n
+version: 0.9.0
+-- sc_old
+f14b2b63eaa8f94dd02ad4af024a4aaca89bb16b0939958cffa0d42e82e8832d  ./check_equal.sh
+3f8e56707670c8654d3b18ec502cd5c77a6abf56caa6c58aaa36d7519e63a9eb  ./dts_test.sh
+8ddc42fb21bf1756f57e4a45b1c6cd606c9cb35c63a56e8f9e86656a7184f6d1  ./install_vm.sh
+66796f2f6a5abff418e2aa50c01679b6b67a4409b0dd443f5230f1d4b3e3e3a4  ./mkpatch_vm.sh
+833737e0c25ab6d584d17cc5f18cd28af20a17e60c1c0b128bfddf851d406cb9  ./patch_check.sh
+4f56042f0da9b4d86fb72aff57f8617e26e847dac05a6e47d099f157ac5ec802  ./rebuild.sh
+SHELLCHECK sc_old/rebuild.sh exit=0
+BASH-N sc_old/rebuild.sh exit=0
+DIRECTIVES sc_old/rebuild.sh total=1 with_reason=1
+SHELLCHECK sc_old/check_equal.sh exit=0
+BASH-N sc_old/check_equal.sh exit=0
+DIRECTIVES sc_old/check_equal.sh total=0 with_reason=0
+SHELLCHECK sc_old/install_vm.sh exit=0
+BASH-N sc_old/install_vm.sh exit=0
+DIRECTIVES sc_old/install_vm.sh total=0 with_reason=0
+SHELLCHECK sc_old/mkpatch_vm.sh exit=0
+BASH-N sc_old/mkpatch_vm.sh exit=0
+DIRECTIVES sc_old/mkpatch_vm.sh total=4 with_reason=1
+SHELLCHECK sc_old/patch_check.sh exit=0
+BASH-N sc_old/patch_check.sh exit=0
+DIRECTIVES sc_old/patch_check.sh total=2 with_reason=2
+SHELLCHECK sc_old/dts_test.sh exit=0
+BASH-N sc_old/dts_test.sh exit=0
+DIRECTIVES sc_old/dts_test.sh total=0 with_reason=0
+-- sc
+f14b2b63eaa8f94dd02ad4af024a4aaca89bb16b0939958cffa0d42e82e8832d  ./check_equal.sh
+c665e9e45c0af5a1d52d01b9d5c0d40be6549f6314a7fc7959946caf2c24d4ce  ./dts_test.sh
+61f39b799ddbf9135c8f082ffe60fc1f879f286fc2dc5295f4c174051f8e844f  ./install_vm.sh
+41815f8d2dde48d26aea0ce3e8ae4cf1156569461fc1bbf97a11c85c8a885474  ./mkpatch_vm.sh
+833737e0c25ab6d584d17cc5f18cd28af20a17e60c1c0b128bfddf851d406cb9  ./patch_check.sh
+386d283f0000f2901f383303e0d97b03e877526e50315351b9ee8041a9678e0f  ./rebuild.sh
+SHELLCHECK sc/rebuild.sh exit=0
+BASH-N sc/rebuild.sh exit=0
+DIRECTIVES sc/rebuild.sh total=1 with_reason=1
+SHELLCHECK sc/check_equal.sh exit=0
+BASH-N sc/check_equal.sh exit=0
+DIRECTIVES sc/check_equal.sh total=0 with_reason=0
+SHELLCHECK sc/install_vm.sh exit=0
+BASH-N sc/install_vm.sh exit=0
+DIRECTIVES sc/install_vm.sh total=0 with_reason=0
+SHELLCHECK sc/mkpatch_vm.sh exit=0
+BASH-N sc/mkpatch_vm.sh exit=0
+DIRECTIVES sc/mkpatch_vm.sh total=4 with_reason=4
+SHELLCHECK sc/patch_check.sh exit=0
+BASH-N sc/patch_check.sh exit=0
+DIRECTIVES sc/patch_check.sh total=2 with_reason=2
+SHELLCHECK sc/dts_test.sh exit=0
+BASH-N sc/dts_test.sh exit=0
+DIRECTIVES sc/dts_test.sh total=0 with_reason=0
+== V1.13 mkpatch_vm.sh (new) without the 3 directives at lines 44, 48, 51
+# shellcheck disable=SC2086 # The lists are words.
+	# shellcheck disable=SC2086 # The lists are words.
+	# shellcheck disable=SC2086 # The lists are words.
+/home/<VM-USER>/kernel/review/fix4-harness/fixwork/mkpatch_nodir.sh:44:12: note: Double quote to prevent globbing and word splitting. [SC2086]
+/home/<VM-USER>/kernel/review/fix4-harness/fixwork/mkpatch_nodir.sh:47:29: note: Double quote to prevent globbing and word splitting. [SC2086]
+/home/<VM-USER>/kernel/review/fix4-harness/fixwork/mkpatch_nodir.sh:47:34: note: Double quote to prevent globbing and word splitting. [SC2086]
+/home/<VM-USER>/kernel/review/fix4-harness/fixwork/mkpatch_nodir.sh:49:19: note: Double quote to prevent globbing and word splitting. [SC2086]
+/home/<VM-USER>/kernel/review/fix4-harness/fixwork/mkpatch_nodir.sh:49:24: note: Double quote to prevent globbing and word splitting. [SC2086]
+shellcheck_without_directives_exit=1

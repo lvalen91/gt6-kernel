@@ -1,0 +1,3699 @@
+== i2c_write
+ffffff80087a34e0 CALL kmem_cache_alloc_trace x0=None x1=0x14000c0 w2=2
+ffffff80087a34ec cbz w8, 0xffffff80087a355c <i2c_write+0xc4>
+ffffff80087a34f4 cbz x0, 0xffffff80087a3564 <i2c_write+0xcc>
+ffffff80087a34f8 cbz x19, 0xffffff80087a355c <i2c_write+0xc4>
+ffffff80087a34fc op sub x1, x29, #0xc
+ffffff80087a3508 CALL memcpy x0=None x1=None w2=1
+ffffff80087a3518 CALL memcpy x0=None x1=None w2=1
+ffffff80087a353c RD reg=?
+ffffff80087a3548 CALL kfree x0=None x1=None w2=None
+ffffff80087a354c cmp w19, #0x1
+ffffff80087a3554 op csel w0, w8, w19, eq
+ffffff80087a3558 b 0xffffff80087a3568 <i2c_write+0xd0>
+ffffff80087a355c LABEL
+ffffff80087a3560 b 0xffffff80087a3568 <i2c_write+0xd0>
+ffffff80087a3564 LABEL
+ffffff80087a3568 LABEL
+ffffff80087a3574 cmp x9, x8
+ffffff80087a3578 b.ne 0xffffff80087a3590 <i2c_write+0xf8>
+ffffff80087a357c op ldp x20, x19, [sp, #0x40]
+ffffff80087a3584 op ldp x29, x30, [sp, #0x20]
+ffffff80087a358c ret 
+ffffff80087a3590 LABEL
+ffffff80087a3590 CALL __stack_chk_fail x0=None x1=None w2=None
+== i2c_read
+ffffff80087a35b8 cbz x8, 0xffffff80087a3610 <i2c_read+0x78>
+ffffff80087a35c4 cbz w9, 0xffffff80087a3610 <i2c_read+0x78>
+ffffff80087a3604 RD reg=VAR
+ffffff80087a3608 tbnz w0, #0x1f, 0xffffff80087a3610 <i2c_read+0x78>
+ffffff80087a3610 LABEL
+ffffff80087a361c cmp x9, x8
+ffffff80087a3620 b.ne 0xffffff80087a3630 <i2c_read+0x98>
+ffffff80087a3624 op ldp x29, x30, [sp, #0x30]
+ffffff80087a362c ret 
+ffffff80087a3630 LABEL
+ffffff80087a3630 CALL __stack_chk_fail x0=None x1=None w2=None
+== LT8911EXB_IIC_Write_byte
+ffffff80087a3654 LOAD x8 <- [ffffff800a2b0cb8]
+ffffff80087a365c cbz x8, 0xffffff80087a3674 <LT8911EXB_IIC_Write_byte+0x3c>
+ffffff80087a3670 WR reg=None val=VAR(set@ffffff80087a3658)
+ffffff80087a3674 LABEL
+ffffff80087a3680 cmp x9, x8
+ffffff80087a3684 b.ne 0xffffff80087a3694 <LT8911EXB_IIC_Write_byte+0x5c>
+ffffff80087a3688 op ldp x29, x30, [sp, #0x10]
+ffffff80087a3690 ret 
+ffffff80087a3694 LABEL
+ffffff80087a3694 CALL __stack_chk_fail x0=None x1=None w2=None
+== LT8911EXB_IIC_Read_byte
+ffffff80087a36b4 LOAD x8 <- [ffffff800a2b0cb8]
+ffffff80087a36b8 cbz x8, 0xffffff80087a3714 <LT8911EXB_IIC_Read_byte+0x7c>
+ffffff80087a36c4 cbz w9, 0xffffff80087a371c <LT8911EXB_IIC_Read_byte+0x84>
+ffffff80087a3704 RD reg=VAR
+ffffff80087a3708 tbnz w0, #0x1f, 0xffffff80087a3720 <LT8911EXB_IIC_Read_byte+0x88>
+ffffff80087a3710 b 0xffffff80087a3720 <LT8911EXB_IIC_Read_byte+0x88>
+ffffff80087a3714 LABEL
+ffffff80087a3718 b 0xffffff80087a3724 <LT8911EXB_IIC_Read_byte+0x8c>
+ffffff80087a371c LABEL
+ffffff80087a3720 LABEL
+ffffff80087a3720 op bic w0, w0, w0, asr #31
+ffffff80087a3724 LABEL
+ffffff80087a3730 cmp x9, x8
+ffffff80087a3734 b.ne 0xffffff80087a3744 <LT8911EXB_IIC_Read_byte+0xac>
+ffffff80087a3738 op ldp x29, x30, [sp, #0x30]
+ffffff80087a3740 ret 
+ffffff80087a3744 LABEL
+ffffff80087a3744 CALL __stack_chk_fail x0=None x1=None w2=None
+== Delay_ms
+ffffff80087a3750 msleep w0=None w1=None
+ffffff80087a3754 op ldp x29, x30, [sp], #0x10
+ffffff80087a3758 ret 
+== Debug_DispNum
+ffffff80087a3774 printk '\x013%d' x1=None
+ffffff80087a3778 op ldp x29, x30, [sp], #0x10
+ffffff80087a377c ret 
+== Debug_DispStrNum
+ffffff80087a3798 printk '\x013%s%d\n' x1=None
+ffffff80087a379c op ldp x29, x30, [sp], #0x10
+ffffff80087a37a0 ret 
+== LT8911EX_ChipID
+ffffff80087a37cc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a37d4 cbz x0, 0xffffff80087a3860 <LT8911EX_ChipID+0xb8>
+ffffff80087a37e0 WR reg=0xff val=0x81
+ffffff80087a37e4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a37f0 cbz x0, 0xffffff80087a3860 <LT8911EX_ChipID+0xb8>
+ffffff80087a37fc WR reg=0x08 val=0x7f
+ffffff80087a3800 LOAD x8 <- [ffffff800a2b0cb8]
+ffffff80087a3804 cbz x8, 0xffffff80087a3860 <LT8911EX_ChipID+0xb8>
+ffffff80087a3810 cbz w9, 0xffffff80087a3868 <LT8911EX_ChipID+0xc0>
+ffffff80087a3850 RD reg=0x00
+ffffff80087a3854 tbnz w0, #0x1f, 0xffffff80087a386c <LT8911EX_ChipID+0xc4>
+ffffff80087a385c b 0xffffff80087a386c <LT8911EX_ChipID+0xc4>
+ffffff80087a3860 LABEL
+ffffff80087a3864 b 0xffffff80087a3870 <LT8911EX_ChipID+0xc8>
+ffffff80087a3868 LABEL
+ffffff80087a386c LABEL
+ffffff80087a386c op bic w2, w0, w0, asr #31
+ffffff80087a3870 LABEL
+ffffff80087a3880 printk '\x013%s%d\n' x1='\r\nLT8911EXB chip ID:'
+ffffff80087a3888 cbz x8, 0xffffff80087a38e8 <LT8911EX_ChipID+0x140>
+ffffff80087a3894 cbz w9, 0xffffff80087a38f0 <LT8911EX_ChipID+0x148>
+ffffff80087a38d8 RD reg=0x01
+ffffff80087a38dc tbnz w0, #0x1f, 0xffffff80087a38f4 <LT8911EX_ChipID+0x14c>
+ffffff80087a38e4 b 0xffffff80087a38f4 <LT8911EX_ChipID+0x14c>
+ffffff80087a38e8 LABEL
+ffffff80087a38ec b 0xffffff80087a38f8 <LT8911EX_ChipID+0x150>
+ffffff80087a38f0 LABEL
+ffffff80087a38f4 LABEL
+ffffff80087a38f4 op bic w2, w0, w0, asr #31
+ffffff80087a38f8 LABEL
+ffffff80087a3908 printk '\x013%s%d\n' x1=', '
+ffffff80087a3910 cbz x8, 0xffffff80087a3970 <LT8911EX_ChipID+0x1c8>
+ffffff80087a391c cbz w9, 0xffffff80087a3978 <LT8911EX_ChipID+0x1d0>
+ffffff80087a3960 RD reg=0x02
+ffffff80087a3964 tbnz w0, #0x1f, 0xffffff80087a397c <LT8911EX_ChipID+0x1d4>
+ffffff80087a396c b 0xffffff80087a397c <LT8911EX_ChipID+0x1d4>
+ffffff80087a3970 LABEL
+ffffff80087a3974 b 0xffffff80087a3980 <LT8911EX_ChipID+0x1d8>
+ffffff80087a3978 LABEL
+ffffff80087a397c LABEL
+ffffff80087a397c op bic w2, w0, w0, asr #31
+ffffff80087a3980 LABEL
+ffffff80087a3990 printk '\x013%s%d\n' x1=', '
+ffffff80087a39a0 cmp x9, x8
+ffffff80087a39a4 b.ne 0xffffff80087a39b8 <LT8911EX_ChipID+0x210>
+ffffff80087a39ac op ldp x29, x30, [sp, #0x30]
+ffffff80087a39b4 ret 
+ffffff80087a39b8 LABEL
+ffffff80087a39b8 CALL __stack_chk_fail x0=None x1=None w2=None
+== LT8911EXB_read_edid
+ffffff80087a39c0 ret 
+== LT8911EXB_MIPI_Video_Timing
+ffffff80087a39ec LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a39f4 cbz x0, 0xffffff80087a3a08 <LT8911EXB_MIPI_Video_Timing+0x40>
+ffffff80087a3a00 WR reg=0xff val=0xd0
+ffffff80087a3a04 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a3a08 LABEL
+ffffff80087a3a0c LOAD x8 <- [ffffff800a2b0cc0]
+ffffff80087a3a18 cmp w9, #0x0
+ffffff80087a3a1c op csel w9, w10, w9, lt
+ffffff80087a3a20 op lsr w9, w9, #8
+ffffff80087a3a28 cbz x0, 0xffffff80087a3a40 <LT8911EXB_MIPI_Video_Timing+0x78>
+ffffff80087a3a34 WR reg=0x0d val=VAR(set@ffffff80087a3a24)
+ffffff80087a3a38 LOAD x8 <- [ffffff800a2b0cc0]
+ffffff80087a3a40 LABEL
+ffffff80087a3a48 cbz x0, 0xffffff80087a3a60 <LT8911EXB_MIPI_Video_Timing+0x98>
+ffffff80087a3a54 WR reg=0x0e val=VAR(set@ffffff80087a3a44)
+ffffff80087a3a60 LABEL
+ffffff80087a3a68 cmp w9, #0x0
+ffffff80087a3a6c op csel w9, w10, w9, lt
+ffffff80087a3a70 op lsr w9, w9, #8
+ffffff80087a3a78 cbz x0, 0xffffff80087a3a90 <LT8911EXB_MIPI_Video_Timing+0xc8>
+ffffff80087a3a84 WR reg=0x0f val=VAR(set@ffffff80087a3a74)
+ffffff80087a3a90 LABEL
+ffffff80087a3a98 cbz x0, 0xffffff80087a3ab0 <LT8911EXB_MIPI_Video_Timing+0xe8>
+ffffff80087a3aa4 WR reg=0x10 val=VAR(set@ffffff80087a3a94)
+ffffff80087a3ab0 LABEL
+ffffff80087a3ab8 cmp w9, #0x0
+ffffff80087a3abc op csel w9, w10, w9, lt
+ffffff80087a3ac0 op lsr w9, w9, #8
+ffffff80087a3ac8 cbz x0, 0xffffff80087a3ae0 <LT8911EXB_MIPI_Video_Timing+0x118>
+ffffff80087a3ad4 WR reg=0x11 val=VAR(set@ffffff80087a3ac4)
+ffffff80087a3ae0 LABEL
+ffffff80087a3ae8 cbz x0, 0xffffff80087a3b00 <LT8911EXB_MIPI_Video_Timing+0x138>
+ffffff80087a3af4 WR reg=0x12 val=VAR(set@ffffff80087a3ae4)
+ffffff80087a3b00 LABEL
+ffffff80087a3b08 cmp w9, #0x0
+ffffff80087a3b0c op csel w9, w10, w9, lt
+ffffff80087a3b10 op lsr w9, w9, #8
+ffffff80087a3b18 cbz x0, 0xffffff80087a3b30 <LT8911EXB_MIPI_Video_Timing+0x168>
+ffffff80087a3b24 WR reg=0x13 val=VAR(set@ffffff80087a3b14)
+ffffff80087a3b30 LABEL
+ffffff80087a3b38 cbz x0, 0xffffff80087a3b50 <LT8911EXB_MIPI_Video_Timing+0x188>
+ffffff80087a3b44 WR reg=0x14 val=VAR(set@ffffff80087a3b34)
+ffffff80087a3b50 LABEL
+ffffff80087a3b58 cbz x0, 0xffffff80087a3b70 <LT8911EXB_MIPI_Video_Timing+0x1a8>
+ffffff80087a3b64 WR reg=0x15 val=VAR(set@ffffff80087a3b54)
+ffffff80087a3b70 LABEL
+ffffff80087a3b78 cbz x0, 0xffffff80087a3b90 <LT8911EXB_MIPI_Video_Timing+0x1c8>
+ffffff80087a3b84 WR reg=0x16 val=VAR(set@ffffff80087a3b74)
+ffffff80087a3b90 LABEL
+ffffff80087a3b98 cmp w9, #0x0
+ffffff80087a3b9c op csel w9, w10, w9, lt
+ffffff80087a3ba0 op lsr w9, w9, #8
+ffffff80087a3ba8 cbz x0, 0xffffff80087a3bc0 <LT8911EXB_MIPI_Video_Timing+0x1f8>
+ffffff80087a3bb4 WR reg=0x17 val=VAR(set@ffffff80087a3ba4)
+ffffff80087a3bc0 LABEL
+ffffff80087a3bc8 cbz x0, 0xffffff80087a3be0 <LT8911EXB_MIPI_Video_Timing+0x218>
+ffffff80087a3bd4 WR reg=0x18 val=VAR(set@ffffff80087a3bc4)
+ffffff80087a3be0 LABEL
+ffffff80087a3be8 cmp w9, #0x0
+ffffff80087a3bec op csel w9, w10, w9, lt
+ffffff80087a3bf0 op lsr w9, w9, #8
+ffffff80087a3bf8 cbz x0, 0xffffff80087a3c10 <LT8911EXB_MIPI_Video_Timing+0x248>
+ffffff80087a3c04 WR reg=0x19 val=VAR(set@ffffff80087a3bf4)
+ffffff80087a3c10 LABEL
+ffffff80087a3c18 cbz x0, 0xffffff80087a3c28 <LT8911EXB_MIPI_Video_Timing+0x260>
+ffffff80087a3c24 WR reg=0x1a val=VAR(set@ffffff80087a3c14)
+ffffff80087a3c28 LABEL
+ffffff80087a3c34 cmp x9, x8
+ffffff80087a3c38 b.ne 0xffffff80087a3c4c <LT8911EXB_MIPI_Video_Timing+0x284>
+ffffff80087a3c3c op ldp x20, x19, [sp, #0x20]
+ffffff80087a3c40 op ldp x29, x30, [sp, #0x10]
+ffffff80087a3c48 ret 
+ffffff80087a3c4c LABEL
+ffffff80087a3c4c CALL __stack_chk_fail x0=None x1=None w2=None
+== LT8911EXB_eDP_Video_cfg
+ffffff80087a3c74 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a3c7c cbz x0, 0xffffff80087a3cb0 <LT8911EXB_eDP_Video_cfg+0x60>
+ffffff80087a3c88 WR reg=0xff val=0xa8
+ffffff80087a3c8c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a3c98 cbz x0, 0xffffff80087a3cb8 <LT8911EXB_eDP_Video_cfg+0x68>
+ffffff80087a3ca4 WR reg=0x2d val=0x88
+ffffff80087a3ca8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a3cac b 0xffffff80087a3cb8 <LT8911EXB_eDP_Video_cfg+0x68>
+ffffff80087a3cb0 LABEL
+ffffff80087a3cb8 LABEL
+ffffff80087a3cbc LOAD x8 <- [ffffff800a2b0cc0]
+ffffff80087a3cc8 cmp w9, #0x0
+ffffff80087a3ccc op csel w9, w10, w9, lt
+ffffff80087a3cd0 op lsr w9, w9, #8
+ffffff80087a3cd8 cbz x0, 0xffffff80087a3cf0 <LT8911EXB_eDP_Video_cfg+0xa0>
+ffffff80087a3ce4 WR reg=0x05 val=VAR(set@ffffff80087a3cd4)
+ffffff80087a3ce8 LOAD x8 <- [ffffff800a2b0cc0]
+ffffff80087a3cf0 LABEL
+ffffff80087a3cf8 cbz x0, 0xffffff80087a3d10 <LT8911EXB_eDP_Video_cfg+0xc0>
+ffffff80087a3d04 WR reg=0x06 val=VAR(set@ffffff80087a3cf4)
+ffffff80087a3d10 LABEL
+ffffff80087a3d10 op ldp w9, w10, [x8, #0x4]
+ffffff80087a3d14 op add w9, w10, w9
+ffffff80087a3d1c cmp w9, #0x0
+ffffff80087a3d20 op csel w9, w10, w9, lt
+ffffff80087a3d24 op lsr w9, w9, #8
+ffffff80087a3d2c cbz x0, 0xffffff80087a3d44 <LT8911EXB_eDP_Video_cfg+0xf4>
+ffffff80087a3d38 WR reg=0x07 val=VAR(set@ffffff80087a3d28)
+ffffff80087a3d44 LABEL
+ffffff80087a3d44 op ldp w9, w10, [x8, #0x4]
+ffffff80087a3d48 op add w9, w10, w9
+ffffff80087a3d50 cbz x0, 0xffffff80087a3d68 <LT8911EXB_eDP_Video_cfg+0x118>
+ffffff80087a3d5c WR reg=0x08 val=VAR(set@ffffff80087a3d4c)
+ffffff80087a3d68 LABEL
+ffffff80087a3d70 cmp w9, #0x0
+ffffff80087a3d74 op csel w9, w10, w9, lt
+ffffff80087a3d78 op lsr w9, w9, #8
+ffffff80087a3d80 cbz x0, 0xffffff80087a3d98 <LT8911EXB_eDP_Video_cfg+0x148>
+ffffff80087a3d8c WR reg=0x09 val=VAR(set@ffffff80087a3d7c)
+ffffff80087a3d98 LABEL
+ffffff80087a3da0 cbz x0, 0xffffff80087a3db8 <LT8911EXB_eDP_Video_cfg+0x168>
+ffffff80087a3dac WR reg=0x0a val=VAR(set@ffffff80087a3d9c)
+ffffff80087a3db8 LABEL
+ffffff80087a3dc0 cmp w9, #0x0
+ffffff80087a3dc4 op csel w9, w10, w9, lt
+ffffff80087a3dc8 op lsr w9, w9, #8
+ffffff80087a3dd0 cbz x0, 0xffffff80087a3de8 <LT8911EXB_eDP_Video_cfg+0x198>
+ffffff80087a3ddc WR reg=0x0b val=VAR(set@ffffff80087a3dcc)
+ffffff80087a3de8 LABEL
+ffffff80087a3df0 cbz x0, 0xffffff80087a3e08 <LT8911EXB_eDP_Video_cfg+0x1b8>
+ffffff80087a3dfc WR reg=0x0c val=VAR(set@ffffff80087a3dec)
+ffffff80087a3e08 LABEL
+ffffff80087a3e10 cmp w9, #0x0
+ffffff80087a3e14 op csel w9, w10, w9, lt
+ffffff80087a3e18 op lsr w9, w9, #8
+ffffff80087a3e20 cbz x0, 0xffffff80087a3e38 <LT8911EXB_eDP_Video_cfg+0x1e8>
+ffffff80087a3e2c WR reg=0x0d val=VAR(set@ffffff80087a3e1c)
+ffffff80087a3e38 LABEL
+ffffff80087a3e40 cbz x0, 0xffffff80087a3e58 <LT8911EXB_eDP_Video_cfg+0x208>
+ffffff80087a3e4c WR reg=0x0e val=VAR(set@ffffff80087a3e3c)
+ffffff80087a3e58 LABEL
+ffffff80087a3e58 op ldp w9, w10, [x8, #0x18]
+ffffff80087a3e5c op add w9, w10, w9
+ffffff80087a3e64 cmp w9, #0x0
+ffffff80087a3e68 op csel w9, w10, w9, lt
+ffffff80087a3e6c op lsr w9, w9, #8
+ffffff80087a3e74 cbz x0, 0xffffff80087a3e8c <LT8911EXB_eDP_Video_cfg+0x23c>
+ffffff80087a3e80 WR reg=0x11 val=VAR(set@ffffff80087a3e70)
+ffffff80087a3e8c LABEL
+ffffff80087a3e8c op ldp w9, w10, [x8, #0x18]
+ffffff80087a3e90 op add w9, w10, w9
+ffffff80087a3e98 cbz x0, 0xffffff80087a3eb0 <LT8911EXB_eDP_Video_cfg+0x260>
+ffffff80087a3ea4 WR reg=0x12 val=VAR(set@ffffff80087a3e94)
+ffffff80087a3eb0 LABEL
+ffffff80087a3eb8 cbz x0, 0xffffff80087a3ed0 <LT8911EXB_eDP_Video_cfg+0x280>
+ffffff80087a3ec4 WR reg=0x14 val=VAR(set@ffffff80087a3eb4)
+ffffff80087a3ed0 LABEL
+ffffff80087a3ed8 cmp w9, #0x0
+ffffff80087a3edc op csel w9, w10, w9, lt
+ffffff80087a3ee0 op lsr w9, w9, #8
+ffffff80087a3ee8 cbz x0, 0xffffff80087a3f00 <LT8911EXB_eDP_Video_cfg+0x2b0>
+ffffff80087a3ef4 WR reg=0x15 val=VAR(set@ffffff80087a3ee4)
+ffffff80087a3f00 LABEL
+ffffff80087a3f08 cbz x0, 0xffffff80087a3f18 <LT8911EXB_eDP_Video_cfg+0x2c8>
+ffffff80087a3f14 WR reg=0x16 val=VAR(set@ffffff80087a3f04)
+ffffff80087a3f18 LABEL
+ffffff80087a3f24 cmp x9, x8
+ffffff80087a3f28 b.ne 0xffffff80087a3f3c <LT8911EXB_eDP_Video_cfg+0x2ec>
+ffffff80087a3f2c op ldp x20, x19, [sp, #0x20]
+ffffff80087a3f30 op ldp x29, x30, [sp, #0x10]
+ffffff80087a3f38 ret 
+ffffff80087a3f3c LABEL
+ffffff80087a3f3c CALL __stack_chk_fail x0=None x1=None w2=None
+== LT8911EXB_init
+ffffff80087a3f7c CALL GetIniKeyInt x0=0xffffff80099971bf x1=0xffffff80099971ca w2=None
+ffffff80087a3f8c LOAD x8 <- [ffffff800a2b0cb8]
+ffffff80087a3f94 cbz x8, 0xffffff80087a4214 <LT8911EXB_init+0x2d4>
+ffffff80087a3fa8 WR reg=0xff val=0x81
+ffffff80087a3fac LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a3fb8 cbz x0, 0xffffff80087a4268 <LT8911EXB_init+0x328>
+ffffff80087a3fc4 WR reg=0x08 val=0x7f
+ffffff80087a3fc8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a3fd0 cbz x0, 0xffffff80087a421c <LT8911EXB_init+0x2dc>
+ffffff80087a3fdc WR reg=0x49 val=0xff
+ffffff80087a3fe0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a3fec cbz x0, 0xffffff80087a4270 <LT8911EXB_init+0x330>
+ffffff80087a3ff8 WR reg=0xff val=0x82
+ffffff80087a3ffc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a4008 cbz x0, 0xffffff80087a4224 <LT8911EXB_init+0x2e4>
+ffffff80087a4014 WR reg=0x5a val=0x0e
+ffffff80087a4018 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a4024 cbz x0, 0xffffff80087a4278 <LT8911EXB_init+0x338>
+ffffff80087a4030 WR reg=0xff val=0x81
+ffffff80087a4034 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a4040 cbz x0, 0xffffff80087a422c <LT8911EXB_init+0x2ec>
+ffffff80087a404c WR reg=0x05 val=0x06
+ffffff80087a4050 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a4058 cbz x0, 0xffffff80087a427c <LT8911EXB_init+0x33c>
+ffffff80087a4064 WR reg=0x43 val=0x00
+ffffff80087a4068 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a4074 cbz x0, 0xffffff80087a4234 <LT8911EXB_init+0x2f4>
+ffffff80087a4080 WR reg=0x44 val=0x1f
+ffffff80087a4084 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a4090 cbz x0, 0xffffff80087a4284 <LT8911EXB_init+0x344>
+ffffff80087a409c WR reg=0x45 val=0xf7
+ffffff80087a40a0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a40ac cbz x0, 0xffffff80087a423c <LT8911EXB_init+0x2fc>
+ffffff80087a40b8 WR reg=0x46 val=0xf6
+ffffff80087a40bc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a40c8 cbz x0, 0xffffff80087a428c <LT8911EXB_init+0x34c>
+ffffff80087a40d4 WR reg=0x49 val=0x7f
+ffffff80087a40d8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a40e0 cbz x0, 0xffffff80087a4244 <LT8911EXB_init+0x304>
+ffffff80087a40ec WR reg=0xff val=0x82
+ffffff80087a40f0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a40fc cbz x0, 0xffffff80087a4294 <LT8911EXB_init+0x354>
+ffffff80087a4108 WR reg=0x12 val=0x33
+ffffff80087a410c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a4114 cbz x0, 0xffffff80087a424c <LT8911EXB_init+0x30c>
+ffffff80087a4120 WR reg=0xff val=0x82
+ffffff80087a4124 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a4130 cbz x0, 0xffffff80087a429c <LT8911EXB_init+0x35c>
+ffffff80087a413c WR reg=0x32 val=0x51
+ffffff80087a4140 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a414c cbz x0, 0xffffff80087a4254 <LT8911EXB_init+0x314>
+ffffff80087a4158 WR reg=0x35 val=0x22
+ffffff80087a415c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a4168 cbz x0, 0xffffff80087a42a4 <LT8911EXB_init+0x364>
+ffffff80087a4174 WR reg=0x3a val=0x77
+ffffff80087a4178 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a4180 cbz x0, 0xffffff80087a425c <LT8911EXB_init+0x31c>
+ffffff80087a418c WR reg=0x3b val=0x77
+ffffff80087a4190 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a419c cbz x0, 0xffffff80087a42ac <LT8911EXB_init+0x36c>
+ffffff80087a41a8 WR reg=0x4c val=0x0c
+ffffff80087a41ac LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a41b4 cbz x0, 0xffffff80087a4260 <LT8911EXB_init+0x320>
+ffffff80087a41c0 WR reg=0x4d val=0x00
+ffffff80087a41c4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a41cc cbz x0, 0xffffff80087a42b4 <LT8911EXB_init+0x374>
+ffffff80087a41d8 WR reg=0xff val=0x82
+ffffff80087a41dc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a41e8 cbz x0, 0xffffff80087a42b4 <LT8911EXB_init+0x374>
+ffffff80087a41f4 WR reg=0x6a val=0x40
+ffffff80087a41f8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a4200 cbz x0, 0xffffff80087a42bc <LT8911EXB_init+0x37c>
+ffffff80087a420c WR reg=0x6b val=0x40
+ffffff80087a4210 b 0xffffff80087a42bc <LT8911EXB_init+0x37c>
+ffffff80087a4214 LABEL
+ffffff80087a421c LABEL
+ffffff80087a4224 LABEL
+ffffff80087a422c LABEL
+ffffff80087a4234 LABEL
+ffffff80087a423c LABEL
+ffffff80087a4244 LABEL
+ffffff80087a424c LABEL
+ffffff80087a4254 LABEL
+ffffff80087a425c LABEL
+ffffff80087a4260 LABEL
+ffffff80087a4264 b 0xffffff80087a42b0 <LT8911EXB_init+0x370>
+ffffff80087a4268 LABEL
+ffffff80087a4270 LABEL
+ffffff80087a4278 LABEL
+ffffff80087a427c LABEL
+ffffff80087a4284 LABEL
+ffffff80087a428c LABEL
+ffffff80087a4294 LABEL
+ffffff80087a429c LABEL
+ffffff80087a42a4 LABEL
+ffffff80087a42ac LABEL
+ffffff80087a42b0 LABEL
+ffffff80087a42b4 LABEL
+ffffff80087a42bc LABEL
+ffffff80087a42cc cmp w20, w8
+ffffff80087a42d0 b.gt 0xffffff80087a42f8 <LT8911EXB_init+0x3b8>
+ffffff80087a42e0 cbz x0, 0xffffff80087a42f0 <LT8911EXB_init+0x3b0>
+ffffff80087a42ec WR reg=0x6e val=0x82
+ffffff80087a42f0 LABEL
+ffffff80087a42f4 b 0xffffff80087a4318 <LT8911EXB_init+0x3d8>
+ffffff80087a42f8 LABEL
+ffffff80087a4304 cbz x0, 0xffffff80087a4314 <LT8911EXB_init+0x3d4>
+ffffff80087a4310 WR reg=0x6e val=0x81
+ffffff80087a4314 LABEL
+ffffff80087a4318 LABEL
+ffffff80087a4318 op and w9, w20, #0xffff
+ffffff80087a4324 op mul w8, w8, w9
+ffffff80087a4334 op umull x8, w8, w9
+ffffff80087a4338 op lsr x21, x8, #43
+ffffff80087a433c cbz x0, 0xffffff80087a4708 <LT8911EXB_init+0x7c8>
+ffffff80087a4348 WR reg=0xff val=0x85
+ffffff80087a4358 cbz x0, 0xffffff80087a4780 <LT8911EXB_init+0x840>
+ffffff80087a4364 WR reg=0xa9 val=0x31
+ffffff80087a4374 cbz x0, 0xffffff80087a4710 <LT8911EXB_init+0x7d0>
+ffffff80087a4380 WR reg=0xaa val=0x17
+ffffff80087a4390 cbz x0, 0xffffff80087a4788 <LT8911EXB_init+0x848>
+ffffff80087a439c WR reg=0xab val=0xba
+ffffff80087a43ac cbz x0, 0xffffff80087a4718 <LT8911EXB_init+0x7d8>
+ffffff80087a43b8 WR reg=0xac val=0xe1
+ffffff80087a43c8 cbz x0, 0xffffff80087a4790 <LT8911EXB_init+0x850>
+ffffff80087a43d4 WR reg=0xad val=0x47
+ffffff80087a43e4 cbz x0, 0xffffff80087a4720 <LT8911EXB_init+0x7e0>
+ffffff80087a43f0 WR reg=0xae val=0x01
+ffffff80087a4400 cbz x0, 0xffffff80087a4798 <LT8911EXB_init+0x858>
+ffffff80087a440c WR reg=0xae val=0x11
+ffffff80087a4418 cbz x0, 0xffffff80087a4724 <LT8911EXB_init+0x7e4>
+ffffff80087a4424 WR reg=0xff val=0x85
+ffffff80087a4434 cbz x0, 0xffffff80087a47a0 <LT8911EXB_init+0x860>
+ffffff80087a4440 WR reg=0xc0 val=0x01
+ffffff80087a444c cbz x0, 0xffffff80087a4728 <LT8911EXB_init+0x7e8>
+ffffff80087a4458 WR reg=0xb0 val=0x00
+ffffff80087a4468 cbz x0, 0xffffff80087a47a8 <LT8911EXB_init+0x868>
+ffffff80087a4474 WR reg=0xff val=0xd0
+ffffff80087a4480 cbz x0, 0xffffff80087a472c <LT8911EXB_init+0x7ec>
+ffffff80087a448c WR reg=0x00 val=0x00
+ffffff80087a449c cbz x0, 0xffffff80087a47b0 <LT8911EXB_init+0x870>
+ffffff80087a44a8 WR reg=0x02 val=0x08
+ffffff80087a44b4 cbz x0, 0xffffff80087a4730 <LT8911EXB_init+0x7f0>
+ffffff80087a44c0 WR reg=0x08 val=0x00
+ffffff80087a44d0 cbz x0, 0xffffff80087a47b8 <LT8911EXB_init+0x878>
+ffffff80087a44dc WR reg=0x0c val=0x80
+ffffff80087a44e8 cbz x0, 0xffffff80087a4738 <LT8911EXB_init+0x7f8>
+ffffff80087a44f4 WR reg=0x1c val=0x80
+ffffff80087a4504 cbz x0, 0xffffff80087a47c0 <LT8911EXB_init+0x880>
+ffffff80087a4510 WR reg=0x24 val=0x70
+ffffff80087a4520 cbz x0, 0xffffff80087a4740 <LT8911EXB_init+0x800>
+ffffff80087a452c WR reg=0x31 val=0x0a
+ffffff80087a453c cbz x0, 0xffffff80087a47c8 <LT8911EXB_init+0x888>
+ffffff80087a4548 WR reg=0x25 val=0x90
+ffffff80087a4558 cbz x0, 0xffffff80087a4748 <LT8911EXB_init+0x808>
+ffffff80087a4564 WR reg=0x2a val=0x3a
+ffffff80087a4574 cbz x0, 0xffffff80087a47d0 <LT8911EXB_init+0x890>
+ffffff80087a4580 WR reg=0x21 val=0x4f
+ffffff80087a4590 cbz x0, 0xffffff80087a4750 <LT8911EXB_init+0x810>
+ffffff80087a459c WR reg=0x22 val=0xff
+ffffff80087a45ac cbz x0, 0xffffff80087a47d8 <LT8911EXB_init+0x898>
+ffffff80087a45bc WR reg=0x0a val=0x02
+ffffff80087a45c8 cbz x0, 0xffffff80087a4758 <LT8911EXB_init+0x818>
+ffffff80087a45d4 WR reg=0x38 val=0x02
+ffffff80087a45e4 cbz x0, 0xffffff80087a47e0 <LT8911EXB_init+0x8a0>
+ffffff80087a45f0 WR reg=0x39 val=0x04
+ffffff80087a4600 cbz x0, 0xffffff80087a4760 <LT8911EXB_init+0x820>
+ffffff80087a460c WR reg=0x3a val=0x08
+ffffff80087a461c cbz x0, 0xffffff80087a47e8 <LT8911EXB_init+0x8a8>
+ffffff80087a4628 WR reg=0x3b val=0x10
+ffffff80087a4638 cbz x0, 0xffffff80087a4768 <LT8911EXB_init+0x828>
+ffffff80087a4644 WR reg=0x3f val=0x04
+ffffff80087a4654 cbz x0, 0xffffff80087a47f0 <LT8911EXB_init+0x8b0>
+ffffff80087a4660 WR reg=0x40 val=0x08
+ffffff80087a4670 cbz x0, 0xffffff80087a4770 <LT8911EXB_init+0x830>
+ffffff80087a467c WR reg=0x41 val=0x10
+ffffff80087a468c cbz x0, 0xffffff80087a47f8 <LT8911EXB_init+0x8b8>
+ffffff80087a4698 WR reg=0x42 val=0x60
+ffffff80087a46a4 cbz x0, 0xffffff80087a4778 <LT8911EXB_init+0x838>
+ffffff80087a46b0 WR reg=0x1e val=0x0a
+ffffff80087a46c0 cbz x0, 0xffffff80087a4800 <LT8911EXB_init+0x8c0>
+ffffff80087a46cc WR reg=0x23 val=0xf0
+ffffff80087a46dc cbz x0, 0xffffff80087a4800 <LT8911EXB_init+0x8c0>
+ffffff80087a46e8 WR reg=0x2b val=0x80
+ffffff80087a46f4 cbz x0, 0xffffff80087a4804 <LT8911EXB_init+0x8c4>
+ffffff80087a4700 WR reg=0x26 val=VAR(set@ffffff80087a46f0)
+ffffff80087a4704 b 0xffffff80087a4804 <LT8911EXB_init+0x8c4>
+ffffff80087a4708 LABEL
+ffffff80087a4710 LABEL
+ffffff80087a4718 LABEL
+ffffff80087a4720 LABEL
+ffffff80087a4724 LABEL
+ffffff80087a4728 LABEL
+ffffff80087a472c LABEL
+ffffff80087a4730 LABEL
+ffffff80087a4738 LABEL
+ffffff80087a4740 LABEL
+ffffff80087a4748 LABEL
+ffffff80087a4750 LABEL
+ffffff80087a4758 LABEL
+ffffff80087a4760 LABEL
+ffffff80087a4768 LABEL
+ffffff80087a4770 LABEL
+ffffff80087a4778 LABEL
+ffffff80087a477c b 0xffffff80087a47fc <LT8911EXB_init+0x8bc>
+ffffff80087a4780 LABEL
+ffffff80087a4788 LABEL
+ffffff80087a4790 LABEL
+ffffff80087a4798 LABEL
+ffffff80087a47a0 LABEL
+ffffff80087a47a8 LABEL
+ffffff80087a47b0 LABEL
+ffffff80087a47b8 LABEL
+ffffff80087a47c0 LABEL
+ffffff80087a47c8 LABEL
+ffffff80087a47d0 LABEL
+ffffff80087a47d8 LABEL
+ffffff80087a47e0 LABEL
+ffffff80087a47e8 LABEL
+ffffff80087a47f0 LABEL
+ffffff80087a47f8 LABEL
+ffffff80087a47fc LABEL
+ffffff80087a4800 LABEL
+ffffff80087a4804 LABEL
+ffffff80087a4804 CALL LT8911EXB_MIPI_Video_Timing x0=None x1=None w2=None
+ffffff80087a4814 cbz x0, 0xffffff80087a4900 <LT8911EXB_init+0x9c0>
+ffffff80087a4824 WR reg=0xff val=0x81
+ffffff80087a4834 cbz x0, 0xffffff80087a4910 <LT8911EXB_init+0x9d0>
+ffffff80087a4840 WR reg=0x03 val=0x7b
+ffffff80087a484c cbz x0, 0xffffff80087a4908 <LT8911EXB_init+0x9c8>
+ffffff80087a4858 WR reg=0x03 val=0xff
+ffffff80087a4868 cbz x0, 0xffffff80087a4918 <LT8911EXB_init+0x9d8>
+ffffff80087a4874 WR reg=0xff val=0x87
+ffffff80087a4884 cbz x0, 0xffffff80087a4920 <LT8911EXB_init+0x9e0>
+ffffff80087a4890 WR reg=0x19 val=0x31
+ffffff80087a48a0 cbz x0, 0xffffff80087a4920 <LT8911EXB_init+0x9e0>
+ffffff80087a48ac WR reg=0x1a val=0x1b
+ffffff80087a48b8 cbz x0, 0xffffff80087a4924 <LT8911EXB_init+0x9e4>
+ffffff80087a48c4 WR reg=0x1b val=0x00
+ffffff80087a48d0 cbz x0, 0xffffff80087a4924 <LT8911EXB_init+0x9e4>
+ffffff80087a48dc WR reg=0x1c val=0x00
+ffffff80087a48ec cbz x0, 0xffffff80087a492c <LT8911EXB_init+0x9ec>
+ffffff80087a48f8 WR reg=0xff val=0x82
+ffffff80087a48fc b 0xffffff80087a492c <LT8911EXB_init+0x9ec>
+ffffff80087a4900 LABEL
+ffffff80087a4908 LABEL
+ffffff80087a490c b 0xffffff80087a491c <LT8911EXB_init+0x9dc>
+ffffff80087a4910 LABEL
+ffffff80087a4918 LABEL
+ffffff80087a491c LABEL
+ffffff80087a4920 LABEL
+ffffff80087a4924 LABEL
+ffffff80087a492c LABEL
+ffffff80087a492c cmp w19, #0xc
+ffffff80087a4930 b.eq 0xffffff80087a494c <LT8911EXB_init+0xa0c>
+ffffff80087a493c cbz x0, 0xffffff80087a494c <LT8911EXB_init+0xa0c>
+ffffff80087a4948 WR reg=0x09 val=0x00
+ffffff80087a494c LABEL
+ffffff80087a4958 cbz x0, 0xffffff80087a4a98 <LT8911EXB_init+0xb58>
+ffffff80087a4964 WR reg=0x02 val=0x42
+ffffff80087a4970 cbz x0, 0xffffff80087a4ac0 <LT8911EXB_init+0xb80>
+ffffff80087a497c WR reg=0x03 val=0x00
+ffffff80087a498c cbz x0, 0xffffff80087a4aa0 <LT8911EXB_init+0xb60>
+ffffff80087a4998 WR reg=0x03 val=0x01
+ffffff80087a49a8 cbz x0, 0xffffff80087a4ac8 <LT8911EXB_init+0xb88>
+ffffff80087a49b4 WR reg=0x0a val=0x1b
+ffffff80087a49c4 cbz x0, 0xffffff80087a4aa8 <LT8911EXB_init+0xb68>
+ffffff80087a49d0 WR reg=0x04 val=0x2a
+ffffff80087a49e0 cbz x0, 0xffffff80087a4ad0 <LT8911EXB_init+0xb90>
+ffffff80087a49ec WR reg=0xff val=0x87
+ffffff80087a49fc cbz x0, 0xffffff80087a4ab0 <LT8911EXB_init+0xb70>
+ffffff80087a4a08 WR reg=0x0c val=0x10
+ffffff80087a4a18 cbz x0, 0xffffff80087a4ad8 <LT8911EXB_init+0xb98>
+ffffff80087a4a24 WR reg=0xff val=0x81
+ffffff80087a4a34 cbz x0, 0xffffff80087a4ab8 <LT8911EXB_init+0xb78>
+ffffff80087a4a40 WR reg=0x09 val=0xfc
+ffffff80087a4a50 cbz x0, 0xffffff80087a4ae0 <LT8911EXB_init+0xba0>
+ffffff80087a4a5c WR reg=0x09 val=0xfd
+ffffff80087a4a68 cbz x0, 0xffffff80087a4ae0 <LT8911EXB_init+0xba0>
+ffffff80087a4a74 WR reg=0xff val=0x87
+ffffff80087a4a84 cbz x0, 0xffffff80087a4ae8 <LT8911EXB_init+0xba8>
+ffffff80087a4a90 WR reg=0x0c val=0x11
+ffffff80087a4a94 b 0xffffff80087a4ae8 <LT8911EXB_init+0xba8>
+ffffff80087a4a98 LABEL
+ffffff80087a4aa0 LABEL
+ffffff80087a4aa8 LABEL
+ffffff80087a4ab0 LABEL
+ffffff80087a4ab8 LABEL
+ffffff80087a4abc b 0xffffff80087a4adc <LT8911EXB_init+0xb9c>
+ffffff80087a4ac0 LABEL
+ffffff80087a4ac8 LABEL
+ffffff80087a4ad0 LABEL
+ffffff80087a4ad8 LABEL
+ffffff80087a4adc LABEL
+ffffff80087a4ae0 LABEL
+ffffff80087a4ae8 LABEL
+ffffff80087a4ae8 cmp w19, #0xc
+ffffff80087a4aec b.eq 0xffffff80087a4bb0 <LT8911EXB_init+0xc70>
+ffffff80087a4afc cbz x0, 0xffffff80087a4b98 <LT8911EXB_init+0xc58>
+ffffff80087a4b08 WR reg=0xff val=0x87
+ffffff80087a4b18 cbz x0, 0xffffff80087a4ba0 <LT8911EXB_init+0xc60>
+ffffff80087a4b24 WR reg=0x13 val=0x83
+ffffff80087a4b34 cbz x0, 0xffffff80087a4ba0 <LT8911EXB_init+0xc60>
+ffffff80087a4b40 WR reg=0x14 val=0x41
+ffffff80087a4b50 cbz x0, 0xffffff80087a4ba8 <LT8911EXB_init+0xc68>
+ffffff80087a4b5c WR reg=0x16 val=0x0a
+ffffff80087a4b68 cbz x0, 0xffffff80087a4ba8 <LT8911EXB_init+0xc68>
+ffffff80087a4b74 WR reg=0x18 val=0x0a
+ffffff80087a4b84 cbz x0, 0xffffff80087a4bb0 <LT8911EXB_init+0xc70>
+ffffff80087a4b90 WR reg=0x19 val=0x33
+ffffff80087a4b94 b 0xffffff80087a4bb0 <LT8911EXB_init+0xc70>
+ffffff80087a4b98 LABEL
+ffffff80087a4ba0 LABEL
+ffffff80087a4ba8 LABEL
+ffffff80087a4bb0 LABEL
+ffffff80087a4bc0 cbz x0, 0xffffff80087a4bd0 <LT8911EXB_init+0xc90>
+ffffff80087a4bcc WR reg=0xff val=0x87
+ffffff80087a4bd0 LABEL
+ffffff80087a4bf4 LABEL
+ffffff80087a4bf8 msleep w0=None w1=None
+ffffff80087a4c00 cbz x8, 0xffffff80087a4c74 <LT8911EXB_init+0xd34>
+ffffff80087a4c08 cbz w9, 0xffffff80087a4c64 <LT8911EXB_init+0xd24>
+ffffff80087a4c4c RD reg=0x37
+ffffff80087a4c50 tbnz w0, #0x1f, 0xffffff80087a4c58 <LT8911EXB_init+0xd18>
+ffffff80087a4c58 LABEL
+ffffff80087a4c58 cmp w0, #0x1
+ffffff80087a4c5c b.ge 0xffffff80087a4c70 <LT8911EXB_init+0xd30>
+ffffff80087a4c60 b 0xffffff80087a4c74 <LT8911EXB_init+0xd34>
+ffffff80087a4c64 LABEL
+ffffff80087a4c68 cmp w0, #0x1
+ffffff80087a4c6c b.lt 0xffffff80087a4c74 <LT8911EXB_init+0xd34>
+ffffff80087a4c70 LABEL
+ffffff80087a4c70 tbnz w0, #0x1, 0xffffff80087a4d4c <LT8911EXB_init+0xe0c>
+ffffff80087a4c74 LABEL
+ffffff80087a4c78 printk None x1=None
+ffffff80087a4c88 cbz x0, 0xffffff80087a4d20 <LT8911EXB_init+0xde0>
+ffffff80087a4c98 WR reg=0xff val=0x81
+ffffff80087a4ca8 cbz x0, 0xffffff80087a4d2c <LT8911EXB_init+0xdec>
+ffffff80087a4cb4 WR reg=None val=0xfc
+ffffff80087a4cc0 cbz x0, 0xffffff80087a4d24 <LT8911EXB_init+0xde4>
+ffffff80087a4ccc WR reg=None val=VAR(set@ffffff80087a4cbc)
+ffffff80087a4cdc cbz x0, 0xffffff80087a4d34 <LT8911EXB_init+0xdf4>
+ffffff80087a4ce8 WR reg=0xff val=0x87
+ffffff80087a4cf4 cbz x0, 0xffffff80087a4d34 <LT8911EXB_init+0xdf4>
+ffffff80087a4d00 WR reg=0x0c val=VAR(set@ffffff80087a4cf0)
+ffffff80087a4d0c cbz x0, 0xffffff80087a4d38 <LT8911EXB_init+0xdf8>
+ffffff80087a4d18 WR reg=0x0c val=VAR(set@ffffff80087a4d08)
+ffffff80087a4d1c b 0xffffff80087a4d38 <LT8911EXB_init+0xdf8>
+ffffff80087a4d20 LABEL
+ffffff80087a4d24 LABEL
+ffffff80087a4d28 b 0xffffff80087a4d34 <LT8911EXB_init+0xdf4>
+ffffff80087a4d2c LABEL
+ffffff80087a4d34 LABEL
+ffffff80087a4d38 LABEL
+ffffff80087a4d3c op and w8, w25, #0xff
+ffffff80087a4d40 cmp w8, #0x5
+ffffff80087a4d44 b.ne 0xffffff80087a4bf4 <LT8911EXB_init+0xcb4>
+ffffff80087a4d48 b 0xffffff80087a4e00 <LT8911EXB_init+0xec0>
+ffffff80087a4d4c LABEL
+ffffff80087a4d54 printk '\x013\r\nLT8911 tx pll locked' x1=None
+ffffff80087a4d64 cbz x0, 0xffffff80087a4de8 <LT8911EXB_init+0xea8>
+ffffff80087a4d74 WR reg=0xff val=0x87
+ffffff80087a4d84 cbz x0, 0xffffff80087a4df4 <LT8911EXB_init+0xeb4>
+ffffff80087a4d90 WR reg=0x1a val=0x36
+ffffff80087a4da0 cbz x0, 0xffffff80087a4df8 <LT8911EXB_init+0xeb8>
+ffffff80087a4dac WR reg=0xff val=0x82
+ffffff80087a4db8 cbz x0, 0xffffff80087a4df8 <LT8911EXB_init+0xeb8>
+ffffff80087a4dc4 WR reg=0x0a val=0x36
+ffffff80087a4dd4 cbz x0, 0xffffff80087a4e00 <LT8911EXB_init+0xec0>
+ffffff80087a4de0 WR reg=0x04 val=0x3a
+ffffff80087a4de4 b 0xffffff80087a4e00 <LT8911EXB_init+0xec0>
+ffffff80087a4de8 LABEL
+ffffff80087a4df0 b 0xffffff80087a4df8 <LT8911EXB_init+0xeb8>
+ffffff80087a4df4 LABEL
+ffffff80087a4df8 LABEL
+ffffff80087a4e00 LABEL
+ffffff80087a4e0c cbz x0, 0xffffff80087a5024 <LT8911EXB_init+0x10e4>
+ffffff80087a4e1c WR reg=0xff val=0x81
+ffffff80087a4e2c cbz x0, 0xffffff80087a5068 <LT8911EXB_init+0x1128>
+ffffff80087a4e38 WR reg=0x07 val=0xfe
+ffffff80087a4e44 cbz x0, 0xffffff80087a502c <LT8911EXB_init+0x10ec>
+ffffff80087a4e50 WR reg=0x07 val=0xff
+ffffff80087a4e60 cbz x0, 0xffffff80087a5070 <LT8911EXB_init+0x1130>
+ffffff80087a4e6c WR reg=0x0a val=0xfc
+ffffff80087a4e7c cbz x0, 0xffffff80087a5034 <LT8911EXB_init+0x10f4>
+ffffff80087a4e88 WR reg=0x0a val=0xfe
+ffffff80087a4e98 cbz x0, 0xffffff80087a5078 <LT8911EXB_init+0x1138>
+ffffff80087a4ea4 WR reg=0xff val=0x82
+ffffff80087a4eb0 cbz x0, 0xffffff80087a5038 <LT8911EXB_init+0x10f8>
+ffffff80087a4ebc WR reg=0x11 val=0x00
+ffffff80087a4ecc cbz x0, 0xffffff80087a5080 <LT8911EXB_init+0x1140>
+ffffff80087a4ed8 WR reg=0x13 val=0x10
+ffffff80087a4ee8 cbz x0, 0xffffff80087a5040 <LT8911EXB_init+0x1100>
+ffffff80087a4ef4 WR reg=0x14 val=0x0c
+ffffff80087a4f04 cbz x0, 0xffffff80087a5088 <LT8911EXB_init+0x1148>
+ffffff80087a4f10 WR reg=0x14 val=0x08
+ffffff80087a4f20 cbz x0, 0xffffff80087a5048 <LT8911EXB_init+0x1108>
+ffffff80087a4f2c WR reg=0x13 val=0x20
+ffffff80087a4f38 cbz x0, 0xffffff80087a5090 <LT8911EXB_init+0x1150>
+ffffff80087a4f44 WR reg=0xff val=0x82
+ffffff80087a4f54 cbz x0, 0xffffff80087a5050 <LT8911EXB_init+0x1110>
+ffffff80087a4f60 WR reg=0x0e val=0x35
+ffffff80087a4f70 cbz x0, 0xffffff80087a5098 <LT8911EXB_init+0x1158>
+ffffff80087a4f7c WR reg=0xff val=0xa8
+ffffff80087a4f8c cbz x0, 0xffffff80087a5058 <LT8911EXB_init+0x1118>
+ffffff80087a4f98 WR reg=0x27 val=0x10
+ffffff80087a4fa4 cbz x0, 0xffffff80087a50a0 <LT8911EXB_init+0x1160>
+ffffff80087a4fb0 WR reg=0x17 val=0x10
+ffffff80087a4fc0 cbz x0, 0xffffff80087a50e4 <LT8911EXB_init+0x11a4>
+ffffff80087a4fcc WR reg=0x18 val=0x20
+ffffff80087a4fdc cbz x0, 0xffffff80087a50a8 <LT8911EXB_init+0x1168>
+ffffff80087a4fe8 WR reg=0xff val=0xa0
+ffffff80087a4ff4 cbz x0, 0xffffff80087a50a8 <LT8911EXB_init+0x1168>
+ffffff80087a5000 WR reg=0x00 val=0x00
+ffffff80087a5010 cbz x0, 0xffffff80087a50b0 <LT8911EXB_init+0x1170>
+ffffff80087a501c WR reg=0x01 val=0x80
+ffffff80087a5020 b 0xffffff80087a50b0 <LT8911EXB_init+0x1170>
+ffffff80087a5024 LABEL
+ffffff80087a502c LABEL
+ffffff80087a5034 LABEL
+ffffff80087a5038 LABEL
+ffffff80087a5040 LABEL
+ffffff80087a5048 LABEL
+ffffff80087a5050 LABEL
+ffffff80087a5058 LABEL
+ffffff80087a5064 b 0xffffff80087a50a8 <LT8911EXB_init+0x1168>
+ffffff80087a5068 LABEL
+ffffff80087a5070 LABEL
+ffffff80087a5078 LABEL
+ffffff80087a5080 LABEL
+ffffff80087a5088 LABEL
+ffffff80087a5090 LABEL
+ffffff80087a5098 LABEL
+ffffff80087a50a0 LABEL
+ffffff80087a50a8 LABEL
+ffffff80087a50b0 LABEL
+ffffff80087a50bc cmp x9, x8
+ffffff80087a50c0 b.ne 0xffffff80087a50ec <LT8911EXB_init+0x11ac>
+ffffff80087a50c4 op ldp x20, x19, [sp, #0x80]
+ffffff80087a50c8 op ldp x22, x21, [sp, #0x70]
+ffffff80087a50cc op ldp x24, x23, [sp, #0x60]
+ffffff80087a50d0 op ldp x26, x25, [sp, #0x50]
+ffffff80087a50d4 op ldp x28, x27, [sp, #0x40]
+ffffff80087a50d8 op ldp x29, x30, [sp, #0x30]
+ffffff80087a50e0 ret 
+ffffff80087a50e4 LABEL
+ffffff80087a50e8 b 0xffffff80087a50a8 <LT8911EXB_init+0x1168>
+ffffff80087a50ec LABEL
+ffffff80087a50ec CALL __stack_chk_fail x0=None x1=None w2=None
+== LT8911EXB_video_check
+ffffff80087a5118 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a5120 cbz x0, 0xffffff80087a5184 <LT8911EXB_video_check+0x94>
+ffffff80087a512c WR reg=0xff val=0x85
+ffffff80087a5130 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a5138 cbz x0, 0xffffff80087a518c <LT8911EXB_video_check+0x9c>
+ffffff80087a5144 WR reg=0x1d val=0x00
+ffffff80087a5148 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a5154 cbz x0, 0xffffff80087a518c <LT8911EXB_video_check+0x9c>
+ffffff80087a5160 WR reg=0x40 val=0xf7
+ffffff80087a5164 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a5170 cbz x0, 0xffffff80087a5194 <LT8911EXB_video_check+0xa4>
+ffffff80087a517c WR reg=0x41 val=0x30
+ffffff80087a5180 b 0xffffff80087a5194 <LT8911EXB_video_check+0xa4>
+ffffff80087a5184 LABEL
+ffffff80087a518c LABEL
+ffffff80087a5194 LABEL
+ffffff80087a519c cbz w8, 0xffffff80087a522c <LT8911EXB_video_check+0x13c>
+ffffff80087a51ac cbz x0, 0xffffff80087a51bc <LT8911EXB_video_check+0xcc>
+ffffff80087a51b0 LABEL
+ffffff80087a51b8 WR reg=0xa1 val=0x82
+ffffff80087a51bc LABEL
+ffffff80087a51c8 cbz x0, 0xffffff80087a5240 <LT8911EXB_video_check+0x150>
+ffffff80087a51d4 WR reg=0xff val=0x81
+ffffff80087a51e4 cbz x0, 0xffffff80087a5248 <LT8911EXB_video_check+0x158>
+ffffff80087a51f0 WR reg=0x09 val=0x7d
+ffffff80087a5200 cbz x0, 0xffffff80087a5248 <LT8911EXB_video_check+0x158>
+ffffff80087a520c WR reg=0x09 val=0xfd
+ffffff80087a5218 cbz x0, 0xffffff80087a524c <LT8911EXB_video_check+0x15c>
+ffffff80087a5224 WR reg=0xff val=VAR(set@ffffff80087a5214)
+ffffff80087a5228 b 0xffffff80087a524c <LT8911EXB_video_check+0x15c>
+ffffff80087a522c LABEL
+ffffff80087a5238 cbnz x0, 0xffffff80087a51b0 <LT8911EXB_video_check+0xc0>
+ffffff80087a523c b 0xffffff80087a51bc <LT8911EXB_video_check+0xcc>
+ffffff80087a5240 LABEL
+ffffff80087a5248 LABEL
+ffffff80087a524c LABEL
+ffffff80087a5250 msleep w0=200 w1=None
+ffffff80087a525c cbz x8, 0xffffff80087a5338 <LT8911EXB_video_check+0x248>
+ffffff80087a5260 LOAD w9 <- [ffffff800a0d6bd4]
+ffffff80087a5264 cbz w9, 0xffffff80087a52c0 <LT8911EXB_video_check+0x1d0>
+ffffff80087a52a8 RD reg=0x50
+ffffff80087a52ac tbnz w0, #0x1f, 0xffffff80087a52b4 <LT8911EXB_video_check+0x1c4>
+ffffff80087a52b4 LABEL
+ffffff80087a52b4 cmp w0, #0x1
+ffffff80087a52b8 b.ge 0xffffff80087a52cc <LT8911EXB_video_check+0x1dc>
+ffffff80087a52bc b 0xffffff80087a5338 <LT8911EXB_video_check+0x248>
+ffffff80087a52c0 LABEL
+ffffff80087a52c4 cmp w0, #0x1
+ffffff80087a52c8 b.lt 0xffffff80087a5338 <LT8911EXB_video_check+0x248>
+ffffff80087a52cc LABEL
+ffffff80087a52cc op and w8, w0, #0xff
+ffffff80087a52d0 cmp w8, #0x3
+ffffff80087a52d4 b.ne 0xffffff80087a5338 <LT8911EXB_video_check+0x248>
+ffffff80087a52dc cbz x8, 0xffffff80087a541c <LT8911EXB_video_check+0x32c>
+ffffff80087a52e4 cbz w9, 0xffffff80087a5424 <LT8911EXB_video_check+0x334>
+ffffff80087a5328 RD reg=0x4d
+ffffff80087a532c tbnz w0, #0x1f, 0xffffff80087a5428 <LT8911EXB_video_check+0x338>
+ffffff80087a5334 b 0xffffff80087a5428 <LT8911EXB_video_check+0x338>
+ffffff80087a5338 LABEL
+ffffff80087a5340 printk '\x013\r\nvideo check: mipi clk unstable' x1=None
+ffffff80087a5348 cbz x8, 0xffffff80087a5538 <LT8911EXB_video_check+0x448>
+ffffff80087a534c LABEL
+ffffff80087a5350 cbz w9, 0xffffff80087a53a4 <LT8911EXB_video_check+0x2b4>
+ffffff80087a5394 RD reg=0x76
+ffffff80087a5398 tbnz w0, #0x1f, 0xffffff80087a53a8 <LT8911EXB_video_check+0x2b8>
+ffffff80087a53a0 b 0xffffff80087a53a8 <LT8911EXB_video_check+0x2b8>
+ffffff80087a53a4 LABEL
+ffffff80087a53a8 LABEL
+ffffff80087a53ac op bic w9, w0, w0, asr #31
+ffffff80087a53b0 op ubfiz w19, w9, #8, #8
+ffffff80087a53b4 cbz x8, 0xffffff80087a553c <LT8911EXB_video_check+0x44c>
+ffffff80087a53bc cbz w9, 0xffffff80087a5410 <LT8911EXB_video_check+0x320>
+ffffff80087a5400 RD reg=0x77
+ffffff80087a5404 tbnz w0, #0x1f, 0xffffff80087a5414 <LT8911EXB_video_check+0x324>
+ffffff80087a540c b 0xffffff80087a5414 <LT8911EXB_video_check+0x324>
+ffffff80087a5410 LABEL
+ffffff80087a5414 LABEL
+ffffff80087a5414 op bic w8, w0, w0, asr #31
+ffffff80087a5418 b 0xffffff80087a553c <LT8911EXB_video_check+0x44c>
+ffffff80087a541c LABEL
+ffffff80087a5420 b 0xffffff80087a548c <LT8911EXB_video_check+0x39c>
+ffffff80087a5424 LABEL
+ffffff80087a5428 LABEL
+ffffff80087a542c op bic w19, w0, w0, asr #31
+ffffff80087a5430 cbz x8, 0xffffff80087a548c <LT8911EXB_video_check+0x39c>
+ffffff80087a5438 cbz w9, 0xffffff80087a5498 <LT8911EXB_video_check+0x3a8>
+ffffff80087a547c RD reg=0x4e
+ffffff80087a5480 tbnz w0, #0x1f, 0xffffff80087a549c <LT8911EXB_video_check+0x3ac>
+ffffff80087a5488 b 0xffffff80087a549c <LT8911EXB_video_check+0x3ac>
+ffffff80087a548c LABEL
+ffffff80087a5490 op ubfiz w19, w19, #16, #8
+ffffff80087a5494 b 0xffffff80087a5510 <LT8911EXB_video_check+0x420>
+ffffff80087a5498 LABEL
+ffffff80087a549c LABEL
+ffffff80087a549c op bic w9, w0, w0, asr #31
+ffffff80087a54a4 op ubfiz w19, w19, #16, #8
+ffffff80087a54a8 op bfi w19, w9, #8, #8
+ffffff80087a54ac cbz x8, 0xffffff80087a5510 <LT8911EXB_video_check+0x420>
+ffffff80087a54b4 cbz w9, 0xffffff80087a5508 <LT8911EXB_video_check+0x418>
+ffffff80087a54f8 RD reg=0x4f
+ffffff80087a54fc tbnz w0, #0x1f, 0xffffff80087a550c <LT8911EXB_video_check+0x41c>
+ffffff80087a5504 b 0xffffff80087a550c <LT8911EXB_video_check+0x41c>
+ffffff80087a5508 LABEL
+ffffff80087a550c LABEL
+ffffff80087a550c op bic w8, w0, w0, asr #31
+ffffff80087a5510 LABEL
+ffffff80087a5514 op orr w19, w19, w8
+ffffff80087a551c printk '\x013\r\nvideo check: mipi byteclk =  ' x1=None
+ffffff80087a552c printk '\x013%d' x1=None
+ffffff80087a5534 cbnz x8, 0xffffff80087a534c <LT8911EXB_video_check+0x25c>
+ffffff80087a5538 LABEL
+ffffff80087a553c LABEL
+ffffff80087a5540 op orr w19, w8, w19
+ffffff80087a5548 printk '\x013\r\nvideo check: Vtotal =  ' x1=None
+ffffff80087a5558 printk '\x013%d' x1=None
+ffffff80087a5568 cbz x0, 0xffffff80087a55d8 <LT8911EXB_video_check+0x4e8>
+ffffff80087a5574 WR reg=0xff val=0xd0
+ffffff80087a557c cbz x8, 0xffffff80087a55e4 <LT8911EXB_video_check+0x4f4>
+ffffff80087a5584 cbz w9, 0xffffff80087a55ec <LT8911EXB_video_check+0x4fc>
+ffffff80087a55c8 RD reg=0x82
+ffffff80087a55cc tbnz w0, #0x1f, 0xffffff80087a55f0 <LT8911EXB_video_check+0x500>
+ffffff80087a55d4 b 0xffffff80087a55f0 <LT8911EXB_video_check+0x500>
+ffffff80087a55d8 LABEL
+ffffff80087a55e0 b 0xffffff80087a5660 <LT8911EXB_video_check+0x570>
+ffffff80087a55e4 LABEL
+ffffff80087a55e8 b 0xffffff80087a5660 <LT8911EXB_video_check+0x570>
+ffffff80087a55ec LABEL
+ffffff80087a55f0 LABEL
+ffffff80087a55f4 op bic w9, w0, w0, asr #31
+ffffff80087a55f8 op ubfiz w19, w9, #8, #8
+ffffff80087a55fc cbz x8, 0xffffff80087a5660 <LT8911EXB_video_check+0x570>
+ffffff80087a5604 cbz w9, 0xffffff80087a5658 <LT8911EXB_video_check+0x568>
+ffffff80087a5648 RD reg=0x83
+ffffff80087a564c tbnz w0, #0x1f, 0xffffff80087a565c <LT8911EXB_video_check+0x56c>
+ffffff80087a5654 b 0xffffff80087a565c <LT8911EXB_video_check+0x56c>
+ffffff80087a5658 LABEL
+ffffff80087a565c LABEL
+ffffff80087a565c op bic w8, w0, w0, asr #31
+ffffff80087a5660 LABEL
+ffffff80087a5664 op orr w8, w8, w19
+ffffff80087a5674 op umull x8, w8, w9
+ffffff80087a5678 op lsr x19, x8, #33
+ffffff80087a567c printk '\x013\r\nvideo check: Hact(word counter) =  ' x1=None
+ffffff80087a568c printk '\x013%d' x1=None
+ffffff80087a5694 cbz x8, 0xffffff80087a56ec <LT8911EXB_video_check+0x5fc>
+ffffff80087a569c cbz w9, 0xffffff80087a56f4 <LT8911EXB_video_check+0x604>
+ffffff80087a56dc RD reg=VAR
+ffffff80087a56e0 tbnz w0, #0x1f, 0xffffff80087a56f8 <LT8911EXB_video_check+0x608>
+ffffff80087a56e8 b 0xffffff80087a56f8 <LT8911EXB_video_check+0x608>
+ffffff80087a56ec LABEL
+ffffff80087a56f0 b 0xffffff80087a5768 <LT8911EXB_video_check+0x678>
+ffffff80087a56f4 LABEL
+ffffff80087a56f8 LABEL
+ffffff80087a56fc op bic w9, w0, w0, asr #31
+ffffff80087a5700 op ubfiz w19, w9, #8, #8
+ffffff80087a5704 cbz x8, 0xffffff80087a5768 <LT8911EXB_video_check+0x678>
+ffffff80087a570c cbz w9, 0xffffff80087a5760 <LT8911EXB_video_check+0x670>
+ffffff80087a5750 RD reg=0x86
+ffffff80087a5754 tbnz w0, #0x1f, 0xffffff80087a5764 <LT8911EXB_video_check+0x674>
+ffffff80087a575c b 0xffffff80087a5764 <LT8911EXB_video_check+0x674>
+ffffff80087a5760 LABEL
+ffffff80087a5764 LABEL
+ffffff80087a5764 op bic w8, w0, w0, asr #31
+ffffff80087a5768 LABEL
+ffffff80087a576c op orr w19, w8, w19
+ffffff80087a5774 printk '\x013\r\nvideo check: Vact =  ' x1=None
+ffffff80087a5784 printk '\x013%d' x1=None
+ffffff80087a5794 cmp x9, x8
+ffffff80087a5798 b.ne 0xffffff80087a57b0 <LT8911EXB_video_check+0x6c0>
+ffffff80087a579c op ldp x20, x19, [sp, #0x50]
+ffffff80087a57a0 op ldp x22, x21, [sp, #0x40]
+ffffff80087a57a4 op ldp x29, x30, [sp, #0x30]
+ffffff80087a57ac ret 
+ffffff80087a57b0 LABEL
+ffffff80087a57b0 CALL __stack_chk_fail x0=None x1=None w2=None
+== DpcdWrite
+ffffff80087a57e8 LOAD x8 <- [ffffff800a2b0cb8]
+ffffff80087a57f0 cbz x8, 0xffffff80087a580c <DpcdWrite+0x54>
+ffffff80087a5800 WR reg=0xff val=0xa6
+ffffff80087a5804 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a5808 b 0xffffff80087a5810 <DpcdWrite+0x58>
+ffffff80087a580c LABEL
+ffffff80087a5810 LABEL
+ffffff80087a5814 op bfxil w8, w20, #16, #4
+ffffff80087a581c cbz x0, 0xffffff80087a5830 <DpcdWrite+0x78>
+ffffff80087a5828 WR reg=0x2b val=VAR(set@ffffff80087a5818)
+ffffff80087a5830 LABEL
+ffffff80087a5830 op lsr w8, w20, #8
+ffffff80087a5838 cbz x0, 0xffffff80087a58ac <DpcdWrite+0xf4>
+ffffff80087a5844 WR reg=0x2b val=VAR(set@ffffff80087a5834)
+ffffff80087a5850 cbz x0, 0xffffff80087a58b4 <DpcdWrite+0xfc>
+ffffff80087a585c WR reg=0x2b val=VAR(set@ffffff80087a584c)
+ffffff80087a5868 cbz x0, 0xffffff80087a58b8 <DpcdWrite+0x100>
+ffffff80087a5874 WR reg=0x2b val=0x00
+ffffff80087a5880 cbz x0, 0xffffff80087a58b8 <DpcdWrite+0x100>
+ffffff80087a588c WR reg=0x2b val=VAR(set@ffffff80087a587c)
+ffffff80087a5898 cbz x0, 0xffffff80087a58bc <DpcdWrite+0x104>
+ffffff80087a58a4 WR reg=0x2c val=0x00
+ffffff80087a58a8 b 0xffffff80087a58bc <DpcdWrite+0x104>
+ffffff80087a58ac LABEL
+ffffff80087a58b0 b 0xffffff80087a58b8 <DpcdWrite+0x100>
+ffffff80087a58b4 LABEL
+ffffff80087a58b8 LABEL
+ffffff80087a58bc LABEL
+ffffff80087a58c0 msleep w0=20 w1=None
+ffffff80087a58c8 cbz x8, 0xffffff80087a591c <DpcdWrite+0x164>
+ffffff80087a58d4 cbz w9, 0xffffff80087a591c <DpcdWrite+0x164>
+ffffff80087a5918 RD reg=0x25
+ffffff80087a591c LABEL
+ffffff80087a5928 cmp x9, x8
+ffffff80087a592c b.ne 0xffffff80087a5944 <DpcdWrite+0x18c>
+ffffff80087a5930 op ldp x20, x19, [sp, #0x50]
+ffffff80087a5938 op ldp x29, x30, [sp, #0x30]
+ffffff80087a5940 ret 
+ffffff80087a5944 LABEL
+ffffff80087a5944 CALL __stack_chk_fail x0=None x1=None w2=None
+== DpcdRead
+ffffff80087a5974 LOAD x8 <- [ffffff800a2b0cb8]
+ffffff80087a597c cbz x8, 0xffffff80087a5a04 <DpcdRead+0xbc>
+ffffff80087a598c WR reg=0xff val=0xac
+ffffff80087a5990 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a599c cbz x0, 0xffffff80087a5a0c <DpcdRead+0xc4>
+ffffff80087a59a8 WR reg=0x00 val=0x20
+ffffff80087a59ac LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a59b8 cbz x0, 0xffffff80087a5a14 <DpcdRead+0xcc>
+ffffff80087a59c4 WR reg=0xff val=0xa6
+ffffff80087a59c8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a59d4 cbz x0, 0xffffff80087a5a14 <DpcdRead+0xcc>
+ffffff80087a59e0 WR reg=0x2a val=0x01
+ffffff80087a59e4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a59ec cbz x0, 0xffffff80087a5a20 <DpcdRead+0xd8>
+ffffff80087a59f8 WR reg=0xff val=0xa6
+ffffff80087a59fc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a5a00 b 0xffffff80087a5a20 <DpcdRead+0xd8>
+ffffff80087a5a04 LABEL
+ffffff80087a5a08 b 0xffffff80087a5a10 <DpcdRead+0xc8>
+ffffff80087a5a0c LABEL
+ffffff80087a5a10 LABEL
+ffffff80087a5a14 LABEL
+ffffff80087a5a20 LABEL
+ffffff80087a5a24 op bfxil w8, w19, #16, #4
+ffffff80087a5a2c cbz x0, 0xffffff80087a5a40 <DpcdRead+0xf8>
+ffffff80087a5a38 WR reg=0x2b val=VAR(set@ffffff80087a5a28)
+ffffff80087a5a40 LABEL
+ffffff80087a5a40 op lsr w8, w19, #8
+ffffff80087a5a48 cbz x0, 0xffffff80087a5aa4 <DpcdRead+0x15c>
+ffffff80087a5a54 WR reg=0x2b val=VAR(set@ffffff80087a5a44)
+ffffff80087a5a60 cbz x0, 0xffffff80087a5aa8 <DpcdRead+0x160>
+ffffff80087a5a6c WR reg=0x2b val=VAR(set@ffffff80087a5a5c)
+ffffff80087a5a78 cbz x0, 0xffffff80087a5aa8 <DpcdRead+0x160>
+ffffff80087a5a84 WR reg=0x2b val=0x00
+ffffff80087a5a90 cbz x0, 0xffffff80087a5aac <DpcdRead+0x164>
+ffffff80087a5a9c WR reg=0x2c val=0x00
+ffffff80087a5aa0 b 0xffffff80087a5aac <DpcdRead+0x164>
+ffffff80087a5aa4 LABEL
+ffffff80087a5aa8 LABEL
+ffffff80087a5aac LABEL
+ffffff80087a5ab0 msleep w0=50 w1=None
+ffffff80087a5ab8 cbz x8, 0xffffff80087a5b18 <DpcdRead+0x1d0>
+ffffff80087a5ac0 LOAD w9 <- [ffffff800a0d6bd4]
+ffffff80087a5ac4 cbz w9, 0xffffff80087a5b24 <DpcdRead+0x1dc>
+ffffff80087a5b08 RD reg=0x25
+ffffff80087a5b0c tbnz w0, #0x1f, 0xffffff80087a5b2c <DpcdRead+0x1e4>
+ffffff80087a5b14 b 0xffffff80087a5b30 <DpcdRead+0x1e8>
+ffffff80087a5b18 LABEL
+ffffff80087a5b20 b 0xffffff80087a5c30 <DpcdRead+0x2e8>
+ffffff80087a5b24 LABEL
+ffffff80087a5b28 b 0xffffff80087a5b30 <DpcdRead+0x1e8>
+ffffff80087a5b2c LABEL
+ffffff80087a5b30 LABEL
+ffffff80087a5b34 cmp w8, #0x1
+ffffff80087a5b38 b.lt 0xffffff80087a5ba4 <DpcdRead+0x25c>
+ffffff80087a5b3c op and w8, w8, #0xf
+ffffff80087a5b40 cmp w8, #0xc
+ffffff80087a5b44 b.ne 0xffffff80087a5ba4 <DpcdRead+0x25c>
+ffffff80087a5b48 cbz x0, 0xffffff80087a5c44 <DpcdRead+0x2fc>
+ffffff80087a5b50 cbz w8, 0xffffff80087a5c74 <DpcdRead+0x32c>
+ffffff80087a5b94 RD reg=0x39
+ffffff80087a5b98 tbnz w0, #0x1f, 0xffffff80087a5c7c <DpcdRead+0x334>
+ffffff80087a5ba0 b 0xffffff80087a5c80 <DpcdRead+0x338>
+ffffff80087a5ba4 LABEL
+ffffff80087a5bac cbz x0, 0xffffff80087a5c30 <DpcdRead+0x2e8>
+ffffff80087a5bbc WR reg=0xff val=0x81
+ffffff80087a5bcc cbz x0, 0xffffff80087a5c6c <DpcdRead+0x324>
+ffffff80087a5bd8 WR reg=0x07 val=0xfe
+ffffff80087a5be4 cbz x0, 0xffffff80087a5c38 <DpcdRead+0x2f0>
+ffffff80087a5bf0 WR reg=0x07 val=0xff
+ffffff80087a5c00 cbz x0, 0xffffff80087a5c38 <DpcdRead+0x2f0>
+ffffff80087a5c0c WR reg=0x0a val=0xfc
+ffffff80087a5c1c cbz x0, 0xffffff80087a5c40 <DpcdRead+0x2f8>
+ffffff80087a5c28 WR reg=0x0a val=0xfe
+ffffff80087a5c2c b 0xffffff80087a5c40 <DpcdRead+0x2f8>
+ffffff80087a5c30 LABEL
+ffffff80087a5c34 LABEL
+ffffff80087a5c38 LABEL
+ffffff80087a5c40 LABEL
+ffffff80087a5c44 LABEL
+ffffff80087a5c50 cmp x9, x8
+ffffff80087a5c54 b.ne 0xffffff80087a5d5c <DpcdRead+0x414>
+ffffff80087a5c58 op ldp x20, x19, [sp, #0x50]
+ffffff80087a5c60 op ldp x29, x30, [sp, #0x30]
+ffffff80087a5c68 ret 
+ffffff80087a5c6c LABEL
+ffffff80087a5c70 b 0xffffff80087a5c34 <DpcdRead+0x2ec>
+ffffff80087a5c74 LABEL
+ffffff80087a5c78 b 0xffffff80087a5c80 <DpcdRead+0x338>
+ffffff80087a5c7c LABEL
+ffffff80087a5c80 LABEL
+ffffff80087a5c84 cmp w8, #0x1
+ffffff80087a5c88 b.lt 0xffffff80087a5c44 <DpcdRead+0x2fc>
+ffffff80087a5c8c op and w8, w8, #0xff
+ffffff80087a5c90 cmp w8, #0x22
+ffffff80087a5c94 b.ne 0xffffff80087a5c44 <DpcdRead+0x2fc>
+ffffff80087a5c9c cbz x8, 0xffffff80087a5c40 <DpcdRead+0x2f8>
+ffffff80087a5ca4 cbz w9, 0xffffff80087a5cf0 <DpcdRead+0x3a8>
+ffffff80087a5ce8 RD reg=0x2b
+ffffff80087a5cf0 LABEL
+ffffff80087a5cf0 cbz x8, 0xffffff80087a5c40 <DpcdRead+0x2f8>
+ffffff80087a5cf8 cbz w9, 0xffffff80087a5d50 <DpcdRead+0x408>
+ffffff80087a5d3c RD reg=0x2b
+ffffff80087a5d40 tbnz w0, #0x1f, 0xffffff80087a5d48 <DpcdRead+0x400>
+ffffff80087a5d48 LABEL
+ffffff80087a5d48 op bic w0, w0, w0, asr #31
+ffffff80087a5d4c b 0xffffff80087a5c44 <DpcdRead+0x2fc>
+ffffff80087a5d50 LABEL
+ffffff80087a5d54 op bic w0, w0, w0, asr #31
+ffffff80087a5d58 b 0xffffff80087a5c44 <DpcdRead+0x2fc>
+ffffff80087a5d5c LABEL
+ffffff80087a5d5c CALL __stack_chk_fail x0=None x1=None w2=None
+== LT8911EX_link_train
+ffffff80087a5d88 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a5d90 cbz x0, 0xffffff80087a5da0 <LT8911EX_link_train+0x40>
+ffffff80087a5d9c WR reg=0xff val=0x85
+ffffff80087a5da0 LABEL
+ffffff80087a5da8 cbz w8, 0xffffff80087a5f7c <LT8911EX_link_train+0x21c>
+ffffff80087a5db8 cbz x0, 0xffffff80087a5dc8 <LT8911EX_link_train+0x68>
+ffffff80087a5dbc LABEL
+ffffff80087a5dc4 WR reg=0xa1 val=0x82
+ffffff80087a5dc8 LABEL
+ffffff80087a5dd4 cbz x0, 0xffffff80087a5f90 <LT8911EX_link_train+0x230>
+ffffff80087a5de0 WR reg=0xff val=0xac
+ffffff80087a5df0 cbz x0, 0xffffff80087a5fc8 <LT8911EX_link_train+0x268>
+ffffff80087a5dfc WR reg=0x00 val=0x60
+ffffff80087a5e0c cbz x0, 0xffffff80087a5f98 <LT8911EX_link_train+0x238>
+ffffff80087a5e18 WR reg=0xff val=0xa6
+ffffff80087a5e24 cbz x0, 0xffffff80087a5fcc <LT8911EX_link_train+0x26c>
+ffffff80087a5e30 WR reg=0x2a val=0x00
+ffffff80087a5e40 cbz x0, 0xffffff80087a5fa0 <LT8911EX_link_train+0x240>
+ffffff80087a5e50 WR reg=0xff val=0x81
+ffffff80087a5e60 cbz x0, 0xffffff80087a5fd4 <LT8911EX_link_train+0x274>
+ffffff80087a5e6c WR reg=0x07 val=0xfe
+ffffff80087a5e78 cbz x0, 0xffffff80087a5fa8 <LT8911EX_link_train+0x248>
+ffffff80087a5e84 WR reg=0x07 val=0xff
+ffffff80087a5e94 cbz x0, 0xffffff80087a5fdc <LT8911EX_link_train+0x27c>
+ffffff80087a5ea0 WR reg=0x0a val=0xfc
+ffffff80087a5eb0 cbz x0, 0xffffff80087a5fb0 <LT8911EX_link_train+0x250>
+ffffff80087a5ec0 WR reg=0x0a val=0xfe
+ffffff80087a5ecc cbz x0, 0xffffff80087a5fe0 <LT8911EX_link_train+0x280>
+ffffff80087a5ed8 WR reg=0xff val=VAR(set@ffffff80087a5ec8)
+ffffff80087a5ee8 cbz x0, 0xffffff80087a5fb8 <LT8911EX_link_train+0x258>
+ffffff80087a5ef4 WR reg=0x1a val=0x02
+ffffff80087a5f00 cbz x0, 0xffffff80087a5fe4 <LT8911EX_link_train+0x284>
+ffffff80087a5f0c WR reg=0xff val=0xac
+ffffff80087a5f1c cbz x0, 0xffffff80087a601c <LT8911EX_link_train+0x2bc>
+ffffff80087a5f28 WR reg=0x00 val=0x64
+ffffff80087a5f34 cbz x0, 0xffffff80087a5fec <LT8911EX_link_train+0x28c>
+ffffff80087a5f40 WR reg=0x01 val=0x0a
+ffffff80087a5f4c cbz x0, 0xffffff80087a5fec <LT8911EX_link_train+0x28c>
+ffffff80087a5f58 WR reg=0x0c val=VAR(set@ffffff80087a5f48)
+ffffff80087a5f68 cbz x0, 0xffffff80087a5ff4 <LT8911EX_link_train+0x294>
+ffffff80087a5f74 WR reg=0x0c val=0xc5
+ffffff80087a5f78 b 0xffffff80087a5ff4 <LT8911EX_link_train+0x294>
+ffffff80087a5f7c LABEL
+ffffff80087a5f88 cbnz x0, 0xffffff80087a5dbc <LT8911EX_link_train+0x5c>
+ffffff80087a5f8c b 0xffffff80087a5dc8 <LT8911EX_link_train+0x68>
+ffffff80087a5f90 LABEL
+ffffff80087a5f98 LABEL
+ffffff80087a5fa0 LABEL
+ffffff80087a5fa8 LABEL
+ffffff80087a5fb0 LABEL
+ffffff80087a5fb8 LABEL
+ffffff80087a5fc4 b 0xffffff80087a5fec <LT8911EX_link_train+0x28c>
+ffffff80087a5fc8 LABEL
+ffffff80087a5fcc LABEL
+ffffff80087a5fd4 LABEL
+ffffff80087a5fdc LABEL
+ffffff80087a5fe0 LABEL
+ffffff80087a5fe4 LABEL
+ffffff80087a5fec LABEL
+ffffff80087a5ff4 LABEL
+ffffff80087a6000 cmp x9, x8
+ffffff80087a6004 b.ne 0xffffff80087a6024 <LT8911EX_link_train+0x2c4>
+ffffff80087a6008 op ldp x20, x19, [sp, #0x30]
+ffffff80087a600c op ldp x22, x21, [sp, #0x20]
+ffffff80087a6010 op ldp x29, x30, [sp, #0x10]
+ffffff80087a6018 ret 
+ffffff80087a601c LABEL
+ffffff80087a6020 b 0xffffff80087a5fec <LT8911EX_link_train+0x28c>
+ffffff80087a6024 LABEL
+ffffff80087a6024 CALL __stack_chk_fail x0=None x1=None w2=None
+== LT8911EX_link_train_result
+ffffff80087a605c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a6064 cbz x0, 0xffffff80087a6074 <LT8911EX_link_train_result+0x4c>
+ffffff80087a6070 WR reg=0xff val=0xac
+ffffff80087a6074 LABEL
+ffffff80087a609c b 0xffffff80087a60c0 <LT8911EX_link_train_result+0x98>
+ffffff80087a60a0 LABEL
+ffffff80087a60a4 printk None x1=None
+ffffff80087a60ac msleep w0=None w1=None
+ffffff80087a60b4 op and w8, w23, #0xff
+ffffff80087a60b8 cmp w8, #0xa
+ffffff80087a60bc b.eq 0xffffff80087a6264 <LT8911EX_link_train_result+0x23c>
+ffffff80087a60c0 LABEL
+ffffff80087a60c4 cbz x8, 0xffffff80087a60a0 <LT8911EX_link_train_result+0x78>
+ffffff80087a60cc cbz w9, 0xffffff80087a6114 <LT8911EX_link_train_result+0xec>
+ffffff80087a60fc RD reg=?
+ffffff80087a6100 tbnz w0, #0x1f, 0xffffff80087a6124 <LT8911EX_link_train_result+0xfc>
+ffffff80087a6108 cmp w2, #0x1
+ffffff80087a610c b.ge 0xffffff80087a6130 <LT8911EX_link_train_result+0x108>
+ffffff80087a6110 b 0xffffff80087a60a0 <LT8911EX_link_train_result+0x78>
+ffffff80087a6114 LABEL
+ffffff80087a6118 cmp w2, #0x1
+ffffff80087a611c b.ge 0xffffff80087a6130 <LT8911EX_link_train_result+0x108>
+ffffff80087a6120 b 0xffffff80087a60a0 <LT8911EX_link_train_result+0x78>
+ffffff80087a6124 LABEL
+ffffff80087a6128 cmp w2, #0x1
+ffffff80087a612c b.lt 0xffffff80087a60a0 <LT8911EX_link_train_result+0x78>
+ffffff80087a6130 LABEL
+ffffff80087a6130 tbz w2, #0x5, 0xffffff80087a60a0 <LT8911EX_link_train_result+0x78>
+ffffff80087a6134 op and w8, w2, #0x1f
+ffffff80087a6148 cmp w8, #0x1e
+ffffff80087a6150 op csel x1, x10, x9, eq
+ffffff80087a6158 printk '\x013%s%d\n' x1=None
+ffffff80087a6160 cbz x8, 0xffffff80087a61bc <LT8911EX_link_train_result+0x194>
+ffffff80087a6168 cbz w9, 0xffffff80087a61c4 <LT8911EX_link_train_result+0x19c>
+ffffff80087a61ac RD reg=0x83
+ffffff80087a61b0 tbnz w0, #0x1f, 0xffffff80087a61c8 <LT8911EX_link_train_result+0x1a0>
+ffffff80087a61b8 b 0xffffff80087a61c8 <LT8911EX_link_train_result+0x1a0>
+ffffff80087a61bc LABEL
+ffffff80087a61c0 b 0xffffff80087a61cc <LT8911EX_link_train_result+0x1a4>
+ffffff80087a61c4 LABEL
+ffffff80087a61c8 LABEL
+ffffff80087a61c8 op bic w2, w0, w0, asr #31
+ffffff80087a61cc LABEL
+ffffff80087a61dc printk '\x013%s%d\n' x1='\r\npanel link rate: '
+ffffff80087a61e4 cbz x8, 0xffffff80087a6240 <LT8911EX_link_train_result+0x218>
+ffffff80087a61ec cbz w9, 0xffffff80087a6248 <LT8911EX_link_train_result+0x220>
+ffffff80087a6230 RD reg=0x84
+ffffff80087a6234 tbnz w0, #0x1f, 0xffffff80087a624c <LT8911EX_link_train_result+0x224>
+ffffff80087a623c b 0xffffff80087a624c <LT8911EX_link_train_result+0x224>
+ffffff80087a6240 LABEL
+ffffff80087a6244 b 0xffffff80087a6250 <LT8911EX_link_train_result+0x228>
+ffffff80087a6248 LABEL
+ffffff80087a624c LABEL
+ffffff80087a624c op bic w2, w0, w0, asr #31
+ffffff80087a6250 LABEL
+ffffff80087a6260 printk '\x013%s%d\n' x1='\r\npanel link count: '
+ffffff80087a6264 LABEL
+ffffff80087a6270 cmp x9, x8
+ffffff80087a6274 b.ne 0xffffff80087a6298 <LT8911EX_link_train_result+0x270>
+ffffff80087a6278 op ldp x20, x19, [sp, #0x80]
+ffffff80087a627c op ldp x22, x21, [sp, #0x70]
+ffffff80087a6280 op ldp x24, x23, [sp, #0x60]
+ffffff80087a6284 op ldp x26, x25, [sp, #0x50]
+ffffff80087a6288 op ldp x28, x27, [sp, #0x40]
+ffffff80087a628c op ldp x29, x30, [sp, #0x30]
+ffffff80087a6294 ret 
+ffffff80087a6298 LABEL
+ffffff80087a6298 CALL __stack_chk_fail x0=None x1=None w2=None
+== LT8911EXB_MainLoop
+ffffff80087a62c8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a62d0 cbz x0, 0xffffff80087a62e0 <LT8911EXB_MainLoop+0x40>
+ffffff80087a62dc WR reg=0xff val=0x85
+ffffff80087a62e0 LABEL
+ffffff80087a62e8 cbz w8, 0xffffff80087a63ec <LT8911EXB_MainLoop+0x14c>
+ffffff80087a62f8 cbz x0, 0xffffff80087a6308 <LT8911EXB_MainLoop+0x68>
+ffffff80087a62fc LABEL
+ffffff80087a6304 WR reg=0xa1 val=0x82
+ffffff80087a6308 LABEL
+ffffff80087a6314 cbz x0, 0xffffff80087a6360 <LT8911EXB_MainLoop+0xc0>
+ffffff80087a6320 WR reg=0xff val=0x81
+ffffff80087a6330 cbz x0, 0xffffff80087a6360 <LT8911EXB_MainLoop+0xc0>
+ffffff80087a633c WR reg=0x09 val=0x7d
+ffffff80087a634c cbz x0, 0xffffff80087a6368 <LT8911EXB_MainLoop+0xc8>
+ffffff80087a6358 WR reg=0x09 val=0xfd
+ffffff80087a635c b 0xffffff80087a6368 <LT8911EXB_MainLoop+0xc8>
+ffffff80087a6360 LABEL
+ffffff80087a6368 LABEL
+ffffff80087a636c msleep w0=50 w1=None
+ffffff80087a6378 cbz x0, 0xffffff80087a6400 <LT8911EXB_MainLoop+0x160>
+ffffff80087a6384 WR reg=0xff val=VAR(set@ffffff80087a6374)
+ffffff80087a638c cbz x8, 0xffffff80087a640c <LT8911EXB_MainLoop+0x16c>
+ffffff80087a6394 LOAD w9 <- [ffffff800a0d6bd4]
+ffffff80087a6398 cbz w9, 0xffffff80087a6414 <LT8911EXB_MainLoop+0x174>
+ffffff80087a63dc RD reg=0x76
+ffffff80087a63e0 tbnz w0, #0x1f, 0xffffff80087a6418 <LT8911EXB_MainLoop+0x178>
+ffffff80087a63e8 b 0xffffff80087a6418 <LT8911EXB_MainLoop+0x178>
+ffffff80087a63ec LABEL
+ffffff80087a63f8 cbnz x0, 0xffffff80087a62fc <LT8911EXB_MainLoop+0x5c>
+ffffff80087a63fc b 0xffffff80087a6308 <LT8911EXB_MainLoop+0x68>
+ffffff80087a6400 LABEL
+ffffff80087a6408 b 0xffffff80087a6488 <LT8911EXB_MainLoop+0x1e8>
+ffffff80087a640c LABEL
+ffffff80087a6410 b 0xffffff80087a6488 <LT8911EXB_MainLoop+0x1e8>
+ffffff80087a6414 LABEL
+ffffff80087a6418 LABEL
+ffffff80087a641c op bic w9, w0, w0, asr #31
+ffffff80087a6420 op ubfiz w21, w9, #8, #8
+ffffff80087a6424 cbz x8, 0xffffff80087a6488 <LT8911EXB_MainLoop+0x1e8>
+ffffff80087a642c cbz w9, 0xffffff80087a6480 <LT8911EXB_MainLoop+0x1e0>
+ffffff80087a6470 RD reg=0x77
+ffffff80087a6474 tbnz w0, #0x1f, 0xffffff80087a6484 <LT8911EXB_MainLoop+0x1e4>
+ffffff80087a647c b 0xffffff80087a6484 <LT8911EXB_MainLoop+0x1e4>
+ffffff80087a6480 LABEL
+ffffff80087a6484 LABEL
+ffffff80087a6484 op bic w8, w0, w0, asr #31
+ffffff80087a6488 LABEL
+ffffff80087a648c op orr w8, w8, w21
+ffffff80087a6498 op sub w10, w9, #0x5
+ffffff80087a649c cmp w8, w10
+ffffff80087a64a0 b.le 0xffffff80087a6548 <LT8911EXB_MainLoop+0x2a8>
+ffffff80087a64a8 cmp w8, w9
+ffffff80087a64ac b.ge 0xffffff80087a6548 <LT8911EXB_MainLoop+0x2a8>
+ffffff80087a64b4 LOAD w8 <- [ffffff800a2b0cb0]
+ffffff80087a64b8 cbnz w8, 0xffffff80087a65c4 <LT8911EXB_MainLoop+0x324>
+ffffff80087a64c4 cbz x0, 0xffffff80087a6598 <LT8911EXB_MainLoop+0x2f8>
+ffffff80087a64d4 WR reg=0xff val=VAR(set@ffffff80087a64c0)
+ffffff80087a64e4 cbz x0, 0xffffff80087a65a0 <LT8911EXB_MainLoop+0x300>
+ffffff80087a64f0 WR reg=0x03 val=0x7b
+ffffff80087a64fc cbz x0, 0xffffff80087a65a8 <LT8911EXB_MainLoop+0x308>
+ffffff80087a6508 WR reg=0x03 val=0xff
+ffffff80087a6518 cbz x0, 0xffffff80087a65a8 <LT8911EXB_MainLoop+0x308>
+ffffff80087a6524 WR reg=0xff val=0xa8
+ffffff80087a6534 cbz x0, 0xffffff80087a65b0 <LT8911EXB_MainLoop+0x310>
+ffffff80087a6540 WR reg=0x2d val=0x88
+ffffff80087a6544 b 0xffffff80087a65b0 <LT8911EXB_MainLoop+0x310>
+ffffff80087a6548 LABEL
+ffffff80087a6554 cbz x0, 0xffffff80087a6584 <LT8911EXB_MainLoop+0x2e4>
+ffffff80087a6560 WR reg=0xff val=0xa8
+ffffff80087a6570 cbz x0, 0xffffff80087a658c <LT8911EXB_MainLoop+0x2ec>
+ffffff80087a657c WR reg=0x2d val=0x8c
+ffffff80087a6580 b 0xffffff80087a658c <LT8911EXB_MainLoop+0x2ec>
+ffffff80087a6584 LABEL
+ffffff80087a658c LABEL
+ffffff80087a6594 b 0xffffff80087a65c4 <LT8911EXB_MainLoop+0x324>
+ffffff80087a6598 LABEL
+ffffff80087a659c b 0xffffff80087a65a4 <LT8911EXB_MainLoop+0x304>
+ffffff80087a65a0 LABEL
+ffffff80087a65a4 LABEL
+ffffff80087a65a8 LABEL
+ffffff80087a65b0 LABEL
+ffffff80087a65c0 printk '\x013\r\nPCR reset' x1=None
+ffffff80087a65c4 LABEL
+ffffff80087a65d0 cbz x0, 0xffffff80087a6644 <LT8911EXB_MainLoop+0x3a4>
+ffffff80087a65dc WR reg=0xff val=0xd0
+ffffff80087a65e4 cbz x8, 0xffffff80087a6644 <LT8911EXB_MainLoop+0x3a4>
+ffffff80087a65f0 cbz w9, 0xffffff80087a664c <LT8911EXB_MainLoop+0x3ac>
+ffffff80087a6634 RD reg=0x87
+ffffff80087a6638 tbnz w0, #0x1f, 0xffffff80087a6650 <LT8911EXB_MainLoop+0x3b0>
+ffffff80087a6640 b 0xffffff80087a6650 <LT8911EXB_MainLoop+0x3b0>
+ffffff80087a6644 LABEL
+ffffff80087a6648 b 0xffffff80087a6654 <LT8911EXB_MainLoop+0x3b4>
+ffffff80087a664c LABEL
+ffffff80087a6650 LABEL
+ffffff80087a6650 op bic w19, w0, w0, asr #31
+ffffff80087a6654 LABEL
+ffffff80087a665c printk '\x013\r\nReg0xD087 =  ' x1=None
+ffffff80087a6674 printk '\x013%s%d\n' x1=' '
+ffffff80087a6684 printk '\x013\r\n ' x1=None
+ffffff80087a6698 tst w19, #0x10
+ffffff80087a669c op csel x0, x9, x8, eq
+ffffff80087a66a0 printk None x1=None
+ffffff80087a66a8 printk '\x013\r\n ' x1=None
+ffffff80087a66b8 cmp x9, x8
+ffffff80087a66bc b.ne 0xffffff80087a66d4 <LT8911EXB_MainLoop+0x434>
+ffffff80087a66c0 op ldp x20, x19, [sp, #0x50]
+ffffff80087a66c4 op ldp x22, x21, [sp, #0x40]
+ffffff80087a66c8 op ldp x29, x30, [sp, #0x30]
+ffffff80087a66d0 ret 
+ffffff80087a66d4 LABEL
+ffffff80087a66d4 CALL __stack_chk_fail x0=None x1=None w2=None
+== LT8911EX_TxSwingPreSet
+ffffff80087a6700 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a6708 cbz x0, 0xffffff80087a671c <LT8911EX_TxSwingPreSet+0x44>
+ffffff80087a6714 WR reg=0xff val=0x82
+ffffff80087a6718 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a671c LABEL
+ffffff80087a6728 LOAD w8 <- [ffffff800a0d6bf4]
+ffffff80087a6734 cbz x0, 0xffffff80087a674c <LT8911EX_TxSwingPreSet+0x74>
+ffffff80087a6740 WR reg=0x22 val=VAR(set@ffffff80087a6730)
+ffffff80087a6744 LOAD w8 <- [ffffff800a0d6bf4]
+ffffff80087a674c LABEL
+ffffff80087a675c cbz x0, 0xffffff80087a67a8 <LT8911EX_TxSwingPreSet+0xd0>
+ffffff80087a6768 WR reg=0x23 val=VAR(set@ffffff80087a6758)
+ffffff80087a6778 cbz x0, 0xffffff80087a67a8 <LT8911EX_TxSwingPreSet+0xd0>
+ffffff80087a6784 WR reg=0x24 val=0x80
+ffffff80087a6790 cbz x0, 0xffffff80087a67ac <LT8911EX_TxSwingPreSet+0xd4>
+ffffff80087a679c WR reg=0x25 val=0x00
+ffffff80087a67a4 b 0xffffff80087a67ac <LT8911EX_TxSwingPreSet+0xd4>
+ffffff80087a67a8 LABEL
+ffffff80087a67ac LABEL
+ffffff80087a67b8 cbz x0, 0xffffff80087a67d0 <LT8911EX_TxSwingPreSet+0xf8>
+ffffff80087a67c4 WR reg=0x26 val=VAR(set@ffffff80087a67b4)
+ffffff80087a67d0 LABEL
+ffffff80087a67d8 cbz x0, 0xffffff80087a6820 <LT8911EX_TxSwingPreSet+0x148>
+ffffff80087a67e4 WR reg=0x27 val=VAR(set@ffffff80087a67d4)
+ffffff80087a67f4 cbz x0, 0xffffff80087a6820 <LT8911EX_TxSwingPreSet+0x148>
+ffffff80087a6800 WR reg=0x28 val=0x80
+ffffff80087a680c cbz x0, 0xffffff80087a6824 <LT8911EX_TxSwingPreSet+0x14c>
+ffffff80087a6818 WR reg=0x29 val=0x00
+ffffff80087a681c b 0xffffff80087a6824 <LT8911EX_TxSwingPreSet+0x14c>
+ffffff80087a6820 LABEL
+ffffff80087a6824 LABEL
+ffffff80087a6830 cmp x9, x8
+ffffff80087a6834 b.ne 0xffffff80087a684c <LT8911EX_TxSwingPreSet+0x174>
+ffffff80087a6838 op ldp x20, x19, [sp, #0x30]
+ffffff80087a683c op ldp x22, x21, [sp, #0x20]
+ffffff80087a6840 op ldp x29, x30, [sp, #0x10]
+ffffff80087a6848 ret 
+ffffff80087a684c LABEL
+ffffff80087a684c CALL __stack_chk_fail x0=None x1=None w2=None
+== PCR_Status
+ffffff80087a6874 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a687c cbz x0, 0xffffff80087a68f0 <PCR_Status+0xa0>
+ffffff80087a6888 WR reg=0xff val=0xd0
+ffffff80087a688c LOAD x8 <- [ffffff800a2b0cb8]
+ffffff80087a6890 cbz x8, 0xffffff80087a68f0 <PCR_Status+0xa0>
+ffffff80087a689c cbz w9, 0xffffff80087a68f8 <PCR_Status+0xa8>
+ffffff80087a68e0 RD reg=0x87
+ffffff80087a68e4 tbnz w0, #0x1f, 0xffffff80087a68fc <PCR_Status+0xac>
+ffffff80087a68ec b 0xffffff80087a68fc <PCR_Status+0xac>
+ffffff80087a68f0 LABEL
+ffffff80087a68f4 b 0xffffff80087a6900 <PCR_Status+0xb0>
+ffffff80087a68f8 LABEL
+ffffff80087a68fc LABEL
+ffffff80087a68fc op bic w19, w0, w0, asr #31
+ffffff80087a6900 LABEL
+ffffff80087a6908 printk '\x013\r\nReg0xD087 =\t' x1=None
+ffffff80087a6920 printk '\x013%s%d\n' x1=' '
+ffffff80087a6930 printk '\x013\r\n ' x1=None
+ffffff80087a6944 tst w19, #0x10
+ffffff80087a6948 op csel x0, x9, x8, eq
+ffffff80087a694c printk None x1=None
+ffffff80087a6954 printk '\x013\r\n ' x1=None
+ffffff80087a6964 cmp x9, x8
+ffffff80087a6968 b.ne 0xffffff80087a697c <PCR_Status+0x12c>
+ffffff80087a696c op ldp x20, x19, [sp, #0x40]
+ffffff80087a6970 op ldp x29, x30, [sp, #0x30]
+ffffff80087a6978 ret 
+ffffff80087a697c LABEL
+ffffff80087a697c CALL __stack_chk_fail x0=None x1=None w2=None
+== Reset_LT8911EXB
+ffffff80087a6990 LOAD w0 <- [ffffff800a0d6bd0]
+ffffff80087a6994 tbnz w0, #0x1f, 0xffffff80087a69c8 <Reset_LT8911EXB+0x48>
+ffffff80087a6998 CALL gpio_to_desc x0=None x1=None w2=None
+ffffff80087a69a0 CALL gpiod_set_raw_value x0=None x1=0x0 w2=None
+ffffff80087a69ac msleep w0=100 w1=None
+ffffff80087a69b0 LOAD w0 <- [ffffff800a0d6bd0]
+ffffff80087a69b4 CALL gpio_to_desc x0=None x1=None w2=None
+ffffff80087a69bc CALL gpiod_set_raw_value x0=None x1=0x1 w2=None
+ffffff80087a69c4 msleep w0=100 w1=None
+ffffff80087a69c8 LABEL
+ffffff80087a69c8 op ldp x20, x19, [sp, #0x10]
+ffffff80087a69cc op ldp x29, x30, [sp], #0x20
+ffffff80087a69d0 ret 
+== LT8911_MainLoop
+ffffff80087a6a04 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a6a0c cbz x0, 0xffffff80087a6a1c <LT8911_MainLoop+0x44>
+ffffff80087a6a18 WR reg=0xff val=0x85
+ffffff80087a6a1c LABEL
+ffffff80087a6a24 cbz w8, 0xffffff80087a6b2c <LT8911_MainLoop+0x154>
+ffffff80087a6a34 cbz x0, 0xffffff80087a6a44 <LT8911_MainLoop+0x6c>
+ffffff80087a6a38 LABEL
+ffffff80087a6a40 WR reg=0xa1 val=0x82
+ffffff80087a6a44 LABEL
+ffffff80087a6a50 cbz x0, 0xffffff80087a6a9c <LT8911_MainLoop+0xc4>
+ffffff80087a6a5c WR reg=0xff val=0x81
+ffffff80087a6a6c cbz x0, 0xffffff80087a6a9c <LT8911_MainLoop+0xc4>
+ffffff80087a6a78 WR reg=0x09 val=0x7d
+ffffff80087a6a88 cbz x0, 0xffffff80087a6aa4 <LT8911_MainLoop+0xcc>
+ffffff80087a6a94 WR reg=0x09 val=0xfd
+ffffff80087a6a98 b 0xffffff80087a6aa4 <LT8911_MainLoop+0xcc>
+ffffff80087a6a9c LABEL
+ffffff80087a6aa4 LABEL
+ffffff80087a6aa8 msleep w0=50 w1=None
+ffffff80087a6abc cbz x0, 0xffffff80087a6b40 <LT8911_MainLoop+0x168>
+ffffff80087a6ac8 WR reg=0xff val=0xd0
+ffffff80087a6ad0 cbz x8, 0xffffff80087a6b4c <LT8911_MainLoop+0x174>
+ffffff80087a6ad4 LOAD w9 <- [ffffff800a0d6bd4]
+ffffff80087a6ad8 cbz w9, 0xffffff80087a6b54 <LT8911_MainLoop+0x17c>
+ffffff80087a6b1c RD reg=0x82
+ffffff80087a6b20 tbnz w0, #0x1f, 0xffffff80087a6b58 <LT8911_MainLoop+0x180>
+ffffff80087a6b28 b 0xffffff80087a6b58 <LT8911_MainLoop+0x180>
+ffffff80087a6b2c LABEL
+ffffff80087a6b38 cbnz x0, 0xffffff80087a6a38 <LT8911_MainLoop+0x60>
+ffffff80087a6b3c b 0xffffff80087a6a44 <LT8911_MainLoop+0x6c>
+ffffff80087a6b40 LABEL
+ffffff80087a6b48 b 0xffffff80087a6bc8 <LT8911_MainLoop+0x1f0>
+ffffff80087a6b4c LABEL
+ffffff80087a6b50 b 0xffffff80087a6bc8 <LT8911_MainLoop+0x1f0>
+ffffff80087a6b54 LABEL
+ffffff80087a6b58 LABEL
+ffffff80087a6b5c op bic w9, w0, w0, asr #31
+ffffff80087a6b60 op lsl w19, w9, #8
+ffffff80087a6b64 cbz x8, 0xffffff80087a6bc8 <LT8911_MainLoop+0x1f0>
+ffffff80087a6b6c cbz w9, 0xffffff80087a6bc0 <LT8911_MainLoop+0x1e8>
+ffffff80087a6bb0 RD reg=0x83
+ffffff80087a6bb4 tbnz w0, #0x1f, 0xffffff80087a6bc4 <LT8911_MainLoop+0x1ec>
+ffffff80087a6bbc b 0xffffff80087a6bc4 <LT8911_MainLoop+0x1ec>
+ffffff80087a6bc0 LABEL
+ffffff80087a6bc4 LABEL
+ffffff80087a6bc4 op bic w8, w0, w0, asr #31
+ffffff80087a6bc8 LABEL
+ffffff80087a6bc8 op orr w8, w8, w19
+ffffff80087a6bd0 op and w8, w8, #0xffff
+ffffff80087a6be0 op umull x8, w8, w9
+ffffff80087a6be4 op lsr x19, x8, #33
+ffffff80087a6be8 printk '\x013\r\nHact(word counter) =  ' x1=None
+ffffff80087a6bf8 printk '\x013%d' x1=None
+ffffff80087a6c04 printk '\x013\r\n ' x1=None
+ffffff80087a6c0c cbz x8, 0xffffff80087a6c64 <LT8911_MainLoop+0x28c>
+ffffff80087a6c14 cbz w9, 0xffffff80087a6c6c <LT8911_MainLoop+0x294>
+ffffff80087a6c54 RD reg=VAR
+ffffff80087a6c58 tbnz w0, #0x1f, 0xffffff80087a6c70 <LT8911_MainLoop+0x298>
+ffffff80087a6c60 b 0xffffff80087a6c70 <LT8911_MainLoop+0x298>
+ffffff80087a6c64 LABEL
+ffffff80087a6c68 b 0xffffff80087a6ce0 <LT8911_MainLoop+0x308>
+ffffff80087a6c6c LABEL
+ffffff80087a6c70 LABEL
+ffffff80087a6c74 op bic w9, w0, w0, asr #31
+ffffff80087a6c78 op ubfiz w19, w9, #8, #8
+ffffff80087a6c7c cbz x8, 0xffffff80087a6ce0 <LT8911_MainLoop+0x308>
+ffffff80087a6c84 cbz w9, 0xffffff80087a6cd8 <LT8911_MainLoop+0x300>
+ffffff80087a6cc8 RD reg=0x86
+ffffff80087a6ccc tbnz w0, #0x1f, 0xffffff80087a6cdc <LT8911_MainLoop+0x304>
+ffffff80087a6cd4 b 0xffffff80087a6cdc <LT8911_MainLoop+0x304>
+ffffff80087a6cd8 LABEL
+ffffff80087a6cdc LABEL
+ffffff80087a6cdc op bic w8, w0, w0, asr #31
+ffffff80087a6ce0 LABEL
+ffffff80087a6ce4 op orr w19, w8, w19
+ffffff80087a6cec printk '\x013\r\nVact =  ' x1=None
+ffffff80087a6cfc printk '\x013%d' x1=None
+ffffff80087a6d08 printk '\x013\r\n ' x1=None
+ffffff80087a6d14 cbz x0, 0xffffff80087a6d84 <LT8911_MainLoop+0x3ac>
+ffffff80087a6d20 WR reg=0xff val=VAR(set@ffffff80087a6d10)
+ffffff80087a6d28 cbz x8, 0xffffff80087a6d90 <LT8911_MainLoop+0x3b8>
+ffffff80087a6d30 cbz w9, 0xffffff80087a6d98 <LT8911_MainLoop+0x3c0>
+ffffff80087a6d74 RD reg=0x76
+ffffff80087a6d78 tbnz w0, #0x1f, 0xffffff80087a6d9c <LT8911_MainLoop+0x3c4>
+ffffff80087a6d80 b 0xffffff80087a6d9c <LT8911_MainLoop+0x3c4>
+ffffff80087a6d84 LABEL
+ffffff80087a6d8c b 0xffffff80087a6e0c <LT8911_MainLoop+0x434>
+ffffff80087a6d90 LABEL
+ffffff80087a6d94 b 0xffffff80087a6e0c <LT8911_MainLoop+0x434>
+ffffff80087a6d98 LABEL
+ffffff80087a6d9c LABEL
+ffffff80087a6da0 op bic w9, w0, w0, asr #31
+ffffff80087a6da4 op ubfiz w19, w9, #8, #8
+ffffff80087a6da8 cbz x8, 0xffffff80087a6e0c <LT8911_MainLoop+0x434>
+ffffff80087a6db0 cbz w9, 0xffffff80087a6e04 <LT8911_MainLoop+0x42c>
+ffffff80087a6df4 RD reg=0x77
+ffffff80087a6df8 tbnz w0, #0x1f, 0xffffff80087a6e08 <LT8911_MainLoop+0x430>
+ffffff80087a6e00 b 0xffffff80087a6e08 <LT8911_MainLoop+0x430>
+ffffff80087a6e04 LABEL
+ffffff80087a6e08 LABEL
+ffffff80087a6e08 op bic w8, w0, w0, asr #31
+ffffff80087a6e0c LABEL
+ffffff80087a6e10 op orr w19, w8, w19
+ffffff80087a6e18 printk '\x013\r\nvideo check: Vtotal =  ' x1=None
+ffffff80087a6e28 printk '\x013%d' x1=None
+ffffff80087a6e34 printk '\x013\r\n ' x1=None
+ffffff80087a6e44 op sub w9, w8, #0x5
+ffffff80087a6e48 cmp w19, w9
+ffffff80087a6e4c b.le 0xffffff80087a6ef4 <LT8911_MainLoop+0x51c>
+ffffff80087a6e54 cmp w19, w8
+ffffff80087a6e58 b.ge 0xffffff80087a6ef4 <LT8911_MainLoop+0x51c>
+ffffff80087a6e60 LOAD w8 <- [ffffff800a2b0cb0]
+ffffff80087a6e64 cbnz w8, 0xffffff80087a6f70 <LT8911_MainLoop+0x598>
+ffffff80087a6e70 cbz x0, 0xffffff80087a6f44 <LT8911_MainLoop+0x56c>
+ffffff80087a6e80 WR reg=0xff val=VAR(set@ffffff80087a6e6c)
+ffffff80087a6e90 cbz x0, 0xffffff80087a6f4c <LT8911_MainLoop+0x574>
+ffffff80087a6e9c WR reg=0x03 val=0x7b
+ffffff80087a6ea8 cbz x0, 0xffffff80087a6f54 <LT8911_MainLoop+0x57c>
+ffffff80087a6eb4 WR reg=0x03 val=0xff
+ffffff80087a6ec4 cbz x0, 0xffffff80087a6f54 <LT8911_MainLoop+0x57c>
+ffffff80087a6ed0 WR reg=0xff val=0xa8
+ffffff80087a6ee0 cbz x0, 0xffffff80087a6f5c <LT8911_MainLoop+0x584>
+ffffff80087a6eec WR reg=0x2d val=0x88
+ffffff80087a6ef0 b 0xffffff80087a6f5c <LT8911_MainLoop+0x584>
+ffffff80087a6ef4 LABEL
+ffffff80087a6f00 cbz x0, 0xffffff80087a6f30 <LT8911_MainLoop+0x558>
+ffffff80087a6f0c WR reg=0xff val=0xa8
+ffffff80087a6f1c cbz x0, 0xffffff80087a6f38 <LT8911_MainLoop+0x560>
+ffffff80087a6f28 WR reg=0x2d val=0x8c
+ffffff80087a6f2c b 0xffffff80087a6f38 <LT8911_MainLoop+0x560>
+ffffff80087a6f30 LABEL
+ffffff80087a6f38 LABEL
+ffffff80087a6f40 b 0xffffff80087a6f70 <LT8911_MainLoop+0x598>
+ffffff80087a6f44 LABEL
+ffffff80087a6f48 b 0xffffff80087a6f50 <LT8911_MainLoop+0x578>
+ffffff80087a6f4c LABEL
+ffffff80087a6f50 LABEL
+ffffff80087a6f54 LABEL
+ffffff80087a6f5c LABEL
+ffffff80087a6f6c printk '\x013\r\nPCR reset' x1=None
+ffffff80087a6f70 LABEL
+ffffff80087a6f78 cbz x0, 0xffffff80087a6fe8 <LT8911_MainLoop+0x610>
+ffffff80087a6f84 WR reg=0xff val=VAR(set@ffffff80087a6f74)
+ffffff80087a6f8c cbz x8, 0xffffff80087a6fe8 <LT8911_MainLoop+0x610>
+ffffff80087a6f94 cbz w9, 0xffffff80087a6ff0 <LT8911_MainLoop+0x618>
+ffffff80087a6fd8 RD reg=0x87
+ffffff80087a6fdc tbnz w0, #0x1f, 0xffffff80087a6ff4 <LT8911_MainLoop+0x61c>
+ffffff80087a6fe4 b 0xffffff80087a6ff4 <LT8911_MainLoop+0x61c>
+ffffff80087a6fe8 LABEL
+ffffff80087a6fec b 0xffffff80087a6ff8 <LT8911_MainLoop+0x620>
+ffffff80087a6ff0 LABEL
+ffffff80087a6ff4 LABEL
+ffffff80087a6ff4 op bic w19, w0, w0, asr #31
+ffffff80087a6ff8 LABEL
+ffffff80087a7000 printk '\x013\r\nReg0xD087 =  ' x1=None
+ffffff80087a7018 printk '\x013%s%d\n' x1=' '
+ffffff80087a7028 printk '\x013\r\n ' x1=None
+ffffff80087a703c tst w19, #0x10
+ffffff80087a7040 op csel x0, x9, x8, eq
+ffffff80087a7044 printk None x1=None
+ffffff80087a704c printk '\x013\r\n ' x1=None
+ffffff80087a705c cmp x9, x8
+ffffff80087a7060 b.ne 0xffffff80087a707c <LT8911_MainLoop+0x6a4>
+ffffff80087a7064 op ldp x20, x19, [sp, #0x60]
+ffffff80087a7068 op ldp x22, x21, [sp, #0x50]
+ffffff80087a706c op ldp x24, x23, [sp, #0x40]
+ffffff80087a7070 op ldp x29, x30, [sp, #0x30]
+ffffff80087a7078 ret 
+ffffff80087a707c LABEL
+ffffff80087a707c CALL __stack_chk_fail x0=None x1=None w2=None
+== LT8911EXB_LinkTrainResultCheck
+ffffff80087a70b4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a70bc cbz x0, 0xffffff80087a70cc <LT8911EXB_LinkTrainResultCheck+0x4c>
+ffffff80087a70c8 WR reg=0xff val=0xac
+ffffff80087a70cc LABEL
+ffffff80087a70f0 b 0xffffff80087a711c <LT8911EXB_LinkTrainResultCheck+0x9c>
+ffffff80087a70f4 LABEL
+ffffff80087a70f8 cmp w2, #0x1
+ffffff80087a70fc b.lt 0xffffff80087a7104 <LT8911EXB_LinkTrainResultCheck+0x84>
+ffffff80087a7100 LABEL
+ffffff80087a7100 tbnz w2, #0x5, 0xffffff80087a7180 <LT8911EXB_LinkTrainResultCheck+0x100>
+ffffff80087a7104 LABEL
+ffffff80087a7108 msleep w0=None w1=None
+ffffff80087a7110 op and w8, w23, #0xff
+ffffff80087a7114 cmp w8, #0xa
+ffffff80087a7118 b.eq 0xffffff80087a73a4 <LT8911EXB_LinkTrainResultCheck+0x324>
+ffffff80087a711c LABEL
+ffffff80087a7120 cbz x8, 0xffffff80087a7104 <LT8911EXB_LinkTrainResultCheck+0x84>
+ffffff80087a7128 cbz w9, 0xffffff80087a70f4 <LT8911EXB_LinkTrainResultCheck+0x74>
+ffffff80087a7158 RD reg=?
+ffffff80087a715c tbnz w0, #0x1f, 0xffffff80087a7170 <LT8911EXB_LinkTrainResultCheck+0xf0>
+ffffff80087a7164 cmp w2, #0x1
+ffffff80087a7168 b.ge 0xffffff80087a7100 <LT8911EXB_LinkTrainResultCheck+0x80>
+ffffff80087a716c b 0xffffff80087a7104 <LT8911EXB_LinkTrainResultCheck+0x84>
+ffffff80087a7170 LABEL
+ffffff80087a7174 cmp w2, #0x1
+ffffff80087a7178 b.ge 0xffffff80087a7100 <LT8911EXB_LinkTrainResultCheck+0x80>
+ffffff80087a717c b 0xffffff80087a7104 <LT8911EXB_LinkTrainResultCheck+0x84>
+ffffff80087a7180 LABEL
+ffffff80087a7184 op and w8, w2, #0x1f
+ffffff80087a718c cmp w8, #0x1e
+ffffff80087a7190 b.ne 0xffffff80087a71a4 <LT8911EXB_LinkTrainResultCheck+0x124>
+ffffff80087a719c printk '\x013%s%d\n' x1='\r\nedp link train successed: '
+ffffff80087a71a0 b 0xffffff80087a729c <LT8911EXB_LinkTrainResultCheck+0x21c>
+ffffff80087a71a4 LABEL
+ffffff80087a71ac printk None x1='\r\nedp link train failed: '
+ffffff80087a71bc cbz x0, 0xffffff80087a723c <LT8911EXB_LinkTrainResultCheck+0x1bc>
+ffffff80087a71c8 WR reg=0xff val=0xac
+ffffff80087a71d4 cbz x0, 0xffffff80087a7244 <LT8911EXB_LinkTrainResultCheck+0x1c4>
+ffffff80087a71e0 WR reg=0x00 val=0x00
+ffffff80087a71f0 cbz x0, 0xffffff80087a724c <LT8911EXB_LinkTrainResultCheck+0x1cc>
+ffffff80087a71fc WR reg=0x01 val=0x0a
+ffffff80087a720c cbz x0, 0xffffff80087a724c <LT8911EXB_LinkTrainResultCheck+0x1cc>
+ffffff80087a7218 WR reg=0x14 val=0x80
+ffffff80087a7228 cbz x0, 0xffffff80087a7254 <LT8911EXB_LinkTrainResultCheck+0x1d4>
+ffffff80087a7234 WR reg=0x14 val=0x81
+ffffff80087a7238 b 0xffffff80087a7254 <LT8911EXB_LinkTrainResultCheck+0x1d4>
+ffffff80087a723c LABEL
+ffffff80087a7240 b 0xffffff80087a7248 <LT8911EXB_LinkTrainResultCheck+0x1c8>
+ffffff80087a7244 LABEL
+ffffff80087a7248 LABEL
+ffffff80087a724c LABEL
+ffffff80087a7254 LABEL
+ffffff80087a7258 msleep w0=50 w1=None
+ffffff80087a7268 cbz x0, 0xffffff80087a7278 <LT8911EXB_LinkTrainResultCheck+0x1f8>
+ffffff80087a7274 WR reg=0x14 val=0x84
+ffffff80087a7278 LABEL
+ffffff80087a727c msleep w0=50 w1=None
+ffffff80087a728c cbz x0, 0xffffff80087a729c <LT8911EXB_LinkTrainResultCheck+0x21c>
+ffffff80087a7298 WR reg=0x14 val=0xc0
+ffffff80087a729c LABEL
+ffffff80087a72a0 cbz x8, 0xffffff80087a72fc <LT8911EXB_LinkTrainResultCheck+0x27c>
+ffffff80087a72a8 cbz w9, 0xffffff80087a7304 <LT8911EXB_LinkTrainResultCheck+0x284>
+ffffff80087a72ec RD reg=0x83
+ffffff80087a72f0 tbnz w0, #0x1f, 0xffffff80087a7308 <LT8911EXB_LinkTrainResultCheck+0x288>
+ffffff80087a72f8 b 0xffffff80087a7308 <LT8911EXB_LinkTrainResultCheck+0x288>
+ffffff80087a72fc LABEL
+ffffff80087a7300 b 0xffffff80087a730c <LT8911EXB_LinkTrainResultCheck+0x28c>
+ffffff80087a7304 LABEL
+ffffff80087a7308 LABEL
+ffffff80087a7308 op bic w2, w0, w0, asr #31
+ffffff80087a730c LABEL
+ffffff80087a731c printk '\x013%s%d\n' x1='\r\npanel link rate: '
+ffffff80087a7324 cbz x8, 0xffffff80087a7380 <LT8911EXB_LinkTrainResultCheck+0x300>
+ffffff80087a732c cbz w9, 0xffffff80087a7388 <LT8911EXB_LinkTrainResultCheck+0x308>
+ffffff80087a7370 RD reg=0x84
+ffffff80087a7374 tbnz w0, #0x1f, 0xffffff80087a738c <LT8911EXB_LinkTrainResultCheck+0x30c>
+ffffff80087a737c b 0xffffff80087a738c <LT8911EXB_LinkTrainResultCheck+0x30c>
+ffffff80087a7380 LABEL
+ffffff80087a7384 b 0xffffff80087a7390 <LT8911EXB_LinkTrainResultCheck+0x310>
+ffffff80087a7388 LABEL
+ffffff80087a738c LABEL
+ffffff80087a738c op bic w2, w0, w0, asr #31
+ffffff80087a7390 LABEL
+ffffff80087a73a0 printk '\x013%s%d\n' x1='\r\npanel link count: '
+ffffff80087a73a4 LABEL
+ffffff80087a73b0 cmp x9, x8
+ffffff80087a73b4 b.ne 0xffffff80087a73d8 <LT8911EXB_LinkTrainResultCheck+0x358>
+ffffff80087a73b8 op ldp x20, x19, [sp, #0x80]
+ffffff80087a73bc op ldp x22, x21, [sp, #0x70]
+ffffff80087a73c0 op ldp x24, x23, [sp, #0x60]
+ffffff80087a73c4 op ldp x26, x25, [sp, #0x50]
+ffffff80087a73c8 op ldp x28, x27, [sp, #0x40]
+ffffff80087a73cc op ldp x29, x30, [sp, #0x30]
+ffffff80087a73d4 ret 
+ffffff80087a73d8 LABEL
+ffffff80087a73d8 CALL __stack_chk_fail x0=None x1=None w2=None
+== lt8911exb_i2c_test
+ffffff80087a7410 cbz x0, 0xffffff80087a75cc <lt8911exb_i2c_test+0x1ec>
+ffffff80087a7434 LABEL
+ffffff80087a7440 cbz x0, 0xffffff80087a74b0 <lt8911exb_i2c_test+0xd0>
+ffffff80087a744c WR reg=0xff val=0x81
+ffffff80087a745c cbz x0, 0xffffff80087a746c <lt8911exb_i2c_test+0x8c>
+ffffff80087a7468 WR reg=0x08 val=0x7f
+ffffff80087a746c LABEL
+ffffff80087a7470 cbz w8, 0xffffff80087a74c0 <lt8911exb_i2c_test+0xe0>
+ffffff80087a7474 LABEL
+ffffff80087a74a0 RD reg=?
+ffffff80087a74a4 tbnz w0, #0x1f, 0xffffff80087a74c4 <lt8911exb_i2c_test+0xe4>
+ffffff80087a74ac b 0xffffff80087a74c4 <lt8911exb_i2c_test+0xe4>
+ffffff80087a74b0 LABEL
+ffffff80087a74bc cbnz w8, 0xffffff80087a7474 <lt8911exb_i2c_test+0x94>
+ffffff80087a74c0 LABEL
+ffffff80087a74c4 LABEL
+ffffff80087a74c4 op and w1, w0, #0xff
+ffffff80087a74d0 printk '\x013=============i2c_read 0x00 : 0x%02x=======================\n' x1=None
+ffffff80087a74d8 cbz w8, 0xffffff80087a751c <lt8911exb_i2c_test+0x13c>
+ffffff80087a750c RD reg=?
+ffffff80087a7510 tbnz w0, #0x1f, 0xffffff80087a7520 <lt8911exb_i2c_test+0x140>
+ffffff80087a7518 b 0xffffff80087a7520 <lt8911exb_i2c_test+0x140>
+ffffff80087a751c LABEL
+ffffff80087a7520 LABEL
+ffffff80087a7520 op and w1, w0, #0xff
+ffffff80087a752c printk '\x013=============i2c_read 0x01 : 0x%02x=======================\n' x1=None
+ffffff80087a7534 cbz w8, 0xffffff80087a7578 <lt8911exb_i2c_test+0x198>
+ffffff80087a7568 RD reg=?
+ffffff80087a756c tbnz w0, #0x1f, 0xffffff80087a7580 <lt8911exb_i2c_test+0x1a0>
+ffffff80087a7574 b 0xffffff80087a7584 <lt8911exb_i2c_test+0x1a4>
+ffffff80087a7578 LABEL
+ffffff80087a757c b 0xffffff80087a7584 <lt8911exb_i2c_test+0x1a4>
+ffffff80087a7580 LABEL
+ffffff80087a7584 LABEL
+ffffff80087a7588 op and w1, w27, #0xff
+ffffff80087a7590 printk '\x013=============i2c_read 0x02 : 0x%02x=======================\n' x1=None
+ffffff80087a7594 cmp w27, #0x0
+ffffff80087a7598 b.gt 0xffffff80087a760c <lt8911exb_i2c_test+0x22c>
+ffffff80087a75b0 dev_err None x1='i2c test failed attempt %d: %d\n'
+ffffff80087a75b8 msleep w0=20 w1=None
+ffffff80087a75c0 cmp w24, #0x3
+ffffff80087a75c4 b.ne 0xffffff80087a7434 <lt8911exb_i2c_test+0x54>
+ffffff80087a75c8 b 0xffffff80087a7700 <lt8911exb_i2c_test+0x320>
+ffffff80087a75cc LABEL
+ffffff80087a75d4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a75dc cbz x0, 0xffffff80087a7614 <lt8911exb_i2c_test+0x234>
+ffffff80087a75e8 WR reg=0xff val=0x81
+ffffff80087a75ec LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a75f8 cbz x0, 0xffffff80087a761c <lt8911exb_i2c_test+0x23c>
+ffffff80087a7604 WR reg=0x08 val=0x7f
+ffffff80087a7608 b 0xffffff80087a761c <lt8911exb_i2c_test+0x23c>
+ffffff80087a760c LABEL
+ffffff80087a7610 b 0xffffff80087a7700 <lt8911exb_i2c_test+0x320>
+ffffff80087a7614 LABEL
+ffffff80087a761c LABEL
+ffffff80087a7628 printk '\x013=============i2c_read 0x00 : 0x%02x=======================\n' x1=None
+ffffff80087a7638 printk '\x013=============i2c_read 0x01 : 0x%02x=======================\n' x1=None
+ffffff80087a7648 printk '\x013=============i2c_read 0x02 : 0x%02x=======================\n' x1=None
+ffffff80087a7660 dev_err None x1='i2c test failed attempt %d: %d\n'
+ffffff80087a7668 msleep w0=20 w1=None
+ffffff80087a7674 cbz x0, 0xffffff80087a76a4 <lt8911exb_i2c_test+0x2c4>
+ffffff80087a7680 WR reg=0xff val=VAR(set@ffffff80087a7670)
+ffffff80087a7690 cbz x0, 0xffffff80087a76ac <lt8911exb_i2c_test+0x2cc>
+ffffff80087a769c WR reg=0x08 val=0x7f
+ffffff80087a76a0 b 0xffffff80087a76ac <lt8911exb_i2c_test+0x2cc>
+ffffff80087a76a4 LABEL
+ffffff80087a76ac LABEL
+ffffff80087a76b8 printk '\x013=============i2c_read 0x00 : 0x%02x=======================\n' x1=None
+ffffff80087a76c8 printk '\x013=============i2c_read 0x01 : 0x%02x=======================\n' x1=None
+ffffff80087a76d8 printk '\x013=============i2c_read 0x02 : 0x%02x=======================\n' x1=None
+ffffff80087a76f4 dev_err None x1='i2c test failed attempt %d: %d\n'
+ffffff80087a76fc msleep w0=20 w1=None
+ffffff80087a7700 LABEL
+ffffff80087a770c cmp x9, x8
+ffffff80087a7710 b.ne 0xffffff80087a7738 <lt8911exb_i2c_test+0x358>
+ffffff80087a7718 op ldp x20, x19, [sp, #0x80]
+ffffff80087a771c op ldp x22, x21, [sp, #0x70]
+ffffff80087a7720 op ldp x24, x23, [sp, #0x60]
+ffffff80087a7724 op ldp x26, x25, [sp, #0x50]
+ffffff80087a7728 op ldp x28, x27, [sp, #0x40]
+ffffff80087a772c op ldp x29, x30, [sp, #0x30]
+ffffff80087a7734 ret 
+ffffff80087a7738 LABEL
+ffffff80087a7738 CALL __stack_chk_fail x0=None x1=None w2=None
+== lt8911exb_pm_suspend
+ffffff80087a7758 printk '\x013=====lt8911exb_pm_suspend=====\n' x1=None
+ffffff80087a7760 op ldp x29, x30, [sp], #0x10
+ffffff80087a7764 ret 
+== lt8911exb_pm_resume
+ffffff80087a7784 printk '\x013=====lt8911exb_pm_resume=====\n' x1=None
+ffffff80087a778c op ldp x29, x30, [sp], #0x10
+ffffff80087a7790 ret 
+== test_lcd_1080p
+ffffff80087a77cc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a77d4 cbz x0, 0xffffff80087a8970 <test_lcd_1080p+0x11d8>
+ffffff80087a77e0 WR reg=0xff val=0x81
+ffffff80087a77e4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a77f0 cbz x0, 0xffffff80087a8bd8 <test_lcd_1080p+0x1440>
+ffffff80087a77fc WR reg=0x08 val=0x7f
+ffffff80087a7800 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a780c cbz x0, 0xffffff80087a8978 <test_lcd_1080p+0x11e0>
+ffffff80087a7818 WR reg=0xff val=0xa8
+ffffff80087a781c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7828 cbz x0, 0xffffff80087a8be0 <test_lcd_1080p+0x1448>
+ffffff80087a7834 WR reg=0x2d val=0x88
+ffffff80087a7838 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7844 cbz x0, 0xffffff80087a8980 <test_lcd_1080p+0x11e8>
+ffffff80087a7854 WR reg=0x05 val=0x08
+ffffff80087a7858 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7864 cbz x0, 0xffffff80087a8be8 <test_lcd_1080p+0x1450>
+ffffff80087a7870 WR reg=0x06 val=0x98
+ffffff80087a7874 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a787c cbz x0, 0xffffff80087a8984 <test_lcd_1080p+0x11ec>
+ffffff80087a7888 WR reg=0x07 val=0x00
+ffffff80087a788c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7898 cbz x0, 0xffffff80087a8bf0 <test_lcd_1080p+0x1458>
+ffffff80087a78a4 WR reg=0x08 val=0xc0
+ffffff80087a78a8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a78b0 cbz x0, 0xffffff80087a8988 <test_lcd_1080p+0x11f0>
+ffffff80087a78bc WR reg=0x09 val=0x00
+ffffff80087a78c0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a78cc cbz x0, 0xffffff80087a8bf8 <test_lcd_1080p+0x1460>
+ffffff80087a78dc WR reg=0x0a val=0x2c
+ffffff80087a78e0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a78ec cbz x0, 0xffffff80087a8990 <test_lcd_1080p+0x11f8>
+ffffff80087a78f8 WR reg=0x0b val=0x07
+ffffff80087a78fc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7908 cbz x0, 0xffffff80087a8c00 <test_lcd_1080p+0x1468>
+ffffff80087a7914 WR reg=0x0c val=0x80
+ffffff80087a7918 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7924 cbz x0, 0xffffff80087a8998 <test_lcd_1080p+0x1200>
+ffffff80087a7930 WR reg=0x0d val=0x04
+ffffff80087a7934 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7940 cbz x0, 0xffffff80087a8c08 <test_lcd_1080p+0x1470>
+ffffff80087a794c WR reg=0x0e val=0x65
+ffffff80087a7950 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7958 cbz x0, 0xffffff80087a899c <test_lcd_1080p+0x1204>
+ffffff80087a7968 WR reg=0x11 val=0x00
+ffffff80087a796c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7978 cbz x0, 0xffffff80087a8c10 <test_lcd_1080p+0x1478>
+ffffff80087a7984 WR reg=0x12 val=0x29
+ffffff80087a7988 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7990 cbz x0, 0xffffff80087a89a4 <test_lcd_1080p+0x120c>
+ffffff80087a799c WR reg=0x14 val=0x05
+ffffff80087a79a0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a79ac cbz x0, 0xffffff80087a8c18 <test_lcd_1080p+0x1480>
+ffffff80087a79b8 WR reg=0x15 val=0x04
+ffffff80087a79bc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a79c8 cbz x0, 0xffffff80087a89ac <test_lcd_1080p+0x1214>
+ffffff80087a79d4 WR reg=0x16 val=0x38
+ffffff80087a79d8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a79e0 cbz x0, 0xffffff80087a8c1c <test_lcd_1080p+0x1484>
+ffffff80087a79f0 WR reg=0xff val=0x81
+ffffff80087a79f4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7a00 cbz x0, 0xffffff80087a89b4 <test_lcd_1080p+0x121c>
+ffffff80087a7a0c WR reg=0x08 val=0x7f
+ffffff80087a7a10 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7a18 cbz x0, 0xffffff80087a8c24 <test_lcd_1080p+0x148c>
+ffffff80087a7a28 WR reg=0x49 val=0xff
+ffffff80087a7a2c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7a38 cbz x0, 0xffffff80087a89bc <test_lcd_1080p+0x1224>
+ffffff80087a7a44 WR reg=0xff val=0x82
+ffffff80087a7a48 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7a54 cbz x0, 0xffffff80087a8c2c <test_lcd_1080p+0x1494>
+ffffff80087a7a60 WR reg=0x5a val=0x0e
+ffffff80087a7a64 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7a6c cbz x0, 0xffffff80087a89c0 <test_lcd_1080p+0x1228>
+ffffff80087a7a78 WR reg=0xff val=0x81
+ffffff80087a7a7c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7a88 cbz x0, 0xffffff80087a8c34 <test_lcd_1080p+0x149c>
+ffffff80087a7a98 WR reg=0x05 val=0x06
+ffffff80087a7a9c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7aa4 cbz x0, 0xffffff80087a89c4 <test_lcd_1080p+0x122c>
+ffffff80087a7ab0 WR reg=0x43 val=0x00
+ffffff80087a7ab4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7ac0 cbz x0, 0xffffff80087a8c3c <test_lcd_1080p+0x14a4>
+ffffff80087a7acc WR reg=0x44 val=0x1f
+ffffff80087a7ad0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7adc cbz x0, 0xffffff80087a89cc <test_lcd_1080p+0x1234>
+ffffff80087a7ae8 WR reg=0x45 val=0xf7
+ffffff80087a7aec LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7af8 cbz x0, 0xffffff80087a8c44 <test_lcd_1080p+0x14ac>
+ffffff80087a7b04 WR reg=0x46 val=0xf6
+ffffff80087a7b08 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7b14 cbz x0, 0xffffff80087a89d4 <test_lcd_1080p+0x123c>
+ffffff80087a7b20 WR reg=0x49 val=0x7f
+ffffff80087a7b24 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7b2c cbz x0, 0xffffff80087a8c4c <test_lcd_1080p+0x14b4>
+ffffff80087a7b38 WR reg=0xff val=0x82
+ffffff80087a7b3c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7b48 cbz x0, 0xffffff80087a89dc <test_lcd_1080p+0x1244>
+ffffff80087a7b54 WR reg=0x12 val=0x33
+ffffff80087a7b58 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7b60 cbz x0, 0xffffff80087a8c54 <test_lcd_1080p+0x14bc>
+ffffff80087a7b6c WR reg=0xff val=0x82
+ffffff80087a7b70 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7b7c cbz x0, 0xffffff80087a89e4 <test_lcd_1080p+0x124c>
+ffffff80087a7b88 WR reg=0x32 val=0x51
+ffffff80087a7b8c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7b98 cbz x0, 0xffffff80087a8c5c <test_lcd_1080p+0x14c4>
+ffffff80087a7ba4 WR reg=0x35 val=0x22
+ffffff80087a7ba8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7bb4 cbz x0, 0xffffff80087a89ec <test_lcd_1080p+0x1254>
+ffffff80087a7bc0 WR reg=0x3a val=0x77
+ffffff80087a7bc4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7bd0 cbz x0, 0xffffff80087a8c64 <test_lcd_1080p+0x14cc>
+ffffff80087a7bdc WR reg=0x3b val=0x77
+ffffff80087a7be0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7bec cbz x0, 0xffffff80087a89f4 <test_lcd_1080p+0x125c>
+ffffff80087a7bf8 WR reg=0x4c val=0x0c
+ffffff80087a7bfc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7c04 cbz x0, 0xffffff80087a8c68 <test_lcd_1080p+0x14d0>
+ffffff80087a7c10 WR reg=0x4d val=0x00
+ffffff80087a7c14 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7c1c cbz x0, 0xffffff80087a89fc <test_lcd_1080p+0x1264>
+ffffff80087a7c28 WR reg=0xff val=0x82
+ffffff80087a7c2c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7c38 cbz x0, 0xffffff80087a8c70 <test_lcd_1080p+0x14d8>
+ffffff80087a7c44 WR reg=0x6a val=0x40
+ffffff80087a7c48 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7c54 cbz x0, 0xffffff80087a8a04 <test_lcd_1080p+0x126c>
+ffffff80087a7c60 WR reg=0x6b val=0x40
+ffffff80087a7c64 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7c6c cbz x0, 0xffffff80087a8c78 <test_lcd_1080p+0x14e0>
+ffffff80087a7c78 WR reg=0x6e val=0x82
+ffffff80087a7c7c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7c84 cbz x0, 0xffffff80087a8a08 <test_lcd_1080p+0x1270>
+ffffff80087a7c90 WR reg=0x6e val=0x81
+ffffff80087a7c94 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7ca0 cbz x0, 0xffffff80087a8c80 <test_lcd_1080p+0x14e8>
+ffffff80087a7cac WR reg=0xff val=0x85
+ffffff80087a7cb0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7cbc cbz x0, 0xffffff80087a8a10 <test_lcd_1080p+0x1278>
+ffffff80087a7cc8 WR reg=0xa9 val=0x31
+ffffff80087a7ccc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7cd8 cbz x0, 0xffffff80087a8c88 <test_lcd_1080p+0x14f0>
+ffffff80087a7ce4 WR reg=0xaa val=0x17
+ffffff80087a7ce8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7cf4 cbz x0, 0xffffff80087a8a18 <test_lcd_1080p+0x1280>
+ffffff80087a7d00 WR reg=0xab val=0xba
+ffffff80087a7d04 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7d10 cbz x0, 0xffffff80087a8c90 <test_lcd_1080p+0x14f8>
+ffffff80087a7d1c WR reg=0xac val=0xe1
+ffffff80087a7d20 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7d2c cbz x0, 0xffffff80087a8a20 <test_lcd_1080p+0x1288>
+ffffff80087a7d38 WR reg=0xad val=0x47
+ffffff80087a7d3c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7d48 cbz x0, 0xffffff80087a8c98 <test_lcd_1080p+0x1500>
+ffffff80087a7d54 WR reg=0xae val=0x01
+ffffff80087a7d58 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7d60 cbz x0, 0xffffff80087a8a28 <test_lcd_1080p+0x1290>
+ffffff80087a7d6c WR reg=0xae val=0x11
+ffffff80087a7d70 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7d7c cbz x0, 0xffffff80087a8ca0 <test_lcd_1080p+0x1508>
+ffffff80087a7d88 WR reg=0xff val=0x85
+ffffff80087a7d8c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7d98 cbz x0, 0xffffff80087a8a30 <test_lcd_1080p+0x1298>
+ffffff80087a7da4 WR reg=0xc0 val=0x01
+ffffff80087a7da8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7db0 cbz x0, 0xffffff80087a8ca4 <test_lcd_1080p+0x150c>
+ffffff80087a7dbc WR reg=0xb0 val=0x00
+ffffff80087a7dc0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7dcc cbz x0, 0xffffff80087a8a38 <test_lcd_1080p+0x12a0>
+ffffff80087a7dd8 WR reg=0xff val=0xd0
+ffffff80087a7ddc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7de4 cbz x0, 0xffffff80087a8ca8 <test_lcd_1080p+0x1510>
+ffffff80087a7df0 WR reg=0x00 val=0x00
+ffffff80087a7df4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7e00 cbz x0, 0xffffff80087a8a40 <test_lcd_1080p+0x12a8>
+ffffff80087a7e0c WR reg=0x02 val=0x08
+ffffff80087a7e10 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7e18 cbz x0, 0xffffff80087a8cac <test_lcd_1080p+0x1514>
+ffffff80087a7e24 WR reg=0x08 val=0x00
+ffffff80087a7e28 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7e34 cbz x0, 0xffffff80087a8a48 <test_lcd_1080p+0x12b0>
+ffffff80087a7e40 WR reg=0x0c val=0x80
+ffffff80087a7e44 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7e4c cbz x0, 0xffffff80087a8cb4 <test_lcd_1080p+0x151c>
+ffffff80087a7e58 WR reg=0x1c val=0x80
+ffffff80087a7e5c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7e68 cbz x0, 0xffffff80087a8a50 <test_lcd_1080p+0x12b8>
+ffffff80087a7e74 WR reg=0x24 val=0x70
+ffffff80087a7e78 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7e80 cbz x0, 0xffffff80087a8cbc <test_lcd_1080p+0x1524>
+ffffff80087a7e90 WR reg=0x31 val=0x0a
+ffffff80087a7e94 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7ea0 cbz x0, 0xffffff80087a8a58 <test_lcd_1080p+0x12c0>
+ffffff80087a7eac WR reg=0x0a val=0x02
+ffffff80087a7eb0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7eb8 cbz x0, 0xffffff80087a8cc4 <test_lcd_1080p+0x152c>
+ffffff80087a7ec4 WR reg=0x38 val=0x02
+ffffff80087a7ec8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7ed4 cbz x0, 0xffffff80087a8a60 <test_lcd_1080p+0x12c8>
+ffffff80087a7ee0 WR reg=0x39 val=0x04
+ffffff80087a7ee4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7ef0 cbz x0, 0xffffff80087a8ccc <test_lcd_1080p+0x1534>
+ffffff80087a7efc WR reg=0x3a val=0x08
+ffffff80087a7f00 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7f0c cbz x0, 0xffffff80087a8a68 <test_lcd_1080p+0x12d0>
+ffffff80087a7f18 WR reg=0x3b val=0x10
+ffffff80087a7f1c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7f28 cbz x0, 0xffffff80087a8cd4 <test_lcd_1080p+0x153c>
+ffffff80087a7f34 WR reg=0x3f val=0x04
+ffffff80087a7f38 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7f44 cbz x0, 0xffffff80087a8a70 <test_lcd_1080p+0x12d8>
+ffffff80087a7f50 WR reg=0x40 val=0x08
+ffffff80087a7f54 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7f60 cbz x0, 0xffffff80087a8cdc <test_lcd_1080p+0x1544>
+ffffff80087a7f70 WR reg=0x41 val=0x10
+ffffff80087a7f74 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7f80 cbz x0, 0xffffff80087a8a78 <test_lcd_1080p+0x12e0>
+ffffff80087a7f8c WR reg=0x42 val=0x60
+ffffff80087a7f90 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7f9c cbz x0, 0xffffff80087a8ce4 <test_lcd_1080p+0x154c>
+ffffff80087a7fa8 WR reg=0x1e val=0x0a
+ffffff80087a7fac LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7fb8 cbz x0, 0xffffff80087a8a80 <test_lcd_1080p+0x12e8>
+ffffff80087a7fc4 WR reg=0x23 val=0xf0
+ffffff80087a7fc8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7fd4 cbz x0, 0xffffff80087a8cec <test_lcd_1080p+0x1554>
+ffffff80087a7fe0 WR reg=0x2b val=0x80
+ffffff80087a7fe4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a7ff0 cbz x0, 0xffffff80087a8a88 <test_lcd_1080p+0x12f0>
+ffffff80087a7ffc WR reg=0x26 val=0x17
+ffffff80087a8000 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a800c cbz x0, 0xffffff80087a8cf4 <test_lcd_1080p+0x155c>
+ffffff80087a8018 WR reg=0xff val=0xd0
+ffffff80087a801c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8028 cbz x0, 0xffffff80087a8a90 <test_lcd_1080p+0x12f8>
+ffffff80087a8034 WR reg=0x0d val=0x04
+ffffff80087a8038 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8040 cbz x0, 0xffffff80087a8cfc <test_lcd_1080p+0x1564>
+ffffff80087a804c WR reg=0x0e val=0x65
+ffffff80087a8050 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a805c cbz x0, 0xffffff80087a8a98 <test_lcd_1080p+0x1300>
+ffffff80087a8068 WR reg=0x0f val=0x04
+ffffff80087a806c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8078 cbz x0, 0xffffff80087a8d04 <test_lcd_1080p+0x156c>
+ffffff80087a8084 WR reg=0x10 val=0x38
+ffffff80087a8088 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8094 cbz x0, 0xffffff80087a8aa0 <test_lcd_1080p+0x1308>
+ffffff80087a80a4 WR reg=0x11 val=0x08
+ffffff80087a80a8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a80b0 cbz x0, 0xffffff80087a8d0c <test_lcd_1080p+0x1574>
+ffffff80087a80bc WR reg=0x12 val=0x98
+ffffff80087a80c0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a80cc cbz x0, 0xffffff80087a8aa8 <test_lcd_1080p+0x1310>
+ffffff80087a80d8 WR reg=0x13 val=0x07
+ffffff80087a80dc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a80e8 cbz x0, 0xffffff80087a8d14 <test_lcd_1080p+0x157c>
+ffffff80087a80f4 WR reg=0x14 val=0x80
+ffffff80087a80f8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8100 cbz x0, 0xffffff80087a8ab0 <test_lcd_1080p+0x1318>
+ffffff80087a810c WR reg=0x15 val=0x05
+ffffff80087a8110 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8118 cbz x0, 0xffffff80087a8d1c <test_lcd_1080p+0x1584>
+ffffff80087a8124 WR reg=0x16 val=0x2c
+ffffff80087a8128 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8130 cbz x0, 0xffffff80087a8ab4 <test_lcd_1080p+0x131c>
+ffffff80087a813c WR reg=0x17 val=0x00
+ffffff80087a8140 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a814c cbz x0, 0xffffff80087a8d24 <test_lcd_1080p+0x158c>
+ffffff80087a8158 WR reg=0x18 val=0x04
+ffffff80087a815c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8164 cbz x0, 0xffffff80087a8ab8 <test_lcd_1080p+0x1320>
+ffffff80087a8170 WR reg=0x19 val=0x00
+ffffff80087a8174 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8180 cbz x0, 0xffffff80087a8d2c <test_lcd_1080p+0x1594>
+ffffff80087a818c WR reg=0x1a val=0x58
+ffffff80087a8190 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8198 cbz x0, 0xffffff80087a8abc <test_lcd_1080p+0x1324>
+ffffff80087a81a8 WR reg=0xff val=0x81
+ffffff80087a81ac LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a81b8 cbz x0, 0xffffff80087a8d34 <test_lcd_1080p+0x159c>
+ffffff80087a81c4 WR reg=0x03 val=0x7b
+ffffff80087a81c8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a81d0 cbz x0, 0xffffff80087a8ac4 <test_lcd_1080p+0x132c>
+ffffff80087a81dc WR reg=0x03 val=0xff
+ffffff80087a81e0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a81ec cbz x0, 0xffffff80087a8d3c <test_lcd_1080p+0x15a4>
+ffffff80087a81f8 WR reg=0xff val=0x87
+ffffff80087a81fc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8204 cbz x0, 0xffffff80087a8acc <test_lcd_1080p+0x1334>
+ffffff80087a8210 WR reg=0x19 val=0x31
+ffffff80087a8214 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a821c cbz x0, 0xffffff80087a8d44 <test_lcd_1080p+0x15ac>
+ffffff80087a8228 WR reg=0xff val=0x82
+ffffff80087a822c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8238 cbz x0, 0xffffff80087a8ad4 <test_lcd_1080p+0x133c>
+ffffff80087a8244 WR reg=0x02 val=0x42
+ffffff80087a8248 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8250 cbz x0, 0xffffff80087a8d48 <test_lcd_1080p+0x15b0>
+ffffff80087a825c WR reg=0x03 val=0x00
+ffffff80087a8260 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a826c cbz x0, 0xffffff80087a8adc <test_lcd_1080p+0x1344>
+ffffff80087a8278 WR reg=0x03 val=0x01
+ffffff80087a827c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8284 cbz x0, 0xffffff80087a8d50 <test_lcd_1080p+0x15b8>
+ffffff80087a8290 WR reg=0xff val=0x87
+ffffff80087a8294 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a82a0 cbz x0, 0xffffff80087a8ae4 <test_lcd_1080p+0x134c>
+ffffff80087a82ac WR reg=0x0c val=0x10
+ffffff80087a82b0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a82b8 cbz x0, 0xffffff80087a8d54 <test_lcd_1080p+0x15bc>
+ffffff80087a82c4 WR reg=0xff val=0x81
+ffffff80087a82c8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a82d4 cbz x0, 0xffffff80087a8aec <test_lcd_1080p+0x1354>
+ffffff80087a82e0 WR reg=0x09 val=0xfc
+ffffff80087a82e4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a82f0 cbz x0, 0xffffff80087a8d5c <test_lcd_1080p+0x15c4>
+ffffff80087a82fc WR reg=0x09 val=0xfd
+ffffff80087a8300 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8308 cbz x0, 0xffffff80087a8af4 <test_lcd_1080p+0x135c>
+ffffff80087a8314 WR reg=0xff val=0x87
+ffffff80087a8318 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8320 cbz x0, 0xffffff80087a8d64 <test_lcd_1080p+0x15cc>
+ffffff80087a832c WR reg=0x0c val=0x11
+ffffff80087a8330 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8338 cbz x0, 0xffffff80087a8afc <test_lcd_1080p+0x1364>
+ffffff80087a8344 WR reg=0xff val=0x87
+ffffff80087a8348 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8354 cbz x0, 0xffffff80087a8d6c <test_lcd_1080p+0x15d4>
+ffffff80087a8360 WR reg=0x13 val=0x83
+ffffff80087a8364 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a836c cbz x0, 0xffffff80087a8b04 <test_lcd_1080p+0x136c>
+ffffff80087a8378 WR reg=0x14 val=0x41
+ffffff80087a837c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8388 cbz x0, 0xffffff80087a8d74 <test_lcd_1080p+0x15dc>
+ffffff80087a8394 WR reg=0x16 val=0x0a
+ffffff80087a8398 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a83a4 cbz x0, 0xffffff80087a8b0c <test_lcd_1080p+0x1374>
+ffffff80087a83b0 WR reg=0x18 val=0x0a
+ffffff80087a83b4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a83c0 cbz x0, 0xffffff80087a8d7c <test_lcd_1080p+0x15e4>
+ffffff80087a83cc WR reg=0x19 val=0x33
+ffffff80087a83d0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a83d8 cbz x0, 0xffffff80087a8b14 <test_lcd_1080p+0x137c>
+ffffff80087a83e4 WR reg=0xff val=0x82
+ffffff80087a83e8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a83f0 cbz x0, 0xffffff80087a8d80 <test_lcd_1080p+0x15e8>
+ffffff80087a83fc WR reg=0x11 val=0x00
+ffffff80087a8400 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a840c cbz x0, 0xffffff80087a8b1c <test_lcd_1080p+0x1384>
+ffffff80087a8418 WR reg=0x13 val=0x10
+ffffff80087a841c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8428 cbz x0, 0xffffff80087a8d88 <test_lcd_1080p+0x15f0>
+ffffff80087a8434 WR reg=0x14 val=0x0c
+ffffff80087a8438 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8444 cbz x0, 0xffffff80087a8b24 <test_lcd_1080p+0x138c>
+ffffff80087a8450 WR reg=0x14 val=0x08
+ffffff80087a8454 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8460 cbz x0, 0xffffff80087a8d90 <test_lcd_1080p+0x15f8>
+ffffff80087a846c WR reg=0x13 val=0x20
+ffffff80087a8470 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8478 cbz x0, 0xffffff80087a8b2c <test_lcd_1080p+0x1394>
+ffffff80087a8484 WR reg=0xff val=0x82
+ffffff80087a8488 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8494 cbz x0, 0xffffff80087a8d98 <test_lcd_1080p+0x1600>
+ffffff80087a84a0 WR reg=0x0e val=0x35
+ffffff80087a84a4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a84b0 cbz x0, 0xffffff80087a8b34 <test_lcd_1080p+0x139c>
+ffffff80087a84bc WR reg=0x27 val=0x10
+ffffff80087a84c0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a84c8 cbz x0, 0xffffff80087a8da0 <test_lcd_1080p+0x1608>
+ffffff80087a84d4 WR reg=0xff val=0xa8
+ffffff80087a84d8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a84e4 cbz x0, 0xffffff80087a8b3c <test_lcd_1080p+0x13a4>
+ffffff80087a84f0 WR reg=0x17 val=0x10
+ffffff80087a84f4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8500 cbz x0, 0xffffff80087a8da8 <test_lcd_1080p+0x1610>
+ffffff80087a850c WR reg=0x18 val=0x20
+ffffff80087a8510 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a851c cbz x0, 0xffffff80087a8b44 <test_lcd_1080p+0x13ac>
+ffffff80087a8528 WR reg=0xff val=0xa0
+ffffff80087a852c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8538 cbz x0, 0xffffff80087a8db0 <test_lcd_1080p+0x1618>
+ffffff80087a8544 WR reg=0x00 val=0x08
+ffffff80087a8548 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8550 cbz x0, 0xffffff80087a8b48 <test_lcd_1080p+0x13b0>
+ffffff80087a855c WR reg=0x01 val=0x00
+ffffff80087a8560 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a856c cbz x0, 0xffffff80087a8db8 <test_lcd_1080p+0x1620>
+ffffff80087a8578 WR reg=0xff val=0x85
+ffffff80087a857c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8588 cbz x0, 0xffffff80087a8b50 <test_lcd_1080p+0x13b8>
+ffffff80087a8594 WR reg=0xa1 val=0x02
+ffffff80087a8598 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a85a4 cbz x0, 0xffffff80087a8dc0 <test_lcd_1080p+0x1628>
+ffffff80087a85b0 WR reg=0xff val=0xac
+ffffff80087a85b4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a85c0 cbz x0, 0xffffff80087a8b58 <test_lcd_1080p+0x13c0>
+ffffff80087a85cc WR reg=0x00 val=0x20
+ffffff80087a85d0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a85dc cbz x0, 0xffffff80087a8dc8 <test_lcd_1080p+0x1630>
+ffffff80087a85e8 WR reg=0xff val=0xa6
+ffffff80087a85ec LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a85f8 cbz x0, 0xffffff80087a8b60 <test_lcd_1080p+0x13c8>
+ffffff80087a8604 WR reg=0x2a val=0x01
+ffffff80087a8608 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8614 cbz x0, 0xffffff80087a8dd0 <test_lcd_1080p+0x1638>
+ffffff80087a8620 WR reg=0x2b val=0x80
+ffffff80087a8624 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8630 cbz x0, 0xffffff80087a8b68 <test_lcd_1080p+0x13d0>
+ffffff80087a863c WR reg=0x2b val=0x01
+ffffff80087a8640 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a864c cbz x0, 0xffffff80087a8dd8 <test_lcd_1080p+0x1640>
+ffffff80087a8658 WR reg=0x2b val=0x0a
+ffffff80087a865c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8664 cbz x0, 0xffffff80087a8b6c <test_lcd_1080p+0x13d4>
+ffffff80087a8670 WR reg=0x2b val=0x00
+ffffff80087a8674 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a867c cbz x0, 0xffffff80087a8ddc <test_lcd_1080p+0x1644>
+ffffff80087a8688 WR reg=0x2b val=0x00
+ffffff80087a868c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8694 cbz x0, 0xffffff80087a8b70 <test_lcd_1080p+0x13d8>
+ffffff80087a86a0 WR reg=0x2c val=0x00
+ffffff80087a86a4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a86ac cbz x0, 0xffffff80087a8de4 <test_lcd_1080p+0x164c>
+ffffff80087a86b8 WR reg=0xff val=0xa6
+ffffff80087a86bc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a86c8 cbz x0, 0xffffff80087a8b78 <test_lcd_1080p+0x13e0>
+ffffff80087a86d4 WR reg=0x25 val=0x01
+ffffff80087a86d8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a86e4 cbz x0, 0xffffff80087a8dec <test_lcd_1080p+0x1654>
+ffffff80087a86f0 WR reg=0xff val=0xac
+ffffff80087a86f4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8700 cbz x0, 0xffffff80087a8b80 <test_lcd_1080p+0x13e8>
+ffffff80087a870c WR reg=0x00 val=0x60
+ffffff80087a8710 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8718 cbz x0, 0xffffff80087a8df4 <test_lcd_1080p+0x165c>
+ffffff80087a8724 WR reg=0xff val=0xa6
+ffffff80087a8728 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8730 cbz x0, 0xffffff80087a8b84 <test_lcd_1080p+0x13ec>
+ffffff80087a873c WR reg=0x2a val=0x00
+ffffff80087a8740 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8748 cbz x0, 0xffffff80087a8df8 <test_lcd_1080p+0x1660>
+ffffff80087a8758 WR reg=0xff val=0x81
+ffffff80087a875c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8768 cbz x0, 0xffffff80087a8b8c <test_lcd_1080p+0x13f4>
+ffffff80087a8774 WR reg=0x07 val=0xfe
+ffffff80087a8778 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8780 cbz x0, 0xffffff80087a8e00 <test_lcd_1080p+0x1668>
+ffffff80087a878c WR reg=0x07 val=0xff
+ffffff80087a8790 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a879c cbz x0, 0xffffff80087a8b94 <test_lcd_1080p+0x13fc>
+ffffff80087a87a8 WR reg=0x0a val=0xfc
+ffffff80087a87ac LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a87b8 cbz x0, 0xffffff80087a8e08 <test_lcd_1080p+0x1670>
+ffffff80087a87c8 WR reg=0x0a val=0xfe
+ffffff80087a87cc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a87d8 cbz x0, 0xffffff80087a8b9c <test_lcd_1080p+0x1404>
+ffffff80087a87e4 WR reg=0xff val=0x85
+ffffff80087a87e8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a87f4 cbz x0, 0xffffff80087a8e10 <test_lcd_1080p+0x1678>
+ffffff80087a8800 WR reg=0x1a val=0x02
+ffffff80087a8804 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8810 cbz x0, 0xffffff80087a8ba4 <test_lcd_1080p+0x140c>
+ffffff80087a881c WR reg=0xff val=0xac
+ffffff80087a8820 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a882c cbz x0, 0xffffff80087a8e18 <test_lcd_1080p+0x1680>
+ffffff80087a8838 WR reg=0x00 val=0x64
+ffffff80087a883c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8844 cbz x0, 0xffffff80087a8bac <test_lcd_1080p+0x1414>
+ffffff80087a8850 WR reg=0x01 val=0x0a
+ffffff80087a8854 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8860 cbz x0, 0xffffff80087a8e20 <test_lcd_1080p+0x1688>
+ffffff80087a886c WR reg=0x0c val=0x85
+ffffff80087a8870 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a887c cbz x0, 0xffffff80087a8bb4 <test_lcd_1080p+0x141c>
+ffffff80087a8888 WR reg=0x0c val=0xc5
+ffffff80087a888c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8894 cbz x0, 0xffffff80087a8e28 <test_lcd_1080p+0x1690>
+ffffff80087a88a0 WR reg=0xff val=0x82
+ffffff80087a88a4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a88ac cbz x0, 0xffffff80087a8bbc <test_lcd_1080p+0x1424>
+ffffff80087a88b8 WR reg=0x22 val=0x82
+ffffff80087a88bc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a88c4 cbz x0, 0xffffff80087a8e2c <test_lcd_1080p+0x1694>
+ffffff80087a88d0 WR reg=0x23 val=0x00
+ffffff80087a88d4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a88e0 cbz x0, 0xffffff80087a8bc4 <test_lcd_1080p+0x142c>
+ffffff80087a88ec WR reg=0x24 val=0x80
+ffffff80087a88f0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a88f8 cbz x0, 0xffffff80087a8e30 <test_lcd_1080p+0x1698>
+ffffff80087a8904 WR reg=0x25 val=0x00
+ffffff80087a8908 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8910 cbz x0, 0xffffff80087a8bcc <test_lcd_1080p+0x1434>
+ffffff80087a891c WR reg=0x26 val=0x82
+ffffff80087a8920 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8928 cbz x0, 0xffffff80087a8e34 <test_lcd_1080p+0x169c>
+ffffff80087a8934 WR reg=0x27 val=0x00
+ffffff80087a8938 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a8944 cbz x0, 0xffffff80087a8e34 <test_lcd_1080p+0x169c>
+ffffff80087a8950 WR reg=0x28 val=0x80
+ffffff80087a8954 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a895c cbz x0, 0xffffff80087a8e38 <test_lcd_1080p+0x16a0>
+ffffff80087a8968 WR reg=0x29 val=0x00
+ffffff80087a896c b 0xffffff80087a8e38 <test_lcd_1080p+0x16a0>
+ffffff80087a8970 LABEL
+ffffff80087a8978 LABEL
+ffffff80087a8980 LABEL
+ffffff80087a8984 LABEL
+ffffff80087a8988 LABEL
+ffffff80087a8990 LABEL
+ffffff80087a8998 LABEL
+ffffff80087a899c LABEL
+ffffff80087a89a4 LABEL
+ffffff80087a89ac LABEL
+ffffff80087a89b4 LABEL
+ffffff80087a89bc LABEL
+ffffff80087a89c0 LABEL
+ffffff80087a89c4 LABEL
+ffffff80087a89cc LABEL
+ffffff80087a89d4 LABEL
+ffffff80087a89dc LABEL
+ffffff80087a89e4 LABEL
+ffffff80087a89ec LABEL
+ffffff80087a89f4 LABEL
+ffffff80087a89fc LABEL
+ffffff80087a8a04 LABEL
+ffffff80087a8a08 LABEL
+ffffff80087a8a10 LABEL
+ffffff80087a8a18 LABEL
+ffffff80087a8a20 LABEL
+ffffff80087a8a28 LABEL
+ffffff80087a8a30 LABEL
+ffffff80087a8a38 LABEL
+ffffff80087a8a40 LABEL
+ffffff80087a8a48 LABEL
+ffffff80087a8a50 LABEL
+ffffff80087a8a58 LABEL
+ffffff80087a8a60 LABEL
+ffffff80087a8a68 LABEL
+ffffff80087a8a70 LABEL
+ffffff80087a8a78 LABEL
+ffffff80087a8a80 LABEL
+ffffff80087a8a88 LABEL
+ffffff80087a8a90 LABEL
+ffffff80087a8a98 LABEL
+ffffff80087a8aa0 LABEL
+ffffff80087a8aa8 LABEL
+ffffff80087a8ab0 LABEL
+ffffff80087a8ab4 LABEL
+ffffff80087a8ab8 LABEL
+ffffff80087a8abc LABEL
+ffffff80087a8ac4 LABEL
+ffffff80087a8acc LABEL
+ffffff80087a8ad4 LABEL
+ffffff80087a8adc LABEL
+ffffff80087a8ae4 LABEL
+ffffff80087a8aec LABEL
+ffffff80087a8af4 LABEL
+ffffff80087a8afc LABEL
+ffffff80087a8b04 LABEL
+ffffff80087a8b0c LABEL
+ffffff80087a8b14 LABEL
+ffffff80087a8b1c LABEL
+ffffff80087a8b24 LABEL
+ffffff80087a8b2c LABEL
+ffffff80087a8b34 LABEL
+ffffff80087a8b3c LABEL
+ffffff80087a8b44 LABEL
+ffffff80087a8b48 LABEL
+ffffff80087a8b50 LABEL
+ffffff80087a8b58 LABEL
+ffffff80087a8b60 LABEL
+ffffff80087a8b68 LABEL
+ffffff80087a8b6c LABEL
+ffffff80087a8b70 LABEL
+ffffff80087a8b78 LABEL
+ffffff80087a8b80 LABEL
+ffffff80087a8b84 LABEL
+ffffff80087a8b8c LABEL
+ffffff80087a8b94 LABEL
+ffffff80087a8b9c LABEL
+ffffff80087a8ba4 LABEL
+ffffff80087a8bac LABEL
+ffffff80087a8bb4 LABEL
+ffffff80087a8bbc LABEL
+ffffff80087a8bc4 LABEL
+ffffff80087a8bcc LABEL
+ffffff80087a8bd4 b 0xffffff80087a8e34 <test_lcd_1080p+0x169c>
+ffffff80087a8bd8 LABEL
+ffffff80087a8be0 LABEL
+ffffff80087a8be8 LABEL
+ffffff80087a8bf0 LABEL
+ffffff80087a8bf8 LABEL
+ffffff80087a8c00 LABEL
+ffffff80087a8c08 LABEL
+ffffff80087a8c10 LABEL
+ffffff80087a8c18 LABEL
+ffffff80087a8c1c LABEL
+ffffff80087a8c24 LABEL
+ffffff80087a8c2c LABEL
+ffffff80087a8c34 LABEL
+ffffff80087a8c3c LABEL
+ffffff80087a8c44 LABEL
+ffffff80087a8c4c LABEL
+ffffff80087a8c54 LABEL
+ffffff80087a8c5c LABEL
+ffffff80087a8c64 LABEL
+ffffff80087a8c68 LABEL
+ffffff80087a8c70 LABEL
+ffffff80087a8c78 LABEL
+ffffff80087a8c80 LABEL
+ffffff80087a8c88 LABEL
+ffffff80087a8c90 LABEL
+ffffff80087a8c98 LABEL
+ffffff80087a8ca0 LABEL
+ffffff80087a8ca4 LABEL
+ffffff80087a8ca8 LABEL
+ffffff80087a8cac LABEL
+ffffff80087a8cb4 LABEL
+ffffff80087a8cbc LABEL
+ffffff80087a8cc4 LABEL
+ffffff80087a8ccc LABEL
+ffffff80087a8cd4 LABEL
+ffffff80087a8cdc LABEL
+ffffff80087a8ce4 LABEL
+ffffff80087a8cec LABEL
+ffffff80087a8cf4 LABEL
+ffffff80087a8cfc LABEL
+ffffff80087a8d04 LABEL
+ffffff80087a8d0c LABEL
+ffffff80087a8d14 LABEL
+ffffff80087a8d1c LABEL
+ffffff80087a8d24 LABEL
+ffffff80087a8d2c LABEL
+ffffff80087a8d34 LABEL
+ffffff80087a8d3c LABEL
+ffffff80087a8d44 LABEL
+ffffff80087a8d48 LABEL
+ffffff80087a8d50 LABEL
+ffffff80087a8d54 LABEL
+ffffff80087a8d5c LABEL
+ffffff80087a8d64 LABEL
+ffffff80087a8d6c LABEL
+ffffff80087a8d74 LABEL
+ffffff80087a8d7c LABEL
+ffffff80087a8d80 LABEL
+ffffff80087a8d88 LABEL
+ffffff80087a8d90 LABEL
+ffffff80087a8d98 LABEL
+ffffff80087a8da0 LABEL
+ffffff80087a8da8 LABEL
+ffffff80087a8db0 LABEL
+ffffff80087a8db8 LABEL
+ffffff80087a8dc0 LABEL
+ffffff80087a8dc8 LABEL
+ffffff80087a8dd0 LABEL
+ffffff80087a8dd8 LABEL
+ffffff80087a8ddc LABEL
+ffffff80087a8de4 LABEL
+ffffff80087a8dec LABEL
+ffffff80087a8df4 LABEL
+ffffff80087a8df8 LABEL
+ffffff80087a8e00 LABEL
+ffffff80087a8e08 LABEL
+ffffff80087a8e10 LABEL
+ffffff80087a8e18 LABEL
+ffffff80087a8e20 LABEL
+ffffff80087a8e28 LABEL
+ffffff80087a8e2c LABEL
+ffffff80087a8e30 LABEL
+ffffff80087a8e34 LABEL
+ffffff80087a8e38 LABEL
+ffffff80087a8e3c CALL DpcdRead x0=0x10a x1=None w2=None
+ffffff80087a8e40 op and w8, w0, #0x1
+ffffff80087a8e54 printk '\x013\r\n' x1=None
+ffffff80087a8e58 LOAD w2 <- [ffffff800a2b0ca8]
+ffffff80087a8e6c printk '\x013%s%d\n' x1='\r\nDPCD010Ah:%x,'
+ffffff80087a8e70 LOAD w8 <- [ffffff800a2b0ca8]
+ffffff80087a8e78 cmp w8, #0x0
+ffffff80087a8e7c op cset w8, ne
+ffffff80087a8e84 CALL LT8911EX_link_train x0=None x1=None w2=None
+ffffff80087a8e88 CALL LT8911EXB_LinkTrainResultCheck x0=None x1=None w2=None
+ffffff80087a8e8c CALL LT8911EX_link_train_result x0=None x1=None w2=None
+ffffff80087a8e90 CALL LT8911EXB_video_check x0=None x1=None w2=None
+ffffff80087a8e94 CALL PCR_Status x0=None x1=None w2=None
+ffffff80087a8ea0 printk '\x013=====lt8911exb_test 1080p finished!=====\n' x1=None
+ffffff80087a8eb0 cmp x9, x8
+ffffff80087a8eb4 b.ne 0xffffff80087a8ed8 <test_lcd_1080p+0x1740>
+ffffff80087a8eb8 op ldp x20, x19, [sp, #0x60]
+ffffff80087a8ebc op ldp x22, x21, [sp, #0x50]
+ffffff80087a8ec0 op ldp x24, x23, [sp, #0x40]
+ffffff80087a8ec4 op ldp x26, x25, [sp, #0x30]
+ffffff80087a8ec8 op ldp x28, x27, [sp, #0x20]
+ffffff80087a8ecc op ldp x29, x30, [sp, #0x10]
+ffffff80087a8ed4 ret 
+ffffff80087a8ed8 LABEL
+ffffff80087a8ed8 CALL __stack_chk_fail x0=None x1=None w2=None
+== init_lt8911exb
+ffffff80087a8f14 CALL GetIniKeyInt x0=0xffffff80099971bf x1=0xffffff80099971ca w2=None
+ffffff80087a8f20 cbz w8, 0xffffff80087a908c <init_lt8911exb+0x1ac>
+ffffff80087a8f28 op sub w8, w23, #0x1
+ffffff80087a8f2c cmp w8, #0x8
+ffffff80087a8f30 b.hi 0xffffff80087a8f40 <init_lt8911exb+0x60>
+ffffff80087a8f40 LABEL
+ffffff80087a8f40 cmp w22, #0x780
+ffffff80087a8f44 b.ne 0xffffff80087a8f6c <init_lt8911exb+0x8c>
+ffffff80087a8f48 cmp w21, #0x4b0
+ffffff80087a8f4c b.ne 0xffffff80087a8f6c <init_lt8911exb+0x8c>
+ffffff80087a8f54 cmp w20, #0xc
+ffffff80087a8f58 b.ne 0xffffff80087a8f80 <init_lt8911exb+0xa0>
+ffffff80087a8f5c msleep w0=500 w1=None
+ffffff80087a8f68 b 0xffffff80087a8f9c <init_lt8911exb+0xbc>
+ffffff80087a8f6c LABEL
+ffffff80087a8f70 msleep w0=500 w1=None
+ffffff80087a8f7c b 0xffffff80087a8f9c <init_lt8911exb+0xbc>
+ffffff80087a8f80 LABEL
+ffffff80087a8f80 msleep w0=None w1=None
+ffffff80087a8f94 cmp w20, #0xd
+ffffff80087a8f98 op csel x8, x9, x8, eq
+ffffff80087a8f9c LABEL
+ffffff80087a8fa0 cmp w19, #0xf
+ffffff80087a8fac op csel w10, w10, w19, lt
+ffffff80087a8fb0 op mul w9, w9, w10
+ffffff80087a8fbc LOAD w0 <- [ffffff800a0d6bd0]
+ffffff80087a8fc0 op smull x10, w9, w10
+ffffff80087a8fc4 op lsr x10, x10, #32
+ffffff80087a8fc8 op add w9, w10, w9
+ffffff80087a8fd0 op asr w11, w9, #5
+ffffff80087a8fd4 op add w9, w11, w9, lsr #31
+ffffff80087a8fe0 tbnz w0, #0x1f, 0xffffff80087a9014 <init_lt8911exb+0x134>
+ffffff80087a8fe4 CALL gpio_to_desc x0=None x1=None w2=None
+ffffff80087a8fec CALL gpiod_set_raw_value x0=None x1=0x0 w2=None
+ffffff80087a8ff8 msleep w0=100 w1=None
+ffffff80087a8ffc LOAD w0 <- [ffffff800a0d6bd0]
+ffffff80087a9000 CALL gpio_to_desc x0=None x1=None w2=None
+ffffff80087a9008 CALL gpiod_set_raw_value x0=None x1=0x1 w2=None
+ffffff80087a9010 msleep w0=100 w1=None
+ffffff80087a9014 LABEL
+ffffff80087a9014 CALL LT8911EXB_eDP_Video_cfg x0=None x1=None w2=None
+ffffff80087a9018 CALL LT8911EXB_init x0=None x1=None w2=None
+ffffff80087a9020 CALL DpcdRead x0=0x10a x1=None w2=None
+ffffff80087a9024 op and w8, w0, #0x1
+ffffff80087a9038 printk '\x013\r\n' x1=None
+ffffff80087a903c LOAD w2 <- [ffffff800a2b0ca8]
+ffffff80087a9050 printk '\x013%s%d\n' x1='\r\nDPCD010Ah:%x,'
+ffffff80087a9054 LOAD w8 <- [ffffff800a2b0ca8]
+ffffff80087a905c cmp w8, #0x0
+ffffff80087a9060 op cset w8, ne
+ffffff80087a9068 CALL LT8911EX_link_train x0=None x1=None w2=None
+ffffff80087a906c CALL LT8911EX_TxSwingPreSet x0=None x1=None w2=None
+ffffff80087a9070 CALL LT8911EXB_LinkTrainResultCheck x0=None x1=None w2=None
+ffffff80087a9074 CALL LT8911EX_link_train_result x0=None x1=None w2=None
+ffffff80087a9078 CALL LT8911EXB_video_check x0=None x1=None w2=None
+ffffff80087a907c CALL PCR_Status x0=None x1=None w2=None
+ffffff80087a9088 printk '\x013===============init_lt8911exb==============\n' x1=None
+ffffff80087a908c LABEL
+ffffff80087a908c op ldp x20, x19, [sp, #0x30]
+ffffff80087a9094 op ldp x22, x21, [sp, #0x20]
+ffffff80087a9098 op ldp x29, x30, [sp], #0x40
+ffffff80087a909c ret 
+== test_lcd
+ffffff80087a90d4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a90dc cbz x0, 0xffffff80087aa3c8 <test_lcd+0x1328>
+ffffff80087a90e8 WR reg=0xff val=0x81
+ffffff80087a90ec LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a90f8 cbz x0, 0xffffff80087aa65c <test_lcd+0x15bc>
+ffffff80087a9104 WR reg=0x08 val=0x7f
+ffffff80087a9108 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9114 cbz x0, 0xffffff80087aa3d0 <test_lcd+0x1330>
+ffffff80087a9120 WR reg=0xff val=0xd0
+ffffff80087a9124 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9130 cbz x0, 0xffffff80087aa664 <test_lcd+0x15c4>
+ffffff80087a913c WR reg=0x0d val=0x04
+ffffff80087a9140 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a914c cbz x0, 0xffffff80087aa3d8 <test_lcd+0x1338>
+ffffff80087a9158 WR reg=0x0e val=0x65
+ffffff80087a915c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9168 cbz x0, 0xffffff80087aa66c <test_lcd+0x15cc>
+ffffff80087a9174 WR reg=0x0f val=0x04
+ffffff80087a9178 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9184 cbz x0, 0xffffff80087aa3e0 <test_lcd+0x1340>
+ffffff80087a9190 WR reg=0x10 val=0x38
+ffffff80087a9194 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a91a0 cbz x0, 0xffffff80087aa674 <test_lcd+0x15d4>
+ffffff80087a91ac WR reg=0x11 val=0x08
+ffffff80087a91b0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a91bc cbz x0, 0xffffff80087aa3e8 <test_lcd+0x1348>
+ffffff80087a91c8 WR reg=0x12 val=0x98
+ffffff80087a91cc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a91d8 cbz x0, 0xffffff80087aa67c <test_lcd+0x15dc>
+ffffff80087a91e4 WR reg=0x13 val=0x07
+ffffff80087a91e8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a91f4 cbz x0, 0xffffff80087aa3f0 <test_lcd+0x1350>
+ffffff80087a9200 WR reg=0x14 val=0x80
+ffffff80087a9204 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9210 cbz x0, 0xffffff80087aa684 <test_lcd+0x15e4>
+ffffff80087a921c WR reg=0x15 val=0x05
+ffffff80087a9220 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a922c cbz x0, 0xffffff80087aa3f8 <test_lcd+0x1358>
+ffffff80087a9238 WR reg=0x16 val=0x2c
+ffffff80087a923c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9244 cbz x0, 0xffffff80087aa688 <test_lcd+0x15e8>
+ffffff80087a9254 WR reg=0x17 val=0x00
+ffffff80087a9258 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9264 cbz x0, 0xffffff80087aa400 <test_lcd+0x1360>
+ffffff80087a9270 WR reg=0x18 val=0x04
+ffffff80087a9274 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a927c cbz x0, 0xffffff80087aa68c <test_lcd+0x15ec>
+ffffff80087a9288 WR reg=0x19 val=0x00
+ffffff80087a928c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9298 cbz x0, 0xffffff80087aa408 <test_lcd+0x1368>
+ffffff80087a92a4 WR reg=0x1a val=0x58
+ffffff80087a92a8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a92b4 cbz x0, 0xffffff80087aa694 <test_lcd+0x15f4>
+ffffff80087a92c0 WR reg=0xff val=0xa8
+ffffff80087a92c4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a92d0 cbz x0, 0xffffff80087aa410 <test_lcd+0x1370>
+ffffff80087a92dc WR reg=0x2d val=0x88
+ffffff80087a92e0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a92ec cbz x0, 0xffffff80087aa69c <test_lcd+0x15fc>
+ffffff80087a92fc WR reg=0x05 val=0x08
+ffffff80087a9300 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9308 cbz x0, 0xffffff80087aa418 <test_lcd+0x1378>
+ffffff80087a9314 WR reg=0x06 val=0x98
+ffffff80087a9318 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9320 cbz x0, 0xffffff80087aa6a0 <test_lcd+0x1600>
+ffffff80087a9330 WR reg=0x07 val=0x00
+ffffff80087a9334 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9340 cbz x0, 0xffffff80087aa420 <test_lcd+0x1380>
+ffffff80087a934c WR reg=0x08 val=0xc0
+ffffff80087a9350 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9358 cbz x0, 0xffffff80087aa6a4 <test_lcd+0x1604>
+ffffff80087a9364 WR reg=0x09 val=0x00
+ffffff80087a9368 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9370 cbz x0, 0xffffff80087aa428 <test_lcd+0x1388>
+ffffff80087a9380 WR reg=0x0a val=0x2c
+ffffff80087a9384 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9390 cbz x0, 0xffffff80087aa6ac <test_lcd+0x160c>
+ffffff80087a939c WR reg=0x0b val=0x07
+ffffff80087a93a0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a93ac cbz x0, 0xffffff80087aa430 <test_lcd+0x1390>
+ffffff80087a93b8 WR reg=0x0c val=0x80
+ffffff80087a93bc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a93c8 cbz x0, 0xffffff80087aa6b4 <test_lcd+0x1614>
+ffffff80087a93d4 WR reg=0x0d val=0x04
+ffffff80087a93d8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a93e0 cbz x0, 0xffffff80087aa438 <test_lcd+0x1398>
+ffffff80087a93ec WR reg=0x0e val=0x65
+ffffff80087a93f0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a93f8 cbz x0, 0xffffff80087aa6b8 <test_lcd+0x1618>
+ffffff80087a9408 WR reg=0x11 val=0x00
+ffffff80087a940c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9418 cbz x0, 0xffffff80087aa440 <test_lcd+0x13a0>
+ffffff80087a9424 WR reg=0x12 val=0x29
+ffffff80087a9428 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9430 cbz x0, 0xffffff80087aa6c0 <test_lcd+0x1620>
+ffffff80087a943c WR reg=0x14 val=0x05
+ffffff80087a9440 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a944c cbz x0, 0xffffff80087aa448 <test_lcd+0x13a8>
+ffffff80087a9458 WR reg=0x15 val=0x04
+ffffff80087a945c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9468 cbz x0, 0xffffff80087aa6c8 <test_lcd+0x1628>
+ffffff80087a9474 WR reg=0x16 val=0x38
+ffffff80087a9478 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9480 cbz x0, 0xffffff80087aa44c <test_lcd+0x13ac>
+ffffff80087a9490 WR reg=0xff val=0x81
+ffffff80087a9494 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a949c cbz x0, 0xffffff80087aa6d0 <test_lcd+0x1630>
+ffffff80087a94a8 WR reg=0x49 val=0xff
+ffffff80087a94ac LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a94b8 cbz x0, 0xffffff80087aa454 <test_lcd+0x13b4>
+ffffff80087a94c4 WR reg=0xff val=0x82
+ffffff80087a94c8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a94d4 cbz x0, 0xffffff80087aa6d8 <test_lcd+0x1638>
+ffffff80087a94e0 WR reg=0x5a val=0x0e
+ffffff80087a94e4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a94ec cbz x0, 0xffffff80087aa458 <test_lcd+0x13b8>
+ffffff80087a94f8 WR reg=0xff val=0x81
+ffffff80087a94fc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9508 cbz x0, 0xffffff80087aa6e0 <test_lcd+0x1640>
+ffffff80087a9514 WR reg=0x05 val=0x06
+ffffff80087a9518 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9520 cbz x0, 0xffffff80087aa45c <test_lcd+0x13bc>
+ffffff80087a952c WR reg=0x43 val=0x00
+ffffff80087a9530 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a953c cbz x0, 0xffffff80087aa6e8 <test_lcd+0x1648>
+ffffff80087a9548 WR reg=0x44 val=0x1f
+ffffff80087a954c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9558 cbz x0, 0xffffff80087aa464 <test_lcd+0x13c4>
+ffffff80087a9564 WR reg=0x45 val=0xf7
+ffffff80087a9568 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9574 cbz x0, 0xffffff80087aa6f0 <test_lcd+0x1650>
+ffffff80087a9580 WR reg=0x46 val=0xf6
+ffffff80087a9584 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9590 cbz x0, 0xffffff80087aa46c <test_lcd+0x13cc>
+ffffff80087a959c WR reg=0x49 val=0x7f
+ffffff80087a95a0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a95a8 cbz x0, 0xffffff80087aa6f8 <test_lcd+0x1658>
+ffffff80087a95b4 WR reg=0xff val=0x82
+ffffff80087a95b8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a95c4 cbz x0, 0xffffff80087aa474 <test_lcd+0x13d4>
+ffffff80087a95d0 WR reg=0x12 val=0x33
+ffffff80087a95d4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a95dc cbz x0, 0xffffff80087aa700 <test_lcd+0x1660>
+ffffff80087a95e8 WR reg=0xff val=0x82
+ffffff80087a95ec LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a95f8 cbz x0, 0xffffff80087aa47c <test_lcd+0x13dc>
+ffffff80087a9604 WR reg=0x32 val=0x51
+ffffff80087a9608 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9614 cbz x0, 0xffffff80087aa708 <test_lcd+0x1668>
+ffffff80087a9620 WR reg=0x35 val=0x22
+ffffff80087a9624 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9630 cbz x0, 0xffffff80087aa484 <test_lcd+0x13e4>
+ffffff80087a963c WR reg=0x4c val=0x0c
+ffffff80087a9640 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9648 cbz x0, 0xffffff80087aa70c <test_lcd+0x166c>
+ffffff80087a9654 WR reg=0x4d val=0x00
+ffffff80087a9658 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9664 cbz x0, 0xffffff80087aa48c <test_lcd+0x13ec>
+ffffff80087a9670 WR reg=0x3a val=0x77
+ffffff80087a9674 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a967c cbz x0, 0xffffff80087aa714 <test_lcd+0x1674>
+ffffff80087a9688 WR reg=0x3b val=0x77
+ffffff80087a968c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9694 cbz x0, 0xffffff80087aa494 <test_lcd+0x13f4>
+ffffff80087a96a0 WR reg=0xff val=0x82
+ffffff80087a96a4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a96b0 cbz x0, 0xffffff80087aa71c <test_lcd+0x167c>
+ffffff80087a96bc WR reg=0x6a val=0x40
+ffffff80087a96c0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a96c8 cbz x0, 0xffffff80087aa49c <test_lcd+0x13fc>
+ffffff80087a96d4 WR reg=0x6b val=0x40
+ffffff80087a96d8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a96e0 cbz x0, 0xffffff80087aa720 <test_lcd+0x1680>
+ffffff80087a96ec WR reg=0x6e val=0x81
+ffffff80087a96f0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a96fc cbz x0, 0xffffff80087aa4a4 <test_lcd+0x1404>
+ffffff80087a970c WR reg=0xff val=0x85
+ffffff80087a9710 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a971c cbz x0, 0xffffff80087aa728 <test_lcd+0x1688>
+ffffff80087a9728 WR reg=0xa9 val=0x31
+ffffff80087a972c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9734 cbz x0, 0xffffff80087aa4ac <test_lcd+0x140c>
+ffffff80087a9740 WR reg=0xaa val=0x17
+ffffff80087a9744 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9750 cbz x0, 0xffffff80087aa730 <test_lcd+0x1690>
+ffffff80087a975c WR reg=0xab val=0xba
+ffffff80087a9760 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a976c cbz x0, 0xffffff80087aa4b4 <test_lcd+0x1414>
+ffffff80087a977c WR reg=0xac val=0xe1
+ffffff80087a9780 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a978c cbz x0, 0xffffff80087aa738 <test_lcd+0x1698>
+ffffff80087a9798 WR reg=0xad val=0x47
+ffffff80087a979c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a97a8 cbz x0, 0xffffff80087aa4bc <test_lcd+0x141c>
+ffffff80087a97b4 WR reg=0xae val=0x01
+ffffff80087a97b8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a97c0 cbz x0, 0xffffff80087aa740 <test_lcd+0x16a0>
+ffffff80087a97cc WR reg=0xae val=0x11
+ffffff80087a97d0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a97d8 cbz x0, 0xffffff80087aa4c4 <test_lcd+0x1424>
+ffffff80087a97e4 WR reg=0xff val=0x85
+ffffff80087a97e8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a97f4 cbz x0, 0xffffff80087aa748 <test_lcd+0x16a8>
+ffffff80087a9800 WR reg=0xc0 val=0x01
+ffffff80087a9804 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a980c cbz x0, 0xffffff80087aa4c8 <test_lcd+0x1428>
+ffffff80087a9818 WR reg=0xb0 val=0x00
+ffffff80087a981c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9824 cbz x0, 0xffffff80087aa750 <test_lcd+0x16b0>
+ffffff80087a9830 WR reg=0xff val=0xd0
+ffffff80087a9834 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a983c cbz x0, 0xffffff80087aa4cc <test_lcd+0x142c>
+ffffff80087a9848 WR reg=0x00 val=0x00
+ffffff80087a984c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9858 cbz x0, 0xffffff80087aa758 <test_lcd+0x16b8>
+ffffff80087a9864 WR reg=0x02 val=0x08
+ffffff80087a9868 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9870 cbz x0, 0xffffff80087aa4d0 <test_lcd+0x1430>
+ffffff80087a987c WR reg=0x08 val=0x00
+ffffff80087a9880 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a988c cbz x0, 0xffffff80087aa760 <test_lcd+0x16c0>
+ffffff80087a9898 WR reg=0x0c val=0x80
+ffffff80087a989c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a98a4 cbz x0, 0xffffff80087aa4d8 <test_lcd+0x1438>
+ffffff80087a98b0 WR reg=0x1c val=0x80
+ffffff80087a98b4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a98c0 cbz x0, 0xffffff80087aa768 <test_lcd+0x16c8>
+ffffff80087a98cc WR reg=0x24 val=0x70
+ffffff80087a98d0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a98d8 cbz x0, 0xffffff80087aa4e0 <test_lcd+0x1440>
+ffffff80087a98e8 WR reg=0x31 val=0x0a
+ffffff80087a98ec LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a98f8 cbz x0, 0xffffff80087aa770 <test_lcd+0x16d0>
+ffffff80087a9904 WR reg=0x25 val=0x90
+ffffff80087a9908 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9914 cbz x0, 0xffffff80087aa4e8 <test_lcd+0x1448>
+ffffff80087a9920 WR reg=0x2a val=0x3a
+ffffff80087a9924 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9930 cbz x0, 0xffffff80087aa778 <test_lcd+0x16d8>
+ffffff80087a993c WR reg=0x21 val=0x4f
+ffffff80087a9940 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a994c cbz x0, 0xffffff80087aa4f0 <test_lcd+0x1450>
+ffffff80087a9958 WR reg=0x22 val=0xff
+ffffff80087a995c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9968 cbz x0, 0xffffff80087aa780 <test_lcd+0x16e0>
+ffffff80087a9974 WR reg=0x0a val=0x02
+ffffff80087a9978 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9980 cbz x0, 0xffffff80087aa4f8 <test_lcd+0x1458>
+ffffff80087a998c WR reg=0x38 val=0x02
+ffffff80087a9990 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a999c cbz x0, 0xffffff80087aa788 <test_lcd+0x16e8>
+ffffff80087a99a8 WR reg=0x39 val=0x04
+ffffff80087a99ac LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a99b8 cbz x0, 0xffffff80087aa500 <test_lcd+0x1460>
+ffffff80087a99c4 WR reg=0x3a val=0x08
+ffffff80087a99c8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a99d4 cbz x0, 0xffffff80087aa790 <test_lcd+0x16f0>
+ffffff80087a99e0 WR reg=0x3b val=0x10
+ffffff80087a99e4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a99f0 cbz x0, 0xffffff80087aa508 <test_lcd+0x1468>
+ffffff80087a99fc WR reg=0x3f val=0x04
+ffffff80087a9a00 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9a0c cbz x0, 0xffffff80087aa798 <test_lcd+0x16f8>
+ffffff80087a9a18 WR reg=0x40 val=0x08
+ffffff80087a9a1c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9a28 cbz x0, 0xffffff80087aa510 <test_lcd+0x1470>
+ffffff80087a9a34 WR reg=0x41 val=0x10
+ffffff80087a9a38 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9a44 cbz x0, 0xffffff80087aa7a0 <test_lcd+0x1700>
+ffffff80087a9a50 WR reg=0x42 val=0x60
+ffffff80087a9a54 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9a60 cbz x0, 0xffffff80087aa518 <test_lcd+0x1478>
+ffffff80087a9a6c WR reg=0x1e val=0x01
+ffffff80087a9a70 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9a7c cbz x0, 0xffffff80087aa7a8 <test_lcd+0x1708>
+ffffff80087a9a88 WR reg=0x23 val=0x80
+ffffff80087a9a8c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9a94 cbz x0, 0xffffff80087aa520 <test_lcd+0x1480>
+ffffff80087a9aa0 WR reg=0x2b val=0x80
+ffffff80087a9aa4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9ab0 cbz x0, 0xffffff80087aa7b0 <test_lcd+0x1710>
+ffffff80087a9abc WR reg=0x26 val=0x97
+ffffff80087a9ac0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9ac8 cbz x0, 0xffffff80087aa524 <test_lcd+0x1484>
+ffffff80087a9ad8 WR reg=0xff val=0x81
+ffffff80087a9adc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9ae8 cbz x0, 0xffffff80087aa7b8 <test_lcd+0x1718>
+ffffff80087a9af4 WR reg=0x03 val=0x7b
+ffffff80087a9af8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9b00 cbz x0, 0xffffff80087aa52c <test_lcd+0x148c>
+ffffff80087a9b0c WR reg=0x03 val=0xff
+ffffff80087a9b10 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9b1c cbz x0, 0xffffff80087aa7c0 <test_lcd+0x1720>
+ffffff80087a9b28 WR reg=0xff val=0x87
+ffffff80087a9b2c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9b34 cbz x0, 0xffffff80087aa534 <test_lcd+0x1494>
+ffffff80087a9b40 WR reg=0x19 val=0x31
+ffffff80087a9b44 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9b50 cbz x0, 0xffffff80087aa7c8 <test_lcd+0x1728>
+ffffff80087a9b5c WR reg=0x1a val=0x36
+ffffff80087a9b60 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9b68 cbz x0, 0xffffff80087aa538 <test_lcd+0x1498>
+ffffff80087a9b74 WR reg=0x1b val=0x00
+ffffff80087a9b78 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9b80 cbz x0, 0xffffff80087aa7cc <test_lcd+0x172c>
+ffffff80087a9b8c WR reg=0x1c val=0x00
+ffffff80087a9b90 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9b98 cbz x0, 0xffffff80087aa540 <test_lcd+0x14a0>
+ffffff80087a9ba4 WR reg=0xff val=0x82
+ffffff80087a9ba8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9bb4 cbz x0, 0xffffff80087aa7d4 <test_lcd+0x1734>
+ffffff80087a9bc0 WR reg=0x02 val=0x42
+ffffff80087a9bc4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9bcc cbz x0, 0xffffff80087aa544 <test_lcd+0x14a4>
+ffffff80087a9bd8 WR reg=0x03 val=0x00
+ffffff80087a9bdc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9be8 cbz x0, 0xffffff80087aa7dc <test_lcd+0x173c>
+ffffff80087a9bf4 WR reg=0x03 val=0x01
+ffffff80087a9bf8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9c00 cbz x0, 0xffffff80087aa54c <test_lcd+0x14ac>
+ffffff80087a9c0c WR reg=0xff val=0x87
+ffffff80087a9c10 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9c1c cbz x0, 0xffffff80087aa7e4 <test_lcd+0x1744>
+ffffff80087a9c28 WR reg=0x0c val=0x10
+ffffff80087a9c2c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9c34 cbz x0, 0xffffff80087aa550 <test_lcd+0x14b0>
+ffffff80087a9c40 WR reg=0xff val=0x81
+ffffff80087a9c44 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9c50 cbz x0, 0xffffff80087aa7ec <test_lcd+0x174c>
+ffffff80087a9c5c WR reg=0x09 val=0xfc
+ffffff80087a9c60 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9c6c cbz x0, 0xffffff80087aa558 <test_lcd+0x14b8>
+ffffff80087a9c78 WR reg=0x09 val=0xfd
+ffffff80087a9c7c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9c84 cbz x0, 0xffffff80087aa7f4 <test_lcd+0x1754>
+ffffff80087a9c90 WR reg=0xff val=0x87
+ffffff80087a9c94 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9c9c cbz x0, 0xffffff80087aa560 <test_lcd+0x14c0>
+ffffff80087a9ca8 WR reg=0x0c val=0x11
+ffffff80087a9cac LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9cb4 cbz x0, 0xffffff80087aa7fc <test_lcd+0x175c>
+ffffff80087a9cc0 WR reg=0xff val=0x87
+ffffff80087a9cc4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9cd0 cbz x0, 0xffffff80087aa568 <test_lcd+0x14c8>
+ffffff80087a9cdc WR reg=0x13 val=0x83
+ffffff80087a9ce0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9cec cbz x0, 0xffffff80087aa804 <test_lcd+0x1764>
+ffffff80087a9cf8 WR reg=0x14 val=0x41
+ffffff80087a9cfc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9d08 cbz x0, 0xffffff80087aa570 <test_lcd+0x14d0>
+ffffff80087a9d14 WR reg=0x16 val=0x0a
+ffffff80087a9d18 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9d24 cbz x0, 0xffffff80087aa80c <test_lcd+0x176c>
+ffffff80087a9d30 WR reg=0x18 val=0x0a
+ffffff80087a9d34 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9d3c cbz x0, 0xffffff80087aa578 <test_lcd+0x14d8>
+ffffff80087a9d48 WR reg=0x19 val=0x33
+ffffff80087a9d4c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9d54 cbz x0, 0xffffff80087aa814 <test_lcd+0x1774>
+ffffff80087a9d60 WR reg=0xff val=0x82
+ffffff80087a9d64 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9d6c cbz x0, 0xffffff80087aa57c <test_lcd+0x14dc>
+ffffff80087a9d78 WR reg=0x11 val=0x00
+ffffff80087a9d7c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9d88 cbz x0, 0xffffff80087aa81c <test_lcd+0x177c>
+ffffff80087a9d94 WR reg=0x13 val=0x10
+ffffff80087a9d98 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9da4 cbz x0, 0xffffff80087aa584 <test_lcd+0x14e4>
+ffffff80087a9db0 WR reg=0x14 val=0x0c
+ffffff80087a9db4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9dc0 cbz x0, 0xffffff80087aa824 <test_lcd+0x1784>
+ffffff80087a9dcc WR reg=0x14 val=0x08
+ffffff80087a9dd0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9ddc cbz x0, 0xffffff80087aa58c <test_lcd+0x14ec>
+ffffff80087a9de8 WR reg=0x13 val=0x20
+ffffff80087a9dec LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9df4 cbz x0, 0xffffff80087aa82c <test_lcd+0x178c>
+ffffff80087a9e00 WR reg=0xff val=0x82
+ffffff80087a9e04 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9e10 cbz x0, 0xffffff80087aa594 <test_lcd+0x14f4>
+ffffff80087a9e1c WR reg=0x0e val=0x25
+ffffff80087a9e20 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9e28 cbz x0, 0xffffff80087aa834 <test_lcd+0x1794>
+ffffff80087a9e34 WR reg=0xff val=0xa8
+ffffff80087a9e38 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9e44 cbz x0, 0xffffff80087aa59c <test_lcd+0x14fc>
+ffffff80087a9e50 WR reg=0x24 val=0x50
+ffffff80087a9e54 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9e60 cbz x0, 0xffffff80087aa83c <test_lcd+0x179c>
+ffffff80087a9e6c WR reg=0x25 val=0x70
+ffffff80087a9e70 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9e78 cbz x0, 0xffffff80087aa5a4 <test_lcd+0x1504>
+ffffff80087a9e84 WR reg=0x27 val=0x50
+ffffff80087a9e88 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9e94 cbz x0, 0xffffff80087aa844 <test_lcd+0x17a4>
+ffffff80087a9ea0 WR reg=0x17 val=0x10
+ffffff80087a9ea4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9eb0 cbz x0, 0xffffff80087aa5ac <test_lcd+0x150c>
+ffffff80087a9ebc WR reg=0x18 val=0x20
+ffffff80087a9ec0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9ecc cbz x0, 0xffffff80087aa84c <test_lcd+0x17ac>
+ffffff80087a9ed8 WR reg=0xff val=0xa0
+ffffff80087a9edc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9ee8 cbz x0, 0xffffff80087aa5b4 <test_lcd+0x1514>
+ffffff80087a9ef4 WR reg=0x00 val=0x08
+ffffff80087a9ef8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9f00 cbz x0, 0xffffff80087aa850 <test_lcd+0x17b0>
+ffffff80087a9f0c WR reg=0x01 val=0x00
+ffffff80087a9f10 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9f18 cbz x0, 0xffffff80087aa5bc <test_lcd+0x151c>
+ffffff80087a9f24 WR reg=0xff val=0x85
+ffffff80087a9f28 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9f34 cbz x0, 0xffffff80087aa858 <test_lcd+0x17b8>
+ffffff80087a9f40 WR reg=0xa1 val=0x02
+ffffff80087a9f44 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9f4c cbz x0, 0xffffff80087aa5c4 <test_lcd+0x1524>
+ffffff80087a9f58 WR reg=0xff val=0xac
+ffffff80087a9f5c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9f68 cbz x0, 0xffffff80087aa860 <test_lcd+0x17c0>
+ffffff80087a9f74 WR reg=0x00 val=0x20
+ffffff80087a9f78 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9f84 cbz x0, 0xffffff80087aa5cc <test_lcd+0x152c>
+ffffff80087a9f90 WR reg=0xff val=0xa6
+ffffff80087a9f94 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9fa0 cbz x0, 0xffffff80087aa868 <test_lcd+0x17c8>
+ffffff80087a9fac WR reg=0x2a val=0x01
+ffffff80087a9fb0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9fbc cbz x0, 0xffffff80087aa5d4 <test_lcd+0x1534>
+ffffff80087a9fc8 WR reg=0x2b val=0x80
+ffffff80087a9fcc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9fd8 cbz x0, 0xffffff80087aa870 <test_lcd+0x17d0>
+ffffff80087a9fe4 WR reg=0x2b val=0x01
+ffffff80087a9fe8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087a9ff4 cbz x0, 0xffffff80087aa5dc <test_lcd+0x153c>
+ffffff80087aa000 WR reg=0x2b val=0x0a
+ffffff80087aa004 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa00c cbz x0, 0xffffff80087aa874 <test_lcd+0x17d4>
+ffffff80087aa018 WR reg=0x2b val=0x00
+ffffff80087aa01c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa024 cbz x0, 0xffffff80087aa5e0 <test_lcd+0x1540>
+ffffff80087aa030 WR reg=0x2b val=0x00
+ffffff80087aa034 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa03c cbz x0, 0xffffff80087aa878 <test_lcd+0x17d8>
+ffffff80087aa048 WR reg=0x2c val=0x00
+ffffff80087aa04c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa054 cbz x0, 0xffffff80087aa5e8 <test_lcd+0x1548>
+ffffff80087aa060 WR reg=0xff val=0xa6
+ffffff80087aa064 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa070 cbz x0, 0xffffff80087aa880 <test_lcd+0x17e0>
+ffffff80087aa07c WR reg=0x25 val=0x01
+ffffff80087aa080 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa08c cbz x0, 0xffffff80087aa5f0 <test_lcd+0x1550>
+ffffff80087aa098 WR reg=0x2b val=0x80
+ffffff80087aa09c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa0a8 cbz x0, 0xffffff80087aa888 <test_lcd+0x17e8>
+ffffff80087aa0b4 WR reg=0x2b val=0x01
+ffffff80087aa0b8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa0c4 cbz x0, 0xffffff80087aa5f8 <test_lcd+0x1558>
+ffffff80087aa0d0 WR reg=0x2b val=0x02
+ffffff80087aa0d4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa0dc cbz x0, 0xffffff80087aa88c <test_lcd+0x17ec>
+ffffff80087aa0e8 WR reg=0x2b val=0x00
+ffffff80087aa0ec LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa0f4 cbz x0, 0xffffff80087aa5fc <test_lcd+0x155c>
+ffffff80087aa100 WR reg=0x2b val=0x00
+ffffff80087aa104 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa10c cbz x0, 0xffffff80087aa890 <test_lcd+0x17f0>
+ffffff80087aa118 WR reg=0x2c val=0x00
+ffffff80087aa11c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa124 cbz x0, 0xffffff80087aa604 <test_lcd+0x1564>
+ffffff80087aa130 WR reg=0xff val=0xa6
+ffffff80087aa134 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa140 cbz x0, 0xffffff80087aa898 <test_lcd+0x17f8>
+ffffff80087aa14c WR reg=0x25 val=0x01
+ffffff80087aa150 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa15c cbz x0, 0xffffff80087aa60c <test_lcd+0x156c>
+ffffff80087aa168 WR reg=0x2b val=0x80
+ffffff80087aa16c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa178 cbz x0, 0xffffff80087aa8a0 <test_lcd+0x1800>
+ffffff80087aa184 WR reg=0x2b val=0x01
+ffffff80087aa188 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa194 cbz x0, 0xffffff80087aa614 <test_lcd+0x1574>
+ffffff80087aa1a0 WR reg=0x2b val=0x0a
+ffffff80087aa1a4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa1ac cbz x0, 0xffffff80087aa8a4 <test_lcd+0x1804>
+ffffff80087aa1b8 WR reg=0x2b val=0x00
+ffffff80087aa1bc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa1c4 cbz x0, 0xffffff80087aa618 <test_lcd+0x1578>
+ffffff80087aa1d0 WR reg=0x2b val=0x00
+ffffff80087aa1d4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa1dc cbz x0, 0xffffff80087aa8a8 <test_lcd+0x1808>
+ffffff80087aa1e8 WR reg=0x2c val=0x00
+ffffff80087aa1ec LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa1f4 cbz x0, 0xffffff80087aa620 <test_lcd+0x1580>
+ffffff80087aa200 WR reg=0xff val=0xa6
+ffffff80087aa204 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa210 cbz x0, 0xffffff80087aa8b0 <test_lcd+0x1810>
+ffffff80087aa21c WR reg=0x25 val=0x01
+ffffff80087aa220 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa228 cbz x0, 0xffffff80087aa628 <test_lcd+0x1588>
+ffffff80087aa234 WR reg=0xff val=0xac
+ffffff80087aa238 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa244 cbz x0, 0xffffff80087aa8b8 <test_lcd+0x1818>
+ffffff80087aa250 WR reg=0x00 val=0x60
+ffffff80087aa254 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa25c cbz x0, 0xffffff80087aa630 <test_lcd+0x1590>
+ffffff80087aa268 WR reg=0xff val=0xa6
+ffffff80087aa26c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa274 cbz x0, 0xffffff80087aa8bc <test_lcd+0x181c>
+ffffff80087aa280 WR reg=0x2a val=0x00
+ffffff80087aa284 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa28c cbz x0, 0xffffff80087aa634 <test_lcd+0x1594>
+ffffff80087aa29c WR reg=0xff val=0x81
+ffffff80087aa2a0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa2ac cbz x0, 0xffffff80087aa8c4 <test_lcd+0x1824>
+ffffff80087aa2b8 WR reg=0x07 val=0xfe
+ffffff80087aa2bc LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa2c4 cbz x0, 0xffffff80087aa63c <test_lcd+0x159c>
+ffffff80087aa2d0 WR reg=0x07 val=0xff
+ffffff80087aa2d4 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa2e0 cbz x0, 0xffffff80087aa8cc <test_lcd+0x182c>
+ffffff80087aa2ec WR reg=0x0a val=0xfc
+ffffff80087aa2f0 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa2fc cbz x0, 0xffffff80087aa644 <test_lcd+0x15a4>
+ffffff80087aa30c WR reg=0x0a val=0xfe
+ffffff80087aa310 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa318 cbz x0, 0xffffff80087aa8d4 <test_lcd+0x1834>
+ffffff80087aa324 WR reg=0xff val=0x85
+ffffff80087aa328 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa334 cbz x0, 0xffffff80087aa64c <test_lcd+0x15ac>
+ffffff80087aa340 WR reg=0x1a val=0x02
+ffffff80087aa344 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa34c cbz x0, 0xffffff80087aa8dc <test_lcd+0x183c>
+ffffff80087aa358 WR reg=0xff val=0xac
+ffffff80087aa35c LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa368 cbz x0, 0xffffff80087aa654 <test_lcd+0x15b4>
+ffffff80087aa374 WR reg=0x00 val=0x64
+ffffff80087aa378 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa380 cbz x0, 0xffffff80087aa8e4 <test_lcd+0x1844>
+ffffff80087aa38c WR reg=0x01 val=0x0a
+ffffff80087aa390 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa398 cbz x0, 0xffffff80087aa8e4 <test_lcd+0x1844>
+ffffff80087aa3a4 WR reg=0x0c val=0x85
+ffffff80087aa3a8 LOAD x0 <- [ffffff800a2b0cb8]
+ffffff80087aa3b4 cbz x0, 0xffffff80087aa8ec <test_lcd+0x184c>
+ffffff80087aa3c0 WR reg=0x0c val=0xc5
+ffffff80087aa3c4 b 0xffffff80087aa8ec <test_lcd+0x184c>
+ffffff80087aa3c8 LABEL
+ffffff80087aa3d0 LABEL
+ffffff80087aa3d8 LABEL
+ffffff80087aa3e0 LABEL
+ffffff80087aa3e8 LABEL
+ffffff80087aa3f0 LABEL
+ffffff80087aa3f8 LABEL
+ffffff80087aa400 LABEL
+ffffff80087aa408 LABEL
+ffffff80087aa410 LABEL
+ffffff80087aa418 LABEL
+ffffff80087aa420 LABEL
+ffffff80087aa428 LABEL
+ffffff80087aa430 LABEL
+ffffff80087aa438 LABEL
+ffffff80087aa440 LABEL
+ffffff80087aa448 LABEL
+ffffff80087aa44c LABEL
+ffffff80087aa454 LABEL
+ffffff80087aa458 LABEL
+ffffff80087aa45c LABEL
+ffffff80087aa464 LABEL
+ffffff80087aa46c LABEL
+ffffff80087aa474 LABEL
+ffffff80087aa47c LABEL
+ffffff80087aa484 LABEL
+ffffff80087aa48c LABEL
+ffffff80087aa494 LABEL
+ffffff80087aa49c LABEL
+ffffff80087aa4a4 LABEL
+ffffff80087aa4ac LABEL
+ffffff80087aa4b4 LABEL
+ffffff80087aa4bc LABEL
+ffffff80087aa4c4 LABEL
+ffffff80087aa4c8 LABEL
+ffffff80087aa4cc LABEL
+ffffff80087aa4d0 LABEL
+ffffff80087aa4d8 LABEL
+ffffff80087aa4e0 LABEL
+ffffff80087aa4e8 LABEL
+ffffff80087aa4f0 LABEL
+ffffff80087aa4f8 LABEL
+ffffff80087aa500 LABEL
+ffffff80087aa508 LABEL
+ffffff80087aa510 LABEL
+ffffff80087aa518 LABEL
+ffffff80087aa520 LABEL
+ffffff80087aa524 LABEL
+ffffff80087aa52c LABEL
+ffffff80087aa534 LABEL
+ffffff80087aa538 LABEL
+ffffff80087aa540 LABEL
+ffffff80087aa544 LABEL
+ffffff80087aa54c LABEL
+ffffff80087aa550 LABEL
+ffffff80087aa558 LABEL
+ffffff80087aa560 LABEL
+ffffff80087aa568 LABEL
+ffffff80087aa570 LABEL
+ffffff80087aa578 LABEL
+ffffff80087aa57c LABEL
+ffffff80087aa584 LABEL
+ffffff80087aa58c LABEL
+ffffff80087aa594 LABEL
+ffffff80087aa59c LABEL
+ffffff80087aa5a4 LABEL
+ffffff80087aa5ac LABEL
+ffffff80087aa5b4 LABEL
+ffffff80087aa5bc LABEL
+ffffff80087aa5c4 LABEL
+ffffff80087aa5cc LABEL
+ffffff80087aa5d4 LABEL
+ffffff80087aa5dc LABEL
+ffffff80087aa5e0 LABEL
+ffffff80087aa5e8 LABEL
+ffffff80087aa5f0 LABEL
+ffffff80087aa5f8 LABEL
+ffffff80087aa5fc LABEL
+ffffff80087aa604 LABEL
+ffffff80087aa60c LABEL
+ffffff80087aa614 LABEL
+ffffff80087aa618 LABEL
+ffffff80087aa620 LABEL
+ffffff80087aa628 LABEL
+ffffff80087aa630 LABEL
+ffffff80087aa634 LABEL
+ffffff80087aa63c LABEL
+ffffff80087aa644 LABEL
+ffffff80087aa64c LABEL
+ffffff80087aa654 LABEL
+ffffff80087aa658 b 0xffffff80087aa8e0 <test_lcd+0x1840>
+ffffff80087aa65c LABEL
+ffffff80087aa664 LABEL
+ffffff80087aa66c LABEL
+ffffff80087aa674 LABEL
+ffffff80087aa67c LABEL
+ffffff80087aa684 LABEL
+ffffff80087aa688 LABEL
+ffffff80087aa68c LABEL
+ffffff80087aa694 LABEL
+ffffff80087aa69c LABEL
+ffffff80087aa6a0 LABEL
+ffffff80087aa6a4 LABEL
+ffffff80087aa6ac LABEL
+ffffff80087aa6b4 LABEL
+ffffff80087aa6b8 LABEL
+ffffff80087aa6c0 LABEL
+ffffff80087aa6c8 LABEL
+ffffff80087aa6d0 LABEL
+ffffff80087aa6d8 LABEL
+ffffff80087aa6e0 LABEL
+ffffff80087aa6e8 LABEL
+ffffff80087aa6f0 LABEL
+ffffff80087aa6f8 LABEL
+ffffff80087aa700 LABEL
+ffffff80087aa708 LABEL
+ffffff80087aa70c LABEL
+ffffff80087aa714 LABEL
+ffffff80087aa71c LABEL
+ffffff80087aa720 LABEL
+ffffff80087aa728 LABEL
+ffffff80087aa730 LABEL
+ffffff80087aa738 LABEL
+ffffff80087aa740 LABEL
+ffffff80087aa748 LABEL
+ffffff80087aa750 LABEL
+ffffff80087aa758 LABEL
+ffffff80087aa760 LABEL
+ffffff80087aa768 LABEL
+ffffff80087aa770 LABEL
+ffffff80087aa778 LABEL
+ffffff80087aa780 LABEL
+ffffff80087aa788 LABEL
+ffffff80087aa790 LABEL
+ffffff80087aa798 LABEL
+ffffff80087aa7a0 LABEL
+ffffff80087aa7a8 LABEL
+ffffff80087aa7b0 LABEL
+ffffff80087aa7b8 LABEL
+ffffff80087aa7c0 LABEL
+ffffff80087aa7c8 LABEL
+ffffff80087aa7cc LABEL
+ffffff80087aa7d4 LABEL
+ffffff80087aa7dc LABEL
+ffffff80087aa7e4 LABEL
+ffffff80087aa7ec LABEL
+ffffff80087aa7f4 LABEL
+ffffff80087aa7fc LABEL
+ffffff80087aa804 LABEL
+ffffff80087aa80c LABEL
+ffffff80087aa814 LABEL
+ffffff80087aa81c LABEL
+ffffff80087aa824 LABEL
+ffffff80087aa82c LABEL
+ffffff80087aa834 LABEL
+ffffff80087aa83c LABEL
+ffffff80087aa844 LABEL
+ffffff80087aa84c LABEL
+ffffff80087aa850 LABEL
+ffffff80087aa858 LABEL
+ffffff80087aa860 LABEL
+ffffff80087aa868 LABEL
+ffffff80087aa870 LABEL
+ffffff80087aa874 LABEL
+ffffff80087aa878 LABEL
+ffffff80087aa880 LABEL
+ffffff80087aa888 LABEL
+ffffff80087aa88c LABEL
+ffffff80087aa890 LABEL
+ffffff80087aa898 LABEL
+ffffff80087aa8a0 LABEL
+ffffff80087aa8a4 LABEL
+ffffff80087aa8a8 LABEL
+ffffff80087aa8b0 LABEL
+ffffff80087aa8b8 LABEL
+ffffff80087aa8bc LABEL
+ffffff80087aa8c4 LABEL
+ffffff80087aa8cc LABEL
+ffffff80087aa8d4 LABEL
+ffffff80087aa8dc LABEL
+ffffff80087aa8e0 LABEL
+ffffff80087aa8e4 LABEL
+ffffff80087aa8ec LABEL
+ffffff80087aa8f0 CALL DpcdRead x0=0x10a x1=None w2=None
+ffffff80087aa8f4 op and w8, w0, #0x1
+ffffff80087aa908 printk '\x013\r\n' x1=None
+ffffff80087aa90c LOAD w2 <- [ffffff800a2b0ca8]
+ffffff80087aa920 printk '\x013%s%d\n' x1='\r\nDPCD010Ah:%x,'
+ffffff80087aa924 LOAD w8 <- [ffffff800a2b0ca8]
+ffffff80087aa92c cmp w8, #0x0
+ffffff80087aa930 op cset w8, ne
+ffffff80087aa938 CALL LT8911EX_link_train x0=None x1=None w2=None
+ffffff80087aa93c CALL LT8911EXB_LinkTrainResultCheck x0=None x1=None w2=None
+ffffff80087aa940 CALL LT8911EX_link_train_result x0=None x1=None w2=None
+ffffff80087aa944 CALL LT8911EXB_video_check x0=None x1=None w2=None
+ffffff80087aa948 CALL PCR_Status x0=None x1=None w2=None
+ffffff80087aa954 printk '\x013=====lt8911exb_test finished!=====\n' x1=None
+ffffff80087aa964 cmp x9, x8
+ffffff80087aa968 b.ne 0xffffff80087aa98c <test_lcd+0x18ec>
+ffffff80087aa96c op ldp x20, x19, [sp, #0x60]
+ffffff80087aa970 op ldp x22, x21, [sp, #0x50]
+ffffff80087aa974 op ldp x24, x23, [sp, #0x40]
+ffffff80087aa978 op ldp x26, x25, [sp, #0x30]
+ffffff80087aa97c op ldp x28, x27, [sp, #0x20]
+ffffff80087aa980 op ldp x29, x30, [sp, #0x10]
+ffffff80087aa988 ret 
+ffffff80087aa98c LABEL
+ffffff80087aa98c CALL __stack_chk_fail x0=None x1=None w2=None
+== splitstr
+ffffff80087aa9a4 LOAD w10 <- [ffffff800a2b0cc8]
+ffffff80087aa9a8 b 0xffffff80087aa9c0 <splitstr+0x30>
+ffffff80087aa9ac LABEL
+ffffff80087aa9ac cbnz w11, 0xffffff80087aa9e4 <splitstr+0x54>
+ffffff80087aa9b0 LABEL
+ffffff80087aa9b4 cmp w11, #0x63
+ffffff80087aa9bc b.ge 0xffffff80087aa9e4 <splitstr+0x54>
+ffffff80087aa9c0 LABEL
+ffffff80087aa9c4 cmp w12, w1, uxtb
+ffffff80087aa9c8 b.eq 0xffffff80087aa9ac <splitstr+0x1c>
+ffffff80087aa9cc cbz w12, 0xffffff80087aa9e0 <splitstr+0x50>
+ffffff80087aa9dc b 0xffffff80087aa9b0 <splitstr+0x20>
+ffffff80087aa9e0 LABEL
+ffffff80087aa9e0 cbz w11, 0xffffff80087aa9ec <splitstr+0x5c>
+ffffff80087aa9e4 LABEL
+ffffff80087aa9e8 ret 
+ffffff80087aa9ec LABEL
+ffffff80087aa9f4 ret 
+== get_timing
+ffffff80087aaa40 b 0xffffff80087aaa68 <get_timing+0x70>
+ffffff80087aaa44 LABEL
+ffffff80087aaa48 LABEL
+ffffff80087aaa50 CALL simple_strtoul x0=None x1=0x0 w2=None
+ffffff80087aaa60 LABEL
+ffffff80087aaa60 printk None x1=None
+ffffff80087aaa64 LABEL
+ffffff80087aaa68 LABEL
+ffffff80087aaa70 b 0xffffff80087aaa88 <get_timing+0x90>
+ffffff80087aaa74 LABEL
+ffffff80087aaa74 cbnz w8, 0xffffff80087aaaac <get_timing+0xb4>
+ffffff80087aaa78 LABEL
+ffffff80087aaa7c cmp w8, #0x63
+ffffff80087aaa84 b.ge 0xffffff80087aaaac <get_timing+0xb4>
+ffffff80087aaa88 LABEL
+ffffff80087aaa8c cmp w10, #0x2c
+ffffff80087aaa90 b.eq 0xffffff80087aaa74 <get_timing+0x7c>
+ffffff80087aaa94 cbz w10, 0xffffff80087aaaa8 <get_timing+0xb0>
+ffffff80087aaaa4 b 0xffffff80087aaa78 <get_timing+0x80>
+ffffff80087aaaa8 LABEL
+ffffff80087aaaa8 cbz w8, 0xffffff80087ab180 <get_timing+0x788>
+ffffff80087aaaac LABEL
+ffffff80087aaab4 LABEL
+ffffff80087aaabc tbnz w9, #0x5, 0xffffff80087aaab4 <get_timing+0xbc>
+ffffff80087aaac4 cmp w8, #0x2d
+ffffff80087aaac8 b.eq 0xffffff80087aab1c <get_timing+0x124>
+ffffff80087aaacc cmp w8, #0x2b
+ffffff80087aaad0 b.eq 0xffffff80087aab1c <get_timing+0x124>
+ffffff80087aaad4 op sub x21, x20, #0x1
+ffffff80087aaad8 cbnz w8, 0xffffff80087aaae8 <get_timing+0xf0>
+ffffff80087aaae4 b 0xffffff80087aab1c <get_timing+0x124>
+ffffff80087aaae8 LABEL
+ffffff80087aaaec CALL strlen x0=None x1=None w2=None
+ffffff80087aaaf0 op add x8, x20, x0
+ffffff80087aab04 tst w9, #0x1
+ffffff80087aab08 op csel w8, w8, w10, eq
+ffffff80087aab0c op and w8, w8, #0xff
+ffffff80087aab10 cmp w8, #0x68
+ffffff80087aab14 op cset w8, eq
+ffffff80087aab18 op lsl w2, w8, #4
+ffffff80087aab1c LABEL
+ffffff80087aab24 CALL simple_strtoul x0=None x1=0x0 w2=None
+ffffff80087aab28 cmp w22, #0xa
+ffffff80087aab2c b.hi 0xffffff80087aaa64 <get_timing+0x6c>
+ffffff80087aab34 op adr x9, 0xffffff80087aab44 <get_timing+0x14c>
+ffffff80087aab3c op add x9, x9, x10, lsl #2
+ffffff80087aab40 op br x9
+ffffff80087aab50 LABEL
+ffffff80087aab58 tbnz w9, #0x5, 0xffffff80087aab50 <get_timing+0x158>
+ffffff80087aab5c cmp w8, #0x2d
+ffffff80087aab60 b.eq 0xffffff80087aadd8 <get_timing+0x3e0>
+ffffff80087aab64 cmp w8, #0x2b
+ffffff80087aab68 b.eq 0xffffff80087aadd8 <get_timing+0x3e0>
+ffffff80087aab6c op sub x21, x20, #0x1
+ffffff80087aab70 cbnz w8, 0xffffff80087aae28 <get_timing+0x430>
+ffffff80087aab7c b 0xffffff80087aae5c <get_timing+0x464>
+ffffff80087aab8c LABEL
+ffffff80087aab94 tbnz w9, #0x5, 0xffffff80087aab8c <get_timing+0x194>
+ffffff80087aab98 cmp w8, #0x2d
+ffffff80087aab9c b.eq 0xffffff80087aade0 <get_timing+0x3e8>
+ffffff80087aaba0 cmp w8, #0x2b
+ffffff80087aaba4 b.eq 0xffffff80087aade0 <get_timing+0x3e8>
+ffffff80087aaba8 op sub x21, x20, #0x1
+ffffff80087aabac cbnz w8, 0xffffff80087aae78 <get_timing+0x480>
+ffffff80087aabb8 b 0xffffff80087aaeac <get_timing+0x4b4>
+ffffff80087aabc8 LABEL
+ffffff80087aabd0 tbnz w9, #0x5, 0xffffff80087aabc8 <get_timing+0x1d0>
+ffffff80087aabd4 cmp w8, #0x2d
+ffffff80087aabd8 b.eq 0xffffff80087aade8 <get_timing+0x3f0>
+ffffff80087aabdc cmp w8, #0x2b
+ffffff80087aabe0 b.eq 0xffffff80087aade8 <get_timing+0x3f0>
+ffffff80087aabe4 op sub x21, x20, #0x1
+ffffff80087aabe8 cbnz w8, 0xffffff80087aaec8 <get_timing+0x4d0>
+ffffff80087aabf4 b 0xffffff80087aaefc <get_timing+0x504>
+ffffff80087aac04 LABEL
+ffffff80087aac0c tbnz w9, #0x5, 0xffffff80087aac04 <get_timing+0x20c>
+ffffff80087aac10 cmp w8, #0x2d
+ffffff80087aac14 b.eq 0xffffff80087aadf0 <get_timing+0x3f8>
+ffffff80087aac18 cmp w8, #0x2b
+ffffff80087aac1c b.eq 0xffffff80087aadf0 <get_timing+0x3f8>
+ffffff80087aac20 op sub x21, x20, #0x1
+ffffff80087aac24 cbnz w8, 0xffffff80087aaf18 <get_timing+0x520>
+ffffff80087aac30 b 0xffffff80087aaf4c <get_timing+0x554>
+ffffff80087aac40 LABEL
+ffffff80087aac48 tbnz w9, #0x5, 0xffffff80087aac40 <get_timing+0x248>
+ffffff80087aac4c cmp w8, #0x2d
+ffffff80087aac50 b.eq 0xffffff80087aadf8 <get_timing+0x400>
+ffffff80087aac54 cmp w8, #0x2b
+ffffff80087aac58 b.eq 0xffffff80087aadf8 <get_timing+0x400>
+ffffff80087aac5c op sub x21, x20, #0x1
+ffffff80087aac60 cbnz w8, 0xffffff80087aaf68 <get_timing+0x570>
+ffffff80087aac6c b 0xffffff80087aaf9c <get_timing+0x5a4>
+ffffff80087aac7c LABEL
+ffffff80087aac84 tbnz w9, #0x5, 0xffffff80087aac7c <get_timing+0x284>
+ffffff80087aac88 cmp w8, #0x2d
+ffffff80087aac8c b.eq 0xffffff80087aae00 <get_timing+0x408>
+ffffff80087aac90 cmp w8, #0x2b
+ffffff80087aac94 b.eq 0xffffff80087aae00 <get_timing+0x408>
+ffffff80087aac98 op sub x21, x20, #0x1
+ffffff80087aac9c cbnz w8, 0xffffff80087aafb8 <get_timing+0x5c0>
+ffffff80087aaca8 b 0xffffff80087aafec <get_timing+0x5f4>
+ffffff80087aacb8 LABEL
+ffffff80087aacc0 tbnz w9, #0x5, 0xffffff80087aacb8 <get_timing+0x2c0>
+ffffff80087aacc4 cmp w8, #0x2d
+ffffff80087aacc8 b.eq 0xffffff80087aae08 <get_timing+0x410>
+ffffff80087aaccc cmp w8, #0x2b
+ffffff80087aacd0 b.eq 0xffffff80087aae08 <get_timing+0x410>
+ffffff80087aacd4 op sub x21, x20, #0x1
+ffffff80087aacd8 cbnz w8, 0xffffff80087ab008 <get_timing+0x610>
+ffffff80087aace4 b 0xffffff80087ab03c <get_timing+0x644>
+ffffff80087aacf4 LABEL
+ffffff80087aacfc tbnz w9, #0x5, 0xffffff80087aacf4 <get_timing+0x2fc>
+ffffff80087aad00 cmp w8, #0x2d
+ffffff80087aad04 b.eq 0xffffff80087aae10 <get_timing+0x418>
+ffffff80087aad08 cmp w8, #0x2b
+ffffff80087aad0c b.eq 0xffffff80087aae10 <get_timing+0x418>
+ffffff80087aad10 op sub x21, x20, #0x1
+ffffff80087aad14 cbnz w8, 0xffffff80087ab058 <get_timing+0x660>
+ffffff80087aad20 b 0xffffff80087ab08c <get_timing+0x694>
+ffffff80087aad30 LABEL
+ffffff80087aad38 tbnz w9, #0x5, 0xffffff80087aad30 <get_timing+0x338>
+ffffff80087aad3c cmp w8, #0x2d
+ffffff80087aad40 b.eq 0xffffff80087aae18 <get_timing+0x420>
+ffffff80087aad44 cmp w8, #0x2b
+ffffff80087aad48 b.eq 0xffffff80087aae18 <get_timing+0x420>
+ffffff80087aad4c op sub x21, x20, #0x1
+ffffff80087aad50 cbnz w8, 0xffffff80087ab0a8 <get_timing+0x6b0>
+ffffff80087aad5c b 0xffffff80087ab0dc <get_timing+0x6e4>
+ffffff80087aad6c LABEL
+ffffff80087aad74 tbnz w9, #0x5, 0xffffff80087aad6c <get_timing+0x374>
+ffffff80087aad78 cmp w8, #0x2d
+ffffff80087aad7c b.eq 0xffffff80087aae20 <get_timing+0x428>
+ffffff80087aad80 cmp w8, #0x2b
+ffffff80087aad84 b.eq 0xffffff80087aae20 <get_timing+0x428>
+ffffff80087aad88 op sub x21, x20, #0x1
+ffffff80087aad8c cbnz w8, 0xffffff80087ab0f8 <get_timing+0x700>
+ffffff80087aad98 b 0xffffff80087ab12c <get_timing+0x734>
+ffffff80087aada8 LABEL
+ffffff80087aadb0 tbnz w9, #0x5, 0xffffff80087aada8 <get_timing+0x3b0>
+ffffff80087aadb4 cmp w8, #0x2d
+ffffff80087aadb8 b.eq 0xffffff80087aaa44 <get_timing+0x4c>
+ffffff80087aadbc cmp w8, #0x2b
+ffffff80087aadc0 b.eq 0xffffff80087aaa44 <get_timing+0x4c>
+ffffff80087aadc4 op sub x21, x20, #0x1
+ffffff80087aadc8 cbnz w8, 0xffffff80087ab148 <get_timing+0x750>
+ffffff80087aadd4 b 0xffffff80087aaa48 <get_timing+0x50>
+ffffff80087aadd8 LABEL
+ffffff80087aaddc b 0xffffff80087aae5c <get_timing+0x464>
+ffffff80087aade0 LABEL
+ffffff80087aade4 b 0xffffff80087aaeac <get_timing+0x4b4>
+ffffff80087aade8 LABEL
+ffffff80087aadec b 0xffffff80087aaefc <get_timing+0x504>
+ffffff80087aadf0 LABEL
+ffffff80087aadf4 b 0xffffff80087aaf4c <get_timing+0x554>
+ffffff80087aadf8 LABEL
+ffffff80087aadfc b 0xffffff80087aaf9c <get_timing+0x5a4>
+ffffff80087aae00 LABEL
+ffffff80087aae04 b 0xffffff80087aafec <get_timing+0x5f4>
+ffffff80087aae08 LABEL
+ffffff80087aae0c b 0xffffff80087ab03c <get_timing+0x644>
+ffffff80087aae10 LABEL
+ffffff80087aae14 b 0xffffff80087ab08c <get_timing+0x694>
+ffffff80087aae18 LABEL
+ffffff80087aae1c b 0xffffff80087ab0dc <get_timing+0x6e4>
+ffffff80087aae20 LABEL
+ffffff80087aae24 b 0xffffff80087ab12c <get_timing+0x734>
+ffffff80087aae28 LABEL
+ffffff80087aae2c CALL strlen x0=None x1=None w2=None
+ffffff80087aae30 op add x8, x20, x0
+ffffff80087aae44 tst w9, #0x1
+ffffff80087aae48 op csel w8, w8, w10, eq
+ffffff80087aae4c op and w8, w8, #0xff
+ffffff80087aae50 cmp w8, #0x68
+ffffff80087aae54 op cset w8, eq
+ffffff80087aae58 op lsl w2, w8, #4
+ffffff80087aae5c LABEL
+ffffff80087aae64 CALL simple_strtoul x0=None x1=0x0 w2=None
+ffffff80087aae74 b 0xffffff80087aaa60 <get_timing+0x68>
+ffffff80087aae78 LABEL
+ffffff80087aae7c CALL strlen x0=None x1=None w2=None
+ffffff80087aae80 op add x8, x20, x0
+ffffff80087aae94 tst w9, #0x1
+ffffff80087aae98 op csel w8, w8, w10, eq
+ffffff80087aae9c op and w8, w8, #0xff
+ffffff80087aaea0 cmp w8, #0x68
+ffffff80087aaea4 op cset w8, eq
+ffffff80087aaea8 op lsl w2, w8, #4
+ffffff80087aaeac LABEL
+ffffff80087aaeb4 CALL simple_strtoul x0=None x1=0x0 w2=None
+ffffff80087aaec4 b 0xffffff80087aaa60 <get_timing+0x68>
+ffffff80087aaec8 LABEL
+ffffff80087aaecc CALL strlen x0=None x1=None w2=None
+ffffff80087aaed0 op add x8, x20, x0
+ffffff80087aaee4 tst w9, #0x1
+ffffff80087aaee8 op csel w8, w8, w10, eq
+ffffff80087aaeec op and w8, w8, #0xff
+ffffff80087aaef0 cmp w8, #0x68
+ffffff80087aaef4 op cset w8, eq
+ffffff80087aaef8 op lsl w2, w8, #4
+ffffff80087aaefc LABEL
+ffffff80087aaf04 CALL simple_strtoul x0=None x1=0x0 w2=None
+ffffff80087aaf14 b 0xffffff80087aaa60 <get_timing+0x68>
+ffffff80087aaf18 LABEL
+ffffff80087aaf1c CALL strlen x0=None x1=None w2=None
+ffffff80087aaf20 op add x8, x20, x0
+ffffff80087aaf34 tst w9, #0x1
+ffffff80087aaf38 op csel w8, w8, w10, eq
+ffffff80087aaf3c op and w8, w8, #0xff
+ffffff80087aaf40 cmp w8, #0x68
+ffffff80087aaf44 op cset w8, eq
+ffffff80087aaf48 op lsl w2, w8, #4
+ffffff80087aaf4c LABEL
+ffffff80087aaf54 CALL simple_strtoul x0=None x1=0x0 w2=None
+ffffff80087aaf64 b 0xffffff80087aaa60 <get_timing+0x68>
+ffffff80087aaf68 LABEL
+ffffff80087aaf6c CALL strlen x0=None x1=None w2=None
+ffffff80087aaf70 op add x8, x20, x0
+ffffff80087aaf84 tst w9, #0x1
+ffffff80087aaf88 op csel w8, w8, w10, eq
+ffffff80087aaf8c op and w8, w8, #0xff
+ffffff80087aaf90 cmp w8, #0x68
+ffffff80087aaf94 op cset w8, eq
+ffffff80087aaf98 op lsl w2, w8, #4
+ffffff80087aaf9c LABEL
+ffffff80087aafa4 CALL simple_strtoul x0=None x1=0x0 w2=None
+ffffff80087aafb4 b 0xffffff80087aaa60 <get_timing+0x68>
+ffffff80087aafb8 LABEL
+ffffff80087aafbc CALL strlen x0=None x1=None w2=None
+ffffff80087aafc0 op add x8, x20, x0
+ffffff80087aafd4 tst w9, #0x1
+ffffff80087aafd8 op csel w8, w8, w10, eq
+ffffff80087aafdc op and w8, w8, #0xff
+ffffff80087aafe0 cmp w8, #0x68
+ffffff80087aafe4 op cset w8, eq
+ffffff80087aafe8 op lsl w2, w8, #4
+ffffff80087aafec LABEL
+ffffff80087aaff4 CALL simple_strtoul x0=None x1=0x0 w2=None
+ffffff80087ab004 b 0xffffff80087aaa60 <get_timing+0x68>
+ffffff80087ab008 LABEL
+ffffff80087ab00c CALL strlen x0=None x1=None w2=None
+ffffff80087ab010 op add x8, x20, x0
+ffffff80087ab024 tst w9, #0x1
+ffffff80087ab028 op csel w8, w8, w10, eq
+ffffff80087ab02c op and w8, w8, #0xff
+ffffff80087ab030 cmp w8, #0x68
+ffffff80087ab034 op cset w8, eq
+ffffff80087ab038 op lsl w2, w8, #4
+ffffff80087ab03c LABEL
+ffffff80087ab044 CALL simple_strtoul x0=None x1=0x0 w2=None
+ffffff80087ab054 b 0xffffff80087aaa60 <get_timing+0x68>
+ffffff80087ab058 LABEL
+ffffff80087ab05c CALL strlen x0=None x1=None w2=None
+ffffff80087ab060 op add x8, x20, x0
+ffffff80087ab074 tst w9, #0x1
+ffffff80087ab078 op csel w8, w8, w10, eq
+ffffff80087ab07c op and w8, w8, #0xff
+ffffff80087ab080 cmp w8, #0x68
+ffffff80087ab084 op cset w8, eq
+ffffff80087ab088 op lsl w2, w8, #4
+ffffff80087ab08c LABEL
+ffffff80087ab094 CALL simple_strtoul x0=None x1=0x0 w2=None
+ffffff80087ab0a4 b 0xffffff80087aaa60 <get_timing+0x68>
+ffffff80087ab0a8 LABEL
+ffffff80087ab0ac CALL strlen x0=None x1=None w2=None
+ffffff80087ab0b0 op add x8, x20, x0
+ffffff80087ab0c4 tst w9, #0x1
+ffffff80087ab0c8 op csel w8, w8, w10, eq
+ffffff80087ab0cc op and w8, w8, #0xff
+ffffff80087ab0d0 cmp w8, #0x68
+ffffff80087ab0d4 op cset w8, eq
+ffffff80087ab0d8 op lsl w2, w8, #4
+ffffff80087ab0dc LABEL
+ffffff80087ab0e4 CALL simple_strtoul x0=None x1=0x0 w2=None
+ffffff80087ab0f4 b 0xffffff80087aaa60 <get_timing+0x68>
+ffffff80087ab0f8 LABEL
+ffffff80087ab0fc CALL strlen x0=None x1=None w2=None
+ffffff80087ab100 op add x8, x20, x0
+ffffff80087ab114 tst w9, #0x1
+ffffff80087ab118 op csel w8, w8, w10, eq
+ffffff80087ab11c op and w8, w8, #0xff
+ffffff80087ab120 cmp w8, #0x68
+ffffff80087ab124 op cset w8, eq
+ffffff80087ab128 op lsl w2, w8, #4
+ffffff80087ab12c LABEL
+ffffff80087ab134 CALL simple_strtoul x0=None x1=0x0 w2=None
+ffffff80087ab144 b 0xffffff80087aaa60 <get_timing+0x68>
+ffffff80087ab148 LABEL
+ffffff80087ab14c CALL strlen x0=None x1=None w2=None
+ffffff80087ab150 op add x8, x20, x0
+ffffff80087ab164 tst w9, #0x1
+ffffff80087ab168 op csel w8, w8, w10, eq
+ffffff80087ab16c op and w8, w8, #0xff
+ffffff80087ab170 cmp w8, #0x68
+ffffff80087ab174 op cset w8, eq
+ffffff80087ab178 op lsl w2, w8, #4
+ffffff80087ab17c b 0xffffff80087aaa48 <get_timing+0x50>
+ffffff80087ab180 LABEL
+ffffff80087ab184 op ldp x20, x19, [sp, #0x50]
+ffffff80087ab188 op ldp x22, x21, [sp, #0x40]
+ffffff80087ab18c op ldp x24, x23, [sp, #0x30]
+ffffff80087ab190 op ldp x26, x25, [sp, #0x20]
+ffffff80087ab194 op ldp x28, x27, [sp, #0x10]
+ffffff80087ab198 op ldp x29, x30, [sp], #0x60
+ffffff80087ab19c ret 
+== lt8911exb_probe
+ffffff80087ab1c0 CALL kobject_create_and_add x0=0xffffff800999fa53 x1=0x0 w2=None
+ffffff80087ab1cc cbz w8, 0xffffff80087ab1e4 <lt8911exb_probe+0x44>
+ffffff80087ab1d4 LABEL
+ffffff80087ab1d4 op ldp x20, x19, [sp, #0x20]
+ffffff80087ab1dc op ldp x29, x30, [sp], #0x30
+ffffff80087ab1e0 ret 
+ffffff80087ab1e4 LABEL
+ffffff80087ab1fc CALL devm_kmalloc x0=None x1=0x330 w2=21004480
+ffffff80087ab208 cbz x0, 0xffffff80087ab240 <lt8911exb_probe+0xa0>
+ffffff80087ab218 op sub x0, x9, #0x70
+ffffff80087ab220 op blr x8
+ffffff80087ab224 tbnz w0, #0x0, 0xffffff80087ab248 <lt8911exb_probe+0xa8>
+ffffff80087ab234 dev_err None x1='I2C/SMBus block functionality not supported!\n'
+ffffff80087ab23c b 0xffffff80087ab1d4 <lt8911exb_probe+0x34>
+ffffff80087ab240 LABEL
+ffffff80087ab244 b 0xffffff80087ab1d4 <lt8911exb_probe+0x34>
+ffffff80087ab248 LABEL
+ffffff80087ab254 printk '\x013=======client->addr===========: %d\n' x1=None
+ffffff80087ab25c CALL lt8911exb_i2c_test x0=None x1=None w2=None
+ffffff80087ab260 cbz w0, 0xffffff80087ab26c <lt8911exb_probe+0xcc>
+ffffff80087ab268 b 0xffffff80087ab1d4 <lt8911exb_probe+0x34>
+ffffff80087ab26c LABEL
+ffffff80087ab27c CALL sysfs_create_file_ns x0=None x1=0xffffff800a0d6ca8 w2=0
+ffffff80087ab284 tbz w0, #0x1f, 0xffffff80087ab290 <lt8911exb_probe+0xf0>
+ffffff80087ab28c CALL kobject_del x0=None x1=None w2=None
+ffffff80087ab290 LABEL
+ffffff80087ab2a8 printk '\x013=====lt8911exb_probe===== %d \n' x1=None
+ffffff80087ab2b0 b 0xffffff80087ab1d4 <lt8911exb_probe+0x34>
+== lt8911exb_remove
+ffffff80087ab2c8 printk '\x013=====lt8911exb_remove=====\n' x1=None
+ffffff80087ab2d0 op ldp x29, x30, [sp], #0x10
+ffffff80087ab2d4 ret 
+== lt8911exb_show
+ffffff80087ab2f4 printk '\x013Vtotal = %d\n' x1=None
+ffffff80087ab2fc op ldp x29, x30, [sp], #0x10
+ffffff80087ab300 ret 
+== lt8911exb_store
+ffffff80087ab324 cmp w8, #0x62
+ffffff80087ab328 b.eq 0xffffff80087ab380 <lt8911exb_store+0x78>
+ffffff80087ab32c cmp w8, #0x31
+ffffff80087ab330 b.eq 0xffffff80087ab38c <lt8911exb_store+0x84>
+ffffff80087ab334 cmp w8, #0x30
+ffffff80087ab338 b.ne 0xffffff80087ab3cc <lt8911exb_store+0xc4>
+ffffff80087ab340 LOAD w0 <- [ffffff800a0d6bd0]
+ffffff80087ab344 tbnz w0, #0x1f, 0xffffff80087ab378 <lt8911exb_store+0x70>
+ffffff80087ab348 CALL gpio_to_desc x0=None x1=None w2=None
+ffffff80087ab350 CALL gpiod_set_raw_value x0=None x1=0x0 w2=None
+ffffff80087ab35c msleep w0=100 w1=None
+ffffff80087ab360 LOAD w0 <- [ffffff800a0d6bd0]
+ffffff80087ab364 CALL gpio_to_desc x0=None x1=None w2=None
+ffffff80087ab36c CALL gpiod_set_raw_value x0=None x1=0x1 w2=None
+ffffff80087ab374 msleep w0=100 w1=None
+ffffff80087ab378 LABEL
+ffffff80087ab378 CALL test_lcd x0=None x1=None w2=None
+ffffff80087ab37c b 0xffffff80087ab3cc <lt8911exb_store+0xc4>
+ffffff80087ab380 LABEL
+ffffff80087ab384 CALL get_timing x0=None x1=None w2=None
+ffffff80087ab388 b 0xffffff80087ab3cc <lt8911exb_store+0xc4>
+ffffff80087ab38c LABEL
+ffffff80087ab390 LOAD w0 <- [ffffff800a0d6bd0]
+ffffff80087ab394 tbnz w0, #0x1f, 0xffffff80087ab3c8 <lt8911exb_store+0xc0>
+ffffff80087ab398 CALL gpio_to_desc x0=None x1=None w2=None
+ffffff80087ab3a0 CALL gpiod_set_raw_value x0=None x1=0x0 w2=None
+ffffff80087ab3ac msleep w0=100 w1=None
+ffffff80087ab3b0 LOAD w0 <- [ffffff800a0d6bd0]
+ffffff80087ab3b4 CALL gpio_to_desc x0=None x1=None w2=None
+ffffff80087ab3bc CALL gpiod_set_raw_value x0=None x1=0x1 w2=None
+ffffff80087ab3c4 msleep w0=100 w1=None
+ffffff80087ab3c8 LABEL
+ffffff80087ab3c8 CALL test_lcd_1080p x0=None x1=None w2=None
+ffffff80087ab3cc LABEL
+ffffff80087ab3d8 printk '\x013lt8911exb_store : %s\n' x1=None
+ffffff80087ab3e0 op ldp x20, x19, [sp, #0x20]
+ffffff80087ab3e4 op ldp x22, x21, [sp, #0x10]
+ffffff80087ab3e8 op ldp x29, x30, [sp], #0x30
+ffffff80087ab3ec ret 
+== delay1ms
+ffffff80087ab3f8 msleep w0=None w1=None
+ffffff80087ab3fc op ldp x29, x30, [sp], #0x10
+ffffff80087ab400 ret 

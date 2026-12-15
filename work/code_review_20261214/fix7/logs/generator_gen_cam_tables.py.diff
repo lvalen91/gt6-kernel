@@ -1,0 +1,79 @@
+--- <SCRATCH>/base/gen_cam_tables.py	2026-12-14 23:42:56
++++ linux-6.18/drivers/media/i2c/generator/gen_cam_tables.py	2026-12-15 00:01:50
+@@ -24,10 +24,11 @@
+ OVERRIDES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "comment_overrides.tsv")
+ OVR_HDR = ["device", "step", "comment text", "evidence"]
+-OVR_TEXT = re.compile(r"^[ -~]{1,40}$")
++# Each pattern below must match the full cell text. Use fullmatch().
++OVR_TEXT = re.compile(r"[ -~]{1,40}")
+ # A step number has only the ASCII digits 0-9.
+ OVR_STEP = re.compile(r"[0-9]+")
+-HEX8 = re.compile(r"^0x[0-9a-f]{2}$")
++HEX8 = re.compile(r"0x[0-9a-f]{2}")
+ 
+ 
+ def rows(path):
+@@ -73,7 +74,7 @@
+         text = r["comment text"]
+         prefix = "step %d: " % key[1]
+         if (not text.startswith(prefix) or "*/" in text or "/*" in text
+-                or not OVR_TEXT.match(text[len(prefix):])):
++                or not OVR_TEXT.fullmatch(text[len(prefix):])):
+             die("bad comment text in " + where)
+         out[key] = text
+     return out
+@@ -106,7 +107,7 @@
+     term = None
+     for r in sel:
+         reg, val = r["reg"], r["value/mask"]
+-        if not HEX8.match(reg) or not HEX8.match(val):
++        if not HEX8.fullmatch(reg) or not HEX8.fullmatch(val):
+             die("bad row %s" % r["step"])
+         if reg == "0xff" and val == "0xff":
+             term = r
+@@ -142,7 +143,7 @@
+     for r in sel:
+         reg = int(r["reg"], 16)
+         val = r["value"]
+-        if reg > 0xff or not HEX8.match(val) or r["delay"] != "0":
++        if reg > 0xff or not HEX8.fullmatch(val) or r["delay"] != "0":
+             die("bad AIS row line %d" % r["_line"])
+         body.append(("0x%02x" % reg, val))
+     out = ["/*\n * AIS %s %s: vendor/ais_camera/register_tables.tsv lines %d-%d,\n"
+@@ -177,8 +178,8 @@
+ # ---------------------------------------------------------------- LT8918
+ lt = rows(LT_SPEC)
+ by_step = {int(r["step"]): r for r in lt}
+-MSLEEP = re.compile(r"^msleep\((\d+)\)$")
+-WRITE = re.compile(r"^W (0x[0-9a-f]{2})$")
++MSLEEP = re.compile(r"msleep\(([0-9]+)\)")
++WRITE = re.compile(r"W (0x[0-9a-f]{2})")
+ 
+ LT_SEQS = [
+     # C name, step list, comment
+@@ -207,19 +208,19 @@
+         if r is None:
+             die("missing lt8918 step %d" % st)
+         reg, val = r["reg"], r["value/mask"]
+-        m = MSLEEP.match(val)
++        m = MSLEEP.fullmatch(val)
+         if reg == "-" and m:
+             ops.append("LT8918_D(%s),\t\t/* step %d */" % (m.group(1), st))
+             continue
+-        if reg == "0xff" and HEX8.match(val):
++        if reg == "0xff" and HEX8.fullmatch(val):
+             ops.append("LT8918_W(0xff, %s),\t/* step %d bank */" % (val, st))
+             continue
+-        if not HEX8.match(reg):
++        if not HEX8.fullmatch(reg):
+             die("bad reg at step %d" % st)
+-        if HEX8.match(val):
++        if HEX8.fullmatch(val):
+             ops.append("LT8918_W(%s, %s),\t/* step %d */" % (reg, val, st))
+             continue
+-        m = WRITE.match(val)
++        m = WRITE.fullmatch(val)
+         if m:
+             ops.append("LT8918_W(%s, %s),\t/* step %d */" % (reg, m.group(1), st))
+             continue

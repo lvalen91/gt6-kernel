@@ -1,0 +1,256 @@
+ffffff80091ed530: sub      sp, sp, #0xb0                            
+ffffff80091ed534: stp      x29, x30, [sp, #0x50]                    
+ffffff80091ed538: add      x29, sp, #0x50                           
+ffffff80091ed53c: stp      x28, x27, [sp, #0x60]                    
+ffffff80091ed540: stp      x26, x25, [sp, #0x70]                    
+ffffff80091ed544: stp      x24, x23, [sp, #0x80]                    
+ffffff80091ed548: stp      x22, x21, [sp, #0x90]                    
+ffffff80091ed54c: stp      x20, x19, [sp, #0xa0]                    
+ffffff80091ed550: adrp     x8, #0xffffff800a00d000                  
+ffffff80091ed554: mov      w9, #0x63                                
+ffffff80091ed558: sub      x2, x29, #0x10                           
+ffffff80091ed55c: mov      w1, #1                                   
+ffffff80091ed560: mov      x19, x0                                  
+ffffff80091ed564: mrs      x0, sp_el0                               
+ffffff80091ed568: ldr      x8, [x8, #0xf08]                         
+ffffff80091ed56c: mov      w28, #1                                  
+ffffff80091ed570: stur     x8, [x29, #-8]                           
+ffffff80091ed574: stur     w9, [x29, #-0x10]                        
+ffffff80091ed578: bl       #0xffffff80080fb2c0                      ; sched_setscheduler+0x0
+ffffff80091ed57c: bl       #0xffffff80080e7bb8                      ; kthread_should_stop+0x0
+ffffff80091ed580: tbz      w0, #0, #0xffffff80091ed5bc              
+ffffff80091ed584: adrp     x9, #0xffffff800a00d000                  
+ffffff80091ed588: ldur     x8, [x29, #-8]                           
+ffffff80091ed58c: ldr      x9, [x9, #0xf08]                         
+ffffff80091ed590: cmp      x9, x8                                   
+ffffff80091ed594: b.ne     #0xffffff80091ed8b0                      
+ffffff80091ed598: ldp      x20, x19, [sp, #0xa0]                    
+ffffff80091ed59c: mov      w0, wzr                                  
+ffffff80091ed5a0: ldp      x22, x21, [sp, #0x90]                    
+ffffff80091ed5a4: ldp      x24, x23, [sp, #0x80]                    
+ffffff80091ed5a8: ldp      x26, x25, [sp, #0x70]                    
+ffffff80091ed5ac: ldp      x28, x27, [sp, #0x60]                    
+ffffff80091ed5b0: ldp      x29, x30, [sp, #0x50]                    
+ffffff80091ed5b4: add      sp, sp, #0xb0                            
+ffffff80091ed5b8: ret                                               
+ffffff80091ed5bc: adrp     x22, #0xffffff800a00d000                 
+ffffff80091ed5c0: mov      x21, xzr                                 
+ffffff80091ed5c4: add      x20, x19, #0xf0                          
+ffffff80091ed5c8: add      x26, x19, #0x160                         
+ffffff80091ed5cc: add      x24, x19, #0x120                         
+ffffff80091ed5d0: add      x22, x22, #0xf48                         ; =0xffffff800a00df48 __cpu_present_mask+0x0
+ffffff80091ed5d4: add      x8, x19, #0xc0                           
+ffffff80091ed5d8: mov      w25, #-1                                 
+ffffff80091ed5dc: adrp     x23, #0xffffff800a00e000                 
+ffffff80091ed5e0: str      x8, [sp]                                 
+ffffff80091ed5e4: b        #0xffffff80091ed60c                      ; watchdog_kthread+0xdc
+ffffff80091ed5e8: ldr      x21, [sp, #0x10]                         
+ffffff80091ed5ec: str      x0, [x19, #0x40]                         
+ffffff80091ed5f0: adrp     x8, #0xffffff800a006000                  
+ffffff80091ed5f4: ldr      x8, [x8, #0xa80]                         
+ffffff80091ed5f8: ldr      x0, [sp]                                 
+ffffff80091ed5fc: add      x1, x8, x21                              
+ffffff80091ed600: bl       #0xffffff80081614c0                      ; mod_timer+0x0
+ffffff80091ed604: bl       #0xffffff80080e7bb8                      ; kthread_should_stop+0x0
+ffffff80091ed608: tbnz     w0, #0, #0xffffff80091ed584              
+ffffff80091ed60c: ldrb     w8, [x19, #0x108]                        
+ffffff80091ed610: tst      w8, #0xff                                
+ffffff80091ed614: b.ne     #0xffffff80091ed660                      
+ffffff80091ed618: add      x0, sp, #0x18                            
+ffffff80091ed61c: mov      w1, wzr                                  
+ffffff80091ed620: bl       #0xffffff8008123e48                      ; init_wait_entry+0x0
+ffffff80091ed624: add      x1, sp, #0x18                            
+ffffff80091ed628: mov      x0, x20                                  
+ffffff80091ed62c: mov      w2, #1                                   
+ffffff80091ed630: bl       #0xffffff8008123ec8                      ; prepare_to_wait_event+0x0
+ffffff80091ed634: ldrb     w8, [x19, #0x108]                        
+ffffff80091ed638: cbnz     w8, #0xffffff80091ed654                  
+ffffff80091ed63c: cbnz     x0, #0xffffff80091ed648                  
+ffffff80091ed640: bl       #0xffffff80091f00c8                      ; schedule+0x0
+ffffff80091ed644: b        #0xffffff80091ed624                      ; watchdog_kthread+0xf4
+ffffff80091ed648: mov      w8, wzr                                  
+ffffff80091ed64c: cbnz     w0, #0xffffff80091ed610                  
+ffffff80091ed650: b        #0xffffff80091ed660                      ; watchdog_kthread+0x130
+ffffff80091ed654: add      x1, sp, #0x18                            
+ffffff80091ed658: mov      x0, x20                                  
+ffffff80091ed65c: bl       #0xffffff8008124150                      ; finish_wait+0x0
+ffffff80091ed660: bl       #0xffffff80081747a8                      ; sched_clock+0x0
+ffffff80091ed664: str      x0, [x19, #0x118]                        
+ffffff80091ed668: mov      w0, w25                                  
+ffffff80091ed66c: mov      x1, x22                                  
+ffffff80091ed670: bl       #0xffffff80091d60c0                      ; cpumask_next+0x0
+ffffff80091ed674: ldr      w8, [x23, #0xf8]                         
+ffffff80091ed678: cmp      w0, w8                                   
+ffffff80091ed67c: b.hs     #0xffffff80091ed690                      
+ffffff80091ed680: sbfiz    x8, x0, #3, #0x20                        
+ffffff80091ed684: str      xzr, [x26, x8]                           
+ffffff80091ed688: str      xzr, [x24, x8]                           
+ffffff80091ed68c: b        #0xffffff80091ed66c                      ; watchdog_kthread+0x13c
+ffffff80091ed690: ldrb     w8, [x19, #0x38]                         
+ffffff80091ed694: cbz      w8, #0xffffff80091ed724                  
+ffffff80091ed698: str      xzr, [x19, #0x60]                        
+ffffff80091ed69c: mov      w0, w25                                  
+ffffff80091ed6a0: dmb      ish                                      
+ffffff80091ed6a4: b        #0xffffff80091ed6ac                      ; watchdog_kthread+0x17c
+ffffff80091ed6a8: mov      w0, w27                                  
+ffffff80091ed6ac: adrp     x1, #0xffffff800a00d000                  
+ffffff80091ed6b0: add      x1, x1, #0xf40                           ; =0xffffff800a00df40 __cpu_online_mask+0x0
+ffffff80091ed6b4: bl       #0xffffff80091d60c0                      ; cpumask_next+0x0
+ffffff80091ed6b8: ldr      w8, [x23, #0xf8]                         
+ffffff80091ed6bc: cmp      w0, w8                                   
+ffffff80091ed6c0: b.hs     #0xffffff80091ed724                      
+ffffff80091ed6c4: adrp     x8, #0xffffff800a2a4000                  
+ffffff80091ed6c8: sxtw     x27, w0                                  
+ffffff80091ed6cc: add      x8, x8, #0x40                            ; =0xffffff800a2a4040 cpu_idle_pc_state+0x0
+ffffff80091ed6d0: ldr      w8, [x8, w0, sxtw #2]                    
+ffffff80091ed6d4: cbnz     w8, #0xffffff80091ed6a8                  
+ffffff80091ed6d8: add      w8, w27, #0x3f                           
+ffffff80091ed6dc: cmp      w27, #0                                  
+ffffff80091ed6e0: adrp     x9, #0xffffff800a00d000                  
+ffffff80091ed6e4: csel     w8, w8, w27, lt                          
+ffffff80091ed6e8: add      x9, x9, #0xf60                           ; =0xffffff800a00df60 __cpu_isolated_mask+0x0
+ffffff80091ed6ec: asr      w8, w8, #6                               
+ffffff80091ed6f0: ldr      x8, [x9, w8, sxtw #3]                    
+ffffff80091ed6f4: lsr      x8, x8, x27                              
+ffffff80091ed6f8: tbnz     w8, #0, #0xffffff80091ed6a8              
+ffffff80091ed6fc: bl       #0xffffff80081747a8                      ; sched_clock+0x0
+ffffff80091ed700: add      x8, x19, x27, lsl #3                     
+ffffff80091ed704: adrp     x1, #0xffffff80085e4000                  
+ffffff80091ed708: add      x1, x1, #0                               ; =0xffffff80085e4000 keep_alive_response+0x0
+ffffff80091ed70c: mov      x2, x19                                  
+ffffff80091ed710: mov      w3, #1                                   
+ffffff80091ed714: str      x0, [x8, #0x120]                         
+ffffff80091ed718: mov      w0, w27                                  
+ffffff80091ed71c: bl       #0xffffff800817d268                      ; smp_call_function_single+0x0
+ffffff80091ed720: b        #0xffffff80091ed6a8                      ; watchdog_kthread+0x178
+ffffff80091ed724: ldrb     w8, [x19, #0x109]                        
+ffffff80091ed728: tst      w8, #0xff                                
+ffffff80091ed72c: b.ne     #0xffffff80091ed778                      
+ffffff80091ed730: add      x0, sp, #0x18                            
+ffffff80091ed734: mov      w1, wzr                                  
+ffffff80091ed738: bl       #0xffffff8008123e48                      ; init_wait_entry+0x0
+ffffff80091ed73c: add      x1, sp, #0x18                            
+ffffff80091ed740: mov      x0, x20                                  
+ffffff80091ed744: mov      w2, #1                                   
+ffffff80091ed748: bl       #0xffffff8008123ec8                      ; prepare_to_wait_event+0x0
+ffffff80091ed74c: ldrb     w8, [x19, #0x109]                        
+ffffff80091ed750: cbnz     w8, #0xffffff80091ed76c                  
+ffffff80091ed754: cbnz     x0, #0xffffff80091ed760                  
+ffffff80091ed758: bl       #0xffffff80091f00c8                      ; schedule+0x0
+ffffff80091ed75c: b        #0xffffff80091ed73c                      ; watchdog_kthread+0x20c
+ffffff80091ed760: mov      w8, wzr                                  
+ffffff80091ed764: cbnz     w0, #0xffffff80091ed728                  
+ffffff80091ed768: b        #0xffffff80091ed778                      ; watchdog_kthread+0x248
+ffffff80091ed76c: add      x1, sp, #0x18                            
+ffffff80091ed770: mov      x0, x20                                  
+ffffff80091ed774: bl       #0xffffff8008124150                      ; finish_wait+0x0
+ffffff80091ed778: ldrb     w8, [x19, #0xb1]                         
+ffffff80091ed77c: adrp     x9, #0xffffff800a0ad000                  
+ffffff80091ed780: strb     wzr, [x19, #0x108]                       
+ffffff80091ed784: ldr      w9, [x9, #0xfd8]                         
+ffffff80091ed788: eor      w8, w8, #1                               
+ffffff80091ed78c: strb     w8, [x19, #0x109]                        
+ffffff80091ed790: cbz      w9, #0xffffff80091ed5f0                  
+ffffff80091ed794: ldr      w0, [x19, #0x28]                         
+ffffff80091ed798: bl       #0xffffff800815f250                      ; __msecs_to_jiffies+0x0
+ffffff80091ed79c: ldr      w8, [x19, #0x2c]                         
+ffffff80091ed7a0: mov      w25, wzr                                 
+ffffff80091ed7a4: mov      w21, wzr                                 
+ffffff80091ed7a8: stp      x8, x0, [sp, #8]                         
+ffffff80091ed7ac: b        #0xffffff80091ed7c8                      ; watchdog_kthread+0x298
+ffffff80091ed7b0: ubfx     w8, w8, #1, #0x14                        
+ffffff80091ed7b4: cmp      w8, w21                                  
+ffffff80091ed7b8: csinc    w25, w28, w25, ne                        
+ffffff80091ed7bc: mov      w21, w8                                  
+ffffff80091ed7c0: cmp      w25, #2                                  
+ffffff80091ed7c4: b.ge     #0xffffff80091ed800                      
+ffffff80091ed7c8: ldr      x8, [x19, #0x10]                         
+ffffff80091ed7cc: mov      w0, #1                                   
+ffffff80091ed7d0: add      x27, x8, #0xc                            ; =0xffffff800a2a404c cpu_idle_pc_state+0xc
+ffffff80091ed7d4: mov      x1, x27                                  
+ffffff80091ed7d8: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff80091ed7dc: b        #0xffffff80091ed7e0                      ; watchdog_kthread+0x2b0
+ffffff80091ed7e0: nop                                               
+ffffff80091ed7e4: b        #0xffffff80091ed7e8                      ; watchdog_kthread+0x2b8
+ffffff80091ed7e8: nop                                               
+ffffff80091ed7ec: ldr      w8, [x27]                                
+ffffff80091ed7f0: cbz      w0, #0xffffff80091ed7b0                  
+ffffff80091ed7f4: dsb      sy                                       
+ffffff80091ed7f8: isb                                               
+ffffff80091ed7fc: b        #0xffffff80091ed7b0                      ; watchdog_kthread+0x280
+ffffff80091ed800: adrp     x10, #0xffffff800a0ad000                 
+ffffff80091ed804: ldr      w9, [x19, #0x2c]                         
+ffffff80091ed808: ldr      x10, [x10, #0xfe0]                       
+ffffff80091ed80c: mul      x9, x10, x9                              
+ffffff80091ed810: mov      x10, #0xf7cf                             
+ffffff80091ed814: movk     x10, #0xe353, lsl #16                    
+ffffff80091ed818: movk     x10, #0x9ba5, lsl #32                    
+ffffff80091ed81c: movk     x10, #0x20c4, lsl #48                    
+ffffff80091ed820: smulh    x9, x9, x10                              
+ffffff80091ed824: ldr      w10, [x19, #0x48]                        
+ffffff80091ed828: lsr      x11, x9, #0x3f                           
+ffffff80091ed82c: lsr      x9, x9, #7                               
+ffffff80091ed830: add      w9, w9, w11                              
+ffffff80091ed834: sub      w8, w9, w8                               
+ffffff80091ed838: cmp      w10, w8                                  
+ffffff80091ed83c: b.ls     #0xffffff80091ed844                      
+ffffff80091ed840: str      w8, [x19, #0x48]                         
+ffffff80091ed844: ldr      x8, [x19, #0x10]                         
+ffffff80091ed848: mov      w9, #0x4240                              
+ffffff80091ed84c: ldr      x10, [sp, #8]                            
+ffffff80091ed850: mov      w0, #2                                   
+ffffff80091ed854: movk     w9, #0xf, lsl #16                        
+ffffff80091ed858: add      x27, x8, #4                              ; =0xffffff800a2a4044 cpu_idle_pc_state+0x4
+ffffff80091ed85c: mov      x1, x27                                  
+ffffff80091ed860: mul      x21, x10, x9                             
+ffffff80091ed864: bl       #0xffffff80081cd038                      ; uncached_logk+0x0
+ffffff80091ed868: mov      w25, #-1                                 
+ffffff80091ed86c: b        #0xffffff80091ed870                      ; watchdog_kthread+0x340
+ffffff80091ed870: nop                                               
+ffffff80091ed874: b        #0xffffff80091ed878                      ; watchdog_kthread+0x348
+ffffff80091ed878: nop                                               
+ffffff80091ed87c: str      w28, [x27]                               
+ffffff80091ed880: cbz      w0, #0xffffff80091ed88c                  
+ffffff80091ed884: dsb      sy                                       
+ffffff80091ed888: isb                                               
+ffffff80091ed88c: bl       #0xffffff80081747a8                      ; sched_clock+0x0
+ffffff80091ed890: ldr      x8, [x19, #0x40]                         
+ffffff80091ed894: sub      x10, x21, x0                             
+ffffff80091ed898: ldr      x9, [x19, #0x50]                         
+ffffff80091ed89c: add      x8, x10, x8                              
+ffffff80091ed8a0: cmp      x8, x9                                   
+ffffff80091ed8a4: b.hs     #0xffffff80091ed5e8                      
+ffffff80091ed8a8: str      x8, [x19, #0x50]                         
+ffffff80091ed8ac: b        #0xffffff80091ed5e8                      ; watchdog_kthread+0xb8
+ffffff80091ed8b0: bl       #0xffffff80080bd628                      ; __stack_chk_fail+0x0
+ffffff80091ed8b4: udf      #0                                       
+ffffff80091ed8b8: sub      sp, sp, #0x30                            
+ffffff80091ed8bc: stp      x29, x30, [sp, #0x10]                    
+ffffff80091ed8c0: add      x29, sp, #0x10                           
+ffffff80091ed8c4: stp      x20, x19, [sp, #0x20]                    
+ffffff80091ed8c8: adrp     x8, #0xffffff800a00d000                  
+ffffff80091ed8cc: mov      x19, x3                                  
+ffffff80091ed8d0: ldr      x8, [x8, #0xf08]                         
+ffffff80091ed8d4: str      x8, [sp, #8]                             
+ffffff80091ed8d8: ldrsw    x20, [x0, #0x28c]                        
+ffffff80091ed8dc: mov      x0, x2                                   
+ffffff80091ed8e0: bl       #0xffffff80091e53d0                      ; strim+0x0
+ffffff80091ed8e4: add      x2, sp, #4                               
+ffffff80091ed8e8: mov      w1, wzr                                  
+ffffff80091ed8ec: bl       #0xffffff80084fb0b0                      ; kstrtoint+0x0
+ffffff80091ed8f0: cbz      w0, #0xffffff80091ed8fc                  
+ffffff80091ed8f4: sxtw     x19, w0                                  
+ffffff80091ed8f8: b        #0xffffff80091ed92c                      ; store_sched_load_boost+0x74
+ffffff80091ed8fc: ldr      w8, [sp, #4]                             
+ffffff80091ed900: add      w9, w8, #0x64                            
+ffffff80091ed904: cmp      w9, #0x44c                               
+ffffff80091ed908: b.ls     #0xffffff80091ed914                      
+ffffff80091ed90c: mov      x19, #-0x16                              
+ffffff80091ed910: b        #0xffffff80091ed92c                      ; store_sched_load_boost+0x74
+ffffff80091ed914: adrp     x9, #0xffffff800a00e000                  
+ffffff80091ed918: adrp     x10, #0xffffff8009ce2000                 
+ffffff80091ed91c: add      x9, x9, #0x6d8                           ; =0xffffff800a00e6d8 __per_cpu_offset+0x0
+ffffff80091ed920: add      x10, x10, #0x1c                          ; =0xffffff8009ce201c sched_load_boost+0x0
+ffffff80091ed924: ldr      x9, [x9, x20, lsl #3]                    
+ffffff80091ed928: str      w8, [x9, x10]                            
+ffffff80091ed92c: adrp     x9, #0xffffff800a00d000                  

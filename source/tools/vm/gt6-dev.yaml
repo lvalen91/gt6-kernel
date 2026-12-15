@@ -1,0 +1,25 @@
+# gt6-dev: GT6-NA build/test VM. Default LIMA_HOME (~/.lima -> /Volumes/stuff/virtual-machines/lima); instance dir /Volumes/stuff/virtual-machines/lima/gt6-dev.
+# Create: limactl start --name=gt6-dev --tty=false tools/vm/gt6-dev.yaml
+vmType: "vz"
+arch: "aarch64"
+vmOpts:
+  vz:
+    rosetta:
+      enabled: true
+      binfmt: true
+cpus: 10
+memory: "24GiB"
+disk: "160GiB"
+images:
+  - location: "https://cloud-images.ubuntu.com/releases/24.04/release/ubuntu-24.04-server-cloudimg-arm64.img"
+    arch: "aarch64"
+mountType: "virtiofs"
+mounts:
+  - location: "/Volumes/stuff/projects/GT6_capture_20261209"
+    mountPoint: "/Volumes/stuff/projects/GT6_capture_20261209"  # same path as the host; scripts use REPO_ROOT
+    writable: true
+  - location: "/Volumes/stuff/virtual-machines/gt6-dev-share"
+    writable: true
+containerd:
+  system: false
+  user: false

@@ -1,0 +1,11 @@
+4c4
+< usage: gen_cam_tables.py <re_drivers dir> <pr2000 template> <pr2000 out>
+---
+> usage: gen_cam_tables.py <re dir> <pr2000 template> <pr2000 out>
+184c184,187
+<             ops.append("LT8918_C(%s, %d),\t/* step %d: %s */" % (reg, st, st, val[2:].split(";")[0].strip()[:40]))
+---
+>             # The TSV text "; if not, W " becomes " else " in the C comment.
+>             # This keeps the output equal to lt8918.c (step 95).
+>             note = val[2:].replace("; if not, W ", " else ")
+>             ops.append("LT8918_C(%s, %d),\t/* step %d: %s */" % (reg, st, st, note.split(";")[0].strip()[:40]))

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Stream one partition (by GPT name) or whole LUN (sda..sdf) read-only.  /cgi-bin/dump?NAME
+Q=$QUERY_STRING
+case "$Q" in *[!A-Za-z0-9_.-]*|"") echo "Status: 400"; echo; echo "bad name"; exit 0;; esac
+DEV=""
+if [ -b "/dev/$Q" ] && echo "$Q" | grep -qE '^sd[a-z]$'; then DEV=/dev/$Q
+else
+  for d in /sys/class/block/sd*; do
+    [ "$(sed -n 's/^PARTNAME=//p' "$d/uevent" 2>/dev/null)" = "$Q" ] && { DEV=/dev/$(basename "$d"); break; }
+  done
+fi
+[ -n "$DEV" ] || { echo "Status: 404"; echo; echo "no such partition: $Q"; exit 0; }
+SZ=$(( $(cat /sys/class/block/$(basename "$DEV")/size) * 512 ))
+echo "Content-Type: application/octet-stream"
+echo "Content-Length: $SZ"
+echo "X-Block-Device: $DEV"
+echo
+exec dd if="$DEV" bs=4M 2>/dev/null

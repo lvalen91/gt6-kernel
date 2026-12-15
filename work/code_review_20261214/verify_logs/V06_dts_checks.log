@@ -1,0 +1,73 @@
+22: * MISSING: the CSI receiver supply. The vendor CSID nodes use PM6125 L18
+23: * at 1.232 V (vdd_sec-supply). Set vdda-supply in &camss in the board
+38:				data-lanes = <0 1>;
+48:				data-lanes = <0 1>;
+62:	clock-frequency = <100000>;
+67:	 * this node has no reset-gpios property.
+75:				data-lanes = <1 2>;
+85:	clock-frequency = <100000>;
+91:		reset-gpios = <&tlmm 115 GPIO_ACTIVE_LOW>;
+97:				data-lanes = <1 2>;
+---
+268:dtb-$(CONFIG_ARCH_QCOM)	+= sm6125-aucar-gt6.dtb
+269:DTC_FLAGS_sm6125-aucar-gt6 := -@
+270:dtb-$(CONFIG_ARCH_QCOM)	+= sm6125-sony-xperia-seine-pdx201.dtb
+271:dtb-$(CONFIG_ARCH_QCOM) += sm6125-xiaomi-ginkgo.dtb
+272:dtb-$(CONFIG_ARCH_QCOM)	+= sm6125-xiaomi-laurel-sprout.dtb
+---
+15:#include <dt-bindings/gpio/gpio.h>
+16:#include <dt-bindings/interrupt-controller/arm-gic.h>
+17:#include "sm6125.dtsi"
+18:#include "pm6125.dtsi"
+---
+1236:				iommus = <&apps_smmu 0x100 0x0>;
+1388:			iommus = <&apps_smmu 0x420 0x0>,
+1464:			iommus = <&apps_smmu 0x400 0x0>;
+arch/arm64/boot/dts/qcom/sm6125-sony-xperia-seine-pdx201.dts:179:	vdda-supply = <&pm6125_l18>;
+arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi:23: * at 1.232 V (vdd_sec-supply). Set vdda-supply in &camss in the board
+grep vdda exit=0
+76:		.regulators = { "vdda" },
+98:		.regulators = { "vdda" },
+160:		.regulators = { "vdda" },
+183:		.regulators = { "vdda" },
+206:		.regulators = { "vdda" },
+367:		.regulators = { "vdda" },
+389:		.regulators = { "vdda" },
+411:		.regulators = { "vdda" },
+433:		.regulators = { "vdda" },
+714:		.regulators = { "vdda", "vdd_sec" },
+4:951-		.regulators = { "vdda" },
+
+	/* Cirrus Logic CS35L41 boosted audio amplifier @ 40 */
+};
+
+&mdss {
+	status = "okay";
+};
+
+&mdss_dsi0 {
+	vdda-supply = <&pm6125_l18>;
+	status = "okay";
+				     <GIC_SPI 211 IRQ_TYPE_EDGE_RISING>,
+				     <GIC_SPI 72 IRQ_TYPE_EDGE_RISING>,
+				     <GIC_SPI 73 IRQ_TYPE_EDGE_RISING>,
+				     <GIC_SPI 74 IRQ_TYPE_EDGE_RISING>,
+				     <GIC_SPI 212 IRQ_TYPE_EDGE_RISING>,
+				     <GIC_SPI 214 IRQ_TYPE_EDGE_RISING>,
+				     <GIC_SPI 215 IRQ_TYPE_EDGE_RISING>;
+			interrupt-names = "csid0",
+					  "csid1",
+					  "csid2",
+					  "csid3",
+					  "csiphy0",
+					  "csiphy1",
+					  "csiphy2",
+					  "ispif",
+					  "vfe0",
+					  "vfe1";
+
+			iommus = <&apps_smmu 0x420 0x0>,
+				 <&apps_smmu 0x421 0x2>;
+
+			power-domains = <&gcc CAMSS_VFE0_GDSC>,
+					<&gcc CAMSS_VFE1_GDSC>,

@@ -1,0 +1,45 @@
+826,827c826,850
+< static DEFINE_RUNTIME_DEV_PM_OPS(lt8918_pm_ops, lt8918_power_off,
+< 				 lt8918_power_on, NULL);
+---
+> /*
+>  * System resume, second part. The PM core calls this function after the
+>  * resume callbacks of all devices. If a stream is active, run the stream
+>  * start sequence again.
+>  *
+>  * A reset removes the register values of the chip. If the node has a
+>  * reset-gpios property, lt8918_power_on() pulses the reset line at system
+>  * resume. The GT6 board node has no reset-gpios property. On that board, the
+>  * zxw-io driver holds the reset line of the chip (camera2-reset-gpio) low
+>  * during system suspend. The resume callback of zxw-io releases the line.
+>  *
+>  * No device link sets the resume order of this device and zxw-io. Thus the
+>  * stream start sequence does not run in the resume callback of this driver.
+>  *
+>  * The PM core also calls this function when a system suspend stops before
+>  * the suspend callback of this device. Two conditions are possible. If zxw-io
+>  * did not suspend, the chip has its register values. Then the sequence runs
+>  * as at a second stream start. If zxw-io suspended, the reset line was low
+>  * and the chip has no register values. Then the sequence is necessary.
+>  */
+> static void lt8918_complete(struct device *dev)
+> {
+> 	struct v4l2_subdev *sd = dev_get_drvdata(dev);
+> 	struct lt8918 *lt = to_lt8918(sd);
+> 	int ret;
+828a852,866
+> 	mutex_lock(&lt->lock);
+> 	if (lt->streaming) {
+> 		ret = lt8918_start(lt);
+> 		if (ret)
+> 			dev_err(dev, "failed to restart streaming: %d\n", ret);
+> 	}
+> 	mutex_unlock(&lt->lock);
+> }
+> 
+> static const struct dev_pm_ops lt8918_pm_ops = {
+> 	.complete = pm_sleep_ptr(lt8918_complete),
+> 	SYSTEM_SLEEP_PM_OPS(pm_runtime_force_suspend, pm_runtime_force_resume)
+> 	RUNTIME_PM_OPS(lt8918_power_off, lt8918_power_on, NULL)
+> };
+> 

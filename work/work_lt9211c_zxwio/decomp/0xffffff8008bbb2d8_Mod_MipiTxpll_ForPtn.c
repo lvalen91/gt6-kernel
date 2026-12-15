@@ -1,0 +1,101 @@
+/* Mod_MipiTxpll_ForPtn @ 0xffffff8008bbb2d8 body ffffff8008bbb2d8-ffffff8008bbb583 */
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void Mod_MipiTxpll_ForPtn(long param_1)
+
+{
+  undefined8 uVar1;
+  uint uVar2;
+  ulong uVar3;
+  uint uVar4;
+  int iVar5;
+  ulong uVar6;
+  
+  ucTxLaneNum = 2;
+  b1MipiClockburst = '\x01';
+  printk(0xffffff8009a324ba,2,0xffffff800991d12e);
+  _ulMipiDataRate = 0;
+  if (ucTxLaneNum != 0) {
+    _ulMipiDataRate = 0x10 / ucTxLaneNum;
+  }
+  _ulMipiDataRate = *(int *)(param_1 + 0x14) * _ulMipiDataRate;
+  if (b1MipiClockburst != '\0') {
+    _ulMipiDataRate = _ulMipiDataRate + 120000;
+  }
+  uVar4 = _ulMipiDataRate;
+  if (_ulMipiDataRate < 0x16e361) {
+    HDMI_WriteI2C_Byte(0xff,0x82);
+    uVar2 = HDMI_ReadI2C_Byte(0x36);
+    HDMI_WriteI2C_Byte(0x36,uVar2 & 0xffffffef);
+    HDMI_WriteI2C_Byte(0xff,0x82);
+    if (uVar4 >> 10 < 0x271) {
+      if (uVar4 >> 9 < 0x271) {
+        if (uVar4 >> 8 < 0x271) {
+          uVar2 = HDMI_ReadI2C_Byte(0x32);
+          if (uVar4 >> 7 < 0x271) {
+            uVar2 = uVar2 & 0xffffff8f | 0x30;
+            iVar5 = 0x10;
+          }
+          else {
+            uVar2 = uVar2 & 0xffffff8f | 0x20;
+            iVar5 = 8;
+          }
+        }
+        else {
+          uVar2 = HDMI_ReadI2C_Byte(0x32);
+          iVar5 = 4;
+          uVar2 = uVar2 & 0xffffff8f | 0x10;
+        }
+      }
+      else {
+        uVar2 = HDMI_ReadI2C_Byte(0x32);
+        iVar5 = 2;
+        uVar2 = uVar2 & 0xffffff8f;
+      }
+      goto LAB_ffffff8008bbb3e8;
+    }
+  }
+  else {
+    uVar4 = _ulMipiDataRate >> 1;
+    HDMI_WriteI2C_Byte(0xff,0x82);
+  }
+  uVar2 = HDMI_ReadI2C_Byte(0x32);
+  iVar5 = 1;
+  uVar2 = uVar2 & 0xffffff8f | 0x40;
+LAB_ffffff8008bbb3e8:
+  HDMI_WriteI2C_Byte(0x32,uVar2);
+  uVar3 = (ulong)(iVar5 * uVar4 >> 3);
+  uVar6 = uVar3 / 0xc35;
+  HDMI_WriteI2C_Byte(0xff,0x82);
+  HDMI_WriteI2C_Byte(0x30,2);
+  HDMI_WriteI2C_Byte(0x31,0x28);
+  uVar2 = HDMI_ReadI2C_Byte(0x32);
+  HDMI_WriteI2C_Byte(0x32,uVar2 & 0xfffffff3);
+  HDMI_WriteI2C_Byte(0x34,1);
+  HDMI_WriteI2C_Byte(0x35,uVar6);
+  printk(0xffffff8009a324e5,_ulMipiDataRate,uVar4,iVar5,1,uVar3 / 0xc35 & 0xff);
+  HDMI_WriteI2C_Byte(0xff,0x81);
+  HDMI_WriteI2C_Byte(0xc,0xfe);
+  Ocm_Timer0_Delay1ms(5);
+  HDMI_WriteI2C_Byte(0xc,0xff);
+  do {
+    HDMI_WriteI2C_Byte(0xff,0x87);
+    HDMI_WriteI2C_Byte(0xf,0);
+    HDMI_WriteI2C_Byte(0xf,1);
+    Ocm_Timer0_Delay1ms(0x14);
+    uVar4 = (int)uVar6 + 1;
+    uVar6 = (ulong)uVar4;
+    if (2 < (uVar4 & 0xff)) break;
+    uVar3 = HDMI_ReadI2C_Byte(0x39);
+  } while ((uVar3 & 1) == 0);
+  uVar3 = HDMI_ReadI2C_Byte(0x39);
+  uVar1 = 0xffffff8009a32555;
+  if ((uVar3 & 4) != 0) {
+    uVar1 = 0xffffff8009a3253e;
+  }
+  printk(uVar1);
+  return;
+}
+
+

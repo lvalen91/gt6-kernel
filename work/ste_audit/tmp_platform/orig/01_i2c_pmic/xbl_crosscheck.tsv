@@ -1,0 +1,8 @@
+claim	label	evidence	command_id
+XBL PmicDxe (pe_03fe704.efi, sha256 04fb4498c38855d735687d846d997a453097912187a990a0f5edf692113cd051) has no "pm8008" or "8008" string (ASCII and UTF-16LE).	RAW (absence)	scratchpad/re/gpio124/pe_*.efi, 72 files; xbl_dxe_fv.bin sha256 23fcd241bcd031049c98183d8c4a9f3f9d06f75096d92fc69d65f607d517036b; rc 0, 0 hits	C28 C29 C30
+XBL PmicDxe has no "i2c" string. Its access strings name SPMI only ("SPMI API read Failure").	RAW (absence)	pe_03fe704.efi off 0x18f21	C30 C31
+XBL DXE does not configure PM8008. PM8008 LDOs are first set by the kernel (dmesg "Bringing ... into ..." lines).	INFERENCE	C29-C31 absence + 14_dmesg.txt:506-509; XBL SEC/loader stages were not searched	C29 C31 C46
+XBL DisplayDxe "PMIC device 1 GPIO index 5 (GPIO6)" for backlight enable is not on PM8008. PM8008 has only 2 GPIOs.	RAW + RUNTIME	firmware/xbl_displaydxe/gpio_power_sequence.tsv:G.32 (line 34); inputs/base_dtb0.dts:5592 reg <0xc000 0x200>; 23_gpio_pinctrl.txt:137 gpiochip2 GPIOs 1269-1270	C27 C02 C24
+XBL DisplayDxe "PMIC device 1 LCDB" (+/-5.5 V, conditional) is not on PM8008. PM8008 has no LCDB peripheral in DT, and PmicDxe LCDB code (pm_lcdb.c) uses SPMI.	RAW / INFERENCE	firmware/xbl_displaydxe/gpio_power_sequence.tsv:G.12 (line 14); pe_03fe704.efi strings pm_lcdb.c, pm_lcdb_driver.c	C27 C31
+XBL DisplayDxe NPA disp_prim rails (PMIC A ldo18, smps5) are PM6125 rails, not PM8008.	RAW (DALSys names) / INFERENCE (A = SID0 PM6125)	firmware/xbl_displaydxe/gpio_power_sequence.tsv:G.02 (line 4)	C27
+Which part XBL calls "PMIC device 1" (PM6125 SID1 or another PMIC) is not resolved by this item.	UNKNOWN	runtime SPMI shows SIDs 0 and 1 only (07_spmi_pmic.txt:4-9)	C23

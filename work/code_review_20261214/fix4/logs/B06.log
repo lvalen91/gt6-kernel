@@ -1,0 +1,40 @@
+== llvm: build-fix4 before object against after object
+FILE DIFFERENT
+STRIP-DEBUG FILE EQUAL
+sections after strip-debug: 28
+section content dump lines: 1327 and 1327
+SECTION CONTENT (objdump -s) EQUAL
+DISASSEMBLY WITH RELOCATIONS EQUAL (1577 lines)
+symbol table differences:
+symbol diff exit=0
+relocation differences (readelf -rW):
+relocation diff exit=0
+== count and offsets of different bytes
+32
+first 182665
+last 182701
+== section that holds the offsets (readelf -SW: name, offset, size)
+  [38] .debug_line       PROGBITS        0000000000000000 02c950 001d0e 00      0   0  1
+  [39] .rela.debug_line  RELA            0000000000000000 04fe40 0014a0 18   I 42  38  8
+== .debug_line file entries with MD5 for lt8918.c
+33:           name: "/home/<VM-USER>/kernel/review/fix4/drivers/media/i2c/lt8918.c"
+34-      dir_index: 0
+35-   md5_checksum: 7ba93e1816b9848dcf56a6be3e5c58aa
+--
+37:           name: "fix4/drivers/media/i2c/lt8918.c"
+38-      dir_index: 1
+39-   md5_checksum: 7ba93e1816b9848dcf56a6be3e5c58aa
+-- after
+33:           name: "/home/<VM-USER>/kernel/review/fix4/drivers/media/i2c/lt8918.c"
+34-      dir_index: 0
+35-   md5_checksum: 0e020d32f991aecc7016b3d1e1130701
+--
+37:           name: "fix4/drivers/media/i2c/lt8918.c"
+38-      dir_index: 1
+39-   md5_checksum: 0e020d32f991aecc7016b3d1e1130701
+7ba93e1816b9848dcf56a6be3e5c58aa  /home/<VM-USER>/kernel/review/fix4-harness/fixwork/vmin/lt8918_old.c
+0e020d32f991aecc7016b3d1e1130701  /home/<VM-USER>/kernel/review/fix4-harness/fixwork/vmin/lt8918_new.c
+== diff of all section dumps without .debug_line
+llvm-objcopyllvm-objcopy: : error: error: ''/dev/stdout/dev/stdout': ': Permission deniedPermission denied
+
+diff_without_debug_line_exit=0

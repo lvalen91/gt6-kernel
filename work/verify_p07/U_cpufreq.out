@@ -1,0 +1,106 @@
+static const struct tsens_ops ops_generic_v2 = {
+	.init		= init_common,
+	.get_temp	= get_temp_tsens_valid,
+	.resume		= tsens_resume_common,
+};
+
+struct tsens_plat_data data_tsens_v2 = {
+	.ops		= &ops_generic_v2,
+	.feat		= &tsens_v2_feat,
+	.fields	= tsens_v2_regfields,
+};
+
+struct tsens_plat_data data_ipq8074 = {
+	.ops		= &ops_generic_v2,
+	.feat		= &ipq8074_feat,
+	.fields	= tsens_v2_regfields,
+};
+
+static const struct tsens_ops ops_ipq5332 = {
+	.init		= init_tsens_v2_no_rpm,
+	.get_temp	= get_temp_tsens_valid,
+	.calibrate	= tsens_v2_calibration,
+};
+
+const struct tsens_plat_data data_ipq5332 = {
+	.num_sensors	= 5,
+	.ops		= &ops_ipq5332,
+	.hw_ids		= (unsigned int []){11, 12, 13, 14, 15},
+	.feat		= &ipq5332_feat,
+	.fields		= tsens_v2_regfields,
+};
+
+const struct tsens_plat_data data_ipq5424 = {
+	.num_sensors	= 7,
+	.ops		= &ops_ipq5332,
+	.hw_ids		= (unsigned int []){9, 10, 11, 12, 13, 14, 15},
+	.feat		= &ipq5332_feat,
+	.fields		= tsens_v2_regfields,
+};
+
+/* Kept around for backward compatibility with old msm8996.dtsi */
+struct tsens_plat_data data_8996 = {
+	.num_sensors	= 13,
+	.ops		= &ops_generic_v2,
+	.feat		= &tsens_v2_feat,
+	.fields	= tsens_v2_regfields,
+};
+== cpufreq-hw
+22:#define LUT_MAX_ENTRIES			40U
+23:#define LUT_SRC				GENMASK(31, 30)
+24:#define LUT_L_VAL			GENMASK(7, 0)
+25:#define LUT_CORE_COUNT			GENMASK(18, 16)
+26:#define LUT_VOLT			GENMASK(11, 0)
+28:#define LUT_TURBO_IND			1
+35:	u32 reg_enable;
+36:	u32 reg_domain_state;
+37:	u32 reg_dcvs_ctrl;
+38:	u32 reg_freq_lut;
+39:	u32 reg_volt_lut;
+40:	u32 reg_intr_clr;
+41:	u32 reg_current_vote;
+42:	u32 reg_perf_state;
+43:	u8 lut_row_size;
+121:	writel_relaxed(index, data->base + soc_data->reg_perf_state);
+125:			writel_relaxed(index, data->base + soc_data->reg_perf_state + i * 4);
+137:	if (qcom_cpufreq.soc_data->reg_current_vote)
+138:		lval = readl_relaxed(data->base + qcom_cpufreq.soc_data->reg_current_vote) & 0x3ff;
+140:		lval = readl_relaxed(data->base + qcom_cpufreq.soc_data->reg_domain_state) & 0xff;
+158:	index = readl_relaxed(data->base + soc_data->reg_perf_state);
+159:	index = min(index, LUT_MAX_ENTRIES - 1);
+193:	writel_relaxed(index, data->base + soc_data->reg_perf_state);
+197:			writel_relaxed(index, data->base + soc_data->reg_perf_state + i * 4);
+214:	table = kcalloc(LUT_MAX_ENTRIES + 1, sizeof(*table), GFP_KERNEL);
+239:	for (i = 0; i < LUT_MAX_ENTRIES; i++) {
+240:		data = readl_relaxed(drv_data->base + soc_data->reg_freq_lut +
+241:				      i * soc_data->lut_row_size);
+242:		src = FIELD_GET(LUT_SRC, data);
+243:		lval = FIELD_GET(LUT_L_VAL, data);
+244:		core_count = FIELD_GET(LUT_CORE_COUNT, data);
+246:		data = readl_relaxed(drv_data->base + soc_data->reg_volt_lut +
+247:				      i * soc_data->lut_row_size);
+248:		volt = FIELD_GET(LUT_VOLT, data) * 1000;
+255:		if (freq != prev_freq && core_count != LUT_TURBO_IND) {
+265:		} else if (core_count == LUT_TURBO_IND) {
+393:	if (qcom_cpufreq.soc_data->reg_intr_clr)
+395:			       c_data->base + qcom_cpufreq.soc_data->reg_intr_clr);
+400:static const struct qcom_cpufreq_soc_data qcom_soc_data = {
+401:	.reg_enable = 0x0,
+402:	.reg_dcvs_ctrl = 0xbc,
+403:	.reg_freq_lut = 0x110,
+404:	.reg_volt_lut = 0x114,
+405:	.reg_current_vote = 0x704,
+406:	.reg_perf_state = 0x920,
+407:	.lut_row_size = 32,
+411:	.reg_enable = 0x0,
+412:	.reg_domain_state = 0x20,
+413:	.reg_dcvs_ctrl = 0xb0,
+414:	.reg_freq_lut = 0x100,
+415:	.reg_volt_lut = 0x200,
+416:	.reg_intr_clr = 0x308,
+417:	.reg_perf_state = 0x320,
+418:	.lut_row_size = 4,
+422:	{ .compatible = "qcom,cpufreq-hw", .data = &qcom_soc_data },
+423:	{ .compatible = "qcom,cpufreq-epss", .data = &epss_soc_data },
+543:	if (!(readl_relaxed(data->base + qcom_cpufreq.soc_data->reg_enable) & 0x1)) {
+548:	if (readl_relaxed(data->base + qcom_cpufreq.soc_data->reg_dcvs_ctrl) & 0x1)

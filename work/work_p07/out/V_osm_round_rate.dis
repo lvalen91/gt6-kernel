@@ -1,0 +1,38 @@
+ffffff80085b28b0: cbz      x0, #0xffffff80085b2920                  
+ffffff80085b28b4: ldr      x9, [x0, #0x10]                          
+ffffff80085b28b8: cbz      x1, #0xffffff80085b2928                  
+ffffff80085b28bc: ldr      w8, [x9, #0x38]                          
+ffffff80085b28c0: cmp      w8, #1                                   
+ffffff80085b28c4: b.lt     #0xffffff80085b2934                      
+ffffff80085b28c8: ldr      x9, [x9, #0x30]                          
+ffffff80085b28cc: mov      x0, xzr                                  
+ffffff80085b28d0: mov      x10, xzr                                 
+ffffff80085b28d4: b        #0xffffff80085b28f0                      ; clk_osm_round_rate+0x40
+ffffff80085b28d8: mov      x0, x11                                  
+ffffff80085b28dc: cmp      x11, x1                                  
+ffffff80085b28e0: b.eq     #0xffffff80085b293c                      
+ffffff80085b28e4: add      x10, x10, #1                             
+ffffff80085b28e8: cmp      x10, x8                                  
+ffffff80085b28ec: b.eq     #0xffffff80085b2938                      
+ffffff80085b28f0: ldr      x11, [x9], #8                            
+ffffff80085b28f4: cmn      x11, #1, lsl #12                         
+ffffff80085b28f8: b.hi     #0xffffff80085b28e4                      
+ffffff80085b28fc: cmp      x11, x1                                  
+ffffff80085b2900: b.lo     #0xffffff80085b290c                      
+ffffff80085b2904: cmp      x11, x0                                  
+ffffff80085b2908: b.lo     #0xffffff80085b28d8                      
+ffffff80085b290c: cmp      x0, x1                                   
+ffffff80085b2910: b.hs     #0xffffff80085b28e4                      
+ffffff80085b2914: cmp      x0, x11                                  
+ffffff80085b2918: b.lo     #0xffffff80085b28d8                      
+ffffff80085b291c: b        #0xffffff80085b28e4                      ; clk_osm_round_rate+0x34
+ffffff80085b2920: mov      x0, #-0x16                               
+ffffff80085b2924: ret                                               
+ffffff80085b2928: ldr      x8, [x9, #0x30]                          
+ffffff80085b292c: ldr      x0, [x8]                                 
+ffffff80085b2930: ret                                               
+ffffff80085b2934: mov      x0, xzr                                  
+ffffff80085b2938: ret                                               
+ffffff80085b293c: mov      x0, x1                                   
+ffffff80085b2940: ret                                               
+ffffff80085b2944: nop                                               

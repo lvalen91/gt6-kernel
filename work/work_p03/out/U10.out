@@ -1,0 +1,64 @@
+  2960	                                EventService.this.mEventHandler.removeMessages(261);
+  2961	                                EventService.this.mEventHandler.removeMessages(262);
+  2962	                                if (EventService.this.mUSBInDVD) {
+  2963	                                    EventService.this.mEventHandler.sendEmptyMessage(261);
+  2964	                                } else {
+  2965	                                    EventService.this.mEventHandler.sendEmptyMessageDelayed(262, 1000L);
+  2966	                                }
+  2967	                            }
+  2968	                            boolean z3 = (b & 16) > 0;
+  2969	                            if (EventService.this.mRightSight != z3) {
+  2970	                                EventService.this.mRightSight = z3;
+  2971	                                EventService.this.mEventHandler.removeMessages(269);
+  2972	                                EventService.this.mEventHandler.removeMessages(270);
+  2973	                                if (EventService.this.mRightSight) {
+  2974	                                    EventService.this.byRightData = EventService.BIT_ON(EventService.this.byRightData, 7);
+  2975	                                    EventService.this.mEventHandler.sendEmptyMessageDelayed(269, 0L);
+  2976	                                } else {
+  2977	                                    EventService.this.byRightData = EventService.BIT_OFF(EventService.this.byRightData, 7);
+  2978	                                    EventService.this.mEventHandler.sendEmptyMessageDelayed(269, 2000L);
+  2979	                                }
+  2980	                            }
+  2981	                            boolean z4 = (b & 8) > 0;
+  2982	                            if (EventService.this.mLAMPConnected != z4) {
+  2983	                                EventService.this.mLAMPConnected = z4;
+  2984	                                EventService.this.mEventHandler.removeMessages(268);
+  2985	                                EventService.this.mEventHandler.sendEmptyMessageDelayed(268, 0L);
+  2986	                                EventService.this.mSysProviderOpt.updateRecord(SysProviderOpt.SYS_LAMP_STATUS, EventService.this.mLAMPConnected ? "1" : "0");
+  2987	                                EventService.this.setSystemBrightness();
+  2988	                                EventService.this.mInitBrightness = true;
+  2989	                            }
+  2990	                            if (!EventService.this.mInitBrightness) {
+2329:            this.mDevice = new Device("/dev/ttyHS1", "115200");
+2508:            sendThread.notifyToSend(bArr);
+3771:            sendThread.notifyToSend(bArr);
+3779:            sendThread.notifyToSend(bArr);
+3787:            sendThread.notifyToSend(bArr);
+3796:            sendThread.notifyToSend(bArr);
+3804:            sendThread.notifyToSend(bArr);
+4508:            sendThread.notifyToSend(bArr);
+4513:            sendThread2.notifyToSend(bArr2);
+4518:            sendThread3.notifyToSend(bArr3);
+4543:                sendThread.notifyToSend(bArr);
+4555:            sendThread.notifyToSend(bArr);
+ 11740	    public class SendThread extends Thread {
+ 11741	        boolean mExitThread = false;
+ 11742	        LinkedList<byte[]> mVtDataLst = new LinkedList<>();
+ 11743	        boolean bReceiveAckCmd = false;
+ 11744	        boolean mUpgradeReady = false;
+ 11745	        boolean mInMcuUpgradeMode = false;
+ 11746	        boolean mInCanUpgradeMode = false;
+ 11747	        boolean mMcuWriteError = false;
+ 11748	        byte mCanUpgradeEvent = 0;
+ 11749	        byte mCanResponseEvent = 0;
+ 11750	
+ 11751	        public SendThread() {
+ 11752	        }
+ 11753	
+ 11754	        public void notifyToSend(byte[] bArr) {
+ 11755	            synchronized (this) {
+ 11756	                if (EventService.this.mInitEventState || EventService.this.mBackcarEvt.isBackcarMode()) {
+ 11757	                    if (EventService.this.mAccOpenState && !this.mInMcuUpgradeMode && !this.mInCanUpgradeMode) {
+ 11758	                        this.mVtDataLst.add(bArr);
+ 11759	                        notify();
+ 11760	                    }

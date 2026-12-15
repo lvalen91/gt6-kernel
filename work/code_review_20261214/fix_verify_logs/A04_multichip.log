@@ -1,0 +1,61 @@
+274:		for_each_set_bit(offset, &status, 32) {
+295:	list_for_each_entry(bank, &priv->bank_list, node)
+305:	list_for_each_entry(bank, &priv->bank_list, node) {
+396:	list_for_each_entry(bank, &priv->bank_list, node)
+400:static int brcmstb_gpio_of_xlate(struct gpio_chip *gc,
+436:	struct device_node *np = dev->of_node;
+513:	list_for_each_entry(bank, &priv->bank_list, node) {
+558:	list_for_each_entry(bank, &priv->bank_list, node) {
+587:	struct device_node *np = dev->of_node;
+634:	of_property_for_each_u32(np, "brcm,gpio-bank-widths", bank_width) {
+694:		gc->of_xlate = brcmstb_gpio_of_xlate;
+711:		err = gpiochip_add_data(gc, bank);
+### git show HEAD:drivers/gpio/gpio-brcmstb.c lines 400-430
+400: static int brcmstb_gpio_of_xlate(struct gpio_chip *gc,
+401: 		const struct of_phandle_args *gpiospec, u32 *flags)
+402: {
+403: 	struct brcmstb_gpio_priv *priv = brcmstb_gpio_gc_to_priv(gc);
+404: 	struct brcmstb_gpio_bank *bank = gpiochip_get_data(gc);
+405: 	int offset;
+406: 
+407: 	if (gc->of_gpio_n_cells != 2) {
+408: 		WARN_ON(1);
+409: 		return -EINVAL;
+410: 	}
+411: 
+412: 	if (WARN_ON(gpiospec->args_count < gc->of_gpio_n_cells))
+413: 		return -EINVAL;
+414: 
+415: 	offset = gpiospec->args[0] - bank->chip.gc.offset;
+416: 	if (offset >= gc->ngpio || offset < 0)
+417: 		return -EINVAL;
+418: 
+419: 	if (unlikely(offset >= bank->width)) {
+420: 		dev_warn_ratelimited(&priv->pdev->dev,
+421: 			"Received request for invalid GPIO offset %d\n",
+422: 			gpiospec->args[0]);
+423: 	}
+424: 
+425: 	if (flags)
+426: 		*flags = gpiospec->args[1];
+427: 
+428: 	return offset;
+429: }
+430: 
+### git show HEAD:drivers/gpio/gpiolib-of.c lines 461-475
+461: int of_get_named_gpio(const struct device_node *np, const char *propname,
+462: 		      int index)
+463: {
+464: 	struct gpio_desc *desc;
+465: 
+466: 	desc = of_get_named_gpiod_flags(np, propname, index, NULL);
+467: 
+468: 	if (IS_ERR(desc))
+469: 		return PTR_ERR(desc);
+470: 	else
+471: 		return desc_to_gpio(desc);
+472: }
+473: EXPORT_SYMBOL_GPL(of_get_named_gpio);
+474: 
+475: /* Converts gpio_lookup_flags into bitmask of GPIO_* values */
+1441:	ret = devm_gpiochip_add_data(pctrl->dev, &pctrl->chip, pctrl);

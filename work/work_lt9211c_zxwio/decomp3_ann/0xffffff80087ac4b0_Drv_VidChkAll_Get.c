@@ -1,0 +1,115 @@
+/* Drv_VidChkAll_Get @ 0xffffff80087ac4b0/*Drv_VidChkAll_Get*/ body ffffff80087ac4b0-ffffff80087aca53 */
+
+void Drv_VidChkAll_Get(undefined2 *param_1)
+
+{
+  uchar uVar1;
+  uchar uVar2;
+  byte bVar3;
+  byte bVar4;
+  byte bVar5;
+  
+  WriteI2C_Byte('-',0xff,0x81);
+  WriteI2C_Byte('-','\v','\x7f');
+  WriteI2C_Byte('-','\v',0xff);
+  msleep(0x50);
+  WriteI2C_Byte('-',0xff,0x86);
+  uVar1 = ReadI2C_Byte('-','`');
+  uVar2 = ReadI2C_Byte('-','a');
+  param_1[4] = CONCAT11(uVar1,uVar2);
+  WriteI2C_Byte('-',0xff,0x81);
+  WriteI2C_Byte('-','\v','\x7f');
+  WriteI2C_Byte('-','\v',0xff);
+  msleep(0x50);
+  WriteI2C_Byte('-',0xff,0x86);
+  uVar1 = ReadI2C_Byte('-','\\');
+  uVar2 = ReadI2C_Byte('-',']');
+  param_1[3] = CONCAT11(uVar1,uVar2);
+  WriteI2C_Byte('-',0xff,0x81);
+  WriteI2C_Byte('-','\v','\x7f');
+  WriteI2C_Byte('-','\v',0xff);
+  msleep(0x50);
+  WriteI2C_Byte('-',0xff,0x86);
+  uVar1 = ReadI2C_Byte('-','X');
+  uVar2 = ReadI2C_Byte('-','Y');
+  *param_1 = CONCAT11(uVar1,uVar2);
+  WriteI2C_Byte('-',0xff,0x81);
+  WriteI2C_Byte('-','\v','\x7f');
+  WriteI2C_Byte('-','\v',0xff);
+  msleep(0x50);
+  WriteI2C_Byte('-',0xff,0x86);
+  uVar1 = ReadI2C_Byte('-','P');
+  uVar2 = ReadI2C_Byte('-','Q');
+  param_1[1] = CONCAT11(uVar1,uVar2);
+  WriteI2C_Byte('-',0xff,0x81);
+  WriteI2C_Byte('-','\v','\x7f');
+  WriteI2C_Byte('-','\v',0xff);
+  msleep(0x50);
+  WriteI2C_Byte('-',0xff,0x86);
+  uVar1 = ReadI2C_Byte('-','T');
+  uVar2 = ReadI2C_Byte('-','U');
+  param_1[2] = CONCAT11(uVar1,uVar2);
+  WriteI2C_Byte('-',0xff,0x81);
+  WriteI2C_Byte('-','\v','\x7f');
+  WriteI2C_Byte('-','\v',0xff);
+  msleep(0x50);
+  WriteI2C_Byte('-',0xff,0x86);
+  uVar1 = ReadI2C_Byte('-','b');
+  uVar2 = ReadI2C_Byte('-','c');
+  param_1[9] = CONCAT11(uVar1,uVar2);
+  WriteI2C_Byte('-',0xff,0x81);
+  WriteI2C_Byte('-','\v','\x7f');
+  WriteI2C_Byte('-','\v',0xff);
+  msleep(0x50);
+  WriteI2C_Byte('-',0xff,0x86);
+  uVar1 = ReadI2C_Byte('-','^');
+  uVar2 = ReadI2C_Byte('-','_');
+  param_1[8] = CONCAT11(uVar1,uVar2);
+  WriteI2C_Byte('-',0xff,0x81);
+  WriteI2C_Byte('-','\v','\x7f');
+  WriteI2C_Byte('-','\v',0xff);
+  msleep(0x50);
+  WriteI2C_Byte('-',0xff,0x86);
+  uVar1 = ReadI2C_Byte('-','Z');
+  uVar2 = ReadI2C_Byte('-','[');
+  param_1[5] = CONCAT11(uVar1,uVar2);
+  WriteI2C_Byte('-',0xff,0x81);
+  WriteI2C_Byte('-','\v','\x7f');
+  WriteI2C_Byte('-','\v',0xff);
+  msleep(0x50);
+  WriteI2C_Byte('-',0xff,0x86);
+  uVar1 = ReadI2C_Byte('-','R');
+  uVar2 = ReadI2C_Byte('-','S');
+  param_1[6] = CONCAT11(uVar1,uVar2);
+  WriteI2C_Byte('-',0xff,0x81);
+  WriteI2C_Byte('-','\v','\x7f');
+  WriteI2C_Byte('-','\v',0xff);
+  msleep(0x50);
+  WriteI2C_Byte('-',0xff,0x86);
+  uVar1 = ReadI2C_Byte('-','V');
+  uVar2 = ReadI2C_Byte('-','W');
+  param_1[7] = CONCAT11(uVar1,uVar2);
+  WriteI2C_Byte('-',0xff,0x81);
+  WriteI2C_Byte('-','\v','\x7f');
+  WriteI2C_Byte('-','\v',0xff);
+  msleep(0x50);
+  WriteI2C_Byte('-',0xff,0x86);
+  bVar3 = ReadI2C_Byte('-','O');
+  *(byte *)((long)param_1 + 0x19) = bVar3 & 1;
+  WriteI2C_Byte('-',0xff,0x81);
+  WriteI2C_Byte('-','\v','\x7f');
+  WriteI2C_Byte('-','\v',0xff);
+  msleep(0x50);
+  WriteI2C_Byte('-',0xff,0x86);
+  bVar3 = ReadI2C_Byte('-','O');
+  *(byte *)(param_1 + 0xd) = bVar3 & 2;
+  WriteI2C_Byte('-',0xff,0x86);
+  bVar3 = ReadI2C_Byte('-','C');
+  bVar4 = ReadI2C_Byte('-','D');
+  bVar5 = ReadI2C_Byte('-','E');
+  *(char *)(param_1 + 0xc) =
+       (char)(int)(2.5e+07 / (float)((uint)bVar3 << 0x10 | (uint)bVar4 << 8 | (uint)bVar5) + 0.5);
+  return;
+}
+
+

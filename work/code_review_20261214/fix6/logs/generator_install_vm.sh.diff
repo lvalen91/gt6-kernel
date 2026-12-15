@@ -1,0 +1,18 @@
+--- <SCRATCH>/old/install_vm.sh	2026-12-14 23:24:38
++++ install_vm.sh	2026-12-14 23:42:56
+@@ -43,7 +43,14 @@
+ if any(l.startswith('config VIDEO_PR2000') for l in k):
+     print('Kconfig already patched')
+ else:
+-    start = k.index('menu "Video decoders"'); end = k.index('endmenu', start)
++    # Do not continue without the menu lines. Give a message, not a traceback.
++    menu = 'menu "Video decoders"'
++    if menu not in k:
++        sys.exit('error: no line %s in %s' % (menu, kc))
++    start = k.index(menu)
++    if 'endmenu' not in k[start:]:
++        sys.exit('error: no line endmenu after the line %s in %s' % (menu, kc))
++    end = k.index('endmenu', start)
+     for name, body in sorted(blocks.items()):
+         body = ''.join(body).rstrip('\n').split('\n') + ['']
+         idx = None

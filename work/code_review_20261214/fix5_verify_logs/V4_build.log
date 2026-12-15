@@ -1,0 +1,94 @@
+# V4 build, W=1, CONFIG_WERROR=y, -j8, gcc and LLVM=1, build dir build-verify6/{gcc,llvm}. Script: scripts/build.sh
+## run 1 (menu Video decoders hidden: VIDEO_PR2000/LT8918 not set; objects built as explicit targets)
+gcc defconfig exit=0
+gcc olddefconfig exit=0
+  WERROR=y
+  VIDEO_PR2000=
+  VIDEO_LT8918=
+  CC_IS_GCC=y
+  CC_IS_CLANG=
+BUILD gcc exit=0 warning_lines=0 error_lines=0
+7071c2ab177dbe93ad1d47e645e68df1d8b77244b7f1d00d3734925fffcd1089  gcc/drivers/media/i2c/lt8918.o
+      8 -Werror
+      1 -Wextra
+      1 -Wmissing-prototypes
+llvm defconfig exit=0
+llvm olddefconfig exit=0
+  WERROR=y
+  VIDEO_PR2000=
+  VIDEO_LT8918=
+  CC_IS_GCC=
+  CC_IS_CLANG=y
+BUILD llvm exit=0 warning_lines=0 error_lines=0
+11917701a4115b7c0086e1b7f427a47f09477c8dcdc0c08ed1fd3595e1c350ef  llvm/drivers/media/i2c/lt8918.o
+     11 -Werror
+      1 -Wextra
+      1 -Wmissing-prototypes
+lt8918.c sha256: 07c24496f5077fc38b8ded52e5117bd4f64caad2b30d487485d68f4a350367ca
+## run 2 (MEDIA_SUBDRV_AUTOSELECT off: VIDEO_PR2000=y, VIDEO_LT8918=y)
+gcc defconfig exit=0
+gcc olddefconfig exit=0
+  WERROR=y
+  MEDIA_HIDE_ANCILLARY_SUBDRV=
+  VIDEO_PR2000=y
+  VIDEO_LT8918=y
+  CC_IS_GCC=y
+  CC_IS_CLANG=
+BUILD gcc exit=0 warning_lines=0 error_lines=0
+7071c2ab177dbe93ad1d47e645e68df1d8b77244b7f1d00d3734925fffcd1089  gcc/drivers/media/i2c/lt8918.o
+      8 -Werror
+      1 -Wextra
+      1 -Wmissing-prototypes
+llvm defconfig exit=0
+llvm olddefconfig exit=0
+  WERROR=y
+  MEDIA_HIDE_ANCILLARY_SUBDRV=
+  VIDEO_PR2000=y
+  VIDEO_LT8918=y
+  CC_IS_GCC=
+  CC_IS_CLANG=y
+BUILD llvm exit=0 warning_lines=0 error_lines=0
+11917701a4115b7c0086e1b7f427a47f09477c8dcdc0c08ed1fd3595e1c350ef  llvm/drivers/media/i2c/lt8918.o
+     11 -Werror
+      1 -Wextra
+      1 -Wmissing-prototypes
+lt8918.c sha256: 07c24496f5077fc38b8ded52e5117bd4f64caad2b30d487485d68f4a350367ca
+## build.log tails, forced rebuild of lt8918.o, section hashes, shellcheck
+== gcc build.log
+  SYNC    include/config/auto.conf.cmd
+  GEN     Makefile
+  GEN     Makefile
+  CALL    /home/<VM-USER>/kernel/review/verify6/scripts/checksyscalls.sh
+  CC      drivers/media/i2c/lt8918.o
+  CC      drivers/media/i2c/pr2000.o
+== llvm build.log
+  SYNC    include/config/auto.conf.cmd
+  GEN     Makefile
+  GEN     Makefile
+  CALL    /home/<VM-USER>/kernel/review/verify6/scripts/checksyscalls.sh
+  CC      drivers/media/i2c/lt8918.o
+  CC      drivers/media/i2c/pr2000.o
+== force rebuild check gcc (touch-free: rm the object, rebuild)
+REBUILD gcc exit=0 warning_lines=0 error_lines=0 cc_lines=1
+  .text ef1dcddb590b9eb3
+  .rodata 2bfbaf5f74cf17af
+  .data e4d879a3407de578
+REBUILD llvm exit=0 warning_lines=0 error_lines=0 cc_lines=1
+  .text ea4f2383a3f571c3
+  .rodata 60bc1c41b73bf16a
+  .data e4d879a3407de578
+== shellcheck (VM)
+version: 0.9.0
+shellcheck check_equal.sh exit=0
+bash -n check_equal.sh exit=0
+shellcheck dts_test.sh exit=0
+bash -n dts_test.sh exit=0
+shellcheck install_vm.sh exit=0
+bash -n install_vm.sh exit=0
+shellcheck mkpatch_vm.sh exit=0
+bash -n mkpatch_vm.sh exit=0
+shellcheck patch_check.sh exit=0
+bash -n patch_check.sh exit=0
+shellcheck rebuild.sh exit=0
+bash -n rebuild.sh exit=0
+GNU bash, version 5.2.21(1)-release (aarch64-unknown-linux-gnu)

@@ -1,0 +1,9 @@
+next item	what this item gives	label	evidence	command id
+6.18 board DT (sm6125 GT6)	pm6125_pwm node under pmic@1, bl_pwm_default pin state (gpio8 func1), pwm-backlight node (period 106667 ns, TLMM 97 enable, levels 0..4095 in 256 steps, default 102).	INFERENCE	linux618_mapping.tsv L.05, L.07, L.08	-
+6.18 driver patch leds-qcom-lpg	pm6125_pwm_data { 1 channel, base 0xb300 } and compatible "qcom,pm6125-pwm"; binding update.	INFERENCE	linux618_mapping.tsv L.02, L.04	-
+LT8911EXB bridge driver	The bridge driver needs no PWM function. The panel node takes backlight = <&backlight>.	INFERENCE	block_decision.tsv D.09	-
+runtime capture (stock Android, read-only)	Read PM6125 SID1 0xb305 (subtype) and 0xb341-0xb347; read PM6125 SID0 GPIO8 0xc740-0xc746 and GPIO6 0xc540-0xc546. This confirms D.03 and D.06. Also capture /sys/kernel/debug/pwm at brightness 0, 1, 255.	UNKNOWN (NOT RUN)	block_decision.tsv D.03, D.06	-
+hardware check	Scope the backlight driver PWM input. Expected 9.375 kHz, 39.8 % duty at brightness 102. Trace the PWM net to PM6125 GPIO8 or to the MCU.	UNKNOWN (NOT RUN)	block_decision.tsv D.02, D.06, D.11	-
+MCU protocol RE	Decode MCU command 0x2E fields (day, night, fine low, fine high, PWM freq) and find whether the MCU drives a backlight PWM.	UNKNOWN	userspace_brightness.tsv U.11	-
+Android userspace on 6.18	Keep a backlight class device named panel0-backlight with max_brightness 255 for libsdmcore, lights HAL and libdpps.	INFERENCE	userspace_brightness.tsv U.01-U.04, U.12	-
+docs/HARDWARE.md (needs 6 verifier agents)	Backlight: PM6125 LPG ch0 SID1 0xb300, 9-bit 19.2 MHz /1 /4 = 9.375 kHz; enable TLMM 97; output pin UNKNOWN (INFERENCE GPIO8); PMI632 absent.	RAW + INFERENCE	block_decision.tsv D.01-D.12	-

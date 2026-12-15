@@ -1,0 +1,130 @@
+
+/Volumes/stuff/projects/GT6_capture_20261209/software/re_drivers/inputs/vmlinux54.elf:	file format elf64-littleaarch64
+
+Disassembly of section .kernel:
+
+ffffff8008c4bb60 <cpufreq_get_max_state>:
+ffffff8008c4bb60:      	ldr	x8, [x0, #0x318]
+ffffff8008c4bb64:      	mov	w0, wzr
+ffffff8008c4bb68:      	ldr	w8, [x8, #0x1c]
+ffffff8008c4bb6c:      	str	x8, [x1]
+ffffff8008c4bb70:      	ret
+ffffff8008c4bb74:      	nop
+
+ffffff8008c4bb78 <cpufreq_get_cur_state>:
+ffffff8008c4bb78:      	ldr	x8, [x0, #0x318]
+ffffff8008c4bb7c:      	mov	w0, wzr
+ffffff8008c4bb80:      	ldr	w8, [x8, #0xc]
+ffffff8008c4bb84:      	str	x8, [x1]
+ffffff8008c4bb88:      	ret
+ffffff8008c4bb8c:      	nop
+
+ffffff8008c4bb90 <cpufreq_set_cur_state>:
+ffffff8008c4bb90:      	stp	x29, x30, [sp, #-0x30]!
+ffffff8008c4bb94:      	stp	x22, x21, [sp, #0x10]
+ffffff8008c4bb98:      	mov	x29, sp
+ffffff8008c4bb9c:      	stp	x20, x19, [sp, #0x20]
+ffffff8008c4bba0:      	ldr	x21, [x0, #0x318]
+ffffff8008c4bba4:      	ldr	w8, [x21, #0x1c]
+ffffff8008c4bba8:      	cmp	x8, x1
+ffffff8008c4bbac:      	b.lo	0xffffff8008c4bd50 <cpufreq_set_cur_state+0x1c0>
+ffffff8008c4bbb0:      	ldr	w8, [x21, #0xc]
+ffffff8008c4bbb4:      	mov	x20, x1
+ffffff8008c4bbb8:      	cmp	x8, x1
+ffffff8008c4bbbc:      	b.eq	0xffffff8008c4bd3c <cpufreq_set_cur_state+0x1ac>
+ffffff8008c4bbc0:      	adrp	x0, 0xffffff800a158000 <dev_attr_polling_delay+0x8>
+ffffff8008c4bbc4:      	add	x0, x0, #0x698
+ffffff8008c4bbc8:      	bl	0xffffff80091f1388 <mutex_lock>
+ffffff8008c4bbcc:      	ldr	w19, [x21, #0x8]
+ffffff8008c4bbd0:      	cmn	w19, #0x1
+ffffff8008c4bbd4:      	b.ne	0xffffff8008c4bbe0 <cpufreq_set_cur_state+0x50>
+ffffff8008c4bbd8:      	ldr	x8, [x21, #0x30]
+ffffff8008c4bbdc:      	ldr	w19, [x8, #0x1c]
+ffffff8008c4bbe0:      	adrp	x0, 0xffffff800a158000 <dev_attr_polling_delay+0x8>
+ffffff8008c4bbe4:      	ldr	w22, [x21, #0xc]
+ffffff8008c4bbe8:      	add	x0, x0, #0x698
+ffffff8008c4bbec:      	str	w20, [x21, #0xc]
+ffffff8008c4bbf0:      	bl	0xffffff80091f13d8 <mutex_unlock>
+ffffff8008c4bbf4:      	ldr	w8, [x21, #0x1c]
+ffffff8008c4bbf8:      	cmp	x8, x20
+ffffff8008c4bbfc:      	b.ne	0xffffff8008c4bc7c <cpufreq_set_cur_state+0xec>
+ffffff8008c4bc00:      	add	w8, w19, #0x3f
+ffffff8008c4bc04:      	cmp	w19, #0x0
+ffffff8008c4bc08:      	adrp	x9, 0xffffff800a00d000 <nf_conntrack_locks+0x580>
+ffffff8008c4bc0c:      	csel	w8, w8, w19, lt
+ffffff8008c4bc10:      	add	x9, x9, #0xf40
+ffffff8008c4bc14:      	asr	w8, w8, #6
+ffffff8008c4bc18:      	ldr	x8, [x9, w8, sxtw #3]
+ffffff8008c4bc1c:      	lsr	x8, x8, x19
+ffffff8008c4bc20:      	tbz	w8, #0x0, 0xffffff8008c4bc54 <cpufreq_set_cur_state+0xc4>
+ffffff8008c4bc24:      	adrp	x1, 0xffffff800a306000 <vfe_common_data+0x232f8>
+ffffff8008c4bc28:      	mov	w0, w19
+ffffff8008c4bc2c:      	add	x1, x1, #0xec8
+ffffff8008c4bc30:      	bl	0xffffff80091d3c54 <test_and_set_bit>
+ffffff8008c4bc34:      	cbnz	w0, 0xffffff8008c4bc54 <cpufreq_set_cur_state+0xc4>
+ffffff8008c4bc38:      	mov	w0, w19
+ffffff8008c4bc3c:      	bl	0xffffff80080fe130 <sched_isolate_cpu>
+ffffff8008c4bc40:      	cbz	w0, 0xffffff8008c4bc54 <cpufreq_set_cur_state+0xc4>
+ffffff8008c4bc44:      	adrp	x1, 0xffffff800a306000 <vfe_common_data+0x232f8>
+ffffff8008c4bc48:      	mov	w0, w19
+ffffff8008c4bc4c:      	add	x1, x1, #0xec8
+ffffff8008c4bc50:      	bl	0xffffff80091d3b8c <clear_bit>
+ffffff8008c4bc54:      	adrp	x1, 0xffffff800a306000 <vfe_common_data+0x232f8>
+ffffff8008c4bc58:      	mov	w0, w19
+ffffff8008c4bc5c:      	add	x1, x1, #0xeb0
+ffffff8008c4bc60:      	bl	0xffffff80091d3bb8 <set_bit>
+ffffff8008c4bc64:      	adrp	x0, 0xffffff800a158000 <dev_attr_polling_delay+0x8>
+ffffff8008c4bc68:      	mov	w1, #0x1        // =1
+ffffff8008c4bc6c:      	add	x0, x0, #0x570
+ffffff8008c4bc70:      	sxtw	x2, w19
+ffffff8008c4bc74:      	bl	0xffffff80080ea0d0 <blocking_notifier_call_chain>
+ffffff8008c4bc78:      	b	0xffffff8008c4bd3c <cpufreq_set_cur_state+0x1ac>
+ffffff8008c4bc7c:      	cmp	w22, w8
+ffffff8008c4bc80:      	b.ne	0xffffff8008c4bd08 <cpufreq_set_cur_state+0x178>
+ffffff8008c4bc84:      	cmp	x8, x20
+ffffff8008c4bc88:      	b.ls	0xffffff8008c4bd08 <cpufreq_set_cur_state+0x178>
+ffffff8008c4bc8c:      	adrp	x1, 0xffffff800a306000 <vfe_common_data+0x232f8>
+ffffff8008c4bc90:      	mov	w0, w19
+ffffff8008c4bc94:      	add	x1, x1, #0xec0
+ffffff8008c4bc98:      	bl	0xffffff80091d3c1c <test_and_clear_bit>
+ffffff8008c4bc9c:      	cbz	w0, 0xffffff8008c4bcc8 <cpufreq_set_cur_state+0x138>
+ffffff8008c4bca0:      	mov	w0, w19
+ffffff8008c4bca4:      	bl	0xffffff8008861550 <get_cpu_device>
+ffffff8008c4bca8:      	bl	0xffffff800885a000 <device_online>
+ffffff8008c4bcac:      	cbz	w0, 0xffffff8008c4bd08 <cpufreq_set_cur_state+0x178>
+ffffff8008c4bcb0:      	mov	w2, w0
+ffffff8008c4bcb4:      	adrp	x0, 0xffffff8009a51000 <chg_freq_list+0xcc0>
+ffffff8008c4bcb8:      	add	x0, x0, #0xfa2
+ffffff8008c4bcbc:      	mov	w1, w19
+ffffff8008c4bcc0:      	bl	0xffffff8008142ee8 <printk>
+ffffff8008c4bcc4:      	b	0xffffff8008c4bd08 <cpufreq_set_cur_state+0x178>
+ffffff8008c4bcc8:      	adrp	x1, 0xffffff800a306000 <vfe_common_data+0x232f8>
+ffffff8008c4bccc:      	mov	w0, w19
+ffffff8008c4bcd0:      	add	x1, x1, #0xec8
+ffffff8008c4bcd4:      	bl	0xffffff80091d3c1c <test_and_clear_bit>
+ffffff8008c4bcd8:      	cbz	w0, 0xffffff8008c4bce4 <cpufreq_set_cur_state+0x154>
+ffffff8008c4bcdc:      	mov	w0, w19
+ffffff8008c4bce0:      	bl	0xffffff80080fe6f8 <sched_unisolate_cpu>
+ffffff8008c4bce4:      	adrp	x1, 0xffffff800a306000 <vfe_common_data+0x232f8>
+ffffff8008c4bce8:      	mov	w0, w19
+ffffff8008c4bcec:      	add	x1, x1, #0xeb0
+ffffff8008c4bcf0:      	bl	0xffffff80091d3b8c <clear_bit>
+ffffff8008c4bcf4:      	adrp	x0, 0xffffff800a158000 <dev_attr_polling_delay+0x8>
+ffffff8008c4bcf8:      	mov	x1, xzr
+ffffff8008c4bcfc:      	add	x0, x0, #0x570
+ffffff8008c4bd00:      	sxtw	x2, w19
+ffffff8008c4bd04:      	bl	0xffffff80080ea0d0 <blocking_notifier_call_chain>
+ffffff8008c4bd08:      	ldr	x8, [x21, #0x20]
+ffffff8008c4bd0c:      	lsl	x9, x20, #3
+ffffff8008c4bd10:      	ldr	w1, [x8, x9]
+ffffff8008c4bd14:      	ldr	x8, [x21, #0x58]
+ffffff8008c4bd18:      	stp	w20, w1, [x21, #0xc]
+ffffff8008c4bd1c:      	cbz	x8, 0xffffff8008c4bd34 <cpufreq_set_cur_state+0x1a4>
+ffffff8008c4bd20:      	ldr	x8, [x8]
+ffffff8008c4bd24:      	cbz	x8, 0xffffff8008c4bd3c <cpufreq_set_cur_state+0x1ac>
+ffffff8008c4bd28:      	mov	w0, w19
+ffffff8008c4bd2c:      	blr	x8
+ffffff8008c4bd30:      	b	0xffffff8008c4bd3c <cpufreq_set_cur_state+0x1ac>
+ffffff8008c4bd34:      	mov	w0, w19
+ffffff8008c4bd38:      	bl	0xffffff8008c818d8 <cpufreq_update_policy>
+ffffff8008c4bd3c:      	mov	w0, wzr

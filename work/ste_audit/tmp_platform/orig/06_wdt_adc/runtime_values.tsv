@@ -1,0 +1,20 @@
+id	sensor / zone	value (mC unless noted)	capture	label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN)	evidence	command id
+RV.00	capture time stamps	hwscan: device clock 2026-01-22T01:37:04Z (21_thermal_sensors.txt:2); gap: host_utc 2026-12-13T02:37:15Z (05_thermal.txt:1)	both	RUNTIME (provenance UNVERIFIED)	captures/aucar_runtime/field_20261213_hwscan/hwscan/21_thermal_sensors.txt:2; captures/aucar_runtime/field_20261212_gap/05_thermal.txt:1	R01 R02
+RV.01	pm6125-tz (TSENS sensor 6)	40600	hwscan	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/21_thermal_sensors.txt:3	R01
+RV.02	pm6125-tz (TSENS sensor 6)	30600; trips 95000/120000/145000 passive	gap	RUNTIME	captures/aucar_runtime/field_20261212_gap/05_thermal.txt:3-6	R02
+RV.03	rf-pa0-therm-adc (0x4d)	33823	hwscan	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/21_thermal_sensors.txt:4	R01
+RV.04	rf-pa0-therm-adc (0x4d)	24247; trip 125000 passive	gap	RUNTIME	captures/aucar_runtime/field_20261212_gap/05_thermal.txt:7-8	R02
+RV.05	quiet-therm-adc (0x4e)	34904	hwscan	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/21_thermal_sensors.txt:15	R01
+RV.06	quiet-therm-adc (0x4e)	25182; trip 125000 passive	gap	RUNTIME	captures/aucar_runtime/field_20261212_gap/05_thermal.txt:49-50	R02
+RV.07	xo-therm-adc (0x4c)	34745	hwscan	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/21_thermal_sensors.txt:26	R01
+RV.08	xo-therm-adc (0x4c)	25113; trip 125000 passive	gap	RUNTIME	captures/aucar_runtime/field_20261212_gap/05_thermal.txt:74-75	R02
+RV.09	camera-ftherm-adc (0x52)	119528	hwscan	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/21_thermal_sensors.txt:37	R01
+RV.10	camera-ftherm-adc (0x52)	119420; trip 125000 passive	gap	RUNTIME	captures/aucar_runtime/field_20261212_gap/05_thermal.txt:96-97	R02
+RV.11	emmc-ufs-therm-adc (0x54)	34962	hwscan	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/21_thermal_sensors.txt:45	R01
+RV.12	emmc-ufs-therm-adc (0x54)	25536; trip 125000 passive	gap	RUNTIME	captures/aucar_runtime/field_20261212_gap/05_thermal.txt:114-115	R02
+RV.13	camera-ftherm-adc input voltage	approximately 53.8 mV for 119528 mC (LUT points 62000 uV/115000 and 53000 uV/120000, linear)	hwscan	CALC	RV.09; work_p06/out/A05_lut_1875.out	V08
+RV.14	camera-ftherm-adc thermistor resistance	approximately 3.0 kOhm (100 kOhm pull-up, ratiometric to 1.875 V: 100k*0.0538/(1.875-0.0538))	hwscan	CALC	RV.13	V08
+RV.15	camera-ftherm-adc meaning	The input is near 0 V at both captures. The reading does not follow the other 4 thermistors (25-35 C). The pin state is not a 100 kOhm NTC at board temperature. An open input would read -40 C, not 119 C.	both	INFERENCE (basis RV.09-RV.14, LUT direction C.15; camera_therm_default has no pins, re_drivers/inputs/base_dtb0.dts:4730-4735)	RV.09-RV.14	R01 R02 V08
+RV.16	ADC voltage channels (vph_pwr, vcoin, ref_gnd, vref_1p25, die_temp, 0x95, 0x18)	not captured	-	UNKNOWN (NOT RUN: no in_voltage/in_temp read in the captures)	grep -n "in_voltage\|in_temp\|_raw\|_input" captures/aucar_runtime/field_20261213_hwscan/hwscan/21_thermal_sensors.txt exit 1 (ABS.out A11)	A11
+RV.17	IRQ counts	pm-adc5 838 (CPU0); thr-int-en 0; apps_wdog_bark 0; tsens-upper-lower 0; tsens-critical 0	hwscan	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/24_interrupts.txt:8-9,14,27-28	R03
+RV.18	cpufreq cooling devices	thermal-cpufreq-0..7 cur 0 max 8; thermal-devfreq-0 max 6; modem_pa max 3; modem_proc max 3; cdsp max 10	gap	RUNTIME	captures/aucar_runtime/field_20261212_gap/05_thermal.txt:133-154	R02

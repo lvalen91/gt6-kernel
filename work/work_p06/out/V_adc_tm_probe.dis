@@ -1,0 +1,562 @@
+ffffff8008c52960: sub      sp, sp, #0xb0                            
+ffffff8008c52964: stp      x29, x30, [sp, #0x50]                    
+ffffff8008c52968: add      x29, sp, #0x50                           
+ffffff8008c5296c: stp      x28, x27, [sp, #0x60]                    
+ffffff8008c52970: stp      x26, x25, [sp, #0x70]                    
+ffffff8008c52974: stp      x24, x23, [sp, #0x80]                    
+ffffff8008c52978: stp      x22, x21, [sp, #0x90]                    
+ffffff8008c5297c: stp      x20, x19, [sp, #0xa0]                    
+ffffff8008c52980: adrp     x8, #0xffffff800a00d000                  
+ffffff8008c52984: ldr      x8, [x8, #0xf08]                         
+ffffff8008c52988: stur     x8, [x29, #-8]                           
+ffffff8008c5298c: ldr      x22, [x0, #0x288]                        
+ffffff8008c52990: cbz      x22, #0xffffff8008c529fc                 
+ffffff8008c52994: mov      x24, x0                                  
+ffffff8008c52998: add      x21, x0, #0x10                           
+ffffff8008c5299c: mov      x0, x22                                  
+ffffff8008c529a0: mov      x1, xzr                                  
+ffffff8008c529a4: bl       #0xffffff8008cf55a0                      ; of_get_next_child+0x0
+ffffff8008c529a8: cbz      x0, #0xffffff8008c529ec                  
+ffffff8008c529ac: mov      x1, x0                                   
+ffffff8008c529b0: mov      w27, wzr                                 
+ffffff8008c529b4: mov      x0, x22                                  
+ffffff8008c529b8: mov      w19, w27                                 
+ffffff8008c529bc: add      w27, w27, #1                             
+ffffff8008c529c0: bl       #0xffffff8008cf55a0                      ; of_get_next_child+0x0
+ffffff8008c529c4: mov      x1, x0                                   
+ffffff8008c529c8: cbnz     x0, #0xffffff8008c529b4                  
+ffffff8008c529cc: cbz      w27, #0xffffff8008c529ec                 
+ffffff8008c529d0: mov      x0, x21                                  
+ffffff8008c529d4: bl       #0xffffff8008e8db30                      ; iio_channel_get_all+0x0
+ffffff8008c529d8: mov      x23, x0                                  
+ffffff8008c529dc: cmn      x0, #1, lsl #12                          
+ffffff8008c529e0: b.ls     #0xffffff8008c52a38                      
+ffffff8008c529e4: mov      w25, w23                                 
+ffffff8008c529e8: b        #0xffffff8008c52a00                      ; adc_tm_probe+0xa0
+ffffff8008c529ec: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c529f0: add      x1, x1, #0x452                           ; =0xffffff8009a53452 'No channel listing\n'
+ffffff8008c529f4: mov      x0, x21                                  
+ffffff8008c529f8: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008c529fc: mov      w25, #-0x16                              
+ffffff8008c52a00: adrp     x9, #0xffffff800a00d000                  
+ffffff8008c52a04: ldur     x8, [x29, #-8]                           
+ffffff8008c52a08: ldr      x9, [x9, #0xf08]                         
+ffffff8008c52a0c: cmp      x9, x8                                   
+ffffff8008c52a10: b.ne     #0xffffff8008c53224                      
+ffffff8008c52a14: mov      w0, w25                                  
+ffffff8008c52a18: ldp      x20, x19, [sp, #0xa0]                    
+ffffff8008c52a1c: ldp      x22, x21, [sp, #0x90]                    
+ffffff8008c52a20: ldp      x24, x23, [sp, #0x80]                    
+ffffff8008c52a24: ldp      x26, x25, [sp, #0x70]                    
+ffffff8008c52a28: ldp      x28, x27, [sp, #0x60]                    
+ffffff8008c52a2c: ldp      x29, x30, [sp, #0x50]                    
+ffffff8008c52a30: add      sp, sp, #0xb0                            
+ffffff8008c52a34: ret                                               
+ffffff8008c52a38: mov      w9, wzr                                  
+ffffff8008c52a3c: mov      w8, #0x18                                
+ffffff8008c52a40: mov      w10, w9                                  
+ffffff8008c52a44: smull    x9, w9, w8                               
+ffffff8008c52a48: ldr      x11, [x23, x9]                           
+ffffff8008c52a4c: add      w9, w10, #1                              
+ffffff8008c52a50: cbnz     x11, #0xffffff8008c52a40                 
+ffffff8008c52a54: cmp      w10, w27                                 
+ffffff8008c52a58: b.ne     #0xffffff8008c52afc                      
+ffffff8008c52a5c: ldr      x0, [x21]                                
+ffffff8008c52a60: mov      x1, xzr                                  
+ffffff8008c52a64: bl       #0xffffff8008882978                      ; dev_get_regmap+0x0
+ffffff8008c52a68: cbz      x0, #0xffffff8008c52b08                  
+ffffff8008c52a6c: adrp     x1, #0xffffff8009a87000                  
+ffffff8008c52a70: mov      x26, x0                                  
+ffffff8008c52a74: add      x1, x1, #0xb91                           ; =0xffffff8009a87b91 'reg'
+ffffff8008c52a78: sub      x2, x29, #0x1c                           
+ffffff8008c52a7c: mov      x0, x22                                  
+ffffff8008c52a80: mov      w3, #1                                   
+ffffff8008c52a84: mov      x4, xzr                                  
+ffffff8008c52a88: bl       #0xffffff8008cf8870                      ; of_property_read_variable_u32_array+0x0
+ffffff8008c52a8c: tbnz     w0, #0x1f, #0xffffff8008c52b10           
+ffffff8008c52a90: mov      w8, #0x78                                
+ffffff8008c52a94: mov      w2, #0x80c0                              
+ffffff8008c52a98: movk     w2, #0x140, lsl #16                      
+ffffff8008c52a9c: mov      x0, x21                                  
+ffffff8008c52aa0: smull    x8, w27, w8                              
+ffffff8008c52aa4: add      x1, x8, #0x80                            ; =0xffffff800a00d080 nf_conntrack_locks+0x600
+ffffff8008c52aa8: bl       #0xffffff8008862f28                      ; devm_kmalloc+0x0
+ffffff8008c52aac: cbz      x0, #0xffffff8008c52b3c                  
+ffffff8008c52ab0: ldur     w8, [x29, #-0x1c]                        
+ffffff8008c52ab4: adrp     x1, #0xffffff800993c000                  
+ffffff8008c52ab8: mov      x28, x0                                  
+ffffff8008c52abc: str      x26, [x0, #0x18]                         
+ffffff8008c52ac0: str      x21, [x0]                                
+ffffff8008c52ac4: add      x1, x1, #0xf1a                           ; =0xffffff800993cf1a 'qcom,pmic-revid'
+ffffff8008c52ac8: str      w27, [x0, #0x70]                         
+ffffff8008c52acc: mov      w2, wzr                                  
+ffffff8008c52ad0: strh     w8, [x0, #0x20]                          
+ffffff8008c52ad4: str      x0, [x24, #0xa8]                         
+ffffff8008c52ad8: mov      x0, x22                                  
+ffffff8008c52adc: bl       #0xffffff8008cf6528                      ; of_parse_phandle+0x0
+ffffff8008c52ae0: cbz      x0, #0xffffff8008c52b18                  
+ffffff8008c52ae4: bl       #0xffffff8008d1e380                      ; get_revid_data+0x0
+ffffff8008c52ae8: cmn      x0, #1, lsl #12                          
+ffffff8008c52aec: str      x0, [x28, #0x78]                         
+ffffff8008c52af0: b.ls     #0xffffff8008c52b18                      
+ffffff8008c52af4: mov      w25, #-0x205                             
+ffffff8008c52af8: b        #0xffffff8008c52a00                      ; adc_tm_probe+0xa0
+ffffff8008c52afc: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c52b00: add      x1, x1, #0x466                           ; =0xffffff8009a53466 'VADC IIO channel missing in main node\n'
+ffffff8008c52b04: b        #0xffffff8008c529f4                      ; adc_tm_probe+0x94
+ffffff8008c52b08: mov      w25, #-0x13                              
+ffffff8008c52b0c: b        #0xffffff8008c52a00                      ; adc_tm_probe+0xa0
+ffffff8008c52b10: mov      w25, w0                                  
+ffffff8008c52b14: b        #0xffffff8008c52a00                      ; adc_tm_probe+0xa0
+ffffff8008c52b18: ldr      x26, [x24, #0x288]                       
+ffffff8008c52b1c: cbz      x26, #0xffffff8008c531d4                 
+ffffff8008c52b20: adrp     x0, #0xffffff8009607000                  
+ffffff8008c52b24: mov      x1, x26                                  
+ffffff8008c52b28: add      x0, x0, #0x7d0                           ; =0xffffff80096077d0 adc_tm_match_table+0x0
+ffffff8008c52b2c: bl       #0xffffff8008cf5dc8                      ; of_match_node+0x0
+ffffff8008c52b30: cbz      x0, #0xffffff8008c52b44                  
+ffffff8008c52b34: ldr      x20, [x0, #0xc0]                         
+ffffff8008c52b38: b        #0xffffff8008c52b4c                      ; adc_tm_probe+0x1ec
+ffffff8008c52b3c: mov      w25, #-0xc                               
+ffffff8008c52b40: b        #0xffffff8008c52a00                      ; adc_tm_probe+0xa0
+ffffff8008c52b44: adrp     x20, #0xffffff8009607000                 
+ffffff8008c52b48: add      x20, x20, #0xcf0                         ; =0xffffff8009607cf0 data_adc_tm5+0x0
+ffffff8008c52b4c: str      x20, [x28, #0x68]                        
+ffffff8008c52b50: add      x25, x28, #0x24                          
+ffffff8008c52b54: ldr      x8, [x20]                                
+ffffff8008c52b58: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c52b5c: add      x1, x1, #0x4f5                           ; =0xffffff8009a534f5 'qcom,decimation'
+ffffff8008c52b60: mov      x0, x26                                  
+ffffff8008c52b64: mov      x2, x25                                  
+ffffff8008c52b68: mov      w3, #1                                   
+ffffff8008c52b6c: mov      x4, xzr                                  
+ffffff8008c52b70: str      x8, [x28, #0x60]                         
+ffffff8008c52b74: bl       #0xffffff8008cf8870                      ; of_property_read_variable_u32_array+0x0
+ffffff8008c52b78: tbnz     w0, #0x1f, #0xffffff8008c52b98           
+ffffff8008c52b7c: ldr      x9, [x20, #0x10]                         
+ffffff8008c52b80: ldr      w8, [x25]                                
+ffffff8008c52b84: ldr      w10, [x9]                                
+ffffff8008c52b88: cmp      w10, w8                                  
+ffffff8008c52b8c: b.ne     #0xffffff8008c52ba0                      
+ffffff8008c52b90: mov      w8, wzr                                  
+ffffff8008c52b94: b        #0xffffff8008c52bc4                      ; adc_tm_probe+0x264
+ffffff8008c52b98: mov      w8, #0x348                               
+ffffff8008c52b9c: b        #0xffffff8008c52bc4                      ; adc_tm_probe+0x264
+ffffff8008c52ba0: ldr      w10, [x9, #4]                            
+ffffff8008c52ba4: cmp      w10, w8                                  
+ffffff8008c52ba8: b.ne     #0xffffff8008c52bb4                      
+ffffff8008c52bac: mov      w8, #1                                   
+ffffff8008c52bb0: b        #0xffffff8008c52bc4                      ; adc_tm_probe+0x264
+ffffff8008c52bb4: ldr      w9, [x9, #8]                             
+ffffff8008c52bb8: cmp      w9, w8                                   
+ffffff8008c52bbc: b.ne     #0xffffff8008c531c4                      
+ffffff8008c52bc0: mov      w8, #2                                   
+ffffff8008c52bc4: add      x25, x28, #0x28                          
+ffffff8008c52bc8: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c52bcc: add      x1, x1, #0x51f                           ; =0xffffff8009a5351f 'qcom,avg-samples'
+ffffff8008c52bd0: mov      x0, x26                                  
+ffffff8008c52bd4: mov      x2, x25                                  
+ffffff8008c52bd8: mov      w3, #1                                   
+ffffff8008c52bdc: mov      x4, xzr                                  
+ffffff8008c52be0: str      w8, [x28, #0x24]                         
+ffffff8008c52be4: bl       #0xffffff8008cf8870                      ; of_property_read_variable_u32_array+0x0
+ffffff8008c52be8: tbnz     w0, #0x1f, #0xffffff8008c52c4c           
+ffffff8008c52bec: ldr      w8, [x25]                                
+ffffff8008c52bf0: cmp      w8, #0x10                                
+ffffff8008c52bf4: b.hi     #0xffffff8008c52c30                      
+ffffff8008c52bf8: lsr      x9, x8, #1                               
+ffffff8008c52bfc: and      x9, x9, #0x5555555555555555              
+ffffff8008c52c00: sub      x8, x8, x9                               
+ffffff8008c52c04: and      x9, x8, #0x3333333333333333              
+ffffff8008c52c08: lsr      x8, x8, #2                               
+ffffff8008c52c0c: and      x8, x8, #0x3333333333333333              
+ffffff8008c52c10: add      x8, x9, x8                               
+ffffff8008c52c14: mov      x9, #0x101010101010101                   
+ffffff8008c52c18: add      x8, x8, x8, lsr #4                       
+ffffff8008c52c1c: and      x8, x8, #0xf0f0f0f0f0f0f0f               
+ffffff8008c52c20: mul      x8, x8, x9                               
+ffffff8008c52c24: lsr      x8, x8, #0x38                            
+ffffff8008c52c28: cmp      x8, #1                                   
+ffffff8008c52c2c: b.eq     #0xffffff8008c52c50                      
+ffffff8008c52c30: mov      w25, #-0x16                              
+ffffff8008c52c34: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c52c38: add      x1, x1, #0x530                           ; =0xffffff8009a53530 'Invalid fast average with%d\n'
+ffffff8008c52c3c: mov      x0, x21                                  
+ffffff8008c52c40: mov      w2, w25                                  
+ffffff8008c52c44: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008c52c48: b        #0xffffff8008c531d8                      ; adc_tm_probe+0x878
+ffffff8008c52c4c: str      wzr, [x25]                               
+ffffff8008c52c50: mov      x8, #3                                   
+ffffff8008c52c54: mov      w9, #4                                   
+ffffff8008c52c58: movk     x8, #0xa, lsl #32                        
+ffffff8008c52c5c: mov      x0, x26                                  
+ffffff8008c52c60: mov      x1, xzr                                  
+ffffff8008c52c64: str      x20, [sp, #8]                            
+ffffff8008c52c68: str      w9, [x28, #0x34]                         
+ffffff8008c52c6c: stur     x8, [x28, #0x2c]                         
+ffffff8008c52c70: bl       #0xffffff8008cf55a0                      ; of_get_next_child+0x0
+ffffff8008c52c74: cbz      x0, #0xffffff8008c53024                  
+ffffff8008c52c78: mov      x20, x0                                  
+ffffff8008c52c7c: mov      w24, #0x18                               
+ffffff8008c52c80: str      xzr, [sp, #0x28]                         
+ffffff8008c52c84: stp      x26, x28, [sp, #0x10]                    
+ffffff8008c52c88: adrp     x1, #0xffffff8009a87000                  
+ffffff8008c52c8c: sub      x2, x29, #0xc                            
+ffffff8008c52c90: mov      x0, x20                                  
+ffffff8008c52c94: add      x1, x1, #0xb91                           ; =0xffffff8009a87b91 'reg'
+ffffff8008c52c98: mov      w3, #1                                   
+ffffff8008c52c9c: mov      x4, xzr                                  
+ffffff8008c52ca0: stur     xzr, [x29, #-0x14]                       
+ffffff8008c52ca4: stur     wzr, [x29, #-0x18]                       
+ffffff8008c52ca8: bl       #0xffffff8008cf8870                      ; of_property_read_variable_u32_array+0x0
+ffffff8008c52cac: tbnz     w0, #0x1f, #0xffffff8008c52d80           
+ffffff8008c52cb0: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c52cb4: sub      x2, x29, #0x14                           
+ffffff8008c52cb8: mov      x0, x20                                  
+ffffff8008c52cbc: add      x1, x1, #0x562                           ; =0xffffff8009a53562 'qcom,hw-settle-time'
+ffffff8008c52cc0: mov      w3, #1                                   
+ffffff8008c52cc4: mov      x4, xzr                                  
+ffffff8008c52cc8: bl       #0xffffff8008cf8870                      ; of_property_read_variable_u32_array+0x0
+ffffff8008c52ccc: str      x20, [sp, #0x20]                         
+ffffff8008c52cd0: tbnz     w0, #0x1f, #0xffffff8008c52cec           
+ffffff8008c52cd4: ldr      x8, [sp, #8]                             
+ffffff8008c52cd8: ldr      x9, [x8, #0x18]                          
+ffffff8008c52cdc: ldur     w8, [x29, #-0x14]                        
+ffffff8008c52ce0: ldr      w10, [x9]                                
+ffffff8008c52ce4: cmp      w10, w8                                  
+ffffff8008c52ce8: b.ne     #0xffffff8008c52eac                      
+ffffff8008c52cec: mov      w10, wzr                                 
+ffffff8008c52cf0: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c52cf4: mov      x0, x20                                  
+ffffff8008c52cf8: add      x1, x1, #0x5a1                           ; =0xffffff8009a535a1 'qcom,ratiometric'
+ffffff8008c52cfc: mov      x2, xzr                                  
+ffffff8008c52d00: stur     w10, [x29, #-0x14]                       
+ffffff8008c52d04: bl       #0xffffff8008cf4aa8                      ; of_find_property+0x0
+ffffff8008c52d08: mov      x28, x20                                 
+ffffff8008c52d0c: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c52d10: cmp      x0, #0                                   
+ffffff8008c52d14: mov      x0, x28                                  
+ffffff8008c52d18: add      x1, x1, #0x5b2                           ; =0xffffff8009a535b2 'qcom,kernel-client'
+ffffff8008c52d1c: mov      x2, xzr                                  
+ffffff8008c52d20: mov      w8, #1                                   
+ffffff8008c52d24: cinc     w20, w8, eq                              
+ffffff8008c52d28: bl       #0xffffff8008cf4aa8                      ; of_find_property+0x0
+ffffff8008c52d2c: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c52d30: mov      x26, x0                                  
+ffffff8008c52d34: sub      x2, x29, #0x10                           
+ffffff8008c52d38: mov      x0, x28                                  
+ffffff8008c52d3c: add      x1, x1, #0x5c5                           ; =0xffffff8009a535c5 'qcom,scale-type'
+ffffff8008c52d40: mov      w3, #1                                   
+ffffff8008c52d44: mov      x4, xzr                                  
+ffffff8008c52d48: bl       #0xffffff8008cf8870                      ; of_property_read_variable_u32_array+0x0
+ffffff8008c52d4c: tbz      w0, #0x1f, #0xffffff8008c52d58           
+ffffff8008c52d50: mov      w8, #1                                   
+ffffff8008c52d54: stur     w8, [x29, #-0x10]                        
+ffffff8008c52d58: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c52d5c: sub      x2, x29, #0x18                           
+ffffff8008c52d60: mov      x0, x28                                  
+ffffff8008c52d64: add      x1, x1, #0x5d5                           ; =0xffffff8009a535d5 'qcom,prescaling'
+ffffff8008c52d68: mov      w3, #1                                   
+ffffff8008c52d6c: mov      x4, xzr                                  
+ffffff8008c52d70: bl       #0xffffff8008cf8870                      ; of_property_read_variable_u32_array+0x0
+ffffff8008c52d74: tbnz     w0, #0x1f, #0xffffff8008c52d9c           
+ffffff8008c52d78: ldur     w9, [x29, #-0x18]                        
+ffffff8008c52d7c: b        #0xffffff8008c52da4                      ; adc_tm_probe+0x444
+ffffff8008c52d80: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c52d84: mov      x0, x21                                  
+ffffff8008c52d88: add      x1, x1, #0x54d                           ; =0xffffff8009a5354d 'Invalid channel num\n'
+ffffff8008c52d8c: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008c52d90: mov      w8, wzr                                  
+ffffff8008c52d94: mov      w25, #-0x16                              
+ffffff8008c52d98: b        #0xffffff8008c52edc                      ; adc_tm_probe+0x57c
+ffffff8008c52d9c: mov      w9, #1                                   
+ffffff8008c52da0: stur     w9, [x29, #-0x18]                        
+ffffff8008c52da4: ldr      x28, [sp, #0x18]                         
+ffffff8008c52da8: mov      w10, #0x78                               
+ffffff8008c52dac: ldr      x14, [sp, #0x28]                         
+ffffff8008c52db0: cmp      x26, #0                                  
+ffffff8008c52db4: ldp      w12, w8, [x29, #-0x10]                   
+ffffff8008c52db8: cset     w13, ne                                  
+ffffff8008c52dbc: ldur     w11, [x29, #-0x14]                       
+ffffff8008c52dc0: smaddl   x10, w14, w10, x28                       
+ffffff8008c52dc4: stp      w11, w8, [x10, #0x98]                    
+ffffff8008c52dc8: mov      w11, #1                                  
+ffffff8008c52dcc: str      w20, [x10, #0x94]                        
+ffffff8008c52dd0: sxtw     x20, w14                                 
+ffffff8008c52dd4: strb     w13, [x10, #0xc8]                        
+ffffff8008c52dd8: stp      w11, w12, [x10, #0xa8]                   
+ffffff8008c52ddc: str      w9, [x10, #0xa4]                         
+ffffff8008c52de0: cbz      x26, #0xffffff8008c52e40                 
+ffffff8008c52de4: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c52de8: mov      w1, #0x10                                
+ffffff8008c52dec: add      x0, x0, #0x5e5                           ; =0xffffff8009a535e5 'qpnp_adc_notify_wq'
+ffffff8008c52df0: mov      w2, wzr                                  
+ffffff8008c52df4: mov      x3, xzr                                  
+ffffff8008c52df8: mov      x4, xzr                                  
+ffffff8008c52dfc: mov      w26, #0x78                               
+ffffff8008c52e00: bl       #0xffffff80080e0418                      ; __alloc_workqueue_key+0x0
+ffffff8008c52e04: madd     x8, x20, x26, x28                        
+ffffff8008c52e08: str      x0, [x8, #0xd0]                          
+ffffff8008c52e0c: mov      w8, #0x78                                
+ffffff8008c52e10: cbz      x0, #0xffffff8008c52ec0                  
+ffffff8008c52e14: mul      x8, x20, x8                              
+ffffff8008c52e18: add      x9, x28, x8                              
+ffffff8008c52e1c: mov      x8, #0xfffffffe0                         
+ffffff8008c52e20: add      x10, x9, #0xe0                           ; =0xffffff800a00d0e0 nf_conntrack_locks+0x660
+ffffff8008c52e24: str      x8, [x9, #0xd8]                          
+ffffff8008c52e28: str      x10, [x9, #0xe0]                         
+ffffff8008c52e2c: ldur     w8, [x29, #-0xc]                         
+ffffff8008c52e30: str      x10, [x9, #0xe8]                         
+ffffff8008c52e34: adrp     x10, #0xffffff8008c53000                 
+ffffff8008c52e38: add      x10, x10, #0x660                         ; =0xffffff8008c53660 notify_adc_tm_fn+0x0
+ffffff8008c52e3c: str      x10, [x9, #0xf0]                         
+ffffff8008c52e40: mov      w9, #0x78                                
+ffffff8008c52e44: ldr      x26, [sp, #0x10]                         
+ffffff8008c52e48: mov      w10, wzr                                 
+ffffff8008c52e4c: madd     x11, x20, x9, x28                        
+ffffff8008c52e50: add      x12, x11, #0xb8                          
+ffffff8008c52e54: add      x9, x11, #0xb0                           
+ffffff8008c52e58: str      x12, [x11, #0xb8]                        
+ffffff8008c52e5c: ldr      x20, [sp, #0x20]                         
+ffffff8008c52e60: str      x12, [x11, #0xc0]                        
+ffffff8008c52e64: b        #0xffffff8008c52e74                      ; adc_tm_probe+0x514
+ffffff8008c52e68: add      w10, w11, #1                             
+ffffff8008c52e6c: cmp      w11, w19                                 
+ffffff8008c52e70: b.eq     #0xffffff8008c52e98                      
+ffffff8008c52e74: smaddl   x11, w10, w24, x23                       
+ffffff8008c52e78: ldr      x11, [x11, #8]                           
+ffffff8008c52e7c: ldr      w12, [x11, #4]                           
+ffffff8008c52e80: sxtw     x11, w10                                 
+ffffff8008c52e84: cmp      w12, w8                                  
+ffffff8008c52e88: b.ne     #0xffffff8008c52e68                      
+ffffff8008c52e8c: madd     x10, x11, x24, x23                       
+ffffff8008c52e90: str      x10, [x9]                                
+ffffff8008c52e94: b        #0xffffff8008c52e68                      ; adc_tm_probe+0x508
+ffffff8008c52e98: ldr      x8, [sp, #0x28]                          
+ffffff8008c52e9c: add      w8, w8, #1                               
+ffffff8008c52ea0: str      x8, [sp, #0x28]                          
+ffffff8008c52ea4: mov      w8, #1                                   
+ffffff8008c52ea8: b        #0xffffff8008c52edc                      ; adc_tm_probe+0x57c
+ffffff8008c52eac: ldr      w10, [x9, #4]                            
+ffffff8008c52eb0: cmp      w10, w8                                  
+ffffff8008c52eb4: b.ne     #0xffffff8008c52ef8                      
+ffffff8008c52eb8: mov      w10, #1                                  
+ffffff8008c52ebc: b        #0xffffff8008c52cf0                      ; adc_tm_probe+0x390
+ffffff8008c52ec0: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c52ec4: add      x0, x0, #0x5f8                           ; =0xffffff8009a535f8 'Requesting priority wq failed\n'
+ffffff8008c52ec8: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c52ecc: mov      w8, wzr                                  
+ffffff8008c52ed0: mov      w25, #-0xc                               
+ffffff8008c52ed4: ldr      x26, [sp, #0x10]                         
+ffffff8008c52ed8: ldr      x20, [sp, #0x20]                         
+ffffff8008c52edc: cbz      w8, #0xffffff8008c53020                  
+ffffff8008c52ee0: mov      x0, x26                                  
+ffffff8008c52ee4: mov      x1, x20                                  
+ffffff8008c52ee8: bl       #0xffffff8008cf55a0                      ; of_get_next_child+0x0
+ffffff8008c52eec: mov      x20, x0                                  
+ffffff8008c52ef0: cbnz     x0, #0xffffff8008c52c88                  
+ffffff8008c52ef4: b        #0xffffff8008c53024                      ; adc_tm_probe+0x6c4
+ffffff8008c52ef8: ldr      w10, [x9, #8]                            
+ffffff8008c52efc: cmp      w10, w8                                  
+ffffff8008c52f00: b.ne     #0xffffff8008c52f0c                      
+ffffff8008c52f04: mov      w10, #2                                  
+ffffff8008c52f08: b        #0xffffff8008c52cf0                      ; adc_tm_probe+0x390
+ffffff8008c52f0c: ldr      w10, [x9, #0xc]                          
+ffffff8008c52f10: cmp      w10, w8                                  
+ffffff8008c52f14: b.ne     #0xffffff8008c52f20                      
+ffffff8008c52f18: mov      w10, #3                                  
+ffffff8008c52f1c: b        #0xffffff8008c52cf0                      ; adc_tm_probe+0x390
+ffffff8008c52f20: ldr      w10, [x9, #0x10]                         
+ffffff8008c52f24: cmp      w10, w8                                  
+ffffff8008c52f28: b.ne     #0xffffff8008c52f34                      
+ffffff8008c52f2c: mov      w10, #4                                  
+ffffff8008c52f30: b        #0xffffff8008c52cf0                      ; adc_tm_probe+0x390
+ffffff8008c52f34: ldr      w11, [x9, #0x14]                         
+ffffff8008c52f38: mov      w10, #5                                  
+ffffff8008c52f3c: cmp      w11, w8                                  
+ffffff8008c52f40: b.eq     #0xffffff8008c52cf0                      
+ffffff8008c52f44: ldr      w10, [x9, #0x18]                         
+ffffff8008c52f48: cmp      w10, w8                                  
+ffffff8008c52f4c: b.ne     #0xffffff8008c52f58                      
+ffffff8008c52f50: mov      w10, #6                                  
+ffffff8008c52f54: b        #0xffffff8008c52cf0                      ; adc_tm_probe+0x390
+ffffff8008c52f58: ldr      w10, [x9, #0x1c]                         
+ffffff8008c52f5c: cmp      w10, w8                                  
+ffffff8008c52f60: b.ne     #0xffffff8008c52f6c                      
+ffffff8008c52f64: mov      w10, #7                                  
+ffffff8008c52f68: b        #0xffffff8008c52cf0                      ; adc_tm_probe+0x390
+ffffff8008c52f6c: ldr      w10, [x9, #0x20]                         
+ffffff8008c52f70: cmp      w10, w8                                  
+ffffff8008c52f74: b.ne     #0xffffff8008c52f80                      
+ffffff8008c52f78: mov      w10, #8                                  
+ffffff8008c52f7c: b        #0xffffff8008c52cf0                      ; adc_tm_probe+0x390
+ffffff8008c52f80: ldr      w11, [x9, #0x24]                         
+ffffff8008c52f84: mov      w10, #9                                  
+ffffff8008c52f88: cmp      w11, w8                                  
+ffffff8008c52f8c: b.eq     #0xffffff8008c52cf0                      
+ffffff8008c52f90: ldr      w11, [x9, #0x28]                         
+ffffff8008c52f94: mov      w10, #0xa                                
+ffffff8008c52f98: cmp      w11, w8                                  
+ffffff8008c52f9c: b.eq     #0xffffff8008c52cf0                      
+ffffff8008c52fa0: ldr      w11, [x9, #0x2c]                         
+ffffff8008c52fa4: mov      w10, #0xb                                
+ffffff8008c52fa8: cmp      w11, w8                                  
+ffffff8008c52fac: b.eq     #0xffffff8008c52cf0                      
+ffffff8008c52fb0: ldr      w10, [x9, #0x30]                         
+ffffff8008c52fb4: cmp      w10, w8                                  
+ffffff8008c52fb8: b.ne     #0xffffff8008c52fc8                      
+ffffff8008c52fbc: mov      w10, #0xc                                
+ffffff8008c52fc0: ldr      x20, [sp, #0x20]                         
+ffffff8008c52fc4: b        #0xffffff8008c52cf0                      ; adc_tm_probe+0x390
+ffffff8008c52fc8: ldr      w11, [x9, #0x34]                         
+ffffff8008c52fcc: mov      w10, #0xd                                
+ffffff8008c52fd0: ldr      x20, [sp, #0x20]                         
+ffffff8008c52fd4: cmp      w11, w8                                  
+ffffff8008c52fd8: b.eq     #0xffffff8008c52cf0                      
+ffffff8008c52fdc: ldr      w10, [x9, #0x38]                         
+ffffff8008c52fe0: cmp      w10, w8                                  
+ffffff8008c52fe4: b.ne     #0xffffff8008c52ff0                      
+ffffff8008c52fe8: mov      w10, #0xe                                
+ffffff8008c52fec: b        #0xffffff8008c52fc0                      ; adc_tm_probe+0x660
+ffffff8008c52ff0: ldr      w9, [x9, #0x3c]                          
+ffffff8008c52ff4: cmp      w9, w8                                   
+ffffff8008c52ff8: b.ne     #0xffffff8008c53004                      
+ffffff8008c52ffc: mov      w10, #0xf                                
+ffffff8008c53000: b        #0xffffff8008c52fc0                      ; adc_tm_probe+0x660
+ffffff8008c53004: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c53008: add      x0, x0, #0x576                           ; =0xffffff8009a53576 'Invalid channel hw settle time property\n'
+ffffff8008c5300c: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c53010: ldr      x28, [sp, #0x18]                         
+ffffff8008c53014: mov      w8, wzr                                  
+ffffff8008c53018: mov      w25, #-0x16                              
+ffffff8008c5301c: b        #0xffffff8008c52ed4                      ; adc_tm_probe+0x574
+ffffff8008c53020: cbnz     w25, #0xffffff8008c531d8                 
+ffffff8008c53024: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c53028: mov      x0, x22                                  
+ffffff8008c5302c: add      x1, x1, #0x4a8                           ; =0xffffff8009a534a8 'qcom,adc-tm5-iio'
+ffffff8008c53030: bl       #0xffffff8008cf5138                      ; of_device_is_compatible+0x0
+ffffff8008c53034: cbz      w0, #0xffffff8008c530b4                  
+ffffff8008c53038: adrp     x21, #0xffffff800a159000                 
+ffffff8008c5303c: adrp     x22, #0xffffff8009a53000                 
+ffffff8008c53040: mov      x20, xzr                                 
+ffffff8008c53044: mov      w23, w27                                 
+ffffff8008c53048: add      x19, x28, #0x80                          
+ffffff8008c5304c: add      x21, x21, #0x3c8                         ; =0xffffff800a1593c8 adc_tm_ops_iio+0x0
+ffffff8008c53050: add      x22, x22, #0x619                         ; =0xffffff8009a53619 'Error registering TZ zone:%ld for dt_ch:%d\n'
+ffffff8008c53054: b        #0xffffff8008c53070                      ; adc_tm_probe+0x710
+ffffff8008c53058: str      xzr, [x19, #8]                           
+ffffff8008c5305c: mov      w25, wzr                                 
+ffffff8008c53060: add      x20, x20, #1                             ; =0xffffff8009607cf1 data_adc_tm5+0x1
+ffffff8008c53064: add      x19, x19, #0x78                          
+ffffff8008c53068: cmp      x20, x23                                 
+ffffff8008c5306c: b.eq     #0xffffff8008c52a00                      
+ffffff8008c53070: ldrb     w8, [x19, #0x48]                         
+ffffff8008c53074: str      x28, [x19]                               
+ffffff8008c53078: cbnz     w8, #0xffffff8008c53058                  
+ffffff8008c5307c: ldr      x0, [x28]                                
+ffffff8008c53080: mov      x2, x19                                  
+ffffff8008c53084: ldr      w1, [x19, #0x1c]                         
+ffffff8008c53088: mov      x3, x21                                  
+ffffff8008c5308c: bl       #0xffffff8008c49e80                      ; devm_thermal_zone_of_sensor_register+0x0
+ffffff8008c53090: mov      x1, x0                                   
+ffffff8008c53094: cmn      x0, #0xfff                               
+ffffff8008c53098: b.lo     #0xffffff8008c530ac                      
+ffffff8008c5309c: ldr      w2, [x19, #0x1c]                         
+ffffff8008c530a0: mov      x0, x22                                  
+ffffff8008c530a4: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c530a8: b        #0xffffff8008c5305c                      ; adc_tm_probe+0x6fc
+ffffff8008c530ac: str      x1, [x19, #8]                            
+ffffff8008c530b0: b        #0xffffff8008c5305c                      ; adc_tm_probe+0x6fc
+ffffff8008c530b4: ldr      x8, [x28, #0x60]                         
+ffffff8008c530b8: ldr      x8, [x8, #8]                             
+ffffff8008c530bc: cbz      x8, #0xffffff8008c530e8                  
+ffffff8008c530c0: mov      x0, x28                                  
+ffffff8008c530c4: mov      w1, w27                                  
+ffffff8008c530c8: blr      x8                                       
+ffffff8008c530cc: cbz      w0, #0xffffff8008c530e8                  
+ffffff8008c530d0: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c530d4: mov      w25, w0                                  
+ffffff8008c530d8: add      x1, x1, #0x4b9                           ; =0xffffff8009a534b9 'adc-tm init failed\n'
+ffffff8008c530dc: mov      x0, x21                                  
+ffffff8008c530e0: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008c530e4: b        #0xffffff8008c5318c                      ; adc_tm_probe+0x82c
+ffffff8008c530e8: adrp     x22, #0xffffff800a159000                 
+ffffff8008c530ec: adrp     x23, #0xffffff8009a53000                 
+ffffff8008c530f0: mov      x19, xzr                                 
+ffffff8008c530f4: mov      w20, w27                                 
+ffffff8008c530f8: add      x21, x28, #0x80                          
+ffffff8008c530fc: add      x22, x22, #0x398                         ; =0xffffff800a159398 adc_tm_ops+0x0
+ffffff8008c53100: add      x23, x23, #0x619                         ; =0xffffff8009a53619 'Error registering TZ zone:%ld for dt_ch:%d\n'
+ffffff8008c53104: b        #0xffffff8008c5311c                      ; adc_tm_probe+0x7bc
+ffffff8008c53108: str      xzr, [x21, #8]                           
+ffffff8008c5310c: add      x19, x19, #1                             
+ffffff8008c53110: add      x21, x21, #0x78                          ; =0xffffff800a159440 .compoundliteral.10+0x3c
+ffffff8008c53114: cmp      x19, x20                                 
+ffffff8008c53118: b.eq     #0xffffff8008c53160                      
+ffffff8008c5311c: ldrb     w8, [x21, #0x48]                         
+ffffff8008c53120: str      x28, [x21]                               
+ffffff8008c53124: cbnz     w8, #0xffffff8008c53108                  
+ffffff8008c53128: ldr      x0, [x28]                                
+ffffff8008c5312c: mov      x2, x21                                  
+ffffff8008c53130: ldr      w1, [x21, #0x1c]                         
+ffffff8008c53134: mov      x3, x22                                  
+ffffff8008c53138: bl       #0xffffff8008c49e80                      ; devm_thermal_zone_of_sensor_register+0x0
+ffffff8008c5313c: mov      x1, x0                                   
+ffffff8008c53140: cmn      x0, #0xfff                               
+ffffff8008c53144: b.lo     #0xffffff8008c53158                      
+ffffff8008c53148: ldr      w2, [x21, #0x1c]                         
+ffffff8008c5314c: mov      x0, x23                                  
+ffffff8008c53150: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c53154: b        #0xffffff8008c5310c                      ; adc_tm_probe+0x7ac
+ffffff8008c53158: str      x1, [x21, #8]                            
+ffffff8008c5315c: b        #0xffffff8008c5310c                      ; adc_tm_probe+0x7ac
+ffffff8008c53160: ldr      x8, [x28, #0x60]                         
+ffffff8008c53164: ldr      x8, [x8, #0x18]                          
+ffffff8008c53168: cbz      x8, #0xffffff8008c531ec                  
+ffffff8008c5316c: mov      x0, x28                                  
+ffffff8008c53170: blr      x8                                       
+ffffff8008c53174: cbz      w0, #0xffffff8008c531ec                  
+ffffff8008c53178: mov      w25, w0                                  
+ffffff8008c5317c: adrp     x0, #0xffffff8009a53000                  
+ffffff8008c53180: add      x0, x0, #0x4cd                           ; =0xffffff8009a534cd 'adc-tm register interrupts failed:%d\n'
+ffffff8008c53184: mov      w1, w25                                  
+ffffff8008c53188: bl       #0xffffff8008142ee8                      ; printk+0x0
+ffffff8008c5318c: cmp      w27, #1                                  
+ffffff8008c53190: b.lt     #0xffffff8008c52a00                      
+ffffff8008c53194: mov      x19, xzr                                 
+ffffff8008c53198: mov      w20, w27                                 
+ffffff8008c5319c: add      x21, x28, #0xd0                          
+ffffff8008c531a0: b        #0xffffff8008c531b4                      ; adc_tm_probe+0x854
+ffffff8008c531a4: add      x19, x19, #1                             
+ffffff8008c531a8: add      x21, x21, #0x78                          ; =0xffffff800a1594b8 cxip_lm_cdev_driver+0x28
+ffffff8008c531ac: cmp      x19, x20                                 
+ffffff8008c531b0: b.eq     #0xffffff8008c52a00                      
+ffffff8008c531b4: ldr      x0, [x21]                                
+ffffff8008c531b8: cbz      x0, #0xffffff8008c531a4                  
+ffffff8008c531bc: bl       #0xffffff80080e0c10                      ; destroy_workqueue+0x0
+ffffff8008c531c0: b        #0xffffff8008c531a4                      ; adc_tm_probe+0x844
+ffffff8008c531c4: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c531c8: mov      x0, x21                                  
+ffffff8008c531cc: add      x1, x1, #0x505                           ; =0xffffff8009a53505 'Invalid decimation value\n'
+ffffff8008c531d0: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008c531d4: mov      w25, #-0x16                              
+ffffff8008c531d8: adrp     x1, #0xffffff8009a53000                  
+ffffff8008c531dc: mov      x0, x21                                  
+ffffff8008c531e0: add      x1, x1, #0x48d                           ; =0xffffff8009a5348d 'adc-tm get dt data failed\n'
+ffffff8008c531e4: bl       #0xffffff800885b2e0                      ; dev_err+0x0
+ffffff8008c531e8: b        #0xffffff8008c52a00                      ; adc_tm_probe+0xa0
+ffffff8008c531ec: adrp     x22, #0xffffff800a159000                 
+ffffff8008c531f0: add      x21, x28, #8                             
+ffffff8008c531f4: add      x22, x22, #0x2d8                         ; =0xffffff800a1592d8 adc_tm_device_list+0x0
+ffffff8008c531f8: mov      x0, x21                                  
+ffffff8008c531fc: mov      x2, x22                                  
+ffffff8008c53200: ldr      x19, [x22, #8]                           
+ffffff8008c53204: mov      x1, x19                                  
+ffffff8008c53208: bl       #0xffffff80084feb60                      ; __list_add_valid+0x0
+ffffff8008c5320c: mov      w25, wzr                                 
+ffffff8008c53210: tbz      w0, #0, #0xffffff8008c52a00              
+ffffff8008c53214: str      x21, [x22, #8]                           
+ffffff8008c53218: stp      x22, x19, [x28, #8]                      
+ffffff8008c5321c: str      x21, [x19]                               
+ffffff8008c53220: b        #0xffffff8008c52a00                      ; adc_tm_probe+0xa0
+ffffff8008c53224: bl       #0xffffff80080bd628                      ; __stack_chk_fail+0x0

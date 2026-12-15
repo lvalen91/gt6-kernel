@@ -1,0 +1,63 @@
+# V5e shellcheck, bash -n, py_compile (host)
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)
+(eval):3: command not found: shellcheck
+shellcheck check_equal.sh exit=127
+bash -n check_equal.sh exit=0
+(eval):3: command not found: shellcheck
+shellcheck dts_test.sh exit=127
+bash -n dts_test.sh exit=0
+(eval):3: command not found: shellcheck
+shellcheck install_vm.sh exit=127
+bash -n install_vm.sh exit=0
+(eval):3: command not found: shellcheck
+shellcheck mkpatch_vm.sh exit=127
+bash -n mkpatch_vm.sh exit=0
+(eval):3: command not found: shellcheck
+shellcheck patch_check.sh exit=127
+bash -n patch_check.sh exit=0
+(eval):3: command not found: shellcheck
+shellcheck rebuild.sh exit=127
+bash -n rebuild.sh exit=0
+py_compile gen_cam_tables.py exit=0
+py_compile xcheck.py exit=0
+      40
+py_compile install_vm embedded exit=0
+$ ls generator dir for __pycache__
+0
+# V7 SHA256SUMS.tsv
+check_equal.sh: OK
+comment_overrides.tsv: OK
+dts_test.sh: OK
+gen_cam_tables.py: OK
+gen_out.tsv: OK
+install_vm.sh: OK
+lt8918.c.in: OK
+mkpatch_vm.sh: OK
+patch_check.sh: OK
+pr2000.c.in: OK
+rebuild.sh: OK
+xcheck.py: OK
+shasum -c exit=0
+$ files in dir not in SHA256SUMS.tsv
+rows= 12 files=12
+$ diff of SHA256SUMS.tsv rows against fix4_verify V6 log
+## V6 shasum -a 256 -c SHA256SUMS.tsv (project generator dir, read only)
+check_equal.sh: OK
+dts_test.sh: OK
+gen_cam_tables.py: OK
+gen_out.tsv: OK
+install_vm.sh: OK
+lt8918.c.in: OK
+mkpatch_vm.sh: OK
+patch_check.sh: OK
+pr2000.c.in: OK
+rebuild.sh: OK
+xcheck.py: OK
+exit=0
+rows=11
+files in dir not in SHA256SUMS:
+  SHA256SUMS.tsv
+__pycache__ present: no
+## changed rows vs fix3 state (fix4/logs/generator_SHA256SUMS.tsv.diff)
+c665e9e45c0af5a1d52d01b9d5c0d40be6549f6314a7fc7959946caf2c24d4ce  dts_test.sh
+259cb8531435653217b4f8560992c0fed6a0418c9a2ab9c123b146b136fa62cc  gen_cam_tables.py

@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 14 Dec 2026 03:00:00 -0900
+Subject: [PATCH 5/6] media: qcom: camss: Add SM6125 support
+
+The SM6125 (QCM6125) CAMSS has three CSIPHY, four CSID, one ISPIF and
+two VFE blocks. The vendor 4.14 kernel of the GT6-CAR head unit uses
+CSIPHY v3.5 (3-phase PHY), CSID v5.0 with the CSID v3.5 register map
+(the CSID 4.7 layout of camss), ISPIF and VFE 4.8. This is the SDM660
+block set, but all clocks and GDSCs are in the global clock controller.
+
+Add the "qcom,sm6125-camss" compatible, its binding and a CAMSS_6125
+version:
+ - CSIPHY: 3ph-1-0 ops with a SM6125 lane table. The table is the DPHY
+   write sequence of the vendor driver for "qcom,csiphy-v3.5". It
+   differs from the generic gen1 sequence of SDM660 (CFG5 0x50 instead
+   of 0x52, CFG8 0x01 instead of 0x03, MISC1 0x00 written on data
+   lanes).
+ - CSIPHY clock mux: the vendor driver writes the CSID number to the
+   CSIPHY clock mux register, so map "csiphyN_clk_mux" for CAMSS_6125.
+ - CSID: 4.7 ops, ISPIF: 8x96 paths, VFE: 4.8 ops.
+ - Power domains: VFE0, VFE1 and CAMSS TOP GDSC by name. The GCC VFE
+   GDSCs have no parent domain, so the TOP GDSC is attached as the
+   CAMSS domain.
+
+SM6125 has no interconnect provider driver, so no interconnect path is
+requested.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---

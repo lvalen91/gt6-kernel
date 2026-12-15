@@ -1,0 +1,3253 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 14 Dec 2026 01:00:00 -0900
+Subject: [PATCH] media: i2c: add Techpoint PR2000 and Lontium LT8918 drivers
+
+The GT6-CAR car head unit (QCM6125) has two analog camera inputs: a
+Techpoint PR2000 AHD/CVBS decoder and a Lontium LT8918 BT601 to MIPI
+CSI-2 bridge. The vendor software programs the chips from a kernel glue
+driver and from the AIS camera user space. Add V4L2 subdev drivers that
+do the complete programming in the kernel, in the vendor order.
+
+PR2000: the driver writes the vendor init table, detects the input
+(NTSC, PAL, PAL-60, AHD 720p25/30/60, AHD 1080p25/30), and writes the
+vendor decoder table and the AIS start table of the selected mode. The
+analog standard is selected with s_std, the AHD modes with
+s_dv_timings. querystd, query_dv_timings and g_input_status report the
+detected input. CVBS and 720p modes use 2 data lanes, 1080p modes use 4
+data lanes.
+
+LT8918: the driver runs the vendor normal mode sequence (BT601 input)
+or the internal pattern generator (V4L2_CID_TEST_PATTERN). Only the
+800x480 input timing of the vendor kernel is supported.
+
+The register tables are generated from the reverse-engineering data of
+the vendor binaries; the meaning of most values is not known.
+
+The "techpoint" vendor prefix is not documented yet, so this patch is
+not meant for upstream inclusion as is.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+  .../bindings/media/i2c/lontium,lt8918.yaml         |   93 ++
+  .../bindings/media/i2c/techpoint,pr2000.yaml       |  104 ++
+  arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi    |   92 ++
+  drivers/media/i2c/Kconfig                          |   32 +
+  drivers/media/i2c/Makefile                         |    2 +
+  drivers/media/i2c/lt8918.c                         | 1164 ++++++++++++++
+  drivers/media/i2c/pr2000.c                         | 1657 ++++++++++++++++++++
+  7 files changed, 3144 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml b/Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+new file mode 100644
+index 000000000..f09dad437
+--- /dev/null
++++ b/Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
+@@ -0,0 +1,93 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/media/i2c/lontium,lt8918.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Lontium LT8918 BT601 to MIPI CSI-2 bridge
++
++maintainers:
++  - GT6 Port Maintainer <gt6-port@example.org>
++
++description:
++  The LT8918 receives BT601 parallel video and sends YUV 4:2:2 8-bit data
++  on a 2-lane MIPI CSI-2 D-PHY output. The chip also has an internal
++  pattern generator.
++
++allOf:
++  - $ref: /schemas/media/video-interface-devices.yaml#
++
++properties:
++  compatible:
++    const: lontium,lt8918
++
++  reg:
++    maxItems: 1
++
++  reset-gpios:
++    description:
++      GPIO connected to the reset input of the chip. The reset input is
++      active low.
++    maxItems: 1
++
++  vio-supply:
++    description: I/O voltage supply.
++
++  vana-supply:
++    description: Analog voltage supply.
++
++  vdig-supply:
++    description: Digital core voltage supply.
++
++  port:
++    $ref: /schemas/graph.yaml#/$defs/port-base
++    additionalProperties: false
++    description: MIPI CSI-2 output.
++
++    properties:
++      endpoint:
++        $ref: /schemas/media/video-interfaces.yaml#
++        unevaluatedProperties: false
++
++        properties:
++          data-lanes:
++            items:
++              - const: 1
++              - const: 2
++
++          link-frequencies:
++            maxItems: 1
++            items:
++              enum: [ 104755200 ]
++
++        required:
++          - data-lanes
++          - link-frequencies
++
++required:
++  - compatible
++  - reg
++  - port
++
++unevaluatedProperties: false
++
++examples:
++  - |
++    i2c {
++        #address-cells = <1>;
++        #size-cells = <0>;
++
++        bridge@20 {
++            compatible = "lontium,lt8918";
++            reg = <0x20>;
++
++            port {
++                lt8918_out: endpoint {
++                    remote-endpoint = <&csiphy2_in>;
++                    data-lanes = <1 2>;
++                    link-frequencies = /bits/ 64 <104755200>;
++                };
++            };
++        };
++    };
++...
+diff --git a/Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml b/Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+new file mode 100644
+index 000000000..db9090f57
+--- /dev/null
++++ b/Documentation/devicetree/bindings/media/i2c/techpoint,pr2000.yaml
+@@ -0,0 +1,104 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/media/i2c/techpoint,pr2000.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Techpoint PR2000 AHD/CVBS video decoder
++
++maintainers:
++  - GT6 Port Maintainer <gt6-port@example.org>
++
++description:
++  The PR2000 decodes one analog video input, either analog HD (AHD 720p
++  at 25, 30 or 60 Hz, AHD 1080p at 25 or 30 Hz) or CVBS (NTSC, PAL,
++  PAL-60), and sends YUV 4:2:2 8-bit data on a MIPI CSI-2 D-PHY output.
++  The chip uses 2 data lanes for CVBS and AHD 720p, and 4 data lanes for
++  AHD 1080p.
++
++allOf:
++  - $ref: /schemas/media/video-interface-devices.yaml#
++
++properties:
++  compatible:
++    const: techpoint,pr2000
++
++  reg:
++    maxItems: 1
++
++  reset-gpios:
++    description:
++      GPIO connected to the reset input of the chip. The reset input is
++      active low.
++    maxItems: 1
++
++  vio-supply:
++    description: I/O voltage supply.
++
++  vana-supply:
++    description: Analog voltage supply.
++
++  vdig-supply:
++    description: Digital core voltage supply.
++
++  port:
++    $ref: /schemas/graph.yaml#/$defs/port-base
++    additionalProperties: false
++    description: MIPI CSI-2 output.
++
++    properties:
++      endpoint:
++        $ref: /schemas/media/video-interfaces.yaml#
++        unevaluatedProperties: false
++
++        properties:
++          data-lanes:
++            oneOf:
++              - items:
++                  - const: 1
++                  - const: 2
++              - items:
++                  - const: 1
++                  - const: 2
++                  - const: 3
++                  - const: 4
++
++          link-frequencies:
++            maxItems: 1
++            items:
++              enum: [ 297000000 ]
++
++        required:
++          - data-lanes
++          - link-frequencies
++
++required:
++  - compatible
++  - reg
++  - port
++
++unevaluatedProperties: false
++
++examples:
++  - |
++    #include <dt-bindings/gpio/gpio.h>
++
++    i2c {
++        #address-cells = <1>;
++        #size-cells = <0>;
++
++        video-decoder@5c {
++            compatible = "techpoint,pr2000";
++            reg = <0x5c>;
++            reset-gpios = <&tlmm 115 GPIO_ACTIVE_LOW>;
++
++            port {
++                pr2000_out: endpoint {
++                    remote-endpoint = <&csiphy1_in>;
++                    data-lanes = <1 2 3 4>;
++                    link-frequencies = /bits/ 64 <297000000>;
++                };
++            };
++        };
++    };
++...
+diff --git a/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi b/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi
+new file mode 100644
+index 000000000..374df3f2a
+--- /dev/null
++++ b/arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi
+@@ -0,0 +1,92 @@
++// SPDX-License-Identifier: BSD-3-Clause
++/*
++ * GT6-CAR head unit (SM6125): camera inputs PR2000 and LT8918.
++ *
++ * Include this file from the board .dts after sm6125.dtsi.
++ *
++ * The vendor camera stack (boot argument CameraConfig=0) uses:
++ *  - PR2000 AHD/CVBS decoder: I2C address 0x5c on CCI master 1
++ *    (vendor node qcom,camera@1), CSIPHY 1, reset on TLMM 115.
++ *  - LT8918 BT601 to CSI-2 bridge: I2C address 0x20 on CCI master 0
++ *    (vendor node qcom,camera@2), CSIPHY 2.
++ *
++ * MISSING: sm6125.dtsi has no CCI node (vendor qcom,cci@5c0c000) and no
++ * CAMSS node (vendor CSIPHY 0x1628000/0x1629000/0x162a000, CSID
++ * 0x5c30000, ISPIF 0x5c31000, VFE 0x5c10000/0x5c14000). Until these
++ * nodes exist, the two devices are in disabled placeholder buses. Move
++ * each device node to the CCI I2C bus of its CCI master and connect its
++ * endpoint to the CSIPHY port of CAMSS when the SoC nodes are available.
++ */
++
++#include <dt-bindings/gpio/gpio.h>
++
++/ {
++	/* Placeholder for CCI master 1 (missing node: cci i2c-bus@1) */
++	i2c-cci-master1 {
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "disabled";
++
++		pr2000: video-decoder@5c {
++			compatible = "techpoint,pr2000";
++			reg = <0x5c>;
++			/* Vendor: pr2000-reset-gpio = <&tlmm 115 1> */
++			reset-gpios = <&tlmm 115 GPIO_ACTIVE_LOW>;
++			pinctrl-0 = <&gt6_pr2000_reset_default>;
++			pinctrl-names = "default";
++			status = "disabled";
++
++			port {
++				/*
++				 * Missing: remote-endpoint to the CAMSS CSIPHY 1
++				 * port. Vendor AIS configuration: 4 lanes,
++				 * lane assignment 0x4320.
++				 */
++				pr2000_out: endpoint {
++					data-lanes = <1 2 3 4>;
++					link-frequencies = /bits/ 64 <297000000>;
++				};
++			};
++		};
++	};
++
++	/* Placeholder for CCI master 0 (missing node: cci i2c-bus@0) */
++	i2c-cci-master0 {
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "disabled";
++
++		/*
++		 * The vendor reset line of this chip (camera2-reset-gpio,
++		 * TLMM 48) belongs to the zxw_io node in gt6-zxw-io.dtsi, so
++		 * this node has no reset-gpios property.
++		 */
++		lt8918: bridge@20 {
++			compatible = "lontium,lt8918";
++			reg = <0x20>;
++			status = "disabled";
++
++			port {
++				/*
++				 * Missing: remote-endpoint to the CAMSS CSIPHY 2
++				 * port. Vendor AIS configuration: 2 lanes,
++				 * lane assignment 0x20.
++				 */
++				lt8918_out: endpoint {
++					data-lanes = <1 2>;
++					link-frequencies = /bits/ 64 <104755200>;
++				};
++			};
++		};
++	};
++};
++
++&tlmm {
++	/* Vendor: cam_sensor_pr2000_active */
++	gt6_pr2000_reset_default: gt6-pr2000-reset-default-state {
++		pins = "gpio115";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++};
+diff --git a/drivers/media/i2c/Kconfig b/drivers/media/i2c/Kconfig
+index cdd7ba5da..1057ae775 100644
+--- a/drivers/media/i2c/Kconfig
++++ b/drivers/media/i2c/Kconfig
+@@ -1235,6 +1235,22 @@ config VIDEO_KS0127
+ 	  To compile this driver as a module, choose M here: the
+ 	  module will be called ks0127.
+ 
++config VIDEO_LT8918
++	tristate "Lontium LT8918 BT601 to MIPI CSI-2 bridge"
++	depends on VIDEO_DEV && PM && I2C
++	depends on GPIOLIB
++	select MEDIA_CONTROLLER
++	select VIDEO_V4L2_SUBDEV_API
++	select V4L2_FWNODE
++	select V4L2_CCI_I2C
++	help
++	  Support for the Lontium LT8918 bridge, which converts a BT601
++	  parallel video input to a MIPI CSI-2 output. Only the 800x480
++	  input timing of the GT6-CAR vendor software is supported.
++
++	  To compile this driver as a module, choose M here: the
++	  module will be called lt8918.
++
+ config VIDEO_MAX9286
+ 	tristate "Maxim MAX9286 GMSL deserializer support"
+ 	depends on I2C && I2C_MUX
+@@ -1258,6 +1274,22 @@ config VIDEO_ML86V7667
+ 	  To compile this driver as a module, choose M here: the
+ 	  module will be called ml86v7667.
+ 
++config VIDEO_PR2000
++	tristate "Techpoint PR2000 AHD/CVBS video decoder"
++	depends on VIDEO_DEV && PM && I2C
++	depends on GPIOLIB
++	select MEDIA_CONTROLLER
++	select VIDEO_V4L2_SUBDEV_API
++	select V4L2_FWNODE
++	select V4L2_CCI_I2C
++	help
++	  Support for the Techpoint PR2000 video decoder, which converts
++	  an AHD (720p, 1080p) or CVBS (NTSC, PAL, PAL-60) input to a
++	  MIPI CSI-2 output.
++
++	  To compile this driver as a module, choose M here: the
++	  module will be called pr2000.
++
+ config VIDEO_SAA7110
+ 	tristate "Philips SAA7110 video decoder"
+ 	depends on VIDEO_DEV && I2C
+diff --git a/drivers/media/i2c/Makefile b/drivers/media/i2c/Makefile
+index 57cdd8dc9..2593f03bd 100644
+--- a/drivers/media/i2c/Makefile
++++ b/drivers/media/i2c/Makefile
+@@ -66,6 +66,7 @@ obj-$(CONFIG_VIDEO_KS0127) += ks0127.o
+ obj-$(CONFIG_VIDEO_LM3560) += lm3560.o
+ obj-$(CONFIG_VIDEO_LM3646) += lm3646.o
+ obj-$(CONFIG_VIDEO_LT6911UXE) += lt6911uxe.o
++obj-$(CONFIG_VIDEO_LT8918) += lt8918.o
+ obj-$(CONFIG_VIDEO_M52790) += m52790.o
+ obj-$(CONFIG_VIDEO_MAX9271_LIB) += max9271.o
+ obj-$(CONFIG_VIDEO_MAX9286) += max9286.o
+@@ -120,6 +121,7 @@ obj-$(CONFIG_VIDEO_OV9282) += ov9282.o
+ obj-$(CONFIG_VIDEO_OV9640) += ov9640.o
+ obj-$(CONFIG_VIDEO_OV9650) += ov9650.o
+ obj-$(CONFIG_VIDEO_OV9734) += ov9734.o
++obj-$(CONFIG_VIDEO_PR2000) += pr2000.o
+ obj-$(CONFIG_VIDEO_RDACM20) += rdacm20.o
+ obj-$(CONFIG_VIDEO_RDACM21) += rdacm21.o
+ obj-$(CONFIG_VIDEO_RJ54N1) += rj54n1cb0c.o
+diff --git a/drivers/media/i2c/lt8918.c b/drivers/media/i2c/lt8918.c
+new file mode 100644
+index 000000000..0ae7c7e80
+--- /dev/null
++++ b/drivers/media/i2c/lt8918.c
+@@ -0,0 +1,1164 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Lontium LT8918(L) BT601 parallel to MIPI CSI-2 bridge.
++ *
++ * The register programming is a copy of the vendor software of the GT6-CAR
++ * head unit (QCM6125): the "zxw_lt8918" kernel glue (kernel 4.14,
++ * vmlinux54.elf, vdInit_LT8918L_State() and its helpers) and the
++ * libais_lt8918.so camera backend. The meaning of most registers is not
++ * known. The sequences are generated from the reverse-engineering data,
++ * see design_trace.tsv. Addresses in comments are vmlinux54.elf addresses,
++ * "AIS" refers to lib64/libais_lt8918.so, "step N" is a row of
++ * kernel/lt8918/spec_registers.tsv.
++ *
++ * Only the default input timing of the vendor kernel (800x480) is
++ * supported. The parallel source is not modelled; the subdev has a single
++ * CSI-2 source pad.
++ */
++
++#include <linux/delay.h>
++#include <linux/gpio/consumer.h>
++#include <linux/i2c.h>
++#include <linux/mod_devicetable.h>
++#include <linux/module.h>
++#include <linux/mutex.h>
++#include <linux/pm_runtime.h>
++#include <linux/regmap.h>
++#include <linux/regulator/consumer.h>
++
++#include <media/v4l2-cci.h>
++#include <media/v4l2-ctrls.h>
++#include <media/v4l2-device.h>
++#include <media/v4l2-fwnode.h>
++#include <media/v4l2-subdev.h>
++
++#define LT8918_REG_BANK			CCI_REG8(0xff)
++#define LT8918_REG_CHIP_ID		CCI_REG16(0x00)	/* bank 0x60 */
++#define LT8918_CHIP_ID			0x1603
++
++/* Clock meter result registers, bank 0x80 */
++#define LT8918_CLK_METER_0		0x30
++#define LT8918_CLK_METER_1		0x31
++#define LT8918_CLK_METER_2		0x32
++
++/* lt8918_probe_setting.delay (D 0xffffff800a14ce14) */
++#define LT8918_PROBE_DELAY_MS		60
++
++/* AIS lt8918_sensor_config_resolution: 800x480, 26188800 Hz, 2 lanes */
++#define LT8918_WIDTH			800
++#define LT8918_HEIGHT			480
++#define LT8918_PIXEL_RATE		26188800ULL
++#define LT8918_NUM_LANES		2
++/* pixel_rate * 16 / (2 * lanes) */
++#define LT8918_LINK_FREQ		104755200ULL
++
++enum lt8918_op_type {
++	LT8918_OP_WRITE,
++	LT8918_OP_DELAY,
++	LT8918_OP_READ,
++	LT8918_OP_CALC,
++};
++
++struct lt8918_op {
++	u8 type;
++	u8 reg;
++	u8 val;		/* value, delay in ms or spec step of a computed value */
++};
++
++#define LT8918_W(_reg, _val)	{ LT8918_OP_WRITE, _reg, _val }
++#define LT8918_D(_ms)		{ LT8918_OP_DELAY, 0, _ms }
++#define LT8918_R(_reg)		{ LT8918_OP_READ, _reg, 0 }
++#define LT8918_C(_reg, _step)	{ LT8918_OP_CALC, _reg, _step }
++
++struct lt8918_reg {
++	u8 reg;
++	u8 val;
++};
++
++/*
++ * lt8918_probe_setting (msm_sensor_match_id)
++ * kernel/lt8918/spec_registers.tsv steps 1-2
++ */
++static const struct lt8918_op lt8918_seq_probe[] = {
++	LT8918_W(0xff, 0x60),	/* step 1 bank */
++	LT8918_W(0xee, 0x01),	/* step 2 */
++};
++
++/*
++ * vdInit_LT8918L_State: inlined vdLT8918L_I2c_Enable
++ * kernel/lt8918/spec_registers.tsv steps 6-8
++ */
++static const struct lt8918_op lt8918_seq_i2c_enable[] = {
++	LT8918_D(10),		/* step 6 */
++	LT8918_W(0xff, 0x60),	/* step 7 bank */
++	LT8918_W(0xee, 0x01),	/* step 8 */
++};
++
++/*
++ * vdLT8918L_CheckID
++ * kernel/lt8918/spec_registers.tsv steps 10-13
++ */
++static const struct lt8918_op lt8918_seq_check_id[] = {
++	LT8918_D(10),		/* step 10 */
++	LT8918_W(0xff, 0x60),	/* step 11 bank */
++	LT8918_R(0x00),		/* step 12 */
++	LT8918_R(0x01),		/* step 13 */
++};
++
++/*
++ * vdInit_LT8918L_State: delay after a good chip ID
++ * kernel/lt8918/spec_registers.tsv steps 9
++ */
++static const struct lt8918_op lt8918_seq_post_id[] = {
++	LT8918_D(5),		/* step 9 */
++};
++
++/*
++ * vdLT8918L_MLRX_Init
++ * kernel/lt8918/spec_registers.tsv steps 14-23
++ */
++static const struct lt8918_op lt8918_seq_mlrx[] = {
++	LT8918_D(10),		/* step 14 */
++	LT8918_W(0xff, 0x70),	/* step 15 bank */
++	LT8918_W(0x01, 0x80),	/* step 16 */
++	LT8918_W(0x03, 0x48),	/* step 17 */
++	LT8918_W(0x04, 0xa2),	/* step 18 */
++	LT8918_W(0x0c, 0x80),	/* step 19 */
++	LT8918_W(0x13, 0x80),	/* step 20 */
++	LT8918_W(0x18, 0x50),	/* step 21 */
++	LT8918_W(0x38, 0xb0),	/* step 22 */
++	LT8918_W(0x1c, 0x41),	/* step 23 */
++};
++
++/*
++ * vdLT8918L_Input_Config (BT601)
++ * kernel/lt8918/spec_registers.tsv steps 24-42
++ */
++static const struct lt8918_op lt8918_seq_input[] = {
++	LT8918_D(5),		/* step 24 */
++	LT8918_D(10),		/* step 25 */
++	LT8918_W(0xff, 0x80),	/* step 26 bank */
++	LT8918_W(0x02, 0x00),	/* step 27 */
++	LT8918_D(100),		/* step 28 */
++	LT8918_D(10),		/* step 29 */
++	LT8918_W(0xff, 0x80),	/* step 30 bank */
++	LT8918_W(0x33, 0x2d),	/* step 31 */
++	LT8918_D(10),		/* step 32 */
++	LT8918_W(0xff, 0x80),	/* step 33 bank */
++	LT8918_W(0x03, 0x30),	/* step 34 */
++	LT8918_C(0x16, 35),	/* step 35: (hs+hbp)/256 (default 0x00) */
++	LT8918_C(0x17, 36),	/* step 36: (hs+hbp)&0xff (default 0x07) */
++	LT8918_C(0x18, 37),	/* step 37: (vs+vbp)/256 (default 0x00) */
++	LT8918_C(0x19, 38),	/* step 38: (vs+vbp)&0xff (default 0x10) */
++	LT8918_C(0x1a, 39),	/* step 39: hact/256 (default 0x03) */
++	LT8918_C(0x1b, 40),	/* step 40: hact&0xff (default 0x20) */
++	LT8918_C(0x1c, 41),	/* step 41: vact/256 (default 0x01) */
++	LT8918_C(0x1d, 42),	/* step 42: vact&0xff (default 0xe0) */
++};
++
++/*
++ * vdLT8918L_Normal_Mode: inlined RX reset and TX DPHY logic reset
++ * kernel/lt8918/spec_registers.tsv steps 43-52
++ */
++static const struct lt8918_op lt8918_seq_normal_resets[] = {
++	LT8918_D(10),		/* step 43 */
++	LT8918_W(0xff, 0x60),	/* step 44 bank */
++	LT8918_W(0x10, 0x00),	/* step 45 */
++	LT8918_D(5),		/* step 46 */
++	LT8918_W(0x10, 0xff),	/* step 47 */
++	LT8918_D(10),		/* step 48 */
++	LT8918_W(0xff, 0x60),	/* step 49 bank */
++	LT8918_W(0x0d, 0x00),	/* step 50 */
++	LT8918_D(5),		/* step 51 */
++	LT8918_W(0x0d, 0xff),	/* step 52 */
++};
++
++/*
++ * vdLT8918L_Video_check
++ * kernel/lt8918/spec_registers.tsv steps 53-91
++ */
++static const struct lt8918_op lt8918_seq_video_check[] = {
++	LT8918_D(10),		/* step 53 */
++	LT8918_W(0xff, 0x80),	/* step 54 bank */
++	LT8918_W(0x38, 0x12),	/* step 55 */
++	LT8918_W(0x33, 0x0c),	/* step 56 */
++	LT8918_D(100),		/* step 57 */
++	LT8918_R(0x30),		/* step 58 */
++	LT8918_R(0x31),		/* step 59 */
++	LT8918_R(0x32),		/* step 60 */
++	LT8918_W(0x33, 0x2d),	/* step 61 */
++	LT8918_D(100),		/* step 62 */
++	LT8918_R(0x30),		/* step 63 */
++	LT8918_R(0x31),		/* step 64 */
++	LT8918_R(0x32),		/* step 65 */
++	LT8918_D(10),		/* step 66 */
++	LT8918_W(0xff, 0x80),	/* step 67 bank */
++	LT8918_R(0x42),		/* step 68 */
++	LT8918_R(0x4e),		/* step 69 */
++	LT8918_R(0x4f),		/* step 70 */
++	LT8918_R(0x4c),		/* step 71 */
++	LT8918_R(0x4d),		/* step 72 */
++	LT8918_D(10),		/* step 73 */
++	LT8918_W(0xff, 0x80),	/* step 74 bank */
++	LT8918_R(0x52),		/* step 75 */
++	LT8918_R(0x53),		/* step 76 */
++	LT8918_R(0x50),		/* step 77 */
++	LT8918_R(0x51),		/* step 78 */
++	LT8918_D(10),		/* step 79 */
++	LT8918_W(0xff, 0x80),	/* step 80 bank */
++	LT8918_R(0x44),		/* step 81 */
++	LT8918_R(0x45),		/* step 82 */
++	LT8918_R(0x48),		/* step 83 */
++	LT8918_R(0x49),		/* step 84 */
++	LT8918_D(10),		/* step 85 */
++	LT8918_W(0xff, 0x80),	/* step 86 bank */
++	LT8918_R(0x4a),		/* step 87 */
++	LT8918_R(0x4b),		/* step 88 */
++	LT8918_R(0x43),		/* step 89 */
++	LT8918_R(0x46),		/* step 90 */
++	LT8918_R(0x47),		/* step 91 */
++};
++
++/*
++ * vdLT8918L_TxPll_Output_Config
++ * kernel/lt8918/spec_registers.tsv steps 92-111
++ */
++static const struct lt8918_op lt8918_seq_txpll[] = {
++	LT8918_D(10),		/* step 92 */
++	LT8918_W(0xff, 0x80),	/* step 93 bank */
++	LT8918_W(0x38, 0x16),	/* step 94 */
++	LT8918_C(0x33, 95),	/* step 95: 0x10 if FlagNormalMode else 0x0c */
++	LT8918_D(30),		/* step 96 */
++	LT8918_D(10),		/* step 97 */
++	LT8918_W(0xff, 0x80),	/* step 98 bank */
++	LT8918_R(0x30),		/* step 99 */
++	LT8918_R(0x31),		/* step 100 */
++	LT8918_R(0x32),		/* step 101 */
++	LT8918_D(10),		/* step 102 */
++	LT8918_W(0xff, 0x70),	/* step 103 bank */
++	LT8918_W(0x30, 0x00),	/* step 104 */
++	LT8918_W(0x31, 0x2c),	/* step 105 */
++	LT8918_C(0x33, 106),	/* step 106: ((ByteClk<<4)/25)-2 */
++	LT8918_W(0x34, 0x02),	/* step 107 */
++	LT8918_W(0x24, 0x44),	/* step 108 */
++	LT8918_W(0x23, 0x2f),	/* step 109 */
++	LT8918_W(0x23, 0xaf),	/* step 110 */
++	LT8918_W(0x23, 0x9f),	/* step 111 */
++};
++
++/*
++ * vdLT8918L_TxDPhy_Config
++ * kernel/lt8918/spec_registers.tsv steps 112-131
++ */
++static const struct lt8918_op lt8918_seq_txdphy[] = {
++	LT8918_D(10),		/* step 112 */
++	LT8918_W(0xff, 0x80),	/* step 113 bank */
++	LT8918_W(0x33, 0x09),	/* step 114 */
++	LT8918_D(30),		/* step 115 */
++	LT8918_D(10),		/* step 116 */
++	LT8918_W(0xff, 0x80),	/* step 117 bank */
++	LT8918_R(0x30),		/* step 118 */
++	LT8918_R(0x31),		/* step 119 */
++	LT8918_R(0x32),		/* step 120 */
++	LT8918_D(10),		/* step 121 */
++	LT8918_W(0xff, 0x83),	/* step 122 bank */
++	LT8918_W(0x40, 0x00),	/* step 123 */
++	LT8918_C(0x41, 124),	/* step 124: B/12+8 */
++	LT8918_C(0x42, 125),	/* step 125: B/12+1 */
++	LT8918_C(0x43, 126),	/* step 126: B/25 */
++	LT8918_C(0x44, 127),	/* step 127: B/5 */
++	LT8918_C(0x46, 128),	/* step 128: B/20+1 */
++	LT8918_C(0x47, 129),	/* step 129: B/18+2 */
++	LT8918_C(0x48, 130),	/* step 130: B/10+8 */
++	LT8918_C(0x4a, 131),	/* step 131: B/6+(B/18+2)+(B/20+1)+1 */
++};
++
++/*
++ * vdLT8918L_TxPrtcl_Config
++ * kernel/lt8918/spec_registers.tsv steps 132-148
++ */
++static const struct lt8918_op lt8918_seq_txprtcl[] = {
++	LT8918_D(10),		/* step 132 */
++	LT8918_W(0xff, 0x83),	/* step 133 bank */
++	LT8918_C(0x12, 134),	/* step 134: rd_dly>>8 (byte 1 of u16 */
++	LT8918_C(0x13, 135),	/* step 135: rd_dly&0xff (default 0x28) */
++	LT8918_C(0x16, 136),	/* step 136: vact/256 (default 0x01) */
++	LT8918_C(0x17, 137),	/* step 137: vact&0xff (default 0xe0) */
++	LT8918_W(0x19, 0x01),	/* step 138 */
++	LT8918_W(0x1a, 0x01),	/* step 139 */
++	LT8918_W(0x1b, 0x01),	/* step 140 */
++	LT8918_C(0x1c, 141),	/* step 141: hact/256 (default 0x03) */
++	LT8918_C(0x1d, 142),	/* step 142: hact&0xff (default 0x20) */
++	LT8918_W(0x10, 0x58),	/* step 143 */
++	LT8918_W(0x1f, 0x04),	/* step 144 */
++	LT8918_W(0x11, 0x2c),	/* step 145 */
++	LT8918_C(0x14, 146),	/* step 146: vs+vbp-1 (default 15) */
++	LT8918_W(0x15, 0x01),	/* step 147 */
++	LT8918_W(0x18, 0x00),	/* step 148 */
++};
++
++/*
++ * vdLT8918L_DesscPll_Init
++ * kernel/lt8918/spec_registers.tsv steps 149-161
++ */
++static const struct lt8918_op lt8918_seq_dessc[] = {
++	LT8918_D(10),		/* step 149 */
++	LT8918_W(0xff, 0x70),	/* step 150 bank */
++	LT8918_W(0x38, 0x00),	/* step 151 */
++	LT8918_D(10),		/* step 152 */
++	LT8918_W(0xff, 0x80),	/* step 153 bank */
++	LT8918_W(0xa1, 0x00),	/* step 154 */
++	LT8918_W(0xa5, 0xea),	/* step 155 */
++	LT8918_W(0xa9, 0x91),	/* step 156 */
++	LT8918_W(0xaa, 0x47),	/* step 157 */
++	LT8918_W(0xab, 0xae),	/* step 158 */
++	LT8918_W(0xac, 0x14),	/* step 159 */
++	LT8918_W(0xad, 0x00),	/* step 160 */
++	LT8918_W(0xad, 0x02),	/* step 161 */
++};
++
++/*
++ * vdLT8918L_PtnData_Config
++ * kernel/lt8918/spec_registers.tsv steps 162-180
++ */
++static const struct lt8918_op lt8918_seq_ptn[] = {
++	LT8918_D(10),		/* step 162 */
++	LT8918_W(0xff, 0x80),	/* step 163 bank */
++	LT8918_W(0xbe, 0xc0),	/* step 164 */
++	LT8918_W(0xbf, 0x02),	/* step 165 */
++	LT8918_W(0xc0, 0xff),	/* step 166 */
++	LT8918_W(0xc1, 0x00),	/* step 167 */
++	LT8918_C(0xc2, 168),	/* step 168: hs+hbp (default 7) */
++	LT8918_C(0xc3, 169),	/* step 169: vs+vbp (default 16) */
++	LT8918_C(0xc4, 170),	/* step 170: hact/256 (default 0x03) */
++	LT8918_C(0xc5, 171),	/* step 171: hact&0xff (default 0x20) */
++	LT8918_C(0xc6, 172),	/* step 172: vact/256 (default 0x01) */
++	LT8918_C(0xc7, 173),	/* step 173: vact&0xff (default 0xe0) */
++	LT8918_C(0xc8, 174),	/* step 174: htotal/256 (default 0x03) */
++	LT8918_C(0xc9, 175),	/* step 175: htotal&0xff (default 0x3b) */
++	LT8918_C(0xca, 176),	/* step 176: vtotal/256 (default 0x01) */
++	LT8918_C(0xcb, 177),	/* step 177: vtotal&0xff (default 0xf6) */
++	LT8918_W(0xcc, 0x00),	/* step 178 */
++	LT8918_C(0xcd, 179),	/* step 179: hs (default 4) */
++	LT8918_C(0xce, 180),	/* step 180: vs (default 8) */
++};
++
++/*
++ * vdLT8918L_Pattern_Mode: inlined TX DPHY logic reset
++ * kernel/lt8918/spec_registers.tsv steps 181-185
++ */
++static const struct lt8918_op lt8918_seq_pattern_reset[] = {
++	LT8918_D(10),		/* step 181 */
++	LT8918_W(0xff, 0x60),	/* step 182 bank */
++	LT8918_W(0x0d, 0x00),	/* step 183 */
++	LT8918_D(5),		/* step 184 */
++	LT8918_W(0x0d, 0xff),	/* step 185 */
++};
++
++/*
++ * AIS lt8918 detect_probe_write: vendor/ais_camera/register_tables.tsv lines 1819-1820,
++ * lib64/libais_lt8918.so VA 0x1b9a8..0x1b9b0.
++ */
++static const struct lt8918_reg lt8918_ais_detect_regs[] = {
++	{ 0xff, 0x60 }, { 0xee, 0x01 },
++};
++
++/*
++ * AIS lt8918 init_setting_part1: vendor/ais_camera/register_tables.tsv lines 1821-1821,
++ * lib64/libais_lt8918.so VA 0x1b9b8..0x1b9b8.
++ */
++static const struct lt8918_reg lt8918_ais_init1_regs[] = {
++	{ 0xff, 0x60 },
++};
++
++/*
++ * AIS lt8918 init_setting_part2: vendor/ais_camera/register_tables.tsv lines 1822-1822,
++ * lib64/libais_lt8918.so VA 0x1b9c0..0x1b9c0.
++ */
++static const struct lt8918_reg lt8918_ais_init2_regs[] = {
++	{ 0xff, 0x60 },
++};
++
++/*
++ * AIS lt8918 start_stream: vendor/ais_camera/register_tables.tsv lines 1823-1823,
++ * lib64/libais_lt8918.so VA 0x1b9c8..0x1b9c8.
++ */
++static const struct lt8918_reg lt8918_ais_start_regs[] = {
++	{ 0xff, 0x60 },
++};
++
++/*
++ * AIS lt8918 stop_stream: vendor/ais_camera/register_tables.tsv lines 1824-1824,
++ * lib64/libais_lt8918.so VA 0x1b9d0..0x1b9d0.
++ */
++static const struct lt8918_reg lt8918_ais_stop_regs[] = {
++	{ 0xff, 0x60 },
++};
++
++/* Default video timing of the vendor kernel: "timing" (D 0xffffff800a14d0f8) */
++struct lt8918_timing {
++	u16 hfp, hs, hbp, hact, htotal;
++	u16 vfp, vs, vbp, vact, vtotal;
++};
++
++static const struct lt8918_timing lt8918_timing_800x480 = {
++	.hfp = 20, .hs = 4, .hbp = 3, .hact = 800, .htotal = 827,
++	.vfp = 6, .vs = 8, .vbp = 8, .vact = 480, .vtotal = 502,
++};
++
++/* rd_dly (D 0xffffff800a14d120) */
++#define LT8918_RD_DLY			0x0228
++
++static const s64 lt8918_link_freqs[] = {
++	LT8918_LINK_FREQ,
++};
++
++static const char * const lt8918_test_pattern_menu[] = {
++	"Disabled",
++	"Internal Pattern",
++};
++
++/* Supply names of the vendor qcom,camera@2 node (cam_vio, cam_vana, cam_vdig) */
++static const char * const lt8918_supply_names[] = {
++	"vio",
++	"vana",
++	"vdig",
++};
++
++struct lt8918 {
++	struct device *dev;
++	struct regmap *regmap;
++	struct v4l2_subdev sd;
++	struct media_pad pad;
++	struct v4l2_ctrl_handler ctrls;
++	struct v4l2_ctrl *test_pattern;
++	struct gpio_desc *reset;
++	struct regulator_bulk_data supplies[ARRAY_SIZE(lt8918_supply_names)];
++
++	/* Protects the fields below, the controls and the subdev state */
++	struct mutex lock;
++	bool streaming;
++	u8 rd[256];		/* last value read per register */
++	u32 clk;		/* last clock meter result */
++	u32 clk_prev;		/* clock meter result before clk */
++	bool input_valid;	/* result of the last video check */
++};
++
++static inline struct lt8918 *to_lt8918(struct v4l2_subdev *sd)
++{
++	return container_of(sd, struct lt8918, sd);
++}
++
++/* Computed register values, one case per spec step */
++static int lt8918_calc(struct lt8918 *lt, u8 step)
++{
++	const struct lt8918_timing *t = &lt8918_timing_800x480;
++	bool pattern = lt->test_pattern->val;
++	u8 b, byte_clk;
++
++	/* (clock meter / 1000) as u8: TxPll and TxDPhy */
++	b = lt->clk / 1000;
++	byte_clk = b + 5;
++
++	switch (step) {
++	/* vdLT8918L_Input_Config */
++	case 35:
++		return (t->hs + t->hbp) >> 8;
++	case 36:
++		return (t->hs + t->hbp) & 0xff;
++	case 37:
++		return (t->vs + t->vbp) >> 8;
++	case 38:
++		return (t->vs + t->vbp) & 0xff;
++	case 39:
++		return t->hact >> 8;
++	case 40:
++		return t->hact & 0xff;
++	case 41:
++		return t->vact >> 8;
++	case 42:
++		return t->vact & 0xff;
++	/* vdLT8918L_TxPll_Output_Config */
++	case 95:
++		return pattern ? 0x10 : 0x0c;
++	case 106:
++		return (u8)(byte_clk * 16 / 25 - 2);
++	/* vdLT8918L_TxDPhy_Config */
++	case 124:
++		return (u8)(b / 12 + 8);
++	case 125:
++		return (u8)(b / 12 + 1);
++	case 126:
++		return b / 25;
++	case 127:
++		return b / 5;
++	case 128:
++		return (u8)(b / 20 + 1);
++	case 129:
++		return (u8)(b / 18 + 2);
++	case 130:
++		return (u8)(b / 10 + 8);
++	case 131:
++		return (u8)(b / 6 + (b / 18 + 2) + (b / 20 + 1) + 1);
++	/* vdLT8918L_TxPrtcl_Config */
++	case 134:
++		return LT8918_RD_DLY >> 8;
++	case 135:
++		return LT8918_RD_DLY & 0xff;
++	case 136:
++		return t->vact >> 8;
++	case 137:
++		return t->vact & 0xff;
++	case 141:
++		return t->hact >> 8;
++	case 142:
++		return t->hact & 0xff;
++	case 146:
++		return (u8)(t->vs + t->vbp - 1);
++	/* vdLT8918L_PtnData_Config */
++	case 168:
++		return (u8)(t->hs + t->hbp);
++	case 169:
++		return (u8)(t->vs + t->vbp);
++	case 170:
++		return t->hact >> 8;
++	case 171:
++		return t->hact & 0xff;
++	case 172:
++		return t->vact >> 8;
++	case 173:
++		return t->vact & 0xff;
++	case 174:
++		return t->htotal >> 8;
++	case 175:
++		return t->htotal & 0xff;
++	case 176:
++		return t->vtotal >> 8;
++	case 177:
++		return t->vtotal & 0xff;
++	case 179:
++		return (u8)t->hs;
++	case 180:
++		return (u8)t->vs;
++	default:
++		dev_err(lt->dev, "no value for step %u\n", step);
++		return -EINVAL;
++	}
++}
++
++static int lt8918_run(struct lt8918 *lt, const struct lt8918_op *ops,
++		      unsigned int num)
++{
++	unsigned int i;
++	u64 val;
++	int ret;
++
++	for (i = 0; i < num; i++) {
++		const struct lt8918_op *op = &ops[i];
++
++		switch (op->type) {
++		case LT8918_OP_WRITE:
++			ret = cci_write(lt->regmap, CCI_REG8(op->reg), op->val,
++					NULL);
++			break;
++		case LT8918_OP_DELAY:
++			msleep(op->val);
++			ret = 0;
++			break;
++		case LT8918_OP_READ:
++			ret = cci_read(lt->regmap, CCI_REG8(op->reg), &val,
++				       NULL);
++			if (ret)
++				break;
++			lt->rd[op->reg] = val;
++			/* The third byte completes a clock meter result */
++			if (op->reg == LT8918_CLK_METER_2) {
++				lt->clk_prev = lt->clk;
++				lt->clk = (lt->rd[LT8918_CLK_METER_0] & 0x0f) << 16 |
++					  lt->rd[LT8918_CLK_METER_1] << 8 |
++					  lt->rd[LT8918_CLK_METER_2];
++			}
++			break;
++		case LT8918_OP_CALC:
++			ret = lt8918_calc(lt, op->val);
++			if (ret < 0)
++				break;
++			ret = cci_write(lt->regmap, CCI_REG8(op->reg), ret,
++					NULL);
++			break;
++		default:
++			ret = -EINVAL;
++			break;
++		}
++		if (ret)
++			return ret;
++	}
++
++	return 0;
++}
++
++static int lt8918_write_table(struct lt8918 *lt, const struct lt8918_reg *regs,
++			      unsigned int num)
++{
++	unsigned int i;
++	int ret = 0;
++
++	for (i = 0; i < num; i++)
++		cci_write(lt->regmap, CCI_REG8(regs[i].reg), regs[i].val, &ret);
++
++	return ret;
++}
++
++static u16 lt8918_rd12(struct lt8918 *lt, u8 hi, u8 lo)
++{
++	return (lt->rd[hi] & 0x0f) << 8 | lt->rd[lo];
++}
++
++/* Evaluate the values that vdLT8918L_Video_check() reads */
++static void lt8918_eval_video_check(struct lt8918 *lt)
++{
++	const struct lt8918_timing *t = &lt8918_timing_800x480;
++	u16 hact = lt8918_rd12(lt, 0x52, 0x53);
++	u16 vact = lt8918_rd12(lt, 0x50, 0x51);
++
++	dev_dbg(lt->dev,
++		"pclk %u dclk %u sync 0x%02x htotal %u vtotal %u hact %u vact %u hs %u hbp %u hfp %u vs %u vbp %u vfp %u\n",
++		lt->clk_prev, lt->clk, lt->rd[0x42],
++		lt8918_rd12(lt, 0x4e, 0x4f), lt8918_rd12(lt, 0x4c, 0x4d),
++		hact, vact, lt8918_rd12(lt, 0x44, 0x45),
++		lt8918_rd12(lt, 0x48, 0x49), lt8918_rd12(lt, 0x4a, 0x4b),
++		lt->rd[0x43], lt->rd[0x46], lt->rd[0x47]);
++
++	lt->input_valid = lt->clk_prev && hact && vact;
++	if (!lt->input_valid)
++		dev_warn(lt->dev, "no BT601 input detected\n");
++	else if (hact != t->hact || vact != t->vact)
++		dev_warn(lt->dev, "input is %ux%u, expected %ux%u\n",
++			 hact, vact, t->hact, t->vact);
++}
++
++/* vdInit_LT8918L_State() up to the chip ID check */
++static int lt8918_enable_i2c(struct lt8918 *lt)
++{
++	int ret;
++
++	ret = lt8918_run(lt, lt8918_seq_i2c_enable, ARRAY_SIZE(lt8918_seq_i2c_enable));
++	if (ret)
++		return ret;
++
++	ret = lt8918_run(lt, lt8918_seq_check_id, ARRAY_SIZE(lt8918_seq_check_id));
++	if (ret)
++		return ret;
++
++	if (lt->rd[0x00] != 0x16 || lt->rd[0x01] != 0x03) {
++		dev_err(lt->dev, "unexpected chip ID 0x%02x%02x\n",
++			lt->rd[0x00], lt->rd[0x01]);
++		return -ENODEV;
++	}
++
++	return lt8918_run(lt, lt8918_seq_post_id, ARRAY_SIZE(lt8918_seq_post_id));
++}
++
++/* vdLT8918L_Normal_Mode() up to and with vdLT8918L_Video_check() */
++static int lt8918_normal_input(struct lt8918 *lt)
++{
++	int ret;
++
++	ret = lt8918_run(lt, lt8918_seq_mlrx, ARRAY_SIZE(lt8918_seq_mlrx));
++	if (ret)
++		return ret;
++	ret = lt8918_run(lt, lt8918_seq_input, ARRAY_SIZE(lt8918_seq_input));
++	if (ret)
++		return ret;
++	ret = lt8918_run(lt, lt8918_seq_normal_resets, ARRAY_SIZE(lt8918_seq_normal_resets));
++	if (ret)
++		return ret;
++	ret = lt8918_run(lt, lt8918_seq_video_check, ARRAY_SIZE(lt8918_seq_video_check));
++	if (ret)
++		return ret;
++
++	lt8918_eval_video_check(lt);
++	return 0;
++}
++
++static int lt8918_start(struct lt8918 *lt)
++{
++	int ret;
++
++	ret = lt8918_enable_i2c(lt);
++	if (ret)
++		return ret;
++
++	if (!lt->test_pattern->val) {
++		/* vdLT8918L_Normal_Mode() */
++		ret = lt8918_normal_input(lt);
++		if (ret)
++			return ret;
++		ret = lt8918_run(lt, lt8918_seq_txpll, ARRAY_SIZE(lt8918_seq_txpll));
++		if (ret)
++			return ret;
++	} else {
++		/* vdLT8918L_Pattern_Mode() */
++		lt->input_valid = true;
++		ret = lt8918_run(lt, lt8918_seq_dessc, ARRAY_SIZE(lt8918_seq_dessc));
++		if (ret)
++			return ret;
++		ret = lt8918_run(lt, lt8918_seq_txpll, ARRAY_SIZE(lt8918_seq_txpll));
++		if (ret)
++			return ret;
++		ret = lt8918_run(lt, lt8918_seq_ptn, ARRAY_SIZE(lt8918_seq_ptn));
++		if (ret)
++			return ret;
++		ret = lt8918_run(lt, lt8918_seq_pattern_reset,
++				 ARRAY_SIZE(lt8918_seq_pattern_reset));
++		if (ret)
++			return ret;
++	}
++
++	ret = lt8918_run(lt, lt8918_seq_txdphy, ARRAY_SIZE(lt8918_seq_txdphy));
++	if (ret)
++		return ret;
++	ret = lt8918_run(lt, lt8918_seq_txprtcl, ARRAY_SIZE(lt8918_seq_txprtcl));
++	if (ret)
++		return ret;
++
++	/* AIS lt8918_sensor_init_setting, then lt8918_sensor_start_stream */
++	ret = lt8918_write_table(lt, lt8918_ais_init1_regs, ARRAY_SIZE(lt8918_ais_init1_regs));
++	if (ret)
++		return ret;
++	ret = lt8918_write_table(lt, lt8918_ais_init2_regs, ARRAY_SIZE(lt8918_ais_init2_regs));
++	if (ret)
++		return ret;
++	return lt8918_write_table(lt, lt8918_ais_start_regs, ARRAY_SIZE(lt8918_ais_start_regs));
++}
++
++static int lt8918_enable_streams(struct v4l2_subdev *sd,
++				 struct v4l2_subdev_state *state, u32 pad,
++				 u64 streams_mask)
++{
++	struct lt8918 *lt = to_lt8918(sd);
++	int ret;
++
++	ret = pm_runtime_resume_and_get(lt->dev);
++	if (ret)
++		return ret;
++
++	ret = lt8918_start(lt);
++	if (ret) {
++		dev_err(lt->dev, "failed to start streaming: %d\n", ret);
++		pm_runtime_put_autosuspend(lt->dev);
++		return ret;
++	}
++
++	lt->streaming = true;
++	return 0;
++}
++
++static int lt8918_disable_streams(struct v4l2_subdev *sd,
++				  struct v4l2_subdev_state *state, u32 pad,
++				  u64 streams_mask)
++{
++	struct lt8918 *lt = to_lt8918(sd);
++	int ret;
++
++	/* AIS lt8918_sensor_stop_stream: the only write is a bank select */
++	ret = lt8918_write_table(lt, lt8918_ais_stop_regs, ARRAY_SIZE(lt8918_ais_stop_regs));
++	if (ret)
++		dev_err(lt->dev, "failed to stop streaming: %d\n", ret);
++
++	lt->streaming = false;
++	pm_runtime_put_autosuspend(lt->dev);
++
++	return ret;
++}
++
++/*
++ * The vendor software has no lock detect register. The status comes from
++ * the video check: no pixel clock or no active size means no signal.
++ * While streaming, the result of the stream start is used.
++ */
++static int lt8918_g_input_status(struct v4l2_subdev *sd, u32 *status)
++{
++	struct lt8918 *lt = to_lt8918(sd);
++	int ret = 0;
++
++	mutex_lock(&lt->lock);
++	if (!lt->streaming) {
++		ret = pm_runtime_resume_and_get(lt->dev);
++		if (ret)
++			goto out;
++		ret = lt8918_enable_i2c(lt);
++		if (!ret)
++			ret = lt8918_normal_input(lt);
++		pm_runtime_put_autosuspend(lt->dev);
++	}
++	if (!ret)
++		*status = lt->input_valid ? 0 : V4L2_IN_ST_NO_SIGNAL;
++out:
++	mutex_unlock(&lt->lock);
++	return ret;
++}
++
++static void lt8918_fill_fmt(struct v4l2_mbus_framefmt *fmt)
++{
++	fmt->width = LT8918_WIDTH;
++	fmt->height = LT8918_HEIGHT;
++	fmt->code = MEDIA_BUS_FMT_UYVY8_1X16;
++	fmt->field = V4L2_FIELD_NONE;
++	fmt->colorspace = V4L2_COLORSPACE_SMPTE170M;
++	fmt->ycbcr_enc = V4L2_YCBCR_ENC_601;
++	fmt->quantization = V4L2_QUANTIZATION_LIM_RANGE;
++	fmt->xfer_func = V4L2_XFER_FUNC_709;
++}
++
++static int lt8918_enum_mbus_code(struct v4l2_subdev *sd,
++				 struct v4l2_subdev_state *state,
++				 struct v4l2_subdev_mbus_code_enum *code)
++{
++	if (code->index)
++		return -EINVAL;
++
++	code->code = MEDIA_BUS_FMT_UYVY8_1X16;
++	return 0;
++}
++
++static int lt8918_enum_frame_size(struct v4l2_subdev *sd,
++				  struct v4l2_subdev_state *state,
++				  struct v4l2_subdev_frame_size_enum *fse)
++{
++	if (fse->index || fse->code != MEDIA_BUS_FMT_UYVY8_1X16)
++		return -EINVAL;
++
++	fse->min_width = LT8918_WIDTH;
++	fse->max_width = LT8918_WIDTH;
++	fse->min_height = LT8918_HEIGHT;
++	fse->max_height = LT8918_HEIGHT;
++	return 0;
++}
++
++static int lt8918_set_fmt(struct v4l2_subdev *sd,
++			  struct v4l2_subdev_state *state,
++			  struct v4l2_subdev_format *format)
++{
++	lt8918_fill_fmt(&format->format);
++	*v4l2_subdev_state_get_format(state, 0) = format->format;
++	return 0;
++}
++
++static int lt8918_init_state(struct v4l2_subdev *sd,
++			     struct v4l2_subdev_state *state)
++{
++	lt8918_fill_fmt(v4l2_subdev_state_get_format(state, 0));
++	return 0;
++}
++
++static const struct v4l2_subdev_video_ops lt8918_video_ops = {
++	.s_stream = v4l2_subdev_s_stream_helper,
++	.g_input_status = lt8918_g_input_status,
++};
++
++static const struct v4l2_subdev_pad_ops lt8918_pad_ops = {
++	.enum_mbus_code = lt8918_enum_mbus_code,
++	.enum_frame_size = lt8918_enum_frame_size,
++	.get_fmt = v4l2_subdev_get_fmt,
++	.set_fmt = lt8918_set_fmt,
++	.enable_streams = lt8918_enable_streams,
++	.disable_streams = lt8918_disable_streams,
++};
++
++static const struct v4l2_subdev_ops lt8918_subdev_ops = {
++	.video = &lt8918_video_ops,
++	.pad = &lt8918_pad_ops,
++};
++
++static const struct v4l2_subdev_internal_ops lt8918_internal_ops = {
++	.init_state = lt8918_init_state,
++};
++
++static int lt8918_s_ctrl(struct v4l2_ctrl *ctrl)
++{
++	struct lt8918 *lt = container_of(ctrl->handler, struct lt8918, ctrls);
++
++	switch (ctrl->id) {
++	case V4L2_CID_TEST_PATTERN:
++		/* Applied at the next stream start, as FlagNormalMode */
++		return lt->streaming ? -EBUSY : 0;
++	default:
++		return -EINVAL;
++	}
++}
++
++static const struct v4l2_ctrl_ops lt8918_ctrl_ops = {
++	.s_ctrl = lt8918_s_ctrl,
++};
++
++static int lt8918_power_on(struct device *dev)
++{
++	struct v4l2_subdev *sd = dev_get_drvdata(dev);
++	struct lt8918 *lt = to_lt8918(sd);
++	int ret;
++
++	ret = regulator_bulk_enable(ARRAY_SIZE(lt->supplies), lt->supplies);
++	if (ret)
++		return ret;
++
++	if (lt->reset) {
++		/* reset_camera2() (0xffffff80088b57e0): assert, 100 ms, release, 100 ms */
++		gpiod_set_value_cansleep(lt->reset, 1);
++		msleep(100);
++		gpiod_set_value_cansleep(lt->reset, 0);
++		msleep(100);
++	}
++
++	return 0;
++}
++
++static int lt8918_power_off(struct device *dev)
++{
++	struct v4l2_subdev *sd = dev_get_drvdata(dev);
++	struct lt8918 *lt = to_lt8918(sd);
++
++	gpiod_set_value_cansleep(lt->reset, 1);
++	regulator_bulk_disable(ARRAY_SIZE(lt->supplies), lt->supplies);
++	return 0;
++}
++
++static int lt8918_parse_fwnode(struct lt8918 *lt)
++{
++	struct v4l2_fwnode_endpoint bus_cfg = {
++		.bus_type = V4L2_MBUS_CSI2_DPHY,
++	};
++	struct fwnode_handle *ep;
++	unsigned long freq_bitmap;
++	int ret;
++
++	ep = fwnode_graph_get_endpoint_by_id(dev_fwnode(lt->dev), 0, 0, 0);
++	if (!ep)
++		return dev_err_probe(lt->dev, -ENXIO, "endpoint node not found\n");
++
++	ret = v4l2_fwnode_endpoint_alloc_parse(ep, &bus_cfg);
++	fwnode_handle_put(ep);
++	if (ret)
++		return dev_err_probe(lt->dev, ret, "failed to parse endpoint\n");
++
++	if (bus_cfg.bus.mipi_csi2.num_data_lanes != LT8918_NUM_LANES) {
++		ret = dev_err_probe(lt->dev, -EINVAL,
++				    "%u data lanes not supported\n",
++				    bus_cfg.bus.mipi_csi2.num_data_lanes);
++		goto out;
++	}
++
++	ret = v4l2_link_freq_to_bitmap(lt->dev, bus_cfg.link_frequencies,
++				       bus_cfg.nr_of_link_frequencies,
++				       lt8918_link_freqs,
++				       ARRAY_SIZE(lt8918_link_freqs),
++				       &freq_bitmap);
++out:
++	v4l2_fwnode_endpoint_free(&bus_cfg);
++	return ret;
++}
++
++static int lt8918_init_controls(struct lt8918 *lt)
++{
++	struct v4l2_ctrl_handler *hdl = &lt->ctrls;
++	struct v4l2_ctrl *ctrl;
++	int ret;
++
++	ret = v4l2_ctrl_handler_init(hdl, 3);
++	if (ret)
++		return ret;
++
++	hdl->lock = &lt->lock;
++
++	ctrl = v4l2_ctrl_new_int_menu(hdl, NULL, V4L2_CID_LINK_FREQ,
++				      ARRAY_SIZE(lt8918_link_freqs) - 1, 0,
++				      lt8918_link_freqs);
++	if (ctrl)
++		ctrl->flags |= V4L2_CTRL_FLAG_READ_ONLY;
++
++	ctrl = v4l2_ctrl_new_std(hdl, NULL, V4L2_CID_PIXEL_RATE,
++				 LT8918_PIXEL_RATE, LT8918_PIXEL_RATE, 1,
++				 LT8918_PIXEL_RATE);
++	if (ctrl)
++		ctrl->flags |= V4L2_CTRL_FLAG_READ_ONLY;
++
++	lt->test_pattern =
++		v4l2_ctrl_new_std_menu_items(hdl, &lt8918_ctrl_ops,
++					     V4L2_CID_TEST_PATTERN,
++					     ARRAY_SIZE(lt8918_test_pattern_menu) - 1,
++					     0, 0, lt8918_test_pattern_menu);
++
++	if (hdl->error) {
++		ret = hdl->error;
++		v4l2_ctrl_handler_free(hdl);
++		return ret;
++	}
++
++	lt->sd.ctrl_handler = hdl;
++	return 0;
++}
++
++/* msm_sensor_match_id() with lt8918_probe_setting, then the ID read */
++static int lt8918_identify(struct lt8918 *lt)
++{
++	u64 id;
++	int ret;
++
++	ret = lt8918_run(lt, lt8918_seq_probe, ARRAY_SIZE(lt8918_seq_probe));
++	if (ret)
++		return dev_err_probe(lt->dev, ret, "failed to enable I2C\n");
++
++	msleep(LT8918_PROBE_DELAY_MS);
++
++	/*
++	 * AIS lt8918_sensor_detect_device writes the same two registers, then
++	 * reads 0x0000..0x0001 and expects 0x1603.
++	 */
++	ret = lt8918_write_table(lt, lt8918_ais_detect_regs, ARRAY_SIZE(lt8918_ais_detect_regs));
++	if (ret)
++		return dev_err_probe(lt->dev, ret, "failed to enable I2C\n");
++
++	ret = cci_read(lt->regmap, LT8918_REG_CHIP_ID, &id, NULL);
++	if (ret)
++		return dev_err_probe(lt->dev, ret, "failed to read chip ID\n");
++
++	if (id != LT8918_CHIP_ID)
++		return dev_err_probe(lt->dev, -ENODEV,
++				     "unexpected chip ID 0x%04llx\n", id);
++
++	return 0;
++}
++
++static int lt8918_probe(struct i2c_client *client)
++{
++	struct device *dev = &client->dev;
++	struct lt8918 *lt;
++	unsigned int i;
++	int ret;
++
++	lt = devm_kzalloc(dev, sizeof(*lt), GFP_KERNEL);
++	if (!lt)
++		return -ENOMEM;
++
++	lt->dev = dev;
++
++	ret = devm_mutex_init(dev, &lt->lock);
++	if (ret)
++		return ret;
++
++	lt->regmap = devm_cci_regmap_init_i2c(client, 8);
++	if (IS_ERR(lt->regmap))
++		return dev_err_probe(dev, PTR_ERR(lt->regmap),
++				     "failed to init regmap\n");
++
++	ret = lt8918_parse_fwnode(lt);
++	if (ret)
++		return ret;
++
++	lt->reset = devm_gpiod_get_optional(dev, "reset", GPIOD_OUT_HIGH);
++	if (IS_ERR(lt->reset))
++		return dev_err_probe(dev, PTR_ERR(lt->reset),
++				     "failed to get reset GPIO\n");
++
++	for (i = 0; i < ARRAY_SIZE(lt8918_supply_names); i++)
++		lt->supplies[i].supply = lt8918_supply_names[i];
++	ret = devm_regulator_bulk_get(dev, ARRAY_SIZE(lt->supplies),
++				      lt->supplies);
++	if (ret)
++		return dev_err_probe(dev, ret, "failed to get supplies\n");
++
++	v4l2_i2c_subdev_init(&lt->sd, client, &lt8918_subdev_ops);
++	lt->sd.internal_ops = &lt8918_internal_ops;
++
++	ret = lt8918_power_on(dev);
++	if (ret)
++		return dev_err_probe(dev, ret, "failed to power on\n");
++
++	ret = lt8918_identify(lt);
++	if (ret)
++		goto err_power_off;
++
++	ret = lt8918_init_controls(lt);
++	if (ret)
++		goto err_power_off;
++
++	lt->sd.flags |= V4L2_SUBDEV_FL_HAS_DEVNODE;
++	/* camss looks for MEDIA_ENT_F_CAM_SENSOR to get the link frequency */
++	lt->sd.entity.function = MEDIA_ENT_F_CAM_SENSOR;
++	lt->pad.flags = MEDIA_PAD_FL_SOURCE;
++	ret = media_entity_pads_init(&lt->sd.entity, 1, &lt->pad);
++	if (ret)
++		goto err_free_ctrls;
++
++	lt->sd.state_lock = &lt->lock;
++	ret = v4l2_subdev_init_finalize(&lt->sd);
++	if (ret)
++		goto err_entity;
++
++	pm_runtime_set_active(dev);
++	pm_runtime_get_noresume(dev);
++	pm_runtime_enable(dev);
++	pm_runtime_set_autosuspend_delay(dev, 1000);
++	pm_runtime_use_autosuspend(dev);
++
++	ret = v4l2_async_register_subdev_sensor(&lt->sd);
++	if (ret) {
++		dev_err_probe(dev, ret, "failed to register subdev\n");
++		goto err_pm;
++	}
++
++	pm_runtime_put_autosuspend(dev);
++	return 0;
++
++err_pm:
++	pm_runtime_disable(dev);
++	pm_runtime_set_suspended(dev);
++	pm_runtime_put_noidle(dev);
++	v4l2_subdev_cleanup(&lt->sd);
++err_entity:
++	media_entity_cleanup(&lt->sd.entity);
++err_free_ctrls:
++	v4l2_ctrl_handler_free(&lt->ctrls);
++err_power_off:
++	lt8918_power_off(dev);
++	return ret;
++}
++
++static void lt8918_remove(struct i2c_client *client)
++{
++	struct v4l2_subdev *sd = i2c_get_clientdata(client);
++	struct lt8918 *lt = to_lt8918(sd);
++
++	v4l2_async_unregister_subdev(sd);
++	v4l2_subdev_cleanup(sd);
++	media_entity_cleanup(&sd->entity);
++	v4l2_ctrl_handler_free(&lt->ctrls);
++
++	pm_runtime_disable(&client->dev);
++	if (!pm_runtime_status_suspended(&client->dev))
++		lt8918_power_off(&client->dev);
++	pm_runtime_set_suspended(&client->dev);
++}
++
++static DEFINE_RUNTIME_DEV_PM_OPS(lt8918_pm_ops, lt8918_power_off,
++				 lt8918_power_on, NULL);
++
++static const struct of_device_id lt8918_of_match[] = {
++	{ .compatible = "lontium,lt8918" },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, lt8918_of_match);
++
++static struct i2c_driver lt8918_i2c_driver = {
++	.driver = {
++		.name = "lt8918",
++		.of_match_table = lt8918_of_match,
++		.pm = pm_ptr(&lt8918_pm_ops),
++	},
++	.probe = lt8918_probe,
++	.remove = lt8918_remove,
++};
++module_i2c_driver(lt8918_i2c_driver);
++
++MODULE_DESCRIPTION("Lontium LT8918 BT601 to MIPI CSI-2 bridge driver");
++MODULE_LICENSE("GPL");
+diff --git a/drivers/media/i2c/pr2000.c b/drivers/media/i2c/pr2000.c
+new file mode 100644
+index 000000000..9ea070911
+--- /dev/null
++++ b/drivers/media/i2c/pr2000.c
+@@ -0,0 +1,1657 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Techpoint PR2000 analog HD (AHD) / CVBS video decoder with MIPI CSI-2
++ * output.
++ *
++ * The register programming is a copy of the vendor software of the GT6-CAR
++ * head unit (QCM6125): the "zxw_pr2000" kernel glue (kernel 4.14,
++ * vmlinux54.elf) writes REG_INIT_ARRAY and one decoder table per detected
++ * input format, and the libais_pr2000.so camera backend adds a start and a
++ * stop table per format. The meaning of most registers is not known. The
++ * tables are generated from the reverse-engineering data, see
++ * design_trace.tsv. Addresses in comments are vmlinux54.elf addresses,
++ * "AIS" refers to lib64/libais_pr2000.so.
++ */
++
++#include <linux/bitfield.h>
++#include <linux/bitops.h>
++#include <linux/delay.h>
++#include <linux/gpio/consumer.h>
++#include <linux/i2c.h>
++#include <linux/mod_devicetable.h>
++#include <linux/module.h>
++#include <linux/mutex.h>
++#include <linux/pm_runtime.h>
++#include <linux/regmap.h>
++#include <linux/regulator/consumer.h>
++#include <linux/v4l2-dv-timings.h>
++
++#include <media/v4l2-cci.h>
++#include <media/v4l2-ctrls.h>
++#include <media/v4l2-device.h>
++#include <media/v4l2-dv-timings.h>
++#include <media/v4l2-fwnode.h>
++#include <media/v4l2-subdev.h>
++
++#define PR2000_REG_PAGE			CCI_REG8(0xff)
++#define PR2000_REG_STD			CCI_REG8(0x00)	/* page 0 */
++#define PR2000_REG_SIGNAL		CCI_REG8(0x01)	/* page 0 */
++#define PR2000_REG_DET_CTRL		CCI_REG8(0x11)	/* page 0 */
++#define PR2000_REG_CHIP_ID_H		CCI_REG8(0xfc)
++#define PR2000_REG_CHIP_ID_L		CCI_REG8(0xfd)
++
++#define PR2000_CHIP_ID			0x2000
++
++#define PR2000_STD_MASK			GENMASK(2, 0)
++#define PR2000_RATE_MASK		GENMASK(5, 4)
++
++/*
++ * One CSI-2 link frequency for all modes:
++ * link_freq = pixel_rate * 16 / (2 * lanes) with the AIS pixel clock and
++ * lane count of each mode (74.25 MHz on 2 lanes, 148.5 MHz on 4 lanes).
++ */
++#define PR2000_LINK_FREQ		297000000ULL
++
++/* The CCI table write of the vendor kernel waits 2 ms (setting.delay = 2). */
++#define PR2000_TABLE_DELAY_US		2000
++
++struct pr2000_reg {
++	u8 reg;
++	u8 val;
++};
++
++/*
++ * REG_INIT_ARRAY: kernel/pr2000/spec_registers.tsv steps 1-27,
++ * vmlinux 0xffffff80095fdeb4..0xffffff80095fdee8. The {0xff, 0xff} terminator (step 27)
++ * is not copied.
++ */
++static const struct pr2000_reg pr2000_init_regs[] = {
++	{ 0xff, 0x00 }, { 0xd0, 0x30 }, { 0xd1, 0x08 }, { 0xd2, 0x21 }, { 0xd3, 0x00 },
++	{ 0xd8, 0x30 }, { 0xd9, 0x08 }, { 0xda, 0x21 }, { 0xff, 0x01 }, { 0x00, 0xe4 },
++	{ 0x01, 0x61 }, { 0x02, 0x00 }, { 0x03, 0x57 }, { 0x04, 0x0c }, { 0x05, 0x88 },
++	{ 0x06, 0x04 }, { 0x07, 0xb2 }, { 0x08, 0x44 }, { 0x09, 0x34 }, { 0x0a, 0x02 },
++	{ 0x0b, 0x14 }, { 0x0c, 0x04 }, { 0x0d, 0x08 }, { 0x0e, 0x5e }, { 0x0f, 0x5e },
++	{ 0x10, 0x26 },
++};
++
++/*
++ * NTSC_480I_25HZ: kernel/pr2000/spec_registers.tsv steps 47-251,
++ * vmlinux 0xffffff80095fe5ac..0xffffff80095fe744. The {0xff, 0xff} terminator (step 251)
++ * is not copied.
++ */
++static const struct pr2000_reg pr2000_ntsc_regs[] = {
++	{ 0xff, 0x00 }, { 0x10, 0x30 }, { 0x11, 0x07 }, { 0x12, 0x00 }, { 0x13, 0x00 },
++	{ 0x15, 0x44 }, { 0x16, 0x0d }, { 0x40, 0x00 }, { 0x41, 0x08 }, { 0x42, 0x00 },
++	{ 0x43, 0x00 }, { 0x47, 0x96 }, { 0x48, 0xa0 }, { 0x49, 0x05 }, { 0x4e, 0x4c },
++	{ 0x80, 0x56 }, { 0x81, 0x0e }, { 0x82, 0x0d }, { 0x84, 0x30 }, { 0x86, 0x20 },
++	{ 0x87, 0x00 }, { 0x8a, 0x00 }, { 0x90, 0x00 }, { 0x91, 0x00 }, { 0x92, 0x00 },
++	{ 0x94, 0xff }, { 0x95, 0xff }, { 0x96, 0xff }, { 0xa0, 0x01 }, { 0xa1, 0xe8 },
++	{ 0xa4, 0x00 }, { 0xa5, 0x11 }, { 0xa6, 0x00 }, { 0xa7, 0x81 }, { 0xa8, 0x00 },
++	{ 0xe0, 0x1e }, { 0xe1, 0x10 }, { 0xe2, 0x18 }, { 0xe3, 0x00 }, { 0xe4, 0x00 },
++	{ 0xe5, 0x0c }, { 0xe6, 0x00 }, { 0xea, 0x00 }, { 0xeb, 0x00 }, { 0xf1, 0x44 },
++	{ 0xf2, 0x01 }, { 0xff, 0x01 }, { 0x11, 0x00 }, { 0x12, 0x02 }, { 0x13, 0x90 },
++	{ 0x14, 0xd0 }, { 0x15, 0x10 }, { 0x16, 0xf0 }, { 0x17, 0x00 }, { 0x18, 0x21 },
++	{ 0x19, 0x4a }, { 0x1a, 0x20 }, { 0x1b, 0x07 }, { 0x1c, 0x00 }, { 0x1d, 0x42 },
++	{ 0x1e, 0x40 }, { 0x1f, 0xd0 }, { 0x20, 0x80 }, { 0x21, 0x88 }, { 0x22, 0x80 },
++	{ 0x23, 0x80 }, { 0x24, 0x80 }, { 0x25, 0x80 }, { 0x26, 0x84 }, { 0x27, 0x80 },
++	{ 0x28, 0x00 }, { 0x29, 0x5f }, { 0x2a, 0x20 }, { 0x2b, 0x00 }, { 0x2c, 0x00 },
++	{ 0x2d, 0x00 }, { 0x2e, 0x00 }, { 0x2f, 0x00 }, { 0x30, 0x00 }, { 0x31, 0x00 },
++	{ 0x32, 0xc0 }, { 0x33, 0x14 }, { 0x34, 0x14 }, { 0x35, 0x80 }, { 0x36, 0x80 },
++	{ 0x37, 0xe2 }, { 0x38, 0x41 }, { 0x39, 0x00 }, { 0x3a, 0xac }, { 0x3b, 0x04 },
++	{ 0x3c, 0x01 }, { 0x3d, 0x21 }, { 0x3e, 0x06 }, { 0x3f, 0xd5 }, { 0x40, 0x05 },
++	{ 0x41, 0x55 }, { 0x42, 0x01 }, { 0x43, 0x30 }, { 0x44, 0x6a }, { 0x45, 0x00 },
++	{ 0x46, 0x06 }, { 0x47, 0x2b }, { 0x48, 0xb9 }, { 0x49, 0x00 }, { 0x4a, 0x7b },
++	{ 0x4b, 0x60 }, { 0x4c, 0x00 }, { 0x4d, 0x47 }, { 0x4e, 0x02 }, { 0x4f, 0x04 },
++	{ 0x50, 0x01 }, { 0x51, 0x28 }, { 0x52, 0x40 }, { 0x53, 0x0c }, { 0x54, 0x0f },
++	{ 0x55, 0x8d }, { 0x70, 0x06 }, { 0x71, 0x08 }, { 0x72, 0x0a }, { 0x73, 0x0c },
++	{ 0x74, 0x0e }, { 0x75, 0x10 }, { 0x76, 0x12 }, { 0x77, 0x14 }, { 0x78, 0x06 },
++	{ 0x79, 0x08 }, { 0x7a, 0x0a }, { 0x7b, 0x0c }, { 0x7c, 0x0e }, { 0x7d, 0x10 },
++	{ 0x7e, 0x12 }, { 0x7f, 0x14 }, { 0x80, 0x00 }, { 0x81, 0x09 }, { 0x82, 0x00 },
++	{ 0x83, 0x07 }, { 0x84, 0x00 }, { 0x85, 0x17 }, { 0x86, 0x03 }, { 0x87, 0xe5 },
++	{ 0x88, 0x04 }, { 0x89, 0x48 }, { 0x8a, 0x04 }, { 0x8b, 0x48 }, { 0x8c, 0x05 },
++	{ 0x8d, 0xf0 }, { 0x8e, 0x05 }, { 0x8f, 0x47 }, { 0x90, 0x03 }, { 0x91, 0x13 },
++	{ 0x92, 0x73 }, { 0x93, 0xe8 }, { 0x94, 0x0f }, { 0x95, 0x5e }, { 0x96, 0x03 },
++	{ 0x97, 0xd0 }, { 0x98, 0x17 }, { 0x99, 0x34 }, { 0x9a, 0x13 }, { 0x9b, 0x56 },
++	{ 0x9c, 0x0b }, { 0x9d, 0x9a }, { 0x9e, 0x09 }, { 0x9f, 0xab }, { 0xa0, 0x01 },
++	{ 0xa1, 0x74 }, { 0xa2, 0x01 }, { 0xa3, 0x6b }, { 0xa4, 0x00 }, { 0xa5, 0xba },
++	{ 0xa6, 0x00 }, { 0xa7, 0xa3 }, { 0xa8, 0x01 }, { 0xa9, 0x39 }, { 0xaa, 0x01 },
++	{ 0xab, 0x39 }, { 0xac, 0x00 }, { 0xad, 0xc1 }, { 0xae, 0x00 }, { 0xaf, 0xc1 },
++	{ 0xb0, 0x04 }, { 0xb1, 0xd4 }, { 0xb2, 0x07 }, { 0xb3, 0xda }, { 0xb4, 0x00 },
++	{ 0xb5, 0x17 }, { 0xb6, 0x08 }, { 0xb7, 0xe8 }, { 0xb8, 0xb0 }, { 0xb9, 0xce },
++	{ 0xba, 0x90 }, { 0xbb, 0x17 }, { 0xbc, 0x00 }, { 0xbd, 0x04 }, { 0xbe, 0x02 },
++	{ 0xbf, 0xd0 }, { 0xc0, 0x00 }, { 0xc1, 0x10 }, { 0xc2, 0x00 }, { 0xc3, 0xf0 },
++	{ 0xff, 0x01 }, { 0x54, 0x0e }, { 0xff, 0x01 }, { 0x54, 0x0f },
++};
++
++/*
++ * PAL_576I_25HZ: kernel/pr2000/spec_registers.tsv steps 252-456,
++ * vmlinux 0xffffff80095fe75c..0xffffff80095fe8f4. The {0xff, 0xff} terminator (step 456)
++ * is not copied.
++ */
++static const struct pr2000_reg pr2000_pal_regs[] = {
++	{ 0xff, 0x00 }, { 0x10, 0x21 }, { 0x11, 0x07 }, { 0x12, 0x00 }, { 0x13, 0x00 },
++	{ 0x15, 0x44 }, { 0x16, 0x0d }, { 0x40, 0x00 }, { 0x41, 0x08 }, { 0x42, 0x00 },
++	{ 0x43, 0x00 }, { 0x47, 0x96 }, { 0x48, 0xa0 }, { 0x49, 0x05 }, { 0x4e, 0x4c },
++	{ 0x80, 0x56 }, { 0x81, 0x0e }, { 0x82, 0x0d }, { 0x84, 0x30 }, { 0x86, 0x20 },
++	{ 0x87, 0x00 }, { 0x8a, 0x00 }, { 0x90, 0x00 }, { 0x91, 0x00 }, { 0x92, 0x00 },
++	{ 0x94, 0xff }, { 0x95, 0xff }, { 0x96, 0xff }, { 0xa0, 0x01 }, { 0xa1, 0xe8 },
++	{ 0xa4, 0x00 }, { 0xa5, 0x11 }, { 0xa6, 0x00 }, { 0xa7, 0x81 }, { 0xa8, 0x00 },
++	{ 0xe0, 0x1e }, { 0xe1, 0x10 }, { 0xe2, 0x18 }, { 0xe3, 0x00 }, { 0xe4, 0x00 },
++	{ 0xe5, 0x0c }, { 0xe6, 0x00 }, { 0xea, 0x00 }, { 0xeb, 0x00 }, { 0xf1, 0x44 },
++	{ 0xf2, 0x01 }, { 0xff, 0x01 }, { 0x11, 0x00 }, { 0x12, 0x22 }, { 0x13, 0xe0 },
++	{ 0x14, 0xd0 }, { 0x15, 0x16 }, { 0x16, 0x20 }, { 0x17, 0x00 }, { 0x18, 0x21 },
++	{ 0x19, 0x4a }, { 0x1a, 0x20 }, { 0x1b, 0x06 }, { 0x1c, 0x31 }, { 0x1d, 0x42 },
++	{ 0x1e, 0x50 }, { 0x1f, 0xd0 }, { 0x20, 0x80 }, { 0x21, 0x88 }, { 0x22, 0x80 },
++	{ 0x23, 0x80 }, { 0x24, 0x80 }, { 0x25, 0x80 }, { 0x26, 0x84 }, { 0x27, 0x80 },
++	{ 0x28, 0x00 }, { 0x29, 0x5f }, { 0x2a, 0x20 }, { 0x2b, 0x00 }, { 0x2c, 0x00 },
++	{ 0x2d, 0x00 }, { 0x2e, 0x00 }, { 0x2f, 0x00 }, { 0x30, 0x00 }, { 0x31, 0x00 },
++	{ 0x32, 0xc0 }, { 0x33, 0x20 }, { 0x34, 0x20 }, { 0x35, 0x10 }, { 0x36, 0x10 },
++	{ 0x37, 0xc4 }, { 0x38, 0x42 }, { 0x39, 0x00 }, { 0x3a, 0xac }, { 0x3b, 0x04 },
++	{ 0x3c, 0x01 }, { 0x3d, 0x21 }, { 0x3e, 0x06 }, { 0x3f, 0xd5 }, { 0x40, 0x85 },
++	{ 0x41, 0x55 }, { 0x42, 0x01 }, { 0x43, 0x31 }, { 0x44, 0x6a }, { 0x45, 0x00 },
++	{ 0x46, 0x07 }, { 0x47, 0xa4 }, { 0x48, 0xa5 }, { 0x49, 0x00 }, { 0x4a, 0x7b },
++	{ 0x4b, 0x60 }, { 0x4c, 0x00 }, { 0x4d, 0x47 }, { 0x4e, 0x02 }, { 0x4f, 0x04 },
++	{ 0x50, 0x01 }, { 0x51, 0x28 }, { 0x52, 0x40 }, { 0x53, 0x0c }, { 0x54, 0x0f },
++	{ 0x55, 0x8d }, { 0x70, 0x06 }, { 0x71, 0x08 }, { 0x72, 0x0a }, { 0x73, 0x0c },
++	{ 0x74, 0x0e }, { 0x75, 0x10 }, { 0x76, 0x12 }, { 0x77, 0x14 }, { 0x78, 0x06 },
++	{ 0x79, 0x08 }, { 0x7a, 0x0a }, { 0x7b, 0x0c }, { 0x7c, 0x0e }, { 0x7d, 0x10 },
++	{ 0x7e, 0x12 }, { 0x7f, 0x14 }, { 0x80, 0x00 }, { 0x81, 0x09 }, { 0x82, 0x00 },
++	{ 0x83, 0x07 }, { 0x84, 0x00 }, { 0x85, 0x17 }, { 0x86, 0x03 }, { 0x87, 0xe5 },
++	{ 0x88, 0x05 }, { 0x89, 0x24 }, { 0x8a, 0x05 }, { 0x8b, 0x24 }, { 0x8c, 0x05 },
++	{ 0x8d, 0xf0 }, { 0x8e, 0x05 }, { 0x8f, 0x47 }, { 0x90, 0x02 }, { 0x91, 0xb4 },
++	{ 0x92, 0x73 }, { 0x93, 0xe8 }, { 0x94, 0x0f }, { 0x95, 0x5e }, { 0x96, 0x03 },
++	{ 0x97, 0xd0 }, { 0x98, 0x17 }, { 0x99, 0x34 }, { 0x9a, 0x13 }, { 0x9b, 0x56 },
++	{ 0x9c, 0x0b }, { 0x9d, 0x9a }, { 0x9e, 0x09 }, { 0x9f, 0xab }, { 0xa0, 0x01 },
++	{ 0xa1, 0x74 }, { 0xa2, 0x01 }, { 0xa3, 0x6b }, { 0xa4, 0x00 }, { 0xa5, 0xba },
++	{ 0xa6, 0x00 }, { 0xa7, 0xa3 }, { 0xa8, 0x01 }, { 0xa9, 0x39 }, { 0xaa, 0x01 },
++	{ 0xab, 0x39 }, { 0xac, 0x00 }, { 0xad, 0xc1 }, { 0xae, 0x00 }, { 0xaf, 0xc1 },
++	{ 0xb0, 0x05 }, { 0xb1, 0xcc }, { 0xb2, 0x09 }, { 0xb3, 0x6d }, { 0xb4, 0x00 },
++	{ 0xb5, 0x17 }, { 0xb6, 0x08 }, { 0xb7, 0xe8 }, { 0xb8, 0xb0 }, { 0xb9, 0xce },
++	{ 0xba, 0x90 }, { 0xbb, 0x17 }, { 0xbc, 0x00 }, { 0xbd, 0x04 }, { 0xbe, 0x02 },
++	{ 0xbf, 0xd0 }, { 0xc0, 0x00 }, { 0xc1, 0x16 }, { 0xc2, 0x01 }, { 0xc3, 0x20 },
++	{ 0xff, 0x01 }, { 0x54, 0x0e }, { 0xff, 0x01 }, { 0x54, 0x0f },
++};
++
++/*
++ * AHD_720P_25HZ: kernel/pr2000/spec_registers.tsv steps 457-661,
++ * vmlinux 0xffffff80095fdf00..0xffffff80095fe098. The {0xff, 0xff} terminator (step 661)
++ * is not copied.
++ */
++static const struct pr2000_reg pr2000_ahd720p25_regs[] = {
++	{ 0xff, 0x00 }, { 0x10, 0x82 }, { 0x11, 0x07 }, { 0x12, 0x00 }, { 0x13, 0x00 },
++	{ 0x15, 0x44 }, { 0x16, 0x0d }, { 0x40, 0x00 }, { 0x41, 0x08 }, { 0x42, 0x00 },
++	{ 0x43, 0x00 }, { 0x47, 0x9a }, { 0x48, 0x00 }, { 0x49, 0x0a }, { 0x4e, 0x4c },
++	{ 0x80, 0x56 }, { 0x81, 0x0e }, { 0x82, 0x0d }, { 0x84, 0x30 }, { 0x86, 0x20 },
++	{ 0x87, 0x00 }, { 0x8a, 0x00 }, { 0x90, 0x00 }, { 0x91, 0x00 }, { 0x92, 0x00 },
++	{ 0x94, 0xff }, { 0x95, 0xff }, { 0x96, 0xff }, { 0xa0, 0x00 }, { 0xa1, 0x20 },
++	{ 0xa4, 0x01 }, { 0xa5, 0xe3 }, { 0xa6, 0x00 }, { 0xa7, 0x12 }, { 0xa8, 0x00 },
++	{ 0xe0, 0x19 }, { 0xe1, 0x10 }, { 0xe2, 0x18 }, { 0xe3, 0x00 }, { 0xe4, 0x00 },
++	{ 0xe5, 0x0c }, { 0xe6, 0x00 }, { 0xea, 0x00 }, { 0xeb, 0x00 }, { 0xf1, 0x44 },
++	{ 0xf2, 0x01 }, { 0xff, 0x01 }, { 0x11, 0x01 }, { 0x12, 0x45 }, { 0x13, 0x0c },
++	{ 0x14, 0x00 }, { 0x15, 0x00 }, { 0x16, 0xd0 }, { 0x17, 0x00 }, { 0x18, 0x41 },
++	{ 0x19, 0x46 }, { 0x1a, 0x22 }, { 0x1b, 0x05 }, { 0x1c, 0xea }, { 0x1d, 0x45 },
++	{ 0x1e, 0x4c }, { 0x1f, 0x00 }, { 0x20, 0x80 }, { 0x21, 0x80 }, { 0x22, 0x90 },
++	{ 0x23, 0x80 }, { 0x24, 0x80 }, { 0x25, 0x80 }, { 0x26, 0x84 }, { 0x27, 0x82 },
++	{ 0x28, 0x00 }, { 0x29, 0x7d }, { 0x2a, 0x00 }, { 0x2b, 0x00 }, { 0x2c, 0x00 },
++	{ 0x2d, 0x00 }, { 0x2e, 0x00 }, { 0x2f, 0x00 }, { 0x30, 0x00 }, { 0x31, 0x00 },
++	{ 0x32, 0xc0 }, { 0x33, 0x14 }, { 0x34, 0x14 }, { 0x35, 0x80 }, { 0x36, 0x80 },
++	{ 0x37, 0xaa }, { 0x38, 0x48 }, { 0x39, 0x08 }, { 0x3a, 0x27 }, { 0x3b, 0x02 },
++	{ 0x3c, 0x01 }, { 0x3d, 0x23 }, { 0x3e, 0x02 }, { 0x3f, 0xc4 }, { 0x40, 0x05 },
++	{ 0x41, 0x55 }, { 0x42, 0x01 }, { 0x43, 0x33 }, { 0x44, 0x6a }, { 0x45, 0x00 },
++	{ 0x46, 0x09 }, { 0x47, 0xe2 }, { 0x48, 0x01 }, { 0x49, 0x00 }, { 0x4a, 0x7b },
++	{ 0x4b, 0x60 }, { 0x4c, 0x00 }, { 0x4d, 0x4a }, { 0x4e, 0x00 }, { 0x4f, 0x04 },
++	{ 0x50, 0x01 }, { 0x51, 0x28 }, { 0x52, 0x40 }, { 0x53, 0x0c }, { 0x54, 0x0f },
++	{ 0x55, 0x8d }, { 0x70, 0x06 }, { 0x71, 0x08 }, { 0x72, 0x0a }, { 0x73, 0x0c },
++	{ 0x74, 0x0e }, { 0x75, 0x10 }, { 0x76, 0x12 }, { 0x77, 0x14 }, { 0x78, 0x06 },
++	{ 0x79, 0x08 }, { 0x7a, 0x0a }, { 0x7b, 0x0c }, { 0x7c, 0x0e }, { 0x7d, 0x10 },
++	{ 0x7e, 0x12 }, { 0x7f, 0x14 }, { 0x80, 0x00 }, { 0x81, 0x09 }, { 0x82, 0x00 },
++	{ 0x83, 0x07 }, { 0x84, 0x00 }, { 0x85, 0x17 }, { 0x86, 0x03 }, { 0x87, 0xe5 },
++	{ 0x88, 0x0a }, { 0x89, 0x48 }, { 0x8a, 0x0a }, { 0x8b, 0x48 }, { 0x8c, 0x0b },
++	{ 0x8d, 0xe0 }, { 0x8e, 0x05 }, { 0x8f, 0x47 }, { 0x90, 0x05 }, { 0x91, 0x69 },
++	{ 0x92, 0x73 }, { 0x93, 0xe8 }, { 0x94, 0x0f }, { 0x95, 0x5e }, { 0x96, 0x07 },
++	{ 0x97, 0x90 }, { 0x98, 0x17 }, { 0x99, 0x34 }, { 0x9a, 0x13 }, { 0x9b, 0x56 },
++	{ 0x9c, 0x0b }, { 0x9d, 0x9a }, { 0x9e, 0x09 }, { 0x9f, 0xab }, { 0xa0, 0x01 },
++	{ 0xa1, 0x74 }, { 0xa2, 0x01 }, { 0xa3, 0x6b }, { 0xa4, 0x00 }, { 0xa5, 0xba },
++	{ 0xa6, 0x00 }, { 0xa7, 0xa3 }, { 0xa8, 0x01 }, { 0xa9, 0x39 }, { 0xaa, 0x01 },
++	{ 0xab, 0x39 }, { 0xac, 0x00 }, { 0xad, 0xc1 }, { 0xae, 0x00 }, { 0xaf, 0xc1 },
++	{ 0xb0, 0x0b }, { 0xb1, 0x99 }, { 0xb2, 0x12 }, { 0xb3, 0xca }, { 0xb4, 0x00 },
++	{ 0xb5, 0x17 }, { 0xb6, 0x08 }, { 0xb7, 0xe8 }, { 0xb8, 0xb0 }, { 0xb9, 0xce },
++	{ 0xba, 0x90 }, { 0xbb, 0x03 }, { 0xbc, 0x00 }, { 0xbd, 0x04 }, { 0xbe, 0x05 },
++	{ 0xbf, 0x00 }, { 0xc0, 0x00 }, { 0xc1, 0x1a }, { 0xc2, 0x02 }, { 0xc3, 0xd0 },
++	{ 0xff, 0x01 }, { 0x54, 0x0e }, { 0xff, 0x01 }, { 0x54, 0x0f },
++};
++
++/*
++ * AHD_1080P_25HZ: kernel/pr2000/spec_registers.tsv steps 662-866,
++ * vmlinux 0xffffff80095fe3fc..0xffffff80095fe594. The {0xff, 0xff} terminator (step 866)
++ * is not copied.
++ */
++static const struct pr2000_reg pr2000_ahd1080p25_regs[] = {
++	{ 0xff, 0x00 }, { 0x10, 0x83 }, { 0x11, 0x07 }, { 0x12, 0x00 }, { 0x13, 0x00 },
++	{ 0x15, 0x44 }, { 0x16, 0x0d }, { 0x40, 0x00 }, { 0x41, 0x08 }, { 0x42, 0x00 },
++	{ 0x43, 0x00 }, { 0x47, 0xba }, { 0x48, 0x00 }, { 0x49, 0x0f }, { 0x4e, 0x40 },
++	{ 0x80, 0x56 }, { 0x81, 0x0e }, { 0x82, 0x0d }, { 0x84, 0x30 }, { 0x86, 0x20 },
++	{ 0x87, 0x00 }, { 0x8a, 0x00 }, { 0x90, 0x00 }, { 0x91, 0x00 }, { 0x92, 0x00 },
++	{ 0x94, 0xff }, { 0x95, 0xff }, { 0x96, 0xff }, { 0xa0, 0x00 }, { 0xa1, 0x20 },
++	{ 0xa4, 0x01 }, { 0xa5, 0xe3 }, { 0xa6, 0x00 }, { 0xa7, 0x12 }, { 0xa8, 0x00 },
++	{ 0xe0, 0x15 }, { 0xe1, 0x00 }, { 0xe2, 0x18 }, { 0xe3, 0x00 }, { 0xe4, 0x00 },
++	{ 0xe5, 0x0c }, { 0xe6, 0x00 }, { 0xea, 0x00 }, { 0xeb, 0x00 }, { 0xf1, 0x44 },
++	{ 0xf2, 0x01 }, { 0xff, 0x01 }, { 0x11, 0x00 }, { 0x12, 0x87 }, { 0x13, 0x24 },
++	{ 0x14, 0x80 }, { 0x15, 0x2a }, { 0x16, 0x38 }, { 0x17, 0x00 }, { 0x18, 0x80 },
++	{ 0x19, 0x48 }, { 0x1a, 0x6c }, { 0x1b, 0x05 }, { 0x1c, 0x61 }, { 0x1d, 0x07 },
++	{ 0x1e, 0x7e }, { 0x1f, 0x80 }, { 0x20, 0x80 }, { 0x21, 0x80 }, { 0x22, 0x90 },
++	{ 0x23, 0x80 }, { 0x24, 0x80 }, { 0x25, 0x80 }, { 0x26, 0x84 }, { 0x27, 0x82 },
++	{ 0x28, 0x00 }, { 0x29, 0xff }, { 0x2a, 0xff }, { 0x2b, 0x00 }, { 0x2c, 0x00 },
++	{ 0x2d, 0x00 }, { 0x2e, 0x00 }, { 0x2f, 0x00 }, { 0x30, 0x00 }, { 0x31, 0x00 },
++	{ 0x32, 0xc0 }, { 0x33, 0x14 }, { 0x34, 0x14 }, { 0x35, 0x80 }, { 0x36, 0x80 },
++	{ 0x37, 0xad }, { 0x38, 0x4b }, { 0x39, 0x08 }, { 0x3a, 0x21 }, { 0x3b, 0x02 },
++	{ 0x3c, 0x01 }, { 0x3d, 0x23 }, { 0x3e, 0x05 }, { 0x3f, 0xc8 }, { 0x40, 0x05 },
++	{ 0x41, 0x55 }, { 0x42, 0x01 }, { 0x43, 0x38 }, { 0x44, 0x6a }, { 0x45, 0x00 },
++	{ 0x46, 0x14 }, { 0x47, 0xb0 }, { 0x48, 0xdf }, { 0x49, 0x00 }, { 0x4a, 0x7b },
++	{ 0x4b, 0x60 }, { 0x4c, 0x00 }, { 0x4d, 0x26 }, { 0x4e, 0x00 }, { 0x4f, 0x04 },
++	{ 0x50, 0x01 }, { 0x51, 0x28 }, { 0x52, 0x40 }, { 0x53, 0x0c }, { 0x54, 0x0f },
++	{ 0x55, 0x8d }, { 0x70, 0x06 }, { 0x71, 0x08 }, { 0x72, 0x0a }, { 0x73, 0x0c },
++	{ 0x74, 0x0e }, { 0x75, 0x10 }, { 0x76, 0x12 }, { 0x77, 0x14 }, { 0x78, 0x06 },
++	{ 0x79, 0x08 }, { 0x7a, 0x0a }, { 0x7b, 0x0c }, { 0x7c, 0x0e }, { 0x7d, 0x10 },
++	{ 0x7e, 0x12 }, { 0x7f, 0x14 }, { 0x80, 0x00 }, { 0x81, 0x09 }, { 0x82, 0x00 },
++	{ 0x83, 0x07 }, { 0x84, 0x00 }, { 0x85, 0x17 }, { 0x86, 0x03 }, { 0x87, 0xe5 },
++	{ 0x88, 0x05 }, { 0x89, 0x24 }, { 0x8a, 0x05 }, { 0x8b, 0x24 }, { 0x8c, 0x08 },
++	{ 0x8d, 0xe8 }, { 0x8e, 0x05 }, { 0x8f, 0x47 }, { 0x90, 0x02 }, { 0x91, 0xb4 },
++	{ 0x92, 0x73 }, { 0x93, 0xe8 }, { 0x94, 0x0f }, { 0x95, 0x5e }, { 0x96, 0x03 },
++	{ 0x97, 0xd0 }, { 0x98, 0x17 }, { 0x99, 0x34 }, { 0x9a, 0x13 }, { 0x9b, 0x56 },
++	{ 0x9c, 0x0b }, { 0x9d, 0x9a }, { 0x9e, 0x09 }, { 0x9f, 0xab }, { 0xa0, 0x01 },
++	{ 0xa1, 0x74 }, { 0xa2, 0x01 }, { 0xa3, 0x6b }, { 0xa4, 0x00 }, { 0xa5, 0xba },
++	{ 0xa6, 0x00 }, { 0xa7, 0xa3 }, { 0xa8, 0x01 }, { 0xa9, 0x39 }, { 0xaa, 0x01 },
++	{ 0xab, 0x39 }, { 0xac, 0x00 }, { 0xad, 0xc1 }, { 0xae, 0x00 }, { 0xaf, 0xc1 },
++	{ 0xb0, 0x05 }, { 0xb1, 0xcc }, { 0xb2, 0x09 }, { 0xb3, 0x6d }, { 0xb4, 0x00 },
++	{ 0xb5, 0x17 }, { 0xb6, 0x08 }, { 0xb7, 0xe8 }, { 0xb8, 0xb0 }, { 0xb9, 0xce },
++	{ 0xba, 0x90 }, { 0xbb, 0x03 }, { 0xbc, 0x00 }, { 0xbd, 0x04 }, { 0xbe, 0x07 },
++	{ 0xbf, 0x80 }, { 0xc0, 0x00 }, { 0xc1, 0x20 }, { 0xc2, 0x04 }, { 0xc3, 0x38 },
++	{ 0xff, 0x01 }, { 0x54, 0x0e }, { 0xff, 0x01 }, { 0x54, 0x0f },
++};
++
++/*
++ * AHD_720P_60HZ: kernel/pr2000/spec_registers.tsv steps 867-1072,
++ * vmlinux 0xffffff80095fe24a..0xffffff80095fe3e4. The {0xff, 0xff} terminator (step 1072)
++ * is not copied.
++ */
++static const struct pr2000_reg pr2000_ahd720p60_regs[] = {
++	{ 0xff, 0x00 }, { 0x10, 0xfa }, { 0x11, 0x07 }, { 0x12, 0x00 }, { 0x13, 0x00 },
++	{ 0x14, 0x21 }, { 0x15, 0x44 }, { 0x16, 0x0d }, { 0x40, 0x00 }, { 0x41, 0x08 },
++	{ 0x42, 0x00 }, { 0x43, 0x00 }, { 0x47, 0xba }, { 0x48, 0x00 }, { 0x49, 0x0a },
++	{ 0x4e, 0x40 }, { 0x80, 0x56 }, { 0x81, 0x0e }, { 0x82, 0x0d }, { 0x84, 0x30 },
++	{ 0x86, 0x20 }, { 0x87, 0x00 }, { 0x8a, 0x00 }, { 0x90, 0x00 }, { 0x91, 0x00 },
++	{ 0x92, 0x00 }, { 0x94, 0xff }, { 0x95, 0xff }, { 0x96, 0xff }, { 0xa0, 0x00 },
++	{ 0xa1, 0x20 }, { 0xa4, 0x01 }, { 0xa5, 0xe3 }, { 0xa6, 0x00 }, { 0xa7, 0x12 },
++	{ 0xa8, 0x00 }, { 0xe0, 0x14 }, { 0xe1, 0x00 }, { 0xe2, 0x18 }, { 0xe3, 0x00 },
++	{ 0xe4, 0x00 }, { 0xe5, 0x0c }, { 0xe6, 0x00 }, { 0xea, 0x00 }, { 0xeb, 0x00 },
++	{ 0xf1, 0x44 }, { 0xf2, 0x01 }, { 0xff, 0x01 }, { 0x11, 0x00 }, { 0x12, 0x45 },
++	{ 0x13, 0xf6 }, { 0x14, 0x00 }, { 0x15, 0x18 }, { 0x16, 0xd0 }, { 0x17, 0x00 },
++	{ 0x18, 0x40 }, { 0x19, 0x48 }, { 0x1a, 0x70 }, { 0x1b, 0x06 }, { 0x1c, 0xeb },
++	{ 0x1d, 0x05 }, { 0x1e, 0x64 }, { 0x1f, 0x00 }, { 0x20, 0x80 }, { 0x21, 0x80 },
++	{ 0x22, 0x80 }, { 0x23, 0x80 }, { 0x24, 0xc0 }, { 0x25, 0xc0 }, { 0x26, 0x80 },
++	{ 0x27, 0x80 }, { 0x28, 0x00 }, { 0x29, 0x7f }, { 0x2a, 0xff }, { 0x2b, 0x00 },
++	{ 0x2c, 0x00 }, { 0x2d, 0x00 }, { 0x2e, 0x00 }, { 0x2f, 0x00 }, { 0x30, 0x00 },
++	{ 0x31, 0x00 }, { 0x32, 0xc0 }, { 0x33, 0x14 }, { 0x34, 0x14 }, { 0x35, 0x80 },
++	{ 0x36, 0x80 }, { 0x37, 0x00 }, { 0x38, 0x40 }, { 0x39, 0x04 }, { 0x3a, 0x02 },
++	{ 0x3b, 0x02 }, { 0x3c, 0x01 }, { 0x3d, 0x22 }, { 0x3e, 0x03 }, { 0x3f, 0xc4 },
++	{ 0x40, 0x05 }, { 0x41, 0x11 }, { 0x42, 0x01 }, { 0x43, 0x37 }, { 0x44, 0x6a },
++	{ 0x45, 0x00 }, { 0x46, 0x12 }, { 0x47, 0x2f }, { 0x48, 0x24 }, { 0x49, 0x00 },
++	{ 0x4a, 0x7b }, { 0x4b, 0x60 }, { 0x4c, 0x00 }, { 0x4d, 0x22 }, { 0x4e, 0x00 },
++	{ 0x4f, 0x04 }, { 0x50, 0xc6 }, { 0x51, 0x28 }, { 0x52, 0x40 }, { 0x53, 0x0c },
++	{ 0x54, 0x0f }, { 0x55, 0x8d }, { 0x70, 0x06 }, { 0x71, 0x08 }, { 0x72, 0x0a },
++	{ 0x73, 0x0c }, { 0x74, 0x0e }, { 0x75, 0x10 }, { 0x76, 0x12 }, { 0x77, 0x14 },
++	{ 0x78, 0x06 }, { 0x79, 0x08 }, { 0x7a, 0x0a }, { 0x7b, 0x0c }, { 0x7c, 0x0e },
++	{ 0x7d, 0x10 }, { 0x7e, 0x12 }, { 0x7f, 0x14 }, { 0x80, 0x00 }, { 0x81, 0x09 },
++	{ 0x82, 0x00 }, { 0x83, 0x07 }, { 0x84, 0x00 }, { 0x85, 0x17 }, { 0x86, 0x03 },
++	{ 0x87, 0xe5 }, { 0x88, 0x04 }, { 0x89, 0x48 }, { 0x8a, 0x04 }, { 0x8b, 0x48 },
++	{ 0x8c, 0x05 }, { 0x8d, 0xf0 }, { 0x8e, 0x05 }, { 0x8f, 0x47 }, { 0x90, 0x03 },
++	{ 0x91, 0x13 }, { 0x92, 0x73 }, { 0x93, 0xe8 }, { 0x94, 0x0f }, { 0x95, 0x5e },
++	{ 0x96, 0x03 }, { 0x97, 0xd0 }, { 0x98, 0x17 }, { 0x99, 0x34 }, { 0x9a, 0x13 },
++	{ 0x9b, 0x56 }, { 0x9c, 0x0b }, { 0x9d, 0x9a }, { 0x9e, 0x09 }, { 0x9f, 0xab },
++	{ 0xa0, 0x01 }, { 0xa1, 0x74 }, { 0xa2, 0x01 }, { 0xa3, 0x6b }, { 0xa4, 0x00 },
++	{ 0xa5, 0xba }, { 0xa6, 0x00 }, { 0xa7, 0xa3 }, { 0xa8, 0x01 }, { 0xa9, 0x39 },
++	{ 0xaa, 0x01 }, { 0xab, 0x39 }, { 0xac, 0x00 }, { 0xad, 0xc1 }, { 0xae, 0x00 },
++	{ 0xaf, 0xc1 }, { 0xb0, 0x04 }, { 0xb1, 0xd4 }, { 0xb2, 0x07 }, { 0xb3, 0xda },
++	{ 0xb4, 0x00 }, { 0xb5, 0x17 }, { 0xb6, 0x08 }, { 0xb7, 0xe8 }, { 0xb8, 0xb0 },
++	{ 0xb9, 0xce }, { 0xba, 0x90 }, { 0xbb, 0x03 }, { 0xbc, 0x00 }, { 0xbd, 0x04 },
++	{ 0xbe, 0x05 }, { 0xbf, 0x00 }, { 0xc0, 0x00 }, { 0xc1, 0x18 }, { 0xc2, 0x02 },
++	{ 0xc3, 0xd0 }, { 0xff, 0x01 }, { 0x54, 0x0e }, { 0xff, 0x01 }, { 0x54, 0x0f },
++};
++
++/*
++ * AHD_1080P_30HZ: kernel/pr2000/spec_registers.tsv steps 1073-1277,
++ * vmlinux 0xffffff80095fea90..0xffffff80095fec28. The {0xff, 0xff} terminator (step 1277)
++ * is not copied.
++ */
++static const struct pr2000_reg pr2000_ahd1080p30_regs[] = {
++	{ 0xff, 0x00 }, { 0x10, 0x93 }, { 0x11, 0x07 }, { 0x12, 0x00 }, { 0x13, 0x00 },
++	{ 0x15, 0x44 }, { 0x16, 0x0d }, { 0x40, 0x00 }, { 0x41, 0x08 }, { 0x42, 0x00 },
++	{ 0x43, 0x00 }, { 0x47, 0xba }, { 0x48, 0x00 }, { 0x49, 0x0f }, { 0x4e, 0x40 },
++	{ 0x80, 0x56 }, { 0x81, 0x0e }, { 0x82, 0x0d }, { 0x84, 0x30 }, { 0x86, 0x20 },
++	{ 0x87, 0x00 }, { 0x8a, 0x00 }, { 0x90, 0x00 }, { 0x91, 0x00 }, { 0x92, 0x00 },
++	{ 0x94, 0xff }, { 0x95, 0xff }, { 0x96, 0xff }, { 0xa0, 0x00 }, { 0xa1, 0x20 },
++	{ 0xa4, 0x01 }, { 0xa5, 0xe3 }, { 0xa6, 0x00 }, { 0xa7, 0x12 }, { 0xa8, 0x00 },
++	{ 0xe0, 0x15 }, { 0xe1, 0x00 }, { 0xe2, 0x18 }, { 0xe3, 0x00 }, { 0xe4, 0x00 },
++	{ 0xe5, 0x0c }, { 0xe6, 0x00 }, { 0xea, 0x00 }, { 0xeb, 0x00 }, { 0xf1, 0x44 },
++	{ 0xf2, 0x01 }, { 0xff, 0x01 }, { 0x11, 0x00 }, { 0x12, 0x87 }, { 0x13, 0x2c },
++	{ 0x14, 0x80 }, { 0x15, 0x28 }, { 0x16, 0x38 }, { 0x17, 0x00 }, { 0x18, 0x80 },
++	{ 0x19, 0x48 }, { 0x1a, 0x6c }, { 0x1b, 0x05 }, { 0x1c, 0x61 }, { 0x1d, 0x07 },
++	{ 0x1e, 0x7e }, { 0x1f, 0x80 }, { 0x20, 0x80 }, { 0x21, 0x80 }, { 0x22, 0x90 },
++	{ 0x23, 0x80 }, { 0x24, 0x80 }, { 0x25, 0x80 }, { 0x26, 0x84 }, { 0x27, 0x82 },
++	{ 0x28, 0x00 }, { 0x29, 0xff }, { 0x2a, 0xff }, { 0x2b, 0x00 }, { 0x2c, 0x00 },
++	{ 0x2d, 0x00 }, { 0x2e, 0x00 }, { 0x2f, 0x00 }, { 0x30, 0x00 }, { 0x31, 0x00 },
++	{ 0x32, 0xc0 }, { 0x33, 0x14 }, { 0x34, 0x14 }, { 0x35, 0x80 }, { 0x36, 0x80 },
++	{ 0x37, 0xad }, { 0x38, 0x4b }, { 0x39, 0x08 }, { 0x3a, 0x21 }, { 0x3b, 0x02 },
++	{ 0x3c, 0x01 }, { 0x3d, 0x23 }, { 0x3e, 0x05 }, { 0x3f, 0xc8 }, { 0x40, 0x05 },
++	{ 0x41, 0x55 }, { 0x42, 0x01 }, { 0x43, 0x38 }, { 0x44, 0x6a }, { 0x45, 0x00 },
++	{ 0x46, 0x14 }, { 0x47, 0xb2 }, { 0x48, 0xbc }, { 0x49, 0x00 }, { 0x4a, 0x7b },
++	{ 0x4b, 0x60 }, { 0x4c, 0x00 }, { 0x4d, 0x26 }, { 0x4e, 0x00 }, { 0x4f, 0x04 },
++	{ 0x50, 0x01 }, { 0x51, 0x28 }, { 0x52, 0x40 }, { 0x53, 0x0c }, { 0x54, 0x0f },
++	{ 0x55, 0x8d }, { 0x70, 0x06 }, { 0x71, 0x08 }, { 0x72, 0x0a }, { 0x73, 0x0c },
++	{ 0x74, 0x0e }, { 0x75, 0x10 }, { 0x76, 0x12 }, { 0x77, 0x14 }, { 0x78, 0x06 },
++	{ 0x79, 0x08 }, { 0x7a, 0x0a }, { 0x7b, 0x0c }, { 0x7c, 0x0e }, { 0x7d, 0x10 },
++	{ 0x7e, 0x12 }, { 0x7f, 0x14 }, { 0x80, 0x00 }, { 0x81, 0x09 }, { 0x82, 0x00 },
++	{ 0x83, 0x07 }, { 0x84, 0x00 }, { 0x85, 0x17 }, { 0x86, 0x03 }, { 0x87, 0xe5 },
++	{ 0x88, 0x04 }, { 0x89, 0x48 }, { 0x8a, 0x04 }, { 0x8b, 0x48 }, { 0x8c, 0x08 },
++	{ 0x8d, 0xe8 }, { 0x8e, 0x05 }, { 0x8f, 0x47 }, { 0x90, 0x03 }, { 0x91, 0x13 },
++	{ 0x92, 0x73 }, { 0x93, 0xe8 }, { 0x94, 0x0f }, { 0x95, 0x5e }, { 0x96, 0x03 },
++	{ 0x97, 0xd0 }, { 0x98, 0x17 }, { 0x99, 0x34 }, { 0x9a, 0x13 }, { 0x9b, 0x56 },
++	{ 0x9c, 0x0b }, { 0x9d, 0x9a }, { 0x9e, 0x09 }, { 0x9f, 0xab }, { 0xa0, 0x01 },
++	{ 0xa1, 0x74 }, { 0xa2, 0x01 }, { 0xa3, 0x6b }, { 0xa4, 0x00 }, { 0xa5, 0xba },
++	{ 0xa6, 0x00 }, { 0xa7, 0xa3 }, { 0xa8, 0x01 }, { 0xa9, 0x39 }, { 0xaa, 0x01 },
++	{ 0xab, 0x39 }, { 0xac, 0x00 }, { 0xad, 0xc1 }, { 0xae, 0x00 }, { 0xaf, 0xc1 },
++	{ 0xb0, 0x04 }, { 0xb1, 0xd4 }, { 0xb2, 0x07 }, { 0xb3, 0xda }, { 0xb4, 0x00 },
++	{ 0xb5, 0x17 }, { 0xb6, 0x08 }, { 0xb7, 0xe8 }, { 0xb8, 0xb0 }, { 0xb9, 0xce },
++	{ 0xba, 0x90 }, { 0xbb, 0x03 }, { 0xbc, 0x00 }, { 0xbd, 0x04 }, { 0xbe, 0x07 },
++	{ 0xbf, 0x80 }, { 0xc0, 0x00 }, { 0xc1, 0x20 }, { 0xc2, 0x04 }, { 0xc3, 0x38 },
++	{ 0xff, 0x01 }, { 0x54, 0x0e }, { 0xff, 0x01 }, { 0x54, 0x0f },
++};
++
++/*
++ * AHD_720P_30HZ: kernel/pr2000/spec_registers.tsv steps 1278-1482,
++ * vmlinux 0xffffff80095fe09a..0xffffff80095fe232. The {0xff, 0xff} terminator (step 1482)
++ * is not copied.
++ */
++static const struct pr2000_reg pr2000_ahd720p30_regs[] = {
++	{ 0xff, 0x00 }, { 0x10, 0x92 }, { 0x11, 0x07 }, { 0x12, 0x00 }, { 0x13, 0x00 },
++	{ 0x15, 0x44 }, { 0x16, 0x0d }, { 0x40, 0x00 }, { 0x41, 0x08 }, { 0x42, 0x00 },
++	{ 0x43, 0x00 }, { 0x47, 0x9a }, { 0x48, 0x00 }, { 0x49, 0x0a }, { 0x4e, 0x4c },
++	{ 0x80, 0x56 }, { 0x81, 0x0e }, { 0x82, 0x0d }, { 0x84, 0x30 }, { 0x86, 0x20 },
++	{ 0x87, 0x00 }, { 0x8a, 0x00 }, { 0x90, 0x00 }, { 0x91, 0x00 }, { 0x92, 0x00 },
++	{ 0x94, 0xff }, { 0x95, 0xff }, { 0x96, 0xff }, { 0xa0, 0x00 }, { 0xa1, 0x20 },
++	{ 0xa4, 0x01 }, { 0xa5, 0xe3 }, { 0xa6, 0x00 }, { 0xa7, 0x12 }, { 0xa8, 0x00 },
++	{ 0xe0, 0x19 }, { 0xe1, 0x10 }, { 0xe2, 0x18 }, { 0xe3, 0x00 }, { 0xe4, 0x00 },
++	{ 0xe5, 0x0c }, { 0xe6, 0x00 }, { 0xea, 0x00 }, { 0xeb, 0x00 }, { 0xf1, 0x44 },
++	{ 0xf2, 0x01 }, { 0xff, 0x01 }, { 0x11, 0x00 }, { 0x12, 0x45 }, { 0x13, 0xdd },
++	{ 0x14, 0x00 }, { 0x15, 0x00 }, { 0x16, 0xd0 }, { 0x17, 0x00 }, { 0x18, 0x41 },
++	{ 0x19, 0x46 }, { 0x1a, 0x22 }, { 0x1b, 0x05 }, { 0x1c, 0xea }, { 0x1d, 0x45 },
++	{ 0x1e, 0x4c }, { 0x1f, 0x00 }, { 0x20, 0x80 }, { 0x21, 0x80 }, { 0x22, 0x90 },
++	{ 0x23, 0x80 }, { 0x24, 0x80 }, { 0x25, 0x80 }, { 0x26, 0x84 }, { 0x27, 0x82 },
++	{ 0x28, 0x00 }, { 0x29, 0x7d }, { 0x2a, 0x00 }, { 0x2b, 0x00 }, { 0x2c, 0x00 },
++	{ 0x2d, 0x00 }, { 0x2e, 0x00 }, { 0x2f, 0x00 }, { 0x30, 0x00 }, { 0x31, 0x00 },
++	{ 0x32, 0xc0 }, { 0x33, 0x14 }, { 0x34, 0x14 }, { 0x35, 0x80 }, { 0x36, 0x80 },
++	{ 0x37, 0xaa }, { 0x38, 0x48 }, { 0x39, 0x08 }, { 0x3a, 0x27 }, { 0x3b, 0x02 },
++	{ 0x3c, 0x01 }, { 0x3d, 0x23 }, { 0x3e, 0x02 }, { 0x3f, 0xc4 }, { 0x40, 0x05 },
++	{ 0x41, 0x55 }, { 0x42, 0x01 }, { 0x43, 0x33 }, { 0x44, 0x6a }, { 0x45, 0x00 },
++	{ 0x46, 0x09 }, { 0x47, 0xe2 }, { 0x48, 0x01 }, { 0x49, 0x00 }, { 0x4a, 0x7b },
++	{ 0x4b, 0x60 }, { 0x4c, 0x00 }, { 0x4d, 0x4a }, { 0x4e, 0x00 }, { 0x4f, 0x04 },
++	{ 0x50, 0x01 }, { 0x51, 0x28 }, { 0x52, 0x40 }, { 0x53, 0x0c }, { 0x54, 0x0f },
++	{ 0x55, 0x8d }, { 0x70, 0x06 }, { 0x71, 0x08 }, { 0x72, 0x0a }, { 0x73, 0x0c },
++	{ 0x74, 0x0e }, { 0x75, 0x10 }, { 0x76, 0x12 }, { 0x77, 0x14 }, { 0x78, 0x06 },
++	{ 0x79, 0x08 }, { 0x7a, 0x0a }, { 0x7b, 0x0c }, { 0x7c, 0x0e }, { 0x7d, 0x10 },
++	{ 0x7e, 0x12 }, { 0x7f, 0x14 }, { 0x80, 0x00 }, { 0x81, 0x09 }, { 0x82, 0x00 },
++	{ 0x83, 0x07 }, { 0x84, 0x00 }, { 0x85, 0x17 }, { 0x86, 0x03 }, { 0x87, 0xe5 },
++	{ 0x88, 0x0a }, { 0x89, 0x48 }, { 0x8a, 0x0a }, { 0x8b, 0x48 }, { 0x8c, 0x0b },
++	{ 0x8d, 0xe0 }, { 0x8e, 0x05 }, { 0x8f, 0x47 }, { 0x90, 0x05 }, { 0x91, 0x69 },
++	{ 0x92, 0x73 }, { 0x93, 0xe8 }, { 0x94, 0x0f }, { 0x95, 0x5e }, { 0x96, 0x07 },
++	{ 0x97, 0x90 }, { 0x98, 0x17 }, { 0x99, 0x34 }, { 0x9a, 0x13 }, { 0x9b, 0x56 },
++	{ 0x9c, 0x0b }, { 0x9d, 0x9a }, { 0x9e, 0x09 }, { 0x9f, 0xab }, { 0xa0, 0x01 },
++	{ 0xa1, 0x74 }, { 0xa2, 0x01 }, { 0xa3, 0x6b }, { 0xa4, 0x00 }, { 0xa5, 0xba },
++	{ 0xa6, 0x00 }, { 0xa7, 0xa3 }, { 0xa8, 0x01 }, { 0xa9, 0x39 }, { 0xaa, 0x01 },
++	{ 0xab, 0x39 }, { 0xac, 0x00 }, { 0xad, 0xc1 }, { 0xae, 0x00 }, { 0xaf, 0xc1 },
++	{ 0xb0, 0x0b }, { 0xb1, 0x99 }, { 0xb2, 0x12 }, { 0xb3, 0xca }, { 0xb4, 0x00 },
++	{ 0xb5, 0x17 }, { 0xb6, 0x08 }, { 0xb7, 0xe8 }, { 0xb8, 0xb0 }, { 0xb9, 0xce },
++	{ 0xba, 0x90 }, { 0xbb, 0x03 }, { 0xbc, 0x00 }, { 0xbd, 0x04 }, { 0xbe, 0x05 },
++	{ 0xbf, 0x00 }, { 0xc0, 0x00 }, { 0xc1, 0x1e }, { 0xc2, 0x02 }, { 0xc3, 0xd0 },
++	{ 0xff, 0x01 }, { 0x54, 0x0e }, { 0xff, 0x01 }, { 0x54, 0x0f },
++};
++
++/*
++ * PAL60_480I_60HZ: kernel/pr2000/spec_registers.tsv steps 1483-1687,
++ * vmlinux 0xffffff80095fe8f6..0xffffff80095fea8e. The {0xff, 0xff} terminator (step 1687)
++ * is not copied.
++ */
++static const struct pr2000_reg pr2000_pal60_regs[] = {
++	{ 0xff, 0x00 }, { 0x10, 0x21 }, { 0x11, 0x07 }, { 0x12, 0x00 }, { 0x13, 0x00 },
++	{ 0x15, 0x44 }, { 0x16, 0x0d }, { 0x40, 0x00 }, { 0x41, 0x08 }, { 0x42, 0x00 },
++	{ 0x43, 0x00 }, { 0x47, 0x96 }, { 0x48, 0xa0 }, { 0x49, 0x05 }, { 0x4e, 0x4c },
++	{ 0x80, 0x56 }, { 0x81, 0x0e }, { 0x82, 0x0d }, { 0x84, 0x30 }, { 0x86, 0x20 },
++	{ 0x87, 0x00 }, { 0x8a, 0x00 }, { 0x90, 0x00 }, { 0x91, 0x00 }, { 0x92, 0x00 },
++	{ 0x94, 0xff }, { 0x95, 0xff }, { 0x96, 0xff }, { 0xa0, 0x01 }, { 0xa1, 0xe8 },
++	{ 0xa4, 0x00 }, { 0xa5, 0x11 }, { 0xa6, 0x00 }, { 0xa7, 0x81 }, { 0xa8, 0x00 },
++	{ 0xe0, 0x1e }, { 0xe1, 0x10 }, { 0xe2, 0x18 }, { 0xe3, 0x00 }, { 0xe4, 0x00 },
++	{ 0xe5, 0x0c }, { 0xe6, 0x00 }, { 0xea, 0x00 }, { 0xeb, 0x00 }, { 0xf1, 0x44 },
++	{ 0xf2, 0x01 }, { 0xff, 0x01 }, { 0x11, 0x00 }, { 0x12, 0x22 }, { 0x13, 0xe0 },
++	{ 0x14, 0xd0 }, { 0x15, 0x16 }, { 0x16, 0x20 }, { 0x17, 0x00 }, { 0x18, 0x21 },
++	{ 0x19, 0x4a }, { 0x1a, 0x20 }, { 0x1b, 0x06 }, { 0x1c, 0x31 }, { 0x1d, 0x42 },
++	{ 0x1e, 0x50 }, { 0x1f, 0xd0 }, { 0x20, 0x80 }, { 0x21, 0x88 }, { 0x22, 0x80 },
++	{ 0x23, 0x80 }, { 0x24, 0x80 }, { 0x25, 0x80 }, { 0x26, 0x84 }, { 0x27, 0x80 },
++	{ 0x28, 0x00 }, { 0x29, 0x5f }, { 0x2a, 0x20 }, { 0x2b, 0x00 }, { 0x2c, 0x00 },
++	{ 0x2d, 0x00 }, { 0x2e, 0x00 }, { 0x2f, 0x00 }, { 0x30, 0x00 }, { 0x31, 0x00 },
++	{ 0x32, 0xc0 }, { 0x33, 0x20 }, { 0x34, 0x20 }, { 0x35, 0x10 }, { 0x36, 0x10 },
++	{ 0x37, 0xc4 }, { 0x38, 0x42 }, { 0x39, 0x00 }, { 0x3a, 0xac }, { 0x3b, 0x04 },
++	{ 0x3c, 0x01 }, { 0x3d, 0x21 }, { 0x3e, 0x06 }, { 0x3f, 0xd5 }, { 0x40, 0x85 },
++	{ 0x41, 0x55 }, { 0x42, 0x01 }, { 0x43, 0x31 }, { 0x44, 0x6a }, { 0x45, 0x00 },
++	{ 0x46, 0x07 }, { 0x47, 0xa4 }, { 0x48, 0xa5 }, { 0x49, 0x00 }, { 0x4a, 0x7b },
++	{ 0x4b, 0x60 }, { 0x4c, 0x00 }, { 0x4d, 0x47 }, { 0x4e, 0x02 }, { 0x4f, 0x04 },
++	{ 0x50, 0x01 }, { 0x51, 0x28 }, { 0x52, 0x40 }, { 0x53, 0x0c }, { 0x54, 0x0f },
++	{ 0x55, 0x8d }, { 0x70, 0x06 }, { 0x71, 0x08 }, { 0x72, 0x0a }, { 0x73, 0x0c },
++	{ 0x74, 0x0e }, { 0x75, 0x10 }, { 0x76, 0x12 }, { 0x77, 0x14 }, { 0x78, 0x06 },
++	{ 0x79, 0x08 }, { 0x7a, 0x0a }, { 0x7b, 0x0c }, { 0x7c, 0x0e }, { 0x7d, 0x10 },
++	{ 0x7e, 0x12 }, { 0x7f, 0x14 }, { 0x80, 0x00 }, { 0x81, 0x09 }, { 0x82, 0x00 },
++	{ 0x83, 0x07 }, { 0x84, 0x00 }, { 0x85, 0x17 }, { 0x86, 0x03 }, { 0x87, 0xe5 },
++	{ 0x88, 0x05 }, { 0x89, 0x24 }, { 0x8a, 0x05 }, { 0x8b, 0x24 }, { 0x8c, 0x05 },
++	{ 0x8d, 0xf0 }, { 0x8e, 0x05 }, { 0x8f, 0x47 }, { 0x90, 0x02 }, { 0x91, 0xb4 },
++	{ 0x92, 0x73 }, { 0x93, 0xe8 }, { 0x94, 0x0f }, { 0x95, 0x5e }, { 0x96, 0x03 },
++	{ 0x97, 0xd0 }, { 0x98, 0x17 }, { 0x99, 0x34 }, { 0x9a, 0x13 }, { 0x9b, 0x56 },
++	{ 0x9c, 0x0b }, { 0x9d, 0x9a }, { 0x9e, 0x09 }, { 0x9f, 0xab }, { 0xa0, 0x01 },
++	{ 0xa1, 0x74 }, { 0xa2, 0x01 }, { 0xa3, 0x6b }, { 0xa4, 0x00 }, { 0xa5, 0xba },
++	{ 0xa6, 0x00 }, { 0xa7, 0xa3 }, { 0xa8, 0x01 }, { 0xa9, 0x39 }, { 0xaa, 0x01 },
++	{ 0xab, 0x39 }, { 0xac, 0x00 }, { 0xad, 0xc1 }, { 0xae, 0x00 }, { 0xaf, 0xc1 },
++	{ 0xb0, 0x05 }, { 0xb1, 0xcc }, { 0xb2, 0x09 }, { 0xb3, 0x6d }, { 0xb4, 0x00 },
++	{ 0xb5, 0x17 }, { 0xb6, 0x08 }, { 0xb7, 0xe8 }, { 0xb8, 0xb0 }, { 0xb9, 0xce },
++	{ 0xba, 0x90 }, { 0xbb, 0x17 }, { 0xbc, 0x00 }, { 0xbd, 0x04 }, { 0xbe, 0x02 },
++	{ 0xbf, 0xd0 }, { 0xc0, 0x00 }, { 0xc1, 0x16 }, { 0xc2, 0x01 }, { 0xc3, 0x20 },
++	{ 0xff, 0x01 }, { 0x54, 0x0e }, { 0xff, 0x01 }, { 0x54, 0x0f },
++};
++
++/*
++ * AIS pr2000 init_setting_part1: vendor/ais_camera/register_tables.tsv lines 1713-1713,
++ * lib64/libais_pr2000.so VA 0x1cce0..0x1cce0.
++ */
++static const struct pr2000_reg pr2000_ais_init1_regs[] = {
++	{ 0xff, 0x00 },
++};
++
++/*
++ * AIS pr2000 init_setting_part2: vendor/ais_camera/register_tables.tsv lines 1714-1714,
++ * lib64/libais_pr2000.so VA 0x1cce8..0x1cce8.
++ */
++static const struct pr2000_reg pr2000_ais_init2_regs[] = {
++	{ 0xff, 0x00 },
++};
++
++/*
++ * AIS pr2000 start_stream_camera_status_1: vendor/ais_camera/register_tables.tsv lines 1715-1723,
++ * lib64/libais_pr2000.so VA 0x42a0..0x42e0.
++ */
++static const struct pr2000_reg pr2000_ais_start1_regs[] = {
++	{ 0xff, 0x00 }, { 0x40, 0x00 }, { 0x4e, 0x4c }, { 0x40, 0x00 }, { 0x4e, 0x6c },
++	{ 0x40, 0x40 }, { 0x4e, 0x4c }, { 0x47, 0x1a }, { 0x47, 0x96 },
++};
++
++/*
++ * AIS pr2000 stop_stream_camera_status_1: vendor/ais_camera/register_tables.tsv lines 1787-1790,
++ * lib64/libais_pr2000.so VA 0x42e8..0x4300.
++ */
++static const struct pr2000_reg pr2000_ais_stop1_regs[] = {
++	{ 0xff, 0x00 }, { 0x47, 0x1a }, { 0x40, 0x00 }, { 0x4e, 0x7f },
++};
++
++/*
++ * AIS pr2000 start_stream_camera_status_2: vendor/ais_camera/register_tables.tsv lines 1724-1732,
++ * lib64/libais_pr2000.so VA 0x4308..0x4348.
++ */
++static const struct pr2000_reg pr2000_ais_start2_regs[] = {
++	{ 0xff, 0x00 }, { 0x40, 0x00 }, { 0x4e, 0x4c }, { 0x40, 0x00 }, { 0x4e, 0x6c },
++	{ 0x40, 0x40 }, { 0x4e, 0x4c }, { 0x47, 0x1a }, { 0x47, 0x96 },
++};
++
++/*
++ * AIS pr2000 stop_stream_camera_status_2: vendor/ais_camera/register_tables.tsv lines 1791-1794,
++ * lib64/libais_pr2000.so VA 0x4350..0x4368.
++ */
++static const struct pr2000_reg pr2000_ais_stop2_regs[] = {
++	{ 0xff, 0x00 }, { 0x47, 0x1a }, { 0x40, 0x00 }, { 0x4e, 0x7f },
++};
++
++/*
++ * AIS pr2000 start_stream_camera_status_3: vendor/ais_camera/register_tables.tsv lines 1733-1741,
++ * lib64/libais_pr2000.so VA 0x4510..0x4550.
++ */
++static const struct pr2000_reg pr2000_ais_start3_regs[] = {
++	{ 0xff, 0x00 }, { 0x40, 0x00 }, { 0x4e, 0x4c }, { 0x40, 0x00 }, { 0x4e, 0x6c },
++	{ 0x40, 0x40 }, { 0x4e, 0x4c }, { 0x47, 0x1b }, { 0x47, 0x9b },
++};
++
++/*
++ * AIS pr2000 stop_stream_camera_status_3: vendor/ais_camera/register_tables.tsv lines 1795-1798,
++ * lib64/libais_pr2000.so VA 0x4558..0x4570.
++ */
++static const struct pr2000_reg pr2000_ais_stop3_regs[] = {
++	{ 0xff, 0x00 }, { 0x47, 0x1a }, { 0x40, 0x00 }, { 0x4e, 0x7f },
++};
++
++/*
++ * AIS pr2000 start_stream_camera_status_4: vendor/ais_camera/register_tables.tsv lines 1742-1750,
++ * lib64/libais_pr2000.so VA 0x43d8..0x4418.
++ */
++static const struct pr2000_reg pr2000_ais_start4_regs[] = {
++	{ 0xff, 0x00 }, { 0x40, 0x00 }, { 0x4e, 0x40 }, { 0x40, 0x00 }, { 0x4e, 0x60 },
++	{ 0x40, 0x40 }, { 0x4e, 0x40 }, { 0x47, 0x3a }, { 0x47, 0xba },
++};
++
++/*
++ * AIS pr2000 stop_stream_camera_status_4: vendor/ais_camera/register_tables.tsv lines 1799-1802,
++ * lib64/libais_pr2000.so VA 0x4420..0x4438.
++ */
++static const struct pr2000_reg pr2000_ais_stop4_regs[] = {
++	{ 0xff, 0x00 }, { 0x47, 0x3a }, { 0x40, 0x00 }, { 0x4e, 0x7f },
++};
++
++/*
++ * AIS pr2000 start_stream_camera_status_5: vendor/ais_camera/register_tables.tsv lines 1751-1759,
++ * lib64/libais_pr2000.so VA 0x44a8..0x44e8.
++ */
++static const struct pr2000_reg pr2000_ais_start5_regs[] = {
++	{ 0xff, 0x00 }, { 0x40, 0x00 }, { 0x4e, 0x40 }, { 0x40, 0x00 }, { 0x4e, 0x60 },
++	{ 0x40, 0x40 }, { 0x4e, 0x40 }, { 0x47, 0x3a }, { 0x47, 0xba },
++};
++
++/*
++ * AIS pr2000 stop_stream_camera_status_5: vendor/ais_camera/register_tables.tsv lines 1803-1806,
++ * lib64/libais_pr2000.so VA 0x44f0..0x4508.
++ */
++static const struct pr2000_reg pr2000_ais_stop5_regs[] = {
++	{ 0xff, 0x00 }, { 0x47, 0x3a }, { 0x40, 0x00 }, { 0x4e, 0x7f },
++};
++
++/*
++ * AIS pr2000 start_stream_camera_status_6: vendor/ais_camera/register_tables.tsv lines 1760-1768,
++ * lib64/libais_pr2000.so VA 0x4440..0x4480.
++ */
++static const struct pr2000_reg pr2000_ais_start6_regs[] = {
++	{ 0xff, 0x00 }, { 0x40, 0x00 }, { 0x4e, 0x40 }, { 0x40, 0x00 }, { 0x4e, 0x60 },
++	{ 0x40, 0x40 }, { 0x4e, 0x40 }, { 0x47, 0x3a }, { 0x47, 0xba },
++};
++
++/*
++ * AIS pr2000 stop_stream_camera_status_6: vendor/ais_camera/register_tables.tsv lines 1807-1810,
++ * lib64/libais_pr2000.so VA 0x4488..0x44a0.
++ */
++static const struct pr2000_reg pr2000_ais_stop6_regs[] = {
++	{ 0xff, 0x00 }, { 0x47, 0x3a }, { 0x40, 0x00 }, { 0x4e, 0x7f },
++};
++
++/*
++ * AIS pr2000 start_stream_camera_status_7: vendor/ais_camera/register_tables.tsv lines 1769-1777,
++ * lib64/libais_pr2000.so VA 0x4578..0x45b8.
++ */
++static const struct pr2000_reg pr2000_ais_start7_regs[] = {
++	{ 0xff, 0x00 }, { 0x40, 0x00 }, { 0x4e, 0x4c }, { 0x40, 0x00 }, { 0x4e, 0x6c },
++	{ 0x40, 0x40 }, { 0x4e, 0x4c }, { 0x47, 0x1a }, { 0x47, 0x9a },
++};
++
++/*
++ * AIS pr2000 stop_stream_camera_status_7: vendor/ais_camera/register_tables.tsv lines 1811-1814,
++ * lib64/libais_pr2000.so VA 0x45c0..0x45d8.
++ */
++static const struct pr2000_reg pr2000_ais_stop7_regs[] = {
++	{ 0xff, 0x00 }, { 0x47, 0x1a }, { 0x40, 0x00 }, { 0x4e, 0x7f },
++};
++
++/*
++ * AIS pr2000 start_stream_camera_status_8: vendor/ais_camera/register_tables.tsv lines 1778-1786,
++ * lib64/libais_pr2000.so VA 0x4370..0x43b0.
++ */
++static const struct pr2000_reg pr2000_ais_start8_regs[] = {
++	{ 0xff, 0x00 }, { 0x40, 0x00 }, { 0x4e, 0x4c }, { 0x40, 0x00 }, { 0x4e, 0x6c },
++	{ 0x40, 0x40 }, { 0x4e, 0x4c }, { 0x47, 0x1a }, { 0x47, 0x96 },
++};
++
++/*
++ * AIS pr2000 stop_stream_camera_status_8: vendor/ais_camera/register_tables.tsv lines 1815-1818,
++ * lib64/libais_pr2000.so VA 0x43b8..0x43d0.
++ */
++static const struct pr2000_reg pr2000_ais_stop8_regs[] = {
++	{ 0xff, 0x00 }, { 0x47, 0x1a }, { 0x40, 0x00 }, { 0x4e, 0x7f },
++};
++
++/* Signal codes of get_pr2000_signal() (0xffffff8008bb5fb8) */
++enum pr2000_status {
++	PR2000_ST_NONE = 0,
++	PR2000_ST_NTSC = 1,
++	PR2000_ST_PAL = 2,
++	PR2000_ST_AHD_720P25 = 3,
++	PR2000_ST_AHD_1080P25 = 4,
++	PR2000_ST_AHD_720P60 = 5,
++	PR2000_ST_AHD_1080P30 = 6,
++	PR2000_ST_AHD_720P30 = 7,
++	PR2000_ST_PAL60 = 8,
++};
++
++struct pr2000_mode {
++	enum pr2000_status status;
++	const char *name;
++	u32 width;
++	u32 height;
++	/* AIS pr2000_sensor_config_resolution: lane count and pixel clock */
++	u8 lanes;
++	u64 pixel_rate;
++	/* SD modes: analog standard; AHD modes: nominal CEA-861 timings */
++	v4l2_std_id std;
++	struct v4l2_dv_timings timings;
++	const struct pr2000_reg *regs;
++	unsigned int num_regs;
++	const struct pr2000_reg *start;
++	unsigned int num_start;
++	const struct pr2000_reg *stop;
++	unsigned int num_stop;
++};
++
++/* Indexed by status - 1 */
++static const struct pr2000_mode pr2000_modes[] = {
++	{
++		.status = PR2000_ST_NTSC, .name = "NTSC",
++		.width = 720, .height = 480,
++		.lanes = 2, .pixel_rate = 74250000,
++		.std = V4L2_STD_NTSC,
++		.regs = pr2000_ntsc_regs,
++		.num_regs = ARRAY_SIZE(pr2000_ntsc_regs),
++		.start = pr2000_ais_start1_regs,
++		.num_start = ARRAY_SIZE(pr2000_ais_start1_regs),
++		.stop = pr2000_ais_stop1_regs,
++		.num_stop = ARRAY_SIZE(pr2000_ais_stop1_regs),
++	}, {
++		.status = PR2000_ST_PAL, .name = "PAL",
++		.width = 720, .height = 576,
++		.lanes = 2, .pixel_rate = 74250000,
++		.std = V4L2_STD_PAL,
++		.regs = pr2000_pal_regs,
++		.num_regs = ARRAY_SIZE(pr2000_pal_regs),
++		.start = pr2000_ais_start2_regs,
++		.num_start = ARRAY_SIZE(pr2000_ais_start2_regs),
++		.stop = pr2000_ais_stop2_regs,
++		.num_stop = ARRAY_SIZE(pr2000_ais_stop2_regs),
++	}, {
++		.status = PR2000_ST_AHD_720P25, .name = "AHD 720p25",
++		.width = 1280, .height = 720,
++		.lanes = 2, .pixel_rate = 74250000,
++		.timings = V4L2_DV_BT_CEA_1280X720P25,
++		.regs = pr2000_ahd720p25_regs,
++		.num_regs = ARRAY_SIZE(pr2000_ahd720p25_regs),
++		.start = pr2000_ais_start3_regs,
++		.num_start = ARRAY_SIZE(pr2000_ais_start3_regs),
++		.stop = pr2000_ais_stop3_regs,
++		.num_stop = ARRAY_SIZE(pr2000_ais_stop3_regs),
++	}, {
++		.status = PR2000_ST_AHD_1080P25, .name = "AHD 1080p25",
++		.width = 1920, .height = 1080,
++		.lanes = 4, .pixel_rate = 148500000,
++		.timings = V4L2_DV_BT_CEA_1920X1080P25,
++		.regs = pr2000_ahd1080p25_regs,
++		.num_regs = ARRAY_SIZE(pr2000_ahd1080p25_regs),
++		.start = pr2000_ais_start4_regs,
++		.num_start = ARRAY_SIZE(pr2000_ais_start4_regs),
++		.stop = pr2000_ais_stop4_regs,
++		.num_stop = ARRAY_SIZE(pr2000_ais_stop4_regs),
++	}, {
++		.status = PR2000_ST_AHD_720P60, .name = "AHD 720p60",
++		.width = 1280, .height = 720,
++		.lanes = 2, .pixel_rate = 74250000,
++		.timings = V4L2_DV_BT_CEA_1280X720P60,
++		.regs = pr2000_ahd720p60_regs,
++		.num_regs = ARRAY_SIZE(pr2000_ahd720p60_regs),
++		.start = pr2000_ais_start5_regs,
++		.num_start = ARRAY_SIZE(pr2000_ais_start5_regs),
++		.stop = pr2000_ais_stop5_regs,
++		.num_stop = ARRAY_SIZE(pr2000_ais_stop5_regs),
++	}, {
++		.status = PR2000_ST_AHD_1080P30, .name = "AHD 1080p30",
++		.width = 1920, .height = 1080,
++		.lanes = 4, .pixel_rate = 148500000,
++		.timings = V4L2_DV_BT_CEA_1920X1080P30,
++		.regs = pr2000_ahd1080p30_regs,
++		.num_regs = ARRAY_SIZE(pr2000_ahd1080p30_regs),
++		.start = pr2000_ais_start6_regs,
++		.num_start = ARRAY_SIZE(pr2000_ais_start6_regs),
++		.stop = pr2000_ais_stop6_regs,
++		.num_stop = ARRAY_SIZE(pr2000_ais_stop6_regs),
++	}, {
++		.status = PR2000_ST_AHD_720P30, .name = "AHD 720p30",
++		.width = 1280, .height = 720,
++		.lanes = 2, .pixel_rate = 74250000,
++		.timings = V4L2_DV_BT_CEA_1280X720P30,
++		.regs = pr2000_ahd720p30_regs,
++		.num_regs = ARRAY_SIZE(pr2000_ahd720p30_regs),
++		.start = pr2000_ais_start7_regs,
++		.num_start = ARRAY_SIZE(pr2000_ais_start7_regs),
++		.stop = pr2000_ais_stop7_regs,
++		.num_stop = ARRAY_SIZE(pr2000_ais_stop7_regs),
++	}, {
++		.status = PR2000_ST_PAL60, .name = "PAL-60",
++		.width = 720, .height = 480,
++		.lanes = 2, .pixel_rate = 74250000,
++		.std = V4L2_STD_PAL_60,
++		.regs = pr2000_pal60_regs,
++		.num_regs = ARRAY_SIZE(pr2000_pal60_regs),
++		.start = pr2000_ais_start8_regs,
++		.num_start = ARRAY_SIZE(pr2000_ais_start8_regs),
++		.stop = pr2000_ais_stop8_regs,
++		.num_stop = ARRAY_SIZE(pr2000_ais_stop8_regs),
++	},
++};
++
++static const s64 pr2000_link_freqs[] = {
++	PR2000_LINK_FREQ,
++};
++
++/* Supply names of the vendor qcom,camera@1 node (cam_vio, cam_vana, cam_vdig) */
++static const char * const pr2000_supply_names[] = {
++	"vio",
++	"vana",
++	"vdig",
++};
++
++struct pr2000 {
++	struct device *dev;
++	struct regmap *regmap;
++	struct v4l2_subdev sd;
++	struct media_pad pad;
++	struct v4l2_ctrl_handler ctrls;
++	struct v4l2_ctrl *pixel_rate;
++	struct gpio_desc *reset;
++	struct regulator_bulk_data supplies[ARRAY_SIZE(pr2000_supply_names)];
++
++	/* Protects the fields below, the controls and the subdev state */
++	struct mutex lock;
++	const struct pr2000_mode *mode;
++	unsigned int num_lanes;
++	bool streaming;
++	bool initialized;
++	enum pr2000_status last_status;
++};
++
++static inline struct pr2000 *to_pr2000(struct v4l2_subdev *sd)
++{
++	return container_of(sd, struct pr2000, sd);
++}
++
++static const struct pr2000_mode *pr2000_find_mode(enum pr2000_status st)
++{
++	if (st < PR2000_ST_NTSC || st > PR2000_ST_PAL60)
++		return NULL;
++	return &pr2000_modes[st - 1];
++}
++
++static bool pr2000_mode_supported(struct pr2000 *pr,
++				  const struct pr2000_mode *mode)
++{
++	return mode && mode->lanes <= pr->num_lanes;
++}
++
++static int pr2000_write_table(struct pr2000 *pr, const struct pr2000_reg *regs,
++			      unsigned int num)
++{
++	unsigned int i;
++	int ret = 0;
++
++	for (i = 0; i < num; i++)
++		cci_write(pr->regmap, CCI_REG8(regs[i].reg), regs[i].val, &ret);
++
++	return ret;
++}
++
++/* Table write of the vendor kernel: i2c_write_array() (0xffffff8008bb1888) */
++static int pr2000_write_kernel_table(struct pr2000 *pr,
++				     const struct pr2000_reg *regs,
++				     unsigned int num)
++{
++	int ret;
++
++	ret = pr2000_write_table(pr, regs, num);
++	if (ret)
++		return ret;
++
++	usleep_range(PR2000_TABLE_DELAY_US, PR2000_TABLE_DELAY_US + 1000);
++	return 0;
++}
++
++/* check_pr2000_signal(): REG_INIT_ARRAY once after reset, then 30 ms */
++static int pr2000_init_chip(struct pr2000 *pr)
++{
++	int ret;
++
++	if (pr->initialized)
++		return 0;
++
++	ret = pr2000_write_kernel_table(pr, pr2000_init_regs,
++					ARRAY_SIZE(pr2000_init_regs));
++	if (ret)
++		return ret;
++
++	msleep(30);
++	pr->initialized = true;
++	return 0;
++}
++
++/* get_pr2000_signal() (0xffffff8008bb5fb8) */
++static int pr2000_read_status(struct pr2000 *pr, enum pr2000_status *st)
++{
++	u64 val;
++	int ret;
++
++	ret = cci_write(pr->regmap, PR2000_REG_PAGE, 0x00, NULL);
++	if (ret)
++		return ret;
++
++	ret = cci_read(pr->regmap, PR2000_REG_SIGNAL, &val, NULL);
++	if (ret)
++		return ret;
++	if (!val) {
++		*st = PR2000_ST_NONE;
++		return 0;
++	}
++
++	ret = cci_read(pr->regmap, PR2000_REG_STD, &val, NULL);
++	if (ret)
++		return ret;
++
++	switch (FIELD_GET(PR2000_STD_MASK, val)) {
++	case 0:
++		*st = PR2000_ST_NTSC;
++		break;
++	case 1:
++		*st = PR2000_ST_PAL;
++		break;
++	case 2:
++		switch (FIELD_GET(PR2000_RATE_MASK, val)) {
++		case 0:
++			*st = PR2000_ST_AHD_720P25;
++			break;
++		case 1:
++			*st = PR2000_ST_AHD_720P30;
++			break;
++		case 3:
++			*st = PR2000_ST_AHD_720P60;
++			break;
++		default:
++			*st = PR2000_ST_NONE;
++			break;
++		}
++		break;
++	case 3:
++		switch (FIELD_GET(PR2000_RATE_MASK, val)) {
++		case 0:
++			*st = PR2000_ST_AHD_1080P25;
++			break;
++		case 1:
++			*st = PR2000_ST_AHD_1080P30;
++			break;
++		default:
++			*st = PR2000_ST_NONE;
++			break;
++		}
++		break;
++	default:
++		*st = PR2000_ST_NONE;
++		break;
++	}
++
++	return 0;
++}
++
++/*
++ * Detection as in check_pr2000_signal() (0xffffff8008bb63b0): on a change
++ * of the detected format, wait 30 ms, write 0 to page 0 register 0x11,
++ * detect again and write 0x07 to register 0x11 when a signal is present.
++ * The chip must be powered.
++ */
++static int pr2000_detect(struct pr2000 *pr, enum pr2000_status *st)
++{
++	int ret;
++
++	ret = pr2000_init_chip(pr);
++	if (ret)
++		return ret;
++
++	ret = pr2000_read_status(pr, st);
++	if (ret)
++		return ret;
++
++	if (*st != pr->last_status) {
++		msleep(30);
++		cci_write(pr->regmap, PR2000_REG_PAGE, 0x00, &ret);
++		cci_write(pr->regmap, PR2000_REG_DET_CTRL, 0x00, &ret);
++		if (ret)
++			return ret;
++
++		ret = pr2000_read_status(pr, st);
++		if (ret)
++			return ret;
++
++		if (*st != PR2000_ST_NONE) {
++			cci_write(pr->regmap, PR2000_REG_PAGE, 0x00, &ret);
++			cci_write(pr->regmap, PR2000_REG_DET_CTRL, 0x07, &ret);
++			if (ret)
++				return ret;
++		}
++	}
++
++	pr->last_status = *st;
++	return 0;
++}
++
++/* Power up the chip and detect the input. Called with pr->lock held. */
++static int pr2000_detect_powered(struct pr2000 *pr, enum pr2000_status *st)
++{
++	int ret;
++
++	ret = pm_runtime_resume_and_get(pr->dev);
++	if (ret)
++		return ret;
++
++	ret = pr2000_detect(pr, st);
++
++	pm_runtime_put_autosuspend(pr->dev);
++	return ret;
++}
++
++static void pr2000_fill_fmt(const struct pr2000_mode *mode,
++			    struct v4l2_mbus_framefmt *fmt)
++{
++	fmt->width = mode->width;
++	fmt->height = mode->height;
++	fmt->code = MEDIA_BUS_FMT_UYVY8_1X16;
++	fmt->field = V4L2_FIELD_NONE;
++	fmt->colorspace = mode->std ? V4L2_COLORSPACE_SMPTE170M :
++				      V4L2_COLORSPACE_REC709;
++	fmt->ycbcr_enc = V4L2_MAP_YCBCR_ENC_DEFAULT(fmt->colorspace);
++	fmt->quantization = V4L2_QUANTIZATION_LIM_RANGE;
++	fmt->xfer_func = V4L2_MAP_XFER_FUNC_DEFAULT(fmt->colorspace);
++}
++
++/* Select a new mode. Called with pr->lock held. */
++static int pr2000_set_mode(struct pr2000 *pr, const struct pr2000_mode *mode)
++{
++	struct v4l2_subdev_state *state;
++	int ret;
++
++	if (pr->streaming)
++		return -EBUSY;
++
++	ret = __v4l2_ctrl_s_ctrl_int64(pr->pixel_rate, mode->pixel_rate);
++	if (ret)
++		return ret;
++
++	pr->mode = mode;
++
++	state = v4l2_subdev_get_locked_active_state(&pr->sd);
++	pr2000_fill_fmt(mode, v4l2_subdev_state_get_format(state, 0));
++
++	return 0;
++}
++
++static int pr2000_start(struct pr2000 *pr)
++{
++	const struct pr2000_mode *mode = pr->mode;
++	enum pr2000_status st;
++	int ret;
++
++	ret = pr2000_detect(pr, &st);
++	if (ret)
++		return ret;
++
++	if (st != mode->status)
++		dev_warn(pr->dev, "input is %s, programmed mode is %s\n",
++			 pr2000_find_mode(st) ? pr2000_find_mode(st)->name :
++						"not detected", mode->name);
++
++	/* Decoder table of the vendor kernel for this format */
++	ret = pr2000_write_kernel_table(pr, mode->regs, mode->num_regs);
++	if (ret)
++		return ret;
++
++	/* AIS pr2000_sensor_init_setting, then pr2000_sensor_start_stream */
++	ret = pr2000_write_table(pr, pr2000_ais_init1_regs,
++				 ARRAY_SIZE(pr2000_ais_init1_regs));
++	if (ret)
++		return ret;
++
++	ret = pr2000_write_table(pr, pr2000_ais_init2_regs,
++				 ARRAY_SIZE(pr2000_ais_init2_regs));
++	if (ret)
++		return ret;
++
++	return pr2000_write_table(pr, mode->start, mode->num_start);
++}
++
++static int pr2000_enable_streams(struct v4l2_subdev *sd,
++				 struct v4l2_subdev_state *state, u32 pad,
++				 u64 streams_mask)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++	int ret;
++
++	ret = pm_runtime_resume_and_get(pr->dev);
++	if (ret)
++		return ret;
++
++	ret = pr2000_start(pr);
++	if (ret) {
++		dev_err(pr->dev, "failed to start streaming: %d\n", ret);
++		pm_runtime_put_autosuspend(pr->dev);
++		return ret;
++	}
++
++	pr->streaming = true;
++	return 0;
++}
++
++static int pr2000_disable_streams(struct v4l2_subdev *sd,
++				  struct v4l2_subdev_state *state, u32 pad,
++				  u64 streams_mask)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++	int ret;
++
++	/* AIS pr2000_sensor_stop_stream */
++	ret = pr2000_write_table(pr, pr->mode->stop, pr->mode->num_stop);
++	if (ret)
++		dev_err(pr->dev, "failed to stop streaming: %d\n", ret);
++
++	pr->streaming = false;
++	pm_runtime_put_autosuspend(pr->dev);
++
++	return ret;
++}
++
++static int pr2000_querystd(struct v4l2_subdev *sd, v4l2_std_id *std)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++	const struct pr2000_mode *mode;
++	enum pr2000_status st;
++	int ret;
++
++	mutex_lock(&pr->lock);
++	ret = pr2000_detect_powered(pr, &st);
++	mutex_unlock(&pr->lock);
++	if (ret)
++		return ret;
++
++	mode = pr2000_find_mode(st);
++	if (mode && mode->std && pr2000_mode_supported(pr, mode))
++		*std &= mode->std;
++	else
++		*std = V4L2_STD_UNKNOWN;
++
++	return 0;
++}
++
++static int pr2000_g_input_status(struct v4l2_subdev *sd, u32 *status)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++	enum pr2000_status st;
++	int ret;
++
++	mutex_lock(&pr->lock);
++	ret = pr2000_detect_powered(pr, &st);
++	mutex_unlock(&pr->lock);
++	if (ret)
++		return ret;
++
++	*status = st == PR2000_ST_NONE ? V4L2_IN_ST_NO_SIGNAL : 0;
++	return 0;
++}
++
++static int pr2000_s_std(struct v4l2_subdev *sd, v4l2_std_id std)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++	const struct pr2000_mode *mode;
++	int ret;
++
++	if (std & V4L2_STD_PAL_60)
++		mode = pr2000_find_mode(PR2000_ST_PAL60);
++	else if (std & V4L2_STD_NTSC)
++		mode = pr2000_find_mode(PR2000_ST_NTSC);
++	else if (std & V4L2_STD_PAL)
++		mode = pr2000_find_mode(PR2000_ST_PAL);
++	else
++		return -EINVAL;
++
++	if (!pr2000_mode_supported(pr, mode))
++		return -EINVAL;
++
++	v4l2_subdev_lock_state(v4l2_subdev_get_unlocked_active_state(sd));
++	ret = pr2000_set_mode(pr, mode);
++	v4l2_subdev_unlock_state(v4l2_subdev_get_unlocked_active_state(sd));
++
++	return ret;
++}
++
++static int pr2000_g_std(struct v4l2_subdev *sd, v4l2_std_id *std)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++	int ret = 0;
++
++	mutex_lock(&pr->lock);
++	if (pr->mode->std)
++		*std = pr->mode->std;
++	else
++		ret = -ENODATA;
++	mutex_unlock(&pr->lock);
++
++	return ret;
++}
++
++static int pr2000_g_tvnorms(struct v4l2_subdev *sd, v4l2_std_id *std)
++{
++	*std = V4L2_STD_NTSC | V4L2_STD_PAL | V4L2_STD_PAL_60;
++	return 0;
++}
++
++static const struct v4l2_dv_timings_cap pr2000_timings_cap = {
++	.type = V4L2_DV_BT_656_1120,
++	/* keep this initialization for compatibility with GCC < 4.4.6 */
++	.reserved = { 0 },
++	V4L2_INIT_BT_TIMINGS(1280, 1920, 720, 1080, 74250000, 148500000,
++			     V4L2_DV_BT_STD_CEA861,
++			     V4L2_DV_BT_CAP_PROGRESSIVE)
++};
++
++static const struct pr2000_mode *
++pr2000_find_timings(struct pr2000 *pr, const struct v4l2_dv_timings *t)
++{
++	unsigned int i;
++
++	for (i = 0; i < ARRAY_SIZE(pr2000_modes); i++) {
++		const struct pr2000_mode *mode = &pr2000_modes[i];
++
++		if (mode->std || !pr2000_mode_supported(pr, mode))
++			continue;
++		if (v4l2_match_dv_timings(t, &mode->timings, 0, false))
++			return mode;
++	}
++
++	return NULL;
++}
++
++static int pr2000_s_dv_timings(struct v4l2_subdev *sd, unsigned int pad,
++			       struct v4l2_dv_timings *timings)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++	const struct pr2000_mode *mode;
++	int ret;
++
++	if (pad)
++		return -EINVAL;
++
++	mode = pr2000_find_timings(pr, timings);
++	if (!mode)
++		return -EINVAL;
++
++	v4l2_subdev_lock_state(v4l2_subdev_get_unlocked_active_state(sd));
++	ret = pr2000_set_mode(pr, mode);
++	v4l2_subdev_unlock_state(v4l2_subdev_get_unlocked_active_state(sd));
++	if (!ret)
++		*timings = mode->timings;
++
++	return ret;
++}
++
++static int pr2000_g_dv_timings(struct v4l2_subdev *sd, unsigned int pad,
++			       struct v4l2_dv_timings *timings)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++	int ret = 0;
++
++	if (pad)
++		return -EINVAL;
++
++	mutex_lock(&pr->lock);
++	if (pr->mode->std)
++		ret = -ENODATA;
++	else
++		*timings = pr->mode->timings;
++	mutex_unlock(&pr->lock);
++
++	return ret;
++}
++
++static int pr2000_query_dv_timings(struct v4l2_subdev *sd, unsigned int pad,
++				   struct v4l2_dv_timings *timings)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++	const struct pr2000_mode *mode;
++	enum pr2000_status st;
++	int ret;
++
++	if (pad)
++		return -EINVAL;
++
++	mutex_lock(&pr->lock);
++	ret = pr2000_detect_powered(pr, &st);
++	mutex_unlock(&pr->lock);
++	if (ret)
++		return ret;
++
++	if (st == PR2000_ST_NONE)
++		return -ENOLINK;
++
++	mode = pr2000_find_mode(st);
++	if (mode->std || !pr2000_mode_supported(pr, mode))
++		return -ERANGE;
++
++	*timings = mode->timings;
++	return 0;
++}
++
++static int pr2000_enum_dv_timings(struct v4l2_subdev *sd,
++				  struct v4l2_enum_dv_timings *timings)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++	unsigned int i, n = 0;
++
++	if (timings->pad)
++		return -EINVAL;
++
++	for (i = 0; i < ARRAY_SIZE(pr2000_modes); i++) {
++		const struct pr2000_mode *mode = &pr2000_modes[i];
++
++		if (mode->std || !pr2000_mode_supported(pr, mode))
++			continue;
++		if (n++ == timings->index) {
++			timings->timings = mode->timings;
++			return 0;
++		}
++	}
++
++	return -EINVAL;
++}
++
++static int pr2000_dv_timings_cap(struct v4l2_subdev *sd,
++				 struct v4l2_dv_timings_cap *cap)
++{
++	if (cap->pad)
++		return -EINVAL;
++
++	*cap = pr2000_timings_cap;
++	return 0;
++}
++
++static int pr2000_enum_mbus_code(struct v4l2_subdev *sd,
++				 struct v4l2_subdev_state *state,
++				 struct v4l2_subdev_mbus_code_enum *code)
++{
++	if (code->index)
++		return -EINVAL;
++
++	code->code = MEDIA_BUS_FMT_UYVY8_1X16;
++	return 0;
++}
++
++/* The input format selects the frame size: one size for the current mode */
++static int pr2000_enum_frame_size(struct v4l2_subdev *sd,
++				  struct v4l2_subdev_state *state,
++				  struct v4l2_subdev_frame_size_enum *fse)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++
++	if (fse->index || fse->code != MEDIA_BUS_FMT_UYVY8_1X16)
++		return -EINVAL;
++
++	fse->min_width = pr->mode->width;
++	fse->max_width = pr->mode->width;
++	fse->min_height = pr->mode->height;
++	fse->max_height = pr->mode->height;
++	return 0;
++}
++
++static int pr2000_set_fmt(struct v4l2_subdev *sd,
++			  struct v4l2_subdev_state *state,
++			  struct v4l2_subdev_format *format)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++
++	pr2000_fill_fmt(pr->mode, &format->format);
++	*v4l2_subdev_state_get_format(state, 0) = format->format;
++	return 0;
++}
++
++static int pr2000_get_mbus_config(struct v4l2_subdev *sd, unsigned int pad,
++				  struct v4l2_mbus_config *config)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++
++	config->type = V4L2_MBUS_CSI2_DPHY;
++	config->bus.mipi_csi2.num_data_lanes = pr->mode->lanes;
++	return 0;
++}
++
++static int pr2000_init_state(struct v4l2_subdev *sd,
++			     struct v4l2_subdev_state *state)
++{
++	struct pr2000 *pr = to_pr2000(sd);
++
++	pr2000_fill_fmt(pr->mode, v4l2_subdev_state_get_format(state, 0));
++	return 0;
++}
++
++static const struct v4l2_subdev_video_ops pr2000_video_ops = {
++	.s_stream = v4l2_subdev_s_stream_helper,
++	.querystd = pr2000_querystd,
++	.g_input_status = pr2000_g_input_status,
++	.s_std = pr2000_s_std,
++	.g_std = pr2000_g_std,
++	.g_tvnorms = pr2000_g_tvnorms,
++};
++
++static const struct v4l2_subdev_pad_ops pr2000_pad_ops = {
++	.enum_mbus_code = pr2000_enum_mbus_code,
++	.enum_frame_size = pr2000_enum_frame_size,
++	.get_fmt = v4l2_subdev_get_fmt,
++	.set_fmt = pr2000_set_fmt,
++	.get_mbus_config = pr2000_get_mbus_config,
++	.enable_streams = pr2000_enable_streams,
++	.disable_streams = pr2000_disable_streams,
++	.s_dv_timings = pr2000_s_dv_timings,
++	.g_dv_timings = pr2000_g_dv_timings,
++	.query_dv_timings = pr2000_query_dv_timings,
++	.enum_dv_timings = pr2000_enum_dv_timings,
++	.dv_timings_cap = pr2000_dv_timings_cap,
++};
++
++static const struct v4l2_subdev_ops pr2000_subdev_ops = {
++	.video = &pr2000_video_ops,
++	.pad = &pr2000_pad_ops,
++};
++
++static const struct v4l2_subdev_internal_ops pr2000_internal_ops = {
++	.init_state = pr2000_init_state,
++};
++
++static int pr2000_power_on(struct device *dev)
++{
++	struct v4l2_subdev *sd = dev_get_drvdata(dev);
++	struct pr2000 *pr = to_pr2000(sd);
++	int ret;
++
++	ret = regulator_bulk_enable(ARRAY_SIZE(pr->supplies), pr->supplies);
++	if (ret)
++		return ret;
++
++	if (pr->reset) {
++		/*
++		 * zxw_pr2000_resume() (0xffffff8008bb67b8) releases the reset,
++		 * then reset_pr2000() (0xffffff8008bb1560) pulses it: release,
++		 * 50 ms, assert, 100 ms, release, 50 ms. Then resume waits
++		 * 50 ms.
++		 */
++		gpiod_set_value_cansleep(pr->reset, 0);
++		msleep(50);
++		gpiod_set_value_cansleep(pr->reset, 1);
++		msleep(100);
++		gpiod_set_value_cansleep(pr->reset, 0);
++		msleep(50);
++		msleep(50);
++	}
++
++	pr->initialized = false;
++	pr->last_status = PR2000_ST_NONE;
++	return 0;
++}
++
++static int pr2000_power_off(struct device *dev)
++{
++	struct v4l2_subdev *sd = dev_get_drvdata(dev);
++	struct pr2000 *pr = to_pr2000(sd);
++
++	/* zxw_pr2000_suspend() (0xffffff8008bb6760) asserts the reset */
++	gpiod_set_value_cansleep(pr->reset, 1);
++	regulator_bulk_disable(ARRAY_SIZE(pr->supplies), pr->supplies);
++	pr->initialized = false;
++	return 0;
++}
++
++static int pr2000_parse_fwnode(struct pr2000 *pr)
++{
++	struct v4l2_fwnode_endpoint bus_cfg = {
++		.bus_type = V4L2_MBUS_CSI2_DPHY,
++	};
++	struct fwnode_handle *ep;
++	unsigned long freq_bitmap;
++	int ret;
++
++	ep = fwnode_graph_get_endpoint_by_id(dev_fwnode(pr->dev), 0, 0, 0);
++	if (!ep)
++		return dev_err_probe(pr->dev, -ENXIO, "endpoint node not found\n");
++
++	ret = v4l2_fwnode_endpoint_alloc_parse(ep, &bus_cfg);
++	fwnode_handle_put(ep);
++	if (ret)
++		return dev_err_probe(pr->dev, ret, "failed to parse endpoint\n");
++
++	/* The AIS backend uses 2 lanes (SD, 720p) or 4 lanes (1080p) */
++	pr->num_lanes = bus_cfg.bus.mipi_csi2.num_data_lanes;
++	if (pr->num_lanes != 2 && pr->num_lanes != 4) {
++		ret = dev_err_probe(pr->dev, -EINVAL,
++				    "%u data lanes not supported\n",
++				    pr->num_lanes);
++		goto out;
++	}
++
++	ret = v4l2_link_freq_to_bitmap(pr->dev, bus_cfg.link_frequencies,
++				       bus_cfg.nr_of_link_frequencies,
++				       pr2000_link_freqs,
++				       ARRAY_SIZE(pr2000_link_freqs),
++				       &freq_bitmap);
++out:
++	v4l2_fwnode_endpoint_free(&bus_cfg);
++	return ret;
++}
++
++static int pr2000_init_controls(struct pr2000 *pr)
++{
++	struct v4l2_ctrl_handler *hdl = &pr->ctrls;
++	struct v4l2_ctrl *link_freq;
++	int ret;
++
++	ret = v4l2_ctrl_handler_init(hdl, 2);
++	if (ret)
++		return ret;
++
++	hdl->lock = &pr->lock;
++
++	link_freq = v4l2_ctrl_new_int_menu(hdl, NULL, V4L2_CID_LINK_FREQ,
++					   ARRAY_SIZE(pr2000_link_freqs) - 1, 0,
++					   pr2000_link_freqs);
++	if (link_freq)
++		link_freq->flags |= V4L2_CTRL_FLAG_READ_ONLY;
++
++	pr->pixel_rate = v4l2_ctrl_new_std(hdl, NULL, V4L2_CID_PIXEL_RATE,
++					   74250000, 148500000, 1,
++					   pr->mode->pixel_rate);
++	if (pr->pixel_rate)
++		pr->pixel_rate->flags |= V4L2_CTRL_FLAG_READ_ONLY;
++
++	if (hdl->error) {
++		ret = hdl->error;
++		v4l2_ctrl_handler_free(hdl);
++		return ret;
++	}
++
++	pr->sd.ctrl_handler = hdl;
++	return 0;
++}
++
++static int pr2000_identify(struct pr2000 *pr)
++{
++	u64 hi, lo;
++	int ret = 0;
++
++	/* AIS pr2000_sensor_detect_device reads 0x00fc..0x00fd: 0x2000 */
++	cci_read(pr->regmap, PR2000_REG_CHIP_ID_H, &hi, &ret);
++	cci_read(pr->regmap, PR2000_REG_CHIP_ID_L, &lo, &ret);
++	if (ret)
++		return dev_err_probe(pr->dev, ret, "failed to read chip ID\n");
++
++	if (((hi << 8) | lo) != PR2000_CHIP_ID)
++		return dev_err_probe(pr->dev, -ENODEV,
++				     "unexpected chip ID 0x%02llx%02llx\n",
++				     hi, lo);
++
++	return 0;
++}
++
++static int pr2000_probe(struct i2c_client *client)
++{
++	struct device *dev = &client->dev;
++	const struct pr2000_mode *mode;
++	enum pr2000_status st;
++	struct pr2000 *pr;
++	unsigned int i;
++	int ret;
++
++	pr = devm_kzalloc(dev, sizeof(*pr), GFP_KERNEL);
++	if (!pr)
++		return -ENOMEM;
++
++	pr->dev = dev;
++
++	ret = devm_mutex_init(dev, &pr->lock);
++	if (ret)
++		return ret;
++
++	pr->regmap = devm_cci_regmap_init_i2c(client, 8);
++	if (IS_ERR(pr->regmap))
++		return dev_err_probe(dev, PTR_ERR(pr->regmap),
++				     "failed to init regmap\n");
++
++	ret = pr2000_parse_fwnode(pr);
++	if (ret)
++		return ret;
++
++	pr->reset = devm_gpiod_get_optional(dev, "reset", GPIOD_OUT_LOW);
++	if (IS_ERR(pr->reset))
++		return dev_err_probe(dev, PTR_ERR(pr->reset),
++				     "failed to get reset GPIO\n");
++
++	for (i = 0; i < ARRAY_SIZE(pr2000_supply_names); i++)
++		pr->supplies[i].supply = pr2000_supply_names[i];
++	ret = devm_regulator_bulk_get(dev, ARRAY_SIZE(pr->supplies),
++				      pr->supplies);
++	if (ret)
++		return dev_err_probe(dev, ret, "failed to get supplies\n");
++
++	v4l2_i2c_subdev_init(&pr->sd, client, &pr2000_subdev_ops);
++	pr->sd.internal_ops = &pr2000_internal_ops;
++
++	ret = pr2000_power_on(dev);
++	if (ret)
++		return dev_err_probe(dev, ret, "failed to power on\n");
++
++	ret = pr2000_identify(pr);
++	if (ret)
++		goto err_power_off;
++
++	/* Start with the detected input, else with the first usable mode */
++	mutex_lock(&pr->lock);
++	ret = pr2000_detect(pr, &st);
++	mutex_unlock(&pr->lock);
++	if (ret) {
++		dev_err_probe(dev, ret, "failed to detect the input\n");
++		goto err_power_off;
++	}
++
++	mode = pr2000_find_mode(st);
++	for (i = 0; !pr2000_mode_supported(pr, mode); i++)
++		mode = &pr2000_modes[i];
++	pr->mode = mode;
++	dev_dbg(dev, "input %s, mode %s\n",
++		st ? pr2000_find_mode(st)->name : "not detected", mode->name);
++
++	ret = pr2000_init_controls(pr);
++	if (ret)
++		goto err_power_off;
++
++	pr->sd.flags |= V4L2_SUBDEV_FL_HAS_DEVNODE;
++	/* camss looks for MEDIA_ENT_F_CAM_SENSOR to get the link frequency */
++	pr->sd.entity.function = MEDIA_ENT_F_CAM_SENSOR;
++	pr->pad.flags = MEDIA_PAD_FL_SOURCE;
++	ret = media_entity_pads_init(&pr->sd.entity, 1, &pr->pad);
++	if (ret)
++		goto err_free_ctrls;
++
++	pr->sd.state_lock = &pr->lock;
++	ret = v4l2_subdev_init_finalize(&pr->sd);
++	if (ret)
++		goto err_entity;
++
++	pm_runtime_set_active(dev);
++	pm_runtime_get_noresume(dev);
++	pm_runtime_enable(dev);
++	pm_runtime_set_autosuspend_delay(dev, 1000);
++	pm_runtime_use_autosuspend(dev);
++
++	ret = v4l2_async_register_subdev_sensor(&pr->sd);
++	if (ret) {
++		dev_err_probe(dev, ret, "failed to register subdev\n");
++		goto err_pm;
++	}
++
++	pm_runtime_put_autosuspend(dev);
++	return 0;
++
++err_pm:
++	pm_runtime_disable(dev);
++	pm_runtime_set_suspended(dev);
++	pm_runtime_put_noidle(dev);
++	v4l2_subdev_cleanup(&pr->sd);
++err_entity:
++	media_entity_cleanup(&pr->sd.entity);
++err_free_ctrls:
++	v4l2_ctrl_handler_free(&pr->ctrls);
++err_power_off:
++	pr2000_power_off(dev);
++	return ret;
++}
++
++static void pr2000_remove(struct i2c_client *client)
++{
++	struct v4l2_subdev *sd = i2c_get_clientdata(client);
++	struct pr2000 *pr = to_pr2000(sd);
++
++	v4l2_async_unregister_subdev(sd);
++	v4l2_subdev_cleanup(sd);
++	media_entity_cleanup(&sd->entity);
++	v4l2_ctrl_handler_free(&pr->ctrls);
++
++	pm_runtime_disable(&client->dev);
++	if (!pm_runtime_status_suspended(&client->dev))
++		pr2000_power_off(&client->dev);
++	pm_runtime_set_suspended(&client->dev);
++}
++
++static DEFINE_RUNTIME_DEV_PM_OPS(pr2000_pm_ops, pr2000_power_off,
++				 pr2000_power_on, NULL);
++
++static const struct of_device_id pr2000_of_match[] = {
++	{ .compatible = "techpoint,pr2000" },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, pr2000_of_match);
++
++static struct i2c_driver pr2000_i2c_driver = {
++	.driver = {
++		.name = "pr2000",
++		.of_match_table = pr2000_of_match,
++		.pm = pm_ptr(&pr2000_pm_ops),
++	},
++	.probe = pr2000_probe,
++	.remove = pr2000_remove,
++};
++module_i2c_driver(pr2000_i2c_driver);
++
++MODULE_DESCRIPTION("Techpoint PR2000 AHD/CVBS to MIPI CSI-2 decoder driver");
++MODULE_LICENSE("GPL");
+-- 
+2.43.0
+

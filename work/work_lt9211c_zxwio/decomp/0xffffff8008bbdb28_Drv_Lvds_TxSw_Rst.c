@@ -1,0 +1,14 @@
+/* Drv_Lvds_TxSw_Rst @ 0xffffff8008bbdb28 body ffffff8008bbdb28-ffffff8008bbdb6f */
+
+void Drv_Lvds_TxSw_Rst(void)
+
+{
+  HDMI_WriteI2C_Byte(0xff,0x81);
+  HDMI_WriteI2C_Byte(8,0x6f);
+  Ocm_Timer0_Delay1ms(2);
+  HDMI_WriteI2C_Byte(8,0x7f);
+  printk(0xffffff80099a010f);
+  return;
+}
+
+

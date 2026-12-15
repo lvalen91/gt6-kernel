@@ -1,0 +1,64 @@
+538a539,542
+> 	/*
+> 	 * The subdev node calls this operation with *std = 0. A bridge driver
+> 	 * can call it with the standards that the bridge supports.
+> 	 */
+540c544
+< 		*std &= mode->std;
+---
+> 		*std = *std ? (*std & mode->std) : mode->std;
+565a570
+> 	struct v4l2_subdev_state *state;
+581c586
+< 	v4l2_subdev_lock_state(v4l2_subdev_get_unlocked_active_state(sd));
+---
+> 	state = v4l2_subdev_lock_and_get_active_state(sd);
+583c588
+< 	v4l2_subdev_unlock_state(v4l2_subdev_get_unlocked_active_state(sd));
+---
+> 	v4l2_subdev_unlock_state(state);
+638a644
+> 	struct v4l2_subdev_state *state;
+649c655
+< 	v4l2_subdev_lock_state(v4l2_subdev_get_unlocked_active_state(sd));
+---
+> 	state = v4l2_subdev_lock_and_get_active_state(sd);
+651c657
+< 	v4l2_subdev_unlock_state(v4l2_subdev_get_unlocked_active_state(sd));
+---
+> 	v4l2_subdev_unlock_state(state);
+1091,1092c1097,1106
+< static DEFINE_RUNTIME_DEV_PM_OPS(pr2000_pm_ops, pr2000_power_off,
+< 				 pr2000_power_on, NULL);
+---
+> /*
+>  * System resume. pr2000_power_on() pulses the reset, thus the chip loses its
+>  * register values. If a stream was active at system suspend, write the stream
+>  * tables again.
+>  */
+> static int pr2000_resume(struct device *dev)
+> {
+> 	struct v4l2_subdev *sd = dev_get_drvdata(dev);
+> 	struct pr2000 *pr = to_pr2000(sd);
+> 	int ret;
+1093a1108,1127
+> 	ret = pm_runtime_force_resume(dev);
+> 	if (ret)
+> 		return ret;
+> 
+> 	mutex_lock(&pr->lock);
+> 	if (pr->streaming) {
+> 		ret = pr2000_start(pr);
+> 		if (ret)
+> 			dev_err(dev, "failed to restart streaming: %d\n", ret);
+> 	}
+> 	mutex_unlock(&pr->lock);
+> 
+> 	return ret;
+> }
+> 
+> static const struct dev_pm_ops pr2000_pm_ops = {
+> 	SYSTEM_SLEEP_PM_OPS(pm_runtime_force_suspend, pr2000_resume)
+> 	RUNTIME_PM_OPS(pr2000_power_off, pr2000_power_on, NULL)
+> };
+> 

@@ -1,0 +1,49 @@
+== V1.9 rebuild.sh with 2 arguments (<out dir> <worktree>)
+old rebuild_2arg_exit=0 stdout_lines=1 stderr_lines=0 out_dir_made=yes
+  stdout: generated: <work>/out_old/pr2000.c <work>/out_old/lt8918.c <work>/out_old/gen_out.tsv
+new rebuild_2arg_exit=2 stdout_lines=0 stderr_lines=4 out_dir_made=no
+  stderr: error: <VM worktree> without <VM build dir>
+  stderr: # usage: rebuild.sh <out dir>
+  stderr: #        rebuild.sh --install
+  stderr: #        rebuild.sh <out dir>|--install <VM worktree> <VM build dir> [log suffix]
+== V1.9 rebuild.sh (new) with 1 argument and with 0 arguments
+new rebuild_1arg_exit=0
+cmp_lt8918_exit=0
+new rebuild_0arg_exit=2
+== V1.10 rebuild.sh make jobs (stub make; stub nproc gives 10, then 4)
+old nproc=10 rebuild_exit=0 STUB make called: O=<work>/vmhome/kernel/review/bd ARCH=arm64 LLVM=1 -j10
+new nproc=10 rebuild_exit=0 STUB make called: O=<work>/vmhome/kernel/review/bd ARCH=arm64 LLVM=1 -j8
+old nproc=4 rebuild_exit=0 STUB make called: O=<work>/vmhome/kernel/review/bd ARCH=arm64 LLVM=1 -j4
+new nproc=4 rebuild_exit=0 STUB make called: O=<work>/vmhome/kernel/review/bd ARCH=arm64 LLVM=1 -j4
+== V1.10 rebuild.sh guards (new): forbidden worktree, forbidden build dir
+refused path: kernel/trees/ack-6.18
+guard1_exit=2 out_dir_made=no
+refused path: kernel/build-ack618-lt8911
+guard2_exit=2 out_dir_made=no
+== V1.11 install_vm.sh with a Kconfig that has no later config name
+old install_exit=1
+  stderr: Traceback (most recent call last):
+  stderr:   File "<stdin>", line 19, in <module>
+  stderr: IndexError: list index out of range
+old Kconfig NOT CHANGED
+new install_exit=1
+  stderr: error: no position for config VIDEO_LT8918 in the menu "Video decoders" of <work>/home_new/kernel/review/t/drivers/media/i2c/Kconfig
+new Kconfig NOT CHANGED
+== V1.11 install_vm.sh with a Kconfig that has a later name for VIDEO_LT8918 only
+old install_exit=0
+old Kconfig CHANGED: lines before=9 after=15 'menu' lines after=0 'config VIDEO_AAA' lines after=0 'endmenu' lines after=0
+  after: 1:config VIDEO_PR2000
+new install_exit=1
+  stderr: error: no position for config VIDEO_PR2000 in the menu "Video decoders" of <work>/home2_new/kernel/review/t/drivers/media/i2c/Kconfig
+new Kconfig NOT CHANGED
+== V1.11 install_vm.sh (new) with a Kconfig that has a later config name
+new install_exit=0
+1:menu "Video decoders"
+3:config VIDEO_AAA
+6:config VIDEO_LT8918
+23:config VIDEO_PR2000
+39:config VIDEO_ZZZ
+42:endmenu
+== symlinks and new files in the project generator dir
+0
+12
