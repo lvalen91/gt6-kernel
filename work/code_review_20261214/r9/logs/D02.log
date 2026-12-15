@@ -1,0 +1,22 @@
+grep_exit=1
+dt_nodes.tsv
+icci_reconstructed.c
+lt8918_reconstructed.c
+lt8918_reconstructed.h
+method.tsv
+spec_interfaces.tsv
+spec_registers.tsv
+1824:lt8918	stop_stream	0x40	0x20	1	1	0	0x00ff	0x60
+	/* AIS lt8918_sensor_stop_stream: the only write is a bank select */
+	ret = lt8918_write_table(lt, lt8918_ais_stop_regs, ARRAY_SIZE(lt8918_ais_stop_regs));
+	if (ret)
+		dev_err(lt->dev, "failed to stop streaming: %d\n", ret);
+static int lt8918_power_off(struct device *dev)
+{
+	struct v4l2_subdev *sd = dev_get_drvdata(dev);
+	struct lt8918 *lt = to_lt8918(sd);
+
+	gpiod_set_value_cansleep(lt->reset, 1);
+	regulator_bulk_disable(ARRAY_SIZE(lt->supplies), lt->supplies);
+	return 0;
+}

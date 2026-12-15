@@ -1,0 +1,23 @@
+rc=0 log=/home/<VM-USER>/kernel/review/r9-harness/q/logs/Q01.log
+RESULT R9.1 PASS QUERYSTD idle gives PAL 0x000000ff, then NTSC 0x0000b000; W 0011 lines=4
+RESULT R9.2 PASS QUERYSTD while streaming: EBUSY, transfers=0, register writes=0, W 0011 lines=0
+RESULT R9.3 PASS g_input_status while streaming: last status (ret=0 status=0x0), transfers=0, register writes=0, W 0011 lines=0
+RESULT R9.4 PASS query_dv_timings while streaming: ERANGE for the last status PAL (not ENOLINK), transfers=0, W 0011 lines=0
+RESULT R9.5 PASS after stream stop: detection runs again (status 0x2, ENOLINK, transfers=6, W 0011 lines=1)
+RESULT R9.6 PASS 720p25 stream: query_dv_timings gives 1280x720 of the last detection, transfers=0, W 0011 lines=0
+RESULT R9.7 PASS concurrent queries and 15 stream cycles: 0 sanitizer reports, kmemleak scan: 0 unreferenced objects
+R9.1 idle PAL: Video Standard = 0x000000ff 	PAL-B/B1/G/H/I/D/D1/K  | idle NTSC (input changed): Video Standard = 0x0000b000 	NTSC-M/M-JP/M-KR  | stats: pr2000	0x5c	10	14	16	4	6	4	4	0 | W 0011 lines=4
+RESULT R9.1 PASS QUERYSTD idle gives PAL 0x000000ff, then NTSC 0x0000b000; W 0011 lines=4
+R9.2 streaming (start exit 0), input changed PAL->NTSC: QUERYSTD: VIDIOC_QUERYSTD: failed: Device or resource busy  | stats: pr2000	0x5c	0	0	0	0	0	0	0	0 | W lines=0 | W 0011 lines=0
+RESULT R9.2 PASS QUERYSTD while streaming: EBUSY, transfers=0, register writes=0, W 0011 lines=0
+R9.3 streaming, signal removed in the model: input_status: ret=0 status=0x0 | stats: pr2000	0x5c	0	0	0	0	0	0	0	0 | W lines=0 | W 0011 lines=0
+RESULT R9.3 PASS g_input_status while streaming: last status (ret=0 status=0x0), transfers=0, register writes=0, W 0011 lines=0
+R9.4 streaming, last status PAL, model has no signal: query-dv-timings: VIDIOC_QUERY_DV_TIMINGS: failed: Numerical result out of range 	Active width: 0 	Active height: 0  | stats: pr2000	0x5c	0	0	0	0	0	0	0	0 | W 0011 lines=0
+RESULT R9.4 PASS query_dv_timings while streaming: ERANGE for the last status PAL (not ENOLINK), transfers=0, W 0011 lines=0
+R9.5 idle (stop exit 0), model has no signal: input_status: ret=0 status=0x2 (transfers=6) | QUERYSTD: Video Standard = 0x00000000 	  | dv: VIDIOC_QUERY_DV_TIMINGS: failed: Link has been severed 	Active width: 0 	Active height: 0  | W 0011 lines=1
+RESULT R9.5 PASS after stream stop: detection runs again (status 0x2, ENOLINK, transfers=6, W 0011 lines=1)
+R9.6 set timings: BT timings set  | streaming 720p25 (start exit 0), input changed to PAL: dv: 	Active width: 1280 	Active height: 720 	Total width: 3960  | input_status: ret=0 status=0x0 | QUERYSTD: VIDIOC_QUERYSTD: failed: Device or resource busy  | stats: pr2000	0x5c	0	0	0	0	0	0	0	0 | W 0011 lines=0
+RESULT R9.6 PASS 720p25 stream: query_dv_timings gives 1280x720 of the last detection, transfers=0, W 0011 lines=0
+
+RESULT R9.7 PASS concurrent queries and 15 stream cycles: 0 sanitizer reports, kmemleak scan: 0 unreferenced objects
+TOTAL sanitizer reports in this boot: 0

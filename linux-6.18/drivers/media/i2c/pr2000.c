@@ -959,6 +959,22 @@ static int pr2000_detect_powered(struct pr2000 *pr, enum pr2000_status *st)
 }
 
 /*
+ * Give the input status for a query. A detection can write page 0 register
+ * 0x11, and the effect of that write on an active stream is not known. Thus,
+ * while the device streams, give the status of the last detection and do not
+ * access the chip. The caller holds pr->lock.
+ */
+static int pr2000_query_status(struct pr2000 *pr, enum pr2000_status *st)
+{
+	if (pr->streaming) {
+		*st = pr->last_status;
+		return 0;
+	}
+
+	return pr2000_detect_powered(pr, st);
+}
+
+/*
  * SD (CVBS) modes send one field in each CSI frame. A PAL capture with the
  * stock AIS stack shows 288 lines with data in each buffer and one RDI frame
  * each 20 ms (runtime_crosscheck.tsv; owner decision D33). AHD modes are
@@ -1086,7 +1102,11 @@ static int pr2000_querystd(struct v4l2_subdev *sd, v4l2_std_id *std)
 	int ret;
 
 	mutex_lock(&pr->lock);
-	ret = pr2000_detect_powered(pr, &st);
+	/* A detection can write to the chip. Do not disturb an active stream. */
+	if (pr->streaming)
+		ret = -EBUSY;
+	else
+		ret = pr2000_detect_powered(pr, &st);
 	mutex_unlock(&pr->lock);
 	if (ret)
 		return ret;
@@ -1111,7 +1131,7 @@ static int pr2000_g_input_status(struct v4l2_subdev *sd, u32 *status)
 	int ret;
 
 	mutex_lock(&pr->lock);
-	ret = pr2000_detect_powered(pr, &st);
+	ret = pr2000_query_status(pr, &st);
 	mutex_unlock(&pr->lock);
 	if (ret)
 		return ret;
@@ -1248,7 +1268,7 @@ static int pr2000_query_dv_timings(struct v4l2_subdev *sd, unsigned int pad,
 		return -EINVAL;
 
 	mutex_lock(&pr->lock);
-	ret = pr2000_detect_powered(pr, &st);
+	ret = pr2000_query_status(pr, &st);
 	mutex_unlock(&pr->lock);
 	if (ret)
 		return ret;

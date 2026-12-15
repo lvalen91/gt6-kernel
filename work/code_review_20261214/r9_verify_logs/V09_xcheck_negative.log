@@ -1,0 +1,12 @@
+V0 control (no change) | xcheck exit=0 out='checked 1953 entries, 0 mismatches' err='' | gen exit=0 gen_lt8918_equal=True
+V1 C step 35 -> 'W 0x05' (WRITE cell in a C entry) | xcheck exit=1 out=" 35 ['0x16', '35'] W 0x05\nchecked 1953 entries, 1 mismatches" err='' | gen exit=0 gen_lt8918_equal=False
+V2 C step 35 -> '0x05' (HEX8 cell in a C entry) | xcheck exit=1 out="ep 35 ['0x16', '35'] 0x05\nchecked 1953 entries, 1 mismatches" err='' | gen exit=0 gen_lt8918_equal=False
+V3 C step 35 -> 'W ' only | xcheck exit=2 out='' err="xcheck: bad cell at lt8918 step 35 ('W ')" | gen exit=1
+V4 C step 35 -> internal tab | xcheck exit=2 out='' err="xcheck: bad cell at lt8918 step 35 ('W (hs+hbp)/256\\t(defaul" | gen exit=1
+V5 C step 35 -> leading space after W | xcheck exit=2 out='' err="xcheck: bad cell at lt8918 step 35 ('W  (hs+hbp)/256')" | gen exit=1
+V6 W step 8 -> 'W 0x1' (short hex) | xcheck exit=2 out='' err="xcheck: bad cell at lt8918 step 8 ('W 0x1')" | gen exit=0 gen_lt8918_equal=False
+V7 W step 8 -> 'W 0X01' (upper case) | xcheck exit=2 out='' err="xcheck: bad cell at lt8918 step 8 ('W 0X01')" | gen exit=0 gen_lt8918_equal=False
+V8 W step 8 -> 'W 0x02' (other value) | xcheck exit=1 out="8 ['0xee', '0x01'] W 0x02\nchecked 1953 entries, 1 mismatches" err='' | gen exit=0 gen_lt8918_equal=False
+V9 W step 8 -> '0x01' (bare HEX8, same value) | xcheck exit=0 out='checked 1953 entries, 0 mismatches' err='' | gen exit=0 gen_lt8918_equal=True
+V10 W step 8 -> 'W 0x01 ' (space at end) | xcheck exit=2 out='' err="xcheck: bad cell at lt8918 step 8 ('W 0x01 ')" | gen exit=1
+V11 W step 8 -> 'W 0x01\r' (CR at end) | xcheck exit=2 out='' err="xcheck: bad cell at lt8918 step 8 ('W 0x01\\r')" | gen exit=1

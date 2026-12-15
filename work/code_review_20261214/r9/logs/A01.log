@@ -1,0 +1,15 @@
+58e1a36bc54cdd07a88ad6196c92340ba2797a9f
+   388	static int adv7180_querystd(struct v4l2_subdev *sd, v4l2_std_id *std)
+   389	{
+   390		struct adv7180_state *state = to_state(sd);
+   391		int ret;
+   392	
+   393		guard(mutex)(&state->mutex);
+   394	
+   395		/*
+   396		 * We can't sample the standard if the device is streaming as that would
+   397		 * interfere with the capture session as the VID_SEL reg is touched.
+   398		 */
+   399		if (state->streaming)
+   400			return -EBUSY;
+   401	

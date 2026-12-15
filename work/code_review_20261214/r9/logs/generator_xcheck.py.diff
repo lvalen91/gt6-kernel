@@ -1,0 +1,29 @@
+--- old/xcheck.py	2026-12-15 00:52:51
++++ linux-6.18/drivers/media/i2c/generator/xcheck.py	2026-12-15 00:53:22
+@@ -39,14 +39,25 @@
+     t = [(int(r["reg"], 16), int(r["value"], 16)) for r in ais if r["backend"] == be and r["table"] == tblname]
+     n += len(c)
+     if not t or c != t: fail += 1; print("MISMATCH", cn, tblname)
++# The cell rules of gen_cam_tables.py (HEX8, WRITE, COMPUTED). Each pattern
++# must match the full cell text. Use fullmatch().
++HEX8 = re.compile(r"0x[0-9a-f]{2}")
++WRITE = re.compile(r"W (0x[0-9a-f]{2})")
++COMPUTED = re.compile(r"W [!-~](?:[ -~]*[!-~])?")
++def bad(st, v):
++    sys.stderr.write("xcheck: bad cell at lt8918 step %d (%r)\n" % (st, v))
++    sys.exit(2)
+ lsrc = open(ltc).read()
+ for m in re.finditer(r"LT8918_(W|D|R|C)\(([^)]*)\),\s*/\* step (\d+)", lsrc):
+     kind, args, st = m.group(1), [a.strip() for a in m.group(2).split(",")], int(m.group(3))
+     r = lt[st]; v = r["value/mask"]; n += 1
++    # Refuse each "W " cell that gen_cam_tables.py refuses.
++    if v.startswith("W ") and not COMPUTED.fullmatch(v): bad(st, v)
++    if kind == "W" and not (HEX8.fullmatch(v) or WRITE.fullmatch(v)): bad(st, v)
+     ok = {"W": lambda: v.replace("W ", "") == args[1] and r["reg"] == args[0],
+           "D": lambda: v == "msleep(%s)" % args[0],
+           "R": lambda: v == "R" and r["reg"] == args[0],
+-          "C": lambda: r["reg"] == args[0] and int(args[1]) == st and v.startswith("W ")}[kind]()
++          "C": lambda: r["reg"] == args[0] and int(args[1]) == st and v.startswith("W ") and not WRITE.fullmatch(v)}[kind]()
+     if not ok: fail += 1; print("MISMATCH lt8918 step", st, args, v)
+ print("checked %d entries, %d mismatches" % (n, fail))
+ sys.exit(1 if fail else 0)

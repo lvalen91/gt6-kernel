@@ -1,0 +1,91 @@
+diff -r proj/drivers/media/i2c/generator/SHA256SUMS.tsv proj2/drivers/media/i2c/generator/SHA256SUMS.tsv
+4c4
+< 9cde64a6f2f79bf06bbfae7d7b827face86f0ea39f9be9441ef919961b51751a  gen_cam_tables.py
+---
+> 4498e9d9e046d5f8090db51dbaa52653edca5cee11bae93e1cb1ebe6fa20dc4b  gen_cam_tables.py
+10c10
+< 4bc6f271addc426a597742be3b4c4aa6d7fba4143ec2338d48eaf223b2771ac6  pr2000.c.in
+---
+> 3279bd4a0f61e6fb589992767b3219851b7f28f6213d2ed856c2791b48eb4809  pr2000.c.in
+12c12
+< d90896e174f168c2d23ea826f3ee64676b5414c04b95d1a11c454e8955123f66  xcheck.py
+---
+> 651db140ab1b3725fc85678e8da286f1cd344d094787ceefe8b5f62639929ea4  xcheck.py
+diff_exit=1 (the only difference: generator/SHA256SUMS.tsv)
+SAME-pr2000.c
+== config gcc-y
+WERROR=y
+INPUT_ZXW_IO=y
+VIDEO_PR2000=y
+VIDEO_LT8918=y
+GPIOLIB_LEGACY=y
+PM=y
+PM_SLEEP=y
+CC_IS_CLANG=undef
+CC_IS_GCC=y
+BUILD gcc-y exit=0 warning_lines=0 error_lines=0 module_flag=0
+f72bf6d8e12f6005c21af6543fbc6071d4c171260c30db6554c1d3d022dd1a1c  gcc-y/drivers/media/i2c/pr2000.o
+== config gcc-m
+WERROR=y
+INPUT_ZXW_IO=m
+VIDEO_PR2000=m
+VIDEO_LT8918=m
+GPIOLIB_LEGACY=y
+PM=y
+PM_SLEEP=y
+CC_IS_CLANG=undef
+CC_IS_GCC=y
+BUILD gcc-m exit=0 warning_lines=0 error_lines=0 module_flag=1
+e45ca5bb174bb9ec5fde75e4c84bf87b4a67c5caaf15a356bd4591a9f6a04535  gcc-m/drivers/media/i2c/pr2000.o
+== config llvm-y
+WERROR=y
+INPUT_ZXW_IO=y
+VIDEO_PR2000=y
+VIDEO_LT8918=y
+GPIOLIB_LEGACY=y
+PM=y
+PM_SLEEP=y
+CC_IS_CLANG=y
+CC_IS_GCC=undef
+BUILD llvm-y exit=0 warning_lines=0 error_lines=0 module_flag=0
+98bf2078469fa4b17c636919742e6c70b3d15c6f535a309b05d52ff619863e6b  llvm-y/drivers/media/i2c/pr2000.o
+== config llvm-m
+WERROR=y
+INPUT_ZXW_IO=m
+VIDEO_PR2000=m
+VIDEO_LT8918=m
+GPIOLIB_LEGACY=y
+PM=y
+PM_SLEEP=y
+CC_IS_CLANG=y
+CC_IS_GCC=undef
+BUILD llvm-m exit=0 warning_lines=0 error_lines=0 module_flag=1
+88f30bb43e072af28365bc9b53275cef05d57e0731c01abae7d87c889ed3d95c  llvm-m/drivers/media/i2c/pr2000.o
+== sparse C=2 (gcc-m)
+0.6.4 (Ubuntu: 0.6.4-4ubuntu3)
+SPARSE exit=0 lines with pr2000.c: 1 warning_lines=1 error_lines=0
+/home/<VM-USER>/kernel/review/r9/arch/arm64/kernel/vdso/vgetrandom.c:5:27: warning: symbol '__kernel_getrandom' was not declared. Should it be static?
+  CHECK   /home/<VM-USER>/kernel/review/r9/drivers/media/i2c/pr2000.c
+== smatch (gcc-m)
+SMATCH exit=0
+smatch output file pr2000.c.smatch: 0 lines
+  CHECK   /home/<VM-USER>/kernel/review/r9/drivers/media/i2c/pr2000.c
+== checkpatch --strict on the new patch 0003
+CHECKPATCH exit=1
+WARNING: added, moved or deleted file(s), does MAINTAINERS need updating?
+#58: 
+new file mode 100644
+
+WARNING: DT binding docs and includes should be a separate patch. See: Documentation/devicetree/bindings/submitting-patches.rst
+
+WARNING: DT compatible string vendor "techpoint" appears un-documented -- check ./Documentation/devicetree/bindings/vendor-prefixes.yaml
+#302: FILE: arch/arm64/boot/dts/qcom/gt6-camera-inputs.dtsi:31:
++			compatible = "techpoint,pr2000";
+
+WARNING: DT compatible string vendor "techpoint" appears un-documented -- check ./Documentation/devicetree/bindings/vendor-prefixes.yaml
+#3354: FILE: drivers/media/i2c/pr2000.c:1705:
++	{ .compatible = "techpoint,pr2000" },
+
+total: 0 errors, 4 warnings, 0 checks, 3273 lines checked
+5102ea47a2c8c9a5d120a609bb8ea2e81579de81fe9c4af4cc630037d177719f  proj/0003-media-i2c-add-pr2000-and-lt8918.patch
+RESULT fail=0

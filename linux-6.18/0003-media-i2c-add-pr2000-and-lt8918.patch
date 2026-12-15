@@ -17,6 +17,9 @@ operation selects the AHD mode. The querystd, query_dv_timings and
 g_input_status operations give the detected input. The CVBS and 720p
 modes use 2 data lanes. The 1080p modes use 4 data lanes.
 
+PR2000: during a stream, querystd gives -EBUSY, and query_dv_timings and
+g_input_status give the last detected input without a register access.
+
 LT8918: the driver runs the vendor normal mode sequence (BT601 input)
 or the internal pattern generator (V4L2_CID_TEST_PATTERN). The driver
 supports only the 800x480 input timing of the vendor kernel.
@@ -48,8 +51,8 @@ Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
  drivers/media/i2c/Kconfig                     |   33 +
  drivers/media/i2c/Makefile                    |    2 +
  drivers/media/i2c/lt8918.c                    | 1203 ++++++++++++
- drivers/media/i2c/pr2000.c                    | 1702 +++++++++++++++++
- 7 files changed, 3229 insertions(+)
+ drivers/media/i2c/pr2000.c                    | 1722 +++++++++++++++++
+ 7 files changed, 3249 insertions(+)
 
 diff --git a/Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml b/Documentation/devicetree/bindings/media/i2c/lontium,lt8918.yaml
 new file mode 100644
@@ -1640,10 +1643,10 @@ index 000000000..1e6846cd2
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/media/i2c/pr2000.c b/drivers/media/i2c/pr2000.c
 new file mode 100644
-index 000000000..1142474c6
+index 000000000..3e5301f83
 --- /dev/null
 +++ b/drivers/media/i2c/pr2000.c
-@@ -0,0 +1,1702 @@
+@@ -0,0 +1,1722 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Techpoint PR2000 analog HD (AHD) / CVBS video decoder with MIPI CSI-2
@@ -2605,6 +2608,22 @@ index 000000000..1142474c6
 +}
 +
 +/*
++ * Give the input status for a query. A detection can write page 0 register
++ * 0x11, and the effect of that write on an active stream is not known. Thus,
++ * while the device streams, give the status of the last detection and do not
++ * access the chip. The caller holds pr->lock.
++ */
++static int pr2000_query_status(struct pr2000 *pr, enum pr2000_status *st)
++{
++	if (pr->streaming) {
++		*st = pr->last_status;
++		return 0;
++	}
++
++	return pr2000_detect_powered(pr, st);
++}
++
++/*
 + * SD (CVBS) modes send one field in each CSI frame. A PAL capture with the
 + * stock AIS stack shows 288 lines with data in each buffer and one RDI frame
 + * each 20 ms (runtime_crosscheck.tsv; owner decision D33). AHD modes are
@@ -2732,7 +2751,11 @@ index 000000000..1142474c6
 +	int ret;
 +
 +	mutex_lock(&pr->lock);
-+	ret = pr2000_detect_powered(pr, &st);
++	/* A detection can write to the chip. Do not disturb an active stream. */
++	if (pr->streaming)
++		ret = -EBUSY;
++	else
++		ret = pr2000_detect_powered(pr, &st);
 +	mutex_unlock(&pr->lock);
 +	if (ret)
 +		return ret;
@@ -2757,7 +2780,7 @@ index 000000000..1142474c6
 +	int ret;
 +
 +	mutex_lock(&pr->lock);
-+	ret = pr2000_detect_powered(pr, &st);
++	ret = pr2000_query_status(pr, &st);
 +	mutex_unlock(&pr->lock);
 +	if (ret)
 +		return ret;
@@ -2894,7 +2917,7 @@ index 000000000..1142474c6
 +		return -EINVAL;
 +
 +	mutex_lock(&pr->lock);
-+	ret = pr2000_detect_powered(pr, &st);
++	ret = pr2000_query_status(pr, &st);
 +	mutex_unlock(&pr->lock);
 +	if (ret)
 +		return ret;

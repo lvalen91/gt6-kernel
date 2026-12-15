@@ -1,0 +1,51 @@
+19a20,22
+> PR2000: during a stream, querystd gives -EBUSY, and query_dv_timings and
+> g_input_status give the last detected input without a register access.
+> 
+51,52c54,55
+<  drivers/media/i2c/pr2000.c                    | 1702 +++++++++++++++++
+<  7 files changed, 3229 insertions(+)
+---
+>  drivers/media/i2c/pr2000.c                    | 1722 +++++++++++++++++
+>  7 files changed, 3249 insertions(+)
+1643c1646
+< index 000000000..1142474c6
+---
+> index 000000000..3e5301f83
+1646c1649
+< @@ -0,0 +1,1702 @@
+---
+> @@ -0,0 +1,1722 @@
+2607a2611,2626
+> + * Give the input status for a query. A detection can write page 0 register
+> + * 0x11, and the effect of that write on an active stream is not known. Thus,
+> + * while the device streams, give the status of the last detection and do not
+> + * access the chip. The caller holds pr->lock.
+> + */
+> +static int pr2000_query_status(struct pr2000 *pr, enum pr2000_status *st)
+> +{
+> +	if (pr->streaming) {
+> +		*st = pr->last_status;
+> +		return 0;
+> +	}
+> +
+> +	return pr2000_detect_powered(pr, st);
+> +}
+> +
+> +/*
+2735c2754,2758
+< +	ret = pr2000_detect_powered(pr, &st);
+---
+> +	/* A detection can write to the chip. Do not disturb an active stream. */
+> +	if (pr->streaming)
+> +		ret = -EBUSY;
+> +	else
+> +		ret = pr2000_detect_powered(pr, &st);
+2760c2783
+< +	ret = pr2000_detect_powered(pr, &st);
+---
+> +	ret = pr2000_query_status(pr, &st);
+2897c2920
+< +	ret = pr2000_detect_powered(pr, &st);
+---
+> +	ret = pr2000_query_status(pr, &st);

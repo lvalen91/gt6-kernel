@@ -74,7 +74,8 @@ def load_overrides(path):
         # characters, and no "*/" or "/*". A comment from the spec TSV (see
         # the computed steps of the LT8918 part) has the same limits. That
         # text is the part of the cell before the first ";", without the
-        # "W " and cut to 40 characters.
+        # "W ". The script removes the spaces at the two ends of that text.
+        # Then it cuts the text to 40 characters.
         text = r["comment text"]
         prefix = "step %d: " % key[1]
         if (not text.startswith(prefix) or "*/" in text or "/*" in text

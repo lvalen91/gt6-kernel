@@ -1,0 +1,44 @@
+test id	old result	new result PASS/FAILED/NOT RUN	evidence log:line	command id
+T1.1 all 10 patches apply in order on a clean HEAD worktree (58e1a36b)	PASS (fix3 tests, old patch 0003)	PASS: 10 x APPLIED, 0 commits after the base, 31 changed or new paths	logs/B03.log:3-15	B03
+T1.2 each linux-6.18/ source equals the patched tree	PASS (fix3 tests)	PASS: FILES=12 DIFFERENT=0; 6 Kconfig and Makefile fragments SAME; RESULT fail=0	logs/B03.log:16-36	B03
+T1.3 sha256 of patch 0003	a70805d6e771259892ed66571ce8890d221127efe298cedc3b064c98a5b6c45a	PASS: 5102ea47a2c8c9a5d120a609bb8ea2e81579de81fe9c4af4cc630037d177719f (changed, as planned)	logs/B04.log:3, :15	B04
+T1.4 sha256 of the other 9 patches	values at the task start (HANDOFF state)	PASS: the 9 values are equal to the values before the change	logs/B04.log:1-2, :4-10; logs/B03.log:3-12	B04
+T2.1 check_equal.sh	exit 0	PASS: EQUAL pr2000.c, lt8918.c, gen_out.tsv; exit 0	logs/G01.log:1-5	G01
+T2.2 xcheck.py on the project data	checked 1953 entries, 0 mismatches; exit 0	PASS: checked 1953 entries, 0 mismatches; exit 0	logs/G01.log:6-9	G01
+T2.3 xcheck N0: control, TSV copy without a change	exit 0, 1953 entries, 0 mismatches	PASS: exit 0, 1953 entries, 0 mismatches	logs/X01.log:1	X01
+T2.4 xcheck N1: computed cell (step 35) with a newline at the end	not refused: exit 0, 0 mismatches (defect V3.10)	PASS: refused, exit 2, message "xcheck: bad cell at lt8918 step 35"; gen_cam_tables.py also refuses (exit 1)	logs/X01.log:2	X01
+T2.5 xcheck N2: computed cell with a space at the end	not refused: exit 0	PASS: refused, exit 2; gen_cam_tables.py exit 1	logs/X01.log:3	X01
+T2.6 xcheck N3: computed cell with a tab at the end	not refused: exit 0	PASS: refused, exit 2; gen_cam_tables.py exit 1	logs/X01.log:4	X01
+T2.7 xcheck N4: computed cell with a non-ASCII character	not refused: exit 0	PASS: refused, exit 2; gen_cam_tables.py exit 1	logs/X01.log:5	X01
+T2.8 xcheck N5, N6: 2 spaces after W; only "W "	not refused: exit 0	PASS: refused, exit 2; gen_cam_tables.py exit 1	logs/X01.log:6-7	X01
+T2.9 xcheck N7-N10: fixed write cell "W 0x01" (step 8) with a newline, a space, a tab or a non-ASCII character at the end	exit 1 (1 mismatch, no refusal message)	PASS: refused, exit 2, with the message; gen_cam_tables.py exit 1	logs/X01.log:8-11	X01
+T3.1 pr2000.o W=1 CONFIG_WERROR=y, gcc 13.3.0, =y	0 warnings (fix3 T3.1)	PASS: exit 0, 0 warning lines, 0 error lines	logs/T31.log:26; logs/build/build_gcc-y.log	T31
+T3.2 pr2000.o W=1 CONFIG_WERROR=y, gcc, =m	0 warnings (fix2 G031)	PASS: exit 0, 0 warning lines; -DMODULE is in the compile command	logs/T31.log:38	T31
+T3.3 pr2000.o W=1 CONFIG_WERROR=y, LLVM=1, =y	0 warnings (fix3 T3.2)	PASS: exit 0, 0 warning lines, 0 error lines	logs/T31.log:50	T31
+T3.4 pr2000.o W=1 CONFIG_WERROR=y, LLVM=1, =m	0 warnings (fix2 G033)	PASS: exit 0, 0 warning lines; -DMODULE is in the compile command	logs/T31.log:62	T31
+T3.5 sparse C=2 (0.6.4) on pr2000.c	0 warnings in pr2000.c; 1 warning in upstream arch/arm64/kernel/vdso/vgetrandom.c (fix2 G036)	PASS: 0 warnings in pr2000.c; the same 1 upstream warning in vgetrandom.c	logs/T31.log:66-68; logs/build/sparse.log	T31
+T3.6 smatch -p=kernel (v0.5.0-9187) on pr2000.c	0 warnings (fix2 G037)	PASS: exit 0; the output file pr2000.c.smatch has 0 lines	logs/T31.log:70-72; logs/build/smatch.log	T31
+T3.7 checkpatch.pl --strict on the new patch 0003	0 errors, 4 warnings, 0 checks, 3253 lines (../fix5/logs/checkpatch_fix5.log:35)	PASS: 0 errors, 4 warnings, 0 checks, 3273 lines. The 4 warnings are the same types: MAINTAINERS, DT binding in the same patch, 2 x "techpoint" vendor prefix	logs/T31.log:74-89; logs/checkpatch_r9.log:35	T31; P01
+T4.0 sanitizer kernel and harness modules (KASAN, UBSAN, PROVE_LOCKING, DEBUG_KMEMLEAK, CONFIG_WERROR=y)	built in fix3 (X04)	PASS: kernel build exit 0, 0 warning lines; 3 harness modules exit 0 with W=1. The first run (S02a) FAILED at modpost for gt6sim_drm, because the config had no DRM_GEM_SHMEM_HELPER. The script then got the 5 options of fix2 G002.	logs/S02.log; logs/S02a.log; logs/S03.log	S02a; S02; S03
+R9.1 (P13 path) QUERYSTD while not streaming, PAL then NTSC in the model	P13 PASS (0x000000ff)	PASS: 0x000000ff, then 0x0000b000; the detection writes page 0 register 0x11 (4 trace lines)	logs/results/r9.out:1-2	Q01
+R9.2 NEW: QUERYSTD while streaming, input changed PAL to NTSC	old code: 6 register writes, no error (../fix2/logs/results/p14.out:3; finding F03)	PASS: "VIDIOC_QUERYSTD: failed: Device or resource busy"; 0 I2C transfers; 0 register writes; 0 trace lines for page 0 register 0x11	logs/results/r9.out:3-4	Q01
+R9.3 NEW: g_input_status while streaming, signal removed in the model	old code: detection with register writes (F-P01)	PASS: "ret=0 status=0x0" (the last status); 0 I2C transfers; 0 register writes; 0 trace lines for register 0x11	logs/results/r9.out:5-6	Q01
+R9.4 NEW: query_dv_timings while streaming, last status PAL, no signal in the model	old code: detection with register writes (F-P01)	PASS: ERANGE for the last status PAL (not ENOLINK); 0 I2C transfers; 0 trace lines for register 0x11	logs/results/r9.out:7-8	Q01
+R9.5 NEW (control): the queries after stream stop	not tested before	PASS: detection runs again: status 0x2, QUERYSTD 0x00000000, ENOLINK; 6 transfers; 1 trace line for register 0x11	logs/results/r9.out:9-10	Q01
+R9.6 NEW: 720p25 stream, input changed to PAL in the model	not tested before	PASS: query_dv_timings gives 1280x720 of the last detection; g_input_status 0x0; QUERYSTD EBUSY; 0 I2C transfers	logs/results/r9.out:11-12	Q01
+R9.7 NEW: queries from 2 processes during 15 stream cycles; kmemleak scan (echo scan, 2 times)	C01 PASS (old test with QUERYSTD and G_FMT)	PASS: 0 sanitizer reports; 0 unreferenced objects	logs/results/r9.out:14-15	Q01
+P13 QUERYSTD with a PAL signal (sensors_nominal)	PASS (0x000000ff)	PASS: "Video Standard = 0x000000ff"	logs/results/sensors_nominal.out:189-190	Q04
+P12 and P12W: S_STD while streaming gives EBUSY; sanitizer state during S_STD	PASS	PASS: EBUSY while streaming; idle "Standard set to 0000b000"; 0 sanitizer reports in this boot	logs/results/sensors_nominal.out:191-192, :197; logs/H01.log:4	Q04; H01
+P14 S_DV_TIMINGS sanitizer state	PASS ("BT timings set  san=0")	PASS: "BT timings set  san=0"; kmemleak scan: 0 unreferenced objects	logs/results/p14.out:1-2, :6	Q02
+P15 QUERYSTD while streaming (old measurement test of p14.sh)	6 register writes (../fix2/logs/results/p14.out:3)	PASS: 0 register writes, 0 transfers	logs/results/p14.out:3-4	Q02
+PM_streaming: freeze with pm_test=devices while streaming (nominal DT)	PASS: pr2000 251 transfers, lt8918 117 transfers after resume (fix3 T4.3)	PASS: rc=0; pr2000 251 transfers (247 register writes), lt8918 117 transfers; rpm active/active; 0 sanitizer reports; kmemleak scan: 0 unreferenced objects	logs/console_pm.log:379, :383, :408-410	Q03
+PM_rtc (same boot; not in the task list)	NOT RUN (no rtcwake applet; fix3 T4.5)	NOT RUN: the initramfs has no rtcwake applet (rc=127). The script prints FAILED.	logs/console_pm.log:386-388	Q03
+P02 pr2000: 50 modprobe/rmmod cycles, kmemleak scan	PASS	PASS: 50/50 probe and remove, 0 sanitizer reports, 0 kmemleak objects	logs/results/sensors_nominal.out:90	Q04
+P06 pr2000: v4l2-compliance -u on the subdev node	PASS (44, 0 failed, 0 warnings)	PASS: Total 44, Succeeded 44, Failed 0, Warnings 0	logs/results/sensors_nominal.out:86	Q04
+Other results of the same boot (P01, P03, P04, P05, P09, C01, L01-L06, L09)	PASS	PASS: 13 RESULT lines, all PASS	logs/results/sensors_nominal.out (RESULT lines)	Q04
+T4.9 console log scan: lockdep, KASAN, UBSAN, kmemleak, WARNING, Oops, BUG, Call trace (4 console logs)	0 reports (fix3)	PASS: 0 report lines in each of the 4 logs. Each log shows that KASAN, lockdep and kmemleak started, and each log ends with "reboot: Power down".	logs/H01.log:1-4	H01
+T5.1 bash -n on the 6 generator scripts	exit 0 (fix8)	PASS: 6 x exit 0	logs/T51.log:14-19	T51
+T5.2 shellcheck 0.9.0 on the 6 generator scripts (in the VM)	exit 0 (fix8 V01)	PASS: 6 x exit 0	logs/T52.log:8-13	T52
+T5.3 python3 -I -m py_compile gen_cam_tables.py xcheck.py	exit 0	PASS: exit 0 (the cache dir was a temporary dir; the generator dir has no __pycache__)	logs/T51.log:20-21	T51
+T5.4 shasum -a 256 -c generator/SHA256SUMS.tsv	12 OK before the change	PASS: 12 OK, exit 0	logs/T51.log:1-13	T51
+T6.1 PII search in the output dir and the changed files (74 files): host account name, VM account name, home paths, emails, banner names	0 hits (fix8 Q01, other targets)	PASS: 0 files with the host account name; 0 with the VM account name; 0 with a home path; 0 emails other than the 2 permitted addresses (10 hits, all permitted); 0 banner lines with a person name (12 lines have <PERSON-REDACTED>)	logs/I01.log:3-21	I01

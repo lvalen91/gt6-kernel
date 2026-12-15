@@ -1,0 +1,5 @@
+all paths are r9 paths
+make -C ~/kernel/review/r9 O=$HOME/kernel/review/r9-build/sim ARCH=arm64 -j8 Image modules
+S=~/kernel/review/r9; O=~/kernel/review/r9-build/sim
+make -C $S O=$O ARCH=arm64 defconfig
+sed -i "s/^\(CONFIG_[A-Za-z0-9_]*\)=m$/# \1 is not set/" $O/.config

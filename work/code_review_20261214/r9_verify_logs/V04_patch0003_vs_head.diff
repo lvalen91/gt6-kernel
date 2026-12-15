@@ -1,0 +1,49 @@
+diff --git a/linux-6.18/0003-media-i2c-add-pr2000-and-lt8918.patch b/linux-6.18/0003-media-i2c-add-pr2000-and-lt8918.patch
+index d12f4e9..2ae1e91 100644
+--- a/linux-6.18/0003-media-i2c-add-pr2000-and-lt8918.patch
++++ b/linux-6.18/0003-media-i2c-add-pr2000-and-lt8918.patch
+@@ -19,0 +20,3 @@ modes use 2 data lanes. The 1080p modes use 4 data lanes.
++PR2000: during a stream, querystd gives -EBUSY, and query_dv_timings and
++g_input_status give the last detected input without a register access.
++
+@@ -51,2 +54,2 @@ Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+- drivers/media/i2c/pr2000.c                    | 1702 +++++++++++++++++
+- 7 files changed, 3229 insertions(+)
++ drivers/media/i2c/pr2000.c                    | 1722 +++++++++++++++++
++ 7 files changed, 3249 insertions(+)
+@@ -1643 +1646 @@ new file mode 100644
+-index 000000000..1142474c6
++index 000000000..3e5301f83
+@@ -1646 +1649 @@ index 000000000..1142474c6
+-@@ -0,0 +1,1702 @@
++@@ -0,0 +1,1722 @@
+@@ -2607,0 +2611,16 @@ index 000000000..1142474c6
+++ * Give the input status for a query. A detection can write page 0 register
+++ * 0x11, and the effect of that write on an active stream is not known. Thus,
+++ * while the device streams, give the status of the last detection and do not
+++ * access the chip. The caller holds pr->lock.
+++ */
+++static int pr2000_query_status(struct pr2000 *pr, enum pr2000_status *st)
+++{
+++	if (pr->streaming) {
+++		*st = pr->last_status;
+++		return 0;
+++	}
+++
+++	return pr2000_detect_powered(pr, st);
+++}
+++
+++/*
+@@ -2735 +2754,5 @@ index 000000000..1142474c6
+-+	ret = pr2000_detect_powered(pr, &st);
+++	/* A detection can write to the chip. Do not disturb an active stream. */
+++	if (pr->streaming)
+++		ret = -EBUSY;
+++	else
+++		ret = pr2000_detect_powered(pr, &st);
+@@ -2760 +2783 @@ index 000000000..1142474c6
+-+	ret = pr2000_detect_powered(pr, &st);
+++	ret = pr2000_query_status(pr, &st);
+@@ -2897 +2920 @@ index 000000000..1142474c6
+-+	ret = pr2000_detect_powered(pr, &st);
+++	ret = pr2000_query_status(pr, &st);

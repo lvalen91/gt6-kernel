@@ -56,3 +56,21 @@ The owner selected option A for D35. The owner told Claude to make the decisions
 |---|---|
 | D40 | The first 6.18 test images (boot/minimal_recovery_a/) do not contain tsens, the thermal zones or cpufreq-hw. These items are IMPORTANT for later testing. Add them in a later image only after a 6.18 kernel boots on the unit. Sources: re/platform/07_thermal_cpufreq/ (verified), decisions D25-D28. |
 | D40 risk | Without tsens and thermal zones, the kernel has no thermal protection and no CPU frequency control. Keep each test run short (the init restarts after 120 s). Do not leave a test image running in a hot car. |
+
+## D41-D47 (owner, 2026-12-14 and 2026-12-15)
+
+| ID | Decision |
+|---|---|
+| D41 | ASD-STE100 applies to prose only: documents, prose table cells, comments, Kconfig help, binding descriptions and commit messages. It never applies to code, scripts, pseudo-code, formulas or data that a program reads. Kernel code follows Documentation/process/coding-style.rst and checkpatch. The earlier STE rewrites of pseudo-code and machine-read cells are reverted (work/ste_audit/revert_rule_1_1.tsv). |
+| D42 | The project is the PUBLIC repository github.com/lvalen91/gt6-kernel (SHA-256 objects). Licence: GPL-2.0-only (the kernel licence); per-file SPDX lines apply. AGENTS.md, CLAUDE.md and HANDOFF.md stay local. No upstream submission: the patches stay in this repository, and the placeholder gt6-port@example.org stays. |
+| D43 | Stock firmware and personal data: partition images and OTA packages are not uploaded now. A later upload may contain only the firmware set of partbackup_20261210 (boot chain, firmware and system images), as GitHub Release assets. Never publish privdata1/2, persist, keystore, frp, metadata, secdata, ssd, devinfo, modemst1/2, fsg, fsc, logdump, rawdump, logfs, misc, uefivarstore, spunvm or storsec. |
+| D44 | Build hygiene: test kernels use KBUILD_BUILD_USER=gt6, KBUILD_BUILD_HOST=build and a fixed KBUILD_BUILD_TIMESTAMP. Extra copies of duplicate files are deleted (2026-12-15, work/dedup_20261215.tsv); a copy that a document cites by full path stays. |
+| D45 | Interconnect: the stock CPP master (mas-qxm-cpp, qport 15) is SM6125_MASTER_CAMNOC_SF. The pairing with the qcm2290 name is a label only. The sm6125 provider draft keeps both stock nodes (CPP and JPEG) with their stock values (re/platform/05_interconnect/sm6125_icc_draft.tsv rows 15-16). |
+| D46 | pr2000.c: while the device streams, querystd returns -EBUSY (as upstream adv7180.c), and g_input_status and query_dv_timings return the last result with no register write. LT8918 stream stop: no code change; the RE data has no TX disable register, and the stock stop table writes only a bank select. It is a known limit until a test on the unit (open_items.tsv O.16). |
+| D47 | The RTL8153 USB Ethernet (0bda:8153) is an external adapter, not a part of the radio. It is the ADB access path [VERIFIED-USER]. |
+
+## D48 (owner, 2026-12-15): publication of source/captures
+
+| ID | Decision |
+|---|---|
+| D48 | For a publication of source/captures: keep the time zone region names and abbreviations; keep the Bluetooth module address that the unit sets at boot (set_bt_config SetAddr), because it is the unit's own address (D21); publish the camera images (PNG and raw frames), because their low quality does not show the location. Redact the home city name and weather city ID, the global IPv6 addresses and prefix, the Bluetooth address of the phone, the Bluetooth LE local keys and metrics salt, and persist.netd.stable_secret. The PII scan is work/pii_captures_20261215/. |

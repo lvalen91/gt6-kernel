@@ -1,0 +1,12 @@
+--- old/gen_cam_tables.py	2026-12-15 00:52:51
++++ linux-6.18/drivers/media/i2c/generator/gen_cam_tables.py	2026-12-15 00:53:22
+@@ -74,7 +74,8 @@
+         # characters, and no "*/" or "/*". A comment from the spec TSV (see
+         # the computed steps of the LT8918 part) has the same limits. That
+         # text is the part of the cell before the first ";", without the
+-        # "W " and cut to 40 characters.
++        # "W ". The script removes the spaces at the two ends of that text.
++        # Then it cuts the text to 40 characters.
+         text = r["comment text"]
+         prefix = "step %d: " % key[1]
+         if (not text.startswith(prefix) or "*/" in text or "/*" in text
