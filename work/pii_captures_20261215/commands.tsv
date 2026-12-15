@@ -1,0 +1,19 @@
+command id	command	exit code	log
+C01	cd source/captures; python3 -I work/pii_captures_20261215/scan_pii.py . <scratch>/pii_raw.jsonl <13 sha256[:8] hashes of unit MACs>	0	inline: 2279 text files, 214 binary files (strings), 3843 text + 47189 binary tar members scanned; 7 .img and 1 FIFO not scanned; 8377 masked findings; output deleted after C06
+C01a	first run of the scanner (no FIFO check)	144 (FAILED: blocked on FIFO twadbfifo; killed)	inline: no result used
+C02	cd source/captures; python3 -I work/pii_captures_20261215/can_ascii_scan.py . > <scratch>/pii_can.out	0	inline: 38 decoded ASCII runs; 0 VIN-like runs; rows in findings.tsv (CAN_ASCII_RUN8)
+C03	exiftool -q -r -if '$GPSLatitude or $GPSPosition or $GPSLongitude' -p '$Directory/$FileName' -ext png -ext jpg -ext jpeg -ext mp4 -ext mov source/captures	2 (no file meets the condition)	inline: 0 files with EXIF GPS; exiftool -p '$FileName' gives 124 image files processed; no Make tag in any image
+C03a	Read tool (visual) of 3 PNG: field_20261210_cam/screencap_CAMActivity.png, field_20261210_v4_camera/screen_00_baseline.png, field_20261211_pr2000_force/25_v8_screencap.png	n/a	inline: rear-camera scenes; no readable text PII; other 121 PNG and 21 raw frames not viewed
+C04	git ls-files --others --ignored --exclude-from=<list of non-captures .gitignore patterns> -- source/captures	0	inline: 49 files (7 img, 16 bin, 14 so, 2 dtb, 1 apk, 9 .DS_Store)
+C05	python3 -I work/pii_captures_20261215/find_citations.py <scratch>/pii_cites.tsv <scratch>/pii_tails.lst	0	inline: grep exit 0, 29 citing files, 358 citing lines; roots = project minus source/captures, extracts, .git; file types tsv md txt py sh c h dts dtsi yaml log patch json csv out raw diff SHA256SUMS*
+C05a	first citation search over all file types and all 2507 capture paths	144 (FAILED: stopped after more than 70 min CPU)	inline: no result used
+C06	python3 -I work/pii_captures_20261215/build_tables.py <scratch>/pii_raw.jsonl <scratch>/pii_can.out <scratch>/pii_ignored.lst <scratch>/pii_cites.tsv work/pii_captures_20261215	0	inline: 1043 rows; 24 files in redaction_effect.tsv
+C07	for each host term (USER, computer name parts, owner full name parts; built at run time): grep -rIliwF -D skip <term> source/captures	1 for all 4 terms (no match)	inline: 0 files
+C08	grep -rIhE -D skip "SSID '|ssid '|with SSID|ssid=\"|SSID=\"|ssid: |CTRL-EVENT-CONNECTED|Associated with|WifiInfo|mWifiInfo|SSID: [^<]" source/captures | grep -v -- '-REDACTED>' | grep -viE 'unknown ssid'	0	inline: 6 lines; all are driver function names or the zero BSSID; 0 SSID values
+C09	grep -rIhiE -D skip '(^|[^a-z])vin([^a-z]|$)' source/captures (jadx excluded)	0	inline: only pinctrl vin-0/vin-1, vin_channel and AppLovin lines; 0 VIN values
+C10	grep -rIhiE -D skip 'sunrise|sunset|latitude|longitude|\blat\b|\blng\b|\blon\b|geo:|location=' source/captures | grep -v -- '-REDACTED>'	0	inline: 0 lines with coordinate numbers
+C11	grep -rIhE -D skip '\+(NAME|PIN|HFPDEV|HFPSTAT|SCAN)=' source/captures; PIN value compared to 0000	0	inline: 4 PIN lines, all default 0000; HFPDEV already redacted
+C12	python3 -I count of the weather city name and city ID (read at run time from the weather prefs) in all files and tar members, FIFO skipped	0	inline: 9 files and tar members; counts in findings.tsv (LOCATION_CITY)
+C12a	grep -rIcF <city name> source/captures (no -D skip)	144 (FAILED: blocked on FIFO; killed)	inline: no result used
+C13	python3 -I check of odd-format BT addresses (XXXX:XX:XXXXXX and 12 hex) against the unit MAC hashes, direct and byte-reversed	0	inline: hfp_connect_last/lastaddr address = other device; SetAddr/ADDR address = not in the MAC hash list (owner decision 2026-12-15: unit own)
+C14	python3 -I leak check: 12 sensitive values read at run time from the captures, counted in each output file	0	inline: 0 occurrences in all 7 output files; grep -rliw $USER on the output folder exit 1
