@@ -92,7 +92,7 @@ INFERENCE: the backup unit runs the v4 build. This build is update13-2 plus loca
 | AVB keys | vbmeta = AOSP `testkey_rsa4096` (sha1 2597c218...). vbmeta_system = AOSP `testkey_rsa2048` (sha1 cdbb7717...) | [STATIC] + [WEB android.googlesource.com/platform/external/avb] |
 | Boot chain signing | XBL and devcfg: root "Generated Test Root CA", OU "General Use Test Key (for testing only)". ABL: root "QCT Root CA 1", OU "General Use Test Key (for testing 13 only)" | [STATIC] DER scan; independent verifier with openssl |
 | OTA signing | The otacert in the update13-2 metadata and in the EAU zip is CN=Android, Mountain View, sha256 A4:0D:A8:0A:...:F5:DC. This is equal to `otatools/keys/testkey.x509.pem` on this host (AOSP default testkey; provenance of the local copy is UNVERIFIED) | [STATIC] openssl |
-| Secure boot fuse | PK hash = Qualcomm test root (Sahara PK_HASH d40eee56f3194665...), OEM_ID 0x0000, MSM_ID 0x001750e1. The PBL accepts a generic QCM6125 firehose signed with the test key. ABL fastboot reports "secure: no". No QFPROM read (the loader has no peek) | [RUNTIME 2026-12-23] EDL Sahara and firehose; fastboot getvar |
+| Secure boot fuse | PK_HASH d40eee56... (origin UNKNOWN: it equals no root-cert hash of the ABL, XBL or firehose chains, re/firmware/abl_boot/custom_abl_study.tsv; it is the hash key of the public "model_generic" QCM6125 loader), OEM_ID 0x0000, MSM_ID 0x001750e1. The PBL accepts a generic QCM6125 firehose signed with the test key. ABL fastboot reports "secure: no". No QFPROM read (the loader has no peek) | [RUNTIME 2026-12-23] EDL Sahara and firehose; fastboot getvar |
 | Kernel modules | CONFIG_MODULE_SIG_FORCE=y with a per-build key. A new out-of-tree .ko does not load into kernel #54 | [STATIC] ikconfig |
 | Build type | userdebug; ABL is a DEBUG build with `fastboot oem` commands and `flashing unlock` | [STATIC] |
 | Host access | Before 2026-12-23: none (the only SoC USB went to a hub). After the hub removal and a direct USB tap: EDL 05c6:9008 (BOOT and M1.8V pads bridged), ABL fastboot 18d1:d00d (unlocked yes, secure no), adb in stock Android (vendor init patched to the peripheral role, vbmeta_a hashtree disabled) and in TWRP v5 | [RUNTIME 2026-12-23] source/captures/aucar_runtime/field_20261223_edl_restore/results.tsv |
@@ -156,7 +156,7 @@ Source: `kernel/common` branch `android17-6.18` (head 58e1a36b, SUBLEVEL 6.18.39
 | Upstream SM6125 GPU, remoteproc, thermal, cpufreq, interconnect, audio, WLAN, camera support | NO: not in android17-6.18 |
 | Serial console for early boot debug | UNKNOWN: earlycon is msm_geni_serial at 0x4a90000; physical access NOT VERIFIED |
 | GPT tables (primary/backup per LUN) | YES (2026-12-23): source/firmware/edl_backup_20261223 (gpt_main and gpt_backup for LUN 0-5) |
-| Secure-boot state | YES (RUNTIME 2026-12-23): test-root PK_HASH, OEM_ID 0, generic firehose accepted, fastboot "secure: no". No QFPROM read |
+| Secure-boot state | YES (RUNTIME 2026-12-23): PK_HASH d40eee56... (origin UNKNOWN), OEM_ID 0, generic firehose accepted, fastboot "secure: no". No QFPROM read |
 
 Verdict:
 1. The collection is sufficient to diagnose the platform and to define a 6.18 port.
