@@ -1,0 +1,46 @@
+Trying 127.0.0.1...
+Connected to 127.0.0.1.
+Escape character is '^]'.
+
+ps -o pid,ppid,stat,args | grep -E "sh -i|setsid" | grep -v grep
+
+
+BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) built-in shell (ash)
+Enter 'help' for a list of built-in commands.
+
+~ # ps -o pid,ppid,stat,args | grep -E "sh -i|setsid" | grep -v grep
+  164   162 S    /bin/sh -i
+~ # [6nfor P in $(ps -o pid,args | grep "sh -i" | grep -v grep | awk "{print \$1}")
+; do echo P=$P; ls -l /proc/$P/fd; done
+P=164
+total 0
+lrwx------    1 0        0               64 Dec 23 10:45 0 -> /dev/ttyGS0
+lrwx------    1 0        0               64 Dec 23 10:45 1 -> /dev/ttyGS0
+lrwx------    1 0        0               64 Dec 23 10:45 10 -> /dev/tty
+lrwx------    1 0        0               64 Dec 23 10:45 2 -> /dev/ttyGS0
+~ # [6nstty -F /dev/ttyACM0 raw -echo
+~ # [6n(timeout 6 cat /dev/ttyACM0 > /tmp/acm_out &) ; (sleep 1; echo "echo ACM_SHE
+LL_OK > /tmp/acm_ok; uname -r"; sleep 3) > /dev/ttyACM0
+sleep 3; cat /tmp/acm_ok; cat /tmp/acm_out
+ps -o pid,args | grep -c "sh -i"
+~ # sleep 3; cat /tmp/acm_ok; cat /tmp/acm_out
+gt6-reboot
+ACM_SHELL_OK
+~ # 
+~ # 
+~ # 
+~ # 
+~ # 
+~ # 
+~ # 
+~ # BusyBox v1.36.1 (Ub
+/bin/sh: syntax error: unexpected "("
+~ # 
+~ # 
+~ # 
+~ # [6necho ACM_SHELL_OK > /tmp/acm_ok; uname -r
+6.18.39-gt6net+
+~ # [6n~ # ps -o pid,args | grep -c "sh -i"
+2
+~ # gt6-reboot
+Connection closed by foreign host.

@@ -2,10 +2,11 @@
 /*
  * AuCAR GT6-CAR head unit (QCM6125 / SM6125).
  *
- * This is a minimal board file for the first boot test from recovery_a.
- * It enables only the parts that are necessary for boot logs:
- * the XBL splash framebuffer, ramoops, the QUP SE4 UART, UFS and
- * the APSS watchdog. The display bridge, camera and zxw-io nodes are
+ * This is a minimal board file for the recovery_a boot tests.
+ * It enables the XBL splash framebuffer, ramoops, the QUP SE4 UART,
+ * UFS, the APSS watchdog, the USB port in device mode (USB gadget
+ * to the host PC) and the PON reboot mode. The thermal zones are
+ * in sm6125.dtsi. The display bridge, camera and zxw-io nodes are
  * not in this file. Do not enable a driver here that can change the
  * display path. XBL keeps the eDP link and the splash scanout on.
  */
@@ -88,6 +89,25 @@
 	};
 };
 
+&hsusb_phy1 {
+	/* Stock qusb_phy0 supplies: vdd L7A, vdda18 L10A, vdda33 L15A. */
+	vdd-supply = <&vreg_l7a>;
+	vdda-pll-supply = <&vreg_l10a>;
+	vdda-phy-dpdm-supply = <&vreg_l15a>;
+	status = "okay";
+};
+
+&pm6125_pon {
+	/*
+	 * ABL reads the reboot reason from the PON spare register and
+	 * starts recovery for 1 and fastboot for 2. ABL gives a normal
+	 * boot for values that it does not know. A restart with no
+	 * command must not keep an old recovery reason, thus "normal"
+	 * writes 0x20. reboot-mode cannot write 0.
+	 */
+	mode-normal = <0x20>;
+};
+
 &qupv3_id_0 {
 	status = "okay";
 
@@ -109,13 +129,20 @@
 
 &rpm_requests {
 	/*
-	 * Only the four UFS rails are here. The values are the stock
+	 * The UFS and QUSB2 PHY rails are here. The values are the stock
 	 * values. Do not add L12 or L18 here: they supply the display path.
 	 */
 	regulators-0 {
 		compatible = "qcom,rpm-pm6125-regulators";
 
 		vreg_l4a: l4 {
+			regulator-min-microvolt = <872000>;
+			regulator-max-microvolt = <976000>;
+			regulator-allow-set-load;
+		};
+
+		/* QUSB2 PHY vdd (stock qusb_phy0 vdd-supply = pm6125_l7). */
+		vreg_l7a: l7 {
 			regulator-min-microvolt = <872000>;
 			regulator-max-microvolt = <976000>;
 			regulator-allow-set-load;
@@ -130,6 +157,13 @@
 		vreg_l11a: l11 {
 			regulator-min-microvolt = <1800000>;
 			regulator-max-microvolt = <1952000>;
+			regulator-allow-set-load;
+		};
+
+		/* QUSB2 PHY 3.1 V (stock qusb_phy0 vdda33-supply = pm6125_l15). */
+		vreg_l15a: l15 {
+			regulator-min-microvolt = <3104000>;
+			regulator-max-microvolt = <3232000>;
 			regulator-allow-set-load;
 		};
 
@@ -181,4 +215,19 @@
 	vdda-phy-supply = <&vreg_l4a>;
 	vdda-pll-supply = <&vreg_l10a>;
 	status = "okay";
+};
+
+/*
+ * The stock board connects the only SoC USB controller to an on-board
+ * USB 2.0 hub (1a40:0101). The test unit has no hub: a host PC
+ * connects directly to the SoC D+/D- lines. Thus the controller is a
+ * USB device. In peripheral mode, dwc3-qcom sets the QSCRATCH VBUS
+ * valid override, thus the SoC does not need VBUS from the host.
+ */
+&usb3 {
+	status = "okay";
+};
+
+&usb3_dwc3 {
+	dr_mode = "peripheral";
 };

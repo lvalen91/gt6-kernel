@@ -1,13 +1,23 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: GT6 Port Maintainer <gt6-port@example.org>
-Date: Mon, 14 Dec 2026 06:00:00 -0900
-Subject: [PATCH 7/10] arm64: dts: qcom: sm6125: Add AuCAR GT6-CAR minimal board
+Date: Tue, 22 Dec 2026 12:00:00 -0900
+Subject: [PATCH 7/12] arm64: dts: qcom: sm6125: Add AuCAR GT6-CAR minimal board
 
 Add a minimal device tree for the AuCAR GT6-CAR head unit (QCM6125).
-The board file enables only the parts for a first boot test from the
-recovery_a partition: the XBL splash buffer as a simple framebuffer,
-a ramoops region, the QUP SE4 UART, the APSS watchdog, UFS with its
-four RPM-SMD supplies, and the TLMM 84 enable line of the display LDO.
+The board file enables the parts for the recovery_a boot tests: the
+XBL splash buffer as a simple framebuffer, a ramoops region, the QUP
+SE4 UART, the APSS watchdog, UFS with its RPM-SMD supplies, and the
+TLMM 84 enable line of the display LDO.
+
+Enable the USB controller as a USB device (peripheral mode) with the
+QUSB2 PHY and its three stock supplies (L7A, L10A, L15A). The test
+unit has no on-board USB hub. A host PC connects directly to the SoC
+D+/D- lines and gets a USB gadget. In peripheral mode, dwc3-qcom sets
+the QSCRATCH VBUS valid override, thus no VBUS input is necessary.
+
+Set the PON reboot mode "normal" to 0x20. ABL starts recovery for
+reason 1 and gives a normal boot for a value that it does not know.
+Thus a restart with no command always gives a normal boot.
 
 The ABL of the unit selects the DTB by qcom,msm-id <0x1d3 0x0> and
 qcom,board-id <0x22 0x0>. Build the DTB with dtc -@ for a later DTBO.
@@ -16,9 +26,9 @@ The display bridge, camera and zxw-io nodes are not in this file.
 
 Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
 ---
-  arch/arm64/boot/dts/qcom/Makefile             |    2 
-  arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts |  184 +++++++++++++++++++++++++
-  2 files changed, 186 insertions(+)
+  arch/arm64/boot/dts/qcom/Makefile             |    2
+  arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts |  233 +++++++++++++++++++++++++
+ 2 files changed, 235 insertions(+)
 
 diff --git a/arch/arm64/boot/dts/qcom/Makefile b/arch/arm64/boot/dts/qcom/Makefile
 index 296688f7c..a2c030b74 100644
@@ -35,18 +45,19 @@ index 296688f7c..a2c030b74 100644
  dtb-$(CONFIG_ARCH_QCOM)	+= sm6125-xiaomi-laurel-sprout.dtb
 diff --git a/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts b/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
 new file mode 100644
-index 000000000..da6c9f904
+index 000000000..c6c61b85d
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
-@@ -0,0 +1,184 @@
+@@ -0,0 +1,233 @@
 +// SPDX-License-Identifier: BSD-3-Clause
 +/*
 + * AuCAR GT6-CAR head unit (QCM6125 / SM6125).
 + *
-+ * This is a minimal board file for the first boot test from recovery_a.
-+ * It enables only the parts that are necessary for boot logs:
-+ * the XBL splash framebuffer, ramoops, the QUP SE4 UART, UFS and
-+ * the APSS watchdog. The display bridge, camera and zxw-io nodes are
++ * This is a minimal board file for the recovery_a boot tests.
++ * It enables the XBL splash framebuffer, ramoops, the QUP SE4 UART,
++ * UFS, the APSS watchdog, the USB port in device mode (USB gadget
++ * to the host PC) and the PON reboot mode. The thermal zones are
++ * in sm6125.dtsi. The display bridge, camera and zxw-io nodes are
 + * not in this file. Do not enable a driver here that can change the
 + * display path. XBL keeps the eDP link and the splash scanout on.
 + */
@@ -129,6 +140,25 @@ index 000000000..da6c9f904
 +	};
 +};
 +
++&hsusb_phy1 {
++	/* Stock qusb_phy0 supplies: vdd L7A, vdda18 L10A, vdda33 L15A. */
++	vdd-supply = <&vreg_l7a>;
++	vdda-pll-supply = <&vreg_l10a>;
++	vdda-phy-dpdm-supply = <&vreg_l15a>;
++	status = "okay";
++};
++
++&pm6125_pon {
++	/*
++	 * ABL reads the reboot reason from the PON spare register and
++	 * starts recovery for 1 and fastboot for 2. ABL gives a normal
++	 * boot for values that it does not know. A restart with no
++	 * command must not keep an old recovery reason, thus "normal"
++	 * writes 0x20. reboot-mode cannot write 0.
++	 */
++	mode-normal = <0x20>;
++};
++
 +&qupv3_id_0 {
 +	status = "okay";
 +
@@ -150,13 +180,20 @@ index 000000000..da6c9f904
 +
 +&rpm_requests {
 +	/*
-+	 * Only the four UFS rails are here. The values are the stock
++	 * The UFS and QUSB2 PHY rails are here. The values are the stock
 +	 * values. Do not add L12 or L18 here: they supply the display path.
 +	 */
 +	regulators-0 {
 +		compatible = "qcom,rpm-pm6125-regulators";
 +
 +		vreg_l4a: l4 {
++			regulator-min-microvolt = <872000>;
++			regulator-max-microvolt = <976000>;
++			regulator-allow-set-load;
++		};
++
++		/* QUSB2 PHY vdd (stock qusb_phy0 vdd-supply = pm6125_l7). */
++		vreg_l7a: l7 {
 +			regulator-min-microvolt = <872000>;
 +			regulator-max-microvolt = <976000>;
 +			regulator-allow-set-load;
@@ -171,6 +208,13 @@ index 000000000..da6c9f904
 +		vreg_l11a: l11 {
 +			regulator-min-microvolt = <1800000>;
 +			regulator-max-microvolt = <1952000>;
++			regulator-allow-set-load;
++		};
++
++		/* QUSB2 PHY 3.1 V (stock qusb_phy0 vdda33-supply = pm6125_l15). */
++		vreg_l15a: l15 {
++			regulator-min-microvolt = <3104000>;
++			regulator-max-microvolt = <3232000>;
 +			regulator-allow-set-load;
 +		};
 +
@@ -223,6 +267,18 @@ index 000000000..da6c9f904
 +	vdda-pll-supply = <&vreg_l10a>;
 +	status = "okay";
 +};
--- 
-2.43.0
-
++
++/*
++ * The stock board connects the only SoC USB controller to an on-board
++ * USB 2.0 hub (1a40:0101). The test unit has no hub: a host PC
++ * connects directly to the SoC D+/D- lines. Thus the controller is a
++ * USB device. In peripheral mode, dwc3-qcom sets the QSCRATCH VBUS
++ * valid override, thus the SoC does not need VBUS from the host.
++ */
++&usb3 {
++	status = "okay";
++};
++
++&usb3_dwc3 {
++	dr_mode = "peripheral";
++};

@@ -25,7 +25,7 @@ Date of each decision: 2026-12-12, unless stated. A later decision replaces an e
 | D5 | Sync *.img files up to 100 MB. |
 | D17 | Keep files larger than 100 MB local (GitHub limit). Record name, size, and sha256 in manifests/EXCLUDED_FILES.tsv. |
 | - | Keep partition dumps larger than 1 GB local. |
-| D20 | Keep all kernel work and all TWRP code. Sync only the last tested-good TWRP image (v4, sha256 ae2290a2…). TWRP v1, v2, v3 and the graft images are in `GT6_underscore_folders_20261212.tar.gz: _local/superseded/` (local only; manifests/SUPERSEDED.tsv). |
+| D20 | Keep all kernel work and all TWRP code. Sync only the last tested-good TWRP image (v4, sha256 ae2290a2…). UPDATED 2026-12-23: the tested-good image is now v5 (twrp_gt6_fromsrc_twrp11_v5_usbdev.img, sha256 7aa19d9e…; adb over the direct USB). TWRP v1, v2, v3 and the graft images are in `GT6_underscore_folders_20261212.tar.gz: _local/superseded/` (local only; manifests/SUPERSEDED.tsv). |
 | - | Keep old/, .venv, PROJECT_TREE.txt, and GT6_underscore_folders_20261212.tar.gz local. |
 
 ## PII
@@ -48,21 +48,21 @@ Date of each decision: 2026-12-12, unless stated. A later decision replaces an e
 |---|---|
 | Kernel for the AAOS 26Q4 build (ACK 6.18 or mainline 7.x) | Decided 2026-12-13: ACK android17-6.18 (D24). |
 | Login name in the kernel banner of the 5 mainline binaries (software/mainline/*.img, *.gz) | Decided 2026-12-13: stop tracking the binaries in git (.gitignore); no history rewrite now. The 2 serial logs are redacted. |
-| TWRP v5: confirm before a wipe | Design only, not built. TWRP keeps the wipe request as a flag and shows a confirmation page. On cancel, TWRP stays open with adb over TCP 5555. Precondition: a test that a long RST press boots recovery. |
-| TWRP as the recovery and install path | Proven: boot from recovery_b, mounts, exFAT USB, "Reboot System", adb TCP 5555, TWRP reboots into fastbootd with the correct command [VERIFIED-USER]; host access to fastboot is not possible (the two USB-A ports do not expose device mode, D22 note). UNVERIFIED: install of a dynamic-partition AOSP build from TWRP. Conditions: v4 on recovery_b only (D22); recovery_a is the test slot; builds never write recovery; test one install first. |
+| TWRP v5: confirm before a wipe | Design only, not built. NOTE: the installed TWRP v5 (twrp11_v5_usbdev, 7aa19d9e…) is a different build: it adds adb over USB only. TWRP keeps the wipe request as a flag and shows a confirmation page. On cancel, TWRP stays open with adb over TCP 5555. Precondition: a test that a long RST press boots recovery. |
+| TWRP as the recovery and install path | Proven: boot from recovery_b, mounts, exFAT USB, "Reboot System", adb TCP 5555, TWRP reboots into fastbootd with the correct command [VERIFIED-USER]; host access to fastboot was not possible until 2026-12-23 (the two USB-A ports did not expose device mode, D22 note); since the hub removal on 2026-12-23 the host reaches fastboot, EDL and adb on the direct USB. UNVERIFIED: install of a dynamic-partition AOSP build from TWRP. Conditions: the known-good TWRP on recovery_b (v5 since 2026-12-23; D22); recovery_a is the test slot; builds never write recovery; test one install first. |
 | Commit and push to gt6-na | Done 2026-12-12 (D18). |
 
 ## D22: Recovery slot policy (owner, 2026-12-12)
 
 | ID | Decision |
 |---|---|
-| D22 | recovery_b holds TWRP v4, the known-good recovery environment (sha256 ae2290a2aaa71f1c57d43e8938253cdc772362bb6907f9cab8a7608e6f51f2e3 = software/twrp/out/twrp_gt6_fromsrc_twrp11_v4.img; unit read-back 2026-12-13T02:37Z of the first 50499584 B of /dev/block/sda8 is equal). Do not write recovery_b again until a tested, stable TWRP exists and the owner approves it. recovery_a is the test slot. Select it through adb in Android or in TWRP v4. |
-| D22 note | The only SoC USB goes to the internal USB hub. USB access to EDL, ABL fastboot, and the bootloader is not possible [VERIFIED-USER, owner 2026-12-12]. |
+| D22 | recovery_b holds TWRP v4, the known-good recovery environment (sha256 ae2290a2aaa71f1c57d43e8938253cdc772362bb6907f9cab8a7608e6f51f2e3 = software/twrp/out/twrp_gt6_fromsrc_twrp11_v4.img; unit read-back 2026-12-13T02:37Z of the first 50499584 B of /dev/block/sda8 is equal). Do not write recovery_b again until a tested, stable TWRP exists and the owner approves it. recovery_a is the test slot. Select it through adb in Android or in TWRP v4. UPDATED 2026-12-23 (owner instruction): recovery_a and recovery_b hold TWRP v5 (sha256 7aa19d9e71899420eaa6adc3d581293dd3c1baa03b8529ebd6c7f8a1ff34acb0). TWRP v4 is not on the unit; it stays in software/twrp/out and in source/firmware/edl_backup_20261223. Do not write recovery_b without an owner instruction. |
+| D22 note | The only SoC USB goes to the internal USB hub. USB access to EDL, ABL fastboot, and the bootloader is not possible [VERIFIED-USER, owner 2026-12-12]. SUPERSEDED 2026-12-23: the owner removed the hub IC and connected the SoC D+/D- to a host; EDL, ABL fastboot and adb work (see DECISIONS.md D52 and source/captures/aucar_runtime/field_20261223_edl_restore/results.tsv). |
 
 ## D23-D24 (owner, 2026-12-13)
 
 | ID | Decision |
 |---|---|
-| D23 | Mainline 7.3.8 v2 recovery image (software/mainline/proposed/gt6_recovery_mainline_7.3.8_v2.img, sha256 e957c37d85052d708f3048dd15eeabec0245aa03cda410c678e26523a07326e1) is defective. On the unit (recovery_a, slot _a, 2026-12-13T02:46Z) it did not boot; the ABL entered fastboot [VERIFIED-USER]; slot _a was marked unbootable; the unit returned on slot _b. No further work on v2. recovery_a keeps v2 until the owner decides. |
+| D23 | Mainline 7.3.8 v2 recovery image (software/mainline/proposed/gt6_recovery_mainline_7.3.8_v2.img, sha256 e957c37d85052d708f3048dd15eeabec0245aa03cda410c678e26523a07326e1) is defective. On the unit (recovery_a, slot _a, 2026-12-13T02:46Z) it did not boot; the ABL entered fastboot [VERIFIED-USER]; slot _a was marked unbootable; the unit returned on slot _b. No further work on v2. recovery_a keeps v2 until the owner decides. UPDATED: recovery_a later held image A (gt6min, 2026-12-22) and holds TWRP v5 since 2026-12-23. |
 | D24 | Kernel target for the AAOS 26Q4 build: ACK android17-6.18 (non-GKI, header v2 boot image). |
 | D24 note | adb root access: run `adb root` to restart adbd as root. |

@@ -1,0 +1,458 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Tue, 22 Dec 2026 12:10:00 -0900
+Subject: [PATCH 11/12] arm64: dts: qcom: sm6125: Add tsens, cpufreq-hw and thermal zones
+
+Add the TSENS controller, the CPU frequency hardware (OSM) and the
+thermal zones to sm6125.dtsi. The register ranges, interrupts and the
+sensor map come from the vendor device tree of the GT6-CAR head unit.
+
+The CPU nodes get their frequency domain and #cooling-cells. The
+cpuss0 zone has a passive trip at 95 C for all CPUs. The other CPU
+zones have a passive trip at 110 C for the CPUs that they measure.
+Each zone has a critical trip at 115 C, which is below the 120 C
+trip limit of tsens-v2.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+  arch/arm64/boot/dts/qcom/sm6125.dtsi |  359 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 359 insertions(+)
+
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+@@ -11,6 +11,7 @@
+ #include <dt-bindings/gpio/gpio.h>
+ #include <dt-bindings/interrupt-controller/arm-gic.h>
+ #include <dt-bindings/power/qcom-rpmpd.h>
++#include <dt-bindings/thermal/thermal.h>
+ 
+ / {
+ 	interrupt-parent = <&intc>;
+@@ -43,6 +44,9 @@
+ 			compatible = "qcom,kryo260";
+ 			reg = <0x0 0x0>;
+ 			enable-method = "psci";
++			clocks = <&cpufreq_hw 0>;
++			qcom,freq-domain = <&cpufreq_hw 0>;
++			#cooling-cells = <2>;
+ 			capacity-dmips-mhz = <1024>;
+ 			next-level-cache = <&l2_0>;
+ 			l2_0: l2-cache {
+@@ -57,6 +61,9 @@
+ 			compatible = "qcom,kryo260";
+ 			reg = <0x0 0x1>;
+ 			enable-method = "psci";
++			clocks = <&cpufreq_hw 0>;
++			qcom,freq-domain = <&cpufreq_hw 0>;
++			#cooling-cells = <2>;
+ 			capacity-dmips-mhz = <1024>;
+ 			next-level-cache = <&l2_0>;
+ 		};
+@@ -66,6 +73,9 @@
+ 			compatible = "qcom,kryo260";
+ 			reg = <0x0 0x2>;
+ 			enable-method = "psci";
++			clocks = <&cpufreq_hw 0>;
++			qcom,freq-domain = <&cpufreq_hw 0>;
++			#cooling-cells = <2>;
+ 			capacity-dmips-mhz = <1024>;
+ 			next-level-cache = <&l2_0>;
+ 		};
+@@ -75,6 +85,9 @@
+ 			compatible = "qcom,kryo260";
+ 			reg = <0x0 0x3>;
+ 			enable-method = "psci";
++			clocks = <&cpufreq_hw 0>;
++			qcom,freq-domain = <&cpufreq_hw 0>;
++			#cooling-cells = <2>;
+ 			capacity-dmips-mhz = <1024>;
+ 			next-level-cache = <&l2_0>;
+ 		};
+@@ -84,6 +97,9 @@
+ 			compatible = "qcom,kryo260";
+ 			reg = <0x0 0x100>;
+ 			enable-method = "psci";
++			clocks = <&cpufreq_hw 1>;
++			qcom,freq-domain = <&cpufreq_hw 1>;
++			#cooling-cells = <2>;
+ 			capacity-dmips-mhz = <1638>;
+ 			next-level-cache = <&l2_1>;
+ 			l2_1: l2-cache {
+@@ -98,6 +114,9 @@
+ 			compatible = "qcom,kryo260";
+ 			reg = <0x0 0x101>;
+ 			enable-method = "psci";
++			clocks = <&cpufreq_hw 1>;
++			qcom,freq-domain = <&cpufreq_hw 1>;
++			#cooling-cells = <2>;
+ 			capacity-dmips-mhz = <1638>;
+ 			next-level-cache = <&l2_1>;
+ 		};
+@@ -107,6 +126,9 @@
+ 			compatible = "qcom,kryo260";
+ 			reg = <0x0 0x102>;
+ 			enable-method = "psci";
++			clocks = <&cpufreq_hw 1>;
++			qcom,freq-domain = <&cpufreq_hw 1>;
++			#cooling-cells = <2>;
+ 			capacity-dmips-mhz = <1638>;
+ 			next-level-cache = <&l2_1>;
+ 		};
+@@ -116,6 +138,9 @@
+ 			compatible = "qcom,kryo260";
+ 			reg = <0x0 0x103>;
+ 			enable-method = "psci";
++			clocks = <&cpufreq_hw 1>;
++			qcom,freq-domain = <&cpufreq_hw 1>;
++			#cooling-cells = <2>;
+ 			capacity-dmips-mhz = <1638>;
+ 			next-level-cache = <&l2_1>;
+ 		};
+@@ -732,6 +757,17 @@
+ 			#interrupt-cells = <4>;
+ 		};
+ 
++		tsens0: thermal-sensor@4411000 {
++			compatible = "qcom,sm6125-tsens", "qcom,tsens-v2";
++			reg = <0x04411000 0x1ff>,
++			      <0x04410000 0x8>;
++			#qcom,sensors = <16>;
++			interrupts = <GIC_SPI 275 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 190 IRQ_TYPE_LEVEL_HIGH>;
++			interrupt-names = "uplow", "critical";
++			#thermal-sensor-cells = <1>;
++		};
++
+ 		rpm_msg_ram: sram@45f0000 {
+ 			compatible = "qcom,rpm-msg-ram";
+ 			reg = <0x045f0000 0x7000>;
+@@ -1809,6 +1845,329 @@
+ 			interrupt-controller;
+ 			interrupts = <GIC_PPI 9 IRQ_TYPE_LEVEL_HIGH>;
+ 		};
++
++		cpufreq_hw: cpufreq@f521000 {
++			compatible = "qcom,sm6125-cpufreq-hw", "qcom,cpufreq-hw";
++			reg = <0x0f521000 0x1000>, <0x0f523000 0x1000>;
++			reg-names = "freq-domain0", "freq-domain1";
++			clocks = <&rpmcc RPM_SMD_XO_CLK_SRC>, <&gcc GPLL0_OUT_EARLY>;
++			clock-names = "xo", "alternate";
++			#freq-domain-cells = <1>;
++			#clock-cells = <1>;
++		};
++	};
++
++	thermal-zones {
++
++		aoss0-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 0>;
++
++			trips {
++				aoss0_crit: aoss0-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++		};
++
++		cdsp-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 1>;
++
++			trips {
++				cdsp_crit: cdsp-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++		};
++
++		wlan-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 2>;
++
++			trips {
++				wlan_crit: wlan-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++		};
++
++		camera-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 3>;
++
++			trips {
++				camera_crit: camera-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++		};
++
++		video-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 4>;
++
++			trips {
++				video_crit: video-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++		};
++
++		cpuss0-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 6>;
++
++			trips {
++				cpuss0_alert0: trip-point0 {
++					temperature = <95000>;
++					hysteresis = <2000>;
++					type = "passive";
++				};
++
++				cpuss0_crit: cpuss0-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++
++			cooling-maps {
++				map0 {
++					trip = <&cpuss0_alert0>;
++					cooling-device = <&cpu0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
++							 <&cpu1 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
++							 <&cpu2 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
++							 <&cpu3 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
++							 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
++							 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
++							 <&cpu6 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
++							 <&cpu7 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
++				};
++			};
++		};
++
++		cpuss1-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 7>;
++
++			trips {
++				cpuss1_alert0: trip-point0 {
++					temperature = <110000>;
++					hysteresis = <2000>;
++					type = "passive";
++				};
++
++				cpuss1_crit: cpuss1-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++
++			cooling-maps {
++				map0 {
++					trip = <&cpuss1_alert0>;
++					cooling-device = <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
++							 <&cpu7 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
++				};
++			};
++		};
++
++		cpuss2-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 8>;
++
++			trips {
++				cpuss2_alert0: trip-point0 {
++					temperature = <110000>;
++					hysteresis = <2000>;
++					type = "passive";
++				};
++
++				cpuss2_crit: cpuss2-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++
++			cooling-maps {
++				map0 {
++					trip = <&cpuss2_alert0>;
++					cooling-device = <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
++							 <&cpu6 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
++				};
++			};
++		};
++
++		cpu4-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 9>;
++
++			trips {
++				cpu4_alert0: trip-point0 {
++					temperature = <110000>;
++					hysteresis = <2000>;
++					type = "passive";
++				};
++
++				cpu4_crit: cpu4-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++
++			cooling-maps {
++				map0 {
++					trip = <&cpu4_alert0>;
++					cooling-device = <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
++				};
++			};
++		};
++
++		cpu5-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 10>;
++
++			trips {
++				cpu5_alert0: trip-point0 {
++					temperature = <110000>;
++					hysteresis = <2000>;
++					type = "passive";
++				};
++
++				cpu5_crit: cpu5-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++
++			cooling-maps {
++				map0 {
++					trip = <&cpu5_alert0>;
++					cooling-device = <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
++				};
++			};
++		};
++
++		cpu6-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 11>;
++
++			trips {
++				cpu6_alert0: trip-point0 {
++					temperature = <110000>;
++					hysteresis = <2000>;
++					type = "passive";
++				};
++
++				cpu6_crit: cpu6-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++
++			cooling-maps {
++				map0 {
++					trip = <&cpu6_alert0>;
++					cooling-device = <&cpu6 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
++				};
++			};
++		};
++
++		cpu7-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 12>;
++
++			trips {
++				cpu7_alert0: trip-point0 {
++					temperature = <110000>;
++					hysteresis = <2000>;
++					type = "passive";
++				};
++
++				cpu7_crit: cpu7-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++
++			cooling-maps {
++				map0 {
++					trip = <&cpu7_alert0>;
++					cooling-device = <&cpu7 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
++				};
++			};
++		};
++
++		mdm-core-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 13>;
++
++			trips {
++				mdm_core_crit: mdm-core-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++		};
++
++		display-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 14>;
++
++			trips {
++				display_crit: display-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++		};
++
++		gpu-thermal {
++			polling-delay-passive = <100>;
++			polling-delay = <1000>;
++			thermal-sensors = <&tsens0 15>;
++
++			trips {
++				gpu_crit: gpu-crit {
++					temperature = <115000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++		};
+ 	};
+ 
+ 	timer {

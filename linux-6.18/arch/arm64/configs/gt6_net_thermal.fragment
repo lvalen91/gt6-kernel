@@ -1,0 +1,58 @@
+# GT6-CAR recovery_a test image 2 (USB device network and thermal, D49, D52).
+# Apply after gt6_minimal.fragment with scripts/kconfig/merge_config.sh -m,
+# then run olddefconfig.
+
+CONFIG_LOCALVERSION="-gt6net"
+
+# USB device mode (D52). The on-board hub is removed. The host PC
+# connects to the SoC D+/D- lines. The init makes a configfs gadget
+# with ACM (shell on ttyGS0) and NCM (usb0 network).
+CONFIG_USB=y
+CONFIG_USB_DWC3=y
+# CONFIG_USB_DWC3_HOST is not set
+# CONFIG_USB_DWC3_DUAL_ROLE is not set
+CONFIG_USB_DWC3_GADGET=y
+CONFIG_USB_DWC3_QCOM=y
+CONFIG_PHY_QCOM_QUSB2=y
+CONFIG_USB_GADGET=y
+CONFIG_USB_LIBCOMPOSITE=y
+CONFIG_USB_CONFIGFS=y
+CONFIG_USB_CONFIGFS_SERIAL=y
+CONFIG_USB_CONFIGFS_ACM=y
+CONFIG_USB_CONFIGFS_NCM=y
+# CONFIG_USB_RTL8152 is not set
+# The defconfig has the legacy g_mass_storage gadget built in. It tries to
+# take the UDC before the configfs gadget. Remove it.
+# CONFIG_USB_MASS_STORAGE is not set
+
+# Network on usb0, telnetd ptys and netconsole to the host (10.77.0.1:6666)
+CONFIG_NET=y
+CONFIG_INET=y
+CONFIG_PACKET=y
+CONFIG_UNIX=y
+CONFIG_UNIX98_PTYS=y
+CONFIG_NETCONSOLE=y
+CONFIG_NETCONSOLE_DYNAMIC=y
+CONFIG_CONFIGFS_FS=y
+
+# Thermal protection: tsens, thermal zones, cpufreq-hw cooling
+CONFIG_THERMAL=y
+CONFIG_THERMAL_OF=y
+CONFIG_THERMAL_GOV_STEP_WISE=y
+CONFIG_QCOM_TSENS=y
+CONFIG_CPU_FREQ=y
+CONFIG_CPU_FREQ_THERMAL=y
+CONFIG_ARM_QCOM_CPUFREQ_HW=y
+
+# PON reboot reason (D50)
+CONFIG_POWER_RESET=y
+CONFIG_POWER_RESET_QCOM_PON=y
+CONFIG_REBOOT_MODE=y
+
+# Register reads over debugfs (PON spare register evidence)
+CONFIG_DEBUG_FS=y
+CONFIG_REGMAP_SPMI=y
+
+# Forced restart if the orderly hw_protection reboot does not end in 5 s
+# (kernel/reboot.c hw_failure_emergency_action_func: kernel_restart(NULL)).
+CONFIG_THERMAL_EMERGENCY_POWEROFF_DELAY_MS=5000

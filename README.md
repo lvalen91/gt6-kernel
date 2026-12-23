@@ -11,8 +11,9 @@ The stock unit runs kernel 4.14.190-perf #54 with Android 13 (QSSI system) and a
 |---|---|
 | Stock firmware and platform RE (steps 1-8) | Done and verified |
 | Drivers (patches 0001-0006) | Static analysis and QEMU simulation are done, and the review fixes are applied. Not tested on the unit |
-| Board DTS and minimal recovery_a test image (patches 0007-0010) | Built. The ABL contract check gives 0 FAIL. Not tested on the unit |
-| Thermal, cpufreq, interconnect, remoteprocs, audio, GPU, WLAN | Not in the images yet. Specs for several of them are in re/platform/ |
+| Board DTS and minimal recovery_a test image A (patches 0007-0010) | Tested on the unit 2026-12-22: Linux 6.18 boots, fbcon shows text, init runs. T7 FAILED: recovery loop from the misc BCB (D51) |
+| Test image 2 (patches 0011, 0012; boot/net_thermal_recovery_a/) | tsens, thermal zones and cpufreq-hw; USB gadget (ACM shell + NCM network); misc BCB clear (D49, D52). Not tested on the unit |
+| Interconnect, remoteprocs, audio, GPU, WLAN | Not in the images yet. Specs for several of them are in re/platform/ |
 
 ## Hardware (runtime evidence)
 
@@ -25,7 +26,7 @@ The stock unit runs kernel 4.14.190-perf #54 with Android 13 (QSSI system) and a
 | Touch | Goodix GT9271 (I2C1 0x14) |
 | Video inputs | Techpoint PR2000, Lontium LT8918 (camss and CCI) |
 | Audio | WCD937x codec |
-| USB | One DWC3 host to a hub (1a40:0101) |
+| USB | One DWC3 controller. Stock: host role to a hub (1a40:0101, FE1.1s). Since 2026-12-23: hub removed, direct host connection, device role (adb, fastboot, EDL) |
 
 The full table with the evidence for each value is in re/hardware_spec/hw_spec.tsv.
 
@@ -35,7 +36,8 @@ The full table with the evidence for each value is in re/hardware_spec/hw_spec.t
 |---|---|
 | linux-6.18/ | Kernel patches and their source files, config fragments, binding files |
 | linux-6.18/drivers/media/i2c/generator/ | Generator for the PR2000 and LT8918 register tables (from the RE data) |
-| boot/minimal_recovery_a/ | Test images, image build script, test procedure, risks |
+| boot/minimal_recovery_a/ | Test image A, image build script, test procedure, risks |
+| boot/net_thermal_recovery_a/ | Test image 2 (USB gadget ACM + NCM, thermal, misc BCB clear) |
 | re/ | Reverse engineering of the stock firmware, kernel, vendor stack and platform |
 | re/hardware_spec/ | Hardware specification and the list of conflicts with earlier documents |
 | work/ | Scripts, verifier evidence, review records (work/code_review_20261214/) |
@@ -57,12 +59,14 @@ Apply the patches in this order on ACK android17-6.18, HEAD 58e1a36b:
 | 0008 | linux-6.18/0008-dt-bindings-vendor-prefixes-add-aucar.patch | "aucar" vendor prefix |
 | 0009 | linux-6.18/0009-dt-bindings-arm-qcom-add-aucar-gt6-car.patch | Board binding |
 | 0010 | linux-6.18/0010-dt-bindings-watchdog-qcom-wdt-add-sm6125.patch | Watchdog compatible |
+| 0011 | linux-6.18/soc_thermal/0011-arm64-dts-qcom-sm6125-add-tsens-cpufreq-thermal.patch | tsens, cpufreq-hw and thermal zones in sm6125.dtsi |
+| 0012 | linux-6.18/soc_thermal/0012-dt-bindings-add-sm6125-tsens-cpufreq-hw.patch | tsens and cpufreq-hw compatibles for SM6125 |
 
 ```sh
 GT6=~/gt6-copy                   # a copy of this project in the VM
 cd ack-6.18                      # clean worktree at 58e1a36b
 for p in 0001 0002 0003 soc_camera/0004 soc_camera/0005 soc_camera/0006 \
-         0007 0008 0009 0010; do
+         0007 0008 0009 0010 soc_thermal/0011 soc_thermal/0012; do
 	git apply "$GT6/linux-6.18/$p"-*.patch
 done
 ```
@@ -89,26 +93,27 @@ Copy gt6_minimal.fragment into $B first. The static nolibc /init and the initram
 
 - gt6_minimal.fragment: the minimal recovery_a image (no modules, simplefb console, UFS, ramoops).
 - gt6_camera.fragment: PR2000 and LT8918 as modules (MEDIA_SUBDRV_AUTOSELECT off).
+- gt6_net_thermal.fragment: image 2 (USB gadget, thermal, cpufreq-hw).
 - boot/minimal_recovery_a/make_image.sh makes the header v2 images with AOSP mkbootimg. Then it runs the ABL contract checker work/work_abl/abl_contract_check.py. Each image must give 0 FAIL.
 
 Quality checks for each change: W=1 with CONFIG_WERROR=y (gcc and LLVM), sparse (C=2), smatch, checkpatch --strict, dt_binding_check and dtbs_check.
 
 ## Unit safety
 
-WARNING: The unit has no USB device mode, no EDL access and no ABL fastboot from a host (decision D22). A bad boot image can stop the unit in fastboot with no host recovery path.
+NOTE (2026-12-23): The owner removed the USB hub IC and connected the SoC USB lines directly to a host. EDL (BOOT and M1.8V pads bridged at power-on), ABL fastboot and adb (stock Android with the vendor init patch, TWRP v5) now work from the host. Before that change the unit had no host USB path (decision D22 note).
 
-- CAUTION: Write test images to recovery_a only. Never write recovery_b: it holds TWRP v4, the known-good recovery.
+- CAUTION: Write test images to recovery_a only. Do not write recovery_b without an owner instruction: it holds TWRP v5 (since 2026-12-23), the known-good recovery. `fastboot boot` (RAM only) works for TWRP but not for the 6.18 images: ABL then applies the stock dtbo_a overlay and stays in fastboot (results.tsv E21). Test 6.18 images from recovery_a.
 - CAUTION: Do not write a self-built ABL or XBL.
 - CAUTION: A long press of the RST button gives a factory reset (data wipe).
-- CAUTION: The unit powers off about 30 min after the last ignition activity. Do an ignition cycle before each partition write.
-- Follow boot/minimal_recovery_a/test_procedure.tsv step by step.
+- CAUTION: The unit powers off about 30 min after the last ignition activity. Do an ignition cycle before each partition write, or keep the CAN wake frame 0x122 running (re/hardware_spec/hw_spec.tsv).
+- Follow the test procedure of the image under test. For image 2, use boot/net_thermal_recovery_a/test_procedure.tsv.
 
 ## Rules
 
 - Kernel code follows Documentation/process/coding-style.rst and checkpatch --strict.
 - Documents use ASD-STE100 (Simplified Technical English) for prose only, never for code, pseudo-code or data that a program reads.
 - Each claim in a document has evidence: a file:line, a command with its saved output, or a URL.
-- DECISIONS.md gives the owner decisions D25-D48. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
+- DECISIONS.md gives the owner decisions D25-D53. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
 - The working rules for agents and the session handoff (AGENTS.md, CLAUDE.md, HANDOFF.md) are local files. They are not in the repository.
 
 ## Licence

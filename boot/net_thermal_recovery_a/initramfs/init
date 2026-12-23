@@ -1,0 +1,297 @@
+#!/bin/busybox sh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# GT6-CAR recovery_a test image 2 (D49, D50, D51, D52): /init.
+# 1. Mount the pseudo file systems. Show the kernel banner on fbcon.
+# 2. Clear the command field of the misc BCB (D51), thus the next
+#    boot is a normal boot and not recovery_a again.
+# 3. Show the PON spare register (reboot reason evidence) and pstore.
+# 4. Thermal: show the zones. If the tsens driver did not bind, set
+#    each cpufreq policy to its lowest frequency.
+# 5. USB device (D52): configfs gadget with ACM (shell on ttyGS0) and
+#    NCM (usb0 = 10.77.0.2/24). udhcpd gives 10.77.0.1 to the host.
+#    telnetd on port 23, netconsole to 10.77.0.1:6666, httpd on
+#    port 80 for /tmp/www.
+# 6. Restart after RUN_S seconds with no command (normal boot, D50).
+#    "gt6-stay" adds time; "gt6-reboot" restarts at once.
+#    /sbin/reboot (used by the kernel for hw_protection=reboot) and
+#    SIGTERM to this script also give gt6-reboot.
+# The only block device write: the first 32 bytes (BCB command) of
+# the partition with the GPT name "misc", and only if they are not
+# zero. The script writes no other block device.
+
+RUN_S=1200
+ADD_S=600
+MAX_S=3600
+TEMP_LIMIT=105000
+HOST=10.77.0.1
+ADDR=10.77.0.2
+
+/bin/busybox mkdir -p /proc /sys /dev /tmp /run /usr/bin /usr/sbin /sbin
+/bin/busybox --install -s
+# The kernel runs /sbin/reboot for a thermal critical trip. The busybox
+# applet without -f only signals PID 1, thus use a forced restart.
+rm -f /sbin/reboot
+printf '#!/bin/sh\nexec /sbin/gt6-reboot\n' > /sbin/reboot
+chmod 755 /sbin/reboot
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t tmpfs tmpfs /tmp
+mount -t debugfs debugfs /sys/kernel/debug
+mount -t configfs configfs /sys/kernel/config
+mkdir -p /sys/fs/pstore /tmp/www
+mount -t pstore pstore /sys/fs/pstore
+
+log() {
+	echo "gt6net: $*" > /dev/kmsg
+	echo "$*" > /dev/tty0
+	echo "$(cut -d' ' -f1 /proc/uptime) $*" >> /tmp/www/gt6net.log
+}
+
+echo 8 > /proc/sys/kernel/printk
+log "==== GT6-CAR test image 2 (USB device, thermal) on recovery_a ===="
+log "kernel $(uname -r) $(uname -v)"
+
+# --- misc BCB command clear (D51) ---
+# Android init writes "boot-recovery" to the misc BCB for
+# "reboot recovery". ABL then starts recovery_a on each boot. Clear
+# the 32-byte command field. Wait up to 30 s for UFS and the GPT.
+bcb_clear() {
+	i=0
+	while [ $i -lt 30 ]; do
+		dev=""
+		n=0
+		for u in /sys/class/block/*/uevent; do
+			grep -qx 'PARTNAME=misc' "$u" 2>/dev/null || continue
+			n=$((n + 1))
+			dev=$(sed -n 's/^DEVNAME=//p' "$u")
+		done
+		[ $n -gt 0 ] && break
+		sleep 1
+		i=$((i + 1))
+	done
+	if [ "$n" -ne 1 ] || [ ! -b "/dev/$dev" ]; then
+		log "misc BCB: $n partitions named misc after $i s. No write."
+		return
+	fi
+	old=$(dd if="/dev/$dev" bs=32 count=1 2>/dev/null | tr -d '\000')
+	if [ -z "$old" ]; then
+		log "misc BCB ($dev): command is empty. No write."
+		return
+	fi
+	log "misc BCB ($dev): command \"$old\". Clear it."
+	dd if=/dev/zero of="/dev/$dev" bs=32 count=1 conv=notrunc,fsync 2>/dev/null
+	sync
+	new=$(dd if="/dev/$dev" bs=32 count=1 2>/dev/null | tr -d '\000')
+	if [ -z "$new" ]; then
+		log "misc BCB ($dev): command is now empty."
+	else
+		log "WARNING: misc BCB ($dev) still has \"$new\"."
+	fi
+}
+bcb_clear
+
+# --- reboot reason evidence (D50) ---
+# ABL reads and clears the PON spare register before Linux starts.
+# A nonzero value here shows that the ABL clear did not work.
+pon_spare() {
+	ls /sys/kernel/debug/regmap > /tmp/www/regmap_list.txt 2>&1
+	for d in /sys/kernel/debug/regmap/*; do
+		[ -f "$d/registers" ] || continue
+		case "$(cat "$d/name" 2>/dev/null) $d" in
+		*spmi*|*0-00*) v=$(timeout 60 grep -m1 '^0*88f:' "$d/registers")
+			log "PON spare ($d): ${v:-not read}" ;;
+		esac
+	done
+}
+pon_spare &
+
+# --- pstore from the previous boot ---
+n=0
+for f in /sys/fs/pstore/*; do
+	[ -e "$f" ] || continue
+	n=$((n + 1))
+	cp "$f" /tmp/www/ 2>/dev/null
+	log "pstore: $(basename "$f")"
+done
+log "pstore files from the previous boot: $n"
+
+# --- thermal (D49) ---
+zones=0
+for z in /sys/class/thermal/thermal_zone*; do
+	[ -d "$z" ] || continue
+	zones=$((zones + 1))
+done
+log "thermal zones: $zones"
+tsens=0
+for t in /sys/bus/platform/drivers/qcom-tsens/*thermal-sensor*; do
+	[ -e "$t" ] && tsens=1
+done
+policies=0
+for p in /sys/devices/system/cpu/cpufreq/policy*; do
+	[ -d "$p" ] && policies=$((policies + 1))
+done
+log "tsens bound: $tsens; cpufreq policies: $policies"
+if [ "$tsens" -eq 0 ]; then
+	log "WARNING: tsens did not bind. Set each CPU policy to its lowest frequency."
+	for p in /sys/devices/system/cpu/cpufreq/policy*; do
+		[ -d "$p" ] && cat "$p/cpuinfo_min_freq" > "$p/scaling_max_freq"
+	done
+fi
+for p in /sys/devices/system/cpu/cpufreq/policy*; do
+	[ -d "$p" ] && log "$(basename "$p"): $(cat "$p/scaling_cur_freq") kHz (max $(cat "$p/scaling_max_freq"))"
+done
+
+max_temp() {
+	m=0
+	for z in /sys/class/thermal/thermal_zone*/temp; do
+		[ -f "$z" ] || continue
+		t=$(cat "$z" 2>/dev/null) || continue
+		[ "$t" -gt "$m" ] 2>/dev/null && m=$t
+	done
+	echo "$m"
+}
+
+# --- normal restart (D50) ---
+cat > /sbin/gt6-reboot <<'EOS'
+#!/bin/sh
+echo "gt6net: restart with no command (normal boot)" > /dev/kmsg
+sync
+exec /bin/busybox reboot -f
+EOS
+trap '/sbin/gt6-reboot' TERM
+cat > /sbin/gt6-stay <<'EOS'
+#!/bin/sh
+touch /tmp/stay
+echo "The restart time increases by the next check."
+EOS
+chmod 755 /sbin/gt6-reboot /sbin/gt6-stay
+
+# --- USB device (D52), in the background ---
+# Gadget 1d6b:0104 (Linux Foundation multifunction composite gadget).
+# Class EF/02/01 (IAD) for a composite device with ACM and NCM.
+G=/sys/kernel/config/usb_gadget/gt6
+udc_name() {
+	for u in /sys/class/udc/*; do
+		[ -e "$u" ] && basename "$u" && return
+	done
+}
+gadget_up() {
+	mkdir -p $G || return 1
+	echo 0x1d6b > $G/idVendor
+	echo 0x0104 > $G/idProduct
+	echo 0x0100 > $G/bcdDevice
+	echo 0x0200 > $G/bcdUSB
+	echo 0xEF > $G/bDeviceClass
+	echo 0x02 > $G/bDeviceSubClass
+	echo 0x01 > $G/bDeviceProtocol
+	mkdir -p $G/strings/0x409
+	echo "GT6 test" > $G/strings/0x409/manufacturer
+	echo "GT6 test" > $G/strings/0x409/product
+	echo "gt6test" > $G/strings/0x409/serialnumber
+	mkdir -p $G/configs/c.1/strings/0x409
+	echo "ACM + NCM" > $G/configs/c.1/strings/0x409/configuration
+	echo 0xC0 > $G/configs/c.1/bmAttributes
+	echo 2 > $G/configs/c.1/MaxPower
+	mkdir -p $G/functions/acm.gs0 $G/functions/ncm.usb0 || return 1
+	echo 02:47:36:00:00:02 > $G/functions/ncm.usb0/dev_addr
+	echo 02:47:36:00:00:01 > $G/functions/ncm.usb0/host_addr
+	ln -s $G/functions/acm.gs0 $G/configs/c.1/
+	ln -s $G/functions/ncm.usb0 $G/configs/c.1/
+	i=0
+	udc=$(udc_name)
+	while [ -z "$udc" ] && [ $i -lt 30 ]; do
+		sleep 1
+		i=$((i + 1))
+		udc=$(udc_name)
+	done
+	if [ -z "$udc" ]; then
+		log "USB gadget: no UDC after $i s (no USB device mode)"
+		return 1
+	fi
+	echo "$udc" > $G/UDC || return 1
+	log "USB gadget 1d6b:0104 (ACM + NCM) on UDC $udc"
+}
+
+# Shell on the ACM port. Restart it when the host closes the port.
+# setsid -c makes a new session and sets stdin (ttyGS0) as the
+# controlling terminal of the shell.
+acm_shell() {
+	while :; do
+		if [ -c /dev/ttyGS0 ]; then
+			setsid -c /bin/sh -i <>/dev/ttyGS0 >&0 2>&0
+		fi
+		sleep 2
+	done
+}
+
+net_up() {
+	# gt6.netif=<name> on the kernel command line selects another
+	# network interface (QEMU tests). The gadget starts in all cases.
+	NETIF=$(sed -n 's/.*gt6\.netif=\([^ ]*\).*/\1/p' /proc/cmdline)
+	if gadget_up; then
+		acm_shell &
+		[ -z "$NETIF" ] && NETIF=$(cat $G/functions/ncm.usb0/ifname 2>/dev/null)
+	fi
+	NETIF=${NETIF:-usb0}
+	i=0
+	while [ ! -e "/sys/class/net/$NETIF" ] && [ $i -lt 60 ]; do
+		sleep 1
+		i=$((i + 1))
+	done
+	if [ -e "/sys/class/net/$NETIF" ]; then
+		ip link set lo up
+		ip link set "$NETIF" up
+		ip addr add $ADDR/24 dev "$NETIF"
+		log "$NETIF up after $i s: $ADDR/24 ($(cat /sys/class/net/"$NETIF"/address))"
+		mkdir -p /var/lib/misc
+		: > /var/lib/misc/udhcpd.leases
+		printf 'start %s\nend %s\ninterface %s\nmax_leases 1\nopt subnet 255.255.255.0\nopt lease 86400\n' \
+			$HOST $HOST "$NETIF" > /tmp/udhcpd.conf
+		udhcpd /tmp/udhcpd.conf && log "udhcpd gives $HOST to the host on $NETIF"
+		nc_dir=/sys/kernel/config/netconsole/host
+		if mkdir -p $nc_dir 2>/dev/null; then
+			echo "$NETIF" > $nc_dir/dev_name
+			echo $ADDR > $nc_dir/local_ip
+			echo $HOST > $nc_dir/remote_ip
+			echo 6666 > $nc_dir/remote_port
+			echo 1 > $nc_dir/enabled && log "netconsole to $HOST:6666"
+		fi
+		telnetd -l /bin/sh -p 23 && log "telnetd on $ADDR:23"
+		httpd -p 80 -h /tmp/www && log "httpd on $ADDR:80 (/tmp/www)"
+	else
+		log "$NETIF not found after 60 s (no network)"
+	fi
+	for u in /sys/class/udc/*; do
+		[ -e "$u/state" ] && echo "$(basename "$u") state=$(cat "$u/state") speed=$(cat "$u/current_speed" 2>/dev/null)"
+	done > /tmp/www/udc_state.txt
+	dmesg > /tmp/www/dmesg_boot.txt
+}
+net_up &
+
+# --- run window, thermal watch, restart ---
+end=$RUN_S
+t=0
+while :; do
+	mt=$(max_temp)
+	if [ "$mt" -ge $TEMP_LIMIT ]; then
+		log "max temperature $mt mC >= $TEMP_LIMIT. Restart now."
+		/sbin/gt6-reboot
+	fi
+	if [ $t -ge $end ]; then
+		if [ -e /tmp/stay ] && [ $((end + ADD_S)) -le $MAX_S ]; then
+			rm -f /tmp/stay
+			end=$((end + ADD_S))
+			log "gt6-stay: restart moved to $end s"
+		else
+			log "Run window ends at $t s. Restart now (normal boot)."
+			/sbin/gt6-reboot
+		fi
+	fi
+	printf '\rRestart in %4d s  max %3d C ' $((end - t)) $((mt / 1000)) > /dev/tty0
+	sleep 5
+	t=$((t + 5))
+done
