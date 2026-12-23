@@ -113,7 +113,7 @@ NOTE (2026-12-23): The owner removed the USB hub IC and connected the SoC USB li
 - Kernel code follows Documentation/process/coding-style.rst and checkpatch --strict.
 - Documents use ASD-STE100 (Simplified Technical English) for prose only, never for code, pseudo-code or data that a program reads.
 - Each claim in a document has evidence: a file:line, a command with its saved output, or a URL.
-- DECISIONS.md gives the owner decisions D25-D53. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
+- DECISIONS.md gives the owner decisions D25-D54. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
 - The working rules for agents and the session handoff (AGENTS.md, CLAUDE.md, HANDOFF.md) are local files. They are not in the repository.
 
 ## Licence
