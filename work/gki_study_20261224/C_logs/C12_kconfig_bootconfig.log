@@ -1,0 +1,26 @@
+1492:config BOOT_CONFIG
+1493-	bool "Boot config support"
+1494-	select BLK_DEV_INITRD if !BOOT_CONFIG_EMBED
+1495-	help
+1496-	  Extra boot config allows system admin to pass a config file as
+1497-	  complemental extension of kernel cmdline when booting.
+1498-	  The boot config file must be attached at the end of initramfs
+1499-	  with checksum, size and magic word.
+1500-	  See <file:Documentation/admin-guide/bootconfig.rst> for details.
+1501-
+1502-	  If unsure, say Y.
+1503-
+1504-config BOOT_CONFIG_FORCE
+1505-	bool "Force unconditional bootconfig processing"
+1506-	depends on BOOT_CONFIG
+1507-	default y if BOOT_CONFIG_EMBED
+1508-	help
+1509-	  With this Kconfig option set, BOOT_CONFIG processing is carried
+1510-	  out even when the "bootconfig" kernel-boot parameter is omitted.
+1511-	  In fact, with this Kconfig option set, there is no way to
+1512-	  make the kernel ignore the BOOT_CONFIG-supplied kernel-boot
+1513-	  parameters.
+1514-
+1515-	  If unsure, say N.
+1516-
+1517-config BOOT_CONFIG_EMBED

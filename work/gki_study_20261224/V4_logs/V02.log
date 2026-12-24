@@ -1,0 +1,23 @@
+50:CONFIG_BOOT_CONFIG=y
+75:CONFIG_CMDLINE="console=ttynull stack_depot_disable=on cgroup_disable=pressure kasan.stacktrace=off kvm-arm.mode=protected bootconfig"
+76:CONFIG_CMDLINE_EXTEND=y
+317:CONFIG_BT=m
+322:CONFIG_BT_HCIUART=m
+323:CONFIG_BT_HCIUART_LL=y
+324:CONFIG_BT_HCIUART_BCM=y
+325:CONFIG_BT_HCIUART_QCA=y
+441:# CONFIG_VT is not set
+==tty
+
+if TTY
+
+config VT
+	bool "Virtual terminal" if EXPERT
+	select INPUT
+	default y if !UML
+==fbcon
+73:config FRAMEBUFFER_CONSOLE
+74-	bool "Framebuffer Console support"
+75-	depends on FB_CORE && !UML
+76-	default DRM_FBDEV_EMULATION
+77-	select VT_HW_CONSOLE_BINDING

@@ -1,0 +1,88 @@
+27:#define UTMI_OTG_VBUS_VALID			BIT(20)
+81:	enum usb_dr_mode	mode;
+116:static void dwc3_qcom_vbus_override_enable(struct dwc3_qcom *qcom, bool enable)
+122:				  UTMI_OTG_VBUS_VALID | SW_SESSVLD_SEL);
+127:				  UTMI_OTG_VBUS_VALID | SW_SESSVLD_SEL);
+574:		dwc3_qcom_vbus_override_enable(qcom, false);
+576:		dwc3_qcom_vbus_override_enable(qcom, true);
+595:	 * setting of QSCRATCH VBUS_VALID to "1" to generate a connect
+601:	dwc3_qcom_vbus_override_enable(qcom, true);
+686:	qcom->mode = usb_get_dr_mode(dev);
+688:	if (qcom->mode == USB_DR_MODE_HOST) {
+690:	} else if (qcom->mode == USB_DR_MODE_PERIPHERAL) {
+692:		dwc3_qcom_vbus_override_enable(qcom, true);
+695:		    (usb_get_role_switch_default_mode(dev) == USB_DR_MODE_HOST))
+==555-605
+L1+554				return ret;
+L2+554		}
+L3+554	
+L4+554		return 0;
+L5+554	}
+L6+554	
+L7+554	static void dwc3_qcom_set_role_notifier(struct dwc3 *dwc, enum usb_role next_role)
+L8+554	{
+L9+554		struct dwc3_qcom *qcom = to_dwc3_qcom(dwc);
+L10+554	
+L11+554		if (qcom->current_role == next_role)
+L12+554			return;
+L13+554	
+L14+554		if (pm_runtime_resume_and_get(qcom->dev)) {
+L15+554			dev_dbg(qcom->dev, "Failed to resume device\n");
+L16+554			return;
+L17+554		}
+L18+554	
+L19+554		if (qcom->current_role == USB_ROLE_DEVICE)
+L20+554			dwc3_qcom_vbus_override_enable(qcom, false);
+L21+554		else if (qcom->current_role != USB_ROLE_DEVICE)
+L22+554			dwc3_qcom_vbus_override_enable(qcom, true);
+L23+554	
+L24+554		pm_runtime_mark_last_busy(qcom->dev);
+L25+554		pm_runtime_put_sync(qcom->dev);
+L26+554	
+L27+554		/*
+L28+554		 * Current role changes via usb_role_switch_set_role callback protected
+L29+554		 * internally by mutex lock.
+L30+554		 */
+L31+554		qcom->current_role = next_role;
+L32+554	}
+L33+554	
+L34+554	static void dwc3_qcom_run_stop_notifier(struct dwc3 *dwc, bool is_on)
+L35+554	{
+L36+554		struct dwc3_qcom *qcom = to_dwc3_qcom(dwc);
+L37+554	
+L38+554		/*
+L39+554		 * When autosuspend is enabled and controller goes to suspend
+L40+554		 * after removing UDC from userspace, the next UDC write needs
+L41+554		 * setting of QSCRATCH VBUS_VALID to "1" to generate a connect
+L42+554		 * done event.
+L43+554		 */
+L44+554		if (!is_on)
+L45+554			return;
+L46+554	
+L47+554		dwc3_qcom_vbus_override_enable(qcom, true);
+L48+554		pm_runtime_mark_last_busy(qcom->dev);
+L49+554	}
+L50+554	
+L51+554	struct dwc3_glue_ops dwc3_qcom_glue_ops = {
+==680-700
+	 */
+	ignore_pipe_clk = device_property_read_bool(dev,
+				"qcom,select-utmi-as-pipe-clk");
+	if (ignore_pipe_clk)
+		dwc3_qcom_select_utmi_clk(qcom);
+
+	qcom->mode = usb_get_dr_mode(dev);
+
+	if (qcom->mode == USB_DR_MODE_HOST) {
+		qcom->current_role = USB_ROLE_HOST;
+	} else if (qcom->mode == USB_DR_MODE_PERIPHERAL) {
+		qcom->current_role = USB_ROLE_DEVICE;
+		dwc3_qcom_vbus_override_enable(qcom, true);
+	} else {
+		if ((device_property_read_bool(dev, "usb-role-switch")) &&
+		    (usb_get_role_switch_default_mode(dev) == USB_DR_MODE_HOST))
+			qcom->current_role = USB_ROLE_HOST;
+		else
+			qcom->current_role = USB_ROLE_DEVICE;
+	}
+

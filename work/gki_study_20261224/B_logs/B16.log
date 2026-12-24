@@ -1,0 +1,26 @@
+472:static const struct qcom_pdm_domain_data *sm6115_domains[] = {
+473-	&adsp_audio_pd,
+474-	&adsp_root_pd,
+475-	&adsp_sensor_pd,
+476-	&cdsp_root_pd,
+477-	&mpss_root_pd_gps,
+478-	&mpss_wlan_pd,
+479-	NULL,
+480-};
+481-
+482-static const struct qcom_pdm_domain_data *sm6350_domains[] = {
+--
+615:	match = of_match_node(qcom_pdm_domains, root);
+616-	of_node_put(root);
+617-	if (!match) {
+618:		pr_notice("PDM: no support for the platform, userspace daemon might be required.\n");
+619-		return ERR_PTR(-ENODEV);
+620-	}
+621-
+622-	domains = match->data;
+623-	if (!domains) {
+624-		pr_debug("PDM: no domains\n");
+625-		return ERR_PTR(-ENODEV);
+626-	}
+627-
+628-	data = kzalloc(sizeof(*data), GFP_KERNEL);

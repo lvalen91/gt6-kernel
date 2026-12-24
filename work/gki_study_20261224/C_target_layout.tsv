@@ -1,0 +1,23 @@
+LUN	partition	first LBA (4096 B)	last LBA	size bytes	action	basis	label
+LUN0	ssd/persist/misc/keystore/frp	6	8711	35659776	keep (LBA 6-8711 unchanged)	PRESERVE-BYTES persist; others REPLACEABLE; C_partition_policy.tsv	RAW
+LUN0	super	8712	4203015	17179869184	grow 6 GiB -> 16 GiB in place (same start LBA 8712); rebuild content	holds system, system_ext, product, vendor, odm, vendor_dlkm, system_dlkm (DOC W07 system_dlkm) with Virtual A/B; stock use 4.58 GB of 6 GiB (C07); 16 GiB = INFERENCE headroom	CALC + INFERENCE
+LUN0	recovery_a	4203016	4227591	100663296	move; keep size 96 MiB (V4 correction: stock GPT 24576 LBAs) (TWRP / self-contained v2 recovery)	stock ABL needs a standalone v1/v2 recovery image (C_boot_chain Q1.11)	RAW
+LUN0	recovery_b	4227592	4252167	100663296	move; keep size 96 MiB (V4 correction: the LBAs of the later LUN0 rows in this table are from the first draft and are 2048 too high; recompute them before use)	as recovery_a	RAW
+LUN0	vbmeta_system_a	4254216	4254231	65536	move; keep size	REPLACEABLE	RAW
+LUN0	vbmeta_system_b	4254232	4254247	65536	move; keep size	REPLACEABLE	RAW
+LUN0	metadata	4254248	4258343	16777216	move; keep size 16 MiB; format again	REPLACEABLE	RAW
+LUN0	privdata1	4258344	4770343	2097152000	move; restore bytes from edl_backup_20261223 lun0/privdata1.bin; keep type and unique GUID	PRESERVE-BYTES; ABL uses its type GUID	RAW
+LUN0	privdata2	4770344	4821543	209715200	move; restore bytes from backup; keep name, type and unique GUID	PRESERVE-BYTES + name lookup by ABL and XBL	RAW
+LUN0	userdata	4821544	30054394	103353757696	new size = rest of LUN0; format	REPLACEABLE (owner accepts wipe)	CALC
+LUN1	xbl_a, xbl_config_a	-	-	-	keep unchanged (GPT and content)	FIXED-LOCATION / PRESERVE-BYTES (C_partition_policy.tsv)	RAW
+LUN2	xbl_b, xbl_config_b	-	-	-	keep unchanged (GPT and content)	FIXED-LOCATION / PRESERVE-BYTES (C_partition_policy.tsv)	RAW
+LUN3	ALIGN_TO_128K_1, cdt, ddr	-	-	-	keep unchanged (GPT and content)	FIXED-LOCATION / PRESERVE-BYTES (C_partition_policy.tsv)	RAW
+LUN5	ALIGN_TO_128K_2, modemst1, modemst2, fsg, fsc	-	-	-	keep unchanged (GPT and content)	FIXED-LOCATION / PRESERVE-BYTES (C_partition_policy.tsv)	RAW
+LUN4	rpm_a .. catecontentfv (56 entries)	6	241826	990498816	keep unchanged (entries, LBAs, GUIDs)	xbl_a holds 11 LUN4 type GUIDs (9 in the table at 0x54710-0x547e0, modem_a at 0xa50c, rawdump at 0x2d6da8; V4 correction); a GUID in the binary does not prove a lookup; boot_a/_b 64 MiB fit a GKI Image.gz or a raw GKI Image (43080192 bytes); Image.lz4 needs the custom ABL (stock ABL has no lz4/zstd string, V4) (stock 6.18 Image.gz 25431880 bytes)	RAW + INFERENCE
+LUN4	vendor_boot_a	241920	266495	100663296	new	header v3/v4 vendor ramdisk (modules) + DTB + v4 bootconfig; 96 MiB = INFERENCE	INFERENCE
+LUN4	vendor_boot_b	266496	291071	100663296	new	as vendor_boot_a	INFERENCE
+LUN4	init_boot_a	291072	293119	8388608	new (needs the custom ABL, D54)	generic ramdisk (DOC W03); stock ABL does not load it (Q1.07); 8 MiB = INFERENCE	DOC + INFERENCE
+LUN4	init_boot_b	293120	295167	8388608	new (needs the custom ABL)	as init_boot_a	DOC + INFERENCE
+LUN4	free	295168	1048570	3085938688	free	LUN4 GPT has 64 entries; 60 used after this change	CALC
+super (logical)	vendor_dlkm, system_dlkm, odm (+ _a/_b via Virtual A/B)	-	-	-	new logical partitions in super, not GPT entries	DOC W07 (system_dlkm must exist for Android 13+ launch); vendor_dlkm optional	DOC
+all	UFS provisioning	-	-	-	do not change (no <ufs> provision, no setbootablestoragedrive, no firmwarewrite)	OFF-LIMITS rows in C_partition_policy.tsv	INFERENCE

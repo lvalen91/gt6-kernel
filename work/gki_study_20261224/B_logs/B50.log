@@ -1,0 +1,24 @@
+134:#define Q6AFE_LPASS_CLK_ID_WSA_CORE_MCLK			0x309
+135:#define Q6AFE_LPASS_CLK_ID_WSA_CORE_NPL_MCLK			0x30a
+136:#define Q6AFE_LPASS_CLK_ID_TX_CORE_MCLK				0x30c
+137:#define Q6AFE_LPASS_CLK_ID_TX_CORE_NPL_MCLK			0x30d
+138:#define Q6AFE_LPASS_CLK_ID_RX_CORE_MCLK				0x30e
+139:#define Q6AFE_LPASS_CLK_ID_RX_CORE_NPL_MCLK			0x30f
+140:#define Q6AFE_LPASS_CLK_ID_VA_CORE_MCLK				0x30b
+141:#define Q6AFE_LPASS_CLK_ID_VA_CORE_2X_MCLK			0x310
+14:#define Q6AFE_CLK(id) {					\
+15-		.clk_id	= id,				\
+16-		.q6dsp_clk_id	= Q6AFE_##id,		\
+17-		.name = #id,				\
+50:#define AFE_CMD_REMOTE_LPASS_CORE_HW_VOTE_REQUEST	0x000100f4
+92:#define AFE_MODULE_CLOCK_SET		0x0001028F
+93:#define AFE_PARAM_ID_CLOCK_SET		0x00010290
+1184:static int q6afe_set_lpass_clock_v2(struct q6afe_port *port,
+1187:	return q6afe_port_set_param(port, cfg, AFE_PARAM_ID_CLOCK_SET,
+1188:				    AFE_MODULE_CLOCK_SET, sizeof(*cfg));
+1200:int q6afe_set_lpass_clock(struct device *dev, int clk_id, int attri,
+1213:	return q6afe_set_param(afe, NULL, &cset, AFE_PARAM_ID_CLOCK_SET,
+1214:			       AFE_MODULE_CLOCK_SET, sizeof(cset),
+1217:EXPORT_SYMBOL_GPL(q6afe_set_lpass_clock);
+1262:		ret = q6afe_set_lpass_clock_v2(port, &cset);
+1904:	pkt->hdr.opcode = AFE_CMD_REMOTE_LPASS_CORE_HW_VOTE_REQUEST;

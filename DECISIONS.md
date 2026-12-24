@@ -150,3 +150,16 @@ The owner selected option A for D35. The owner told Claude to make the decisions
 |---|---|
 | D58 | Raw photos and vendor manifests in source/legacy_20261209/ count as evidence. The owner did not decide on the certificate files and the bench logs. The documents in that folder and in re/vendor/canbox_fw/prior_20261209/ (written by earlier AI agents) are leads only; their errata are the J tables (work/audit_20261223/errata_index.tsv). |
 
+
+## D59-D63 (owner, 2026-12-24): GKI study, partition policy, ABL fuse rule
+
+Study: work/gki_study_20261224/ (tables A, B, C; independent verification V4_verify.tsv: 41 CONFIRMED, 3 PARTLY, 4 WRONG, corrected in the tables).
+
+| ID | Decision |
+|---|---|
+| D59 | The kernel target is a GKI kernel. Stage 1 test images stay non-GKI (fbcon console). The GKI path is open for prior-art research (earlier public kernels for SM6125 and the board chips) before the final build setup. |
+| D59 basis | All needed drivers build as vendor modules on gki_defconfig with patches 0001-0012, and vmlinux exports equal plain GKI (A_gki_build.tsv, V4 A:129). GKI-only limits: no VT/fbcon, no simpledrm (A_gki_build.tsv HARD rows). 8 symbols of 7 modules are not in the GKI KMI lists (A_kmi_symbols.tsv). |
+| D60 | Partition policy: EDL is the only limit. Partitions can be removed, changed, moved or added, if the change cannot stop the PBL EDL path or hard-brick the unit. privdata1 and privdata2 can move and be written again from source/firmware/edl_backup_20261223. Off-limits: QFPROM fuses, RPMB, UFS provisioning, and any change that can stop EDL entry (C_partition_policy.tsv). |
+| D61 | A read-only firehose getstorageinfo read is permitted when the unit is on the bench. |
+| D62 | A removal test of mdtp, dip, limits, spunvm, toolsfv and the cate* partitions on slot _b is permitted, with EDL ready. A re-signed XBL test is not done now. |
+| D63 | A custom ABL must make the stock TZ tamper-fuse calls (TZ_HLOS_IMG_TAMPER_FUSE) exactly as the stock ABL does. Basis: it is UNKNOWN if the calls blow QFPROM bits, and EDL cannot restore fuses (C_partition_policy.tsv). |

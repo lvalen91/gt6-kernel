@@ -1,0 +1,43 @@
+15:    "drivers/block/zram/zram.ko",
+17:    "drivers/bluetooth/btqca.ko",
+19:    "drivers/bluetooth/hci_uart.ko",
+62:    "lib/crypto/libarc4.ko",
+63:    "mm/zsmalloc.ko",
+75:    "net/bluetooth/bluetooth.ko",
+89:    "net/rfkill/rfkill.ko",
+308:    "drivers/block/zram/zram.ko",
+314:    "mm/zsmalloc.ko",
+==build
+16:    "common_kernel_protected_module_names",
+44:    "get_gki_unprotected_modules_list",
+109:common_kernel_protected_module_names(
+110:    name = "gki_aarch64_protected_module_names",
+111:    out = "gki/aarch64/protected_module_names",
+112:    exclude = get_gki_unprotected_modules_list("arm64"),
+126:common_kernel_protected_module_names(
+127:    name = "gki_x86_64_protected_module_names",
+128:    out = "gki/x86_64/protected_module_names",
+129:    exclude = get_gki_unprotected_modules_list("x86_64"),
+264:    protected_module_names_list = ":gki_aarch64_protected_module_names",
+293:    protected_module_names_list = ":gki_aarch64_protected_module_names",
+353:    protected_module_names_list = ":gki_x86_64_protected_module_names",
+510:    protected_module_names_list = ":microdroid_aarch64_protected_module_names",
+515:    name = "microdroid_aarch64_protected_module_names",
+516:    out = "microdroid/aarch64/protected_module_names",
+==makefile
+7:obj-$(CONFIG_BT_HCIUART)	+= hci_uart.o
+29:obj-$(CONFIG_BT_QCA)		+= btqca.o
+42:hci_uart-y				:= hci_ldisc.o
+43:hci_uart-$(CONFIG_BT_HCIUART_SERDEV)	+= hci_serdev.o
+44:hci_uart-$(CONFIG_BT_HCIUART_H4)	+= hci_h4.o
+45:hci_uart-$(CONFIG_BT_HCIUART_BCSP)	+= hci_bcsp.o
+46:hci_uart-$(CONFIG_BT_HCIUART_LL)	+= hci_ll.o
+47:hci_uart-$(CONFIG_BT_HCIUART_ATH3K)	+= hci_ath.o
+48:hci_uart-$(CONFIG_BT_HCIUART_3WIRE)	+= hci_h5.o
+49:hci_uart-$(CONFIG_BT_HCIUART_INTEL)	+= hci_intel.o
+50:hci_uart-$(CONFIG_BT_HCIUART_BCM)	+= hci_bcm.o
+51:hci_uart-$(CONFIG_BT_HCIUART_QCA)	+= hci_qca.o
+52:hci_uart-$(CONFIG_BT_HCIUART_AG6XX)	+= hci_ag6xx.o
+53:hci_uart-$(CONFIG_BT_HCIUART_MRVL)	+= hci_mrvl.o
+54:hci_uart-$(CONFIG_BT_HCIUART_AML)	+= hci_aml.o
+55:hci_uart-objs				:= $(hci_uart-y)

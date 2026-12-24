@@ -1,0 +1,40 @@
+drivers/usb/dwc3/dwc3-qcom-legacy.c
+drivers/usb/dwc3/dwc3-qcom.c
+23:#include "glue.h"
+27:#define UTMI_OTG_VBUS_VALID			BIT(20)
+81:	enum usb_dr_mode	mode;
+87:	enum usb_role		current_role;
+116:static void dwc3_qcom_vbus_override_enable(struct dwc3_qcom *qcom, bool enable)
+122:				  UTMI_OTG_VBUS_VALID | SW_SESSVLD_SEL);
+127:				  UTMI_OTG_VBUS_VALID | SW_SESSVLD_SEL);
+226:/* Only usable in contexts where the role can not change. */
+358:	 * The role is stable during suspend as role switching is done from a
+413:	 * This is safe as role switching is done from a freezable workqueue
+561:static void dwc3_qcom_set_role_notifier(struct dwc3 *dwc, enum usb_role next_role)
+565:	if (qcom->current_role == next_role)
+573:	if (qcom->current_role == USB_ROLE_DEVICE)
+574:		dwc3_qcom_vbus_override_enable(qcom, false);
+575:	else if (qcom->current_role != USB_ROLE_DEVICE)
+576:		dwc3_qcom_vbus_override_enable(qcom, true);
+582:	 * Current role changes via usb_role_switch_set_role callback protected
+585:	qcom->current_role = next_role;
+595:	 * setting of QSCRATCH VBUS_VALID to "1" to generate a connect
+601:	dwc3_qcom_vbus_override_enable(qcom, true);
+605:struct dwc3_glue_ops dwc3_qcom_glue_ops = {
+606:	.pre_set_role	= dwc3_qcom_set_role_notifier,
+686:	qcom->mode = usb_get_dr_mode(dev);
+688:	if (qcom->mode == USB_DR_MODE_HOST) {
+689:		qcom->current_role = USB_ROLE_HOST;
+690:	} else if (qcom->mode == USB_DR_MODE_PERIPHERAL) {
+691:		qcom->current_role = USB_ROLE_DEVICE;
+692:		dwc3_qcom_vbus_override_enable(qcom, true);
+694:		if ((device_property_read_bool(dev, "usb-role-switch")) &&
+695:		    (usb_get_role_switch_default_mode(dev) == USB_DR_MODE_HOST))
+696:			qcom->current_role = USB_ROLE_HOST;
+698:			qcom->current_role = USB_ROLE_DEVICE;
+701:	qcom->dwc.glue_ops = &dwc3_qcom_glue_ops;
+707:	ret = dwc3_core_probe(&probe_data);
+844:MODULE_DEVICE_TABLE(of, dwc3_qcom_of_match);
+857:module_platform_driver(dwc3_qcom_driver);
+859:MODULE_LICENSE("GPL v2");
+860:MODULE_DESCRIPTION("DesignWare DWC3 QCOM Glue Driver");

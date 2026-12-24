@@ -1,0 +1,176 @@
+    "kernel_kythe",
+    "kernel_module_group",
+    "kernel_modules_install",
+    "merge_kzip",
+    "merged_kernel_uapi_headers",
+    "modinfo_summary_report",
+    "multi_abi_update",
+)
+load(":bazel/abi.bzl", "cc_binary_with_abi")
+load(
+    ":bazel/modules_private.bzl",
+    "get_gki_kunit_modules",
+    "get_gki_modules_list",
+    "get_gki_modules_superset",
+    "get_gki_unprotected_modules_list",
+    "get_kunit_modules_list",
+    "get_kunit_modules_superset",
+)
+
+package(
+    default_visibility = [
+        "//visibility:public",
+    ],
+)
+
+_GKI_AARCH64_MAKE_GOALS = [
+    "Image",
+    "Image.lz4",
+    "Image.lzma",
+    "Image.gz",
+    "Image.zst",
+    "modules",
+]
+
+_GKI_X86_64_MAKE_GOALS = [
+    "bzImage",
+    "modules",
+]
+
+# Extra generated headers below $OUT_DIR for external modules.
+_GENERATED_HEADERS_FOR_MODULE = [
+    "security/selinux/flask.h",
+    "security/selinux/av_permissions.h",
+]
+
+checkpatch(
+    name = "checkpatch",
+    checkpatch_pl = "scripts/checkpatch.pl",
+)
+
+# Deprecated - Use arch specific files from below.
+fail_rule(
+    name = "gki_system_dlkm_modules",
+    message = """
+    Common list for all architectures is deprecated.
+    Instead use the file corresponding to the architecture used:
+    i.e. `gki_system_dlkm_modules_{arch}`
+    """,
+)
+
+fail_rule(
+    name = "android/gki_system_dlkm_modules",
+    message = """
+    Common list for all architectures is deprecated.
+    Instead use the file corresponding to the architecture used:
+    i.e. `gki_system_dlkm_modules_{arch}`
+    """,
+)
+
+write_file(
+    name = "gki_system_dlkm_modules_arm64",
+    out = "gki/aarch64/system_dlkm_modules",
+    # Do not built kunit modules into system_dlkm
+    content = get_gki_modules_list("arm64") + [
+        # Ensure new line at the end.
+        "",
+    ],
+)
+
+common_kernel_protected_module_names(
+    name = "gki_aarch64_protected_module_names",
+    out = "gki/aarch64/protected_module_names",
+    exclude = get_gki_unprotected_modules_list("arm64"),
+    module_names = get_gki_modules_list("arm64") + get_kunit_modules_list("arm64"),
+)
+
+write_file(
+    name = "gki_system_dlkm_modules_x86_64",
+    out = "gki/x86_64/system_dlkm_modules",
+    # Do not built kunit modules into system_dlkm
+    content = get_gki_modules_list("x86_64") + [
+        # Ensure new line at the end.
+        "",
+    ],
+)
+
+common_kernel_protected_module_names(
+    name = "gki_x86_64_protected_module_names",
+    out = "gki/x86_64/protected_module_names",
+    exclude = get_gki_unprotected_modules_list("x86_64"),
+    module_names = get_gki_modules_list("x86_64") + get_kunit_modules_list("x86_64"),
+)
+
+_SET_KERNEL_DIR_CMD = "KERNEL_DIR=\"{kernel_dir}\"".format(
+    kernel_dir = paths.join(
+        package_relative_label(":x").workspace_root,
+        package_relative_label(":x").package,
+    ),
+)
+
+write_file(
+    visibility = ["//visibility:public"],
+)
+
+common_kernel(
+    name = "kernel_aarch64",
+    outs = DEFAULT_GKI_OUTS,
+    abi_definition_stg = "gki/aarch64/abi.stg",
+    additional_kmi_symbol_lists = [":aarch64_additional_kmi_symbol_lists"],
+    arch = "arm64",
+    build_gki_artifacts = True,
+    clang_autofdo_profile = ":gki/aarch64/afdo/kernel.afdo",
+    ddk_headers_archive = ":kernel_aarch64_ddk_headers_archive",
+    ddk_module_headers = [":all_headers_aarch64"],
+    defconfig = "arch/arm64/configs/gki_defconfig",
+    extra_dist = [
+        ":test_mappings_zip",
+        ":tests_zip_arm64",
+    ],
+    generated_headers_for_module = _GENERATED_HEADERS_FOR_MODULE,
+    gki_system_dlkm_modules = ":gki_system_dlkm_modules_arm64",
+    kcflags = COMMON_KCFLAGS,
+    kmi_enforced = True,
+    kmi_symbol_list = "gki/aarch64/symbols/base",
+    kmi_symbol_list_strict_mode = True,
+    make_goals = _GKI_AARCH64_MAKE_GOALS,
+    makefile = ":Makefile",
+    module_implicit_outs = get_gki_modules_list("arm64") + get_kunit_modules_list("arm64"),
+    modules_superset = get_gki_modules_superset("arm64") + get_kunit_modules_superset("arm64"),
+    protected_module_names_list = ":gki_aarch64_protected_module_names",
+    system_dlkm_extra_archive_files = [":generate_gki_module_info_arm64"],
+    trim_nonlisted_kmi = True,
+    visibility = ["//visibility:public"],
+)
+
+common_kernel(
+    name = "kernel_aarch64_16k",
+    outs = DEFAULT_GKI_OUTS,
+    additional_kmi_symbol_lists = [":aarch64_additional_kmi_symbol_lists"],
+    arch = "arm64",
+    build_gki_artifacts = True,
+    ddk_headers_archive = ":kernel_aarch64_ddk_headers_archive",
+    ddk_module_headers = [":all_headers_aarch64"],
+    defconfig = "arch/arm64/configs/gki_defconfig",
+    extra_dist = [
+        ":test_mappings_zip",
+        ":tests_zip_arm64_16k",
+    ],
+    generated_headers_for_module = _GENERATED_HEADERS_FOR_MODULE,
+    gki_system_dlkm_modules = ":gki_system_dlkm_modules_arm64",
+    kcflags = COMMON_KCFLAGS,
+    kmi_symbol_list = "gki/aarch64/symbols/base",
+    kmi_symbol_list_strict_mode = True,
+    make_goals = _GKI_AARCH64_MAKE_GOALS,
+    makefile = ":Makefile",
+    module_implicit_outs = get_gki_modules_list("arm64") + get_kunit_modules_list("arm64"),
+    modules_superset = get_gki_modules_superset("arm64") + get_kunit_modules_superset("arm64"),
+    page_size = "16k",
+    protected_module_names_list = ":gki_aarch64_protected_module_names",
+    system_dlkm_extra_archive_files = [":generate_gki_module_info_arm64"],
+    trim_nonlisted_kmi = True,
+    visibility = ["//visibility:public"],
+)
+
+fail_rule(
+    name = "kernel_aarch64_debug",

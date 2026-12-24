@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: GPL-2.0
+# Copyright (C) 2022 The Android Open Source Project
+
+"""
+This module contains a full list of kernel modules
+ compiled by GKI.
+"""
+
+visibility("private")
+
+_COMMON_GKI_MODULES_LIST = [
+    # keep sorted
+    "drivers/android/binder/rust_binder.ko",
+    "drivers/block/virtio_blk.ko",
+    "drivers/block/zram/zram.ko",
+    "drivers/bluetooth/btbcm.ko",
+    "drivers/bluetooth/btqca.ko",
+    "drivers/bluetooth/btsdio.ko",
+    "drivers/bluetooth/hci_uart.ko",
+    "drivers/char/virtio_console.ko",
+    "drivers/gnss/gnss.ko",
+    "drivers/misc/open-dice.ko",
+    "drivers/misc/vcpu_stall_detector.ko",
+    "drivers/net/can/dev/can-dev.ko",
+    "drivers/net/can/slcan/slcan.ko",
+...
+# buildifier: disable=unnamed-macro
+def get_kunit_modules_superset(arch = None, map_each = None):
+    """Provides the list of superset of KUnit modules.
+
+    This includes all modules on each branch of the conditionals.
+
+    Args:
+        arch: One of [arm, arm64, i386, x86_64].
+        map_each: A function that takes the module name as parameter, and
+            returns the mapped value. If the module should be filtered out, the
+            function should return None.
+
+    Returns:
+        A list of superset of KUnit modules for the given |arch|.
+    """
+    return _get_kunit_modules_list_minus_select(arch, map_each)
+
+_COMMON_UNPROTECTED_MODULES_LIST = [
+    "drivers/block/zram/zram.ko",
+    "drivers/hwtracing/coresight/coresight.ko",
+    "drivers/hwtracing/coresight/coresight-etm4x.ko",
+    "drivers/hwtracing/coresight/coresight-funnel.ko",
+    "drivers/hwtracing/coresight/coresight-replicator.ko",
+    "drivers/hwtracing/coresight/coresight-trbe.ko",
+    "mm/zsmalloc.ko",
+]
+
+# buildifier: disable=unused-variable
+def get_gki_unprotected_modules_list(arch = None):
+    return select({
+        "//conditions:default": _COMMON_UNPROTECTED_MODULES_LIST,
+    })
+
+# buildifier: disable=unnamed-macro
+def get_gki_kunit_modules(arch, page_size = None):
+    """Returns the list of labels pointing to the GKI modules for KUnit.
+
+    Args:
+        arch: one of arm64, x86_64
+        page_size: if arch is arm64, the page_size ("4k" or "16k")
+
+==hci_qca_in_ko
+btqca.ko
+btqca.mod
+btqca.mod.c
+btqca.mod.o
+btqca.o
+hci_qca.o
+hci_uart.ko
+hci_uart.mod
+hci_uart.mod.c
+hci_uart.mod.o
+hci_uart.o
+62
+0
+vmlinux_qca_setup_rc=1

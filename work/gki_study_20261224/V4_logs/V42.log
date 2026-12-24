@@ -1,0 +1,45 @@
+./android/variable.go:707:	BoardBootHeaderVersion            string   `json:",omitempty"`
+./android/variable.go:708:	BoardInitBootHeaderVersion        string   `json:",omitempty"`
+./filesystem/android_device.go:1795:				Textf("echo mkbootimg_args='--header_version %s' >> %s", a.getBootimgHeaderVersion(ctx, a.partitionProps.Boot_partition_name), miscInfo).
+./filesystem/android_device.go:1797:				Textf(" && echo recovery_mkbootimg_args='--header_version %s' >> %s", a.getBootimgHeaderVersion(ctx, a.partitionProps.Boot_partition_name), miscInfo)
+./filesystem/android_device.go:1800:				Textf("echo mkbootimg_args='--header_version %s' >> %s", a.getBootimgHeaderVersion(ctx, a.partitionProps.Vendor_boot_partition_name), miscInfo)
+./filesystem/android_device.go:1805:				Textf("echo mkbootimg_init_args='--header_version' %s >> %s", a.getBootimgHeaderVersion(ctx, a.partitionProps.Init_boot_partition_name), miscInfo)
+./filesystem/android_device.go:1980:func (a *androidDevice) getBootimgHeaderVersion(ctx android.ModuleContext, bootImgName *string) string {
+./filesystem/android_device.go:1983:	return bootImgInfo.HeaderVersion
+./filesystem/bootimg.go:63:	// and `header_version` is greater than or equal to 4.
+./filesystem/bootimg.go:72:	Header_version *string
+./filesystem/bootimg.go:274:		HeaderVersion:       proptools.String(b.commonProperties.Header_version),
+./filesystem/bootimg.go:329:	HeaderVersion       string
+./filesystem/bootimg.go:413:	headerVersion := proptools.String(b.commonProperties.Header_version)
+./filesystem/bootimg.go:414:	if headerVersion == "" {
+./filesystem/bootimg.go:415:		ctx.PropertyErrorf("header_version", "must be set")
+./filesystem/bootimg.go:418:	verNum, err := strconv.Atoi(headerVersion)
+./filesystem/bootimg.go:420:		ctx.PropertyErrorf("header_version", "%q is not a number", headerVersion)
+./filesystem/bootimg.go:425:			ctx.PropertyErrorf("header_version", "must be 3 or higher for vendor_boot")
+./filesystem/bootimg.go:430:	cmd.FlagWithArg("--header_version ", headerVersion)
+./filesystem/bootimg.go:454:			ctx.PropertyErrorf("bootconfig", "requires header_version: 4 or later")
+./filesystem/bootimg.go:758:		HeaderVersion:       proptools.String(b.commonProperties.Header_version),
+./filesystem/filesystem_enc.go:133:	if err = gobtools.EncodeString(buf, r.HeaderVersion); err != nil {
+./filesystem/filesystem_enc.go:296:	hasher.WriteString(r.HeaderVersion)
+./filesystem/filesystem_enc.go:379:	err = gobtools.DecodeString(buf, &r.HeaderVersion)
+./fsgen/boot_imgs.go:59:				Header_version:              proptools.StringPtr(partitionVariables.BoardBootHeaderVersion),
+./fsgen/boot_imgs.go:125:			Header_version:              proptools.StringPtr(partitionVariables.BoardBootHeaderVersion),
+./fsgen/boot_imgs.go:216:			Header_version:              proptools.StringPtr(partitionVariables.BoardBootHeaderVersion),
+./fsgen/boot_imgs.go:271:			Header_version:              proptools.StringPtr(partitionVariables.BoardBootHeaderVersion),
+./fsgen/boot_imgs.go:326:			Header_version:              proptools.StringPtr(partitionVariables.BoardBootHeaderVersion),
+./fsgen/boot_imgs.go:373:			Header_version:              proptools.StringPtr("4"),
+./fsgen/boot_imgs.go:418:			Header_version:              proptools.StringPtr(partitionVariables.BoardInitBootHeaderVersion),
+./fsgen/boot_imgs.go:462:	if v, exists := boardBootHeaderVersion(partitionVars); exists && v >= 3 {
+./fsgen/boot_imgs.go:512:func boardBootHeaderVersion(partitionVars android.PartitionVariables) (int, bool) {
+./fsgen/boot_imgs.go:513:	if len(partitionVars.BoardBootHeaderVersion) == 0 {
+./fsgen/boot_imgs.go:516:	v, err := strconv.ParseInt(partitionVars.BoardBootHeaderVersion, 10, 32)
+./fsgen/boot_imgs.go:518:		panic(fmt.Sprintf("BOARD_BOOT_HEADER_VERSION must be an int, got: %q", partitionVars.BoardBootHeaderVersion))
+./fsgen/desktop_images.go:286:		if partitionVars.BoardBootHeaderVersion != "" {
+./fsgen/desktop_images.go:290:			boardMkbootimgArgs += "--header_version " + partitionVars.BoardBootHeaderVersion
+./fsgen/ota_recovery.go:175:		Header_version  *string
+./fsgen/ota_recovery.go:184:		Header_version:  proptools.StringPtr("4"),
+./fsgen/ota_recovery.go:199:			Header_version  *string
+./fsgen/ota_recovery.go:208:			Header_version:  proptools.StringPtr("4"),
+./fsgen/ota_recovery.go:284:		Header_version           *string
+./fsgen/ota_recovery.go:295:		Header_version:  proptools.StringPtr("4"),
+grep_rc=0

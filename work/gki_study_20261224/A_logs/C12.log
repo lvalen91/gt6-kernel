@@ -1,0 +1,40 @@
+307:_COMMON_UNPROTECTED_MODULES_LIST = [
+308-    "drivers/block/zram/zram.ko",
+309-    "drivers/hwtracing/coresight/coresight.ko",
+310-    "drivers/hwtracing/coresight/coresight-etm4x.ko",
+311-    "drivers/hwtracing/coresight/coresight-funnel.ko",
+312-    "drivers/hwtracing/coresight/coresight-replicator.ko",
+313-    "drivers/hwtracing/coresight/coresight-trbe.ko",
+314-    "mm/zsmalloc.ko",
+315-]
+316-
+317-# buildifier: disable=unused-variable
+318:def get_gki_unprotected_modules_list(arch = None):
+319-    return select({
+320:        "//conditions:default": _COMMON_UNPROTECTED_MODULES_LIST,
+321-    })
+322-
+323-# buildifier: disable=unnamed-macro
+324-def get_gki_kunit_modules(arch, page_size = None):
+325-    """Returns the list of labels pointing to the GKI modules for KUnit.
+326-
+327-    Args:
+328-        arch: one of arm64, x86_64
+329-        page_size: if arch is arm64, the page_size ("4k" or "16k")
+330-
+331-    Returns:
+332-        The list of labels pointing to the GKI modules for KUnit.
+333-    """
+334-    if arch == "arm64":
+335-        if page_size == "16k":
+336-            return get_kunit_modules_list(arch, map_each = lambda e: ":kernel_aarch64_16k/" + e)
+337-        if page_size == "4k":
+338-            return get_kunit_modules_list(arch, map_each = lambda e: ":kernel_aarch64/" + e)
+339-    if arch == "x86_64":
+340-        return get_kunit_modules_list(arch, map_each = lambda e: ":kernel_x86_64/" + e)
+341-
+342-    fail("{}: arch {} (page_size {}) not supported. Use one of [arm64, x86_64]".format(
+343-        str(native.package_relative_label(":x")).removesuffix(":x"),
+344-        arch,
+345-        page_size,
+346-    ))

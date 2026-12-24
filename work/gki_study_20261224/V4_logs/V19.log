@@ -1,0 +1,40 @@
+671-DECLARE_ADRENO_PROTECT(a690_protect, 48);
+672-
+673-static const struct adreno_info a6xx_gpus[] = {
+674-	{
+675:		.chip_ids = ADRENO_CHIP_IDS(0x06010000),
+676-		.family = ADRENO_6XX_GEN1,
+677-		.revn = 610,
+678-		.fw = {
+679-			[ADRENO_FW_SQE] = "a630_sqe.fw",
+680-		},
+681-		.gmem = (SZ_128K + SZ_4K),
+682-		.quirks = ADRENO_QUIRK_4GB_VA,
+683-		.inactive_period = DRM_MSM_INACTIVE_PERIOD,
+684-		.init = a6xx_gpu_init,
+685-		.zapfw = "a610_zap.mdt",
+686-		.a6xx = &(const struct a6xx_info) {
+687-			.hwcg = a612_hwcg,
+688-			.protect = &a630_protect,
+689-			.gmu_cgc_mode = 0x00020202,
+690-			.prim_fifo_threshold = 0x00080000,
+691-		},
+692-		/*
+693-		 * There are (at least) three SoCs implementing A610: SM6125
+694-		 * (trinket), SM6115 (bengal) and SM6225 (khaje). Trinket does
+695-		 * not have speedbinning, as only a single SKU exists and we
+696-		 * don't support khaje upstream yet.  Hence, this matching
+697-		 * table is only valid for bengal.
+698-		 */
+699-		.speedbins = ADRENO_SPEEDBINS(
+700-			{ 0,   0 },
+701-			{ 206, 1 },
+702-			{ 200, 2 },
+703-			{ 157, 3 },
+704-			{ 127, 4 },
+705-		),
+==comment
+693:		 * There are (at least) three SoCs implementing A610: SM6125
+694:		 * (trinket), SM6115 (bengal) and SM6225 (khaje). Trinket does
+696:		 * don't support khaje upstream yet.  Hence, this matching
+697:		 * table is only valid for bengal.

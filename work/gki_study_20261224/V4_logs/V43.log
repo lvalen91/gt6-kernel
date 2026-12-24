@@ -1,0 +1,94 @@
+	if cmdline != "" {
+		flag := "--cmdline "
+		if b.bootImageType.isVendorBoot() {
+			flag = "--vendor_cmdline "
+		}
+		cmd.FlagWithArg(flag, proptools.ShellEscapeIncludingSpaces(cmdline))
+	}
+
+	headerVersion := proptools.String(b.commonProperties.Header_version)
+	if headerVersion == "" {
+		ctx.PropertyErrorf("header_version", "must be set")
+		return output
+	}
+	verNum, err := strconv.Atoi(headerVersion)
+	if err != nil {
+		ctx.PropertyErrorf("header_version", "%q is not a number", headerVersion)
+		return output
+	}
+	if b.bootImageType.isVendorBoot() {
+		if verNum < 3 {
+			ctx.PropertyErrorf("header_version", "must be 3 or higher for vendor_boot")
+			return output
+		}
+	}
+
+	cmd.FlagWithArg("--header_version ", headerVersion)
+
+	ramdiskName := proptools.String(b.properties.Ramdisk_module)
+	if ramdiskName != "" {
+		ramdisk := ctx.GetDirectDepProxyWithTag(ramdiskName, bootimgRamdiskDep)
+		if fsInfo, ok := android.OtherModuleProvider(ctx, ramdisk, FilesystemProvider); ok {
+			flag := "--ramdisk "
+			if b.bootImageType.isVendorBoot() || b.bootImageType.isVendorKernelBoot() {
+				flag = "--vendor_ramdisk "
+			}
+			cmd.FlagWithInput(flag, fsInfo.Output)
+		} else {
+			ctx.PropertyErrorf("ramdisk", "%q is not android_filesystem module", ramdisk.Name())
+			return output
+		}
+	}
+
+	bootconfig := proptools.String(b.properties.Bootconfig)
+	if bootconfig != "" {
+		if !b.bootImageType.isVendorBoot() {
+			ctx.PropertyErrorf("bootconfig", "requires vendor_boot: true")
+			return output
+		}
+		if verNum < 4 {
+			ctx.PropertyErrorf("bootconfig", "requires header_version: 4 or later")
+			return output
+		}
+		cmd.FlagWithInput("--vendor_bootconfig ", android.PathForModuleSrc(ctx, bootconfig))
+	}
+
+	var rfi ramdiskFragmentsInfo
+==fsgen
+
+	return false
+}
+
+// Returns the equivalent of the BUILDING_VENDOR_BOOT_IMAGE variable in make. Derived from this logic:
+// https://cs.android.com/android/platform/superproject/main/+/main:build/make/core/board_config.mk;l=518;drc=5b55f926830963c02ab1d2d91e46442f04ba3af0
+func buildingVendorBootImage(partitionVars android.PartitionVariables) bool {
+	if v, exists := boardBootHeaderVersion(partitionVars); exists && v >= 3 {
+		x := partitionVars.ProductBuildVendorBootImage
+		if x == "" || x == "true" {
+			return true
+		}
+	}
+
+	return false
+}
+==shipping_api_or_gki_checks
+filesystem/android_device.go:2505:		ctx.DeviceConfig().ShippingApiLevel(),
+fsgen/fsgen_mutators.go:210:	if android.UncheckedFinalApiLevel(29).GreaterThanOrEqualTo(ctx.DeviceConfig().ShippingApiLevel()) {
+fsgen/fsgen_mutators.go:211:		allInstalledModules = append(allInstalledModules, productPkg.ProductPackagesShippingApiLevel29...)
+fsgen/fsgen_mutators.go:213:	if android.UncheckedFinalApiLevel(33).GreaterThanOrEqualTo(ctx.DeviceConfig().ShippingApiLevel()) {
+fsgen/fsgen_mutators.go:214:		allInstalledModules = append(allInstalledModules, productPkg.ProductPackagesShippingApiLevel33...)
+fsgen/fsgen_mutators.go:216:	if android.UncheckedFinalApiLevel(34).GreaterThanOrEqualTo(ctx.DeviceConfig().ShippingApiLevel()) {
+fsgen/fsgen_mutators.go:217:		allInstalledModules = append(allInstalledModules, productPkg.ProductPackagesShippingApiLevel34...)
+grep_rc=0
+core/board_config.mk:111:# - BOARD_USES_GENERIC_KERNEL_IMAGE is the global variable that defines if the
+core/board_config.mk:124:_board_strip_readonly_list += BOARD_USES_GENERIC_KERNEL_IMAGE
+core/board_config.mk:1114:# If BOARD_USES_GENERIC_KERNEL_IMAGE is set, BOARD_USES_RECOVERY_AS_BOOT must not be set.
+core/board_config.mk:1117:ifeq (true,$(BOARD_USES_GENERIC_KERNEL_IMAGE))
+core/board_config.mk:1119:    $(error BOARD_USES_RECOVERY_AS_BOOT cannot be true if BOARD_USES_GENERIC_KERNEL_IMAGE is true. \
+core/Makefile:1271:ifeq (true,$(BOARD_USES_GENERIC_KERNEL_IMAGE))
+core/Makefile:1388:ifeq (true,$(BOARD_USES_GENERIC_KERNEL_IMAGE))
+core/Makefile:1392:else ifndef BUILDING_VENDOR_BOOT_IMAGE # && BOARD_USES_GENERIC_KERNEL_IMAGE != true
+core/Makefile:1402:endif # BUILDING_VENDOR_BOOT_IMAGE == "" && BOARD_USES_GENERIC_KERNEL_IMAGE != true
+core/Makefile:7180:ifeq (true,$(BOARD_USES_GENERIC_KERNEL_IMAGE))
+core/Makefile:7182:else ifndef INSTALLED_VENDOR_BOOTIMAGE_TARGET # && BOARD_USES_GENERIC_KERNEL_IMAGE != true
+core/Makefile:7196:endif # INSTALLED_VENDOR_BOOTIMAGE_TARGET == "" && BOARD_USES_GENERIC_KERNEL_IMAGE != true

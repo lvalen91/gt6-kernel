@@ -1,0 +1,25 @@
+8:#include <linux/aperture.h>
+272:	ret = aperture_remove_all_conflicting_devices(drv->name);
+11:#if defined(CONFIG_APERTURE_HELPERS)
+22:#else
+23:static inline int devm_aperture_acquire_for_platform_device(struct platform_device *pdev,
+30:static inline int aperture_remove_conflicting_devices(resource_size_t base, resource_size_t size,
+36:static inline int __aperture_remove_legacy_vga_devices(struct pci_dev *pdev)
+41:static inline int aperture_remove_conflicting_pci_devices(struct pci_dev *pdev, const char *name)
+45:#endif
+57:static inline int aperture_remove_all_conflicting_devices(const char *name)
+62:#endif
+==modkconfig
+305:config MODULE_SIG_PROTECT_LIST
+319:config MODULE_SIG_PROTECT
+321:	depends on MODULE_SIG_PROTECT_LIST != ""
+==bazel266
+    make_goals = _GKI_AARCH64_MAKE_GOALS,
+    makefile = ":Makefile",
+    module_implicit_outs = get_gki_modules_list("arm64") + get_kunit_modules_list("arm64"),
+    modules_superset = get_gki_modules_superset("arm64") + get_kunit_modules_superset("arm64"),
+    protected_module_names_list = ":gki_aarch64_protected_module_names",
+    system_dlkm_extra_archive_files = [":generate_gki_module_info_arm64"],
+    trim_nonlisted_kmi = True,
+    visibility = ["//visibility:public"],
+)

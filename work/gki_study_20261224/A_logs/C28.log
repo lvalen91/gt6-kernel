@@ -1,0 +1,121 @@
+	help
+	  STMicroelectronics SoCs with one DesignWare Core USB3 IP
+	  inside (i.e. STiH407).
+	  Say 'Y' or 'M' if you have one such device.
+
+config USB_DWC3_QCOM
+	tristate "Qualcomm Platform"
+	depends on ARCH_QCOM || COMPILE_TEST
+	depends on EXTCON || !EXTCON
+	depends on OF
+	default USB_DWC3
+	help
+	  Some Qualcomm SoCs use DesignWare Core IP for USB2/3
+	  functionality.
+	  This driver also handles Qscratch wrapper which is needed
+	  for peripheral mode support.
+	  Say 'Y' or 'M' if you have one such device.
+
+config USB_DWC3_IMX8MP
+	tristate "NXP iMX8MP Platform"
+	depends on OF && COMMON_CLK
+# SPDX-License-Identifier: GPL-2.0
+# define_trace.h needs to know how to find our header
+CFLAGS_trace.o				:= -I$(src)
+
+obj-$(CONFIG_USB_DWC3)			+= dwc3.o
+
+dwc3-y					:= core.o
+
+ifneq ($(CONFIG_TRACING),)
+	dwc3-y				+= trace.o
+endif
+
+ifneq ($(filter y,$(CONFIG_USB_DWC3_HOST) $(CONFIG_USB_DWC3_DUAL_ROLE)),)
+	dwc3-y				+= host.o
+endif
+
+ifneq ($(filter y,$(CONFIG_USB_DWC3_GADGET) $(CONFIG_USB_DWC3_DUAL_ROLE)),)
+	dwc3-y				+= gadget.o ep0.o
+endif
+
+ifneq ($(CONFIG_USB_DWC3_DUAL_ROLE),)
+	dwc3-y				+= drd.o
+endif
+
+ifneq ($(CONFIG_USB_DWC3_ULPI),)
+	dwc3-y				+= ulpi.o
+endif
+
+ifneq ($(CONFIG_DEBUG_FS),)
+	dwc3-y				+= debugfs.o
+endif
+
+##
+# Platform-specific glue layers go here
+#
+# NOTICE: Make sure your glue layer doesn't depend on anything
+# which is arch-specific and that it compiles on all situations.
+#
+# We want to keep this requirement in order to be able to compile
+# the entire driver (with all its glue layers) on several architectures
+# and make sure it compiles fine. This will also help with allmodconfig
+# and allyesconfig builds.
+##
+
+obj-$(CONFIG_USB_DWC3_AM62)		+= dwc3-am62.o
+obj-$(CONFIG_USB_DWC3_OMAP)		+= dwc3-omap.o
+obj-$(CONFIG_USB_DWC3_EXYNOS)		+= dwc3-exynos.o
+obj-$(CONFIG_USB_DWC3_PCI)		+= dwc3-pci.o
+obj-$(CONFIG_USB_DWC3_HAPS)		+= dwc3-haps.o
+obj-$(CONFIG_USB_DWC3_KEYSTONE)		+= dwc3-keystone.o
+obj-$(CONFIG_USB_DWC3_MESON_G12A)	+= dwc3-meson-g12a.o
+obj-$(CONFIG_USB_DWC3_OF_SIMPLE)	+= dwc3-of-simple.o
+obj-$(CONFIG_USB_DWC3_ST)		+= dwc3-st.o
+obj-$(CONFIG_USB_DWC3_QCOM)		+= dwc3-qcom.o
+obj-$(CONFIG_USB_DWC3_QCOM)		+= dwc3-qcom-legacy.o
+obj-$(CONFIG_USB_DWC3_IMX8MP)		+= dwc3-imx8mp.o
+obj-$(CONFIG_USB_DWC3_XILINX)		+= dwc3-xilinx.o
+obj-$(CONFIG_USB_DWC3_OCTEON)		+= dwc3-octeon.o
+obj-$(CONFIG_USB_DWC3_RTK)		+= dwc3-rtk.o
+obj-$(CONFIG_USB_DWC3_GENERIC_PLAT)	+= dwc3-generic-plat.o
+97:		     !device_property_read_bool(dwc->dev, "usb-role-switch")) &&
+249:				otg_set_vbus(dwc->usb2_phy->otg, true);
+269:			otg_set_vbus(dwc->usb2_phy->otg, false);
+792:	if (dwc->ulpi_ext_vbus_drv)
+1631:			otg_set_vbus(dwc->usb2_phy->otg, false);
+1643:			otg_set_vbus(dwc->usb2_phy->otg, true);
+1842:	dwc->ulpi_ext_vbus_drv = device_property_read_bool(dev,
+1843:				"snps,ulpi-ext-vbus-drv");
+2017:	 * Check explicitly if "usb-role-switch" is used since
+2023:	    device_property_read_bool(dev, "usb-role-switch"))
+2030:	 * device (and "port" node) may be missing in case of "usb-role-switch"
+2168:static void dwc3_vbus_draw_work(struct work_struct *work)
+2170:	struct dwc3 *dwc = container_of(work, struct dwc3, vbus_draw_work);
+2178:		dev_dbg(dwc->dev, "Error (%d) setting vbus draw (%d mA)\n",
+2196:	INIT_WORK(&dwc->vbus_draw_work, dwc3_vbus_draw_work);
+2200:int dwc3_core_probe(const struct dwc3_probe_data *data)
+2370:EXPORT_SYMBOL_GPL(dwc3_core_probe);
+2394:	return dwc3_core_probe(&probe_data);
+2421:		cancel_work_sync(&dwc->vbus_draw_work);
+2425:EXPORT_SYMBOL_GPL(dwc3_core_remove);
+2637:EXPORT_SYMBOL_GPL(dwc3_runtime_suspend);
+2666:EXPORT_SYMBOL_GPL(dwc3_runtime_resume);
+2688:EXPORT_SYMBOL_GPL(dwc3_runtime_idle);
+2720:EXPORT_SYMBOL_GPL(dwc3_pm_suspend);
+2743:EXPORT_SYMBOL_GPL(dwc3_pm_resume);
+2756:EXPORT_SYMBOL_GPL(dwc3_pm_complete);
+2773:EXPORT_SYMBOL_GPL(dwc3_pm_prepare);
+2853:EXPORT_SYMBOL_GPL(ANDROID_GKI_struct_dwc3);
+10:#include <linux/extcon.h>
+389:				otg_set_vbus(dwc->usb2_phy->otg, true);
+406:			otg_set_vbus(dwc->usb2_phy->otg, false);
+423:		id = extcon_get_state(dwc->edev, EXTCON_USB_HOST);
+460:		if (dwc->role_switch_default_mode == USB_DR_MODE_HOST)
+490:		if (dwc->role_switch_default_mode == USB_DR_MODE_HOST)
+505:	dwc->role_switch_default_mode = usb_get_role_switch_default_mode(dwc->dev);
+506:	if (dwc->role_switch_default_mode == USB_DR_MODE_HOST) {
+509:		dwc->role_switch_default_mode = USB_DR_MODE_PERIPHERAL;
+546:	    device_property_read_bool(dwc->dev, "usb-role-switch"))
+551:		ret = extcon_register_notifier(dwc->edev, EXTCON_USB_HOST,
+599:		extcon_unregister_notifier(dwc->edev, EXTCON_USB_HOST,

@@ -1,0 +1,30 @@
+790:	u8 rom_ver = 0;
+806:		rom_ver = ((soc_ver & 0x00000f00) >> 0x05) | (soc_ver & 0x0000000f);
+808:		rom_ver = ((soc_ver & 0x0000f000) >> 0x07) | (soc_ver & 0x0000000f);
+810:		rom_ver = ((soc_ver & 0x00000f00) >> 0x04) | (soc_ver & 0x0000000f);
+825:		case QCA_WCN3990:
+829:				 "qca/crbtfw%02x.tlv", rom_ver);
+831:		case QCA_WCN3988:
+833:				 "qca/apbtfw%02x.tlv", rom_ver);
+899:		case QCA_WCN3990:
+906:				 "qca/crnv%02x%s.bin", rom_ver, variant);
+908:		case QCA_WCN3988:
+910:				 "qca/apnv%02x.bin", rom_ver);
+966:	case QCA_WCN3988:
+967:	case QCA_WCN3990:
+51:#define get_soc_ver(soc_id, rom_ver)	\
+52-	((le32_to_cpu(soc_id) << 16) | (le16_to_cpu(rom_ver)))
+109:struct qca_btsoc_version {
+110-	__le32 product_id;
+111-	__le16 patch_ver;
+112-	__le16 rom_ver;
+113-	__le32 soc_id;
+114-} __packed;
+115-
+2109:static const struct qca_device_data qca_soc_data_wcn3988 __maybe_unused = {
+2110:	.soc_type = QCA_WCN3988,
+2755:	{ .compatible = "qcom,wcn3950-bt", .data = &qca_soc_data_wcn3950},
+2756:	{ .compatible = "qcom,wcn3988-bt", .data = &qca_soc_data_wcn3988},
+2757:	{ .compatible = "qcom,wcn3990-bt", .data = &qca_soc_data_wcn3990},
+2758:	{ .compatible = "qcom,wcn3991-bt", .data = &qca_soc_data_wcn3991},
+2759:	{ .compatible = "qcom,wcn3998-bt", .data = &qca_soc_data_wcn3998},

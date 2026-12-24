@@ -1,0 +1,55 @@
+	  modules must be signed manually, using the scripts/sign-file tool.
+
+comment "Do not forget to sign required modules with scripts/sign-file"
+	depends on MODULE_SIG_FORCE && !MODULE_SIG_ALL
+
+config MODULE_SIG_PROTECT_LIST
+	string "File with signed module names whose exports are to be protected"
+	default ""
+	depends on MODULE_SIG && !MODULE_SIG_FORCE
+	help
+	  Enables symbol export protection support for the listed signed
+	  modules. This option prevents unsigned modules from exporting symbols
+	  which are exported by the listed modules. Any unsigned module which
+	  tries to export such a symbol will fail to load.
+
+	  The value to set here is the path to a text file in the source
+	  directory containing the list of module names, one per line. The path
+	  can be absolute, or relative to the kernel source or obj tree.
+
+config MODULE_SIG_PROTECT
+	def_bool y
+	depends on MODULE_SIG_PROTECT_LIST != ""
+
+choice
+	prompt "Hash algorithm to sign modules"
+	depends on MODULE_SIG || IMA_APPRAISE_MODSIG
+	default MODULE_SIG_SHA512
+	help
+	  This determines which sort of hashing algorithm will be used during
+	  signature generation.  This algorithm _must_ be built into the kernel
+	  directly so that signature verification can take place.  It is not
+	  possible to load a signed module containing the algorithm to check
+	  the signature on that module.
+
+config MODULE_SIG_SHA1
+	bool "SHA-1"
+	select CRYPTO_SHA1
+
+config MODULE_SIG_SHA256
+	bool "SHA-256"
+	select CRYPTO_SHA256
+
+config MODULE_SIG_SHA384
+	bool "SHA-384"
+	select CRYPTO_SHA512
+
+HEAD:kernel/module/Kconfig:305:config MODULE_SIG_PROTECT_LIST
+HEAD:kernel/module/Kconfig:319:config MODULE_SIG_PROTECT
+HEAD:kernel/module/Kconfig:321:	depends on MODULE_SIG_PROTECT_LIST != ""
+HEAD:kernel/module/internal.h:58:#ifdef CONFIG_MODULE_SIG_PROTECT
+HEAD:kernel/module/main.c:1475:#ifdef CONFIG_MODULE_SIG_PROTECT
+HEAD:kernel/module/main.c:1519:#ifdef CONFIG_MODULE_SIG_PROTECT
+HEAD:kernel/module/main.c:2586:#ifndef CONFIG_MODULE_SIG_PROTECT
+HEAD:scripts/Makefile.modpost:176:ifdef CONFIG_MODULE_SIG_PROTECT
+HEAD:scripts/Makefile.modpost:177:mod-protect-list := $(CONFIG_MODULE_SIG_PROTECT_LIST)

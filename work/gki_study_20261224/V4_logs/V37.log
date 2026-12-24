@@ -1,0 +1,76 @@
+52:void ImportBootconfigFromString(const std::string& bootconfig,
+64:            // list elements when read from /proc/bootconfig.
+67:            // /proc/bootconfig:
+87:bool GetBootconfigFromString(const std::string& bootconfig, const std::string& key,
+99:void ImportBootconfig(const std::function<void(std::string, std::string)>& fn) {
+101:    android::base::ReadFileToString("/proc/bootconfig", &bootconfig);
+105:bool GetBootconfig(const std::string& key, std::string* out) {
+107:    android::base::ReadFileToString("/proc/bootconfig", &bootconfig);
+111:void ImportKernelCmdlineFromString(const std::string& cmdline,
+143:bool GetKernelCmdlineFromString(const std::string& cmdline, const std::string& key,
+155:void ImportKernelCmdline(const std::function<void(std::string, std::string)>& fn) {
+157:    android::base::ReadFileToString("/proc/cmdline", &cmdline);
+161:bool GetKernelCmdline(const std::string& key, std::string* out) {
+163:    android::base::ReadFileToString("/proc/cmdline", &cmdline);
+173:bool fs_mgr_get_boot_config(const std::string& key, std::string* out_val) {
+179:        if (android::base::ReadFileToString(file_name, out_val)) {
+==
+52:void ImportBootconfigFromString(const std::string& bootconfig,
+53-                                const std::function<void(std::string, std::string)>& fn) {
+54-    for (std::string_view line : android::base::Split(bootconfig, "\n")) {
+55-        const auto equal_pos = line.find('=');
+56-        std::string key = android::base::Trim(line.substr(0, equal_pos));
+57-        if (key.empty()) {
+58-            continue;
+59-        }
+60-        std::string value;
+61-        if (equal_pos != line.npos) {
+62-            value = android::base::Trim(line.substr(equal_pos + 1));
+63-            // If the value is a comma-delimited list, the kernel would insert a space between the
+64-            // list elements when read from /proc/bootconfig.
+--
+99:void ImportBootconfig(const std::function<void(std::string, std::string)>& fn) {
+100-    std::string bootconfig;
+101-    android::base::ReadFileToString("/proc/bootconfig", &bootconfig);
+102-    ImportBootconfigFromString(bootconfig, fn);
+103-}
+104-
+105-bool GetBootconfig(const std::string& key, std::string* out) {
+106-    std::string bootconfig;
+107-    android::base::ReadFileToString("/proc/bootconfig", &bootconfig);
+108-    return GetBootconfigFromString(bootconfig, key, out);
+109-}
+110-
+111-void ImportKernelCmdlineFromString(const std::string& cmdline,
+111:void ImportKernelCmdlineFromString(const std::string& cmdline,
+112-                                   const std::function<void(std::string, std::string)>& fn) {
+113-    static constexpr char quote = '"';
+114-
+115-    size_t base = 0;
+116-    while (true) {
+117-        // skip quoted spans
+118-        auto found = base;
+119-        while (((found = cmdline.find_first_of(" \"", found)) != cmdline.npos) &&
+--
+155:void ImportKernelCmdline(const std::function<void(std::string, std::string)>& fn) {
+156-    std::string cmdline;
+157-    android::base::ReadFileToString("/proc/cmdline", &cmdline);
+158-    ImportKernelCmdlineFromString(android::base::Trim(cmdline), fn);
+159-}
+160-
+161-bool GetKernelCmdline(const std::string& key, std::string* out) {
+162-    std::string cmdline;
+163-    android::base::ReadFileToString("/proc/cmdline", &cmdline);
+fatal: not a git repository (or any of the parent directories): .git
+==slot
+30:static std::string other_suffix(const std::string& slot_suffix) {
+31:    if (slot_suffix == "_a") {
+34:    if (slot_suffix == "_b") {
+40:// Returns "_b" or "_a", which is *the other* slot of androidboot.slot_suffix
+42:std::string fs_mgr_get_other_slot_suffix() {
+43:    return other_suffix(fs_mgr_get_slot_suffix());
+46:// Returns "_a" or "_b" based on androidboot.slot_suffix in kernel cmdline, or an empty string
+48:std::string fs_mgr_get_slot_suffix() {
+51:    fs_mgr_get_boot_config("slot_suffix", &ab_suffix);
+55:// Updates |fstab| for slot_suffix. Returns true on success, false on error.
+65:            ab_suffix = fs_mgr_get_slot_suffix();

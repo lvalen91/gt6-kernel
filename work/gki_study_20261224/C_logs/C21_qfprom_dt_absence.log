@@ -1,0 +1,15 @@
+$ /usr/bin/grep -rln -i qfprom linux-6.18
+exit=1
+$ git -C source/cache_gt6/kernel_analysis/trees/ack show HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi | grep -n -i qfprom
+exit=1
+$ grep -n -i qfprom re/inputs/base_dtb0.dts (stock 4.14 DT)
+5472:		qfprom: qfprom@1b46018 {
+5473-			compatible = "qcom,qfprom";
+5474-			reg = <0x1b46018 0x04>;
+5475-			#address-cells = <0x01>;
+--
+15334:		qfprom = "/soc/qfprom@1b46018";
+15335-		qupv3_0 = "/soc/qcom,qupv3_0_geni_se@4ac0000";
+15336-		iommu_qupv3_0_geni_se_cb = "/soc/qcom,qupv3_0_geni_se@4ac0000/qcom,iommu_qupv3_0_geni_se_cb";
+15337-		qupv3_se3_4uart = "/soc/qcom,qup_uart@0x4a8c000";
+exit=0
