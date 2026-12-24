@@ -1,0 +1,97 @@
+LAST_UPDATED: 2026-12-16 UTC
+Android kernel frequently asked questions  |  Android OS core topics  |  Android Open Source Project
+Skip to main content
+/
+English
+Deutsch
+Español – América Latina
+Français
+Indonesia
+Italiano
+Polski
+Português – Brasil
+Tiếng Việt
+Türkçe
+Русский
+עברית
+العربيّة
+فارسی
+हिंदी
+বাংলা
+ภาษาไทย
+中文 – 简体
+中文 – 繁體
+日本語
+한국어
+Sign in
+Docs
+Core topics
+Effective in 2026, to align with our trunk stable development model and ensure platform stability for the ecosystem, we will publish source code to AOSP in Q2 and Q4. For building and contributing to AOSP, use android-latest-release. The android-latest-release manifest branch will always reference the most recent release pushed to AOSP. For more information, see Changes to AOSP.
+AOSP
+Docs
+Core topics
+Architecture and Platform
+Android kernel frequently asked questions
+Stay organized with collections
+Save and categorize content based on your preferences.
+This document contains frequently asked questions about the Android kernel,
+known also as the Generic Kernel Image (GKI) kernel. If you are unfamiliar with
+GKI and GKI kernel terminology, refer to the
+Kernel overview.
+Can Kernel Module Interface (KMI) symbol lists be changed in a stable kernel?
+Changes that don't affect the existing KMI can be added to kernels that are
+frozen. These changes include new exported functions and symbol list entries.
+For details, see Manage symbol lists.
+Can I change structures used by vendor modules in a stable kernel?
+Structures that are part of a KMI interface can't be changed in kernels with a
+frozen KMI. Prior to KMI freeze, these structures can be changed.
+Can I change the kernel as long as I don't break binary or source compatibility?
+Changes that don't affect the KMI can be made as described in Android-specific
+patches.
+How does GKI handle kernel configuration?
+For information on kernel configuration, refer to the
+Changes to gki_defconfig.
+How do I handle upstream bug fixes for overwrites to existing GKI modules?
+If you create a vendor module based on a driver in
+Android Common Kernel (ACK),
+it's up to you to ensure that bug fixes from upstream and ACK are propagated
+to your module. Generally, it's in your best interest to use the GKI kernel and
+GKI modules without modification so these updates are provided consistently
+by Google.
+Are there GKI specific tests?
+There are Vendor Test Suite (VTS) tests that verify
+that a certified GKI build is installed and also to enforce per-release GKI
+requirements. For example, there are Android 12 VTS tests for boot header v3
+and to verify the existence of required partitions in a device running a 5.10
+kernel.
+How do I create the project defconfig fragment file for device builds?
+Many GKI-compliant devices use a config fragment to describe the configuration
+options needed, in addition to gki_defconfig, to build the vendor modules.
+Examples that are part of the ACK codebase include Cuttlefish and DB845c.
+There's no way to avoid some manual examination of configuration options
+to optimize the fragment, but scripts/diffconfig from the kernel sources
+is useful for comparing the results of gki_defconfig and
+gki_defconfig+device.fragment.
+Is there a workaround for modprobe treating - and _ as equivalent?
+The
+modprobe man page
+contains this description: "modprobe intelligently adds
+or removes a module from the Linux kernel: note that for convenience, there is
+no difference between _ and - in module names (automatic underscore conversion
+is performed)." The GKI team adheres to the standard upstream convention, so
+vendor tools or module naming conventions must take this adherence into account.
+How do I enable debugfs for internal use?
+For details on enabling debugfs, see intrusive downstream debug
+features.
+How can I resolve mismatched ABIs between the GKI kernel with a specific module configuration enabled?
+Mismatched ABIs between the GKI kernel and module configuration represents an
+implicit module config dependency, where enabling a module causes a binary
+config to be built into the resulting kernel image. Reach out to the Android
+kernel team
+(kernel-team@android.com) to determine a path
+forward. After the list of symbols is determined, create a bug in the
+Issue Tracker and upload
+a change to the symbol list.
+Content and code samples on this page are subject to the licenses described in the Content License. Java and OpenJDK are trademarks or registered trademarks of Oracle and/or its affiliates.
+Last updated 2026-12-16 UTC.
+[[["Easy to understand","easyToUnderstand","thumb-up"],["Solved my problem","solvedMyProblem","thumb-up"],["Other","otherUp","thumb-up"]],[["Missing the information I need","missingTheInformationINeed","thumb-down"],["Too complicated / too many steps","tooComplicatedTooManySteps","thumb-down"],["Out of date","outOfDate","thumb-down"],["Samples / code issue","samplesCodeIssue","thumb-down"],["Other","otherDown","thumb-down"]],["Last updated 2026-12-16 UTC."],[],[]]

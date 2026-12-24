@@ -1,0 +1,73 @@
+To boot the system partition, the bootloader passes the following value on
+kernel command line: ro root=/dev/[node] rootwait init=/init.
+It's the responsibility of the Android framework to call markBootSuccessful
+from the HAL. The bootloader should never mark a partition as successfully
+booted.
+Support for boot control HAL
+The bootloader must support the boot_control HAL as defined in
+hardware/libhardware/include/hardware/boot_control.h. The updater queries the
+boot control
+---
+is specified, then the current slot is set as active.
+fastboot --help. Get details on commands.
+If the bootloader implements fastboot, it should support the command
+set_active <slot> that sets the current active slot to the given slot (this
+must also clear the unbootable flag for that slot and reset the retry count to default
+values). The bootloader should also support the following variables:
+has-slot:<partition-base-name-without-suffix>. Returns “yes” if the given
+---
+53:For Android 13 and higher, to enable compressed
+57:$(SRC_TARGET_DIR)/product/virtual_ab_ota/vabc_features.mk)
+58:This enables userspace snapshots with Virtual A/B while using a no-op
+60:supported methods,zstd and lz4. For Android 15,
+63:PRODUCT_VIRTUAL_AB_COMPRESSION_METHOD := lz4
+71:For devices upgrading to Android 13 and higher, the
+81:and dm-user. Devices launching with android 13 and higher have userspace merge
+98:NONE, UNKNOWN, SNAPSHOTTED, MERGING, CANCELLED };
+110:// e.g. misc partition (using libbootloader_message)
+111:// bootloader rejects wipe when status is SNAPSHOTTED
+112:// or MERGING
+140:If the state is MERGING, the bootloader must return merging.
+141:If the state is SNAPSHOTTED, the bootloader must return snapshotted.
+145:snapshot-update-status is merging, and is only supported in fastbootd.
+146:snapshot-update cancel — Sets the boot control HAL's merge status to
+149:a partition holding the merge status for the boot control HAL should check
+150:the snapshot merge status. If the status is MERGING or SNAPSHOTTED, the
+153:should check the snapshot merge status. If the status is MERGING, the
+155:SNAPSHOTTED state.
+161:If merging or snapshotted, issue snapshot-update cancel.
+175:several supported compression methods (lz4, zstd, and none) that have
+177:time. The default option enabled for virtual ab with compression is the lz4
+188:Compression level is available to certain algorithms such as zstd, and
+200:lz4
+205:zstd
+220:lz4
+225:zstd
+== gki-partitions
+build-time key pair and are compatible only with the GKI they're built with.
+There's no ABI stability between GKI and GKI modules; for modules to load
+correctly during runtime, GKI and GKI modules must be built and updated
+together.
+Note: Any device launching with Android 13 and higher must include a
+system_dlkm partition.
+Implement system_dklm partition support
+The system_dlkm partition is located in the super partition as another dynamic
+partition. This partition can contain:
+Google build-time signed kernel modules
+depmod artifacts
+== super sizing
+core_ota_dynamic_partitions_how_to_size_super.log:44:Additionally, Virtual A/B devices can use space on /data during an update, and this
+core_ota_dynamic_partitions_how_to_size_super.log:71:With compression, a full OTA needs a snapshot roughly 70% of the size of the OS:
+core_ota_dynamic_partitions_how_to_size_super.log:73:FinalOTASnapshotSize = FinalDessertSize * 0.7
+core_ota_dynamic_partitions_how_to_size_super.log:74:Super = Max(FinalDessertUpdate, FinalDessertSize + FinalOTASnapshotSize - AllowedUserdataUse)
+core_ota_dynamic_partitions_how_to_size_super.log:80:FinalOTASnapshotSize = 6GB * 0.7 = 4.2GB
+core_ota_dynamic_partitions_how_to_size_super.log:99:FinalOTASnapshotSize = FinalDessertSize * 0.7
+core_ota_dynamic_partitions_how_to_size_super.log:100:Super = FinalDessertSize + FinalOTASnapshotSize
+core_ota_dynamic_partitions_how_to_size_super.log:105:FinalOTASnapshotSize = 6GB * 0.7 = 4.2GB
+core_ota_dynamic_partitions_implement.log:101:lrwxrwxrwx 1 root root 16 1970-04-05 01:41 /dev/block/by-name/super -> /dev/block/sda17
+core_ota_dynamic_partitions_implement.log:149:BOARD_SUPER_PARTITION_SIZE - overhead
+== dynpart GPT rule
+67:be dynamic and must be removed from the GUID Partition Table (GPT).
+68:Vendor-specific partitions don't have to be dynamic and may be placed
+222:Boot (AVB) and won't work with Verified Boot 1.0.
+278:get_size_of_partition in AvbOps. After

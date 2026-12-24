@@ -1,0 +1,35 @@
+== FBE
+53:// supports any "fscrypt v2" features at all.  The others may not be available,
+576:    int first_api_level;
+577:    ASSERT_TRUE(GetFirstApiLevel(&first_api_level));
+578:    ASSERT_LE(first_api_level, __ANDROID_API_Q__)
+579:        << "Devices launching with R or higher must support fscrypt v2";
+580:    GTEST_LOG_(INFO) << "Skipping test because fscrypt v2 is unsupported";
+713:  // The log2_data_unit_size field in struct fscrypt_policy_v2 is only supported
+742:  struct fscrypt_policy_v2 policy;
+744:  policy.version = FSCRYPT_POLICY_V2;
+1502:  int first_api_level;
+1503:  if (!GetFirstApiLevel(&first_api_level)) return true;
+1504:  if (first_api_level >= __ANDROID_API_Q__) {
+1542:    case FSCRYPT_POLICY_V2:
+== MDE
+18:// Test that metadata encryption is working, via:
+20:// - Correctness tests.  These test the standard metadata encryption formats
+23:// - Randomness test.  This runs on all devices that use metadata encryption.
+25:// The correctness tests create a temporary default-key mapping over the raw
+27:// correctly.  This only tests decryption, since this avoids having to find a
+33:// tests don't use a loopback device instead, since dm-default-key over a
+36:// The correctness tests cover the following settings:
+43:// The tests don't check which one of those settings, if any, the device is
+44:// actually using; they just try to test everything they can.
+46:// These tests don't specifically test that file contents aren't encrypted
+47:// twice.  That's already implied by the file-based encryption test cases,
+57:#include <gtest/gtest.h>
+82:    GTEST_LOG_(INFO) << "dm-default-key not enabled";
+88:    // not testable by a vendor-independent test.
+89:    GTEST_LOG_(INFO) << "Detected legacy dm-default-key";
+100:  GTEST_LOG_(INFO) << "Reading " << count << " bytes from " << blk_device;
+124:class DmDefaultKeyTest : public ::testing::Test {
+125:  // Filesystem whose underlying partition the test will use
+126:  static constexpr const char *kTestMountpoint = "/data";
+131:  // Size of the test data in crypto sectors

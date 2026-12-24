@@ -1,0 +1,45 @@
+== GKI must
+core_architecture_kernel_generic-kernel-image.log:98:Beginning with Android 12, devices shipping with kernel version 5.10 or higher
+core_architecture_kernel_generic-kernel-image.log:99:must ship with the GKI kernel. Generic Kernel Image (GKI) release
+core_architecture_kernel_gki-faq.log:63:that a certified GKI build is installed and also to enforce per-release GKI
+== boot_signature
+core_architecture_bootloader_boot-image-header.log:44:architecture, version 4 is the primary boot image and the
+core_architecture_bootloader_boot-image-header.log:45:os_version
+core_architecture_bootloader_boot-image-header.log:52:architecture, version 4 is the primary boot image.
+core_architecture_bootloader_boot-image-header.log:106:Boot image header, version 4
+core_architecture_bootloader_boot-image-header.log:107:Android 12 provides a boot_signature in the boot image
+core_architecture_bootloader_boot-image-header.log:108:header version 4, which can be used to check the integrity of the kernel and the
+core_architecture_bootloader_boot-image-header.log:110:VtsSecurityAvbTest
+core_architecture_bootloader_boot-image-header.log:112:boot_signature isn't involved in the device-specific verified boot process
+core_architecture_bootloader_boot-image-header.log:120:version 4 supports multiple vendor ramdisk fragments.
+core_architecture_bootloader_boot-image-header.log:121:Version 4 of the boot image header version uses the following format.
+core_architecture_bootloader_boot-image-header.log:128:uint32_t os_version;
+core_architecture_bootloader_boot-image-header.log:172:uint32_t os_version;
+core_architecture_bootloader_boot-image-header.log:198:uint32_t os_version;
+core_architecture_bootloader_boot-image-header.log:227:uint32_t os_version;
+core_architecture_bootloader_boot-image-header.log:269:uint32_t os_version;
+core_architecture_partitions_generic-boot.log:93:A boot_signature for GKI boot.img certification (v4 only). The
+core_architecture_partitions_generic-boot.log:95:sign the prebuilt boot.img with a device-specific
+== init_boot
+41:ramdisk is removed from the boot image and placed in a separate init_boot
+46:no requirement for a new init_boot image.
+59:init_boot image containing the generic ramdisk.
+87:init_boot image added for devices launching with Android 13
+151:Build flags control how init_boot, boot, recovery, and vendor_boot
+194:BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE. This variable controls whether
+195:init_boot.img is generated and sets the size. When set, the generic ramdisk
+196:is added to the init_boot.img instead of boot.img and requires the
+197:BOARD_AVB_INIT_BOOT* variables to be set for
+214:Contains init_boot (Android 13)
+295:Chained vbmeta is highly recommended for the boot and init_boot images to
+301:BOARD_AVB_INIT_BOOT_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
+302:BOARD_AVB_INIT_BOOT_ALGORITHM := SHA256_RSA2048
+303:BOARD_AVB_INIT_BOOT_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
+304:BOARD_AVB_INIT_BOOT_ROLLBACK_INDEX_LOCATION := 3
+== lz4
+52:The vendor boot partition is A/B-ed with virtual A/B and protected by Android
+168:the vendor ramdisk (the CPIO, Gzip, and lz4 formats support this type of
+175:the same format. The GKI boot image uses an lz4-compressed generic ramdisk, so a
+176:device that is GKI-compliant must use an lz4-compressed vendor ramdisk. The
+201:Set BOARD_RAMDISK_USE_LZ4 to true if your device is GKI-compliant, or if
+202:it otherwise uses an lz4-compressed generic ramdisk.

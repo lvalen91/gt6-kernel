@@ -125,7 +125,7 @@ NOTE (2026-12-23): The owner removed the USB hub IC and connected the SoC USB li
 - Documents use ASD-STE100 (Simplified Technical English) for prose only, never for code, pseudo-code or data that a program reads.
 - Each claim in a document has evidence: a file:line, a command with its saved output, or a URL.
 - Earlier AI documents are leads only. Only raw data (binaries, raw logs and captures, photos, datasheets, owner statements) confirms a claim.
-- DECISIONS.md gives the owner decisions D25-D66. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
+- DECISIONS.md gives the owner decisions D25-D67. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
 - The working rules for agents and the session handoff (AGENTS.md, CLAUDE.md, HANDOFF.md) are local files. They are not in the repository.
 
 ## Licence

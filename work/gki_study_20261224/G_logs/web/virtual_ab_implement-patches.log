@@ -1,0 +1,86 @@
+PAGE Last updated 2026-12-16 UTC
+Effective in 2026, to align with our trunk stable development model and ensure platform stability for the ecosystem, we will publish source code to AOSP in Q2 and Q4. For building and contributing to AOSP, use android-latest-release. The android-latest-release manifest branch will always reference the most recent release pushed to AOSP. For more information, see Changes to AOSP.
+          AOSP
+          Docs
+          Core topics
+          System health and Updates
+      Implement Virtual A/B - patches
+      Stay organized with collections
+      Save and categorize content based on your preferences.
+Cherry-pick the following patches to address the following known issues.
+Check allocatable space correctly when sideloading
+Sideloading a full OTA package on a Virtual A/B device that has a super
+partition with a size smaller than *2 * sum(size of update groups)* may fail
+with the following in recovery log /tmp/recovery.log:
+The maximum size of all groups with suffix _b (...) has exceeded half of allocatable space for dynamic partitions ...
+Here is an example of the log:
+[INFO:dynamic_partition_control_android.cc(1020)] Will overwrite existing partitions. Slot A may be unbootable until update finishes!
+[...]
+[ERROR:dynamic_partition_control_android.cc(803)] The maximum size of all groups with suffix _b (2147483648) has exceeded half of allocatable space for dynamic partitions 1073741824.
+If you encounter this issue, cherry pick CL
+1399393, rebuild, and flash
+the boot partition or recovery partition if the device doesn't use recovery as
+boot.
+Fix segmentation fault during merge
+After applying an OTA update, during the VAB merge process, a call to
+update_engine_client --cancel causes CleanupPreviousUpdateAction to crash. A
+potential wild pointer error also exists when markSlotSuccessful comes late.
+This was resolved by adding the StopActionInternal function.
+CleanupPreviousUpdateAction cancels pending tasks on destroy. It maintains a
+variable that tracks the task ID of the pending task in the message loop. On
+destroy, the pending task is canceled to avoid segfault.
+Ensure the following changes are in your Android 11 source tree to fix SIGSEGV
+crashes in update_engine during merge:
+CL 1439792 (a
+prerequisite to CL 1439372)
+CL 1439372
+(CleanupPreviousUpdateAction: cancel pending tasks on destroy)
+CL 1663460 (fix the
+potential wild pointer error when markSlotSuccessful comes late)
+Prevent update_engine premature merge
+When a device boots (Android 11 and higher), and the boot completes, the
+update_engine calls ScheduleWaitMarkBootSuccessful(), and
+WaitForMergeOrSchedule(). This starts the merge process. However, the device
+reboots to the old slot. Because the merge already started, the device fails to
+boot and becomes inoperable.
+Add the following changes to your source tree. Note that CL 1664859 is optional.
+CL 1439792 (a
+prerequisite to CL 1439372)
+CL 1439372
+(CleanupPreviousUpdateAction: cancel pending tasks on destroy)
+CL 1663460 (fix the
+potential wild pointer error when markSlotSuccessful comes late)
+CL 1664859 (optional -
+add unittest for CleanupPreviousUpdateAction)
+Ensure the correct dm-verity configuration
+In Android 11 and higher, devices can be inadvertently configured with the
+following dm-verity options:
+CONFIG_DM_VERITY_AVB=y in the kernel
+The bootloader configured to use any verity mode, (such as
+AVB_HASHTREE_ERROR_MODE_RESTART_AND_INVALIDATE), without
+AVB_HASHTREE_ERROR_MODE_MANAGED_RESTART_AND_EIO.
+With this device configuration, any verity error causes the vbmeta partition to
+become corrupted, and renders non-A/B devices inoperable. Similarly, if a merge
+has started, A/B devices might also become inoperable. Only use the
+AVB_HASHTREE_ERROR_MODE_MANAGED_RESTART_AND_EIO verity mode.
+Set CONFIG_DM_VERITY_AVB=n in the kernel.
+Configure devices to use the
+AVB_HASHTREE_ERROR_MODE_MANAGED_RESTART_AND_EIO mode instead.
+For more information reference the verity documentation: Handling dm-verity
+Errors.
+Confirm the merged file is correctly configured
+If you are building system images and vendor images separately, then using
+merge_target_files to merge them, Virtual A/B configurations might be
+incorrectly dropped during the merge process. To verify that Virtual A/B
+configurations are correct in the merged target file, apply the following
+patches: CL
+2084183
+(merge identical key/val pairs in dynamic partition info)
+Update necessary components
+As of Android 13, snapuserd has been moved from vendor ramdisk to generic
+ramdisk. If your device is upgrading to Android 13, it is possible that both
+vendor ramdisk and generic ramdisk contain a copy of snapuserd. In this
+situation, Virtual A/B requires the system copy of snapuserd. To ensure that
+the correct copy of snapuserd is in place, apply CL
+2031243
+(copy snapuserd to first_stage_ramdisk).

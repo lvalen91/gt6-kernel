@@ -1,0 +1,60 @@
+system/core f27a8b52f9bf2b6c185c244ea0d7373df6ecfd8a
+exit=0
+ls: cannot access 'system/core/fs_mgr': No such file or directory
+system/fs/fs_mgr/libsnapshot/capabilities.cpp
+system/fs/fs_mgr/libsnapshot/utility.cpp
+system/fs/fs_mgr/libsnapshot/capabilities.cpp:42:    bool property_enabled = android::base::GetBoolProperty("ro.virtual_ab.ublk.enabled", false);
+system/fs/fs_mgr/libsnapshot/utility.cpp:231:    return fetcher->GetBoolProperty("ro.virtual_ab.ublk.enabled", false);
+exit2=0
+namespace snapshot {
+
+static bool KernelSupportsUblk() {
+    struct utsname uts{};
+    unsigned int major, minor;
+
+    uname(&uts);
+    if (sscanf(uts.release, "%u.%u", &major, &minor) != 2) {
+        return false;
+    }
+    // We will only support kernels from 6.6 onwards
+    return major > 6 || (major == 6 && minor >= 6);
+}
+
+bool IsUblkEnabled() {
+    // Allow override for testing ublk mode
+    std::string test_mode = android::base::GetProperty("snapuserd.test.ublk.force_mode", "");
+    bool property_enabled = android::base::GetBoolProperty("ro.virtual_ab.ublk.enabled", false);
+    if (test_mode == "enabled") {
+        property_enabled = true;
+    } else if (test_mode == "disabled") {
+        property_enabled = false;
+    }
+
+    bool kernel_support = KernelSupportsUblk();
+
+    return (property_enabled && kernel_support);
+}
+
+bool IsSnapuserdReadBatchingEnabled() {
+    return com::android::libsnapshot::snapuserd_read_batching();
+}
+
+}  // namespace snapshot
+}  // namespace android
+    auto fetcher = IPropertyFetcher::GetInstance();
+    return fetcher->GetBoolProperty("ro.virtual_ab.o_direct.enabled", false);
+}
+
+bool GetSkipVerificationProperty() {
+    auto fetcher = IPropertyFetcher::GetInstance();
+    return fetcher->GetBoolProperty("ro.virtual_ab.skip_verification", false);
+}
+
+bool GetUblkEnabledProperty() {
+    auto fetcher = IPropertyFetcher::GetInstance();
+    return fetcher->GetBoolProperty("ro.virtual_ab.ublk.enabled", false);
+}
+
+std::string GetOtherPartitionName(const std::string& name) {
+    auto suffix = android::fs_mgr::GetPartitionSlotSuffix(name);
+    CHECK(suffix == "_a" || suffix == "_b");

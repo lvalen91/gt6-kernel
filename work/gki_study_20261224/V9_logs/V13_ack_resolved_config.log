@@ -1,0 +1,48 @@
+== out-base
+236881 2026-12-24
+37:CONFIG_LOCALVERSION="-4k"
+38:CONFIG_LOCALVERSION_AUTO=y
+2142:CONFIG_BLK_DEV_UBLK=y
+2322:CONFIG_BLK_DEV_DM=y
+2354:CONFIG_DM_USER=y
+7710:CONFIG_EROFS_FS=y
+== out
+250330 2026-12-24
+37:CONFIG_LOCALVERSION="-4k"
+38:CONFIG_LOCALVERSION_AUTO=y
+2166:CONFIG_BLK_DEV_UBLK=y
+2347:CONFIG_BLK_DEV_DM=y
+2379:CONFIG_DM_USER=y
+8134:CONFIG_EROFS_FS=y
+== out2
+250289 2026-12-24
+37:CONFIG_LOCALVERSION="-4k"
+38:CONFIG_LOCALVERSION_AUTO=y
+2166:CONFIG_BLK_DEV_UBLK=y
+2347:CONFIG_BLK_DEV_DM=y
+2379:CONFIG_DM_USER=y
+8132:CONFIG_EROFS_FS=y
+== out-ro
+250152 2026-12-24
+37:CONFIG_LOCALVERSION="-4k"
+38:CONFIG_LOCALVERSION_AUTO=y
+2166:CONFIG_BLK_DEV_UBLK=y
+2347:CONFIG_BLK_DEV_DM=y
+2379:CONFIG_DM_USER=y
+8126:CONFIG_EROFS_FS=y
+== build.sh
+build.sh:5:( $M M07 "export OPENSSL_ENABLE_SHA1_SIGNATURES=1; cd $S/ack && make O=$S/out-base ARCH=arm64 LLVM=1 gki_defconfig && make O=$S/out-base ARCH=arm64 LLVM=1 -j24 Image modules" ) &
+build.sh:6:( $M M08 "export OPENSSL_ENABLE_SHA1_SIGNATURES=1; cd $S/wt && make O=$S/out ARCH=arm64 LLVM=1 -j24 Image modules dtbs" ) &
+build2.sh:5:$M M14 "cd $S/wt && make O=$S/out2 ARCH=arm64 LLVM=1 gki_defconfig && KCONFIG_CONFIG=$S/out2/.config scripts/kconfig/merge_config.sh -m -O $S/out2 $S/out2/.config $S/in/gt6_gki_candidate_nosimpledrm.fragment && make O=$S/out2 ARCH=arm64 LLVM=1 olddefconfig && make O=$S/out2 ARCH=arm64 LLVM=1 -j46 Image modules"
+System.map
+vmlinux
+5
+ffffffc0814f7120 d __param_str_dm_user_daemon_timeout_msec
+ffffffc081b31258 r __param_dm_user_daemon_timeout_msec
+ffffffc082241650 t dm_user_init
+ffffffc082264038 t dm_user_exit
+ffffffc082664874 d __initcall__kmod_dm_user__850_1276_dm_user_init6
+ffffffc080b27584 t ublk_stop_dev
+ffffffc080b27634 t ublk_put_device
+ffffffc080b27654 t ublk_stop_dev_unlocked
+6.18.39-4k-g58e1a36bc54c

@@ -1,0 +1,3644 @@
+LAST_UPDATED: 2026-12-24 UTC
+android17-6.18 release builds  |  Android OS core topics  |  Android Open Source Project
+Skip to main content
+/
+English
+Deutsch
+Español – América Latina
+Français
+Indonesia
+Italiano
+Polski
+Português – Brasil
+Tiếng Việt
+Türkçe
+Русский
+עברית
+العربيّة
+فارسی
+हिंदी
+বাংলা
+ภาษาไทย
+中文 – 简体
+中文 – 繁體
+日本語
+한국어
+Sign in
+Docs
+Core topics
+Effective in 2026, to align with our trunk stable development model and ensure platform stability for the ecosystem, we will publish source code to AOSP in Q2 and Q4. For building and contributing to AOSP, use android-latest-release. The android-latest-release manifest branch will always reference the most recent release pushed to AOSP. For more information, see Changes to AOSP.
+AOSP
+Docs
+Core topics
+Architecture and Platform
+android17-6.18 release builds
+Stay organized with collections
+Save and categorize content based on your preferences.
+This document provides a listing of GKI release builds for
+android17-6.18. The links in the artifacts column display the list of kernel
+or debug kernel artifacts in the respective release. To find a specific file,
+see the list of artifact definitions.
+You can find the JSON formatted release build data at
+android17-6.18 release builds in JSON.
+If you have questions about these builds, file a bug in the
+Issue Tracker.
+Note: To learn how to incorporate a certified GKI boot.img into your codebase,
+see Boot image integration.
+Stages of release branches
+Certified builds support partner-requested
+respins
+for up to a maximum of six months. After six months, a partner can request a
+respin to receive the security patches mentioned in the
+Android Security Bulletin (ASB).
+When the LTS requirements cause the branch to be non-compliant, the branch is
+deprecated. Respin requests for deprecated branches aren't accepted.
+For additional detail, reference Emergency respin process.
+Boot image OS version and SPL
+For the Android 17 GKI boot-*.img, the os_version
+field, that holds the OS version and SPL in the bootimg.h header file, is set to zero.
+See android17-6.18 to get the Tag and SPL information for each GKI release.
+When incorporating a GKI prebuilt boot.img, device partners can put the information into the AVB footer
+by setting BOOT_OS_VERSION
+and BOOT_SECURITY_PATCH, shown as follows:
+BOOT_OS_VERSION := 17
+BOOT_SECURITY_PATCH := 2026-07-05
+The build appends the following AVB properties
+into a prebuilt boot.img:
+Prop: com.android.build.boot.os_version -> '17'
+Prop: com.android.build.boot.security_patch -> '2026-07-05'
+Note: BOOT_OS_VERSION can be omitted if the value is the same as
+PLATFORM_VERSION_LAST_STABLE.
+Artifact file description
+The following tables describe the files contained in the artifacts. See the
+description of each file to download the file you need.
+Kernel artifacts
+File name
+Description
+Image
+The kernel image binary.
+Image.gz
+The kernel image binary compressed by gzip.
+Image.lz4
+The kernel image binary compressed by lz4.
+boot.img
+The boot image with uncompressed kernel.
+boot-gz.img
+The boot image with gzip compressed kernel.
+boot-lz4.img
+The boot image with lz4 compressed kernel.
+signed/certified-boot-img-$BID.tar.gz
+Contains all certified boot images (only on certified builds).
+system_dlkm_staging_archive.tar.gz
+All signed GKI modules for building the system_dlkm partition.
+System.map
+A lookup table between symbols and their addresses in memory.
+Needed for mixed builds.
+manifest_$BID.xml
+The pinned repo manifest file which can sync the source code for
+building the kernel.
+modules.builtin
+A list of all modules built into the kernel, used by modprobe.
+Needed for mixed builds.
+modules.builtin.modinfo
+Contains the modinfo (refer to `modinfo(8)`) of the entries in
+modules.builtin. Needed for mixed builds.
+vmlinux
+A statically-linked executable containing the Linux kernel and useful for
+debugging. Should be provided for mixed builds.
+vmlinux.symvers
+A dump of the symbols included in the vmlinux. Needed for
+mixed builds.
+Android17-6.18 launch releases
+Parent branch: android17-6.18 (history)
+The following branches are eligible for respin, including
+respin requested by partners, or
+respin receives the security patches mentioned in the Android Security
+Bulletin (ASB).
+December 2026 releases
+Branch: android17-6.18-2026-12 (history)
+Version: 6.18.39
+No longer respin eligible from 2027-07-01, unless for security patches cited in the Android Security Bulletin (ASB) upon explicit partner request.
+Deprecated from 2028-04-01. No respins allowed after this date.
+Release build
+Release date
+Tag / Source /
+Changes /
+Licenses
+Kernel artifacts info
+Certified GKI
+2026-12-11
+android17-6.18-2026-12_r1
+SHA-1:
+17b650a4e41bcd55cf8a
+Diff:  prev_r1..r1
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-16
+android17-6.18-2026-12_r2
+SHA-1:
+a4a9c7ad981c1ae89025
+Diff:  r1..r2
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-18
+android17-6.18-2026-12_r3
+SHA-1:
+e017c5a74dea82b2d6be
+Diff:  r2..r3
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-20
+android17-6.18-2026-12_r4
+SHA-1:
+53231164aab0125143ed
+Diff:  r3..r4
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-23
+android17-6.18-2026-12_r5
+SHA-1:
+b04d5ab7700ca7877bd6
+Diff:  r4..r5
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-24
+android17-6.18-2026-12_r6
+SHA-1:
+c4324ed6c61060df31c7
+Diff:  r5..r6
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+Debug build
+Release date
+Tag / Source /
+Changes /
+Licenses
+Debug kernel
+artifacts info
+Debug boot images
+2026-12-11
+android17-6.18-2026-12_r1
+SHA-1:
+17b650a4e41bcd55cf8a
+Diff:  prev_r1..r1
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-16
+android17-6.18-2026-12_r2
+SHA-1:
+a4a9c7ad981c1ae89025
+Diff:  r1..r2
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-18
+android17-6.18-2026-12_r3
+SHA-1:
+e017c5a74dea82b2d6be
+Diff:  r2..r3
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-20
+android17-6.18-2026-12_r4
+SHA-1:
+53231164aab0125143ed
+Diff:  r3..r4
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-23
+android17-6.18-2026-12_r5
+SHA-1:
+b04d5ab7700ca7877bd6
+Diff:  r4..r5
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-24
+android17-6.18-2026-12_r6
+SHA-1:
+c4324ed6c61060df31c7
+Diff:  r5..r6
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+16 KB release build
+Release date
+Tag / Source /
+Changes /
+Licenses
+16 KB Kernel artifacts info
+16 KB GKI
+2026-12-11
+android17-6.18-2026-12_r1
+SHA-1:
+17b650a4e41bcd55cf8a
+Diff:  prev_r1..r1
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-16
+android17-6.18-2026-12_r2
+SHA-1:
+a4a9c7ad981c1ae89025
+Diff:  r1..r2
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-18
+android17-6.18-2026-12_r3
+SHA-1:
+e017c5a74dea82b2d6be
+Diff:  r2..r3
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-20
+android17-6.18-2026-12_r4
+SHA-1:
+53231164aab0125143ed
+Diff:  r3..r4
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-23
+android17-6.18-2026-12_r5
+SHA-1:
+b04d5ab7700ca7877bd6
+Diff:  r4..r5
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-24
+android17-6.18-2026-12_r6
+SHA-1:
+c4324ed6c61060df31c7
+Diff:  r5..r6
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+September 2026 releases
+Branch: android17-6.18-2026-09 (history)
+Version: 6.18.32
+No longer respin eligible from 2027-04-01, unless for security patches cited in the Android Security Bulletin (ASB) upon explicit partner request.
+Deprecated from 2028-01-01. No respins allowed after this date.
+Release build
+Release date
+Tag / Source /
+Changes /
+Licenses
+Kernel artifacts info
+Certified GKI
+2026-09-10
+android17-6.18-2026-09_r1
+SHA-1:
+bab5f6aca819542b9dd1
+Diff:  prev_r1..r1
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-15
+android17-6.18-2026-09_r2
+SHA-1:
+65717040f247ed46f343
+Diff:  r1..r2
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-17
+android17-6.18-2026-09_r3
+SHA-1:
+ee03b8f987e082acff09
+Diff:  r2..r3
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-24
+android17-6.18-2026-09_r4
+SHA-1:
+48c06f3a0659b4646770
+Diff:  r3..r4
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-30
+android17-6.18-2026-09_r5
+SHA-1:
+926a323dc2667901ddcf
+Diff:  r4..r5
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-04
+android17-6.18-2026-09_r6
+SHA-1:
+5301e79e827fea4370c2
+Diff:  r5..r6
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-09
+android17-6.18-2026-09_r7
+SHA-1:
+658affa111a87d544260
+Diff:  r6..r7
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-20
+android17-6.18-2026-09_r8
+SHA-1:
+c8fa87e51d47c38535bd
+Diff:  r7..r8
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-21
+android17-6.18-2026-09_r9
+SHA-1:
+e23aa8e8ab337ee88518
+Diff:  r8..r9
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-26
+android17-6.18-2026-09_r10
+SHA-1:
+7ff4606f62347129a94e
+Diff:  r9..r10
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-27
+android17-6.18-2026-09_r11
+SHA-1:
+97cef6dae25740089ba4
+Diff:  r10..r11
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-30
+android17-6.18-2026-09_r12
+SHA-1:
+a69319c19fd01d6ddb50
+Diff:  r11..r12
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-05
+android17-6.18-2026-09_r13
+SHA-1:
+ecdaacc9a0ee87eaf954
+Diff:  r12..r13
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-17
+android17-6.18-2026-09_r14
+SHA-1:
+26c72498ee16574e937f
+Diff:  r13..r14
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-23
+android17-6.18-2026-09_r15
+SHA-1:
+3bdb5dacc0fd9ce8cdb5
+Diff:  r14..r15
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-24
+android17-6.18-2026-09_r16
+SHA-1:
+f9eb3c39baea4d2cbbf1
+Diff:  r15..r16
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-25
+android17-6.18-2026-09_r17
+SHA-1:
+b1e96f99cc54fce82ed2
+Diff:  r16..r17
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-01
+android17-6.18-2026-09_r18
+SHA-1:
+358b0a2d646724e9e3fc
+Diff:  r17..r18
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-02
+android17-6.18-2026-09_r19
+SHA-1:
+6edd392d7341618393a8
+Diff:  r18..r19
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-10
+android17-6.18-2026-09_r20
+SHA-1:
+4eed5a872376b27dd3a2
+Diff:  r19..r20
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-13
+android17-6.18-2026-09_r21
+SHA-1:
+1ec9a496548d317a8af9
+Diff:  r20..r21
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-22
+android17-6.18-2026-09_r22
+SHA-1:
+85e16628dbcdcaad290d
+Diff:  r21..r22
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-23
+android17-6.18-2026-09_r23
+SHA-1:
+a664698f7c641968ace2
+Diff:  r22..r23
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+Debug build
+Release date
+Tag / Source /
+Changes /
+Licenses
+Debug kernel
+artifacts info
+Debug boot images
+2026-09-10
+android17-6.18-2026-09_r1
+SHA-1:
+bab5f6aca819542b9dd1
+Diff:  prev_r1..r1
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-15
+android17-6.18-2026-09_r2
+SHA-1:
+65717040f247ed46f343
+Diff:  r1..r2
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-17
+android17-6.18-2026-09_r3
+SHA-1:
+ee03b8f987e082acff09
+Diff:  r2..r3
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-24
+android17-6.18-2026-09_r4
+SHA-1:
+48c06f3a0659b4646770
+Diff:  r3..r4
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-30
+android17-6.18-2026-09_r5
+SHA-1:
+926a323dc2667901ddcf
+Diff:  r4..r5
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-04
+android17-6.18-2026-09_r6
+SHA-1:
+5301e79e827fea4370c2
+Diff:  r5..r6
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-09
+android17-6.18-2026-09_r7
+SHA-1:
+658affa111a87d544260
+Diff:  r6..r7
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-20
+android17-6.18-2026-09_r8
+SHA-1:
+c8fa87e51d47c38535bd
+Diff:  r7..r8
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-21
+android17-6.18-2026-09_r9
+SHA-1:
+e23aa8e8ab337ee88518
+Diff:  r8..r9
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-26
+android17-6.18-2026-09_r10
+SHA-1:
+7ff4606f62347129a94e
+Diff:  r9..r10
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-27
+android17-6.18-2026-09_r11
+SHA-1:
+97cef6dae25740089ba4
+Diff:  r10..r11
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-30
+android17-6.18-2026-09_r12
+SHA-1:
+a69319c19fd01d6ddb50
+Diff:  r11..r12
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-05
+android17-6.18-2026-09_r13
+SHA-1:
+ecdaacc9a0ee87eaf954
+Diff:  r12..r13
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-17
+android17-6.18-2026-09_r14
+SHA-1:
+26c72498ee16574e937f
+Diff:  r13..r14
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-23
+android17-6.18-2026-09_r15
+SHA-1:
+3bdb5dacc0fd9ce8cdb5
+Diff:  r14..r15
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-24
+android17-6.18-2026-09_r16
+SHA-1:
+f9eb3c39baea4d2cbbf1
+Diff:  r15..r16
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-25
+android17-6.18-2026-09_r17
+SHA-1:
+b1e96f99cc54fce82ed2
+Diff:  r16..r17
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-01
+android17-6.18-2026-09_r18
+SHA-1:
+358b0a2d646724e9e3fc
+Diff:  r17..r18
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-02
+android17-6.18-2026-09_r19
+SHA-1:
+6edd392d7341618393a8
+Diff:  r18..r19
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-10
+android17-6.18-2026-09_r20
+SHA-1:
+4eed5a872376b27dd3a2
+Diff:  r19..r20
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-13
+android17-6.18-2026-09_r21
+SHA-1:
+1ec9a496548d317a8af9
+Diff:  r20..r21
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-22
+android17-6.18-2026-09_r22
+SHA-1:
+85e16628dbcdcaad290d
+Diff:  r21..r22
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-23
+android17-6.18-2026-09_r23
+SHA-1:
+a664698f7c641968ace2
+Diff:  r22..r23
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+16 KB release build
+Release date
+Tag / Source /
+Changes /
+Licenses
+16 KB Kernel artifacts info
+16 KB GKI
+2026-09-10
+android17-6.18-2026-09_r1
+SHA-1:
+bab5f6aca819542b9dd1
+Diff:  prev_r1..r1
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-15
+android17-6.18-2026-09_r2
+SHA-1:
+65717040f247ed46f343
+Diff:  r1..r2
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-17
+android17-6.18-2026-09_r3
+SHA-1:
+ee03b8f987e082acff09
+Diff:  r2..r3
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-24
+android17-6.18-2026-09_r4
+SHA-1:
+48c06f3a0659b4646770
+Diff:  r3..r4
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-30
+android17-6.18-2026-09_r5
+SHA-1:
+926a323dc2667901ddcf
+Diff:  r4..r5
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-04
+android17-6.18-2026-09_r6
+SHA-1:
+5301e79e827fea4370c2
+Diff:  r5..r6
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-09
+android17-6.18-2026-09_r7
+SHA-1:
+658affa111a87d544260
+Diff:  r6..r7
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-20
+android17-6.18-2026-09_r8
+SHA-1:
+c8fa87e51d47c38535bd
+Diff:  r7..r8
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-21
+android17-6.18-2026-09_r9
+SHA-1:
+e23aa8e8ab337ee88518
+Diff:  r8..r9
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-26
+android17-6.18-2026-09_r10
+SHA-1:
+7ff4606f62347129a94e
+Diff:  r9..r10
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-27
+android17-6.18-2026-09_r11
+SHA-1:
+97cef6dae25740089ba4
+Diff:  r10..r11
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-30
+android17-6.18-2026-09_r12
+SHA-1:
+a69319c19fd01d6ddb50
+Diff:  r11..r12
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-05
+android17-6.18-2026-09_r13
+SHA-1:
+ecdaacc9a0ee87eaf954
+Diff:  r12..r13
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-17
+android17-6.18-2026-09_r14
+SHA-1:
+26c72498ee16574e937f
+Diff:  r13..r14
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-23
+android17-6.18-2026-09_r15
+SHA-1:
+3bdb5dacc0fd9ce8cdb5
+Diff:  r14..r15
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-24
+android17-6.18-2026-09_r16
+SHA-1:
+f9eb3c39baea4d2cbbf1
+Diff:  r15..r16
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-25
+android17-6.18-2026-09_r17
+SHA-1:
+b1e96f99cc54fce82ed2
+Diff:  r16..r17
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-01
+android17-6.18-2026-09_r18
+SHA-1:
+358b0a2d646724e9e3fc
+Diff:  r17..r18
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-02
+android17-6.18-2026-09_r19
+SHA-1:
+6edd392d7341618393a8
+Diff:  r18..r19
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-10
+android17-6.18-2026-09_r20
+SHA-1:
+4eed5a872376b27dd3a2
+Diff:  r19..r20
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-13
+android17-6.18-2026-09_r21
+SHA-1:
+1ec9a496548d317a8af9
+Diff:  r20..r21
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-22
+android17-6.18-2026-09_r22
+SHA-1:
+85e16628dbcdcaad290d
+Diff:  r21..r22
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-23
+android17-6.18-2026-09_r23
+SHA-1:
+a664698f7c641968ace2
+Diff:  r22..r23
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+June 2026 releases
+Branch: android17-6.18-2026-06 (history)
+Version: 6.18.21
+No longer respin eligible from 2027-01-01, unless for security patches cited in the Android Security Bulletin (ASB) upon explicit partner request.
+Deprecated from 2027-10-01. No respins allowed after this date.
+Release build
+Release date
+Tag / Source /
+Changes /
+Licenses
+Kernel artifacts info
+Certified GKI
+2026-06-18
+android17-6.18-2026-06_r1
+SHA-1:
+30c0eaeef78d5c19f687
+Diff:
+N/A
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-06-20
+android17-6.18-2026-06_r2
+SHA-1:
+d19c1efe1769ec83cae8
+Diff:  r1..r2
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-06-22
+android17-6.18-2026-06_r3
+SHA-1:
+55aa954bfc7ffbb84385
+Diff:  r2..r3
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-06-23
+android17-6.18-2026-06_r4
+SHA-1:
+96d7090f7a50f99f08b2
+Diff:  r3..r4
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-06-24
+android17-6.18-2026-06_r5
+SHA-1:
+9ec688b25280932cbba6
+Diff:  r4..r5
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-06-25
+android17-6.18-2026-06_r6
+SHA-1:
+bcbd6575c301ef871ea1
+Diff:  r5..r6
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-06-26
+android17-6.18-2026-06_r7
+SHA-1:
+367601464e77d40f0f67
+Diff:  r6..r7
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-06-29
+android17-6.18-2026-06_r8
+SHA-1:
+d5853679d15a3e93030c
+Diff:  r7..r8
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-06-29
+android17-6.18-2026-06_r9
+SHA-1:
+c93225a015525adbb173
+Diff:  r8..r9
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-01
+android17-6.18-2026-06_r10
+SHA-1:
+a5ef0f2950935f901b2e
+Diff:  r9..r10
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-03
+android17-6.18-2026-06_r11
+SHA-1:
+0bb8bf0eb8594eae2833
+Diff:  r10..r11
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-04
+android17-6.18-2026-06_r12
+SHA-1:
+308664700e5c3292a957
+Diff:  r11..r12
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-06
+android17-6.18-2026-06_r13
+SHA-1:
+cbb912f73cfcc9d8cffa
+Diff:  r12..r13
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-07
+android17-6.18-2026-06_r14
+SHA-1:
+67c81e0cac8f3da9fcdc
+Diff:  r13..r14
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-08
+android17-6.18-2026-06_r15
+SHA-1:
+8703ffbcdb305498c4a3
+Diff:  r14..r15
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-09
+android17-6.18-2026-06_r16
+SHA-1:
+eac9b74cb7ed7b68f096
+Diff:  r15..r16
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-10
+android17-6.18-2026-06_r17
+SHA-1:
+6556d7863fa50ef45226
+Diff:  r16..r17
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-10
+android17-6.18-2026-06_r18
+SHA-1:
+7abe7767f47e1aad7418
+Diff:  r17..r18
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-13
+android17-6.18-2026-06_r19
+SHA-1:
+768a53f1516762eeba96
+Diff:  r18..r19
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-16
+android17-6.18-2026-06_r20
+SHA-1:
+3085562956f1d160f481
+Diff:  r19..r20
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-16
+android17-6.18-2026-06_r21
+SHA-1:
+af860fbe22431fd6b743
+Diff:  r20..r21
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-17
+android17-6.18-2026-06_r22
+SHA-1:
+cb205783e3c528b5c1e4
+Diff:  r21..r22
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-17
+android17-6.18-2026-06_r23
+SHA-1:
+45aae110d2fcb6d0c8b7
+Diff:  r22..r23
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-20
+android17-6.18-2026-06_r24
+SHA-1:
+4e87aca2a955df423706
+Diff:  r23..r24
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-21
+android17-6.18-2026-06_r25
+SHA-1:
+5441ff2f3fc276751a53
+Diff:  r24..r25
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-22
+android17-6.18-2026-06_r26
+SHA-1:
+070fd9438cbbfdb5cfe8
+Diff:  r25..r26
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-23
+android17-6.18-2026-06_r27
+SHA-1:
+dc85b8fe382265f61d24
+Diff:  r26..r27
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-24
+android17-6.18-2026-06_r28
+SHA-1:
+f957accaf5634f841071
+Diff:  r27..r28
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-07-29
+android17-6.18-2026-06_r29
+SHA-1:
+6293e4c6f40dd8dbc8bd
+Diff:  r28..r29
+LICENSES
+The build is cancelled. Sign in to see details.
+2026-07-31
+android17-6.18-2026-06_r30
+SHA-1:
+4fd79c45339b2cbbad9f
+Diff:  r29..r30
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-03
+android17-6.18-2026-06_r31
+SHA-1:
+a353dd2691bbb260b676
+Diff:  r30..r31
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-04
+android17-6.18-2026-06_r32
+SHA-1:
+cf11fa0b6b142cfb2dfe
+Diff:  r31..r32
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-05
+android17-6.18-2026-06_r33
+SHA-1:
+11fe19e75a18adc0a15f
+Diff:  r32..r33
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-07
+android17-6.18-2026-06_r34
+SHA-1:
+8aca3630c4534b64d609
+Diff:  r33..r34
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-07
+android17-6.18-2026-06_r35
+SHA-1:
+7942b4b6552dc2c5932e
+Diff:  r34..r35
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-10
+android17-6.18-2026-06_r36
+SHA-1:
+7942b4b6552dc2c5932e
+Diff:  r35..r36
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-11
+android17-6.18-2026-06_r37
+SHA-1:
+dd0550fe47520fca844a
+Diff:  r36..r37
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-12
+android17-6.18-2026-06_r38
+SHA-1:
+085d68d119f48f1bd31f
+Diff:  r37..r38
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-13
+android17-6.18-2026-06_r39
+SHA-1:
+81be2da9aa61da024f4a
+Diff:  r38..r39
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-14
+android17-6.18-2026-06_r40
+SHA-1:
+3c2c4074c79c6588e06c
+Diff:  r39..r40
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-18
+android17-6.18-2026-06_r41
+SHA-1:
+f8ee977e062be9419b57
+Diff:  r40..r41
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-20
+android17-6.18-2026-06_r42
+SHA-1:
+84fb8391c0f323c89f9a
+Diff:  r41..r42
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-20
+android17-6.18-2026-06_r43
+SHA-1:
+374fbc0f5bd8d269dcef
+Diff:  r42..r43
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-26
+android17-6.18-2026-06_r44
+SHA-1:
+019130726e03b65acb7d
+Diff:  r43..r44
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-27
+android17-6.18-2026-06_r45
+SHA-1:
+73d8f0bd19e0c36dd78e
+Diff:  r44..r45
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-28
+android17-6.18-2026-06_r46
+SHA-1:
+cb8a60bb52f95ff4b7f8
+Diff:  r45..r46
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-08-31
+android17-6.18-2026-06_r47
+SHA-1:
+679d25de4291cd400bd1
+Diff:  r46..r47
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-02
+android17-6.18-2026-06_r48
+SHA-1:
+9342cbc81749815a21c5
+Diff:  r47..r48
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-03
+android17-6.18-2026-06_r49
+SHA-1:
+1fe23ddb9de43569e447
+Diff:  r48..r49
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-06
+android17-6.18-2026-06_r50
+SHA-1:
+de2fe859a26ac8b782d8
+Diff:  r49..r50
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-08
+android17-6.18-2026-06_r51
+SHA-1:
+e355d2c38a7cac57ca5c
+Diff:  r50..r51
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-10
+android17-6.18-2026-06_r52
+SHA-1:
+3938c8d97142d5cf3154
+Diff:  r51..r52
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-12
+android17-6.18-2026-06_r53
+SHA-1:
+9eff4247bc3998124316
+Diff:  r52..r53
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-15
+android17-6.18-2026-06_r54
+SHA-1:
+52c8838fafc5c8e71087
+Diff:  r53..r54
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-16
+android17-6.18-2026-06_r55
+SHA-1:
+7fcbffcad3e1ba873a90
+Diff:  r54..r55
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-18
+android17-6.18-2026-06_r56
+SHA-1:
+52885947a5175518322f
+Diff:  r55..r56
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-22
+android17-6.18-2026-06_r57
+SHA-1:
+488b3f4ca4a8b6004c98
+Diff:  r56..r57
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-22
+android17-6.18-2026-06_r58
+SHA-1:
+1682b3d7b073b537ff31
+Diff:  r57..r58
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-24
+android17-6.18-2026-06_r59
+SHA-1:
+24f47124488eac6ebd08
+Diff:  r58..r59
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-26
+android17-6.18-2026-06_r60
+SHA-1:
+51961f334da24f5cfbbc
+Diff:  r59..r60
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-09-30
+android17-6.18-2026-06_r61
+SHA-1:
+10074be5dc0b3ea01af1
+Diff:  r60..r61
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-01
+android17-6.18-2026-06_r62
+SHA-1:
+bab874456831b42c68d6
+Diff:  r61..r62
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-08
+android17-6.18-2026-06_r63
+SHA-1:
+b62a5f85c4f539b1617c
+Diff:  r62..r63
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-11
+android17-6.18-2026-06_r64
+SHA-1:
+0e2640c903c113b5f938
+Diff:  r63..r64
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-15
+android17-6.18-2026-06_r65
+SHA-1:
+5d56e1102d2b665eaea2
+Diff:  r64..r65
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-16
+android17-6.18-2026-06_r66
+SHA-1:
+977f0bd7673d1168b3de
+Diff:  r65..r66
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-19
+android17-6.18-2026-06_r67
+SHA-1:
+33431dbcf769e1ba65bf
+Diff:  r66..r67
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-20
+android17-6.18-2026-06_r68
+SHA-1:
+edb80646c73dd6eb2ef3
+Diff:  r67..r68
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-27
+android17-6.18-2026-06_r69
+SHA-1:
+0a7ff670b9c15ead17e0
+Diff:  r68..r69
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-28
+android17-6.18-2026-06_r70
+SHA-1:
+10a91308dd428b9e6643
+Diff:  r69..r70
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-10-30
+android17-6.18-2026-06_r71
+SHA-1:
+1454a86aeff71a718550
+Diff:  r70..r71
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-07
+android17-6.18-2026-06_r72
+SHA-1:
+5a4f1906ff98323c5a56
+Diff:  r71..r72
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-10
+android17-6.18-2026-06_r73
+SHA-1:
+5489049a844229f181e7
+Diff:  r72..r73
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-11
+android17-6.18-2026-06_r74
+SHA-1:
+d306b65c2a1aa8efa8ae
+Diff:  r73..r74
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-13
+android17-6.18-2026-06_r75
+SHA-1:
+ca332eba048ab9ead6cb
+Diff:  r74..r75
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-16
+android17-6.18-2026-06_r76
+SHA-1:
+34bba1b6c35a9b1f3fb1
+Diff:  r75..r76
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-16
+android17-6.18-2026-06_r77
+SHA-1:
+1e9f8339994c1baee0bb
+Diff:  r76..r77
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-17
+android17-6.18-2026-06_r78
+SHA-1:
+fd96145aca6763c9b258
+Diff:  r77..r78
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-20
+android17-6.18-2026-06_r79
+SHA-1:
+dd1b0af2c9645e2d6b5a
+Diff:  r78..r79
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-23
+android17-6.18-2026-06_r80
+SHA-1:
+dd1b0af2c9645e2d6b5a
+Diff:  r79..r80
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-11-26
+android17-6.18-2026-06_r81
+SHA-1:
+067fb13199f981ad630a
+Diff:  r80..r81
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-02
+android17-6.18-2026-06_r82
+SHA-1:
+a91190bb0aac1105da87
+Diff:  r81..r82
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-05
+android17-6.18-2026-06_r83
+SHA-1:
+4a9531d87d89fd676990
+Diff:  r82..r83
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-08
+android17-6.18-2026-06_r84
+SHA-1:
+6343a70296a276eed89d
+Diff:  r83..r84
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-12
+android17-6.18-2026-06_r85
+SHA-1:
+238aa218a03638604e31
+Diff:  r84..r85
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+2026-12-23
+android17-6.18-2026-06_r86
+SHA-1:
+1d21fbeabade500494e9
+Diff:  r85..r86
+LICENSES
+kernel
+boot-6.18.img
+boot-6.18-gz.img
+boot-6.18-lz4.img
+Debug build
+Release date
+Tag / Source /
+Changes /
+Licenses
+Debug kernel
+artifacts info
+Debug boot images
+2026-06-18
+android17-6.18-2026-06_r1
+SHA-1:
+30c0eaeef78d5c19f687
+Diff:
+N/A
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-06-20
+android17-6.18-2026-06_r2
+SHA-1:
+d19c1efe1769ec83cae8
+Diff:  r1..r2
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-06-22
+android17-6.18-2026-06_r3
+SHA-1:
+55aa954bfc7ffbb84385
+Diff:  r2..r3
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-06-23
+android17-6.18-2026-06_r4
+SHA-1:
+96d7090f7a50f99f08b2
+Diff:  r3..r4
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-06-24
+android17-6.18-2026-06_r5
+SHA-1:
+9ec688b25280932cbba6
+Diff:  r4..r5
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-06-25
+android17-6.18-2026-06_r6
+SHA-1:
+bcbd6575c301ef871ea1
+Diff:  r5..r6
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-06-26
+android17-6.18-2026-06_r7
+SHA-1:
+367601464e77d40f0f67
+Diff:  r6..r7
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-06-29
+android17-6.18-2026-06_r8
+SHA-1:
+d5853679d15a3e93030c
+Diff:  r7..r8
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-06-29
+android17-6.18-2026-06_r9
+SHA-1:
+c93225a015525adbb173
+Diff:  r8..r9
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-01
+android17-6.18-2026-06_r10
+SHA-1:
+a5ef0f2950935f901b2e
+Diff:  r9..r10
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-03
+android17-6.18-2026-06_r11
+SHA-1:
+0bb8bf0eb8594eae2833
+Diff:  r10..r11
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-04
+android17-6.18-2026-06_r12
+SHA-1:
+308664700e5c3292a957
+Diff:  r11..r12
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-06
+android17-6.18-2026-06_r13
+SHA-1:
+cbb912f73cfcc9d8cffa
+Diff:  r12..r13
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-07
+android17-6.18-2026-06_r14
+SHA-1:
+67c81e0cac8f3da9fcdc
+Diff:  r13..r14
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-08
+android17-6.18-2026-06_r15
+SHA-1:
+8703ffbcdb305498c4a3
+Diff:  r14..r15
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-09
+android17-6.18-2026-06_r16
+SHA-1:
+eac9b74cb7ed7b68f096
+Diff:  r15..r16
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-10
+android17-6.18-2026-06_r17
+SHA-1:
+6556d7863fa50ef45226
+Diff:  r16..r17
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-10
+android17-6.18-2026-06_r18
+SHA-1:
+7abe7767f47e1aad7418
+Diff:  r17..r18
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-13
+android17-6.18-2026-06_r19
+SHA-1:
+768a53f1516762eeba96
+Diff:  r18..r19
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-16
+android17-6.18-2026-06_r20
+SHA-1:
+3085562956f1d160f481
+Diff:  r19..r20
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-16
+android17-6.18-2026-06_r21
+SHA-1:
+af860fbe22431fd6b743
+Diff:  r20..r21
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-17
+android17-6.18-2026-06_r22
+SHA-1:
+cb205783e3c528b5c1e4
+Diff:  r21..r22
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-17
+android17-6.18-2026-06_r23
+SHA-1:
+45aae110d2fcb6d0c8b7
+Diff:  r22..r23
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-20
+android17-6.18-2026-06_r24
+SHA-1:
+4e87aca2a955df423706
+Diff:  r23..r24
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-21
+android17-6.18-2026-06_r25
+SHA-1:
+5441ff2f3fc276751a53
+Diff:  r24..r25
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-22
+android17-6.18-2026-06_r26
+SHA-1:
+070fd9438cbbfdb5cfe8
+Diff:  r25..r26
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-23
+android17-6.18-2026-06_r27
+SHA-1:
+dc85b8fe382265f61d24
+Diff:  r26..r27
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-24
+android17-6.18-2026-06_r28
+SHA-1:
+f957accaf5634f841071
+Diff:  r27..r28
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-07-29
+android17-6.18-2026-06_r29
+SHA-1:
+6293e4c6f40dd8dbc8bd
+Diff:  r28..r29
+LICENSES
+The build is cancelled. Sign in to see details.
+2026-07-31
+android17-6.18-2026-06_r30
+SHA-1:
+4fd79c45339b2cbbad9f
+Diff:  r29..r30
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-03
+android17-6.18-2026-06_r31
+SHA-1:
+a353dd2691bbb260b676
+Diff:  r30..r31
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-04
+android17-6.18-2026-06_r32
+SHA-1:
+cf11fa0b6b142cfb2dfe
+Diff:  r31..r32
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-05
+android17-6.18-2026-06_r33
+SHA-1:
+11fe19e75a18adc0a15f
+Diff:  r32..r33
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-07
+android17-6.18-2026-06_r34
+SHA-1:
+8aca3630c4534b64d609
+Diff:  r33..r34
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-07
+android17-6.18-2026-06_r35
+SHA-1:
+7942b4b6552dc2c5932e
+Diff:  r34..r35
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-10
+android17-6.18-2026-06_r36
+SHA-1:
+7942b4b6552dc2c5932e
+Diff:  r35..r36
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-11
+android17-6.18-2026-06_r37
+SHA-1:
+dd0550fe47520fca844a
+Diff:  r36..r37
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-12
+android17-6.18-2026-06_r38
+SHA-1:
+085d68d119f48f1bd31f
+Diff:  r37..r38
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-13
+android17-6.18-2026-06_r39
+SHA-1:
+81be2da9aa61da024f4a
+Diff:  r38..r39
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-14
+android17-6.18-2026-06_r40
+SHA-1:
+3c2c4074c79c6588e06c
+Diff:  r39..r40
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-18
+android17-6.18-2026-06_r41
+SHA-1:
+f8ee977e062be9419b57
+Diff:  r40..r41
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-20
+android17-6.18-2026-06_r42
+SHA-1:
+84fb8391c0f323c89f9a
+Diff:  r41..r42
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-20
+android17-6.18-2026-06_r43
+SHA-1:
+374fbc0f5bd8d269dcef
+Diff:  r42..r43
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-26
+android17-6.18-2026-06_r44
+SHA-1:
+019130726e03b65acb7d
+Diff:  r43..r44
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-27
+android17-6.18-2026-06_r45
+SHA-1:
+73d8f0bd19e0c36dd78e
+Diff:  r44..r45
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-28
+android17-6.18-2026-06_r46
+SHA-1:
+cb8a60bb52f95ff4b7f8
+Diff:  r45..r46
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-08-31
+android17-6.18-2026-06_r47
+SHA-1:
+679d25de4291cd400bd1
+Diff:  r46..r47
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-02
+android17-6.18-2026-06_r48
+SHA-1:
+9342cbc81749815a21c5
+Diff:  r47..r48
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-03
+android17-6.18-2026-06_r49
+SHA-1:
+1fe23ddb9de43569e447
+Diff:  r48..r49
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-06
+android17-6.18-2026-06_r50
+SHA-1:
+de2fe859a26ac8b782d8
+Diff:  r49..r50
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-08
+android17-6.18-2026-06_r51
+SHA-1:
+e355d2c38a7cac57ca5c
+Diff:  r50..r51
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-10
+android17-6.18-2026-06_r52
+SHA-1:
+3938c8d97142d5cf3154
+Diff:  r51..r52
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-12
+android17-6.18-2026-06_r53
+SHA-1:
+9eff4247bc3998124316
+Diff:  r52..r53
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-15
+android17-6.18-2026-06_r54
+SHA-1:
+52c8838fafc5c8e71087
+Diff:  r53..r54
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-16
+android17-6.18-2026-06_r55
+SHA-1:
+7fcbffcad3e1ba873a90
+Diff:  r54..r55
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-18
+android17-6.18-2026-06_r56
+SHA-1:
+52885947a5175518322f
+Diff:  r55..r56
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-22
+android17-6.18-2026-06_r57
+SHA-1:
+488b3f4ca4a8b6004c98
+Diff:  r56..r57
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-22
+android17-6.18-2026-06_r58
+SHA-1:
+1682b3d7b073b537ff31
+Diff:  r57..r58
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-24
+android17-6.18-2026-06_r59
+SHA-1:
+24f47124488eac6ebd08
+Diff:  r58..r59
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-26
+android17-6.18-2026-06_r60
+SHA-1:
+51961f334da24f5cfbbc
+Diff:  r59..r60
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-09-30
+android17-6.18-2026-06_r61
+SHA-1:
+10074be5dc0b3ea01af1
+Diff:  r60..r61
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-01
+android17-6.18-2026-06_r62
+SHA-1:
+bab874456831b42c68d6
+Diff:  r61..r62
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-08
+android17-6.18-2026-06_r63
+SHA-1:
+b62a5f85c4f539b1617c
+Diff:  r62..r63
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-11
+android17-6.18-2026-06_r64
+SHA-1:
+0e2640c903c113b5f938
+Diff:  r63..r64
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-15
+android17-6.18-2026-06_r65
+SHA-1:
+5d56e1102d2b665eaea2
+Diff:  r64..r65
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-16
+android17-6.18-2026-06_r66
+SHA-1:
+977f0bd7673d1168b3de
+Diff:  r65..r66
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-19
+android17-6.18-2026-06_r67
+SHA-1:
+33431dbcf769e1ba65bf
+Diff:  r66..r67
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-20
+android17-6.18-2026-06_r68
+SHA-1:
+edb80646c73dd6eb2ef3
+Diff:  r67..r68
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-27
+android17-6.18-2026-06_r69
+SHA-1:
+0a7ff670b9c15ead17e0
+Diff:  r68..r69
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-28
+android17-6.18-2026-06_r70
+SHA-1:
+10a91308dd428b9e6643
+Diff:  r69..r70
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-10-30
+android17-6.18-2026-06_r71
+SHA-1:
+1454a86aeff71a718550
+Diff:  r70..r71
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-07
+android17-6.18-2026-06_r72
+SHA-1:
+5a4f1906ff98323c5a56
+Diff:  r71..r72
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-10
+android17-6.18-2026-06_r73
+SHA-1:
+5489049a844229f181e7
+Diff:  r72..r73
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-11
+android17-6.18-2026-06_r74
+SHA-1:
+d306b65c2a1aa8efa8ae
+Diff:  r73..r74
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-13
+android17-6.18-2026-06_r75
+SHA-1:
+ca332eba048ab9ead6cb
+Diff:  r74..r75
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-16
+android17-6.18-2026-06_r76
+SHA-1:
+34bba1b6c35a9b1f3fb1
+Diff:  r75..r76
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-16
+android17-6.18-2026-06_r77
+SHA-1:
+1e9f8339994c1baee0bb
+Diff:  r76..r77
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-17
+android17-6.18-2026-06_r78
+SHA-1:
+fd96145aca6763c9b258
+Diff:  r77..r78
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-20
+android17-6.18-2026-06_r79
+SHA-1:
+dd1b0af2c9645e2d6b5a
+Diff:  r78..r79
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-23
+android17-6.18-2026-06_r80
+SHA-1:
+dd1b0af2c9645e2d6b5a
+Diff:  r79..r80
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-11-26
+android17-6.18-2026-06_r81
+SHA-1:
+067fb13199f981ad630a
+Diff:  r80..r81
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-02
+android17-6.18-2026-06_r82
+SHA-1:
+a91190bb0aac1105da87
+Diff:  r81..r82
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-05
+android17-6.18-2026-06_r83
+SHA-1:
+4a9531d87d89fd676990
+Diff:  r82..r83
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-08
+android17-6.18-2026-06_r84
+SHA-1:
+6343a70296a276eed89d
+Diff:  r83..r84
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-12
+android17-6.18-2026-06_r85
+SHA-1:
+238aa218a03638604e31
+Diff:  r84..r85
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+2026-12-23
+android17-6.18-2026-06_r86
+SHA-1:
+1d21fbeabade500494e9
+Diff:  r85..r86
+LICENSES
+kernel
+boot-6.18-allsyms.img
+boot-6.18-gz-allsyms.img
+boot-6.18-lz4-allsyms.img
+16 KB release build
+Release date
+Tag / Source /
+Changes /
+Licenses
+16 KB Kernel artifacts info
+16 KB GKI
+2026-06-18
+android17-6.18-2026-06_r1
+SHA-1:
+30c0eaeef78d5c19f687
+Diff:
+N/A
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-06-20
+android17-6.18-2026-06_r2
+SHA-1:
+d19c1efe1769ec83cae8
+Diff:  r1..r2
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-06-22
+android17-6.18-2026-06_r3
+SHA-1:
+55aa954bfc7ffbb84385
+Diff:  r2..r3
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-06-23
+android17-6.18-2026-06_r4
+SHA-1:
+96d7090f7a50f99f08b2
+Diff:  r3..r4
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-06-24
+android17-6.18-2026-06_r5
+SHA-1:
+9ec688b25280932cbba6
+Diff:  r4..r5
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-06-25
+android17-6.18-2026-06_r6
+SHA-1:
+bcbd6575c301ef871ea1
+Diff:  r5..r6
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-06-26
+android17-6.18-2026-06_r7
+SHA-1:
+367601464e77d40f0f67
+Diff:  r6..r7
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-06-29
+android17-6.18-2026-06_r8
+SHA-1:
+d5853679d15a3e93030c
+Diff:  r7..r8
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-06-29
+android17-6.18-2026-06_r9
+SHA-1:
+c93225a015525adbb173
+Diff:  r8..r9
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-01
+android17-6.18-2026-06_r10
+SHA-1:
+a5ef0f2950935f901b2e
+Diff:  r9..r10
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-03
+android17-6.18-2026-06_r11
+SHA-1:
+0bb8bf0eb8594eae2833
+Diff:  r10..r11
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-04
+android17-6.18-2026-06_r12
+SHA-1:
+308664700e5c3292a957
+Diff:  r11..r12
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-06
+android17-6.18-2026-06_r13
+SHA-1:
+cbb912f73cfcc9d8cffa
+Diff:  r12..r13
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-07
+android17-6.18-2026-06_r14
+SHA-1:
+67c81e0cac8f3da9fcdc
+Diff:  r13..r14
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-08
+android17-6.18-2026-06_r15
+SHA-1:
+8703ffbcdb305498c4a3
+Diff:  r14..r15
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-09
+android17-6.18-2026-06_r16
+SHA-1:
+eac9b74cb7ed7b68f096
+Diff:  r15..r16
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-10
+android17-6.18-2026-06_r17
+SHA-1:
+6556d7863fa50ef45226
+Diff:  r16..r17
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-10
+android17-6.18-2026-06_r18
+SHA-1:
+7abe7767f47e1aad7418
+Diff:  r17..r18
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-13
+android17-6.18-2026-06_r19
+SHA-1:
+768a53f1516762eeba96
+Diff:  r18..r19
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-16
+android17-6.18-2026-06_r20
+SHA-1:
+3085562956f1d160f481
+Diff:  r19..r20
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-16
+android17-6.18-2026-06_r21
+SHA-1:
+af860fbe22431fd6b743
+Diff:  r20..r21
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-17
+android17-6.18-2026-06_r22
+SHA-1:
+cb205783e3c528b5c1e4
+Diff:  r21..r22
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-17
+android17-6.18-2026-06_r23
+SHA-1:
+45aae110d2fcb6d0c8b7
+Diff:  r22..r23
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-20
+android17-6.18-2026-06_r24
+SHA-1:
+4e87aca2a955df423706
+Diff:  r23..r24
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-21
+android17-6.18-2026-06_r25
+SHA-1:
+5441ff2f3fc276751a53
+Diff:  r24..r25
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-22
+android17-6.18-2026-06_r26
+SHA-1:
+070fd9438cbbfdb5cfe8
+Diff:  r25..r26
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-23
+android17-6.18-2026-06_r27
+SHA-1:
+dc85b8fe382265f61d24
+Diff:  r26..r27
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-24
+android17-6.18-2026-06_r28
+SHA-1:
+f957accaf5634f841071
+Diff:  r27..r28
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-07-29
+android17-6.18-2026-06_r29
+SHA-1:
+6293e4c6f40dd8dbc8bd
+Diff:  r28..r29
+LICENSES
+The build is cancelled. Sign in to see details.
+2026-07-31
+android17-6.18-2026-06_r30
+SHA-1:
+4fd79c45339b2cbbad9f
+Diff:  r29..r30
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-03
+android17-6.18-2026-06_r31
+SHA-1:
+a353dd2691bbb260b676
+Diff:  r30..r31
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-04
+android17-6.18-2026-06_r32
+SHA-1:
+cf11fa0b6b142cfb2dfe
+Diff:  r31..r32
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-05
+android17-6.18-2026-06_r33
+SHA-1:
+11fe19e75a18adc0a15f
+Diff:  r32..r33
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-07
+android17-6.18-2026-06_r34
+SHA-1:
+8aca3630c4534b64d609
+Diff:  r33..r34
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-07
+android17-6.18-2026-06_r35
+SHA-1:
+7942b4b6552dc2c5932e
+Diff:  r34..r35
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-10
+android17-6.18-2026-06_r36
+SHA-1:
+7942b4b6552dc2c5932e
+Diff:  r35..r36
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-11
+android17-6.18-2026-06_r37
+SHA-1:
+dd0550fe47520fca844a
+Diff:  r36..r37
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-12
+android17-6.18-2026-06_r38
+SHA-1:
+085d68d119f48f1bd31f
+Diff:  r37..r38
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-13
+android17-6.18-2026-06_r39
+SHA-1:
+81be2da9aa61da024f4a
+Diff:  r38..r39
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-14
+android17-6.18-2026-06_r40
+SHA-1:
+3c2c4074c79c6588e06c
+Diff:  r39..r40
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-18
+android17-6.18-2026-06_r41
+SHA-1:
+f8ee977e062be9419b57
+Diff:  r40..r41
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-20
+android17-6.18-2026-06_r42
+SHA-1:
+84fb8391c0f323c89f9a
+Diff:  r41..r42
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-20
+android17-6.18-2026-06_r43
+SHA-1:
+374fbc0f5bd8d269dcef
+Diff:  r42..r43
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-26
+android17-6.18-2026-06_r44
+SHA-1:
+019130726e03b65acb7d
+Diff:  r43..r44
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-27
+android17-6.18-2026-06_r45
+SHA-1:
+73d8f0bd19e0c36dd78e
+Diff:  r44..r45
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-28
+android17-6.18-2026-06_r46
+SHA-1:
+cb8a60bb52f95ff4b7f8
+Diff:  r45..r46
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-08-31
+android17-6.18-2026-06_r47
+SHA-1:
+679d25de4291cd400bd1
+Diff:  r46..r47
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-02
+android17-6.18-2026-06_r48
+SHA-1:
+9342cbc81749815a21c5
+Diff:  r47..r48
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-03
+android17-6.18-2026-06_r49
+SHA-1:
+1fe23ddb9de43569e447
+Diff:  r48..r49
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-06
+android17-6.18-2026-06_r50
+SHA-1:
+de2fe859a26ac8b782d8
+Diff:  r49..r50
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-08
+android17-6.18-2026-06_r51
+SHA-1:
+e355d2c38a7cac57ca5c
+Diff:  r50..r51
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-10
+android17-6.18-2026-06_r52
+SHA-1:
+3938c8d97142d5cf3154
+Diff:  r51..r52
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-12
+android17-6.18-2026-06_r53
+SHA-1:
+9eff4247bc3998124316
+Diff:  r52..r53
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-15
+android17-6.18-2026-06_r54
+SHA-1:
+52c8838fafc5c8e71087
+Diff:  r53..r54
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-16
+android17-6.18-2026-06_r55
+SHA-1:
+7fcbffcad3e1ba873a90
+Diff:  r54..r55
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-18
+android17-6.18-2026-06_r56
+SHA-1:
+52885947a5175518322f
+Diff:  r55..r56
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-22
+android17-6.18-2026-06_r57
+SHA-1:
+488b3f4ca4a8b6004c98
+Diff:  r56..r57
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-22
+android17-6.18-2026-06_r58
+SHA-1:
+1682b3d7b073b537ff31
+Diff:  r57..r58
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-24
+android17-6.18-2026-06_r59
+SHA-1:
+24f47124488eac6ebd08
+Diff:  r58..r59
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-26
+android17-6.18-2026-06_r60
+SHA-1:
+51961f334da24f5cfbbc
+Diff:  r59..r60
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-09-30
+android17-6.18-2026-06_r61
+SHA-1:
+10074be5dc0b3ea01af1
+Diff:  r60..r61
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-01
+android17-6.18-2026-06_r62
+SHA-1:
+bab874456831b42c68d6
+Diff:  r61..r62
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-08
+android17-6.18-2026-06_r63
+SHA-1:
+b62a5f85c4f539b1617c
+Diff:  r62..r63
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-11
+android17-6.18-2026-06_r64
+SHA-1:
+0e2640c903c113b5f938
+Diff:  r63..r64
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-15
+android17-6.18-2026-06_r65
+SHA-1:
+5d56e1102d2b665eaea2
+Diff:  r64..r65
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-16
+android17-6.18-2026-06_r66
+SHA-1:
+977f0bd7673d1168b3de
+Diff:  r65..r66
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-19
+android17-6.18-2026-06_r67
+SHA-1:
+33431dbcf769e1ba65bf
+Diff:  r66..r67
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-20
+android17-6.18-2026-06_r68
+SHA-1:
+edb80646c73dd6eb2ef3
+Diff:  r67..r68
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-27
+android17-6.18-2026-06_r69
+SHA-1:
+0a7ff670b9c15ead17e0
+Diff:  r68..r69
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-28
+android17-6.18-2026-06_r70
+SHA-1:
+10a91308dd428b9e6643
+Diff:  r69..r70
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-10-30
+android17-6.18-2026-06_r71
+SHA-1:
+1454a86aeff71a718550
+Diff:  r70..r71
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-07
+android17-6.18-2026-06_r72
+SHA-1:
+5a4f1906ff98323c5a56
+Diff:  r71..r72
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-10
+android17-6.18-2026-06_r73
+SHA-1:
+5489049a844229f181e7
+Diff:  r72..r73
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-11
+android17-6.18-2026-06_r74
+SHA-1:
+d306b65c2a1aa8efa8ae
+Diff:  r73..r74
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-13
+android17-6.18-2026-06_r75
+SHA-1:
+ca332eba048ab9ead6cb
+Diff:  r74..r75
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-16
+android17-6.18-2026-06_r76
+SHA-1:
+34bba1b6c35a9b1f3fb1
+Diff:  r75..r76
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-16
+android17-6.18-2026-06_r77
+SHA-1:
+1e9f8339994c1baee0bb
+Diff:  r76..r77
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-17
+android17-6.18-2026-06_r78
+SHA-1:
+fd96145aca6763c9b258
+Diff:  r77..r78
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-20
+android17-6.18-2026-06_r79
+SHA-1:
+dd1b0af2c9645e2d6b5a
+Diff:  r78..r79
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-23
+android17-6.18-2026-06_r80
+SHA-1:
+dd1b0af2c9645e2d6b5a
+Diff:  r79..r80
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-11-26
+android17-6.18-2026-06_r81
+SHA-1:
+067fb13199f981ad630a
+Diff:  r80..r81
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-02
+android17-6.18-2026-06_r82
+SHA-1:
+a91190bb0aac1105da87
+Diff:  r81..r82
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-05
+android17-6.18-2026-06_r83
+SHA-1:
+4a9531d87d89fd676990
+Diff:  r82..r83
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-08
+android17-6.18-2026-06_r84
+SHA-1:
+6343a70296a276eed89d
+Diff:  r83..r84
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-12
+android17-6.18-2026-06_r85
+SHA-1:
+238aa218a03638604e31
+Diff:  r84..r85
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+2026-12-23
+android17-6.18-2026-06_r86
+SHA-1:
+1d21fbeabade500494e9
+Diff:  r85..r86
+LICENSES
+kernel
+boot_16k-6.18.img
+boot_16k-6.18-gz.img
+boot_16k-6.18-lz4.img
+Content and code samples on this page are subject to the licenses described in the Content License. Java and OpenJDK are trademarks or registered trademarks of Oracle and/or its affiliates.
+Last updated 2026-12-24 UTC.
+[[["Easy to understand","easyToUnderstand","thumb-up"],["Solved my problem","solvedMyProblem","thumb-up"],["Other","otherUp","thumb-up"]],[["Missing the information I need","missingTheInformationINeed","thumb-down"],["Too complicated / too many steps","tooComplicatedTooManySteps","thumb-down"],["Out of date","outOfDate","thumb-down"],["Samples / code issue","samplesCodeIssue","thumb-down"],["Other","otherDown","thumb-down"]],["Last updated 2026-12-24 UTC."],[],[]]

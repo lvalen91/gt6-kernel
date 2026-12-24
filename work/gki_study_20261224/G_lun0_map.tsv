@@ -1,0 +1,21 @@
+order	LUN	partition	first LBA (4096 B)	last LBA	size bytes	size	type / file system	basis (G_google_layout.tsv row)	exception (reason, end condition)	label
+1	LUN0	ssd, persist, misc, keystore, frp	6	8711	35659776	34 MiB + 16 KiB	unchanged entries and bytes	misc (>= 4 KB, BCB); persist PRESERVE-BYTES	persist: unit data (C_partition_policy.tsv row persist)	RAW (C_target_layout.tsv row 2)
+2	LUN0	free	8712	8959	1015808	992 KiB	no entry	super alignment: next partition starts on a 1 MiB boundary	-	CALC
+3	LUN0	super	8960	6300415	25769803776	24 GiB	dynamic partitions; groups google_system_dynamic_partitions 12 GiB (product system system_ext system_dlkm), google_vendor_dynamic_partitions 4 GiB (odm vendor vendor_dlkm odm_dlkm); erofs; about 8 GiB free for Virtual A/B COW	super and GPT rule; super alignment; super size; super groups	-	CALC + INFERENCE (factory size 6 GiB)
+4	LUN0	metadata	6300416	6316799	67108864	64 MiB	ext4, wait,check,formattable,first_stage_mount	metadata partition (>= 16 MB)	-	CALC
+5	LUN0	vbmeta_system_a, vbmeta_system_b, vbmeta_system_dlkm_a, vbmeta_system_dlkm_b, vbmeta_vendor_dlkm_a, vbmeta_vendor_dlkm_b	6316800	6317055	1048576	6 x 64 KiB (16 LBAs each, in this order: 6316800, 6316816, 6316832, 6316848, 6316864, 6316880; 6316896-6317055 free)	raw AVB vbmeta	vbmeta_system; vbmeta_system_dlkm, vbmeta_vendor_dlkm (same size as vbmeta)	-	CALC
+6	LUN0	android_esp_a	6317056	6321151	16777216	16 MiB	FAT, type GUID C12A7328-F81F-11D2-BA4B-00A0C93EC93B	Generic Bootloader (>= 8 MB); reserve only	-	CALC
+7	LUN0	android_esp_b	6321152	6325247	16777216	16 MiB	as android_esp_a	as android_esp_a	-	CALC
+8	LUN0	recovery_a	6325248	6349823	100663296	96 MiB	standalone v2 recovery (TWRP), outside the Android build	recovery partition	TEMPORARY: the stock ABL on slot _a boots recovery only from recovery<slot> as a v1/v2 image (C_boot_chain.tsv Q1.11, Q1.12). End: custom ABL boots the vendor_boot recovery fragment and fastbootd on both slots; then delete and add the space to userdata.	RAW (size) + CALC
+9	LUN0	recovery_b	6349824	6374399	100663296	96 MiB	as recovery_a (TWRP v5 today)	recovery partition	as recovery_a	RAW (size) + CALC
+10	LUN0	privdata1	6374400	6886399	2097152000	2000 MiB	ext4; bytes from edl_backup_20261223, same type and unique GUID	persist, privdata1/2 row	frozen firmware: stock ABL uses its type GUID (C_partition_policy.tsv row privdata1)	RAW (size) + CALC
+11	LUN0	privdata2	6886400	6937599	209715200	200 MiB	bytes from backup, same name, type and unique GUID	persist, privdata1/2 row	frozen firmware: stock ABL and XBL use the name (C_partition_policy.tsv row privdata2)	RAW (size) + CALC
+12	LUN0	userdata	6937600	30054394	94686392320	about 88.18 GiB (remainder)	f2fs, FBE aes-256-xts:aes-256-hctr2, metadata encryption, Cuttlefish fstab options	userdata file system; userdata minimum size; FBE; metadata encryption	-	CALC (last usable LBA 30054394 from C_target_layout.tsv; LUN0 = 30054400 LBAs = 120217600 KiB)
+13	LUN0	(after recovery_a/_b removal)	6325248	-	+201326592	+192 MiB to userdata	-	-	end condition of rows 8-9	CALC
+14	LUN4	vendor_boot_a	241920	274687	134217728	128 MiB	vendor boot v4, lz4 vendor ramdisk, DTB, bootconfig	vendor_boot partition	-	CALC (start LBA from C_target_layout.tsv)
+15	LUN4	vendor_boot_b	274688	307455	134217728	128 MiB	as vendor_boot_a	vendor_boot partition	-	CALC
+16	LUN4	init_boot_a	307456	311551	16777216	16 MiB	boot v4 header, generic ramdisk	init_boot partition	-	CALC
+17	LUN4	init_boot_b	311552	315647	16777216	16 MiB	as init_boot_a	init_boot partition	-	CALC
+18	LUN4	free	315648	1048570	3002052608	about 2.80 GiB	-	-	-	CALC
+19	LUN0	GPT entry count check	-	-	-	21 entries in rows 1-12	-	stock LUN0 GPT: n=32 entries of 128 B (C_logs/C06_gpt.log:2); 21 <= 32, no GPT header change needed	-	RAW
+20	LUN1, LUN2, LUN3, LUN5, LUN4 firmware entries	as C_target_layout.tsv	-	-	-	-	unchanged	no Google page requires a change to these entries	frozen firmware (XBL, TZ, RPM, modem, DSP; D62, D66)	RAW (C_target_layout.tsv)

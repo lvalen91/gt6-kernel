@@ -1,0 +1,27 @@
+59:  uint32_t ramdisk_pages() const { return GetNumberOfPages(ramdisk_size()); }
+318:    if (!ValidatePublicKeyBlob(out_public_key_data, /*is_validating_gki_key=*/true)) {
+414:         runtime_info->osRelease().find("-abogki") != std::string::npos;
+420:      android::vintf::Version{5, 10}) {
+426:  if (product_first_api_level < __ANDROID_API_S__) {
+439:  if (IsAutomotiveDevice()) {
+441:        android::vintf::Version{5, 15}) {
+446:    if (product_first_api_level < __ANDROID_API_T__) {
+457:        android::vintf::Version{5, 15}) {
+471:TEST_F(GkiComplianceTest, GkiComplianceV2) {
+487:  EXPECT_EQ(4, boot_image->header_version());
+493:    EXPECT_EQ(0, boot_image->ramdisk_size())
+495:    EXPECT_EQ(0, boot_image->os_version())
+---
+105:TEST_F(GenericBootImageTest, KernelReleaseFormat) {
+116:      KernelRelease::Parse(release, true /* allow_suffix */).has_value())
+173:TEST_F(GenericBootImageTest, GenericRamdisk) {
+191:  // init_boot instead of boot
+198:    if (first_api_level >= __ANDROID_API_T__) {
+199:      boot_path = "/dev/block/by-name/init_boot" + slot_suffix;
+203:      // init_boot partition and need to include the equivalent ramdisk
+240:  // init_boot was considered a system partition since its introduction,
+243:  if (first_api_level >= 202504) {
+---
+265:  std::vector<std::string> allowed_key_names = {
+270:      "gki-oem-2024.avbpubkey",
+272:  if (!IsGoDevice()) {

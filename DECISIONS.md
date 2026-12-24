@@ -204,3 +204,13 @@ Study: work/gki_study_20261224/ (tables A, B, C; independent verification V4_ver
 | D66 order (owner, 2026-12-24) | Keep the D54 order: slot _a keeps the stock ABL until the custom ABL passes on abl_b. Before any ABL step, do a read-only check of the secure state on the bench (fastboot getvar secure and the existing EDL captures, work/fuse_study_20261224/F3_read_methods.tsv), to show if the stock SetFuse calls can run on this unit (IsSecureDevice). No write is part of this check. |
 | D66 effect | D63 is replaced for project code. D54 option C (U-Boot or abl2esp as the ABL) and any boot stage that adds fuse calls are excluded. |
 
+
+## D67 (owner, 2026-12-24): the layout from ABL up follows Google
+
+| ID | Decision |
+|---|---|
+| D67 | From the ABL up (ABL behaviour, boot images, partition map, partition sizes, file systems, encryption, A/B and OTA, kernel, userspace), the project does what Google documents as supported, wanted and used for a device that launches with Android 17 (AOSP/AAOS 26Q4). Where the official documentation and Google's reference build (AAOS 26Q4 Cuttlefish auto) agree, the project follows them 1:1. |
+| D67 exceptions | An exception is permitted only where the hardware or the frozen firmware of this radio cannot be reasoned around, reverse-engineered or replaced (for example XBL, TZ and the DSP firmware stay stock, D62, D66). Each exception is recorded with its reason and evidence. Development conveniences (for example recovery_a/b for TWRP and the 6.18 test slot) are temporary exceptions with an end condition. |
+| D67 development phase (owner, 2026-12-24) | While the ABL and the layers above it change and are tested often on the radio, development and test exceptions are expected and permitted: test slots (recovery_a/b), test images, debug and bring-up options, interim partition sizes and step-by-step migrations. Each one is temporary. The Google layout of D67 is the end state, reached step by step as a stable build of the project OS is achieved. Each development exception is listed with what it is for and when it ends. The D60 and D66 limits apply in all phases. |
+| D67 sizes | Partition sizes are generous, with headroom for later Android releases, because the UFS is large: LUN0 is 120,217,600 KiB (about 114.6 GiB, report section 1). After the Google partitions, a substantial part of LUN0 stays for userdata. |
+| D67 basis | Owner statement 2026-12-24. Documentation research: work/gki_study_20261224/G_google_layout.tsv (in progress). Reference build: ~/aosp/aaos-26q4 on macpro, target_files META/misc_info.txt and ab_partitions.txt. |

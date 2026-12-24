@@ -1,0 +1,5892 @@
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html 
+      lang="en"
+      dir="ltr">
+  <head>
+    <meta name="google-signin-client-id" content="721724668570-nbkv1cfusk7kk4eni4pjvepaus73b13t.apps.googleusercontent.com"><meta name="google-signin-scope"
+          content="profile email https://www.googleapis.com/auth/developerprofiles https://www.googleapis.com/auth/developerprofiles.award https://www.googleapis.com/auth/devprofiles.full_control.firstparty"><meta property="og:site_name" content="Android Open Source Project">
+    <meta property="og:type" content="website"><meta name="theme-color" content="#34a853"><meta charset="utf-8">
+    <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+
+    <link rel="manifest" href="/_pwa/androidsource/manifest.json"
+          crossorigin="use-credentials">
+    <link rel="preconnect" href="//www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="//fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="//www.google-analytics.com" crossorigin><link rel="stylesheet" href="//fonts.googleapis.com/css?family=Google+Sans:400,500,600,700|Google+Sans+Text:400,400italic,500,500italic,600,600italic,700,700italic|Roboto+Mono:400,500,700&display=swap">
+      <link rel="stylesheet"
+            href="//fonts.googleapis.com/css2?family=Material+Icons&family=Material+Symbols+Outlined&display=block"><link rel="stylesheet" href="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/androidsource/css/app.css">
+      
+        <link rel="stylesheet" href="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/androidsource/css/dark-theme.css" disabled>
+      <link rel="shortcut icon" href="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/androidsource/images/favicon.svg">
+    <link rel="apple-touch-icon" href="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/androidsource/images/touchicon-180.png"><link rel="canonical" href="https://source.android.com/docs/core/virtualization/architecture"><link rel="search" type="application/opensearchdescription+xml"
+            title="Android Open Source Project" href="https://source.android.com/s/opensearch.xml">
+      <link rel="alternate" hreflang="en"
+          href="https://source.android.com/docs/core/virtualization/architecture" /><link rel="alternate" hreflang="x-default" href="https://source.android.com/docs/core/virtualization/architecture" /><link rel="alternate" hreflang="ar"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=ar" /><link rel="alternate" hreflang="bn"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=bn" /><link rel="alternate" hreflang="zh-Hans"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=zh-cn" /><link rel="alternate" hreflang="zh-Hant"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=zh-tw" /><link rel="alternate" hreflang="fa"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=fa" /><link rel="alternate" hreflang="fr"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=fr" /><link rel="alternate" hreflang="de"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=de" /><link rel="alternate" hreflang="he"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=he" /><link rel="alternate" hreflang="hi"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=hi" /><link rel="alternate" hreflang="id"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=id" /><link rel="alternate" hreflang="it"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=it" /><link rel="alternate" hreflang="ja"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=ja" /><link rel="alternate" hreflang="ko"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=ko" /><link rel="alternate" hreflang="pl"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=pl" /><link rel="alternate" hreflang="pt-BR"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=pt-br" /><link rel="alternate" hreflang="ru"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=ru" /><link rel="alternate" hreflang="es-419"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=es-419" /><link rel="alternate" hreflang="th"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=th" /><link rel="alternate" hreflang="tr"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=tr" /><link rel="alternate" hreflang="vi"
+          href="https://source.android.com/docs/core/virtualization/architecture?hl=vi" /><title>AVF architecture &nbsp;|&nbsp; Android OS core topics &nbsp;|&nbsp; Android Open Source Project</title>
+
+<meta property="og:title" content="AVF architecture &nbsp;|&nbsp; Android OS core topics &nbsp;|&nbsp; Android Open Source Project"><meta property="og:url" content="https://source.android.com/docs/core/virtualization/architecture"><meta property="og:locale" content="en"><script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    
+    "headline": "AVF architecture"
+  }
+</script><script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [{
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Docs",
+      "item": "https://source.android.com/docs"
+    },{
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Core topics",
+      "item": "https://source.android.com/docs/core"
+    },{
+      "@type": "ListItem",
+      "position": 3,
+      "name": "AVF architecture",
+      "item": "https://source.android.com/docs/core/virtualization/architecture"
+    }]
+  }
+  </script>
+  
+
+  
+
+  
+
+  
+
+
+    </head>
+  <body class="color-scheme--light"
+        template="page"
+        theme="androidsource-theme"
+        type="article"
+        
+        appearance
+        
+        layout="docs"
+        
+        
+        
+        
+        
+        display-toc
+        pending>
+  
+    <devsite-progress type="indeterminate" id="app-progress"></devsite-progress>
+  
+  
+    <a href="#main-content" class="skip-link button">
+      
+      Skip to main content
+    </a>
+    <section class="devsite-wrapper">
+      <devsite-cookie-notification-bar></devsite-cookie-notification-bar>
+        <devsite-header role="banner" keep-tabs-visible>
+  
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="devsite-header--inner" data-nosnippet>
+  <div class="devsite-top-logo-row-wrapper-wrapper">
+    <div class="devsite-top-logo-row-wrapper">
+      <div class="devsite-top-logo-row">
+        <button type="button" id="devsite-hamburger-menu"
+          class="devsite-header-icon-button button-flat material-icons gc-analytics-event"
+          data-category="Site-Wide Custom Events"
+          data-label="Navigation menu button"
+          visually-hidden
+          aria-label="Open menu">
+        </button>
+        
+<div class="devsite-product-name-wrapper">
+
+  <a href="/" class="devsite-site-logo-link gc-analytics-event"
+   data-category="Site-Wide Custom Events" data-label="Site logo" track-type="globalNav"
+   track-name="androidOpenSourceProject" track-metadata-position="nav"
+   track-metadata-eventDetail="nav">
+  
+  <picture>
+    
+    <source srcset="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/androidsource/images/lockup-dark-theme.png"
+            media="(prefers-color-scheme: dark)"
+            class="devsite-dark-theme">
+    
+    <img src="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/androidsource/images/lockup.png" class="devsite-site-logo" alt="Android Open Source Project">
+  </picture>
+  
+</a>
+
+
+
+</div>
+        <div class="devsite-top-logo-row-middle">
+          <div class="devsite-header-upper-tabs">
+            
+              
+              
+  <devsite-tabs class="upper-tabs">
+
+    <nav class="devsite-tabs-wrapper" aria-label="Upper tabs">
+      
+        
+          <tab class="devsite-dropdown
+    
+    devsite-active
+    
+    ">
+  
+    <a href="https://source.android.com/docs"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://source.android.com/docs"
+    
+       track-type="nav"
+       track-metadata-position="nav - docs"
+       track-metadata-module="primary nav"
+       aria-label="Docs, selected" 
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Docs"
+         
+           track-name="docs"
+         
+       >
+    Docs
+  
+    </a>
+    
+      <button
+         aria-haspopup="menu"
+         aria-expanded="false"
+         aria-label="Dropdown menu for Docs"
+         track-type="nav"
+         track-metadata-eventdetail="https://source.android.com/docs"
+         track-metadata-position="nav - docs"
+         track-metadata-module="primary nav"
+         
+          
+            data-category="Site-Wide Custom Events"
+          
+            data-label="Tab: Docs"
+          
+            track-name="docs"
+          
+        
+         class="devsite-tabs-dropdown-toggle devsite-icon devsite-icon-arrow-drop-down"></button>
+    
+  
+  <div class="devsite-tabs-dropdown" role="menu" aria-label="submenu" hidden>
+    <div class="devsite-tabs-dropdown-content">
+      
+      
+        <div class="devsite-tabs-dropdown-column
+                    android-source-tabs-dropdown-column-small">
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>What&#39;s new?</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/whatsnew/release-notes"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/whatsnew/release-notes"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Release notes
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/whatsnew/latest-security-bulletins"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/whatsnew/latest-security-bulletins"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Latest security bulletins
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/whatsnew/latest-cdd"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/whatsnew/latest-cdd"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Latest Compatibility Definition Document (CDD)
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/whatsnew/site-updates"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/whatsnew/site-updates"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Site updates
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Getting Started</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/setup/about"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/setup/about"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      About
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/setup/start"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/setup/start"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Start
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/setup/download"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/setup/download"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Download
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/setup/build"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/setup/build"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Builds
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/setup/test"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/setup/test"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Test
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/setup/create/coding-tasks"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/setup/create/coding-tasks"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Create
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/setup/contribute"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/setup/contribute"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Contribute
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/setup/community/cofc"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/setup/community/cofc"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Community
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/setup/reference"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/setup/reference"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Tools, build, and related reference
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Security</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/security"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/security"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Overview
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/security/bulletin"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/security/bulletin"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Bulletins
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/security/features"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/security/features"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Features
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/security/test/fuzz-sanitize"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/security/test/fuzz-sanitize"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Testing
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/security/best-practices"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/security/best-practices"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="what&#39;s new?"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Best Practices
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+        </div>
+      
+        <div class="devsite-tabs-dropdown-column
+                    android-source-tabs-dropdown-column-small">
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Core Topics</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/architecture"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/architecture"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Architecture
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/audio"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/audio"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Audio
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/camera"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/camera"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Camera
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/connect"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/connect"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Connectivity
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/data"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/data"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Data
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/display"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/display"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Display
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/fonts/custom-font-fallback"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/fonts/custom-font-fallback"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Fonts
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/graphics"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/graphics"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Graphics
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/interaction"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/interaction"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Interaction
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/media"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/media"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Media
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/perf"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/perf"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Performance
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/permissions"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/permissions"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Permissions
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/power"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/power"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Power
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/runtime"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/runtime"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Runtime
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/settings"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/settings"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Settings
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/storage"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/storage"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Storage
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/tests"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/tests"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Tests
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/ota"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/ota"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Updates
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/core/virtualization"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/core/virtualization"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="core topics"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Virtualization
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+        </div>
+      
+        <div class="devsite-tabs-dropdown-column
+                    android-source-tabs-dropdown-column-small">
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Compatibility</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/compatibility/cdd"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/compatibility/cdd"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Compatibility Definition Document (CDD)
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/compatibility/cts"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/compatibility/cts"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Compatibility Test Suite (CTS)
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Android Devices</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/devices"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/devices"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Overview
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/devices/cuttlefish"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/devices/cuttlefish"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Cuttlefish
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/devices/admin"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/devices/admin"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Enterprise
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/devices/tv"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/devices/tv"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      TV
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Automotive</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/automotive"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/automotive"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Overview
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/automotive/sdv"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/automotive/sdv"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Software Defined Vehicle
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/automotive/ivi"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/automotive/ivi"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      In-vehicle Infotainment
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/docs/automotive/start/releases"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/docs/automotive/start/releases"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Release Details
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Reference</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/reference/hidl"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/reference/hidl"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      HIDL
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/reference/hal"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/reference/hal"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      HAL
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/reference/tradefed/classes"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/reference/tradefed/classes"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Trade Federation
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://source.android.com/reference/sts/classes"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://source.android.com/reference/sts/classes"
+                     track-metadata-position="nav - docs"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="compatibility"
+                     
+                     tooltip
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Security Test Suite
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+        </div>
+      
+    </div>
+  </div>
+</tab>
+        
+      
+        
+          <tab  >
+            
+    <a href="https://cs.android.com/android/platform/superproject"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://cs.android.com/android/platform/superproject"
+    
+       track-type="nav"
+       track-metadata-position="nav - android code search"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Android Code Search"
+         
+           track-name="android code search"
+         
+       >
+    Android Code Search
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+    </nav>
+
+  </devsite-tabs>
+
+            
+           </div>
+          
+<devsite-search
+    enable-signin
+    enable-search
+    enable-suggestions
+      enable-query-completion
+    
+    
+    project-name="Android OS core topics"
+    tenant-name="Android Open Source Project"
+    project-scope="/docs/core"
+    url-scoped="https://source.android.com/s/results/docs/core"
+    
+    
+    
+    >
+  <form class="devsite-search-form" action="https://source.android.com/s/results" method="GET">
+    <div class="devsite-search-container">
+      <button type="button"
+              search-open
+              class="devsite-search-button devsite-header-icon-button button-flat material-icons"
+              
+              aria-label="Open search"></button>
+      <div class="devsite-searchbox">
+        <input
+          aria-activedescendant=""
+          aria-autocomplete="list"
+          
+          aria-label="Search"
+          aria-expanded="false"
+          aria-haspopup="listbox"
+          autocomplete="off"
+          class="devsite-search-field devsite-search-query"
+          name="q"
+          
+          placeholder="Search"
+          role="combobox"
+          type="text"
+          value=""
+          >
+          <div class="devsite-search-image material-icons" aria-hidden="true">
+            
+          </div>
+          <div class="devsite-search-shortcut-icon-container" aria-hidden="true">
+            <kbd class="devsite-search-shortcut-icon">/</kbd>
+          </div>
+      </div>
+    </div>
+  </form>
+  <button type="button"
+          search-close
+          class="devsite-search-button devsite-header-icon-button button-flat material-icons"
+          
+          aria-label="Close search"></button>
+</devsite-search>
+
+        </div>
+
+        
+
+          
+
+          
+
+          
+
+          <devsite-appearance-selector></devsite-appearance-selector>
+
+          
+<devsite-language-selector>
+  <ul role="presentation">
+    
+    
+    <li role="presentation">
+      <a role="menuitem" lang="en"
+        >English</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="de"
+        >Deutsch</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="es_419"
+        >Español – América Latina</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="fr"
+        >Français</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="id"
+        >Indonesia</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="it"
+        >Italiano</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="pl"
+        >Polski</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="pt_br"
+        >Português – Brasil</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="vi"
+        >Tiếng Việt</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="tr"
+        >Türkçe</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ru"
+        >Русский</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="he"
+        >עברית</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ar"
+        >العربيّة</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="fa"
+        >فارسی</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="hi"
+        >हिंदी</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="bn"
+        >বাংলা</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="th"
+        >ภาษาไทย</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="zh_cn"
+        >中文 – 简体</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="zh_tw"
+        >中文 – 繁體</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ja"
+        >日本語</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ko"
+        >한국어</a>
+    </li>
+    
+  </ul>
+</devsite-language-selector>
+
+
+          
+
+        
+
+        
+          <devsite-user 
+                        
+                        
+                          enable-profiles
+                        
+                        
+                        id="devsite-user">
+            
+              
+              <span class="button devsite-top-button" aria-hidden="true" visually-hidden>Sign in</span>
+            
+          </devsite-user>
+        
+        
+        
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="devsite-collapsible-section
+    ">
+    <div class="devsite-header-background">
+      
+        
+          <div class="devsite-product-id-row"
+           >
+            <div class="devsite-product-description-row">
+              
+                
+                <div class="devsite-product-id">
+                  
+                  
+                  
+                    <ul class="devsite-breadcrumb-list"
+  
+    aria-label="Lower header breadcrumb">
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+    
+    
+      
+        
+  <a href="https://source.android.com/docs"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Lower Header"
+      
+        data-value="1"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="1"
+      
+        track-metadata-eventdetail="Documentation"
+      
+    >
+    
+          Docs
+        
+  </a>
+  
+      
+    
+  </li>
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+      
+      <div class="devsite-breadcrumb-guillemet material-icons" aria-hidden="true"></div>
+    
+    
+    
+      
+        
+  <a href="https://source.android.com/docs/core"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Lower Header"
+      
+        data-value="2"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="2"
+      
+        track-metadata-eventdetail="Android OS core topics"
+      
+    >
+    
+          Core topics
+        
+  </a>
+  
+      
+    
+  </li>
+  
+</ul>
+                </div>
+                
+              
+              
+            </div>
+            
+          </div>
+          
+        
+      
+      
+        <div class="devsite-doc-set-nav-row">
+          
+          
+            
+            
+  <devsite-tabs class="lower-tabs">
+
+    <nav class="devsite-tabs-wrapper" aria-label="Lower tabs">
+      
+        
+          <tab  >
+            
+    <a href="https://source.android.com/docs/core"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://source.android.com/docs/core"
+    
+       track-type="nav"
+       track-metadata-position="nav - overview"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Overview"
+         
+           track-name="overview"
+         
+       >
+    Overview
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  >
+            
+    <a href="https://source.android.com/docs/core/architecture"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://source.android.com/docs/core/architecture"
+    
+       track-type="nav"
+       track-metadata-position="nav - architecture and platform"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Architecture and Platform"
+         
+           track-name="architecture and platform"
+         
+       >
+    Architecture and Platform
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  >
+            
+    <a href="https://source.android.com/docs/core/connect"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://source.android.com/docs/core/connect"
+    
+       track-type="nav"
+       track-metadata-position="nav - connectivity and input"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Connectivity and Input"
+         
+           track-name="connectivity and input"
+         
+       >
+    Connectivity and Input
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  >
+            
+    <a href="https://source.android.com/docs/core/audio"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://source.android.com/docs/core/audio"
+    
+       track-type="nav"
+       track-metadata-position="nav - media and display"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Media and Display"
+         
+           track-name="media and display"
+         
+       >
+    Media and Display
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  >
+            
+    <a href="https://source.android.com/docs/core/perf"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://source.android.com/docs/core/perf"
+    
+       track-type="nav"
+       track-metadata-position="nav - system health and updates"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: System health and Updates"
+         
+           track-name="system health and updates"
+         
+       >
+    System health and Updates
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  >
+            
+    <a href="https://source.android.com/docs/core/tests"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://source.android.com/docs/core/tests"
+    
+       track-type="nav"
+       track-metadata-position="nav - testing"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Testing"
+         
+           track-name="testing"
+         
+       >
+    Testing
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  class="devsite-active">
+            
+    <a href="https://source.android.com/docs/core/data"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://source.android.com/docs/core/data"
+    
+       track-type="nav"
+       track-metadata-position="nav - data storage and access"
+       track-metadata-module="primary nav"
+       aria-label="Data storage and access, selected" 
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Data storage and access"
+         
+           track-name="data storage and access"
+         
+       >
+    Data storage and access
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+    </nav>
+
+  </devsite-tabs>
+
+          
+          
+        </div>
+      
+    </div>
+  </div>
+
+</div>
+
+
+
+  
+
+  
+</devsite-header>
+        <devsite-book-nav scrollbars >
+          
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="devsite-book-nav-filter"
+     >
+  <span class="filter-list-icon material-icons" aria-hidden="true"></span>
+  <input type="text"
+         placeholder="Filter"
+         
+         aria-label="Type to filter"
+         role="searchbox">
+  
+  <span class="filter-clear-button hidden"
+        data-title="Clear filter"
+        aria-label="Clear filter"
+        role="button"
+        tabindex="0"></span>
+</div>
+
+<nav class="devsite-book-nav devsite-nav nocontent"
+     aria-label="Side menu">
+  <div class="devsite-mobile-header" data-nosnippet>
+    <button type="button"
+            id="devsite-close-nav"
+            class="devsite-header-icon-button button-flat material-icons gc-analytics-event"
+            data-category="Site-Wide Custom Events"
+            data-label="Close navigation"
+            aria-label="Close navigation">
+    </button>
+    <div class="devsite-product-name-wrapper">
+
+  <a href="/" class="devsite-site-logo-link gc-analytics-event"
+   data-category="Site-Wide Custom Events" data-label="Site logo" track-type="globalNav"
+   track-name="androidOpenSourceProject" track-metadata-position="nav"
+   track-metadata-eventDetail="nav">
+  
+  <picture>
+    
+    <source srcset="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/androidsource/images/lockup-dark-theme.png"
+            media="(prefers-color-scheme: dark)"
+            class="devsite-dark-theme">
+    
+    <img src="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/androidsource/images/lockup.png" class="devsite-site-logo" alt="Android Open Source Project">
+  </picture>
+  
+</a>
+
+
+</div>
+  </div>
+
+  <div class="devsite-book-nav-wrapper" data-nosnippet>
+    <div class="devsite-mobile-nav-top">
+      
+        <ul class="devsite-nav-list">
+          
+            <li class="devsite-nav-item">
+              
+  
+  <a href="/docs"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              devsite-nav-active"
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Docs"
+      
+        track-name="docs"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Docs"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Docs
+   </span>
+    
+  
+  </a>
+  
+
+  
+    <ul class="devsite-nav-responsive-tabs devsite-nav-has-menu
+               ">
+      
+<li class="devsite-nav-item">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Docs"
+      
+        track-name="docs"
+      
+    >
+  
+    <span class="devsite-nav-text" tooltip menu="Docs">
+      More
+   </span>
+    
+    <span class="devsite-nav-icon material-icons" data-icon="forward"
+          menu="Docs">
+    </span>
+    
+  
+  </span>
+  
+
+</li>
+
+    </ul>
+  
+              
+                <ul class="devsite-nav-responsive-tabs">
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/docs/core"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Overview"
+      
+        track-name="overview"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Overview"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Overview
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/docs/core/architecture"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Architecture and Platform"
+      
+        track-name="architecture and platform"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Architecture and Platform"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Architecture and Platform
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/docs/core/connect"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Connectivity and Input"
+      
+        track-name="connectivity and input"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Connectivity and Input"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Connectivity and Input
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/docs/core/audio"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Media and Display"
+      
+        track-name="media and display"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Media and Display"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Media and Display
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/docs/core/perf"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: System health and Updates"
+      
+        track-name="system health and updates"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: System health and Updates"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      System health and Updates
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/docs/core/tests"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Testing"
+      
+        track-name="testing"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Testing"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Testing
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/docs/core/data"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              devsite-nav-active"
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Data storage and access"
+      
+        track-name="data storage and access"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Data storage and access"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip menu="_book">
+      Data storage and access
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li class="devsite-nav-item">
+              
+  
+  <a href="https://cs.android.com/android/platform/superproject"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Android Code Search"
+      
+        track-name="android code search"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Android Code Search"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Android Code Search
+   </span>
+    
+  
+  </a>
+  
+
+  
+              
+            </li>
+          
+          
+          
+        </ul>
+      
+    </div>
+    
+      <div class="devsite-mobile-nav-bottom">
+        
+          
+          <ul class="devsite-nav-list" menu="_book">
+            <li class="devsite-nav-item
+           devsite-nav-expandable
+           devsite-nav-accordion"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Data</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/docs/core/data"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Overview</span></a></li><li class="devsite-nav-item"><a href="/docs/core/data/tags-explained"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Data usage tags explained</span></a></li><li class="devsite-nav-item"><a href="/docs/core/data/data-saver"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Data Saver mode</span></a></li><li class="devsite-nav-item"><a href="/docs/core/data/ebpf-traffic-monitor"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>eBPF traffic monitoring</span></a></li><li class="devsite-nav-item"><a href="/docs/core/data/excluding-network-types"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Exclude network types from usage data</span></a></li><li class="devsite-nav-item"><a href="/docs/core/data/iface-overview"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Network interface statistics overview</span></a></li><li class="devsite-nav-item"><a href="/docs/core/data/tethering-data"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Tethering data</span></a></li><li class="devsite-nav-item"><a href="/docs/core/data/tethering-offload"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Tethering hardware offload</span></a></li><li class="devsite-nav-item"><a href="/docs/core/data/usage-cycle-resets-dates"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Usage cycle reset dates</span></a></li><li class="devsite-nav-item"><a href="/docs/core/data/kernel-overview"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Kernel overview</span></a></li><li class="devsite-nav-item"><a href="/docs/core/data/kernel-changes"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Kernel changes</span></a></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable
+           devsite-nav-accordion"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Permissions</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/docs/core/permissions"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Overview</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/ambient"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Ambient capabilities</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/background-location-access"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Background location access reminder</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/contacts-affinities"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Contacts provider and affinities</span></a></li><li class="devsite-nav-item
+           devsite-nav-new"><a href="/docs/core/permissions/contacts-picker"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Contact Picker</span><span class="devsite-nav-icon material-icons"
+        data-icon="new"
+        data-title="New!"
+        aria-hidden="true"></span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/filesystem"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Discretionary access control</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/immutable-device-ids"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Immutable device IDs</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/namespaces_libraries"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Namespaces for native libraries</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/perms-allowlist"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Privileged permission allowlist</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/preinstalled-packages"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Preinstalled system packages</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/platform-signed-shared-uid-allowlist"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Platform-signed shared UID allowlist</span></a></li><li class="devsite-nav-item
+           devsite-nav-new"><a href="/docs/core/permissions/privacy-indicators"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Privacy indicators</span><span class="devsite-nav-icon material-icons"
+        data-icon="new"
+        data-title="New!"
+        aria-hidden="true"></span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/restrict-opportunistic-locations"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Restrict opportunistic locations</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/restricted-screen-reading"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Restricted screen reading</span></a></li><li class="devsite-nav-item
+           devsite-nav-new"><a href="/docs/core/permissions/android-roles"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Android roles</span><span class="devsite-nav-icon material-icons"
+        data-icon="new"
+        data-title="New!"
+        aria-hidden="true"></span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/runtime_perms"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Runtime permissions</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/signature-permission-allowlist"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Signature permission allowlist</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/tristate-perms"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Tristate location permissions</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/usb-hal"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Implement USB HAL</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/app-streaming"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Companion app streaming</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/fsi-limits"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Full-screen intent limits</span></a></li><li class="devsite-nav-item"><a href="/docs/core/permissions/capture-content"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Capture Content for Notes</span></a></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable
+           devsite-nav-accordion"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Storage</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/docs/core/storage"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Overview</span></a></li><li class="devsite-nav-item"><a href="/docs/core/storage/traditional"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Traditional storage</span></a></li><li class="devsite-nav-item"><a href="/docs/core/storage/adoptable"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Adoptable storage</span></a></li><li class="devsite-nav-item"><a href="/docs/core/storage/scoped"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Scoped storage</span></a></li><li class="devsite-nav-item"><a href="/docs/core/storage/fuse-passthrough"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>FUSE passthrough</span></a></li><li class="devsite-nav-item"><a href="/docs/core/storage/config"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Device configuration</span></a></li><li class="devsite-nav-item"><a href="/docs/core/storage/config-example"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Configuration examples</span></a></li><li class="devsite-nav-item"><a href="/docs/core/storage/faster-stats"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Faster statistics</span></a></li><li class="devsite-nav-item"><a href="/docs/core/storage/sdcardfs-deprecate"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>SDCardFS deprecation</span></a></li></ul></div></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable
+           devsite-nav-accordion"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Virtualization</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/docs/core/virtualization"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Overview</span></a></li><li class="devsite-nav-item"><a href="/docs/core/virtualization/whyavf"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Why AVF</span></a></li><li class="devsite-nav-item"><a href="/docs/core/virtualization/tryavf"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Try AVF</span></a></li><li class="devsite-nav-item"><a href="/docs/core/virtualization/writeavfapp"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Write an AVF app</span></a></li><li class="devsite-nav-item"><a href="/docs/core/virtualization/architecture"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>AVF Architecture</span></a></li><li class="devsite-nav-item"><a href="/docs/core/virtualization/microdroid"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Microdroid</span></a></li><li class="devsite-nav-item"><a href="/docs/core/virtualization/virtualization-service"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>VirtualizationService</span></a></li><li class="devsite-nav-item"><a href="/docs/core/virtualization/security"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Security</span></a></li><li class="devsite-nav-item"><a href="/docs/core/virtualization/pkvm-modules"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Implement a pKVM vendor module</span></a></li><li class="devsite-nav-item"><a href="/docs/core/virtualization/usecases"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Use cases</span></a></li></ul></div></li>
+          </ul>
+        
+        
+          
+    
+      
+      <ul class="devsite-nav-list" menu="Docs"
+          aria-label="Side menu" hidden>
+        
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      What&#39;s new?
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/whatsnew/release-notes"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Release notes"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Release notes
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/whatsnew/latest-security-bulletins"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Latest security bulletins"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Latest security bulletins
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/whatsnew/latest-cdd"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Latest Compatibility Definition Document (CDD)"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Latest Compatibility Definition Document (CDD)
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/whatsnew/site-updates"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Site updates"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Site updates
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Getting Started
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/setup/about"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: About"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      About
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/setup/start"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Start"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Start
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/setup/download"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Download"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Download
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/setup/build"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Builds"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Builds
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/setup/test"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Test"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Test
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/setup/create/coding-tasks"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Create"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Create
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/setup/contribute"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Contribute"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Contribute
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/setup/community/cofc"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Community"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Community
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/setup/reference"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Tools, build, and related reference"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Tools, build, and related reference
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Security
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/security"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Overview"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Overview
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/security/bulletin"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Bulletins"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Bulletins
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/security/features"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Features"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Features
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/security/test/fuzz-sanitize"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Testing"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Testing
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/security/best-practices"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Best Practices"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Best Practices
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+        
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Core Topics
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/architecture"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Architecture"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Architecture
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/audio"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Audio"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Audio
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/camera"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Camera"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Camera
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/connect"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Connectivity"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Connectivity
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/data"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Data"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Data
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/display"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Display"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Display
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/fonts/custom-font-fallback"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Fonts"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Fonts
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/graphics"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Graphics"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Graphics
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/interaction"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Interaction"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Interaction
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/media"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Media"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Media
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/perf"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Performance"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Performance
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/permissions"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Permissions"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Permissions
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/power"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Power"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Power
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/runtime"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Runtime"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Runtime
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/settings"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Settings"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Settings
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/storage"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Storage"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Storage
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/tests"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Tests"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Tests
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/ota"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Updates"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Updates
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/core/virtualization"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Virtualization"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Virtualization
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+        
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Compatibility
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/compatibility/cdd"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Compatibility Definition Document (CDD)"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Compatibility Definition Document (CDD)
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/compatibility/cts"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Compatibility Test Suite (CTS)"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Compatibility Test Suite (CTS)
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Android Devices
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/devices"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Overview"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Overview
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/devices/cuttlefish"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Cuttlefish"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Cuttlefish
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/devices/admin"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Enterprise"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Enterprise
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/devices/tv"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: TV"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      TV
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Automotive
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/automotive"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Overview"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Overview
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/automotive/sdv"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Software Defined Vehicle"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Software Defined Vehicle
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/automotive/ivi"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: In-vehicle Infotainment"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      In-vehicle Infotainment
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/docs/automotive/start/releases"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Release Details"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Release Details
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Reference
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/reference/hidl"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: HIDL"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      HIDL
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/reference/hal"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: HAL"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      HAL
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/reference/tradefed/classes"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Trade Federation"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Trade Federation
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/reference/sts/classes"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Security Test Suite"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Security Test Suite
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+        
+      </ul>
+    
+  
+    
+  
+        
+        
+          
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+        
+      </div>
+    
+  </div>
+</nav>
+          
+        </devsite-book-nav>
+      
+      <section id="gc-wrapper">
+        <main role="main" id="main-content" class="devsite-main-content"
+            
+              has-book-nav
+              has-sidebar
+            >
+          <div class="devsite-sidebar">
+            <div class="devsite-sidebar-content" data-nosnippet>
+                
+                <devsite-toc class="devsite-nav"
+                            role="navigation"
+                            aria-label="On this page"
+                            depth="2"
+                            scrollbars
+                  ></devsite-toc>
+                <devsite-recommendations-sidebar class="nocontent devsite-nav">
+                </devsite-recommendations-sidebar>
+            </div>
+          </div>
+          <devsite-content>
+            
+              
+
+
+
+
+
+
+
+
+
+
+<article class="devsite-article">
+  
+  
+  
+    <div class="devsite-banner devsite-banner-announcement nocontent" data-nosnippet
+      
+        
+    background="light-green"
+  
+      >
+      <div class="devsite-banner-message">
+        <div class="devsite-banner-message-text">
+          <p>Effective in 2026, to align with our trunk stable development model and ensure platform stability for the ecosystem, we will publish source code to AOSP in Q2 and Q4. For building and contributing to AOSP, use <code translate="no" dir="ltr">android-latest-release</code>. The <code translate="no" dir="ltr">android-latest-release</code> manifest branch will always reference the most recent release pushed to AOSP. For more information, see <a href="/docs/whatsnew/site-updates#aosp-changes">Changes to AOSP</a>.</p>
+        </div>
+      </div>
+    </div>
+  
+  
+  
+
+  <div class="devsite-article-meta nocontent" role="navigation" data-nosnippet>
+    
+    
+    <ul class="devsite-breadcrumb-list"
+  
+    aria-label="Breadcrumb">
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+    
+    
+      
+        
+  <a href="https://source.android.com/"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Breadcrumbs"
+      
+        data-value="1"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="1"
+      
+        track-metadata-eventdetail="Android Open Source Project"
+      
+    >
+    
+          AOSP
+        
+  </a>
+  
+      
+    
+  </li>
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+      
+      <div class="devsite-breadcrumb-guillemet material-icons" aria-hidden="true"></div>
+    
+    
+    
+      
+        
+  <a href="https://source.android.com/docs"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Breadcrumbs"
+      
+        data-value="2"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="2"
+      
+        track-metadata-eventdetail="Documentation"
+      
+    >
+    
+          Docs
+        
+  </a>
+  
+      
+    
+  </li>
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+      
+      <div class="devsite-breadcrumb-guillemet material-icons" aria-hidden="true"></div>
+    
+    
+    
+      
+        
+  <a href="https://source.android.com/docs/core"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Breadcrumbs"
+      
+        data-value="3"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="3"
+      
+        track-metadata-eventdetail="Android OS core topics"
+      
+    >
+    
+          Core topics
+        
+  </a>
+  
+      
+    
+  </li>
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+      
+      <div class="devsite-breadcrumb-guillemet material-icons" aria-hidden="true"></div>
+    
+    
+    
+      
+        
+  <a href="https://source.android.com/docs/core/data"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Breadcrumbs"
+      
+        data-value="4"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="4"
+      
+        track-metadata-eventdetail=""
+      
+    >
+    
+          Data storage and access
+        
+  </a>
+  
+      
+    
+  </li>
+  
+</ul>
+    
+      
+    <devsite-thumb-rating position="header">
+    </devsite-thumb-rating>
+  
+    
+  </div>
+  
+    <h1 class="devsite-page-title" tabindex="-1">
+      AVF architecture<span data-nosnippet>
+    <devsite-actions hidden><devsite-feature-tooltip
+      ack-key="AckCollectionsBookmarkTooltipDismiss"
+      analytics-category="Site-Wide Custom Events"
+      analytics-action-show="Callout Profile displayed"
+      analytics-action-close="Callout Profile dismissed"
+      analytics-label="Create Collection Callout"
+      class="devsite-page-bookmark-tooltip nocontent"
+      dismiss-button="true"
+      id="devsite-collections-dropdown"
+      
+      dismiss-button-text="Dismiss"
+
+      
+      close-button-text="Got it">
+
+    
+    
+      <devsite-bookmark></devsite-bookmark>
+    
+
+    <span slot="popout-heading" data-nosnippet>
+      
+      Stay organized with collections
+    </span>
+    <span slot="popout-contents" data-nosnippet>
+      
+      Save and categorize content based on your preferences.
+    </span>
+  </devsite-feature-tooltip></devsite-actions>
+  </span>
+  
+      
+    </h1>
+  <div class="devsite-page-title-meta"><devsite-view-release-notes></devsite-view-release-notes></div>
+  
+
+  <devsite-toc class="devsite-nav"
+    depth="2"
+    devsite-toc-embedded
+    >
+  </devsite-toc>
+  
+    
+  <div class="devsite-article-body clearfix
+  ">
+
+  
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--
+  Copyright 2022 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+
+
+<p>Android provides a reference implementation of all the components needed to
+implement the Android Virtualization Framework. Currently this implementation
+is limited to ARM64. This page explains the framework architecture.</p>
+<aside class="note"><strong>Note:</strong><span> AVF is supported for testing purposes on x86_64 (non-protected virtual
+machines).</span></aside>
+<h2 id="background" data-text="Background" tabindex="-1">Background</h2>
+
+<p>The Arm architecture allows up to four exception levels, with exception level 0
+(EL0) being the least privileged, and exception level 3 (EL3) the most. The
+largest portion of the Android codebase (all userspace components) runs
+at EL0. The rest of what is commonly called &quot;Android&quot; is the Linux kernel, which
+runs at EL1.</p>
+
+<p>The EL2 layer allows the introduction of a hypervisor that enables isolating
+memory and devices into individual pVMs at EL1/EL0, with strong confidentiality
+and integrity guarantees.</p>
+
+<h2 id="hypervisor" data-text="Hypervisor" tabindex="-1">Hypervisor</h2>
+
+<p>The <em>protected kernel-based virtual machine (pKVM)</em> is built upon the
+<a href="https://www.linux-kvm.org/page/Main_Page">Linux KVM hypervisor</a>,
+which has been extended with the ability to restrict access to the payloads
+running in guest virtual machines marked ‘protected’ at the time of creation.</p>
+
+<p>KVM/arm64 supports different execution modes depending on the availability of
+certain CPU features, namely, the Virtualization Host Extensions (VHE) (ARMv8.1
+and later). In one of those modes, commonly known as the non-VHE mode, the
+hypervisor code is split out of the kernel image during boot and installed at
+EL2, whereas the kernel itself runs at EL1. Although part of the
+Linux codebase, the EL2 component of KVM is a small component in charge of
+the switch between multiple EL1s. The hypervisor component is compiled with
+Linux, but resides in a separate, dedicated memory section of the <code translate="no" dir="ltr">vmlinux</code>
+image. pKVM leverages this design by extending the hypervisor code with new
+features allowing it to put restrictions on the Android host kernel and user
+space, and limiting host access to guest memory and the hypervisor.</p>
+
+<h3 id="pkm-vendor-modules" data-text="pKVM vendor modules" tabindex="-1">pKVM vendor modules</h3>
+
+<p>A <em>pKVM vendor module</em> is a hardware-specific module containing device-specific
+functionality, such as input-output memory management unit (IOMMU) drivers.
+These modules let you port security features requiring exception level 2 (EL2) access to pKVM.</p>
+
+<p>To learn how to implement and load a pKVM vendor module, refer to
+<a href="/docs/core/virtualization/pkvm-modules">Implement a pKVM vendor module</a>.</p>
+
+<h3 id="boot-procedure" data-text="Boot procedure" tabindex="-1">Boot procedure</h3>
+
+<p>The following figure depicts the pKVM boot procedure:</p>
+
+<p><img src="/static/docs/core/virtualization/images/pkvm_boot_procedure.png" class="android-image-dark-theme-background"
+     alt="pKVM boot procedure">
+<figcaption><strong>Figure 1.</strong> pKVM boot procedure</figcaption></p>
+
+<ol>
+<li><strong>Initialization:</strong> The bootloader enters the generic kernel at EL2. Trusted
+kernel code at both EL2 and EL1 then initializes pKVM and its modules. During
+this phase, EL1 is trusted by EL2 so no untrusted code is executed.</li>
+<li><strong>Deprivilege Kernel:</strong> The generic kernel detects that it&#39;s running at EL2
+and deprivileges itself to EL1. pKVM and its modules continue to run at EL2.</li>
+<li><strong>Runtime</strong>: The generic kernel proceeds to boot normally, loading all
+necessary device drivers until reaching user space. At this point, pKVM is in
+place and handles the stage-2 page tables.</li>
+</ol>
+
+<p>The boot procedure trusts the bootloader to verify and maintain the integrity of
+the kernel image for the initialization phase. After the kernel is deprivileged,
+it&#39;s no longer considered trusted by the hypervisor, which is then responsible
+for protecting itself even if the kernel is compromised.</p>
+
+<p>Having the Android kernel and the hypervisor in the same binary image allows
+for a very tightly coupled communication interface between them. This tight
+coupling guarantees atomic updates of the two components, which avoids the need
+to keep the interface between them stable, and offers a great deal of
+flexibility without compromising long-term maintainability. The tight coupling
+also allows performance optimizations when both components can cooperate
+without impacting the security guarantees provided by the hypervisor.</p>
+
+<p>Moreover, the adoption of GKI in the Android ecosystem automatically allows
+the pKVM hypervisor to be deployed to Android devices in the same binary as
+the kernel.</p>
+
+<h3 id="cpu-memory-access-protection" data-text="CPU memory access protection" tabindex="-1">CPU memory access protection</h3>
+
+<p>The Arm architecture specifies a memory management unit (MMU) split in two
+independent stages, both of which can be used to implement address translation
+and access control to different parts of memory. The stage 1 MMU is controlled
+by EL1 and allows a first level of address translation. The stage 1 MMU is
+used by Linux to manage the virtual address space provided to each userspace
+process and to its own virtual address space.</p>
+
+<p>The stage 2 MMU is controlled by EL2 and enables the application of a second
+address translation on the output address of the stage 1 MMU, resulting in a
+physical address (PA). The stage 2 translation can be used by hypervisors to
+control and translate memory accesses from all guest VMs. As shown in figure 2,
+when both stages of translation are enabled, the output address of the
+stage 1 is called an intermediate physical address (IPA)
+Note: The virtual address (VA) is translated into an IPA and then to a PA.</p>
+
+<p><img src="/static/docs/core/virtualization/images/cpu_memory_access_protection.png" class="android-image-dark-theme-background"
+     alt="CPU memory access protection">
+<figcaption><strong>Figure 2.</strong> CPU memory access protection</figcaption></p>
+
+<p>Historically, KVM runs with stage 2 translation enabled while running guests
+and with stage 2 disabled while running the host Linux kernel. This
+architecture allows memory accesses from the host stage 1 MMU to pass through
+the stage 2 MMU, hence allowing unrestricted access from the host to guest
+memory pages. On the other hand, pKVM enables stage 2 protection even in host
+context, and puts the hypervisor in charge of protecting guest memory pages
+instead of the host.</p>
+
+<p>KVM makes full use of address translation at stage 2 to implement complex
+IPA/PA mappings for guests, which creates the illusion of contiguous memory for
+guests despite physical fragmentation. However, the usage of the stage 2 MMU for
+the host is restricted to access control only. The host stage 2 is
+identity-mapped, ensuring that contiguous memory in the host IPA space
+is contiguous in the PA space. This architecture allows the use of large
+mappings in the page table and consequently reduces pressure on the translation
+lookaside buffer (TLB). Because an identity mapping can be indexed by PA, the
+host stage 2 is also used to track page ownership directly in the page table.</p>
+
+<h3 id="dma-protection" data-text="Direct memory access (DMA) protection" tabindex="-1">Direct memory access (DMA) protection</h3>
+
+<p>As described previously, unmapping guest pages from the Linux host in the CPU
+page tables is a necessary but insufficient step for protecting guest
+memory. pKVM also needs to protect against memory accesses made by
+DMA-capable devices under the host kernel’s control, and the possibility of a
+DMA attack initiated by a malicious host. To prevent such a device from
+accessing guest memory, pKVM requires input-output memory management unit
+(IOMMU) hardware for every DMA-capable device in the system, as shown in figure
+3.</p>
+
+<p><img src="/static/docs/core/virtualization/images/dma_memory_access_protection.png" class="android-image-dark-theme-background"
+     alt="Dma memory access protection">
+<figcaption><strong>Figure 3.</strong> DMA memory access protection</figcaption></p>
+
+<p>At a minimum, IOMMU hardware provides the means of granting and revoking
+read/write access for a device to physical memory at page granularity.
+However, this IOMMU hardware limits the use of devices in pVMs as they assume an
+identity-mapped stage 2.</p>
+
+<p>To ensure isolation between virtual machines, memory transactions generated on
+behalf of different entities must be distinguishable by the IOMMU so that the
+appropriate set of page tables can be used for the translation.</p>
+
+<p>In addition, reducing the amount of SoC-specific code at EL2 is a key strategy
+to reduce the overall trusted computing base (TCB) of pKVM and runs counter to
+the inclusion of IOMMU drivers in the hypervisor. To mitigate this issue, the
+host at EL1 is responsible for auxiliary IOMMU management tasks, such as power
+management, initialization and, where appropriate, interrupt handling.</p>
+
+<p>However, putting the host in control of the device state places additional
+requirements on the programming interface of the IOMMU hardware to ensure that
+permission checks can&#39;t be bypassed by other means, for example, following
+a device reset.</p>
+
+<p>A standard and well supported IOMMU for Arm devices that makes both isolation
+and direct assignment possible is the Arm System Memory Management Unit (SMMU)
+architecture. This architecture is the recommended reference solution.</p>
+
+<h3 id="memory-ownership" data-text="Memory ownership" tabindex="-1">Memory ownership</h3>
+
+<p>At boot time, all non-hypervisor memory is assumed to be owned by the host, and
+is tracked as such by the hypervisor. When a pVM is spawned, the host donates
+memory pages to allow it to boot and the hypervisor transitions the ownership
+of those pages from the host to the pVM. Thus, the hypervisor puts
+access-control restrictions in place in the host’s stage 2 page table to prevent
+it from accessing the pages again, providing confidentiality to the guest.</p>
+
+<p>Communication between the host and guests is made possible by controlled memory
+sharing between them. Guests are allowed to share some of their pages back with
+the host using a hypercall, which instructs the hypervisor to remap
+those pages in the host stage 2 page table. Similarly, the host’s communication
+with TrustZone is made possible by memory sharing and/or lending operations,
+all of which are closely monitored and controlled by pKVM using the
+<a href="https://developer.arm.com/documentation/den0077/latest">Firmware Framework for Arm (FF-A) specification</a>.</p>
+
+<p>Since a pVM&#39;s memory requirements can change over time, a hypercall is
+provided which allows ownership of specified pages belonging to the caller
+to be relinquished back to the host. In practice this hypercall is used
+with the virtio balloon protocol to allow the VMM to request memory
+back from the pVM, and for the pVM to notify the VMM of relinquished pages,
+in a controlled manner.</p>
+
+<p>The hypervisor is responsible for tracking ownership of all memory pages in
+the system and whether they&#39;re being shared or lent to other entities. Most of
+this state tracking is done using metadata attached to the host and guests’
+stage 2 page tables, using reserved bits in the page table entries (PTEs) which,
+as their name suggests, are reserved for software use.</p>
+
+<p>The host must ensure that it doesn’t attempt to access pages that have been
+made inaccessible by the hypervisor. An illegal host access causes a synchronous
+exception to be injected into the host by the hypervisor, which can either
+result in the responsible userspace task receiving a SEGV signal, or the host
+kernel crashing. To prevent accidental accesses, pages donated to guests are
+made ineligible for swapping or merging by the host kernel.</p>
+
+<h3 id="interrupt-handling-timers" data-text="Interrupt handling and timers" tabindex="-1">Interrupt handling and timers</h3>
+
+<p>Interrupts are an essential part of the way a guest interacts with devices
+and for communication between CPUs, where interprocessor interrupts (IPIs) are
+the main communication mechanism. The KVM model is to delegate all the virtual
+interrupt management to the host in EL1, which for that purpose behaves as an
+untrusted part of the hypervisor.</p>
+
+<p>pKVM offers a full Generic Interrupt Controller version 3 (GICv3) emulation
+based on the existing KVM code. Timer and IPIs are
+handled as part of this untrusted emulation code.</p>
+
+<h3 id="gicv3-support" data-text="GICv3 support" tabindex="-1">GICv3 support</h3>
+
+<p>The interface between EL1 and EL2 must ensure that the full interrupt state is
+visible to the EL1 host, including copies of the hypervisor registers related
+to interrupts. This visibility is typically accomplished using shared
+memory regions, one per virtual CPU (vCPU).</p>
+
+<p>The system register runtime support code can be simplified to support only
+the Software Generated Interrupt Register (SGIR) and Deactivate Interrupt
+Register (DIR) register trapping. The architecture mandates that these
+registers always trap to EL2, while the other traps have so far only been
+useful to mitigate errata. Everything else is being handled in hardware.</p>
+
+<p>On the MMIO side, everything is emulated at EL1, reusing all the current
+infrastructure in KVM. Finally,
+<a href="https://developer.arm.com/documentation/ddi0406/b/System-Level-Architecture/The-System-Level-Programmers--Model/Exceptions/Wait-For-Interrupt?lang=en">Wait for Interrupt (WFI)</a> is always relayed to
+EL1, because this is one of the basic scheduling primitives KVM uses.</p>
+
+<h3 id="timer-support" data-text="Timer support" tabindex="-1">Timer support</h3>
+
+<p>The comparator value for the virtual timer must be exposed to EL1 on each
+trapping WFI so that EL1 can inject timer interrupts while the vCPU is blocked.
+The physical timer is entirely emulated, and all traps relayed to EL1.</p>
+
+<h3 id="mmio-handling" data-text="MMIO handling" tabindex="-1">MMIO handling</h3>
+
+<p>To communicate with the virtual machine monitor (VMM) and perform GIC emulation,
+MMIO traps must be relayed back to the host in EL1 for further triaging. pKVM
+requires the following:</p>
+
+<ul>
+<li>IPA and size of the access</li>
+<li>Data in case of a write</li>
+<li>Endianness of the CPU at the point of trapping</li>
+</ul>
+
+<p>Additionally, traps with a general purpose register (GPR) as a
+source/destination are relayed using an abstract transfer pseudo-register.</p>
+
+<h2 id="guest-interfaces" data-text="Guest interfaces" tabindex="-1">Guest interfaces</h2>
+
+<p>A guest can communicate with a protected guest using a combination of hypercalls
+and memory access to trapped regions. Hypercalls are exposed according to the
+<a href="https://developer.arm.com/Architectures/Secure%20Monitor%20Calling%20Convention#:%7E:text=This%20Secure%20Monitor%20Call%20Calling,Monitor%20code%2C%20running%20in%20EL3.">SMCCC standard</a>, with a range reserved for a
+vendor allocation by KVM. The following hypercalls are of particular
+importance to pKVM guests.</p>
+
+<h3 id="generic-hypercalls" data-text="Generic hypercalls" tabindex="-1">Generic hypercalls</h3>
+
+<ul>
+<li>PSCI provides a standard mechanism for the guest to control the lifecycle of
+its vCPUs including onlining, offlining, and system shutdown.</li>
+<li>TRNG provides a standard mechanism for the guest to request entropy from the
+pKVM which relays the call to EL3. This mechanism is particularly useful
+where the host can&#39;t be trusted to virtualize a hardware random number
+generator (RNG).</li>
+</ul>
+
+<h3 id="pkvm-hypercalls" data-text="pKVM hypercalls" tabindex="-1">pKVM hypercalls</h3>
+
+<ul>
+<li>Memory sharing with the host. All guest memory is initially inaccessible to
+the host, but host access is necessary for shared-memory communication and
+for paravirtualized devices that rely on shared buffers. Hypercalls for
+sharing and unsharing pages with the host allow the guest to decide exactly
+what parts of memory are made accessible to the rest of Android without
+the need for a handshake.</li>
+<li>Memory relinquishment to the host. All guest memory usually belongs to
+the guest until it is destroyed. This state can be inadequate for long-lived
+VMs with memory requirements which vary over time. The <code translate="no" dir="ltr">relinquish</code>
+hypercall allows a guest to explicitly transfer ownership of pages back to
+the host without requiring guest termination.</li>
+<li>Memory access trapping to the host. Traditionally, if a KVM guest accesses
+an address that doesn&#39;t correspond to a valid memory region, then the vCPU
+thread exits to the host and the access is typically used for MMIO and
+emulated by the VMM in user space. To facilitate this handling,
+pKVM is required to advertise details about the faulting
+instruction such as its address, register parameters and potentially their
+contents back to the host, which could unintentionally expose sensitive data
+from a protected guest if the trap was not anticipated. pKVM solves this
+problem by treating these faults as fatal unless the guest has previously
+issued a hypercall to identify the faulting IPA range as one for which
+accesses are permitted to trap back to the host. This solution is referred
+to as the <em>MMIO guard</em>.</li>
+</ul>
+
+<h3 id="virtio" data-text="Virtual I/O device (virtio)" tabindex="-1">Virtual I/O device (virtio)</h3>
+
+<p>Virtio is a popular, portable, and mature standard for implementing and
+interacting with paravirtualized devices. The majority of devices exposed to
+protected guests are implemented using virtio. Virtio also underpins the vsock
+implementation used for communication between a protected guest and the rest
+of Android.</p>
+
+<p>Virtio devices are typically implemented in the host’s user space by the VMM,
+which intercepts trapped memory accesses from the guest to the MMIO interface
+of the virtio device and emulates the expected behavior. MMIO access is
+relatively expensive because each access to the device requires a round-trip
+to the VMM and back, so most of the actual data transfer between the
+device and guest occurs using a set of virtqueues in memory. A key assumption of
+virtio is that the host can access guest memory arbitrarily. This assumption
+is evident in the design of the virtqueue, which might contain pointers to
+buffers in the guest that the device emulation is intended to access directly.</p>
+
+<p>Although the previously described memory sharing hypercalls could be used to
+share virtio data buffers from the guest to the host, this sharing is
+necessarily performed at page granularity and could end up exposing more data
+than required if the buffer size is less than that of a page. Instead, the guest
+is configured to allocate both the virtqueues and their corresponding data
+buffers from a fixed window of shared memory, with data being copied (bounced)
+to and from the window as required.</p>
+
+<p><img src="/static/docs/core/virtualization/images/virtio.png" class="android-image-dark-theme-background"
+     alt="Virtual device">
+<figcaption><strong>Figure 4.</strong> Virtio device</figcaption></p>
+
+<h3 id="trustzone" data-text="Interaction with TrustZone" tabindex="-1">Interaction with TrustZone</h3>
+
+<p>Although guests aren&#39;t able to interact directly with TrustZone, the host must
+still be able to issue SMC calls into the secure world. These calls can specify
+physically addressed memory buffers that are inaccessible to the host. Because
+the secure software is generally unaware of the accessibility of the buffer, a
+malicious host could use this buffer to perform a confused deputy attack
+(analogous to a DMA attack). To prevent such attacks, pKVM traps all host SMC
+calls to EL2 and acts as a proxy between the host and the secure monitor at EL3.</p>
+
+<p>PSCI calls from the host are forwarded to the EL3 firmware with minimal
+modifications. Specifically, the entry point for a CPU coming online or
+resuming from suspend is rewritten so that the stage 2 page table is
+installed at EL2 before returning to the host at EL1. During boot, this
+protection is enforced by pKVM.</p>
+
+<p>This architecture relies on the SoC supporting PSCI, preferably through the
+use of an up-to-date version of
+<a href="https://www.trustedfirmware.org/projects/tf-a/">TF-A</a>
+as its EL3 firmware.</p>
+
+<p>Firmware Framework for Arm (FF-A) standardizes interactions between the normal and secure worlds,
+particularly in the presence of a secure hypervisor. A major part of the
+specification defines a mechanism for sharing memory with the secure world,
+using both a common message format and a well-defined permissions model for
+the underlying pages. pKVM proxies FF-A messages to ensure that the host
+isn&#39;t attempting to share memory with the secure-side for which it doesn&#39;t
+have sufficient permissions.</p>
+
+<p>This architecture relies on the secure world software enforcing the memory
+access model, to ensure that trusted apps and any other software
+running in the secure world can access memory only if it&#39;s either
+exclusively owned by the secure world or has been explicitly shared with it
+using FF-A. On a system with S-EL2, enforcing the memory access model should
+be done by a Secure Partition Manager Core (SPMC), such as
+<a href="https://www.trustedfirmware.org/projects/hafnium/">Hafnium</a>,
+which maintains stage 2 page tables for the secure world. On a system without
+S-EL2, the TEE can instead enforce a memory access model through its
+stage 1 page tables.</p>
+
+<p>If the SMC call to EL2 isn&#39;t a PSCI call or FF-A defined message, unhandled
+SMCs are forwarded to EL3. The assumption is that the (necessarily trusted)
+secure firmware can handle unhandled SMCs safely because the firmware
+understands the precautions needed to maintain pVM isolation.</p>
+
+<h2 id="virtual-machine-monitor" data-text="Virtual machine monitor" tabindex="-1">Virtual machine monitor</h2>
+
+<p>crosvm is a virtual machine monitor (VMM) which runs virtual
+machines through Linux&#39;s KVM interface. What makes crosvm unique is its focus
+on safety with the use of the Rust programming language and a sandbox around
+virtual devices to protect the host kernel. For more about crosvm, see its
+official documentation <a href="https://crosvm.dev/book/">here</a>.</p>
+
+<h3 id="file-descriptors-ioctls" data-text="File descriptors and ioctls" tabindex="-1">File descriptors and ioctls</h3>
+
+<p>KVM exposes the <code translate="no" dir="ltr">/dev/kvm</code> character device to userspace with ioctls that make
+up the KVM API. The ioctls belong to the following categories:</p>
+
+<ul>
+<li>System ioctls query and set global attributes that affect the whole KVM
+subsystem, and create pVMs.</li>
+<li>VM ioctls query and set attributes that create virtual CPUs (vCPUs) and
+devices, and affect an entire pVM, such as including memory layout and the
+number of virtual CPUs (vCPUs) and devices.</li>
+<li>vCPU ioctls query and set attributes that control the operation of
+a single virtual CPU.</li>
+<li>Device ioctls query and set attributes that control the operation of
+a single virtual device.</li>
+</ul>
+
+<p>Each crosvm process runs exactly one instance of a virtual machine. This process
+uses the <code translate="no" dir="ltr">KVM_CREATE_VM</code> system ioctl to create a VM file descriptor that can
+be used to issue pVM ioctls. A <code translate="no" dir="ltr">KVM_CREATE_VCPU</code> or <code translate="no" dir="ltr">KVM_CREATE_DEVICE</code> ioctl
+on a VM FD creates a vCPU/device and returns a file descriptor pointing to the
+new resource. ioctls on a vCPU or device FD can be used to control the device
+that was created using the ioctl on a VM FD. For vCPUs, this includes the
+important task of running guest code.</p>
+
+<p>Internally, crosvm registers the VM’s file descriptors with the kernel using
+the edge-triggered <code translate="no" dir="ltr">epoll</code> interface. The kernel then notifies crosvm whenever
+there&#39;s a new event pending in any of the file descriptors.</p>
+
+<p>pKVM adds a new capability, <code translate="no" dir="ltr">KVM_CAP_ARM_PROTECTED_VM</code>, which can be used to
+get information about the pVM environment and set up protected mode for a VM.
+crosvm uses this during pVM creation if the <code translate="no" dir="ltr">--protected-vm</code> flag is passed,
+to query and reserve the appropriate amount of memory for
+pVM firmware, and then to enable protected mode.</p>
+
+<h3 id="memory-allocation" data-text="Memory allocation" tabindex="-1">Memory allocation</h3>
+
+<p>One of the main responsibilities of a VMM is allocating the VM’s memory and
+managing its memory layout. crosvm <a href="https://android.googlesource.com/platform/external/crosvm/+/refs/heads/android17-qpr2-release/aarch64/src/lib.rs">generates</a>
+a fixed memory layout loosely described in the table below.</p>
+
+<table>
+  <tr>
+   <td>FDT in normal mode
+   </td>
+   <td><code translate="no" dir="ltr">PHYS_MEMORY_END - 0x200000</code>
+   </td>
+  </tr>
+  <tr>
+   <td>Free space
+   </td>
+   <td><code translate="no" dir="ltr">...</code>
+   </td>
+  </tr>
+  <tr>
+   <td>Ramdisk
+   </td>
+   <td><code translate="no" dir="ltr">ALIGN_UP(KERNEL_END, 0x1000000)</code>
+   </td>
+  </tr>
+  <tr>
+   <td>Kernel
+   </td>
+   <td><code translate="no" dir="ltr">0x80080000</code>
+   </td>
+  </tr>
+  <tr>
+   <td>Bootloader
+   </td>
+   <td><code translate="no" dir="ltr">0x80200000</code>
+   </td>
+  </tr>
+  <tr>
+   <td>FDT in BIOS mode
+   </td>
+   <td><code translate="no" dir="ltr">0x80000000</code>
+   </td>
+  </tr>
+  <tr>
+   <td>Physical memory base
+   </td>
+   <td><code translate="no" dir="ltr">0x80000000</code>
+   </td>
+  </tr>
+  <tr>
+   <td>pVM firmware
+   </td>
+   <td><code translate="no" dir="ltr">0x7FE00000</code>
+   </td>
+  </tr>
+  <tr>
+   <td>Device memory
+   </td>
+   <td><code translate="no" dir="ltr">0x10000 - 0x40000000</code>
+   </td>
+  </tr>
+</table>
+
+<p>Physical memory is allocated with <code translate="no" dir="ltr">mmap</code> and the memory is donated to the VM to
+populate its memory regions, called <em>memslots</em>, with the
+<code translate="no" dir="ltr">KVM_SET_USER_MEMORY_REGION</code> ioctl. All guest pVM memory is therefore
+attributed to the crosvm instance that manages it and can result in the
+process being killed (terminating the VM) if the host starts running out of
+free memory. When a VM is stopped, the memory is automatically wiped by
+the hypervisor and returned to the host kernel.</p>
+
+<p>Under regular KVM, the VMM retains access to all guest memory. With pKVM,
+guest memory is unmapped from the host physical address space when it&#39;s donated
+to the guest. The only exception is memory explicitly shared back by the guest,
+such as for virtio devices.</p>
+
+<p>MMIO regions in the guest’s address space are left unmapped. Access to these
+regions by the guest is trapped and results in an I/O event on the VM FD. This
+mechanism is used to implement virtual devices. In protected mode, the guest
+must acknowledge that a region of its address space is be used for MMIO using a
+hypercall, to reduce risk of accidental information leakage.</p>
+
+<h3 id="scheduling" data-text="Scheduling" tabindex="-1">Scheduling</h3>
+
+<p>Each virtual CPU is represented by a POSIX thread and scheduled by the host
+Linux scheduler. The thread calls the <code translate="no" dir="ltr">KVM_RUN</code> ioctl on the vCPU FD, resulting
+in the hypervisor switching to the guest vCPU context. The host scheduler
+accounts for the time spent in a guest context as time used by the corresponding
+vCPU thread. <code translate="no" dir="ltr">KVM_RUN</code> returns when there&#39;s an event that must be handled by
+the VMM, such as I/O, end of interrupt, or the vCPU halted. The VMM handles
+the event and calls <code translate="no" dir="ltr">KVM_RUN</code> again.</p>
+
+<p>During <code translate="no" dir="ltr">KVM_RUN</code>, the thread remains preemptible by the host scheduler, except
+for execution of the EL2 hypervisor code, which isn&#39;t preemptible. The guest
+pVM itself has no mechanism for controlling this behavior.</p>
+
+<p>Because all vCPU threads are scheduled like any other userspace tasks, they&#39;re
+subject to all standard QoS mechanisms. Specifically, each vCPU thread can be
+affined to physical CPUs, placed in cpusets, boosted or capped using
+utilization clamping, have their priority/scheduling policy changed, and more.</p>
+
+<h3 id="virtual-devices" data-text="Virtual devices" tabindex="-1">Virtual devices</h3>
+
+<p>crosvm supports a number of devices, including the following:</p>
+
+<ul>
+<li>virtio-blk for composite disk images, read-only or read-write</li>
+<li>vhost-vsock for communication with the host</li>
+<li>virtio-pci as virtio transport</li>
+<li>pl030 real time clock (RTC)</li>
+<li>16550a UART for serial communication</li>
+</ul>
+
+<h2 id="firmware" data-text="pVM firmware" tabindex="-1">pVM firmware</h2>
+
+<p>The pVM firmware (pvmfw) is the first code executed by a pVM, similar to the
+boot ROM of a physical device. pvmfw&#39;s primary goal is to bootstrap
+secure boot and derive the pVM’s unique secret. pvmfw isn&#39;t limited to use
+with any specific OS, such as
+<a href="/docs/core/virtualization/microdroid">Microdroid</a>, as long as the OS is supported
+by crosvm and has been properly signed.</p>
+
+<p>The pvmfw binary is stored in a flash partition of the same name and is
+updated using <a href="/devices/tech/ota">OTA</a>.</p>
+
+<h3 id="device-boot" data-text="Device boot" tabindex="-1">Device boot</h3>
+
+<p>The following sequence of steps is added to the boot procedure of
+a pKVM-enabled device:</p>
+
+<ol>
+<li>The Android Bootloader (ABL) loads pvmfw from its partition into memory and
+verifies the image.</li>
+<li>The ABL obtains its Device Identifier Composition Engine (DICE) secrets
+(Compound Device Identifiers (CDIs) and DICE certificate chain) from a
+Root of Trust.</li>
+<li>The ABL derives the necessary CDIs for pvmfw, and appends them to the pvmfw
+binary.</li>
+<li>The ABL adds a <code translate="no" dir="ltr">linux,pkvm-guest-firmware-memory</code> reserved memory region
+node to the DT, describing the location and size of the pvmfw binary and the
+secrets it derived in the previous step.</li>
+<li>The ABL hands control over to Linux and Linux initializes pKVM.</li>
+<li>pKVM unmaps pvmfw memory region from host’s stage 2 page tables and
+protects it from the host (and guests) throughout device uptime.</li>
+</ol>
+
+<p>After device boot, Microdroid is booted per the steps in the
+<a href="/docs/core/virtualization/microdroid#boot-sequence">Boot sequence</a> section of the
+<a href="/docs/core/virtualization/microdroid">Microdroid</a>
+document.</p>
+
+<h3 id="pvm-boot" data-text="pVM boot" tabindex="-1">pVM boot</h3>
+
+<p>When creating a pVM, crosvm (or another VMM) must create a sufficiently large
+memslot to be populated with the pvmfw image by the hypervisor. The VMM is also
+restricted in the list of registers whose initial value it can set (x0-x14 for
+the primary vCPU, none for secondary vCPUs). The remaining registers are
+reserved and are part of the hypervisor-pvmfw ABI.</p>
+
+<p>When the pVM is run, the hypervisor first hands control of the primary vCPU
+over to pvmfw. The firmware expects crosvm to have loaded an AVB-signed kernel,
+which can be a bootloader or any other image, and an unsigned FDT to memory at
+known offsets. pvmfw validates the AVB signature and, if successful,
+generates a trusted device tree from the received FDT, wipes its secrets from
+memory, and branches to the entry point of the payload. If one of the
+verification steps fails, the firmware issues a PSCI <code translate="no" dir="ltr">SYSTEM_RESET</code> hypercall.</p>
+
+<p>Between boots, information about the pVM instance is stored in a partition
+(virtio-blk device) and encrypted with pvmfw&#39;s secret to ensure that,
+following a reboot, the secret is being provisioned to the correct instance.</p>
+
+  
+
+  
+</div>
+
+  
+    
+    
+      
+    <devsite-thumb-rating position="footer">
+    </devsite-thumb-rating>
+  
+       
+    
+    
+  
+
+  <div class="devsite-floating-action-buttons"></div></article>
+
+
+<devsite-content-footer class="nocontent">
+  <div data-nosnippet>
+    <p>Content and code samples on this page are subject to the licenses described in the <a href="/license">Content License</a>. Java and OpenJDK are trademarks or registered trademarks of Oracle and/or its affiliates.</p>
+    <p>Last updated 2026-12-16 UTC.</p>
+  </div>
+</devsite-content-footer>
+
+
+<devsite-notification
+>
+</devsite-notification>
+
+
+  
+<div class="devsite-content-data">
+  
+  
+    <template class="devsite-content-data-template">
+      [[["Easy to understand","easyToUnderstand","thumb-up"],["Solved my problem","solvedMyProblem","thumb-up"],["Other","otherUp","thumb-up"]],[["Missing the information I need","missingTheInformationINeed","thumb-down"],["Too complicated / too many steps","tooComplicatedTooManySteps","thumb-down"],["Out of date","outOfDate","thumb-down"],["Samples / code issue","samplesCodeIssue","thumb-down"],["Other","otherDown","thumb-down"]],["Last updated 2026-12-16 UTC."],[],[]]
+    </template>
+  
+</div>
+            
+          </devsite-content>
+        </main>
+        <devsite-footer-promos class="devsite-footer">
+          
+            
+          
+        </devsite-footer-promos>
+        <devsite-footer-linkboxes class="devsite-footer">
+          
+            
+<nav class="devsite-footer-linkboxes nocontent"
+     aria-label="Footer links">
+  
+  <div data-nosnippet>
+    <ul class="devsite-footer-linkboxes-list">
+    
+    <li class="devsite-footer-linkbox ">
+    <h3 class="devsite-footer-linkbox-heading no-link">Build</h3>
+      <ul class="devsite-footer-linkbox-list">
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//android.googlesource.com"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 1)"
+            >
+            
+          
+            Android repository
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/source/requirements"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 2)"
+            >
+            
+          
+            Requirements
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/source/downloading"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 3)"
+            >
+            
+          
+            Downloading
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//developers.google.com/android/blobs-preview/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 4)"
+            >
+            
+          
+            Preview binaries
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//developers.google.com/android/images/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 5)"
+            >
+            
+          
+            Factory images
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//developers.google.com/android/drivers/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 6)"
+            >
+            
+              
+              
+            
+          
+            Driver binaries
+          
+          </a>
+          
+          
+        </li>
+        
+      </ul>
+    </li>
+    
+    <li class="devsite-footer-linkbox ">
+    <h3 class="devsite-footer-linkbox-heading no-link">Connect</h3>
+      <ul class="devsite-footer-linkbox-list">
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//x.com/Android/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 1)"
+            >
+            
+          
+            @Android on X
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//x.com/AndroidDev/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 2)"
+            >
+            
+          
+            @AndroidDev on X
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//blog.google/products/android/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 3)"
+            >
+            
+          
+            Android Blog
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//security.googleblog.com"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 4)"
+            >
+            
+          
+            Google Security Blog
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//groups.google.com/forum/?fromgroups#!forum/android-platform/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 5)"
+            >
+            
+          
+            Platform on Google Groups
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//groups.google.com/forum/?fromgroups#!forum/android-building/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 6)"
+            >
+            
+          
+            Building on Google Groups
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//groups.google.com/forum/?fromgroups#!forum/android-porting/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 7)"
+            >
+            
+              
+              
+            
+          
+            Porting on Google Groups
+          
+          </a>
+          
+          
+        </li>
+        
+      </ul>
+    </li>
+    
+    <li class="devsite-footer-linkbox ">
+    <h3 class="devsite-footer-linkbox-heading no-link">Get help</h3>
+      <ul class="devsite-footer-linkbox-list">
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//support.google.com/android/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 1)"
+            >
+            
+          
+            Android Help Center
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//support.google.com/pixelphone/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 2)"
+            >
+            
+          
+            Pixel Help Center
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//www.android.com"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 3)"
+            >
+            
+          
+            www.android.com
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//www.android.com/gms/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 4)"
+            >
+            
+          
+            Google Mobile Services
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//stackoverflow.com/questions/tagged/android-source/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 5)"
+            >
+            
+          
+            Stack Overflow
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="//issuetracker.google.com/issues?q=status:open%20componentid:190923"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+             data-label="Footer Link (index 6)"
+            >
+            
+              
+              
+            
+          
+            Issue Tracker
+          
+          </a>
+          
+          
+        </li>
+        
+      </ul>
+    </li>
+    
+    </ul>
+  </div>
+  
+</nav>
+          
+        </devsite-footer-linkboxes>
+        <devsite-footer-utility class="devsite-footer">
+          
+            
+
+<div class="devsite-footer-utility nocontent" data-nosnippet>
+  
+
+  
+  <nav class="devsite-footer-utility-links" aria-label="Utility links">
+    
+    <ul class="devsite-footer-utility-list">
+      
+      <li class="devsite-footer-utility-item
+                 ">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="/source/"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer About Android link"
+         >
+          About Android
+        </a>
+        
+      </li>
+      
+      <li class="devsite-footer-utility-item
+                 ">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="/source/community"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer Community link"
+         >
+          Community
+        </a>
+        
+      </li>
+      
+      <li class="devsite-footer-utility-item
+                 ">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="/legal"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer Legal link"
+         >
+          Legal
+        </a>
+        
+      </li>
+      
+      <li class="devsite-footer-utility-item
+                 ">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="/license"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer License link"
+         >
+          License
+        </a>
+        
+      </li>
+      
+      <li class="devsite-footer-utility-item
+                 ">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="//policies.google.com/privacy"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer Privacy link"
+         >
+          Privacy
+        </a>
+        
+      </li>
+      
+      <li class="devsite-footer-utility-item
+                 ">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="//issuetracker.google.com/issues/new?component=191476"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer Site feedback link"
+         >
+          Site feedback
+        </a>
+        
+      </li>
+      
+      <li class="devsite-footer-utility-item
+                 glue-cookie-notification-bar-control">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="#"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer Manage cookies link"
+         
+           aria-hidden="true"
+         >
+          Manage cookies
+        </a>
+        
+      </li>
+      
+    </ul>
+    
+    
+<devsite-language-selector>
+  <ul role="presentation">
+    
+    
+    <li role="presentation">
+      <a role="menuitem" lang="en"
+        >English</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="de"
+        >Deutsch</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="es_419"
+        >Español – América Latina</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="fr"
+        >Français</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="id"
+        >Indonesia</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="it"
+        >Italiano</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="pl"
+        >Polski</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="pt_br"
+        >Português – Brasil</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="vi"
+        >Tiếng Việt</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="tr"
+        >Türkçe</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ru"
+        >Русский</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="he"
+        >עברית</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ar"
+        >العربيّة</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="fa"
+        >فارسی</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="hi"
+        >हिंदी</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="bn"
+        >বাংলা</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="th"
+        >ภาษาไทย</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="zh_cn"
+        >中文 – 简体</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="zh_tw"
+        >中文 – 繁體</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ja"
+        >日本語</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ko"
+        >한국어</a>
+    </li>
+    
+  </ul>
+</devsite-language-selector>
+
+  </nav>
+</div>
+          
+        </devsite-footer-utility>
+        <devsite-panel>
+          
+        </devsite-panel>
+        
+      </section>
+      </section>
+    <devsite-sitemask></devsite-sitemask>
+    <devsite-snackbar></devsite-snackbar>
+    <devsite-tooltip ></devsite-tooltip>
+    <devsite-heading-link></devsite-heading-link>
+    <devsite-analytics>
+      
+        <script type="application/json" analytics>[]</script>
+<script type="application/json" tag-management>{&#34;at&#34;: &#34;True&#34;, &#34;ga4&#34;: [{&#34;id&#34;: &#34;G-2TQ26MFY2E&#34;, &#34;purpose&#34;: 0}], &#34;ga4p&#34;: [{&#34;id&#34;: &#34;G-2TQ26MFY2E&#34;, &#34;purpose&#34;: 0}], &#34;gtm&#34;: [], &#34;parameters&#34;: {&#34;internalUser&#34;: &#34;False&#34;, &#34;language&#34;: {&#34;machineTranslated&#34;: &#34;False&#34;, &#34;requested&#34;: &#34;en&#34;, &#34;served&#34;: &#34;en&#34;}, &#34;pageType&#34;: &#34;article&#34;, &#34;projectName&#34;: &#34;Android OS core topics&#34;, &#34;signedIn&#34;: &#34;False&#34;, &#34;tenant&#34;: &#34;androidsource&#34;, &#34;recommendations&#34;: {&#34;sourcePage&#34;: &#34;&#34;, &#34;sourceType&#34;: 0, &#34;sourceRank&#34;: 0, &#34;sourceIdenticalDescriptions&#34;: 0, &#34;sourceTitleWords&#34;: 0, &#34;sourceDescriptionWords&#34;: 0, &#34;experiment&#34;: &#34;&#34;}, &#34;experiment&#34;: {&#34;ids&#34;: &#34;&#34;}}}</script>
+      
+    </devsite-analytics>
+    
+      <devsite-badger></devsite-badger>
+    
+    
+    
+    
+<android-fully-clickable
+    target="
+        .android-case-study .devsite-landing-row-item,
+        .android-grouped-resources .devsite-landing-row-item,
+        .android-grouped-resources-contained--primary .devsite-landing-row-item,
+        .android-grouped-resources-contained--secondary .devsite-landing-row-item,
+        .android-grouped-resources-contained--tertiary .devsite-landing-row-item,
+        .android-grouped-resources-primary .devsite-landing-row-item,
+        .android-grouped-resources-secondary .devsite-landing-row-item,
+        .android-grouped-resources-uncontained--primary .devsite-landing-row-item,
+        .android-grouped-resources-uncontained--secondary .devsite-landing-row-item,
+        .android-grouped-resources-uncontained--tertiary .devsite-landing-row-item,
+        .android-guide-cards .devsite-landing-row-item,
+        .android-illustrated-resources-index .devsite-landing-row-item,
+        .android-illustrated-resources-primary .devsite-landing-row-item,
+        .android-illustrated-resources-secondary .devsite-landing-row-item,
+        .android-illustrated-resources-secondary-small .devsite-landing-row-item,
+        .android-illustrated-resources-tertiary .devsite-landing-row-item,
+        .android-illustrated-resources-tertiary-small .devsite-landing-row-item,
+        .android-promo .devsite-landing-row-item,
+        .android-quick-link,
+        .android-samples .devsite-card-wrapper,
+        .fully-clickable"
+    watch=".android-samples, devsite-content"></android-fully-clickable>
+    
+<script nonce="lFw9ZQsUlI8TTkysvy3QQMVyIa15qD">
+  
+  (function(d,e,v,s,i,t,E){d['GoogleDevelopersObject']=i;
+    t=e.createElement(v);t.async=1;t.src=s;E=e.getElementsByTagName(v)[0];
+    E.parentNode.insertBefore(t,E);})(window, document, 'script',
+    'https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/androidsource/js/app_loader.js', '[7,"en",null,"/js/devsite_app_module.js","https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079","https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/androidsource","https://androidsource-dot-devsite-v2-prod.appspot.com",null,null,["/_pwa/androidsource/manifest.json","https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/images/video-placeholder.svg","https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/androidsource/images/favicon.svg","https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/androidsource/images/lockup.png","https://fonts.googleapis.com/css?family=Google+Sans:400,500,600,700|Google+Sans+Text:400,400italic,500,500italic,600,600italic,700,700italic|Roboto+Mono:400,500,700&display=swap"],1,null,[1,6,8,12,14,17,21,25,50,52,63,70,75,76,80,87,91,92,93,97,98,100,101,102,103,104,105,107,108,109,110,112,113,116,117,118,120,122,124,125,126,127,129,130,131,132,133,134,135,136,138,140,141,147,148,149,151,152,156,157,158,159,161,163,164,168,169,170,179,180,182,183,186,191,193,196],"AIzaSyAP-jjEJBzmIyKR4F-3XITp8yM9T1gEEI8","AIzaSyB6xiKGDR5O3Ak2okS4rLkauxGUG7XP0hg","source.android.com","AIzaSyAQk0fBONSGUqCNznf6Krs82Ap1-NV6J4o","AIzaSyCCxcqdrZ_7QMeLCRY20bh_SXdAYqy70KY",null,null,null,["EngEduTelemetry__enable_engedu_telemetry","MiscFeatureFlags__developers_footer_dark_image","Cloud__enable_free_trial_server_call","Home__enable_chatbot","Profiles__enable_stripe_subscription_management","DevPro__enable_nvidia_credits_card","Profiles__enable_user_type","TpcFeatures__enable_unmirrored_page_left_nav","Profiles__enable_page_saving","Search__enable_ai_eligibility_checks","Profiles__enable_public_developer_profiles","MiscFeatureFlags__enable_explicit_template_dependencies","CloudShell__cloud_shell_button","SignIn__enable_l1_signup_flow","Cloud__enable_cloud_dlp_service","MiscFeatureFlags__remove_cross_domain_tracking_params","Search__enable_page_map","Analytics__enable_clearcut_logging","BookNav__enable_tenant_cache_key","MiscFeatureFlags__gdp_dashboard_reskin_enabled","DevPro__enable_free_benefits","Profiles__enable_join_program_group_endpoint","Experiments__reqs_query_experiments","DevPro__enable_code_assist","Profiles__enable_auto_apply_credits","DevPro__enable_cloud_innovators_plus","MiscFeatureFlags__enable_project_variables","DevPro__enable_devpro_offers","Profiles__enable_dashboard_curated_recommendations","Profiles__enable_developer_profile_pages_as_content","MiscFeatureFlags__enable_markdown_noindex_and_link_tags","MiscFeatureFlags__enable_appearance_cookies","DevPro__remove_eu_tax_intake_form","Cloud__enable_cloud_shell_fte_user_flow","Profiles__enable_developer_profiles_callout","DevPro__enable_devsite_captcha","Search__enable_ai_search_summaries_for_all","AIStudioInteractionsToggle__interactions_are_default","DevPro__enable_vertex_credit_card","Profiles__enable_developer_profile_benefits_ui_redesign","Analytics__enable_devpro_interaction_logging","ProgramGroups__enable_auto_enroll","Profiles__enable_playlist_community_acl","Profiles__enable_awarding_url","DevPro__enable_firebase_workspaces_card","Concierge__enable_remove_info_panel_tags","MiscFeatureFlags__enable_variable_operator","MiscFeatureFlags__fix_lower_breadcrumbs","DevPro__enable_google_payments_buyflow","MiscFeatureFlags__enable_explain_this_code","MiscFeatureFlags__enable_dark_theme","Profiles__enable_purchase_prompts","DevPro__enable_google_one_card","DevPro__enable_g1_integration","Search__enable_dynamic_content_confidential_banner","MiscFeatureFlags__enable_view_transitions","Profiles__enable_completequiz_endpoint","Search__enable_suggestions_from_borg","Cloud__enable_cloudx_experiment_ids","DevPro__enable_embed_profile_creation","Profiles__enable_callout_notifications","DevPro__enable_developer_subscriptions","DevPro__enable_enterprise","Cloud__cache_serialized_dynamic_content","Cloud__enable_legacy_calculator_redirect","MiscFeatureFlags__developers_footer_image","Cloud__fast_free_trial","Profiles__enable_completecodelab_endpoint","DevPro__enable_credits_banner","Profiles__enable_targeted_hero","Profiles__enable_complete_playlist_endpoint","Concierge__enable_actions_menu","CloudShell__cloud_code_overflow_menu","MiscFeatureFlags__enable_firebase_utm","MiscFeatureFlags__enable_variable_operator_index_yaml","DevPro__enable_g1_ineligible_redirect","Profiles__enable_profile_collections","Profiles__require_profile_eligibility_for_signin","Concierge__enable_pushui","Profiles__enable_release_notes_notifications","MiscFeatureFlags__enable_markdown_accept_header","MiscFeatureFlags__enable_md_servepath_rendering","DeveloperKnowledge__enable_dk_agent","MiscFeatureFlags__enable_framebox_badge_methods","TpcFeatures__proxy_prod_host","DevPro__enable_google_payments","Profiles__enable_recognition_badges","Cloud__enable_cloud_shell"],null,null,"AIzaSyBLEMok-5suZ67qRPzx0qUtbnLmyT_kCVE","https://developerscontentserving-pa.googleapis.com","AIzaSyCM4QpTRSqP5qI4Dvjt4OAScIN8sOUlO-k","https://developerscontentsearch-pa.googleapis.com",2,4,null,"https://developerprofiles-pa.googleapis.com",[7,"androidsource","Android Open Source Project","source.android.com",null,"androidsource-dot-devsite-v2-prod.appspot.com",null,null,[null,1,null,null,null,null,null,null,null,null,null,[1],null,null,null,null,null,null,[1],[1,null,null,[1]],null,null,null,[1,null,1],null,null,null,null,null,[1],[1]],null,[29,null,null,null,null,null,"/images/lockup.png","/images/touchicon-180.png",null,null,null,null,null,1,null,null,null,null,null,null,null,2,null,null,null,"/images/lockup-dark-theme.png",[]],[],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,[6,1],null,[[null,null,null,[3,7],null,null,[1,[["docType","Choose a content type",[["Guide",null,null,null,null,null,null,null,null,"Guide"],["ReleaseNotes",null,null,null,null,null,null,null,null,"Release Notes"]]],["category","Choose a topic",[["Architecture",null,null,null,null,null,null,null,null,"Architecture"],["Automotive",null,null,null,null,null,null,null,null,"Automotive"],["AndroidBuilding",null,null,null,null,null,null,null,null,"Building"],["AndroidConnectivity",null,null,null,null,null,null,null,null,"Connectivity"],["Camera",null,null,null,null,null,null,null,null,"Camera"],["Compatibility",null,null,null,null,null,null,null,null,"Compatibility"],["Drivers",null,null,null,null,null,null,null,null,"Drivers"],["Graphics",null,null,null,null,null,null,null,null,"Graphics"],["Media",null,null,null,null,null,null,null,null,"Media"],["Security",null,null,null,null,null,null,null,null,"Security"],["Testing",null,null,null,null,null,null,null,null,"Testing"]]]]]],[1,1],null,1],[[null,null,null,null,null,null,null,[["G-2TQ26MFY2E"],null,null,[["G-2TQ26MFY2E",1]]],null,null,null,null,1]],null,4],null,"pk_live_5170syrHvgGVmSx9sBrnWtA5luvk9BwnVcvIi7HizpwauFG96WedXsuXh790rtij9AmGllqPtMLfhe2RSwD6Pn38V00uBCydV4m",1,1,"https://developerscontentinsights-pa.googleapis.com","AIzaSyCg-ZUslalsEbXMfIo9ZP8qufZgo3LSBDU","AIzaSyDxT0vkxnY_KeINtA4LSePJO-4MAZPMRsE","https://developers.googleapis.com",null,null,"AIzaSyBQom12tzI-rybN7Sf-KfeL4nwm-Rf7PmI\n",null,null,"https://developers.googleapis.com"]')
+  
+</script>
+
+    <devsite-a11y-announce></devsite-a11y-announce>
+  </body>
+</html>

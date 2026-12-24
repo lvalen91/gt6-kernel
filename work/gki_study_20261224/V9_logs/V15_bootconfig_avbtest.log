@@ -1,0 +1,29 @@
+== bootconfig page
+45:Both the kernel and the Android user-space must support bootconfig.
+48:Implement the bootconfig feature for new devices launching with a 12-5.10.xx
+55:Parameters must be separated by the newline escape sequence \n, not by
+61:commit updates (or uprevs)the version support to the next one, v4. The second
+64:Uprev the boot header version support to the latest v4
+70:vendor_boot.img with vendor boot header v4, see mkbootimg changes for
+74:v4.
+78:Partners must add support to their bootloaders, and move their build-time
+88:First, uprev your boot header version to version 4:
+105:The bootloader gets the vendor_boot.img layout information from the vendor
+115:parameters that aren't known at build time. Unknown parameters must be added.
+116:Parameters known at build time are packaged into the end of the vendor_boot
+118:in the vendor boot header field vendor_bootconfig_size.
+120:bootloader. These must be added to the end of the bootconfig parameters section
+152:must be used instead of bootconfig.
+154:to any version before that(including 11-5.4), kernel cmdline parameters must be
+== VtsSecurityAvbTest boot_signature grep
+0
+grep_exit=1
+339:TEST(AvbTest, SystemHashtree) {
+345:    GTEST_SKIP() << "System hashtree descriptor not found during development.";
+420:TEST(AvbTest, SystemDescriptor) {
+428:    GTEST_SKIP() << "System hashtree descriptor not found during development.";
+611:TEST(AvbTest, HashtreeAlgorithm) {
+615:  GTEST_LOG_(INFO) << "Vendor API level is " << vendor_api_level;
+617:    GTEST_LOG_(INFO)
+669:TEST(AvbTest, CalculatedVbmetaMatchesProperty) {
+673:    GTEST_SKIP() << "No " << VBMETA_PROPERTY << " property value available";

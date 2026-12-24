@@ -1,0 +1,239 @@
+PAGE Last updated 2026-12-23 UTC
+Effective in 2026, to align with our trunk stable development model and ensure platform stability for the ecosystem, we will publish source code to AOSP in Q2 and Q4. For building and contributing to AOSP, use android-latest-release. The android-latest-release manifest branch will always reference the most recent release pushed to AOSP. For more information, see Changes to AOSP.
+          AOSP
+          Docs
+          Core topics
+          Architecture and Platform
+      Generic Kernel Image (GKI) release process
+      Stay organized with collections
+      Save and categorize content based on your preferences.
+This page describes how GKI is released, including quarterly and out-of-band
+emergency releases. The goal of this page is to give OEMs a guideline on where
+to pick up the GKI as well as the process for out-of-band emergency fixes. OEMs
+can also use GKI development to learn more about how they can work with the
+Android Kernel team to optimize the GKI kernel for their products.
+GKI release cadence
+GKI is released on a quarterly cadence post KMI freeze.
+Note: An asterisk (*) denotes 16 KB capable. For details, see
+16 KB GKI releases.
+      Release month
+      a12-5.10
+      a13-5.10
+      a13-5.15
+      a14-5.15
+      a14-6.1
+      a15-6.6*
+      a16-6.12*
+      a17-6.18*
+      a18-7.3*
+      Oct
+2026
+      Check-in
+cut off
+       | Oct 16 | Oct 16 |  | Oct 1 |  | Oct 1 |  |  |
+      GKI preload ready
+       | Oct 31 | Oct 31 |  | Oct 15 |  | Oct 15 |  |  |
+      Nov
+2026
+       | No release this month.
+      Dec
+2026
+      Check-in
+cut off
+       |  |  | Dec 1 |  | Dec 1 |  | Dec 1 | Dec 1 |
+      GKI preload ready
+       |  |  | Dec 15 |  | Dec 15 |  | Dec 15 | Dec 15 |
+      Jan
+2027
+      Check-in
+cut off
+       | Jan 16 | Jan 16 |  | Jan 2 |  | Jan 2 |  |  |
+      GKI preload ready
+       | Jan 31 | Jan 31 |  | Jan 15 |  | Jan 15 |  |  |
+      Feb
+2027
+       | No release this month.
+      Mar
+2027
+      Check-in
+cut off
+       |  |  | Mar 1 |  | Mar 16 |  | Mar 16 | Mar 1 |
+      GKI preload ready
+       |  |  | Mar 15 |  | Mar 31 |  | Mar 31 | Mar 15 |
+      Apr
+2027
+      Check-in
+cut off
+       |  |  |  | Apr 1 |  | Apr 1 |  |  |
+      GKI preload ready
+       |  |  |  | Apr 15 |  | Apr 15 |  |  |
+      May
+2027
+      Check-in
+cut off
+       |  |  |  |  |  |  |  |  | May 1
+      GKI preload ready
+       |  |  |  |  |  |  |  |  | May 15
+      Jun
+2027
+      Check-in
+cut off
+       |  |  | Jun 1 |  | Jun 15 |  | Jun 15 | Jun 1 |
+      GKI preload ready
+       |  |  | Jun 15 |  | Jun 30 |  | Jun 30 | Jun 15 |
+      Jul
+2027
+      Check-in
+cut off
+       |  |  |  | Jul 1 |  | Jul 1 |  |  | Jul 1
+      GKI preload ready
+       |  |  |  | Jul 15 |  | Jul 15 |  |  | Jul 15
+      Aug
+2027
+       | No release this month.
+      Sep
+2027
+      Check-in
+cut off
+       |  |  | Sep 1 |  | Sep 16 |  | Sep 16 | Sep 1 |
+      GKI preload ready
+       |  |  | Sep 15 |  | Sep 30 |  | Sep 30 | Sep 15 |
+      Oct
+2027
+      Check-in
+cut off
+       |  |  |  | Oct 1 |  | Oct 1 |  |  | Oct 1
+      GKI preload ready
+       |  |  |  | Oct 15 |  | Oct 15 |  |  | Oct 15
+      Nov
+2027
+       | No release this month.
+      Dec
+2027
+      Check-in
+cut off
+       |  |  | Dec 1 |  | Dec 1 |  | Dec 1 | Dec 1 |
+      GKI preload ready
+       |  |  | Dec 15 |  | Dec 15 |  | Dec 15 | Dec 15 |
+GKI build validity for OEMs
+OEMs can use a recently released Android GKI. OEMs can launch with GKI-certified
+builds as long as they are compliant with Long-Term Supported (LTS) kernel
+requirements in the Android Security Bulletin (ASB).
+16 KB GKI releases
+The GKI release team handles 16 KB GKI releases using the same quarterly
+release cadence as 4 KB GKI releases. Qualification testing and
+certified on-demand respins apply only to certified 16 KB release
+branches, starting with the March 2027 android17-6.18 release branch:
+Supported branches:
+android15-6.6 (uncertified builds starting January 2026)
+android16-6.12 (uncertified builds starting March 2026)
+android17-6.18 (uncertified builds starting June 2026; certified
+builds starting March 2027)
+android18-7.3 (starting May 2027)
+Build parity and certification: 16 KB GKI binaries use the same
+source tag and kernel build ID as the corresponding 4 KB GKI release.
+Certified 16 KB GKI builds aren't released for kernel versions earlier
+than android17-6.18. The 16 KB release build tab on the
+android15-6.6 and android16-6.12 release builds pages
+provides uncertified 16 KB binaries only. On android17-6.18,
+release branches through December 2026 provide uncertified 16 KB
+binaries, and certified 16 KB GKI builds start with the March 2027
+release branch. You don't need to update 4 KB and 16 KB kernels
+together, though we recommend doing so.
+On-demand respins: Certified on-demand 16 KB GKI respins apply
+only to certified 16 KB release branches, starting with the March 2027
+android17-6.18 release branch. Request these respins using the same
+respin request process and form as 4 KB builds.
+Quarterly certified releases
+GKI quarterly releases contain a tested boot.img that includes a Google
+inserted certificate to attest that the binaries were built from a known source
+code baseline.
+Each quarter, a GKI quarterly release candidate (not certified) is selected
+after the check-in cutoff date. After the quarterly release candidate is
+selected, new changes won't be accepted into that quarterly release. During
+the closed window period, only fixes for bugs that cause test failure can be
+addressed. The release candidate undergoes quality assurance—as described
+in the GKI qualification section—to verify that compliance tests pass
+on a GSI+GKI build with a reference device as well as Cuttlefish.
+Figure 1. GKI release timeline
+GKI qualifications
+Types of GKI builds
+Quality enforcement
+Notes
+ | Quarterly (certified)
+ | Cuttlefish testing
+Boot
+VTS
+CTS
+Reference hardware testing
+Boot
+VTS
+CTS
+ |
+ | Respins (certified)
+ | Cuttlefish testing
+Boot
+VTS
+Subset of CTS
+Reference device testing
+Boot
+VTS
+ |
+Built on top of a GKI certified build.
+The build is certified after qualification.
+Where to obtain build artifacts
+OEMs can obtain artifacts for all the releases from ci.android.com.
+You can find more information on the CI, including the test results on the
+Android Continuous Integration dashboard.
+FAQs
+Here are some frequently asked questions related to the GKI release process.
+Is it possible to build a new GKI binary based on an already released GKI?
+Yes, this is known as a respin. The respin process is supported as long as the
+released GKI build (on which the respin is requested) is compliant with LTS
+requirements in the Android Security Bulletin (ASB).
+Is it possible to reproduce GKI binaries?
+Yes, here's an example:
+GKI 2.0
+5.10 kernel prebuilts from build 7364300
+https://ci.android.com/builds/submitted/7364300/kernel_aarch64/latest
+To reproduce the example, download manifest_$id.xml and execute the following
+command:
+repo init -u https://android.googlesource.com/kernel/manifest
+mv manifest_7364300.xml .repo/manifests
+repo init -m manifest_7364300.xml --depth=1
+repo sync
+# build the GKI images
+# You may want to use LTO=thin to build faster for development
+BUILD_CONFIG=common/build.config.gki.aarch64 build/build.sh
+# (optional) build virtual platform modules
+BUILD_CONFIG=common-modules/virtual-device/build.config.virtual_device.aarch64 build/build.sh
+You can retrieve your GKI artifact copy from out/.../dist.
+Has the GKI binary (including the emergency spin patch) been built on the latest codebase?
+No. Respins contain only the patches that are on top of the quarterly certified
+kernels that have been chosen. These respins contain all launch-blocking bug
+fixes reported until any given time by OEMs using the corresponding base
+quarterly release. See the following example of how this type of scenario
+happens.
+OEM1 and OEM2 decide to use the GKI binary release from November 2021.
+OEM1 and OEM2 find issues that require patches for support. These patches
+might be different or might be the same.
+The respins on top of the November 2021 binary have launch-blocking fixes
+reported by both OEM1 and OEM2 during the respin window, but nothing more.
+The issues mentioned in the second bullet are also included in subsequent
+GKI quarterly releases.
+The October respin has all OEM submitted patches, but other OEM patches affect us, because they haven't been specifically tested with our products. Is it possible to include only our patch?
+This isn't possible. A respin path for individual OEMs isn't scalable. Instead,
+the GKI team scrutinizes every single change that goes into respin builds and
+tests the changes with all available hardware before creating a new build. If
+the GKI team finds that the issue is specific to an OEM, device, or model, the
+GKI team can verify that the code added by the change executes only on the
+device, model, or SKU being affected.
+The major benefit from unified respins is that every device that's using the
+same release base benefits from one another, especially if the bugs they
+discover are generic and applicable to all users. Core kernel bugs found in
+carrier testing is a specific example of this concept.
+Are there situations where Google provides specific information about OEM patches and issue scenarios, so that OEMs can evaluate the impact and risk of implementing the patches with their products?
+Google won't ever add a change to a respin build until the GKI team understands
+the problem and collects all of the details. You can see this in the changelog
+(commit message). Google doesn't reveal what specific device it affects, but
+OEMs can always find the issue description and solution in the changelog.

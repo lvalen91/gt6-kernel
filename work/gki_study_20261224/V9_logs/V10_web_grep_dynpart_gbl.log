@@ -1,0 +1,79 @@
+== super align
+92:super partition MUST be aligned to the minimum I/O
+107:The alignment offset MUST be 0.
+== retrofit/VAB
+core_ota_virtual_ab.log:59:Note: Virtual A/B is a GMS requirement on devices launching with Android 11
+core_ota_virtual_ab.log:66:its base device through the usage of dm-user and snapuserd daemon. This process
+core_ota_virtual_ab.log:90:dm-user, a kernel module similar to FUSE that allows userspace
+core_ota_virtual_ab.log:92:snapuserd, a userspace daemon to implement a new snapshot
+core_ota_virtual_ab.log:97:dm-user, and snapuserd.
+core_ota_virtual_ab.log:117:dm-user
+core_ota_virtual_ab.log:118:The dm-user kernel module enables userspace to implement device-mapper block
+core_ota_virtual_ab.log:119:devices. A dm-user table entry creates a miscellaneous device under
+core_ota_virtual_ab.log:120:/dev/dm-user/<control-name>. A userspace process can poll the device to
+core_ota_virtual_ab.log:123:The dm-user kernel module provides a new user-visible interface to the kernel
+core_ota_virtual_ab.log:125:reserves the right to modify the dm-user interface in Android.
+core_ota_virtual_ab.log:126:snapuserd
+core_ota_virtual_ab.log:127:The snapuserd userspace component to dm-user implements Virtual A/B
+core_ota_virtual_ab.log:128:compression. Snapuserd is a userspace daemon in charge of writing and reading
+core_ota_virtual_ab.log:131:snapuserd (with compression). The parsing of the metadata and unpacking of new
+core_ota_virtual_ab.log:149:by the snapuserd userspace component. For devices upgrading to Android
+core_ota_virtual_ab.log:155:which is stacked on top of a dm-user device. This means that every I/O
+core_ota_virtual_ab.log:156:from the root file system is routed to dm-user.
+core_ota_virtual_ab.log:157:dm-user routes the I/O to the userspace snapuserd daemon, which handles
+core_ota_virtual_ab.log:160:top of dm-linear (system_base) and removes dm-user.
+== fastbootd
+51:(BCB) command of boot-fastboot. To enter fastbootd mode, bootloader
+52:writes boot-fastboot into the command field of the BCB message and leaves the
+56:boot-fastboot in the BCB command field. Recovery then parses the BCB message
+165:Dynamic partitions
+166:The bootloader must not allow the flashing or erasing of dynamic partitions
+== dynpart fastbootd
+325:fastbootd
+329:fastbootd.
+330:For more information on how to implement fastbootd, see Moving Fastboot to User Space.
+416:fastbootd. After the build, super.img is placed in
+== boot control
+core_architecture_bootloader_updating.log:57:from the HAL. The bootloader should never mark a partition as successfully
+core_architecture_bootloader_updating.log:60:The bootloader must support the boot_control HAL as defined in
+core_architecture_bootloader_updating.log:61:hardware/libhardware/include/hardware/boot_control.h. The updater queries the
+core_architecture_bootloader_updating.log:83:part of a slot, the bootloader clears "successfully booted" and resets the
+core_architecture_bootloader_updating.log:84:retry count for the slot.
+core_architecture_bootloader_updating.log:109:retry count (this is the only way to clear slot-unbootable).
+core_ota_ab_ab_implement.log:38:implements the boot_control HAL and passes the correct parameters to the
+core_ota_ab_ab_implement.log:41:A/B-capable bootloaders must implement the boot_control HAL at
+core_ota_ab_ab_implement.log:42:hardware/libhardware/include/hardware/boot_control.h. You can test implementations using the
+core_ota_ab_ab_implement.log:152:must also clear the unbootable flag for that slot and reset the retry count to default
+== GBL
+core_architecture_bootloader_generic-bootloader.log:47:A communication protocol and diagnostic tool used for device flashing and
+core_architecture_bootloader_generic-bootloader.log:51:your own protocols. These protocols are agreed upon in advance before GBL adds
+core_architecture_bootloader_generic-bootloader.log:53:UEFI protocol handlers
+core_architecture_bootloader_generic-bootloader.log:54:Implementations for required and recommended UEFI protocols, including block
+core_architecture_bootloader_generic-bootloader.log:57:Android Specific UEFI Protocol definitions
+core_architecture_bootloader_generic-bootloader.log:58:Custom UEFI protocols for AVB, Fastboot, slot selection, OS configuration,
+core_architecture_bootloader_generic-bootloader.log:60:Beginning with Android 16, if you ship a device based on ARM-64 chipset, we
+core_architecture_bootloader_generic-bootloader.log:61:strongly recommend that you deploy the latest Google-certified version of GBL
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:41:implement and use the required UEFI protocols. The firmware must also allow for
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:42:vendor-specific extensions using defined UEFI protocols.
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:61:Your device must contain two FAT partitions that are 8 MB (or larger)
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:62:named android_esp_a and android_esp_b on a block device accessible by the
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:66:FAT is used because it's a ubiquitous and straightforward file system.
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:67:We recommend that you choose the FAT file system appropriate to your needs
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:68:from FAT12, FAT16, and FAT32.
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:74:android_esp_${SLOT_SUFFIX} partition. A GBL-only update isn't
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:76:The partition type GUID used for both FAT partitions must correspond to the
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:77:EFI System Partition GUID C12A7328-F81F-11D2-BA4B-00A0C93EC93B.
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:82:resulting build and signature metadata inside the android_esp_${SLOT_SUFFIX}
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:88:GBL must be stored at the path /EFI/BOOT/BOOTAA64.EFI within the FAT
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:90:Implement the required UEFI and Android UEFI protocols to support GBL. The
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:92:EFI_BLOCK_IO_PROTOCOL or EFI_BLOCK_IO2_PROTOCOL fetches the boot
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:94:EFI_RNG_PROTOCOL for stack canaries, KASLR seeds, and RNG seeds
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:97:EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL provides an option for no-op
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:98:implementations, but GBL logs through this protocol by default
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:99:GBL_EFI_AVB_PROTOCOL accesses public keys and rollback indexes to verify
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:101:GBL_EFI_BOOT_CONTROL_PROTOCOL acquires slot metadata and boot
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:103:GBL_EFI_AVF_PROTOCOL generates AVF config data from the DICE
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:116:The UEFI protocols that are strongly recommended when integrating GBL are
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:117:documented in GBL UEFI Protocols.
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:134:Beginning with Android 16, if you ship a device based
+core_architecture_bootloader_generic-bootloader_gbl-dev.log:135:on ARM-64 chipset, we strongly recommend that you deploy the latest
