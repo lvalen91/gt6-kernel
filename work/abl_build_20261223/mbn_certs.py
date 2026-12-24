@@ -56,7 +56,10 @@ def main():
         code_off = hdr_len + meta
         hashes = h[code_off:code_off + f[5]]
         sig_off = code_off + f[5]
-        # QTI signature and chain come after the OEM signature and chain in v5/v6.
+        # The chain is read at sig_off + sig_size. This is the OEM chain only
+        # when qti_sig_size is 0. If qti_sig_size > 0 (for example tz_a.bin),
+        # the QTI signature and chain come first, and this reads the QTI chain
+        # (audit fix 2026-12-23).
         cert_off = sig_off + f[7]
         chain = h[cert_off:cert_off + f[9]]
         if ver != 5:

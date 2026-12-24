@@ -3,7 +3,7 @@
 
 Linux 6.18 port for the AuCAR GT6-CAR head unit (Fibocom SC138 module, Qualcomm QCM6125 / SM6125, "QCM_NICOBAR", msm-id 0x1d3, board-id 0x22).
 
-The stock unit runs kernel 4.14.190-perf #54 with Android 13 (QSSI system) and an Android 11 vendor stack. This project replaces the kernel with ACK android17-6.18 (6.18.39, non-GKI). The boot image uses header v2 (decision D24).
+The unit is installed in a 2020 Jeep Gladiator (JT), in place of the stock Uconnect 4C NAV 8.4 radio (re/hardware_spec/vehicle_buildsheet.tsv). The stock unit runs kernel 4.14.190-perf #54 with Android 13 (QSSI system) and an Android 11 vendor stack. This project replaces the kernel with ACK android17-6.18 (6.18.39, non-GKI). The boot image uses header v2 (decision D24).
 
 ## Status
 
@@ -14,6 +14,9 @@ The stock unit runs kernel 4.14.190-perf #54 with Android 13 (QSSI system) and a
 | Board DTS and minimal recovery_a test image A (patches 0007-0010) | Tested on the unit 2026-12-22: Linux 6.18 boots, fbcon shows text, init runs. T7 FAILED: recovery loop from the misc BCB (D51) |
 | Test image 2 (patches 0011, 0012; boot/net_thermal_recovery_a/) | tsens, thermal zones and cpufreq-hw; USB gadget (ACM shell + NCM network); misc BCB clear (D49, D52). Not tested on the unit |
 | Interconnect, remoteprocs, audio, GPU, WLAN | Not in the images yet. Specs for several of them are in re/platform/ |
+| Vehicle CAN database (re/can/) | Two DBC files (CAN IHS and CAN C) built from a third-party VP4R radio image and the owner CAN logs. The VP4R data is INFERENCE for this vehicle. Loads with cantools strict mode |
+| Stock Android access | Since 2026-12-23: adb over the direct SoC USB (vendor init patch, D53); TWRP v5 in both recovery slots; EDL backup of LUN 0-5 (local only) |
+| Audit of 2026-12-23 (work/audit_20261223/) | All files that changed on 2026-12-23 and the kept earlier documents were checked against raw data. The tables A-J list each claim with its verdict; the fix logs list each correction |
 
 ## Hardware (runtime evidence)
 
@@ -26,6 +29,7 @@ The stock unit runs kernel 4.14.190-perf #54 with Android 13 (QSSI system) and a
 | Touch | Goodix GT9271 (I2C1 0x14) |
 | Video inputs | Techpoint PR2000, Lontium LT8918 (camss and CCI) |
 | Audio | WCD937x codec |
+| CAN box | STM32F105RBT6 on the YD-603 board (board photo); firmware 603G20240818D (stock Android logcat) |
 | USB | One DWC3 controller. Stock: host role to a hub (1a40:0101, FE1.1s). Since 2026-12-23: hub removed, direct host connection, device role (adb, fastboot, EDL) |
 
 The full table with the evidence for each value is in re/hardware_spec/hw_spec.tsv.
@@ -40,6 +44,9 @@ The full table with the evidence for each value is in re/hardware_spec/hw_spec.t
 | boot/net_thermal_recovery_a/ | Test image 2 (USB gadget ACM + NCM, thermal, misc BCB clear) |
 | re/ | Reverse engineering of the stock firmware, kernel, vendor stack and platform |
 | re/hardware_spec/ | Hardware specification and the list of conflicts with earlier documents |
+| re/can/ | Vehicle CAN database: message and signal tables, DBC files (builder: work/can_db/) |
+| re/vendor/canbox_fw/ | Earlier analysis of the CAN-box firmware (leads only) and its errata table |
+| work/audit_20261223/ | Audit tables, fix logs and the errata index of 2026-12-23 |
 | work/ | Scripts, verifier evidence, review records (work/code_review_20261214/) |
 | source/ | Raw inputs: partition backups, OTA files, runtime captures. Only source/project_rules/ and source/tools/ are in the repository (see .gitignore) |
 
@@ -103,9 +110,9 @@ Quality checks for each change: W=1 with CONFIG_WERROR=y (gcc and LLVM), sparse 
 NOTE (2026-12-23): The owner removed the USB hub IC and connected the SoC USB lines directly to a host. EDL (BOOT and M1.8V pads bridged at power-on), ABL fastboot and adb (stock Android with the vendor init patch, TWRP v5) now work from the host. Before that change the unit had no host USB path (decision D22 note).
 
 - CAUTION: Write test images to recovery_a only. Do not write recovery_b without an owner instruction: it holds TWRP v5 (since 2026-12-23), the known-good recovery. `fastboot boot` (RAM only) works for TWRP but not for the 6.18 images: ABL then applies the stock dtbo_a overlay and stays in fastboot (results.tsv E21). Test 6.18 images from recovery_a.
-- CAUTION: Do not write a self-built ABL or XBL.
+- CAUTION: ABL and XBL writes are permitted only with a confirmation from the owner before each write; EDL is the restore path (D56).
 - CAUTION: A long press of the RST button gives a factory reset (data wipe).
-- CAUTION: The unit powers off about 30 min after the last ignition activity. Do an ignition cycle before each partition write, or keep the CAN wake frame 0x122 running (re/hardware_spec/hw_spec.tsv).
+- CAUTION: The unit powers off about 30 min after the last ignition activity. Do an ignition cycle before each partition write. The CAN wake frame 0x122 gave LED activity on the radio, but it is NOT VERIFIED that it keeps the radio powered for more than 30 min (re/hardware_spec/hw_spec.tsv).
 - Follow the test procedure of the image under test. For image 2, use boot/net_thermal_recovery_a/test_procedure.tsv.
 
 ## Rules
@@ -113,7 +120,8 @@ NOTE (2026-12-23): The owner removed the USB hub IC and connected the SoC USB li
 - Kernel code follows Documentation/process/coding-style.rst and checkpatch --strict.
 - Documents use ASD-STE100 (Simplified Technical English) for prose only, never for code, pseudo-code or data that a program reads.
 - Each claim in a document has evidence: a file:line, a command with its saved output, or a URL.
-- DECISIONS.md gives the owner decisions D25-D54. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
+- Earlier AI documents are leads only. Only raw data (binaries, raw logs and captures, photos, datasheets, owner statements) confirms a claim.
+- DECISIONS.md gives the owner decisions D25-D57. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
 - The working rules for agents and the session handoff (AGENTS.md, CLAUDE.md, HANDOFF.md) are local files. They are not in the repository.
 
 ## Licence

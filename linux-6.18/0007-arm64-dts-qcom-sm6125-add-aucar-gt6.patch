@@ -12,12 +12,14 @@ TLMM 84 enable line of the display LDO.
 Enable the USB controller as a USB device (peripheral mode) with the
 QUSB2 PHY and its three stock supplies (L7A, L10A, L15A). The test
 unit has no on-board USB hub. A host PC connects directly to the SoC
-D+/D- lines and gets a USB gadget. In peripheral mode, dwc3-qcom sets
-the QSCRATCH VBUS valid override, thus no VBUS input is necessary.
+D+/D- lines and gets a USB gadget. In peripheral mode, dwc3-qcom-legacy
+sets the QSCRATCH VBUS valid override, thus no VBUS input is necessary
+(code reading, not tested on the unit).
 
 Set the PON reboot mode "normal" to 0x20. ABL starts recovery for
 reason 1 and gives a normal boot for a value that it does not know.
-Thus a restart with no command always gives a normal boot.
+Thus a restart with no command gives a normal boot when the misc BCB
+command is empty and no key is held.
 
 The ABL of the unit selects the DTB by qcom,msm-id <0x1d3 0x0> and
 qcom,board-id <0x22 0x0>. Build the DTB with dtc -@ for a later DTBO.
@@ -27,8 +29,8 @@ The display bridge, camera and zxw-io nodes are not in this file.
 Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
 ---
   arch/arm64/boot/dts/qcom/Makefile             |    2
-  arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts |  233 +++++++++++++++++++++++++
- 2 files changed, 235 insertions(+)
+  arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts |  235 +++++++++++++++++++++++++
+ 2 files changed, 237 insertions(+)
 
 diff --git a/arch/arm64/boot/dts/qcom/Makefile b/arch/arm64/boot/dts/qcom/Makefile
 index 296688f7c..a2c030b74 100644
@@ -45,10 +47,10 @@ index 296688f7c..a2c030b74 100644
  dtb-$(CONFIG_ARCH_QCOM)	+= sm6125-xiaomi-laurel-sprout.dtb
 diff --git a/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts b/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
 new file mode 100644
-index 000000000..c6c61b85d
+index 000000000..5a82aa7f6
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
-@@ -0,0 +1,233 @@
+@@ -0,0 +1,235 @@
 +// SPDX-License-Identifier: BSD-3-Clause
 +/*
 + * AuCAR GT6-CAR head unit (QCM6125 / SM6125).
@@ -272,8 +274,10 @@ index 000000000..c6c61b85d
 + * The stock board connects the only SoC USB controller to an on-board
 + * USB 2.0 hub (1a40:0101). The test unit has no hub: a host PC
 + * connects directly to the SoC D+/D- lines. Thus the controller is a
-+ * USB device. In peripheral mode, dwc3-qcom sets the QSCRATCH VBUS
-+ * valid override, thus the SoC does not need VBUS from the host.
++ * USB device. In peripheral mode, dwc3-qcom-legacy sets the QSCRATCH
++ * VBUS valid override, thus the SoC does not need VBUS from the host
++ * (code reading, not tested on the unit). sm6125.dtsi also sets
++ * dr_mode "peripheral"; this file sets it again to show the role.
 + */
 +&usb3 {
 +	status = "okay";

@@ -4,7 +4,7 @@ GITIGNORED_BY_OTHER_PATTERN	49	0	exclude file (already excluded by .gitignore pa
 IPV6_GLOBAL:PUBLIC_IPV6_ADDRESS_OR_PREFIX	2	8	redact <IP-REDACTED>
 KEY_MATERIAL:SECRET_BT_LOCAL_KEY_OR_SALT	1	5	redact <SECRET-REDACTED>
 KEY_MATERIAL:SECRET_NETD_IPV6_STABLE_SECRET	6	6	redact <SECRET-REDACTED>
-LOCATION_CITY:LOCATION_CITY_NAME_OR_ID	9	2554	redact <GPS-REDACTED>
+LOCATION_CITY:LOCATION_CITY_NAME_OR_ID (city name or city ID; no coordinates)	9	2554	redact <GPS-REDACTED> (in this row, the placeholder shows a city name or a city ID; correction after verifier row V35)
 LOCATION_TIMEZONE:LOCATION_TIMEZONE_REGION	35	946	keep (owner decision 2026-12-15)
 MAC_NAPFORMAT:MAC_BLINK_BT_MODULE_SET_BY_UNIT	2	2	keep (owner decision 2026-12-15)
 MAC_NAPFORMAT:MAC_OTHER_DEVICE_LAST_HFP_PHONE	9	142	redact <MAC-REDACTED>
@@ -36,8 +36,14 @@ PASSWORD_PSK:FALSE_POSITIVE_UI_ATTR_OR_CODE_OR_LOG_TEXT	22	94	keep
 TOKEN_SECRET:FALSE_POSITIVE_UI_ATTR_OR_CODE_OR_LOG_TEXT	5	5	keep
 HOST_IDENTITY (account name, computer name, owner full name)	0	0	none (C07)
 GPS_NMEA	0	0	none (C01)
-GPS_COORDINATES (lat/lon keyword, Location[], coordinate pair)	0	0	none (C01, C10)
-WIFI_SSID or WIFI_BSSID not yet redacted	0	0	none (C01, C08)
+GPS_COORDINATES (lat/lon keyword, Location[], coordinate pair)	9	421	redact <GPS-REDACTED> (round 2; correction after verifier rows V12 and V36: the first scan did not find the form "loadWeather: location = <lat>:<lon>")
+GPS_DERIVED (sunrise and sunset values of GpsManage; INFERENCE: the app calculates them from the position)	1	6	redact <GPS-REDACTED> (round 2)
+WIFI_SSID not yet redacted	0	0	none (C01, C08; verifier row V16)
+WIFI_BSSID not yet redacted (access point address after "SA:" and "DA:" in EAPOL lines)	1	12	redact <BSSID-REDACTED> (round 2; correction after verifier rows V14 and V36)
+MAC_OTHER_DEVICE:WIFI (DHCP servers and clients after "SA:", "DA:" and "peer")	1	99	redact <MAC-REDACTED> (round 2; verifier row V15)
+MAC_OTHER_DEVICE:BLUETOOTH form Addr(nnnn,uu,llllll), also without brackets (phone and 5 paired devices)	2	38	redact <MAC-REDACTED> (round 2; verifier rows V06, V07)
+MAC_OTHER_DEVICE: partial form XX:XX:XX:XX:hh:hh (log lines with "mac=")	2	12	redact <MAC-REDACTED> (round 2)
+KEY_MATERIAL:BLINK_PAIRING_KEY_FRAGMENT key(xx:xx:xx:xx)	2	36	redact <SECRET-REDACTED> (round 2; verifier row V08)
 VIN (17-character, keyword, CAN ASCII)	0	0	none (C01, C02, C09)
 PHONE number	0	0	none (C01)
 EMAIL of a person	0	0	none (C01 review)
