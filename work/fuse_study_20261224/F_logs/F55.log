@@ -1,0 +1,72 @@
+$ [msi] cd ~/fuse_study/edk2_nicobar && grep -nE 'CmdOemDevinfo|oem device-info' QcomModulePkg/Library/FastbootLib/FastbootCmds.c | head; n=$(grep -nE '^CmdOemDevinfo' QcomModulePkg/Library/FastbootLib/FastbootCmds.c | head -1 | cut -d: -f1); sed -n "${n},$((n+45))p" QcomModulePkg/Library/FastbootLib/FastbootCmds.c; grep -nE 'FastbootPublishVar \("(secure|unlocked)' QcomModulePkg/Library/FastbootLib/FastbootCmds.c; cd ~/fuse_study/msm414 && grep -nE 'reg_write|read_only|0444|S_IRUSR|bin_attr_ro|bin_attr_rw' drivers/nvmem/core.c | head -20
+3267:CmdOemDevinfo (CONST CHAR8 *arg, VOID *data, UINT32 sz)
+3732:      {"oem device-info", CmdOemDevinfo},
+CmdOemDevinfo (CONST CHAR8 *arg, VOID *data, UINT32 sz)
+{
+  CHAR8 DeviceInfo[MAX_RSP_SIZE];
+
+  AsciiSPrint (DeviceInfo, sizeof (DeviceInfo), "Verity mode: %a",
+               IsEnforcing () ? "true" : "false");
+  FastbootInfo (DeviceInfo);
+  WaitForTransferComplete ();
+  AsciiSPrint (DeviceInfo, sizeof (DeviceInfo), "Device unlocked: %a",
+               IsUnlocked () ? "true" : "false");
+  FastbootInfo (DeviceInfo);
+  WaitForTransferComplete ();
+  AsciiSPrint (DeviceInfo, sizeof (DeviceInfo), "Device critical unlocked: %a",
+               IsUnlockCritical () ? "true" : "false");
+  FastbootInfo (DeviceInfo);
+  WaitForTransferComplete ();
+  AsciiSPrint (DeviceInfo, sizeof (DeviceInfo), "Charger screen enabled: %a",
+               IsChargingScreenEnable () ? "true" : "false");
+  FastbootInfo (DeviceInfo);
+  WaitForTransferComplete ();
+  FastbootOkay ("");
+}
+
+STATIC EFI_STATUS
+AcceptCmdTimerInit (IN UINT64 Size, IN CHAR8 *Data)
+{
+  EFI_STATUS Status = EFI_SUCCESS;
+  CmdInfo *AcceptCmdInfo = NULL;
+  EFI_EVENT CmdEvent = NULL;
+
+  AcceptCmdInfo = AllocateZeroPool (sizeof (CmdInfo));
+  if (!AcceptCmdInfo)
+    return EFI_OUT_OF_RESOURCES;
+
+  AcceptCmdInfo->Size = Size;
+  AcceptCmdInfo->Data = Data;
+
+  Status = gBS->CreateEvent (EVT_TIMER | EVT_NOTIFY_SIGNAL, TPL_CALLBACK,
+                             AcceptCmdHandler, AcceptCmdInfo, &CmdEvent);
+
+  if (!EFI_ERROR (Status)) {
+    Status = gBS->SetTimer (CmdEvent, TimerRelative, 100000);
+  }
+
+  if (EFI_ERROR (Status)) {
+    FreePool (AcceptCmdInfo);
+3788:  FastbootPublishVar ("secure", IsSecureBootEnabled () ? "yes" : "no");
+3835:  FastbootPublishVar ("unlocked", IsUnlocked () ? "yes" : "no");
+38:	bool			read_only;
+43:	nvmem_reg_write_t	reg_write;
+79:static int nvmem_reg_write(struct nvmem_device *nvmem, unsigned int offset,
+82:	if (nvmem->reg_write)
+83:		return nvmem->reg_write(nvmem->priv, offset, val, bytes);
+148:	rc = nvmem_reg_write(nvmem, pos, buf, count);
+157:static struct bin_attribute bin_attr_rw_nvmem = {
+167:	&bin_attr_rw_nvmem,
+181:static struct bin_attribute bin_attr_ro_nvmem = {
+190:	&bin_attr_ro_nvmem,
+204:static struct bin_attribute bin_attr_rw_root_nvmem = {
+207:		.mode	= S_IWUSR | S_IRUSR,
+214:	&bin_attr_rw_root_nvmem,
+228:static struct bin_attribute bin_attr_ro_root_nvmem = {
+231:		.mode	= S_IRUSR,
+237:	&bin_attr_ro_root_nvmem,
+410:	if (nvmem->read_only) {
+412:			nvmem->eeprom = bin_attr_ro_root_nvmem;
+414:			nvmem->eeprom = bin_attr_ro_nvmem;
+417:			nvmem->eeprom = bin_attr_rw_root_nvmem;
+exit=0

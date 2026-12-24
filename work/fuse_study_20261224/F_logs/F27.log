@@ -1,0 +1,59 @@
+$ [msi] cd ~/fuse_study/msm414 && sed -n 585,605p include/soc/qcom/qseecomi.h; grep -rnE 'SCM_FUSE_READ|SCM_FUSE_|FUSE_ROLLBACK|TZ_.*FUSE' include/soc/qcom/scm.h include/soc/qcom/qseecomi.h drivers/regulator/cpr-regulator.c drivers/misc/qseecom.c | head -30; grep -rnE 'qfprom|QFPROM' drivers/nvmem/*.c | head -20; ls drivers/nvmem; grep -nE 'read-only|reg_write|write' drivers/nvmem/qfprom.c | head
+#define TZ_OS_RPMB_ERASE_ID_PARAM_ID \
+	TZ_SYSCALL_CREATE_PARAM_ID_0
+
+#define TZ_OS_RPMB_CHECK_PROV_STATUS_ID \
+	TZ_SYSCALL_CREATE_SMC_ID(TZ_OWNER_QSEE_OS, TZ_SVC_RPMB, 0x03)
+
+#define TZ_OS_RPMB_CHECK_PROV_STATUS_ID_PARAM_ID \
+	TZ_SYSCALL_CREATE_PARAM_ID_0
+
+#define TZ_SOTA_UPDATE_NOTIFICATION_ID \
+	TZ_SYSCALL_CREATE_SMC_ID(TZ_OWNER_SIP, TZ_SVC_FUSE,  0x07)
+
+#define TZ_SOTA_UPDATE_NOTIFICATION_ID_PARAM_ID \
+	TZ_SYSCALL_CREATE_PARAM_ID_0
+
+#define TZ_OS_KS_GEN_KEY_ID \
+	TZ_SYSCALL_CREATE_SMC_ID(TZ_OWNER_QSEE_OS, TZ_SVC_KEYSTORE, 0x01)
+
+#define TZ_OS_KS_GEN_KEY_ID_PARAM_ID \
+	TZ_SYSCALL_CREATE_PARAM_ID_2( \
+	TZ_SYSCALL_PARAM_TYPE_BUF_RW, TZ_SYSCALL_PARAM_TYPE_VAL)
+include/soc/qcom/scm.h:37:#define SCM_FUSE_READ			0x7
+include/soc/qcom/qseecomi.h:354:#define TZ_SVC_FUSE                      8     /* Fuse services.      */
+include/soc/qcom/qseecomi.h:595:	TZ_SYSCALL_CREATE_SMC_ID(TZ_OWNER_SIP, TZ_SVC_FUSE,  0x07)
+drivers/regulator/cpr-regulator.c:470:		rc = scm_call(SCM_SVC_FUSE, SCM_FUSE_READ,
+drivers/regulator/cpr-regulator.c:473:		rc = scm_call2(SCM_SIP_FNID(SCM_SVC_FUSE, SCM_FUSE_READ),
+drivers/nvmem/qfprom.c:20:static int qfprom_reg_read(void *context,
+drivers/nvmem/qfprom.c:33:static int qfprom_remove(struct platform_device *pdev)
+drivers/nvmem/qfprom.c:41:	.name = "qfprom",
+drivers/nvmem/qfprom.c:45:	.reg_read = qfprom_reg_read,
+drivers/nvmem/qfprom.c:48:static int qfprom_probe(struct platform_device *pdev)
+drivers/nvmem/qfprom.c:73:static const struct of_device_id qfprom_of_match[] = {
+drivers/nvmem/qfprom.c:74:	{ .compatible = "qcom,qfprom",},
+drivers/nvmem/qfprom.c:77:MODULE_DEVICE_TABLE(of, qfprom_of_match);
+drivers/nvmem/qfprom.c:79:static struct platform_driver qfprom_driver = {
+drivers/nvmem/qfprom.c:80:	.probe = qfprom_probe,
+drivers/nvmem/qfprom.c:81:	.remove = qfprom_remove,
+drivers/nvmem/qfprom.c:83:		.name = "qcom,qfprom",
+drivers/nvmem/qfprom.c:84:		.of_match_table = qfprom_of_match,
+drivers/nvmem/qfprom.c:87:module_platform_driver(qfprom_driver);
+drivers/nvmem/qfprom.c:89:MODULE_DESCRIPTION("Qualcomm QFPROM driver");
+Kconfig
+Makefile
+bcm-ocotp.c
+core.c
+imx-iim.c
+imx-ocotp.c
+lpc18xx_eeprom.c
+lpc18xx_otp.c
+meson-efuse.c
+mtk-efuse.c
+mxs-ocotp.c
+qcom-spmi-sdam.c
+qfprom.c
+rockchip-efuse.c
+sunxi_sid.c
+vf610-ocotp.c
+exit=0

@@ -1,0 +1,104 @@
+$ [local] r2 -q -e scr.color=0 -c 'iSS' source/firmware/partbackup_20261210/tz_a.img 2>/dev/null; echo '### VA 0x100263e8'; r2 -q -e scr.color=0 -c 'pd 40 @ 0x100263e8' source/firmware/partbackup_20261210/tz_a.img 2>/dev/null; echo '### VA 0x1003b100'; r2 -q -e scr.color=0 -c 'pd 40 @ 0x1003b100' source/firmware/partbackup_20261210/tz_a.img 2>/dev/null; echo '### xrefs to 0x1013cfb0 (search adrp page 0x1013c000 + 0xfb0 users)'; r2 -q -e scr.color=0 -e anal.depth=8 -c 'aa; axt @ 0x1013cfb0' source/firmware/partbackup_20261210/tz_a.img 2>/dev/null | head -20
+nth paddr          size vaddr         vsize perm flags type name
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――
+0   0x00000000    0x3c0 0x00000000      0x0 ---- 0x0   MAP  UNKNOWN
+1   0x00001000   0x4ff0 0x101f1000   0x5000 ---- 0x0   MAP  UNKNOWN_1
+2   0x00006000      0x0 0x00000000      0x0 -r-- 0x0   MAP  LOAD0
+3   0x00006000   0xb2a0 0x0c100000   0xb2a0 -rwx 0x0   MAP  LOAD1
+4   0x00012000   0x2208 0x0c10c000   0x2208 -rw- 0x0   MAP  LOAD2
+5   0x00015000   0x17c8 0x0c110000   0x17c8 -rwx 0x0   MAP  LOAD3
+6   0x00017000   0x1798 0x0c112000   0x1798 -rw- 0x0   MAP  LOAD4
+7   0x00019000   0x5d80 0x10000000   0x5d80 -r-x 0x0   MAP  LOAD5
+8   0x0001f000   0xbb20 0x10006000   0xbb20 -rw- 0x0   MAP  LOAD6
+9   0x0002b000   0xa000 0x10012000   0xa000 -rw- 0x0   MAP  LOAD7
+10  0x00035000  0xc8dda 0x1001f000  0xc8dda -rwx 0x0   MAP  LOAD8
+11  0x000fe000  0x10e90 0x100e8000  0x10e90 -rw- 0x0   MAP  LOAD9
+12  0x0010f000  0xa7400 0x100f9000  0xa7400 -rw- 0x0   MAP  LOAD10
+13  0x001b7000  0x11b78 0x101ab000  0x26000 -rw- 0x0   MAP  LOAD11
+14  0x001c9000  0x10000 0x101d1000  0x10000 -rw- 0x0   MAP  LOAD12
+15  0x001d9000  0x10000 0x101e1000  0x10000 -r-- 0x0   MAP  LOAD13
+16  0x00000000     0x40 0x00000000     0x40 -rw- 0x0   MAP  ehdr
+### VA 0x100263e8
+            0x100263e8      ff0301d1       sub sp, sp, 0x40
+            0x100263ec      fd7b03a9       stp x29, x30, [sp, 0x30]
+            0x100263f0      fdc30091       add x29, sp, 0x30
+            0x100263f4      c90600d0       adrp x9, 0x10100000
+            0x100263f8      a8070090       adrp x8, 0x1011a000
+            0x100263fc      299140f9       ldr x9, [x9, 0x120]
+            0x10026400      a9831ff8       stur x9, [x29, -8]
+            0x10026404      09954d39       ldrb w9, [x8, 0x365]
+        ┌─< 0x10026408      89020037       tbnz w9, 0, 0x10026458
+        │   0x1002640c      000600d0       adrp x0, segment.LOAD9      ; 0x100e8000
+        │   0x10026410      e9030032       mov w9, 1
+        │   0x10026414      00f40c91       add x0, x0, 0x33d
+        │   0x10026418      e1630091       add x1, sp, 0x18
+        │   0x1002641c      09950d39       strb w9, [x8, 0x365]
+        │   0x10026420      5dfdff97       bl 0x10025994
+       ┌──< 0x10026424      a0010035       cbnz w0, 0x10026458
+       ││   0x10026428      010600d0       adrp x1, segment.LOAD9      ; 0x100e8000
+       ││   0x1002642c      21ec1791       add x1, x1, 0x5fb
+       ││   0x10026430      e0630091       add x0, sp, 0x18
+       ││   0x10026434      e3230091       add x3, sp, 8
+       ││   0x10026438      e2031f2a       mov w2, wzr
+       ││   0x1002643c      7dd30094       bl 0x1005b230
+      ┌───< 0x10026440      c0000035       cbnz w0, 0x10026458
+      │││   0x10026444      e81340b9       ldr w8, [sp, 0x10]
+     ┌────< 0x10026448      88000035       cbnz w8, 0x10026458
+     ││││   0x1002644c      a8070090       adrp x8, 0x1011a000
+     ││││   0x10026450      e9030032       mov w9, 1
+     ││││   0x10026454      09990d39       strb w9, [x8, 0x366]
+     └└└└─> 0x10026458      a8070090       adrp x8, 0x1011a000
+            0x1002645c      ca0600d0       adrp x10, 0x10100000
+            0x10026460      08994d39       ldrb w8, [x8, 0x366]
+            0x10026464      a9835ff8       ldur x9, [x29, -8]
+            0x10026468      4a9140f9       ldr x10, [x10, 0x120]
+            0x1002646c      490109cb       sub x9, x10, x9
+        ┌─< 0x10026470      c90000b5       cbnz x9, 0x10026488
+        │   0x10026474      fd7b43a9       ldp x29, x30, [sp, 0x30]
+        │   0x10026478      e803282a       mvn w8, w8
+        │   0x1002647c      00010012       and w0, w8, 1
+        │   0x10026480      ff030191       add sp, sp, 0x40
+        │   0x10026484      c0035fd6       ret
+### VA 0x1003b100
+            0x1003b100      ff8301d1       sub sp, sp, 0x60
+            0x1003b104      f32300f9       str x19, [sp, 0x40]
+            0x1003b108      fd7b05a9       stp x29, x30, [sp, 0x50]
+            0x1003b10c      fd430191       add x29, sp, 0x50
+            0x1003b110      280600b0       adrp x8, 0x10100000
+            0x1003b114      600500f0       adrp x0, 0x100ea000
+            0x1003b118      00fc1791       add x0, x0, 0x5ff
+            0x1003b11c      089140f9       ldr x8, [x8, 0x120]
+            0x1003b120      e1230091       add x1, sp, 8
+            0x1003b124      93648052       mov w19, 0x324
+            0x1003b128      130ea072       movk w19, 0x70, lsl 16      ; 'p'
+            0x1003b12c      a8831ef8       stur x8, [x29, -0x18]
+            0x1003b130      c07f0094       bl 0x1005b030
+        ┌─< 0x1003b134      00010035       cbnz w0, 0x1003b154
+        │   0x1003b138      81050090       adrp x1, 0x100eb000
+        │   0x1003b13c      21a03491       add x1, x1, 0xd28
+        │   0x1003b140      e0230091       add x0, sp, 8
+        │   0x1003b144      e3630091       add x3, sp, 0x18
+        │   0x1003b148      e2031f2a       mov w2, wzr
+        │   0x1003b14c      39800094       bl 0x1005b230
+       ┌──< 0x1003b150      20030034       cbz w0, 0x1003b1b4
+       │└─> 0x1003b154      8cfc0094       bl 0x1007a384
+       │    0x1003b158      1f700571       cmp w0, 0x15c
+       │┌─< 0x1003b15c      a1030054       b.ne 0x1003b1d0
+       ││   0x1003b160      680700d0       adrp x8, 0x10129000
+       ││   0x1003b164      08e13691       add x8, x8, 0xdb8
+       ││   0x1003b168      290a8052       mov w9, 0x51                ; 'Q'
+       ││   0x1003b16c      ea230091       add x10, sp, 8
+       ││   0x1003b170      0b0140a9       ldp x11, x0, [x8]
+       ││   0x1003b174      e8031e32       mov w8, 4
+       ││   0x1003b178      23008252       mov w3, 0x1001
+       ││   0x1003b17c      e90b00b9       str w9, [sp, 8]
+       ││   0x1003b180      e2630091       add x2, sp, 0x18
+       ││   0x1003b184      e1031f2a       mov w1, wzr
+       ││   0x1003b188      eaa301a9       stp x10, x8, [sp, 0x18]
+       ││   0x1003b18c      60013fd6       blr x11
+      ┌───< 0x1003b190      40030035       cbnz w0, 0x1003b1f8
+      │││   0x1003b194      e81740f9       ldr x8, [sp, 0x28]
+     ┌────< 0x1003b198      c80100b4       cbz x8, 0x1003b1d0
+     ││││   0x1003b19c      e01b40f9       ldr x0, [sp, 0x30]
+### xrefs to 0x1013cfb0 (search adrp page 0x1013c000 + 0xfb0 users)
+exit=0

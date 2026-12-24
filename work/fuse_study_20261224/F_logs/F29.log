@@ -1,0 +1,40 @@
+$ [local] cd extracts; P='qfprom|QFPROM|blow_sw_fuse|qsee_fuse_write|fuse_write|sec\.dat|blow_fuse|fuse_blow|BlowFuse|blowfuse|TZ_BLOW|QFPROM_WRITE'; grep -naE "$P" vendor_fs/bin/init.qcom.post_boot.sh vendor_fs/etc/selinux/vendor_file_contexts vendor_fs/etc/selinux/vendor_sepolicy.cil | cut -c1-200 | head -20; for f in vendor_fs/lib/libwfdmmsrc_proprietary.so bk_fs/system_ext/bin/mmi bk_fs/system_ext/lib64/libcomposerextn.qti.so bk_fs/system/system/bin/surfaceflinger bk_fs/system/system/lib64/libhwui.so rec/kernel; do echo "== $f"; shasum -a 256 $f | cut -c1-64; strings -a -t x $f | grep -E "$P|write_row" | head -8; done
+vendor_fs/bin/init.qcom.post_boot.sh:258:reg_val=`cat /sys/devices/platform/soc/780130.qfprom/qfprom0/nvmem | od -An -t d4`
+vendor_fs/bin/init.qcom.post_boot.sh:291:        reg_val=`cat /sys/devices/platform/soc/780130.qfprom/qfprom0/nvmem | od -An -t d4`
+vendor_fs/bin/init.qcom.post_boot.sh:323:reg_val=`cat /sys/devices/platform/soc/780130.qfprom/qfprom0/nvmem | od -An -t d4`
+vendor_fs/bin/init.qcom.post_boot.sh:5665:	reg_val=`cat /sys/devices/platform/soc/780130.qfprom/qfprom0/nvmem | od -An -t d4`
+vendor_fs/etc/selinux/vendor_file_contexts:648:/sys/devices/platform/soc/1b46018.qfprom/qfprom0/nvmem                  u:object_r:vendor_sysfs_qfprom:s0
+vendor_fs/etc/selinux/vendor_sepolicy.cil:183:(typeattributeset fs_type (device_30_0 labeledfs_30_0 pipefs_30_0 sockfs_30_0 rootfs_30_0 proc_30_0 binderfs_30_0 binderfs_logs_30_0 binderfs_logs_proc_30
+vendor_fs/etc/selinux/vendor_sepolicy.cil:191:(typeattributeset sysfs_type (sysfs_usermodehelper_30_0 sysfs_30_0 sysfs_android_usb_30_0 sysfs_uio_30_0 sysfs_batteryinfo_30_0 sysfs_bluetooth_writable_3
+vendor_fs/etc/selinux/vendor_sepolicy.cil:1134:(type vendor_sysfs_qfprom)
+vendor_fs/etc/selinux/vendor_sepolicy.cil:1135:(roletype object_r vendor_sysfs_qfprom)
+vendor_fs/etc/selinux/vendor_sepolicy.cil:6190:(allow vendor_hal_perf vendor_sysfs_qfprom (dir (ioctl read getattr lock open watch watch_reads search)))
+vendor_fs/etc/selinux/vendor_sepolicy.cil:6206:(allow vendor_hal_perf vendor_sysfs_qfprom (file (ioctl read write getattr lock append map open watch watch_reads)))
+vendor_fs/etc/selinux/vendor_sepolicy.cil:7453:(allow surfaceflinger_30_0 vendor_sysfs_qfprom (dir (ioctl read getattr lock open watch watch_reads search)))
+vendor_fs/etc/selinux/vendor_sepolicy.cil:7454:(allow surfaceflinger_30_0 vendor_sysfs_qfprom (file (ioctl read getattr lock map open watch watch_reads)))
+vendor_fs/etc/selinux/vendor_sepolicy.cil:7455:(allow surfaceflinger_30_0 vendor_sysfs_qfprom (lnk_file (ioctl read getattr lock map open watch watch_reads)))
+== vendor_fs/lib/libwfdmmsrc_proprietary.so
+32bc060e0a4e5395bf2fcd9c0f1c87bd1f8a9a66dba2c9f5d555b9ef2ac80aaf
+9445 png_write_rows
+== bk_fs/system_ext/bin/mmi
+b1d5b015a44be717b7792268bca1ad2393bde433b92e919158393f0b524ce518
+3f6d png_write_rows
+== bk_fs/system_ext/lib64/libcomposerextn.qti.so
+fd195346e0a0c959e0900e1adc66be75be439ab84c5211358e99e347e5c66f58
+166b0 /sys/bus/nvmem/devices/qfprom0/feat_conf10
+16714 /sys/bus/nvmem/devices/qfprom0/feat_conf8
+16778 /sys/devices/platform/soc/soc:qfprom@0/feat_conf8
+167dc /sys/devices/platform/soc/soc:qfprom@0/feat_conf_m7
+== bk_fs/system/system/bin/surfaceflinger
+32a4e191685e6c8df731fa04a683ba8b1bf3bfe43f3d2774fc127fc56cf3109b
+19f20 png_write_rows
+== bk_fs/system/system/lib64/libhwui.so
+a5d24a229b93557390c3ab37e36573468573fc87b84fa4d84dcca62361848acb
+c8ac png_write_rows
+== rec/kernel
+cb069d646633ace220bff48e45dc7fc74ec69c161ff11fa17d1d34dd08ab0d80
+15bc248 qcom,qfprom
+18f0c39 qfprom_physical
+1929c6e qfprom_memory
+1a364ed qcom,qfprom
+exit=0

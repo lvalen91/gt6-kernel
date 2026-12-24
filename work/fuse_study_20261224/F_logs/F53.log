@@ -1,0 +1,26 @@
+$ [macpro] cd ~/gt6-gki-study/ack && git show HEAD:arch/arm64/configs/gki_defconfig | grep -nE 'QFPROM|NVMEM|DEVMEM|QCOM_SCM|IO_STRICT|QCOM_TZMEM|QCOM_QSEECOM' ; echo grep_exit=$?; git show HEAD:drivers/nvmem/Kconfig | grep -nA8 'config NVMEM_QCOM_QFPROM'; git show HEAD:drivers/char/Kconfig | grep -nA12 'config DEVMEM$' | head -14
+469:# CONFIG_DEVMEM is not set
+grep_exit=0
+264:config NVMEM_QCOM_QFPROM
+265-	tristate "QCOM QFPROM Support"
+266-	depends on ARCH_QCOM || COMPILE_TEST
+267-	depends on HAS_IOMEM
+268-	help
+269-	  Say y here to enable QFPROM support. The QFPROM provides access
+270-	  functions for QFPROM data to rest of the drivers via nvmem interface.
+271-
+272-	  This driver can also be built as a module. If so, the module
+311:config DEVMEM
+312-	bool "/dev/mem virtual device support"
+313-	default y
+314-	help
+315-	  Say Y here if you want to support the /dev/mem device.
+316-	  The /dev/mem device is used to access areas of physical
+317-	  memory.
+318-	  When in doubt, say "Y".
+319-
+320-config NVRAM
+321-	tristate "/dev/nvram support"
+322-	depends on X86 || HAVE_ARCH_NVRAM_OPS
+323-	default M68K || PPC
+exit=0

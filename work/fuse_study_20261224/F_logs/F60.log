@@ -1,0 +1,187 @@
+$ [local] for o in 0x47590 0x47f00 0x2852e0; do echo "### xbl_a file off $o"; r2 -n -q -a arm -b 64 -e scr.color=0 -c "pd 40 @ $o" source/firmware/partbackup_20261210/xbl_a.img 2>/dev/null; done; for o in 0x361a0 0x87330; do echo "### firehose file off $o"; r2 -n -q -a arm -b 64 -e scr.color=0 -c "pd 30 @ $o" source/firmware/edl_loader/001750e100000000_d40eee56f3194665_qcm6125_fhprg.bin 2>/dev/null; done
+### xbl_a file off 0x47590
+            0x00047590      e0430091       add x0, sp, 0x10
+            0x00047594      e2031d32       mov w2, 8
+            0x00047598      e1031f2a       mov w1, wzr
+            0x0004759c      ad34ff97       bl 0x14850
+            0x000475a0      e9031532       mov w9, 0x800
+            0x000475a4      e9230079       strh w9, [sp, 0x10]
+            0x000475a8      53dcff97       bl 0x3e6f4
+            0x000475ac      f403002a       mov w20, w0
+            0x000475b0      e0031f2a       mov w0, wzr
+            0x000475b4      d7eeff97       bl 0x43110
+            0x000475b8      081c0012       and w8, w0, 0xff
+        ┌─< 0x000475bc      c8060034       cbz w8, 0x47694
+        │   0x000475c0      81008152       mov w1, 0x804
+        │   0x000475c4      e2730091       add x2, sp, 0x1c
+        │   0x000475c8      e0031f2a       mov w0, wzr
+        │   0x000475cc      e3031f2a       mov w3, wzr
+        │   0x000475d0      b6efff97       bl 0x434a8
+        │   0x000475d4      e9734039       ldrb w9, [sp, 0x1c]
+        │   0x000475d8      f3031e32       mov w19, 4
+        │   0x000475dc      3f050071       cmp w9, 1
+       ┌──< 0x000475e0      c1050054       b.ne 0x47698
+       ││   0x000475e4      0a00142a       orr w10, w0, w20
+      ┌───< 0x000475e8      8a050035       cbnz w10, 0x47698
+      │││   0x000475ec      480100f0       adrp x8, 0x72000
+      │││   0x000475f0      08013b91       add x8, x8, 0xec0
+      │││   0x000475f4      f3031f2a       mov w19, wzr
+      │││   0x000475f8      f4031faa       mov x20, xzr
+      │││   0x000475fc      16090091       add x22, x8, 2
+     ┌────< 0x00047600      10000014       b 0x47640
+     ││││   0x00047604      e1430091       add x1, sp, 0x10
+     ││││   0x00047608      e003132a       mov w0, w19
+     ││││   0x0004760c      98eeff97       bl 0x4306c
+    ┌─────< 0x00047610      20010035       cbnz w0, 0x47634
+    │││││   0x00047614      e80b40f9       ldr x8, [sp, 0x10]
+    │││││   0x00047618      09fd70d3       lsr x9, x8, 0x30
+    │││││   0x0004761c      c8020079       strh w8, [x22]
+    │││││   0x00047620      0afd60d3       lsr x10, x8, 0x20
+    │││││   0x00047624      0b7d50d3       ubfx x11, x8, 0x10, 0x10
+    │││││   0x00047628      c90e0079       strh w9, [x22, 6]
+    │││││   0x0004762c      ca0a0079       strh w10, [x22, 4]
+### xbl_a file off 0x47f00
+            0x00047f00      e3031f2a       mov w3, wzr
+            0x00047f04      e003092a       mov w0, w9
+            0x00047f08      51edff97       bl 0x4344c
+            0x00047f0c      6002002a       orr w0, w19, w0
+            0x00047f10      fd7b42a9       ldp x29, x30, [sp, 0x20]
+            0x00047f14      f44f41a9       ldp x20, x19, [sp, 0x10]
+            0x00047f18      ffc30091       add sp, sp, 0x30
+            0x00047f1c      c0035fd6       ret
+            0x00047f20      ff8300d1       sub sp, sp, 0x20
+            0x00047f24      fd7b01a9       stp x29, x30, [sp, 0x10]
+            0x00047f28      fd430091       add x29, sp, 0x10
+            0x00047f2c      81008152       mov w1, 0x804
+            0x00047f30      bfc31f38       sturb wzr, [x29, -4]
+            0x00047f34      a21300d1       sub x2, x29, 4
+            0x00047f38      ff230039       strb wzr, [sp, 8]
+            0x00047f3c      e0031f2a       mov w0, wzr
+            0x00047f40      e3031f2a       mov w3, wzr
+            0x00047f44      59edff97       bl 0x434a8
+        ┌─< 0x00047f48      40030035       cbnz w0, 0x47fb0
+        │   0x00047f4c      a8c35f38       ldurb w8, [x29, -4]
+        │   0x00047f50      1f050071       cmp w8, 1
+       ┌──< 0x00047f54      c1020054       b.ne 0x47fac
+       ││   0x00047f58      21008152       mov w1, 0x801
+       ││   0x00047f5c      e2230091       add x2, sp, 8
+       ││   0x00047f60      e0031f2a       mov w0, wzr
+       ││   0x00047f64      e3031f2a       mov w3, wzr
+       ││   0x00047f68      50edff97       bl 0x434a8
+      ┌───< 0x00047f6c      20020035       cbnz w0, 0x47fb0
+      │││   0x00047f70      e8234039       ldrb w8, [sp, 8]
+     ┌────< 0x00047f74      28010035       cbnz w8, 0x47f98
+     ││││   0x00047f78      c80000b0       adrp x8, 0x60000
+     ││││   0x00047f7c      ec3f0032       mov w12, 0xffff
+     ││││   0x00047f80      4a0100f0       adrp x10, 0x72000
+     ││││   0x00047f84      09414579       ldrh w9, [x8, 0x2a0]
+     ││││   0x00047f88      eb030032       mov w11, 1
+     ││││   0x00047f8c      4bf13b39       strb w11, [x10, 0xefc]
+     ││││   0x00047f90      2d010c0b       add w13, w9, w12
+     ││││   0x00047f94      0d410579       strh w13, [x8, 0x2a0]
+     └────> 0x00047f98      490100f0       adrp x9, 0x72000
+      │││   0x00047f9c      ea030032       mov w10, 1
+### xbl_a file off 0x2852e0
+            0x002852e0      e003092a       mov w0, w9
+            0x002852e4      ff830091       add sp, sp, 0x20
+            0x002852e8      c0035fd6       ret
+            0x002852ec      bcf3ff97       bl 0x2821dc
+            0x002852f0      ffc300d1       sub sp, sp, 0x30
+            0x002852f4      fd7b02a9       stp x29, x30, [sp, 0x20]
+            0x002852f8      fd830091       add x29, sp, 0x20
+            0x002852fc      48000090       adrp x8, 0x28d000
+            0x00285300      81008152       mov w1, 0x804
+            0x00285304      a23300d1       sub x2, x29, 0xc
+            0x00285308      081540f9       ldr x8, [x8, 0x28]
+            0x0028530c      e0031f2a       mov w0, wzr
+            0x00285310      e3031f2a       mov w3, wzr
+            0x00285314      a8831ff8       stur x8, [x29, -8]
+            0x00285318      bf431f38       sturb wzr, [x29, -0xc]
+            0x0028531c      ff430039       strb wzr, [sp, 0x10]
+            0x00285320      ff1b0079       strh wzr, [sp, 0xc]
+            0x00285324      52ffff97       bl 0x28506c
+        ┌─< 0x00285328      60050035       cbnz w0, 0x2853d4
+        │   0x0028532c      a8435f38       ldurb w8, [x29, -0xc]
+        │   0x00285330      1f050071       cmp w8, 1
+       ┌──< 0x00285334      e1040054       b.ne 0x2853d0
+       ││   0x00285338      21008152       mov w1, 0x801
+       ││   0x0028533c      e2430091       add x2, sp, 0x10
+       ││   0x00285340      e0031f2a       mov w0, wzr
+       ││   0x00285344      e3031f2a       mov w3, wzr
+       ││   0x00285348      49ffff97       bl 0x28506c
+      ┌───< 0x0028534c      40040035       cbnz w0, 0x2853d4
+      │││   0x00285350      e8434039       ldrb w8, [sp, 0x10]
+     ┌────< 0x00285354      08010035       cbnz w8, 0x285374
+     ││││   0x00285358      e0031f2a       mov w0, wzr
+     ││││   0x0028535c      42010094       bl 0x285864
+     ││││   0x00285360      1f3c0071       cmp w0, 0xf
+    ┌─────< 0x00285364      80000054       b.eq 0x285374
+    │││││   0x00285368      490000d0       adrp x9, 0x28f000
+    │││││   0x0028536c      ea030032       mov w10, 1
+    │││││   0x00285370      2ad10239       strb w10, [x9, 0xb4]
+    └└────> 0x00285374      41018152       mov w1, 0x80a
+      │││   0x00285378      e2031f32       mov w2, 2
+      │││   0x0028537c      e3330091       add x3, sp, 0xc
+### firehose file off 0x361a0
+            0x000361a0      fd7b01a9       stp x29, x30, [sp, 0x10]
+            0x000361a4      fd430091       add x29, sp, 0x10
+            0x000361a8      81008152       mov w1, 0x804
+            0x000361ac      bfc31f38       sturb wzr, [x29, -4]
+            0x000361b0      a21300d1       sub x2, x29, 4
+            0x000361b4      ff230039       strb wzr, [sp, 8]
+            0x000361b8      e0031f2a       mov w0, wzr
+            0x000361bc      e3031f2a       mov w3, wzr
+            0x000361c0      d2edff97       bl 0x31908
+        ┌─< 0x000361c4      40030035       cbnz w0, 0x3622c
+        │   0x000361c8      a8c35f38       ldurb w8, [x29, -4]
+        │   0x000361cc      1f050071       cmp w8, 1
+       ┌──< 0x000361d0      c1020054       b.ne 0x36228
+       ││   0x000361d4      21008152       mov w1, 0x801
+       ││   0x000361d8      e2230091       add x2, sp, 8
+       ││   0x000361dc      e0031f2a       mov w0, wzr
+       ││   0x000361e0      e3031f2a       mov w3, wzr
+       ││   0x000361e4      c9edff97       bl 0x31908
+      ┌───< 0x000361e8      20020035       cbnz w0, 0x3622c
+      │││   0x000361ec      e8234039       ldrb w8, [sp, 8]
+     ┌────< 0x000361f0      28010035       cbnz w8, 0x36214
+     ││││   0x000361f4      280100b0       adrp x8, 0x5b000
+     ││││   0x000361f8      ec3f0032       mov w12, 0xffff
+     ││││   0x000361fc      ca0100f0       adrp x10, 0x71000
+     ││││   0x00036200      09e15e79       ldrh w9, [x8, 0xf70]
+     ││││   0x00036204      eb030032       mov w11, 1
+     ││││   0x00036208      4b710a39       strb w11, [x10, 0x29c]
+     ││││   0x0003620c      2d010c0b       add w13, w9, w12
+     ││││   0x00036210      0de11e79       strh w13, [x8, 0xf70]
+     └────> 0x00036214      c90100f0       adrp x9, 0x71000
+### firehose file off 0x87330
+            0x00087330      fd830091       add x29, sp, 0x20
+            0x00087334      48000090       adrp x8, 0x8f000
+            0x00087338      81008152       mov w1, 0x804
+            0x0008733c      a23300d1       sub x2, x29, 0xc
+            0x00087340      081540f9       ldr x8, [x8, 0x28]
+            0x00087344      e0031f2a       mov w0, wzr
+            0x00087348      e3031f2a       mov w3, wzr
+            0x0008734c      a8831ff8       stur x8, [x29, -8]
+            0x00087350      bf431f38       sturb wzr, [x29, -0xc]
+            0x00087354      ff430039       strb wzr, [sp, 0x10]
+            0x00087358      ff1b0079       strh wzr, [sp, 0xc]
+            0x0008735c      52ffff97       bl 0x870a4
+        ┌─< 0x00087360      60050035       cbnz w0, 0x8740c
+        │   0x00087364      a8435f38       ldurb w8, [x29, -0xc]
+        │   0x00087368      1f050071       cmp w8, 1
+       ┌──< 0x0008736c      e1040054       b.ne 0x87408
+       ││   0x00087370      21008152       mov w1, 0x801
+       ││   0x00087374      e2430091       add x2, sp, 0x10
+       ││   0x00087378      e0031f2a       mov w0, wzr
+       ││   0x0008737c      e3031f2a       mov w3, wzr
+       ││   0x00087380      49ffff97       bl 0x870a4
+      ┌───< 0x00087384      40040035       cbnz w0, 0x8740c
+      │││   0x00087388      e8434039       ldrb w8, [sp, 0x10]
+     ┌────< 0x0008738c      08010035       cbnz w8, 0x873ac
+     ││││   0x00087390      e0031f2a       mov w0, wzr
+     ││││   0x00087394      42010094       bl 0x8789c
+     ││││   0x00087398      1f3c0071       cmp w0, 0xf
+    ┌─────< 0x0008739c      80000054       b.eq 0x873ac
+    │││││   0x000873a0      490000d0       adrp x9, 0x91000
+    │││││   0x000873a4      ea030032       mov w10, 1
+exit=0

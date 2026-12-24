@@ -1,0 +1,40 @@
+$ [msi] cd ~/fuse_study/edl && grep -rn 'd40eee56' --include=*.py . | cut -c1-250 | head; grep -n -B3 -A12 'root_cert_hash = ' edlclient/Config/qualcomm_config.py | head -40; sed -n 300,320p edlclient/Library/sahara.py
+44-    0x2A70: "Oxygen       "
+45-}
+46-
+47:root_cert_hash = {
+48-    "secboot_sha2_pss_subca1": "afca69d4235117e5bfc21467068b20df85e0115d7413d5821883a6d244961581",
+49-    "secboot_sha2_pss_subca2": "d40eee56f3194665574109a39267724ae7944134cd53cb767e293d3c40497955bc8a4519ff992b031fadc6355015ac87",
+50-    "old": "cc3153a80293939b90d02d3bf8b23e0292e452fef662c74998421adad42a380f",
+51-    "secboot_sha2_root": "7be49b72f9e4337223ccb84d6eccca4e61ce16e3602ac2008cb18b75babe6d09",
+52-    "mdm9x60_tel": "36c886068d9a6634e9c55185044344e9e756dcc3b5960874942c7a1a1550dee0"
+53-}
+54-
+55-msmids = {
+56-    # cc3153a80293939b90d02d3bf8b23e0292e452fef662c74998421adad42a380f pkhash/root-cert
+57-    # 7be49b72f9e4337223ccb84d6eccca4e61ce16e3602ac2008cb18b75babe6d09 pkhash/root-cert
+58-    0x9440E1: "QDF2432",
+59-    0x9780E1: "IPQ4018",
+                              f"HWID:              0x{self.hwidstr} (MSM_ID:0x{self.msm_str}," +
+                              f"OEM_ID:0x{self.oem_str}," +
+                              f"MODEL_ID:0x{self.model_id})\n" +
+                              cpustr +
+                              f"PK_HASH:           0x{self.pkhash}\n" +
+                              f"Serial:            0x{self.serials}\n")
+                if self.programmer == "" and self.hwidstr is not None and self.pkhash is not None:
+                    if self.hwidstr in self.loaderdb:
+                        mt = self.loaderdb[self.hwidstr]
+                        unfused = False
+                        for rootcert in root_cert_hash:
+                            if self.pkhash[0:16] in root_cert_hash[rootcert]:
+                                unfused = True
+                                break
+                        if unfused:
+                            self.info("Possibly unfused device detected, so any loader should be fine...")
+                            if self.pkhash[0:16] in mt:
+                                self.programmer = mt[self.pkhash[0:16]]
+                                self.info(f"Trying loader: {self.programmer}")
+                            else:
+                                for loader in mt:
+zsh:1: no matches found: --include=*.py
+exit=0

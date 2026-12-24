@@ -1,0 +1,73 @@
+$ [macpro] cd ~/gt6-gki-study/ack && git grep -nE 'qcom_scm_(io_writel|io_readl|call|qfprom|fuse)|QCOM_SCM_SVC_FUSE|QCOM_SCM_SVC_IO|QCOM_SCM_IO_WRITE|QCOM_SCM_IO_READ|FUSE' HEAD -- drivers/firmware/qcom/ include/linux/firmware/qcom/ | head -80; echo '== io_writel users'; git grep -n 'qcom_scm_io_writel' HEAD -- drivers sound | head -40
+HEAD:drivers/firmware/qcom/qcom_scm-legacy.c:129: * must be flushed before invoking qcom_scm_call and invalidated in the cache
+HEAD:drivers/firmware/qcom/qcom_scm-legacy.c:130: * immediately after qcom_scm_call returns. Cache maintenance on the command
+HEAD:drivers/firmware/qcom/qcom_scm-legacy.c:131: * and response buffers is taken care of by qcom_scm_call; however, callers are
+HEAD:drivers/firmware/qcom/qcom_scm.c:294: * qcom_scm_call() - Invoke a syscall in the secure world
+HEAD:drivers/firmware/qcom/qcom_scm.c:302:static int qcom_scm_call(struct device *dev, const struct qcom_scm_desc *desc,
+HEAD:drivers/firmware/qcom/qcom_scm.c:319: * qcom_scm_call_atomic() - atomic variation of qcom_scm_call()
+HEAD:drivers/firmware/qcom/qcom_scm.c:327:static int qcom_scm_call_atomic(struct device *dev,
+HEAD:drivers/firmware/qcom/qcom_scm.c:369:	ret = qcom_scm_call(dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:394:	return qcom_scm_call_atomic(__scm ? __scm->dev : NULL, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:416:	return qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:466:	qcom_scm_call_atomic(__scm ? __scm->dev : NULL, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:483:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:505:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:524:	return qcom_scm_call_atomic(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:533:	ret = qcom_scm_io_readl(addr, &old);
+HEAD:drivers/firmware/qcom/qcom_scm.c:539:	return qcom_scm_io_writel(addr, new);
+HEAD:drivers/firmware/qcom/qcom_scm.c:622:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:689:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:726:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:762:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:795:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:814:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:842:int qcom_scm_io_readl(phys_addr_t addr, unsigned int *val)
+HEAD:drivers/firmware/qcom/qcom_scm.c:845:		.svc = QCOM_SCM_SVC_IO,
+HEAD:drivers/firmware/qcom/qcom_scm.c:846:		.cmd = QCOM_SCM_IO_READ,
+HEAD:drivers/firmware/qcom/qcom_scm.c:855:	ret = qcom_scm_call_atomic(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:861:EXPORT_SYMBOL_GPL(qcom_scm_io_readl);
+HEAD:drivers/firmware/qcom/qcom_scm.c:863:int qcom_scm_io_writel(phys_addr_t addr, unsigned int val)
+HEAD:drivers/firmware/qcom/qcom_scm.c:866:		.svc = QCOM_SCM_SVC_IO,
+HEAD:drivers/firmware/qcom/qcom_scm.c:867:		.cmd = QCOM_SCM_IO_WRITE,
+HEAD:drivers/firmware/qcom/qcom_scm.c:874:	return qcom_scm_call_atomic(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:876:EXPORT_SYMBOL_GPL(qcom_scm_io_writel);
+HEAD:drivers/firmware/qcom/qcom_scm.c:904:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:932:	return qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:948:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:971:	ret = qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:992:	return qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1014:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1042:	ret = qcom_scm_call(dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1162:	return qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1185:	return qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1226:	return qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1277:	ret = qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1344:	ret = qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1384:	ret = qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1436:	ret = qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1489:	ret = qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1559:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1580:	return qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1596:	return qcom_scm_call_atomic(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1628:	ret = qcom_scm_call(scm_dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1659:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1678:	return qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1692:	return qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1727:	ret = qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1743:	return qcom_scm_call(__scm->dev, &desc, NULL);
+HEAD:drivers/firmware/qcom/qcom_scm.c:1790:	status = qcom_scm_call(__scm->dev, desc, &scm_res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:2132:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.c:2171:	ret = qcom_scm_call(__scm->dev, &desc, &res);
+HEAD:drivers/firmware/qcom/qcom_scm.h:109:#define QCOM_SCM_SVC_IO			0x05
+HEAD:drivers/firmware/qcom/qcom_scm.h:110:#define QCOM_SCM_IO_READ		0x01
+HEAD:drivers/firmware/qcom/qcom_scm.h:111:#define QCOM_SCM_IO_WRITE		0x02
+HEAD:include/linux/firmware/qcom/qcom_scm.h:83:int qcom_scm_io_readl(phys_addr_t addr, unsigned int *val);
+HEAD:include/linux/firmware/qcom/qcom_scm.h:84:int qcom_scm_io_writel(phys_addr_t addr, unsigned int val);
+== io_writel users
+HEAD:drivers/firmware/qcom/qcom_scm.c:539:	return qcom_scm_io_writel(addr, new);
+HEAD:drivers/firmware/qcom/qcom_scm.c:863:int qcom_scm_io_writel(phys_addr_t addr, unsigned int val)
+HEAD:drivers/firmware/qcom/qcom_scm.c:876:EXPORT_SYMBOL_GPL(qcom_scm_io_writel);
+HEAD:drivers/pinctrl/qcom/pinctrl-msm.c:1088:		ret = qcom_scm_io_writel(addr, val);
+HEAD:drivers/usb/misc/qcom_eud.c:49:	ret = qcom_scm_io_writel(priv->mode_mgr + EUD_REG_EUD_EN2, 1);
+HEAD:drivers/usb/misc/qcom_eud.c:64:	ret = qcom_scm_io_writel(priv->mode_mgr + EUD_REG_EUD_EN2, 0);
+exit=0

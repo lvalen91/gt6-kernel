@@ -1,0 +1,257 @@
+$ [macpro] cd ~/gt6-gki-study/ack && git show HEAD:drivers/firmware/qcom/qcom_scm.h | grep -nE '#define QCOM_SCM_(SVC|BOOT|INFO|IO|ES|OCMEM|PIL|MP|HDCP|SMMU|QSEE|WAITQ|GPU|CAMERA|PD)' ; echo '== rmw/dload'; git show HEAD:drivers/firmware/qcom/qcom_scm.c | sed -n '500,620p' | cat -n | sed 's/^/+499 /'; echo '== sm6115 qfprom'; git show HEAD:arch/arm64/boot/dts/qcom/sm6115.dtsi | sed -n '970,1000p'; echo '== sm6125 grep'; git show HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi | grep -ncE 'qfprom|nvmem'; echo '== nvmem core read-only'; git show HEAD:drivers/nvmem/core.c | grep -nE 'read-only|read_only|reg_write|0600|0400|bin_attr' | head -40
+88:#define QCOM_SCM_SVC_BOOT		0x01
+89:#define QCOM_SCM_BOOT_SET_ADDR		0x01
+90:#define QCOM_SCM_BOOT_TERMINATE_PC	0x02
+91:#define QCOM_SCM_BOOT_SDI_CONFIG	0x09
+92:#define QCOM_SCM_BOOT_SET_DLOAD_MODE	0x10
+93:#define QCOM_SCM_BOOT_SET_ADDR_MC	0x11
+94:#define QCOM_SCM_BOOT_SET_REMOTE_STATE	0x0a
+96:#define QCOM_SCM_BOOT_MAX_CPUS		4
+97:#define QCOM_SCM_BOOT_MC_FLAG_AARCH64	BIT(0)
+98:#define QCOM_SCM_BOOT_MC_FLAG_COLDBOOT	BIT(1)
+99:#define QCOM_SCM_BOOT_MC_FLAG_WARMBOOT	BIT(2)
+101:#define QCOM_SCM_SVC_PIL		0x02
+102:#define QCOM_SCM_PIL_PAS_INIT_IMAGE	0x01
+103:#define QCOM_SCM_PIL_PAS_MEM_SETUP	0x02
+104:#define QCOM_SCM_PIL_PAS_AUTH_AND_RESET	0x05
+105:#define QCOM_SCM_PIL_PAS_SHUTDOWN	0x06
+106:#define QCOM_SCM_PIL_PAS_IS_SUPPORTED	0x07
+107:#define QCOM_SCM_PIL_PAS_MSS_RESET	0x0a
+109:#define QCOM_SCM_SVC_IO			0x05
+110:#define QCOM_SCM_IO_READ		0x01
+111:#define QCOM_SCM_IO_WRITE		0x02
+113:#define QCOM_SCM_SVC_INFO		0x06
+114:#define QCOM_SCM_INFO_IS_CALL_AVAIL	0x01
+116:#define QCOM_SCM_SVC_MP				0x0c
+117:#define QCOM_SCM_MP_RESTORE_SEC_CFG		0x02
+118:#define QCOM_SCM_MP_IOMMU_SECURE_PTBL_SIZE	0x03
+119:#define QCOM_SCM_MP_IOMMU_SECURE_PTBL_INIT	0x04
+120:#define QCOM_SCM_MP_IOMMU_SET_CP_POOL_SIZE	0x05
+121:#define QCOM_SCM_MP_VIDEO_VAR			0x08
+122:#define QCOM_SCM_MP_ASSIGN			0x16
+123:#define QCOM_SCM_MP_CP_SMMU_APERTURE_ID		0x1b
+124:#define QCOM_SCM_MP_SHM_BRIDGE_ENABLE		0x1c
+125:#define QCOM_SCM_MP_SHM_BRIDGE_DELETE		0x1d
+126:#define QCOM_SCM_MP_SHM_BRIDGE_CREATE		0x1e
+128:#define QCOM_SCM_SVC_OCMEM		0x0f
+129:#define QCOM_SCM_OCMEM_LOCK_CMD		0x01
+130:#define QCOM_SCM_OCMEM_UNLOCK_CMD	0x02
+132:#define QCOM_SCM_SVC_ES			0x10	/* Enterprise Security */
+133:#define QCOM_SCM_ES_INVALIDATE_ICE_KEY	0x03
+134:#define QCOM_SCM_ES_CONFIG_SET_ICE_KEY	0x04
+135:#define QCOM_SCM_ES_DERIVE_SW_SECRET	0x07
+136:#define QCOM_SCM_ES_GENERATE_ICE_KEY	0x08
+137:#define QCOM_SCM_ES_PREPARE_ICE_KEY	0x09
+138:#define QCOM_SCM_ES_IMPORT_ICE_KEY	0x0a
+140:#define QCOM_SCM_SVC_HDCP		0x11
+141:#define QCOM_SCM_HDCP_INVOKE		0x01
+143:#define QCOM_SCM_SVC_LMH			0x13
+147:#define QCOM_SCM_SVC_SMMU_PROGRAM		0x15
+148:#define QCOM_SCM_SMMU_PT_FORMAT			0x01
+149:#define QCOM_SCM_SMMU_CONFIG_ERRATA1		0x03
+150:#define QCOM_SCM_SMMU_CONFIG_ERRATA1_CLIENT_ALL	0x02
+152:#define QCOM_SCM_SVC_WAITQ			0x24
+153:#define QCOM_SCM_WAITQ_RESUME			0x02
+154:#define QCOM_SCM_WAITQ_GET_WQ_CTX		0x03
+156:#define QCOM_SCM_SVC_GPU			0x28
+157:#define QCOM_SCM_SVC_GPU_INIT_REGS		0x01
+161:#define QCOM_SCM_SVC_SMCINVOKE			0x06
+174:#define QCOM_SCM_WAITQ_SLEEP	2
+== rmw/dload
++499      1		struct qcom_scm_res res;
++499      2	
++499      3		ret = qcom_scm_clk_enable();
++499      4		if (ret)
++499      5			return ret;
++499      6		ret = qcom_scm_call(__scm->dev, &desc, &res);
++499      7	
++499      8		qcom_scm_clk_disable();
++499      9	
++499     10		return ret ? : res.result[0];
++499     11	}
++499     12	
++499     13	static int __qcom_scm_set_dload_mode(struct device *dev, bool enable)
++499     14	{
++499     15		struct qcom_scm_desc desc = {
++499     16			.svc = QCOM_SCM_SVC_BOOT,
++499     17			.cmd = QCOM_SCM_BOOT_SET_DLOAD_MODE,
++499     18			.arginfo = QCOM_SCM_ARGS(2),
++499     19			.args[0] = QCOM_SCM_BOOT_SET_DLOAD_MODE,
++499     20			.owner = ARM_SMCCC_OWNER_SIP,
++499     21		};
++499     22	
++499     23		desc.args[1] = enable ? QCOM_SCM_BOOT_SET_DLOAD_MODE : 0;
++499     24	
++499     25		return qcom_scm_call_atomic(__scm->dev, &desc, NULL);
++499     26	}
++499     27	
++499     28	static int qcom_scm_io_rmw(phys_addr_t addr, unsigned int mask, unsigned int val)
++499     29	{
++499     30		unsigned int old;
++499     31		unsigned int new;
++499     32		int ret;
++499     33	
++499     34		ret = qcom_scm_io_readl(addr, &old);
++499     35		if (ret)
++499     36			return ret;
++499     37	
++499     38		new = (old & ~mask) | (val & mask);
++499     39	
++499     40		return qcom_scm_io_writel(addr, new);
++499     41	}
++499     42	
++499     43	static void qcom_scm_set_download_mode(u32 dload_mode)
++499     44	{
++499     45		int ret = 0;
++499     46	
++499     47		if (__scm->dload_mode_addr) {
++499     48			ret = qcom_scm_io_rmw(__scm->dload_mode_addr, QCOM_DLOAD_MASK,
++499     49					      FIELD_PREP(QCOM_DLOAD_MASK, dload_mode));
++499     50		} else if (__qcom_scm_is_call_available(__scm->dev, QCOM_SCM_SVC_BOOT,
++499     51							QCOM_SCM_BOOT_SET_DLOAD_MODE)) {
++499     52			ret = __qcom_scm_set_dload_mode(__scm->dev, !!dload_mode);
++499     53		} else if (dload_mode) {
++499     54			dev_err(__scm->dev,
++499     55				"No available mechanism for setting download mode\n");
++499     56		}
++499     57	
++499     58		if (ret)
++499     59			dev_err(__scm->dev, "failed to set download mode: %d\n", ret);
++499     60	}
++499     61	
++499     62	/**
++499     63	 * qcom_scm_pas_init_image() - Initialize peripheral authentication service
++499     64	 *			       state machine for a given peripheral, using the
++499     65	 *			       metadata
++499     66	 * @peripheral: peripheral id
++499     67	 * @metadata:	pointer to memory containing ELF header, program header table
++499     68	 *		and optional blob of data used for authenticating the metadata
++499     69	 *		and the rest of the firmware
++499     70	 * @size:	size of the metadata
++499     71	 * @ctx:	optional metadata context
++499     72	 *
++499     73	 * Return: 0 on success.
++499     74	 *
++499     75	 * Upon successful return, the PAS metadata context (@ctx) will be used to
++499     76	 * track the metadata allocation, this needs to be released by invoking
++499     77	 * qcom_scm_pas_metadata_release() by the caller.
++499     78	 */
++499     79	int qcom_scm_pas_init_image(u32 peripheral, const void *metadata, size_t size,
++499     80				    struct qcom_scm_pas_metadata *ctx)
++499     81	{
++499     82		dma_addr_t mdata_phys;
++499     83		void *mdata_buf;
++499     84		int ret;
++499     85		struct qcom_scm_desc desc = {
++499     86			.svc = QCOM_SCM_SVC_PIL,
++499     87			.cmd = QCOM_SCM_PIL_PAS_INIT_IMAGE,
++499     88			.arginfo = QCOM_SCM_ARGS(2, QCOM_SCM_VAL, QCOM_SCM_RW),
++499     89			.args[0] = peripheral,
++499     90			.owner = ARM_SMCCC_OWNER_SIP,
++499     91		};
++499     92		struct qcom_scm_res res;
++499     93	
++499     94		/*
++499     95		 * During the scm call memory protection will be enabled for the meta
++499     96		 * data blob, so make sure it's physically contiguous, 4K aligned and
++499     97		 * non-cachable to avoid XPU violations.
++499     98		 *
++499     99		 * For PIL calls the hypervisor creates SHM Bridges for the blob
++499    100		 * buffers on behalf of Linux so we must not do it ourselves hence
++499    101		 * not using the TZMem allocator here.
++499    102		 *
++499    103		 * If we pass a buffer that is already part of an SHM Bridge to this
++499    104		 * call, it will fail.
++499    105		 */
++499    106		mdata_buf = dma_alloc_coherent(__scm->dev, size, &mdata_phys,
++499    107					       GFP_KERNEL);
++499    108		if (!mdata_buf)
++499    109			return -ENOMEM;
++499    110	
++499    111		memcpy(mdata_buf, metadata, size);
++499    112	
++499    113		ret = qcom_scm_clk_enable();
++499    114		if (ret)
++499    115			goto out;
++499    116	
++499    117		ret = qcom_scm_bw_enable();
++499    118		if (ret)
++499    119			goto disable_clk;
++499    120	
++499    121		desc.args[1] = mdata_phys;
+== sm6115 qfprom
+			reg = <0x0 0x01900000 0x0 0x6200>;
+			clocks = <&gcc GCC_CFG_NOC_USB3_PRIM_AXI_CLK>;
+			clock-names = "usb_axi";
+			#interconnect-cells = <2>;
+		};
+
+		qfprom@1b40000 {
+			compatible = "qcom,sm6115-qfprom", "qcom,qfprom";
+			reg = <0x0 0x01b40000 0x0 0x7000>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			qusb2_hstx_trim: hstx-trim@25b {
+				reg = <0x25b 0x1>;
+				bits = <1 4>;
+			};
+
+			gpu_speed_bin: gpu-speed-bin@6006 {
+				reg = <0x6006 0x2>;
+				bits = <5 8>;
+			};
+		};
+
+		rng: rng@1b53000 {
+			compatible = "qcom,prng-ee";
+			reg = <0x0 0x01b53000 0x0 0x1000>;
+			clocks = <&gcc GCC_PRNG_AHB_CLK>;
+			clock-names = "core";
+		};
+
+		pmu@1b8e300 {
+== sm6125 grep
+0
+== nvmem core read-only
+64:static int __nvmem_reg_write(struct nvmem_device *nvmem, unsigned int offset,
+69:	if (nvmem->reg_write) {
+71:		ret = nvmem->reg_write(nvmem->priv, offset, val, bytes);
+103:				rc = __nvmem_reg_write(nvmem, offset, val, ksize);
+135:			return __nvmem_reg_write(nvmem, offset, val, ksize);
+152:static int nvmem_reg_write(struct nvmem_device *nvmem, unsigned int offset,
+156:		return __nvmem_reg_write(nvmem, offset, val, bytes);
+189:	return sysfs_emit(buf, "%d\n", nvmem->read_only);
+196:	int ret = kstrtobool(buf, &nvmem->read_only);
+212:static ssize_t bin_attr_nvmem_read(struct file *filp, struct kobject *kobj,
+213:				   const struct bin_attribute *attr, char *buf,
+245:static ssize_t bin_attr_nvmem_write(struct file *filp, struct kobject *kobj,
+246:				    const struct bin_attribute *attr, char *buf,
+267:	if (!nvmem->reg_write || nvmem->read_only)
+270:	rc = nvmem_reg_write(nvmem, pos, buf, count);
+278:static umode_t nvmem_bin_attr_get_umode(struct nvmem_device *nvmem)
+280:	umode_t mode = 0400;
+285:	if (!nvmem->read_only)
+288:	if (!nvmem->reg_write)
+297:static umode_t nvmem_bin_attr_is_visible(struct kobject *kobj,
+298:					 const struct bin_attribute *attr,
+304:	return nvmem_bin_attr_get_umode(nvmem);
+307:static size_t nvmem_bin_attr_size(struct kobject *kobj,
+308:				  const struct bin_attribute *attr,
+324:	 * If the device has no .reg_write operation, do not allow
+326:	 * If the device is set as read-only by configuration, it
+330:	if (attr == &dev_attr_force_ro.attr && !nvmem->reg_write)
+340:				    const struct bin_attribute *attr, char *buf,
+374:static const struct bin_attribute bin_attr_rw_nvmem = {
+379:	.read	= bin_attr_nvmem_read,
+380:	.write	= bin_attr_nvmem_write,
+383:static const struct bin_attribute *const nvmem_bin_attributes[] = {
+384:	&bin_attr_rw_nvmem,
+389:	.bin_attrs	= nvmem_bin_attributes,
+391:	.is_bin_visible = nvmem_bin_attr_is_visible,
+392:	.bin_size	= nvmem_bin_attr_size,
+401:static const struct bin_attribute bin_attr_nvmem_eeprom_compat = {
+405:	.read	= bin_attr_nvmem_read,
+406:	.write	= bin_attr_nvmem_write,
+425:	nvmem->eeprom = bin_attr_nvmem_eeprom_compat;
+exit=0

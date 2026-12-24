@@ -1,0 +1,21 @@
+id	host	command	exit code	saved output
+V01	local	objdump -p tz_a.img (phdr dump; LLVM objdump misparses -> UNKNOWN; superseded by V03)	0	V8_logs/V02_tz_phdrs.log
+V02	local	python3 -I parse ELF program headers of tz_a.img; map VA 0x100bdd7c/0x100bdba0/0x10099e08/0x1013cfb0/0x100263e8/0x1003b100 to file offsets	0	V8_logs/V03_tz_va2file.log
+V03	local	R2_NOPLUGINS=1 r2 -q -c 'pd 40 @ 0x100bdd7c' tz_a.img  (SMC 0x02000801 handler)	0	V8_logs/V04_h801_r2.log
+V04	local	xxd -s 0x152fb0 -l 16 tz_a.img (word at VA 0x1013cfb0); r2 'pd 30' @ 0x1003b100 and @ 0x100263e8	0	inline (report)
+V05	local	r2 'pd 24 @ 0x100bdc08'; grep handler+callee disasm for 'smc' / 0x1b4 (QFPROM page)	0 (no match)	inline (report)
+V06	local	xxd + python3 -I struct parse of syscall-table entries at file 0x10e984 / 0x10e99c / 0x10df7c	0	inline (report)
+V07	local	r2 'pd 40 @ 0x10099e08' tz_a.img (SMC 0x02000806 handler)	0	V8_logs/V05_h806.log
+V08	local	python3 -I v8_u32scan.py 02000801..806,807,011e,604 over tz_a,abl_a,xbl_a,hyp_a,devcfg_a,cmnlib64_a,LinuxLoader_pe0.efi,edl loader	0	V8_logs/V06_u32scan.log
+V09	local	python3 -I scan for A64 movz wN,#0x801..0x807 in LinuxLoader_pe0.efi, xbl_a.img, abl_a.img	0	V8_logs/V07_movz.log
+V10	msi	cd ~/fuse_study/edl; git log -1; grep d40eee56 / 'Possibly unfused' in qualcomm_config.py:49 and sahara.py:310-315	0	inline (report)
+V11	msi	cd ~/fuse_study/edl; HWID 0x1750E1 map, secgen[8] 0x01B40000/0x10000, secureboottbl nicobar 0x01B40458, firehose_client.py:475-500 bit meanings	0	inline (report)
+V12	local	sed -n printgpt_lun0.txt:11-38 (HWID, PK_HASH, serial, Supported Functions 14)	0	inline (report)
+V13	local	shasum + sed base_dtb0.dts qfprom@1b46018 (5472), tune2 0x1b44258 bit 0x19 (8644), gpu-gaming-bin 0x6018 (11917)	0	inline (report)
+V14	local	shasum + grep extracts/kconfig.txt DEVMEM(2286)/NVMEM/QCOM_QFPROM(5275-6)	0	inline (report)
+V15	local	shasum work_abl/ll_decomp.c; sed -n 10050,10135p (FUN_0000b5e8 IsSecureDevice)	0	inline (report)
+V16	local	strings qsee_fuse_write/qsee_blow_sw_fuse over cmnlib_a,cmnlib64_a,keymaster_a,uefisecapp_a,tz_a	0	V8_logs/V08_qsee_fuse.log
+V17	msi	cd ~/fuse_study/edk2_nicobar (d109c3f); grep 'List of software fuses supported by the QSEE' + tz_sw_fuse_t enum; cd msm414 (6cf03e58) qfprom.c reg_read/reg_write	0	inline (report)
+V18	macpro	cd ~/gt6-gki-study/ack (58e1a36b); gki_defconfig DEVMEM; sm6115.dtsi qfprom@1b40000 + hstx-trim@25b; sm6125.dtsi qfprom count	1 (final grep -c returned 0 => exit 1; data complete)	inline (report)
+V19	macpro	cd ~/gt6-gki-study/ack; sed -n 974,992p sm6115.dtsi (qfprom reg 0x7000, hstx-trim@25b reg 0x25b bits <1 4>, gpu-speed-bin@6006)	0	inline (report)
+V20	local	python secdata.img zero-count; grep rawprogram xml 'sec' labels; r2 'pd 18 @ 0x100bdba0' (0802 read handler); strings via V8_logs/pat_fusewords.txt over edl loader, LinuxLoader PE, devcfg_a	0	inline (report)

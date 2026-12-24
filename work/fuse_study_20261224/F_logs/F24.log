@@ -1,0 +1,28 @@
+$ [msi] cd ~/fuse_study/edk2_nicobar && sed -n 55,70p QcomModulePkg/Library/avb/libavb/avb_util.c; grep -rnE 'IsSecureBootEnabled|"secure"|SECURE BOOT|secure_boot|IsSecureDevice' QcomModulePkg/Library QcomModulePkg/Application | grep -v Binary | head -30
+#include "BootLinux.h"
+#include <Protocol/EFIScm.h>
+#include <Protocol/scm_sip_interface.h>
+#include "PartitionTableUpdate.h"
+
+#define SECBOOT_FUSE 0
+#define SHK_FUSE 1
+#define DEBUG_DISABLED_FUSE 2
+#define ANTI_ROLLBACK_FUSE 3
+#define FEC_ENABLED_FUSE 4
+#define RPMB_ENABLED_FUSE 5
+#define DEBUG_RE_ENABLED_FUSE 6
+#define CHECK_BIT(var, pos) ((var) & (1 << (pos)))
+#define TZ_FVER_QSEE 10
+
+uint32_t avb_be32toh(uint32_t in) {
+QcomModulePkg/Library/BootLib/DeviceInfo.c:289:    if (IsSecureBootEnabled ()) {
+QcomModulePkg/Library/BootLib/FastbootMenu.c:141:    {{"SECURE BOOT - "},
+QcomModulePkg/Library/BootLib/FastbootMenu.c:294:          IsSecureBootEnabled () ? "yes" : "no",
+QcomModulePkg/Library/BootLib/FastbootMenu.c:295:          IsSecureBootEnabled () ? AsciiStrLen ("yes") : AsciiStrLen ("no"));
+QcomModulePkg/Library/BootLib/LinuxLoaderLib.c:769:BOOLEAN IsSecureBootEnabled (VOID)
+QcomModulePkg/Library/FastbootLib/FastbootCmds.c:3788:  FastbootPublishVar ("secure", IsSecureBootEnabled () ? "yes" : "no");
+QcomModulePkg/Library/avb/KeymasterClient.c:310:  if (((Status = IsSecureDevice (&secure_device)) == EFI_SUCCESS) &&
+QcomModulePkg/Library/avb/VerifiedBoot.c:1570:    Status = IsSecureDevice (&SecureDevice);
+QcomModulePkg/Library/avb/libavb/avb_util.c:497:EFI_STATUS IsSecureDevice (bool *is_secure)
+QcomModulePkg/Library/avb/libavb/avb_util.h:284:EFI_STATUS IsSecureDevice (bool *is_secure);
+exit=0

@@ -1,0 +1,43 @@
+$ [local] grep -rnE 'qfprom|nvmem-cells|qcom_scm_io_writel|QCOM_QFPROM|CONFIG_DEVMEM|STRICT_DEVMEM|/dev/mem|devmem' linux-6.18 boot --include=*.patch --include=*.dts --include=*.dtsi --include=*.c --include=*.h --include=*.config --include=*.cfg --include=*fragment* --include=init --include=*.sh --include=*.rc 2>/dev/null | cut -c1-200 | head -40; echo grep_exit=$?
+linux-6.18/drivers/nvmem/qfprom.c:22: * struct qfprom_priv - structure holding qfprom attributes
+linux-6.18/drivers/nvmem/qfprom.c:24: * @qfpraw:       iomapped memory space for qfprom-efuse raw address space.
+linux-6.18/drivers/nvmem/qfprom.c:25: * @qfpcorrected: iomapped memory space for qfprom corrected address space.
+linux-6.18/drivers/nvmem/qfprom.c:26: * @dev:          qfprom device structure.
+linux-6.18/drivers/nvmem/qfprom.c:28:struct qfprom_priv {
+linux-6.18/drivers/nvmem/qfprom.c:35: * struct qfprom_soc_compatible_data - Data matched against the SoC
+linux-6.18/drivers/nvmem/qfprom.c:41:struct qfprom_soc_compatible_data {
+linux-6.18/drivers/nvmem/qfprom.c:46:static const struct nvmem_keepout sc7180_qfprom_keepout[] = {
+linux-6.18/drivers/nvmem/qfprom.c:51:static const struct qfprom_soc_compatible_data sc7180_qfprom = {
+linux-6.18/drivers/nvmem/qfprom.c:52:	.keepout = sc7180_qfprom_keepout,
+linux-6.18/drivers/nvmem/qfprom.c:53:	.nkeepout = ARRAY_SIZE(sc7180_qfprom_keepout)
+linux-6.18/drivers/nvmem/qfprom.c:56:static const struct nvmem_keepout sc7280_qfprom_keepout[] = {
+linux-6.18/drivers/nvmem/qfprom.c:61:static const struct qfprom_soc_compatible_data sc7280_qfprom = {
+linux-6.18/drivers/nvmem/qfprom.c:62:	.keepout = sc7280_qfprom_keepout,
+linux-6.18/drivers/nvmem/qfprom.c:63:	.nkeepout = ARRAY_SIZE(sc7280_qfprom_keepout)
+linux-6.18/drivers/nvmem/qfprom.c:66:static int qfprom_reg_read(void *context,
+linux-6.18/drivers/nvmem/qfprom.c:69:	struct qfprom_priv *priv = context;
+linux-6.18/drivers/nvmem/qfprom.c:85:static void qfprom_fixup_dt_cell_info(struct nvmem_device *nvmem,
+linux-6.18/drivers/nvmem/qfprom.c:96:static void qfprom_runtime_disable(void *data)
+linux-6.18/drivers/nvmem/qfprom.c:101:static int qfprom_probe(struct platform_device *pdev)
+linux-6.18/drivers/nvmem/qfprom.c:104:		.name = "qfprom",
+linux-6.18/drivers/nvmem/qfprom.c:109:		.reg_read = qfprom_reg_read,
+linux-6.18/drivers/nvmem/qfprom.c:110:		.fixup_dt_cell_info = qfprom_fixup_dt_cell_info,
+linux-6.18/drivers/nvmem/qfprom.c:115:	const struct qfprom_soc_compatible_data *soc_data;
+linux-6.18/drivers/nvmem/qfprom.c:116:	struct qfprom_priv *priv;
+linux-6.18/drivers/nvmem/qfprom.c:154:	ret = devm_add_action_or_reset(dev, qfprom_runtime_disable, dev);
+linux-6.18/drivers/nvmem/qfprom.c:163:static const struct of_device_id qfprom_of_match[] = {
+linux-6.18/drivers/nvmem/qfprom.c:164:	{ .compatible = "qcom,qfprom",},
+linux-6.18/drivers/nvmem/qfprom.c:165:	{ .compatible = "qcom,sc7180-qfprom", .data = &sc7180_qfprom},
+linux-6.18/drivers/nvmem/qfprom.c:166:	{ .compatible = "qcom,sc7280-qfprom", .data = &sc7280_qfprom},
+linux-6.18/drivers/nvmem/qfprom.c:169:MODULE_DEVICE_TABLE(of, qfprom_of_match);
+linux-6.18/drivers/nvmem/qfprom.c:171:static struct platform_driver qfprom_driver = {
+linux-6.18/drivers/nvmem/qfprom.c:172:	.probe = qfprom_probe,
+linux-6.18/drivers/nvmem/qfprom.c:174:		.name = "qcom,qfprom",
+linux-6.18/drivers/nvmem/qfprom.c:175:		.of_match_table = qfprom_of_match,
+linux-6.18/drivers/nvmem/qfprom.c:178:module_platform_driver(qfprom_driver);
+linux-6.18/0013-nvmem-qcom-make-the-fuse-driver-read-only.patch:4:Subject: [PATCH 13/13] nvmem: qfprom: Remove the fuse programming support
+linux-6.18/0013-nvmem-qcom-make-the-fuse-driver-read-only.patch:16: drivers/nvmem/qfprom.c | 307 +------------------------------------------------
+linux-6.18/0013-nvmem-qcom-make-the-fuse-driver-read-only.patch:19:diff --git a/drivers/nvmem/qfprom.c b/drivers/nvmem/qfprom.c
+linux-6.18/0013-nvmem-qcom-make-the-fuse-driver-read-only.patch:21:--- a/drivers/nvmem/qfprom.c
+grep_exit=0
+exit=0

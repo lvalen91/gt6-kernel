@@ -1,0 +1,117 @@
+$ [local] cd source/firmware/partbackup_20261210 && for f in tz_a.img xbl_a.img abl_a.img hyp_a.img devcfg_a.img rpm_a.img keymaster_a.img cmnlib_a.img cmnlib64_a.img uefisecapp_a.img ../edl_loader/001750e100000000_d40eee56f3194665_qcm6125_fhprg.bin; do echo "== $f"; strings -a -t x -n 5 $f | grep -iE 'fuse|qfprom|blow|sec\.dat|secdat|tamper|rollback|jtag|debug_dis|secboot|sec_boot|oem_id|pk_hash|model_id|anti.?roll|force.?dload|edl' | head -300; echo "-- utf16"; strings -a -t x -e l -n 5 $f | grep -iE 'fuse|qfprom|blow|sec\.dat|tamper|rollback|secboot|jtag' | head -100; done
+== tz_a.img
+fe239 Get the IOT target jtag id=0x%x
+fe489 OEM_rot_pk_hash1_fuse_values
+fe4a6 OEM_rot_enc_key1_fuse_values
+106ad0 QFPROM_rail_id
+106adf QFPROM_rail_type
+106af0 pam_qfprom_rail
+109730 /secboot/deferred_oem
+109746 oem_id
+10974d model_id
+109781 /secboot/oem_secapp
+109802 /secboot/oem_general
+10bffc tzbsp application rpmb version rollback label
+10dd86 /secboot/anti_rollback
+-- utf16
+error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings: unknown flag: -e
+Usage: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings [-] [-a] [-o] [-t format] [-number] [-n number] [[-arch <arch_flag>] ...] [--] [file ...]
+== xbl_a.img
+4caf EDL: sbl1_dload_entry: dload_entry_count > 1
+6b69 JTAG ID
+95d4 enter forced EDL
+96b5 fedl, pmi_not_detected
+96cc fedl, vbus_det_err
+96df fedl, vbus_low
+96ee fedl, chgr_type_det_err
+9710 fedl, chgr_det_timeout
+a8e6d InitSharedLibs failed
+ab47b EDLCookieAddr
+ac950 SecFuseLib.c
+baff2 NumCpusFuseAddr = 0x5C04C
+bb47a # SecBootEnableFlag = 0x1               i.e. 0b00000001
+213299 \%edL
+216833  &edL$Um]a
+-- utf16
+error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings: unknown flag: -e
+Usage: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings [-] [-a] [-o] [-t format] [-number] [-n number] [[-arch <arch_flag>] ...] [--] [file ...]
+== abl_a.img
+-- utf16
+error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings: unknown flag: -e
+Usage: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings [-] [-a] [-o] [-t format] [-number] [-n number] [[-arch <arch_flag>] ...] [--] [file ...]
+== hyp_a.img
+-- utf16
+error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings: unknown flag: -e
+Usage: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings [-] [-a] [-o] [-t format] [-number] [-n number] [[-arch <arch_flag>] ...] [--] [file ...]
+== devcfg_a.img
+6600 QFPROM_rail_id
+660f QFPROM_rail_type
+6620 pam_qfprom_rail
+6b44 OEM_rot_pk_hash1_fuse_values
+-- utf16
+error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings: unknown flag: -e
+Usage: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings [-] [-a] [-o] [-t format] [-number] [-n number] [[-arch <arch_flag>] ...] [--] [file ...]
+== rpm_a.img
+26d33 Connection refused
+-- utf16
+error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings: unknown flag: -e
+Usage: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings [-] [-a] [-o] [-t format] [-number] [-n number] [[-arch <arch_flag>] ...] [--] [file ...]
+== keymaster_a.img
+33c74 RPMB is full. Upgraded key will not be rollback protected.
+3445d km_check_is_sw_fuse_blown failed or fuse already blown
+3478d ROLLBACK_RESISTANT
+36c91 km_check_is_sw_fuse_blown
+37530 !!! secboot device && rpmb error, BAILING OUT !!!
+37562 secboot device : %u
+40320 qsee_blow_sw_fuse
+40388 qsee_is_sw_fuse_blown
+-- utf16
+error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings: unknown flag: -e
+Usage: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings [-] [-a] [-o] [-t format] [-number] [-n number] [[-arch <arch_flag>] ...] [--] [file ...]
+== cmnlib_a.img
+408ae gpd.tee.trustedStorage.antiRollback.protectionLevel
+43279 qsee_sfs_is_anti_rollback_enabled
+5f1cb qsee_fuse_write
+5f574 qsee_fuse_read
+60335 qsee_sfs_is_anti_rollback_enabled
+60584 qsee_blow_sw_fuse
+606d5 qsee_read_jtag_id
+60764 qsee_is_sw_fuse_blown
+-- utf16
+error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings: unknown flag: -e
+Usage: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings [-] [-a] [-o] [-t format] [-number] [-n number] [[-arch <arch_flag>] ...] [--] [file ...]
+== cmnlib64_a.img
+5420e gpd.tee.trustedStorage.antiRollback.protectionLevel
+56d79 qsee_sfs_is_anti_rollback_enabled
+7c50d qsee_fuse_write
+7c8bd qsee_fuse_read
+7d68b qsee_sfs_is_anti_rollback_enabled
+7d8e8 qsee_blow_sw_fuse
+7da39 qsee_read_jtag_id
+7dac8 qsee_is_sw_fuse_blown
+-- utf16
+error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings: unknown flag: -e
+Usage: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings [-] [-a] [-o] [-t format] [-number] [-n number] [[-arch <arch_flag>] ...] [--] [file ...]
+== uefisecapp_a.img
+13083 ScmCmdProcessDelSecbootVars
+130b6 %d:%s:%d: DELETE SECBOOT VARS SUCCESS
+13472 TzDelSecBootVar
+13862 OEM_ID
+1e548 pkcs7_secboot_hash
+1e9f3 secboot_hashInit
+1ea36 TzDelSecBootVar
+1efdb secboot_hashFreeContext
+1f22f secboot_hashUpdate
+1f4b8 qsee_blow_sw_fuse
+1f5e9 qsee_is_sw_fuse_blown
+1f814 secboot_hashFinal
+-- utf16
+error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings: unknown flag: -e
+Usage: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings [-] [-a] [-o] [-t format] [-number] [-n number] [[-arch <arch_flag>] ...] [--] [file ...]
+== ../edl_loader/001750e100000000_d40eee56f3194665_qcm6125_fhprg.bin
+6213 reset_to_edl
+96fd JTAG ID
+-- utf16
+error: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings: unknown flag: -e
+Usage: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strings [-] [-a] [-o] [-t format] [-number] [-n number] [[-arch <arch_flag>] ...] [--] [file ...]
+exit=0

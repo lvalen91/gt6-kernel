@@ -1,0 +1,738 @@
+$ [msi] cd ~/fuse_study/edk2_nicobar && H=QcomModulePkg/Include/Protocol/scm_sip_interface.h; sed -n 1880,2050p $H | cat -n | sed 's/^/@1879+/'; echo '-- enum'; sed -n 3295,3365p $H; echo '-- secure state'; sed -n 1555,1670p $H; echo '-- avb_util'; sed -n 440,720p QcomModulePkg/Library/avb/libavb/avb_util.c; echo '-- km'; sed -n 270,330p QcomModulePkg/Library/avb/KeymasterClient.c; echo '-- VB 1560'; sed -n 1560,1590p QcomModulePkg/Library/avb/VerifiedBoot.c
+@1879+     1	   @sys_call_params{tz_sw_fuse_req_s}
+@1879+     2	     @table{weak__tz__sw__fuse__req__s}
+@1879+     3	
+@1879+     4	   @com_struct
+@1879+     5	     See #TZ_IS_SW_FUSE_BLOWN_ID for the response structure.
+@1879+     6	
+@1879+     7	   @return
+@1879+     8	     Zero on success; a negative value on failure.
+@1879+     9	*/
+@1879+    10	#define TZ_BLOW_SW_FUSE_ID                                                     \
+@1879+    11	  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_FUSE, 0x01)
+@1879+    12	
+@1879+    13	#define TZ_BLOW_SW_FUSE_ID_PARAM_ID                                            \
+@1879+    14	  TZ_SYSCALL_CREATE_PARAM_ID_1 (TZ_SYSCALL_PARAM_TYPE_VAL)
+@1879+    15	
+@1879+    16	/**
+@1879+    17	   @ingroup is_sw_fuse_blown
+@1879+    18	
+@1879+    19	   Queries whether the specified software fuse has been blown.
+@1879+    20	
+@1879+    21	   @caution1hang This call is not thread safe.
+@1879+    22	
+@1879+    23	   @smc_id
+@1879+    24	     0x02000802
+@1879+    25	
+@1879+    26	   @param_id
+@1879+    27	     0x00000001
+@1879+    28	
+@1879+    29	   @sys_call_params{tz_sw_fuse_rsp_s}
+@1879+    30	     @table{weak__tz__sw__fuse__rsp__s}
+@1879+    31	
+@1879+    32	   @com_struct
+@1879+    33	     See #TZ_BLOW_SW_FUSE_ID for the request structure.
+@1879+    34	
+@1879+    35	   @return
+@1879+    36	     Zero on success; a negative value on failure.
+@1879+    37	*/
+@1879+    38	#define TZ_IS_SW_FUSE_BLOWN_ID                                                 \
+@1879+    39	  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_FUSE, 0x02)
+@1879+    40	
+@1879+    41	#define TZ_IS_SW_FUSE_BLOWN_ID_PARAM_ID                                        \
+@1879+    42	  TZ_SYSCALL_CREATE_PARAM_ID_1 (TZ_SYSCALL_PARAM_TYPE_VAL)
+@1879+    43	
+@1879+    44	/**
+@1879+    45	   @ingroup write_qfprom_fuse
+@1879+    46	
+@1879+    47	   Writes a Qualcomm Technologies Inc. Field Programmable Read Only Memory
+@1879+    48	   (QFPROM) fuse row.
+@1879+    49	
+@1879+    50	   @smc_id
+@1879+    51	     0x02000803
+@1879+    52	
+@1879+    53	   @param_id
+@1879+    54	     0x00000884
+@1879+    55	
+@1879+    56	   @sys_call_params{tz_qfprom_write_row_s}
+@1879+    57	     @table{weak__tz__qfprom__write__row__s}
+@1879+    58	
+@1879+    59	   @return
+@1879+    60	     E_SUCCESS on success; a negative value on failure.
+@1879+    61	*/
+@1879+    62	#define TZ_QFPROM_WRITE_ROW_ID                                                 \
+@1879+    63	  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_FUSE, 0x03)
+@1879+    64	
+@1879+    65	#define TZ_QFPROM_WRITE_ROW_ID_PARAM_ID                                        \
+@1879+    66	  TZ_SYSCALL_CREATE_PARAM_ID_4 (                                               \
+@1879+    67	      TZ_SYSCALL_PARAM_TYPE_VAL, TZ_SYSCALL_PARAM_TYPE_BUF_RW,                 \
+@1879+    68	      TZ_SYSCALL_PARAM_TYPE_VAL, TZ_SYSCALL_PARAM_TYPE_BUF_RW)
+@1879+    69	
+@1879+    70	/**
+@1879+    71	   @ingroup write_mult_qfprom_rows
+@1879+    72	
+@1879+    73	   Writes multiple rows of QFPROM fuses.
+@1879+    74	
+@1879+    75	   @note1hang This call is only available prior to a
+@1879+    76	              #TZ_MILESTONE_SET_ID call.
+@1879+    77	
+@1879+    78	   @smc_id
+@1879+    79	     0x02000804
+@1879+    80	
+@1879+    81	   @param_id
+@1879+    82	     0x00000824
+@1879+    83	
+@1879+    84	   @sys_call_params{tz_qfprom_write_multiple_rows_s}
+@1879+    85	     @table{weak__tz__qfprom__write__multiple__rows__s}
+@1879+    86	
+@1879+    87	   @return
+@1879+    88	     E_SUCCESS on success; a negative value on failure.
+@1879+    89	 */
+@1879+    90	#define TZ_QFPROM_WRITE_MULTIPLE_ROWS_ID                                       \
+@1879+    91	  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_FUSE, 0x04)
+@1879+    92	
+@1879+    93	#define TZ_QFPROM_WRITE_MULTIPLE_ROWS_ID_PARAM_ID                              \
+@1879+    94	  TZ_SYSCALL_CREATE_PARAM_ID_4 (                                               \
+@1879+    95	      TZ_SYSCALL_PARAM_TYPE_BUF_RW, TZ_SYSCALL_PARAM_TYPE_VAL,                 \
+@1879+    96	      TZ_SYSCALL_PARAM_TYPE_VAL, TZ_SYSCALL_PARAM_TYPE_BUF_RW)
+@1879+    97	
+@1879+    98	/**
+@1879+    99	   @ingroup read_qfprom_fuse
+@1879+   100	
+@1879+   101	   Reads QFPROM fuses.
+@1879+   102	
+@1879+   103	   @smc_id
+@1879+   104	     0x02000805
+@1879+   105	
+@1879+   106	   @param_id
+@1879+   107	     0x00000A04
+@1879+   108	
+@1879+   109	   @sys_call_params{tz_qfprom_read_row_s}
+@1879+   110	     @table{weak__tz__qfprom__read__row__s}
+@1879+   111	
+@1879+   112	   @return
+@1879+   113	     E_SUCCESS on success; a negative value on failure.
+@1879+   114	*/
+@1879+   115	#define TZ_QFPROM_READ_ROW_ID                                                  \
+@1879+   116	  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_FUSE, 0x05)
+@1879+   117	
+@1879+   118	#define TZ_QFPROM_READ_ROW_ID_PARAM_ID                                         \
+@1879+   119	  TZ_SYSCALL_CREATE_PARAM_ID_4 (                                               \
+@1879+   120	      TZ_SYSCALL_PARAM_TYPE_VAL, TZ_SYSCALL_PARAM_TYPE_VAL,                    \
+@1879+   121	      TZ_SYSCALL_PARAM_TYPE_BUF_RW, TZ_SYSCALL_PARAM_TYPE_BUF_RW)
+@1879+   122	
+@1879+   123	/**
+@1879+   124	   @ingroup write_rollback_qfprom_fuse
+@1879+   125	
+@1879+   126	   Write rollback-specific QFPROM fuses.
+@1879+   127	
+@1879+   128	   @note1hang This call is only available prior to a
+@1879+   129	              #TZ_MILESTONE_SET_ID call.
+@1879+   130	
+@1879+   131	   @smc_id
+@1879+   132	     0x02000806
+@1879+   133	
+@1879+   134	   @param_id
+@1879+   135	     0x00000884
+@1879+   136	
+@1879+   137	   @sys_call_params{tz_qfprom_rollback_write_row_s}
+@1879+   138	     @table{weak__tz__qfprom__rollback__write__row__s}
+@1879+   139	
+@1879+   140	   @com_struct
+@1879+   141	     tz_syscall_rsp_s
+@1879+   142	
+@1879+   143	   @return
+@1879+   144	     E_SUCCESS on success; a negative value on failure.
+@1879+   145	*/
+@1879+   146	#define TZ_QFPROM_ROLLBACK_WRITE_ROW_ID                                        \
+@1879+   147	  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_FUSE, 0x06)
+@1879+   148	
+@1879+   149	#define TZ_QFPROM_ROLLBACK_WRITE_ROW_ID_PARAM_ID                               \
+@1879+   150	  TZ_SYSCALL_CREATE_PARAM_ID_4 (                                               \
+@1879+   151	      TZ_SYSCALL_PARAM_TYPE_VAL, TZ_SYSCALL_PARAM_TYPE_BUF_RW,                 \
+@1879+   152	      TZ_SYSCALL_PARAM_TYPE_VAL, TZ_SYSCALL_PARAM_TYPE_BUF_RW)
+@1879+   153	
+@1879+   154	/*----------------------------------------------------------------------------
+@1879+   155	                Deprecated Command IDs: Do not reuse
+@1879+   156	 * -------------------------------------------------------------------------*/
+@1879+   157	#define TZ_POWER_SPMI_DISABLE_BUS_DEPRECATED_ID                                \
+@1879+   158	  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_POWER, 0x01)
+@1879+   159	
+@1879+   160	/**
+@1879+   161	   @ingroup spmi_disable_bus
+@1879+   162	
+@1879+   163	   Disables SPMI bus to allow clean shutdowns then deasserts PS_HOLD.
+@1879+   164	
+@1879+   165	   @note1hang Implementation takes place entirely in Monitor mode. \n
+@1879+   166	   @note1hang This command uses a register-based QSEE interface.
+@1879+   167	
+@1879+   168	   @smc_id
+@1879+   169	     0x02000902
+@1879+   170	
+@1879+   171	   @param_id
+-- enum
+                                TZ_SYSCALL_PARAM_TYPE_VAL)
+#define __attribute__(x)
+#pragma pack(push, 1)
+
+/** @addtogroup tz_datatypes
+@{ */
+
+/**
+    List of software fuses supported by the QSEE.
+ */
+typedef enum {
+  TZ_HLOS_IMG_TAMPER_FUSE = 0,   /**< Used during boot to determine
+                                    if the HLOS image has successfully
+                                    been authenticated. */
+  TZ_WINSECAPP_LOADED_FUSE = 1,  /**< Used by the WinSec application to
+                                    prevent reloading. */
+  TZ_UEFISECAPP_LOADED_FUSE = 2, /**< Used by UefiSecApp to prevent
+                                    reloading. */
+  TZ_OEM_FUSE_1 = 3,             /**< Reserved fuse bit for OEMs. */
+
+  TZ_OEM_FUSE_2 = 4, /**< Reserved fuse bit for OEMs. */
+
+  TZ_OEM_FUSE_3 = 5, /**< Reserved fuse bit for OEMs. */
+
+  TZ_OEM_FUSE_4 = 6, /**< Reserved fuse bit for OEMs. */
+
+  TZ_OEM_FUSE_5 = 7, /**< Reserved fuse bit for OEMs. */
+
+  TZ_OEM_FUSE_6 = 8, /**< Reserved fuse bit for OEMs. */
+
+  TZ_OEM_FUSE_7 = 9, /**< Reserved fuse bit for OEMs. */
+
+  TZ_OEM_FUSE_8 = 10, /**< Reserved fuse bit for OEMs. */
+
+  TZ_OEM_FUSE_9 = 11, /**< Reserved fuse bit for OEMs. */
+
+  TZ_OEM_FUSE_10 = 12, /**< Reserved fuse bit for OEMs. */
+
+  TZ_OEM_FUSE_11 = 13, /**< Reserved fuse bit for OEMs. */
+
+  TZ_OEM_FUSE_12 = 14, /**< Reserved fuse bit for OEMs. */
+
+  TZ_MDTP_RECOVERY_MS_FUSE = 15, /**< Used by MDTP to prevent
+                                    access to Bootloader APIs. */
+  TZ_MDTP_HLOS_MS_FUSE = 16,     /**< Used by MDTP to prevent access
+                                    to Bootloader & Recovery APIs. */
+  TZ_QTI_RESERVED_FUSE_1 = 17,   /**< Reserved fuse bit for QTI. */
+
+  TZ_QTI_RESERVED_FUSE_2 = 18, /**< Reserved fuse bit for QTI. */
+
+  TZ_QTI_RESERVED_FUSE_3 = 19, /**< Reserved fuse bit for QTI. */
+
+  TZ_QTI_RESERVED_FUSE_4 = 20, /**< Reserved fuse bit for QTI. */
+
+  TZ_QTI_RESERVED_FUSE_5 = 21, /**< Reserved fuse bit for QTI. */
+
+  TZ_HLOS_BL_MILESTONE_FUSE = 22,  /**< Used to notify the bootloader
+                                      milestone call.*/
+  TZ_HLOS_TAMPER_NOTIFY_FUSE = 23, /**< Used to notify TZ that HLOS
+                                      has been tampered.*/
+  TZ_NUM_SW_FUSES = 24             /**< Number of supported software fuses.
+                                      @newpage */
+} tz_sw_fuse_t;
+
+/**
+   Common system call response header used in all system calls that
+   have responses.
+ */
+typedef struct tz_syscall_rsp_s {
+  INT64 status; /**< Status of the syscall_req
+                     executed: \n
+-- secure state
+     @table{weak__tz__feature__version__rsp__s}
+
+   @returns
+     E_SUCCESS on success; a negative value on failure.
+*/
+#define TZ_INFO_GET_FEATURE_VERSION_ID                                         \
+  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_INFO, 0x03)
+
+#define TZ_INFO_GET_FEATURE_VERSION_ID_PARAM_ID                                \
+  TZ_SYSCALL_CREATE_PARAM_ID_1 (TZ_SYSCALL_PARAM_TYPE_VAL)
+
+/**
+   @ingroup tzos_register_log_buffer
+
+   Register the secure application log buffer.
+
+   @smc_id
+     0x32000106
+
+   @param_id
+     0x00000022
+
+   @sys_call_params{tz_os_register_log_buffer_req_s}
+     @table{weak__tz__os__register__log__buffer__req__s}
+
+   @sys_call_params{tz_os_rsp_s}
+     @table{weak__tz__os__rsp__s}
+
+   @return
+     Zero on success, negative value on failure.
+ */
+#define TZ_OS_REGISTER_LOG_BUFFER_ID                                           \
+  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_QSEE_OS, TZ_SVC_APP_MGR, 0x06)
+
+#define TZ_OS_REGISTER_LOG_BUFFER_ID_PARAM_ID                                  \
+  TZ_SYSCALL_CREATE_PARAM_ID_2 (TZ_SYSCALL_PARAM_TYPE_BUF_RW,                  \
+                                TZ_SYSCALL_PARAM_TYPE_VAL)
+
+/**
+   @ingroup get_secure_state
+
+   System call to check the security status of the system
+
+   @smc_id
+     0x02000604
+
+   @param_id
+     0x00000000
+
+   @sys_call_params{tz_get_secure_state_rsp_s}
+     @table{weak__tz__get__secure__state__rsp__s}
+
+   @return
+     E_SUCCESS on success; a negative value on failure.
+ */
+#define TZ_INFO_GET_SECURE_STATE                                               \
+  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_INFO, 0x4)
+
+#define TZ_INFO_GET_SECURE_STATE_PARAM_ID TZ_SYSCALL_CREATE_PARAM_ID_0
+
+/** TODO: Shifted to SVC_PIL. Remove this ID once APPS changes are promoted.
+  Changed ID from TZ_MSS_RESTART to TZBSP_MSS_RESTART to avoid compiler error.
+   @ingroup tzbsp_modem_restart
+  System call for modem start and stop. as this is 8916
+  specific, adding in miscellaneous group.
+
+  @smc_id
+    0x02000605
+
+  @param_id
+    0x00000002
+
+  @sys_call_params{tz_modem_restart_req_s}
+    @table{weak__tz__modem__restart__req__s}
+
+  @com_struct
+     tz_syscall_rsp_s
+
+  @return
+  E_SUCCESS on success; a negative value on failure.
+*/
+#define TZBSP_MSS_RESTART_ID                                                   \
+  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_INFO, 0x5)
+
+#define TZBSP_MSS_RESTART_ID_PARAM_ID                                          \
+  TZ_SYSCALL_CREATE_PARAM_ID_2 (TZ_SYSCALL_PARAM_TYPE_VAL,                     \
+                                TZ_SYSCALL_PARAM_TYPE_VAL)
+
+/**
+   @ingroup get_secure_state_legacy
+
+   System call to check the security status of the system.
+
+   @smc_id
+     0x02000604
+
+   @param_id
+     0x00000022
+
+   @sys_call_params{tz_get_secure_state_legacy_req_s}
+     @table{weak__tz__get__secure__state__legacy__req__s}
+
+   @return
+     E_SUCCESS on success; a negative value on failure.
+ */
+#define TZ_INFO_GET_SECURE_STATE_LEGACY                                        \
+  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_INFO, 0x6)
+
+#define TZ_INFO_GET_SECURE_STATE_LEGACY_PARAM_ID                               \
+  TZ_SYSCALL_CREATE_PARAM_ID_2 (TZ_SYSCALL_PARAM_TYPE_BUF_RW,                  \
+                                TZ_SYSCALL_PARAM_TYPE_VAL)
+
+/**
+   @ingroup hyp_info_get_hyp_dtb_address
+   Syscall trapped by hypervisor and will provide the address of the
+   HypBootInfo structure. If syscall reaches to TZ, TZ will return
+-- avb_util
+    }
+  }
+  return str;
+}
+
+/**
+  Read security state.
+  @retval  Status  Secure state or error code in case of failure.
+**/
+UINT32 ReadSecurityState ()
+{
+  EFI_STATUS Status = EFI_SUCCESS;
+  QCOM_SCM_PROTOCOL *pQcomScmProtocol = NULL;
+  UINT64 Parameters[SCM_MAX_NUM_PARAMETERS] = {0};
+  UINT64 Results[SCM_MAX_NUM_RESULTS] = {0};
+  tz_get_secure_state_rsp_t *SysCallRsp = (tz_get_secure_state_rsp_t *)Results;
+  UINT32 SecurityStateReturn = 0x0;
+
+  // Locate QCOM_SCM_PROTOCOL.
+  Status = gBS->LocateProtocol (&gQcomScmProtocolGuid, NULL,
+                               (VOID **)&pQcomScmProtocol);
+  if (Status != EFI_SUCCESS ||
+     (pQcomScmProtocol == NULL)) {
+    DEBUG ((EFI_D_ERROR, "ReadSecurityState: Locate SCM Status: (0x%x)\r\n",
+           Status));
+    Status = ERROR_SECURITY_STATE;
+    return Status;
+  }
+  // Make ScmSipSysCall
+  Status = pQcomScmProtocol->ScmSipSysCall (
+      pQcomScmProtocol, TZ_INFO_GET_SECURE_STATE,
+      TZ_INFO_GET_SECURE_STATE_PARAM_ID, Parameters, Results);
+  if (Status != EFI_SUCCESS) {
+    DEBUG ((EFI_D_ERROR, "ReadSecurityState: ScmSipSysCall Status: (0x%x)\r\n",
+           Status));
+    Status = ERROR_SECURITY_STATE;
+    return Status;
+  }
+
+  if (SysCallRsp->common_rsp.status != 1) {
+    DEBUG ((EFI_D_WARN,
+          "ReadSecurityState: ScmSysCall failed: Status = (0x%x)\r\n",
+           SysCallRsp->common_rsp.status));
+    Status = ERROR_SECURITY_STATE;
+    return Status;
+  }
+  // Parse the return value and assign
+  SecurityStateReturn = SysCallRsp->status_0;
+  return SecurityStateReturn;
+}
+
+/**
+  Determine whether the devcie is secure or not.
+  @param[out]  *is_secure  indicates whether the device is secure or not
+  @retval  status  Indicates whether reading the security state was successful
+**/
+
+EFI_STATUS IsSecureDevice (bool *is_secure)
+{
+  EFI_STATUS Status = EFI_SUCCESS;
+  bool secure_value= false;
+
+  if (is_secure == NULL) {
+    DEBUG ((EFI_D_ERROR, "Invalid parameter is_secure\n"));
+    Status = EFI_INVALID_PARAMETER;
+    return Status;
+  }
+  UINT32 SecureState = ReadSecurityState ();
+  if (SecureState == ERROR_SECURITY_STATE) {
+    DEBUG ((EFI_D_ERROR, "ReadSecurityState failed!\n"));
+    Status = EFI_LOAD_ERROR;
+    return Status;
+  }
+  *is_secure = false;
+
+  secure_value = !CHECK_BIT (SecureState, SECBOOT_FUSE) &&
+                 !CHECK_BIT (SecureState, SHK_FUSE) &&
+                 !CHECK_BIT (SecureState, DEBUG_DISABLED_FUSE) &&
+                 CHECK_BIT (SecureState, DEBUG_RE_ENABLED_FUSE);
+
+  if (!(CheckRootDeviceType () == NAND)) {
+    secure_value = secure_value && !CHECK_BIT (SecureState, RPMB_ENABLED_FUSE);
+  }
+
+  if (secure_value) {
+    *is_secure = true;
+  }
+
+  return Status;
+}
+
+EFI_STATUS SetFuse (uint32_t FuseId)
+{
+  EFI_STATUS Status = EFI_SUCCESS;
+  QCOM_SCM_PROTOCOL *test_scm_protocol = 0;
+  uint64_t Param[SCM_MAX_NUM_PARAMETERS] = {0};
+  uint64_t Results[SCM_MAX_NUM_RESULTS] = {0};
+
+  Status = gBS->LocateProtocol (&gQcomScmProtocolGuid, NULL,
+                                (VOID **)&test_scm_protocol);
+  if (Status != EFI_SUCCESS ||
+      test_scm_protocol == NULL) {
+    DEBUG ((EFI_D_ERROR, "LocateProtocol failed for SetFuse!\n"));
+    Status = EFI_LOAD_ERROR;
+    return Status;
+  }
+
+  Param[0] = FuseId;
+
+  Status = test_scm_protocol->ScmSipSysCall (
+      test_scm_protocol, TZ_BLOW_SW_FUSE_ID,
+      TZ_BLOW_SW_FUSE_ID_PARAM_ID, Param, Results);
+  if (Status != EFI_SUCCESS) {
+    DEBUG ((EFI_D_ERROR, "ScmSipSysCall failed for SetFuse!\n"));
+    return Status;
+  }
+  return Status;
+}
+
+EFI_STATUS GetFuse (uint32_t FuseId, bool *get_fuse_id)
+{
+  EFI_STATUS Status = EFI_SUCCESS;
+  QCOM_SCM_PROTOCOL *test_scm_protocol = 0;
+  uint64_t Param[SCM_MAX_NUM_PARAMETERS] = {0};
+  uint64_t Results[SCM_MAX_NUM_RESULTS] = {0};
+
+  if (get_fuse_id == NULL) {
+    return Status;
+  }
+  Status = gBS->LocateProtocol (&gQcomScmProtocolGuid, NULL,
+                                (VOID **)&test_scm_protocol);
+  if (Status != EFI_SUCCESS ||
+      test_scm_protocol == NULL) {
+    DEBUG ((EFI_D_ERROR, "LocateProtocol failed for GetFuse!\n"));
+    Status = EFI_LOAD_ERROR;
+    return Status;
+  }
+
+  Param[0] = FuseId;
+
+  Status = test_scm_protocol->ScmSipSysCall (
+      test_scm_protocol, TZ_IS_SW_FUSE_BLOWN_ID,
+      TZ_IS_SW_FUSE_BLOWN_ID_PARAM_ID, Param, Results);
+  if (Status != EFI_SUCCESS) {
+    DEBUG ((EFI_D_ERROR, "ScmSipSysCall failed for GetFuse!\n"));
+    return Status;
+  }
+  /*Results[0] is Status, Results[1] is output value*/
+  if (Results[1] == 1) {
+    *get_fuse_id = true;
+  } else {
+    *get_fuse_id = false;
+  }
+  return Status;
+}
+
+STATIC EFI_STATUS ScmGetFeatureVersion (uint32_t FeatureId, uint32_t *Version)
+{
+  EFI_STATUS Status = EFI_SUCCESS;
+  QCOM_SCM_PROTOCOL *test_scm_protocol = 0;
+  uint64_t Parameters[SCM_MAX_NUM_PARAMETERS] = {0};
+  uint64_t Results[SCM_MAX_NUM_RESULTS] = {0};
+  tz_feature_version_req_t *SysCallReq = (tz_feature_version_req_t *)Parameters;
+  tz_feature_version_rsp_t *SysCallRsp = (tz_feature_version_rsp_t *)Results;
+
+  if (Version == NULL) {
+    DEBUG ((EFI_D_ERROR, "Invalid parameter Version\n"));
+    Status = EFI_INVALID_PARAMETER;
+    return Status;
+  }
+
+  Status = gBS->LocateProtocol (&gQcomScmProtocolGuid, NULL,
+                                (VOID **)&test_scm_protocol);
+  if (Status != EFI_SUCCESS ||
+      !test_scm_protocol) {
+    DEBUG ((EFI_D_ERROR, "LocateProtocol failed for ScmGetFeatureVersion!\n"));
+    return Status;
+  }
+
+  SysCallReq->feature_id = FeatureId;
+
+  Status = test_scm_protocol->ScmSipSysCall (
+      test_scm_protocol, TZ_INFO_GET_FEATURE_VERSION_ID,
+      TZ_INFO_GET_FEATURE_VERSION_ID_PARAM_ID, Parameters, Results);
+  if (Status != EFI_SUCCESS) {
+    DEBUG ((EFI_D_ERROR, "ScmSipSysCall failed for ScmGetFeatureVersion!\n"));
+    return Status;
+  }
+  if (SysCallRsp->common_rsp.status != 1) {
+    Status = EFI_DEVICE_ERROR;
+    DEBUG ((EFI_D_ERROR,
+            "TZ_INFO_GET_FEATURE_VERSION_ID failed, Status = (0x%x)\r\n",
+            SysCallRsp->common_rsp.status));
+    return Status;
+  }
+
+  *Version = SysCallRsp->version;
+  return Status;
+}
+
+bool AllowSetFuse ()
+{
+  EFI_STATUS Status = EFI_SUCCESS;
+  UINT32 version = 0;
+
+  Status = ScmGetFeatureVersion (TZ_FVER_QSEE, &version);
+  if (Status != EFI_SUCCESS) {
+    DEBUG ((EFI_D_ERROR,
+        "KeyMasterSetRotAndBootState: ScmGetFeatureVersion fails!\n"));
+    return false;
+  }
+  /*if((major > 4) || (major == 4 && minor > 0))*/
+  if ((((version >> 22) & 0x3FF) > 4) ||
+     (((version >> 22) & 0x3FF) == 4 &&
+      ((version >> 12) & 0x3FF) > 0)) {
+    return true;
+  } else {
+    DEBUG ((EFI_D_ERROR, "TZ didn't support this feature! "
+            "Version: major = %d, minor = %d, patch = %d\n",
+              (version >> 22) & 0x3FF, (version >> 12) & 0x3FF,
+                version & 0x3FF));
+    return false;
+  }
+}
+
+bool avb_should_update_rollback(bool is_multi_slot) {
+  bool update_rollback_index = FALSE;
+
+  if (is_multi_slot) {
+    /* Update rollback if the current slot is bootable */
+    if (IsCurrentSlotBootable ()) {
+      update_rollback_index = TRUE;
+    } else {
+      update_rollback_index = FALSE;
+      DEBUG ((EFI_D_VERBOSE, "Not updating rollback"
+                "index as current slot is unbootable\n"));
+    }
+  } else {
+    /* When Multislot is disabled, always update*/
+    update_rollback_index = TRUE;
+  }
+
+  return update_rollback_index;
+}
+
+EFI_STATUS UpdateRollbackSyscall ()
+{
+  EFI_STATUS Status = EFI_SUCCESS;
+  QCOM_SCM_PROTOCOL *pQcomScmProtocol = NULL;
+  UINT64 Parameters[SCM_MAX_NUM_PARAMETERS] = {0};
+  UINT64 Results[SCM_MAX_NUM_RESULTS] = {0};
+  UINT32 FeatureVersion = 0;
+  UINT32 MajorVersion = 0;
+  UINT32 MinorVersion = 0;
+  tz_syscall_rsp_t *SysCallRsp = (tz_syscall_rsp_t*)Results;
+
+  // Locate QCOM_SCM_PROTOCOL.
+  Status = gBS->LocateProtocol (&gQcomScmProtocolGuid, NULL,
+                               (VOID **)&pQcomScmProtocol);
+  if (Status != EFI_SUCCESS || (pQcomScmProtocol == NULL)) {
+    DEBUG ((EFI_D_ERROR, "UpdateRollbackSyscall: Locate SCM Status: (0x%x)\r\n",
+             Status));
+    Status = EFI_FAILURE;
+    return Status;
+  }
+
+  Status = ScmGetFeatureVersion(TZ_FVER_QSEE, &FeatureVersion);
+  if (Status != EFI_SUCCESS) {
+    DEBUG ((EFI_D_ERROR, "UpdateRollbackSyscall: ScmGetFeatureVersion fails!"));
+    Status = EFI_FAILURE;
+    return Status;
+  }
+
+  MajorVersion = (FeatureVersion >> 22) & 0x3FF;
+  MinorVersion = (FeatureVersion >> 12) & 0x3FF;
+  if (MajorVersion > 5 || (MajorVersion == 5 && MinorVersion > 1)) {
+    // Make ScmSipSysCall to update rollback
+    Status = pQcomScmProtocol->ScmSipSysCall (
+          pQcomScmProtocol, TZ_UPDATE_ROLLBACK_VERSION_ID,
+          TZ_UPDATE_ROLLBACK_VERSION_ID_PARAM_ID, Parameters, Results);
+    if (Status != EFI_SUCCESS) {
+-- km
+  /* Set ROT */
+  RotReq.CmdId = KEYMASTER_SET_ROT;
+  RotReq.RotOffset = (UINT8 *)&RotReq.RotDigest - (UINT8 *)&RotReq;
+  RotReq.RotSize = sizeof (RotReq.RotDigest);
+  CopyMem (RotReq.RotDigest, RotDigest, AVB_SHA256_DIGEST_SIZE);
+
+  Status = Handle.QseeComProtocol->QseecomSendCmd (
+      Handle.QseeComProtocol, Handle.AppId, (UINT8 *)&RotReq, sizeof (RotReq),
+      (UINT8 *)&RotRsp, sizeof (RotRsp));
+  if (Status != EFI_SUCCESS || RotRsp.Status != 0) {
+    DEBUG ((EFI_D_ERROR, "KeyMasterSendRotAndBootState: Set ROT err, "
+                         "Status: %r, response status: %d\n",
+            Status, RotRsp.Status));
+    return EFI_LOAD_ERROR;
+  }
+
+  /* Set Boot State */
+  BootStateReq.CmdId = KEYMASTER_SET_BOOT_STATE;
+  BootStateReq.Version = 0;
+  BootStateReq.Size = sizeof (BootStateReq.BootState);
+  BootStateReq.Offset =
+      (UINT8 *)&BootStateReq.BootState - (UINT8 *)&BootStateReq;
+  BootStateReq.BootState.Color = BootState->Color;
+  BootStateReq.BootState.IsUnlocked = BootState->IsUnlocked;
+  BootStateReq.BootState.SystemSecurityLevel = BootState->SystemSecurityLevel;
+  BootStateReq.BootState.SystemVersion = BootState->SystemVersion;
+  CopyMem (BootStateReq.BootState.PublicKey, BootStateDigest,
+           AVB_SHA256_DIGEST_SIZE);
+
+  Status = Handle.QseeComProtocol->QseecomSendCmd (
+      Handle.QseeComProtocol, Handle.AppId, (UINT8 *)&BootStateReq,
+      sizeof (BootStateReq), (UINT8 *)&BootStateRsp, sizeof (BootStateRsp));
+  if (Status != EFI_SUCCESS || BootStateRsp.Status != 0) {
+    DEBUG ((EFI_D_ERROR, "KeyMasterSendRotAndBootState: Set BootState err, "
+                         "Status: %r, response status: %d\n",
+            Status, BootStateRsp.Status));
+    return EFI_LOAD_ERROR;
+  }
+
+  /* Provide boot tamper state to TZ */
+  if (((Status = IsSecureDevice (&secure_device)) == EFI_SUCCESS) &&
+      secure_device && (BootState->Color != GREEN)) {
+    if (AllowSetFuse ()) {
+      Status = SetFuse (TZ_HLOS_IMG_TAMPER_FUSE);
+      if (Status != EFI_SUCCESS) {
+        DEBUG ((EFI_D_ERROR, "KeyMasterSetRotAndBootState: "
+                             "SetFuse (TZ_HLOS_IMG_TAMPER_FUSE) fails!\n"));
+        return Status;
+      }
+      Status = SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE);
+      if (Status != EFI_SUCCESS) {
+        DEBUG ((EFI_D_ERROR, "KeyMasterSetRotAndBootState: "
+                             "SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE) fails!\n"));
+        return Status;
+      }
+    }
+  }
+  DEBUG ((EFI_D_VERBOSE, "KeyMasterSetRotAndBootState success\n"));
+  return Status;
+}
+
+-- VB 1560
+    UINT8 *SigAddr = NULL;
+    UINT32 SigSize = 0;
+    CHAR8 *SystemPath = NULL;
+    UINT32 SystemPathLen = 0;
+    BOOLEAN SecureDevice = FALSE;
+    /*Load image*/
+    GUARD (VBAllocateCmdLine (Info));
+    GUARD (VBCommonInit (Info));
+    GUARD (LoadImageNoAuth (Info));
+
+    Status = IsSecureDevice (&SecureDevice);
+    if (Status != EFI_SUCCESS) {
+        DEBUG ((EFI_D_ERROR, "VB: Failed read device state: %r\n", Status));
+        return Status;
+    }
+
+    if (!SecureDevice) {
+        if (!TargetBuildVariantUser () ) {
+            DEBUG ((EFI_D_INFO, "VB: verification skipped for debug builds\n"));
+            goto skip_verification;
+        }
+    }
+
+    /* Initialize Verified Boot*/
+    device_info_vb_t DevInfo_vb;
+    DevInfo_vb.is_unlocked = IsUnlocked ();
+    DevInfo_vb.is_unlock_critical = IsUnlockCritical ();
+    Status = Info->VbIntf->VBDeviceInit (Info->VbIntf,
+                                        (device_info_vb_t *)&DevInfo_vb);
+    if (Status != EFI_SUCCESS) {
+        DEBUG ((EFI_D_ERROR, "VB: Error during VBDeviceInit: %r\n", Status));
+exit=0

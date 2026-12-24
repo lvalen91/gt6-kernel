@@ -30,6 +30,31 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.path.dirname(HERE), "fuse_guard")
 SIG_FILE = os.path.join(DATA, "signatures.txt")
 RULE_FILE = os.path.join(DATA, "import_rules.tsv")
+SMC_FILE = os.path.join(DATA, "smc_ids.txt")
+
+
+def load_smc_words():
+    words = {}
+    try:
+        with open(SMC_FILE, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                base = int(line, 16) & 0x00FFFFFF
+                for top in (0x02000000, 0x42000000, 0xC2000000):
+                    v = top | base
+                    words[struct.pack("<I", v)] = "0x%08x" % v
+    except OSError:
+        pass
+    return words
+
+
+def scan_smc_words(label, data, smc, findings):
+    for off in range(0, len(data) - 3, 4):
+        w = data[off:off + 4]
+        if w in smc:
+            findings.append((label, "smc-id", "0x%x" % off, smc[w], "aligned SMC ID word"))
 MIN_STR = 4
 MAX_BYTES = 512 * 1024 * 1024
 
@@ -68,6 +93,33 @@ def strings_of(data):
         yield m.start(), m.group().decode("utf-16-le")
 
 
+def lzma_streams(data, limit=64):
+    """EDK2 LZMA sections (as in an ABL MBN): props byte 0x5d, a power-of-two
+    dictionary size and a 64-bit size field ("lzma alone" header)."""
+    import lzma
+    out = []
+    start = 0
+    tried = 0
+    while tried < limit:
+        i = data.find(b"\x5d\x00\x00", start)
+        if i < 0 or i + 13 > len(data):
+            break
+        start = i + 1
+        dict_size = struct.unpack_from("<I", data, i + 1)[0]
+        if dict_size == 0 or dict_size & (dict_size - 1):
+            continue
+        tried += 1
+        try:
+            dec = lzma.LZMADecompressor(format=lzma.FORMAT_ALONE)
+            blob = dec.decompress(data[i:i + MAX_BYTES], max_length=MAX_BYTES)
+            if len(blob) > 4096:
+                out.append((i, blob))
+                start = i + 13
+        except lzma.LZMAError:
+            pass
+    return out
+
+
 def maybe_gunzip(data):
     if data[:2] == b"\x1f\x8b":
         try:
@@ -89,11 +141,32 @@ def boot_image_parts(data):
             ("ramdisk", data[r_off:r_off + ramdisk_size])]
 
 
+SMC_WORDS = load_smc_words()
+
+
+def is_linux(data):
+    """arm64 Linux Image, vmlinux or kernel module (checked by strings and
+    symbols, not by the SMC-ID word test). A boot image is not Linux here:
+    its parts are scanned one by one."""
+    if len(data) > 0x40 and data[0x38:0x3c] == b"ARM\x64":
+        return True
+    if data[:4] == b"\x7fELF":
+        return b"Linux version " in data or b"vermagic=" in data
+    return False
+
+
 def scan_blob(label, data, sig, findings, depth=0):
     for off, s in strings_of(data):
         m = sig.search(s)
         if m:
             findings.append((label, "string", "0x%x" % off, m.group(0), s[:120]))
+    # The SMC-ID word test is for boot-stage binaries (ABL, U-Boot, TZ-side
+    # code). Linux builds SCM IDs at run time from service and command
+    # numbers, and its kallsyms and relocation data match these words by
+    # chance (2026-12-24: kallsyms_seqs_of_names, .relr.dyn). Kernels and
+    # ELF files are checked by strings and symbols instead.
+    if SMC_WORDS and not is_linux(data) and data[:8] != b"ANDROID!":
+        scan_smc_words(label, data, SMC_WORDS, findings)
     if depth > 2:
         return
     inner = maybe_gunzip(data)
@@ -101,6 +174,9 @@ def scan_blob(label, data, sig, findings, depth=0):
         scan_blob(label + ":gunzip", inner, sig, findings, depth + 1)
     for name, part in boot_image_parts(data):
         scan_blob("%s:%s" % (label, name), part, sig, findings, depth + 1)
+    if not is_linux(data) and data[:8] != b"ANDROID!":
+        for off, blob in lzma_streams(data):
+            scan_blob("%s:lzma@0x%x" % (label, off), blob, sig, findings, depth + 1)
 
 
 def nm_tool():

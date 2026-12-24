@@ -1,0 +1,47 @@
+$ [msi] cd ~/fuse_study/msm414/arch/arm64/boot/dts/qcom && grep -nE '0x1b4[0-9a-f]{4}|efuse|qfprom|fuse|speed-bin|gaming-bin|soc-hw' trinket*.dtsi | head -60; cd ~/fuse_study/edl && grep -nE 'nicobar' edlclient/Config/qualcomm_config.py; sed -n 205,230p edl.py
+trinket-gpu.dtsi:55:			<0x1b40000 0x6fff>;
+trinket-gpu.dtsi:57:				"qfprom_memory";
+trinket-gpu.dtsi:131:		qcom,gpu-gaming-bin = <0x6018 0x80 7>;
+trinket-sde.dtsi:450:			"dp_pixel_mn", "qfprom_physical", "dp_pll",
+trinket-usb.dtsi:142:			"tune2_efuse_addr";
+trinket-usb.dtsi:148:		qcom,tune2-efuse-bit-pos = <25>;
+trinket-usb.dtsi:149:		qcom,tune2-efuse-num-bits = <4>;
+trinket.dtsi:2707:	qfprom: qfprom@1b46018 {
+trinket.dtsi:2708:		compatible = "qcom,qfprom";
+trinket.dtsi:2709:		reg = <0x1b46018 0x4>;
+189:    0x10A0E1: "nicobar",  # 0x90010100 soc_hw_version, 0x45FFF000 sec.elf 64Bit, 0x101FF000 dbgpolicy, 64Bit
+190:    0x1750E1: "nicobar_IoT_modem",  # 0x90010100 soc_hw_version, 0x45FFF000 sec.elf 64Bit, 0x101FF000 dbgpolicy, 64Bit
+191:    0x1760E1: "nicobar_IoT_APQ",  # 0x90010100 soc_hw_version, 0x45FFF000 sec.elf 64Bit, 0x101FF000 dbgpolicy, 64Bit
+373:    0x9001: "nicobar,nicobar_IoT_APQ,nicobar_IoT_modem",
+533:    "nicobar": secgen[8],
+534:    "nicobar_IoT_APQ": secgen[8],
+535:    "nicobar_IoT_modem": secgen[8],
+704:        "nicobar": ufs,
+847:    "nicobar": 0x01B40458,
+        self.fh = None
+        self.log_handler = None
+
+        if imported == '':
+            self.imported = True
+        else:
+            self.imported = False
+
+    def parse_cmd(self, rargs):
+        if self.imported:
+            return ""
+
+        cmds = ["server", "printgpt", "gpt", "r", "rl", "rf", "rs", "w", "wl", "wf", "ws", "e", "es", "ep", "footer",
+                "peek", "peekhex", "peekdword", "peekqword", "memtbl", "poke", "pokehex", "pokedword", "pokeqword",
+                "memcpy", "secureboot", "pbl", "qfp", "getstorageinfo", "setbootablestoragedrive", "getactiveslot",
+                "setactiveslot",
+                "send", "xml", "rawxml", "reset", "nop", "modules", "memorydump", "provision", "qfil"]
+        for cmd in cmds:
+            if rargs[cmd]:
+                return cmd
+        return ""
+
+
+    def console_cmd(self, cmd):
+        """Run a local command without a shell and return its output."""
+        read = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+exit=0

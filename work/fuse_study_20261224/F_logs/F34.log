@@ -1,0 +1,129 @@
+$ [msi] cd ~/fuse_study/edl && sed -n 380,394p edlclient/Config/qualcomm_config.py; sed -n 729,732p edlclient/Config/qualcomm_config.py; sed -n 840,856p edlclient/Config/qualcomm_config.py; sed -n 440,500p edlclient/Library/firehose_client.py; grep -nF -f ../edl_cmd_patterns.txt edlclient/Library/firehose.py | head -80
+}
+
+secgen = [
+    # BOOT_ROM_BASE_PHYS, SECURITY_CONTROL_BASE_PHYS, MEMORY_MAP
+    [[], [0x01900000, 0x100000], []],
+    [[], [0x01e20000, 0x1000], []],
+    [[0xFC010000, 0x18000], [0xFC4B8000, 0x60F0], [0x200000, 0x18000]],
+    [[0x100000, 0x1ffb0], [0x70000, 0x6158], [0x200000, 0x18000]],
+    [[0x100000, 0x1ffb0], [0x00058000, 0x1000], [0x200000, 0x18000]],
+    [[0x100000, 0x1ffb0], [0x000A0000, 0x6FFF], [0x200000, 0x18000]],
+    [[0x100000, 0x1ffb0], [0x00700000, 0x6158], [0x200000, 0x18000]],
+    [[0x300000, 0x3c000], [0x00780000, 0x10000], [0x14009003, 0x18000]],
+    [[0x300000, 0x3c000], [0x01B40000, 0x10000], []],
+]
+
+secureboottbl = {
+    "QDF2432": 0x019018c8,
+    "QCA6290": 0x01e20030,
+    "QCA6390": 0x01e20010,
+    "sd7250": 0x007805E8,
+    "sc8180x": 0x007805E8,
+    "qcs401": 0x000a0310,
+    "qcs403": 0x000a0310,
+    "qcs404": 0x000a0310,
+    "qcs405": 0x000a0310,
+    "qcs407": 0x000a0310,
+    "nicobar": 0x01B40458,
+    "kamorta": 0x01B40458,
+    "kamorta_P": 0x01B40458,
+    "kamorta_IoT_APQ": 0x01B40458,
+    "kamorta_IoT_modem": 0x01B40458,
+    "divar": 0x01B40458,
+    "SDM662": 0x01B40458,
+    "lahaina": 0x780668,
+    "lahaina_premier": 0x780668,
+    "mannar": 0x01B40458,
+                return False
+            else:
+                filename = options["<filename>"]
+                if self.target_name in infotbl:
+                    target_name = infotbl[self.target_name]
+                    if len(target_name[0]) > 0:
+                        if self.firehose.cmd_peek(target_name[0][0], target_name[0][1], filename, True):
+                            self.printer(f"Dumped pbl at offset {hex(target_name[0][0])} as {filename}.")
+                            return True
+                    else:
+                        self.error("No known pbl offset for this chipset")
+                else:
+                    self.error("Unknown target chipset")
+                self.error("Error on dumping pbl")
+            return False
+        elif cmd == "qfp":
+            if not self.check_param(["<filename>"]):
+                return False
+            if not self.check_cmd("peek"):
+                self.error("Peek command isn't supported by edl loader")
+                return False
+            else:
+                filename = options["<filename>"]
+                if self.target_name not in infotbl:
+                    self.error("Unknown target chipset")
+                else:
+                    target_name = infotbl[self.target_name]
+                    if len(target_name[1]) > 0:
+                        if self.firehose.cmd_peek(target_name[1][0], target_name[1][1], filename):
+                            self.printer(f"Dumped qfprom at offset {hex(target_name[1][0])} as {filename}.")
+                            return True
+                    else:
+                        self.error("No known qfprom offset for this chipset")
+                self.error("Error on dumping qfprom")
+            return False
+        elif cmd == "secureboot":
+            if not self.check_cmd("peek"):
+                self.error("Peek command isn't supported by edl loader")
+                return False
+            else:
+                if self.target_name in secureboottbl:
+                    self.target_name = secureboottbl[self.target_name]
+                    value = unpack("<I", self.firehose.cmd_peek(self.target_name, 4))[0]
+                    is_secure = False
+                    for area in range(0, 4):
+                        sec_boot = (value >> (area * 8)) & 0xFF
+                        pk_hashindex = sec_boot & 3
+                        oem_pkhash = True if ((sec_boot >> 4) & 1) == 1 else False
+                        auth_enabled = True if ((sec_boot >> 5) & 1) == 1 else False
+                        use_serial = True if ((sec_boot >> 6) & 1) == 1 else False
+                        if auth_enabled:
+                            is_secure = True
+                        self.printer(f"Sec_Boot{str(area)} " +
+                                     f"PKHash-Index:{str(pk_hashindex)} " +
+                                     f"OEM_PKHash: {str(oem_pkhash)} " +
+                                     f"Auth_Enabled: {str(auth_enabled)}" +
+                                     f"Use_Serial: {str(use_serial)}")
+                    if is_secure:
+                        self.printer("Secure boot enabled.")
+                    else:
+                        self.printer("Secure boot disabled.")
+411:    def cmd_reset(self, mode="reset"):
+435:    def cmd_xml(self, filename):
+449:    def cmd_nop(self):
+467:    def cmd_getsha256digest(self, physical_partition_number, start_sector, num_partition_sectors):
+486:    def cmd_setbootablestoragedrive(self, partition_number):
+496:    def cmd_send(self, content, responsexml=True):
+510:    def cmd_patch(self, physical_partition_number, start_sector, byte_offset, value, size_in_bytes, display=True):
+556:    def cmd_program(self, physical_partition_number, start_sector, filename, display=True):
+637:    def cmd_program_buffer(self, physical_partition_number, start_sector, wfdata, display=True):
+696:    def cmd_erase(self, physical_partition_number, start_sector, num_partition_sectors, display=True):
+760:    def cmd_read(self, physical_partition_number, start_sector, num_partition_sectors, filename, display=True):
+820:    def cmd_read_buffer(self, physical_partition_number, start_sector, num_partition_sectors, display=True):
+1339:                    for cmd in [b"demacia", b"setprojmodel", b"setswprojmodel", b"setprocstart", b"SetNetType",
+1409:    def cmd_writeimei(self, imei):
+1422:    def cmd_getstorageinfo(self):
+1478:    def cmd_setactiveslot(self, slot: str):
+1525:        def cmd_patch_multiple(lun, start_sector, byte_offset, patch_data):
+1695:    def cmd_test(self, cmd):
+1709:    def cmd_getstorageinfo_string(self):
+1722:    def cmd_poke(self, address, data, filename="", info=False):
+1736:        <?xml version="1.0" ?><data><poke address64="1048576" SizeInBytes="90112" value="0x22 0x00 0x00"/></data>
+1761:                xdata = f"<?xml version=\"1.0\" ?><data><poke address64=\"{str(address + pos)}\" " + \
+1764:                xdata = f"<?xml version=\"1.0\" ?><data><poke address64=\"{str(address + pos)}\" " + \
+1776:                xdata = f"<?xml version=\"1.0\" ?><data><poke address64=\"{str(address + pos)}\" " + \
+1806:    def cmd_peek(self, address, SizeInBytes, filename="", info=False):
+1817:            <?xml version="1.0" ?><data><peek address64="1048576" SizeInBytes="90112" /></data>
+1819:        data = f"<?xml version=\"1.0\" ?><data><peek address64=\"{address}\" " + \
+1840:            data = f"<?xml version=\"1.0\" ?><data><peek address64=\"{hex(address)}\" " + \
+1899:    def cmd_memcpy(self, destaddress, sourceaddress, size):
+1906:    def cmd_rawxml(self, data, response=True):
+exit=0

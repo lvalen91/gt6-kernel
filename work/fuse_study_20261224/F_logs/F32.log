@@ -1,0 +1,144 @@
+$ [msi] cd ~/fuse_study/edl && git log -1 --format='%H %ci' && git grep -niE 'qfprom|fuse|secureboot|sec\.dat|303e6ac3|pk_hash|pkhash|oem_id|blow' -- '*.py' | cut -c1-220 | head -150
+2ce7cf2d8e7767e0d7f1bba9b25905a5095f85c4 2026-11-26 19:25:25 +0100
+edl.py:42:    edl.py secureboot [--loader=filename] [--debugmode] [--vid=vid] [--pid=pid] [--skipstorageinit] [--portname=portname] [--serial]
+edl.py:84:    secureboot                  # Print secureboot fields from qfprom fuses
+edl.py:86:    qfp                         # Dump QFPROM fuses to filename
+edl.py:219:                "memcpy", "secureboot", "pbl", "qfp", "getstorageinfo", "setbootablestoragedrive", "getactiveslot",
+edlclient/Config/qualcomm_config.py:56:    # cc3153a80293939b90d02d3bf8b23e0292e452fef662c74998421adad42a380f pkhash/root-cert
+edlclient/Config/qualcomm_config.py:57:    # 7be49b72f9e4337223ccb84d6eccca4e61ce16e3602ac2008cb18b75babe6d09 pkhash/root-cert
+edlclient/Config/qualcomm_config.py:729:secureboottbl = {
+edlclient/Library/api.py:220:    def secureboot(self):
+edlclient/Library/firehose_client.py:21:from edlclient.Config.qualcomm_config import infotbl, msmids, secureboottbl, sochw
+edlclient/Library/firehose_client.py:469:                            self.printer(f"Dumped qfprom at offset {hex(target_name[1][0])} as {filename}.")
+edlclient/Library/firehose_client.py:472:                        self.error("No known qfprom offset for this chipset")
+edlclient/Library/firehose_client.py:473:                self.error("Error on dumping qfprom")
+edlclient/Library/firehose_client.py:475:        elif cmd == "secureboot":
+edlclient/Library/firehose_client.py:480:                if self.target_name in secureboottbl:
+edlclient/Library/firehose_client.py:481:                    self.target_name = secureboottbl[self.target_name]
+edlclient/Library/firehose_client.py:486:                        pk_hashindex = sec_boot & 3
+edlclient/Library/firehose_client.py:487:                        oem_pkhash = True if ((sec_boot >> 4) & 1) == 1 else False
+edlclient/Library/firehose_client.py:493:                                     f"PKHash-Index:{str(pk_hashindex)} " +
+edlclient/Library/firehose_client.py:494:                                     f"OEM_PKHash: {str(oem_pkhash)} " +
+edlclient/Library/loader_db.py:60:                    pkhash = filename.split("_")[1].lower()
+edlclient/Library/loader_db.py:66:                        if pkhash not in self.loaderdb[mhwid]:
+edlclient/Library/loader_db.py:67:                            self.loaderdb[mhwid][pkhash] = fn
+edlclient/Library/nand_config.py:10:from edlclient.Config.qualcomm_config import secgen, secureboottbl
+edlclient/Library/nand_config.py:15:# qfprom SECURITY_CONTROL_BASE_PHYS
+edlclient/Library/nand_config.py:17:    #           bam nandbase bcraddr    secureboot          pbl                   qfprom                memtbl
+edlclient/Library/nand_config.py:18:    3: ["9x25", 1, 0xf9af0000, 0xfc401a40, secureboottbl["MDM9x25"], secgen[2][0], secgen[2][1], secgen[2][2]],
+edlclient/Library/nand_config.py:19:    8: ["9x35", 1, 0xf9af0000, 0xfc401a40, secureboottbl["MDM9x35"], secgen[2][0], secgen[2][1], secgen[2][2]],
+edlclient/Library/nand_config.py:20:    10: ["9x45", 1, 0x79B0000, 0x183f000, secureboottbl["MDM9x45"], secgen[2][0], secgen[2][1], secgen[2][2]],
+edlclient/Library/nand_config.py:21:    16: ["9x55", 0, 0x79B0000, 0x183f000, secureboottbl["MDM9x45"], secgen[5][0], secgen[5][1], secgen[5][2]],
+edlclient/Library/nand_config.py:22:    17: ["9x60", 0, 0x79B0000, 0x183f000, secureboottbl["MDM9x60"], secgen[5][0], secgen[5][1], secgen[5][2]],
+edlclient/Library/nand_config.py:23:    12: ["9x07", 0, 0x79B0000, 0x183f000, secureboottbl["MDM9607"], secgen[5][0], secgen[5][1], secgen[5][2]]
+edlclient/Library/nand_config.py:278:        self.secureboot = secureboottbl["MDM9607"]
+edlclient/Library/nand_config.py:280:        self.qfprom = secgen[5][1]
+edlclient/Library/nand_config.py:284:            self.chipname, self.bam, self.nandbase, self.bcraddr, self.secureboot, self.pbl, \
+edlclient/Library/nand_config.py:285:                self.qfprom, self.memtbl = config_tbl[chipset]
+edlclient/Library/nand_config.py:291:                    self.chipname, self.bam, self.nandbase, self.bcraddr, self.secureboot, \
+edlclient/Library/nand_config.py:292:                        self.pbl, self.qfprom, self.memtbl = config_tbl[chipid]
+edlclient/Library/sahara.py:45:        self.pkhash = None
+edlclient/Library/sahara.py:48:        self.oem_id = None
+edlclient/Library/sahara.py:193:    def cmdexec_get_pkhash(self):
+edlclient/Library/sahara.py:195:            res = self.cmd_exec(exec_cmd_t.SAHARA_EXEC_CMD_OEM_PK_HASH_READ)
+edlclient/Library/sahara.py:231:        - Offset 40-41: OEM_ID (2 bytes, little-endian)
+edlclient/Library/sahara.py:233:        - Offset 44-45: Alternative OEM_ID (if offset 40 is 0)
+edlclient/Library/sahara.py:246:            # Parse OEM_ID (offset 40-41)
+edlclient/Library/sahara.py:247:            oem_id = int.from_bytes(res[40:42], 'little')
+edlclient/Library/sahara.py:252:            # If oem_id is 0, try alternative location (offset 44-45)
+edlclient/Library/sahara.py:253:            if oem_id == 0 and len(res) >= 46:
+edlclient/Library/sahara.py:254:                oem_id = int.from_bytes(res[44:46], 'little')
+edlclient/Library/sahara.py:259:                'oem_id': oem_id,
+edlclient/Library/sahara.py:273:                self.pkhash = self.cmdexec_get_pkhash()
+edlclient/Library/sahara.py:279:                    self.oem_id = int(self.hwidstr[-8:-4], 16)
+edlclient/Library/sahara.py:281:                    self.oem_str = f"{self.oem_id:04x}"
+edlclient/Library/sahara.py:292:                                    f"OEM_ID:0x{self.oem_str}," +
+edlclient/Library/sahara.py:294:                                    f"PK_HASH:           0x{self.pkhash}\n" +
+edlclient/Library/sahara.py:301:                              f"OEM_ID:0x{self.oem_str}," +
+edlclient/Library/sahara.py:304:                              f"PK_HASH:           0x{self.pkhash}\n" +
+edlclient/Library/sahara.py:306:                if self.programmer == "" and self.hwidstr is not None and self.pkhash is not None:
+edlclient/Library/sahara.py:309:                        unfused = False
+edlclient/Library/sahara.py:311:                            if self.pkhash[0:16] in root_cert_hash[rootcert]:
+edlclient/Library/sahara.py:312:                                unfused = True
+edlclient/Library/sahara.py:314:                        if unfused:
+edlclient/Library/sahara.py:315:                            self.info("Possibly unfused device detected, so any loader should be fine...")
+edlclient/Library/sahara.py:316:                            if self.pkhash[0:16] in mt:
+edlclient/Library/sahara.py:317:                                self.programmer = mt[self.pkhash[0:16]]
+edlclient/Library/sahara.py:327:                        elif self.pkhash[0:16] in mt:
+edlclient/Library/sahara.py:328:                            self.programmer = self.loaderdb[self.hwidstr][self.pkhash[0:16]]
+edlclient/Library/sahara.py:335:                            # print("Couldn't find a loader for given hwid and pkhash :(")
+edlclient/Library/sahara.py:337:                    elif self.hwidstr is not None and self.pkhash is not None:
+edlclient/Library/sahara.py:342:                                if self.pkhash[0:16] in self.loaderdb[hwidstr]:
+edlclient/Library/sahara.py:343:                                    self.programmer = self.loaderdb[hwidstr][self.pkhash[0:16]]
+edlclient/Library/sahara.py:348:                                if self.pkhash[0:16] in self.loaderdb[hwidstr]:
+edlclient/Library/sahara.py:349:                                    self.programmer = self.loaderdb[hwidstr][self.pkhash[0:16]]
+edlclient/Library/sahara.py:357:                                f"Couldn't find a loader for given hwid and pkhash ({self.hwidstr}_{self.pkhash[0:16]}" +
+edlclient/Library/sahara.py:364:                # V3: Try to read pkhash first (may still work on some devices)
+edlclient/Library/sahara.py:365:                self.pkhash = self.cmdexec_get_pkhash()
+edlclient/Library/sahara.py:372:                    self.oem_id = v3_info['oem_id']
+edlclient/Library/sahara.py:375:                    self.oem_str = f"{self.oem_id:04x}"
+edlclient/Library/sahara.py:379:                    self.hwidstr = f"00{self.msm_id:06x}{self.oem_id:04x}{self.model_id:04x}"
+edlclient/Library/sahara.py:394:                        self.info(f"- MSM HWID : 0x{self.msm_str} | model_id:0x{model_str} | oem_id:{self.oem_str} {oem_name}")
+edlclient/Library/sahara.py:396:                        self.info(f"- MSM HWID : 0x{self.msm_str} | model_id:0x{model_str} | oem_id:{self.oem_str}")
+edlclient/Library/sahara.py:397:                    if self.pkhash:
+edlclient/Library/sahara.py:398:                        self.info(f"- OEM PKHASH : {self.pkhash}")
+edlclient/Library/sahara.py:400:                        self.info("- OEM PKHASH : Not available (V3 restriction)")
+edlclient/Library/sahara.py:405:                        # First try exact match with pkhash if available
+edlclient/Library/sahara.py:406:                        if self.pkhash and self.hwidstr in self.loaderdb:
+edlclient/Library/sahara.py:408:                            if self.pkhash[0:16] in mt:
+edlclient/Library/sahara.py:409:                                self.programmer = mt[self.pkhash[0:16]]
+edlclient/Library/sahara.py:410:                                self.info(f"Found loader by HWID+PKHash: {self.programmer}")
+edlclient/Library/sahara.py:427:                                    if self.pkhash and self.pkhash[0:16] in self.loaderdb[hwidstr]:
+edlclient/Library/sahara.py:428:                                        self.programmer = self.loaderdb[hwidstr][self.pkhash[0:16]]
+edlclient/Library/sahara.py:429:                                        self.info(f"Found loader by MSM_ID+PKHash: {self.programmer}")
+edlclient/Library/sahara.py:442:                    if self.pkhash:
+edlclient/Library/sahara.py:443:                        self.info(f"- OEM PKHASH : {self.pkhash}")
+edlclient/Library/sahara_defs.py:68:    SAHARA_EXEC_CMD_OEM_PK_HASH_READ = 0x03
+edlclient/Library/sahara_defs.py:75:    SAHARA_EXEC_CMD_READ_CHIP_ID_V3 = 0x0A  # V3 Extended Chip Info (MSM_ID, OEM_ID, MODEL_ID)
+edlclient/Library/sahara_defs.py:309:            pk_hash = st.bytes(32)
+edlclient/Library/streaming_client.py:259:            elif cmd == "secureboot":
+edlclient/Library/streaming_client.py:260:                value = self.streaming.mempeek(self.streaming.settings.secureboot)
+edlclient/Library/streaming_client.py:265:                        pk_hashindex = sec_boot & 3
+edlclient/Library/streaming_client.py:266:                        oem_pkhash = True if ((sec_boot >> 4) & 1) == 1 else False
+edlclient/Library/streaming_client.py:271:                        self.printer(f"Sec_Boot{str(area)} PKHash-Index:{str(pk_hashindex)} " +
+edlclient/Library/streaming_client.py:272:                                     f"OEM_PKHash: {str(oem_pkhash)} " +
+edlclient/Library/streaming_client.py:300:                qfp = self.streaming.settings.qfprom
+edlclient/Library/streaming_client.py:301:                self.printer("Dumping qfprom....")
+edlclient/Library/streaming_client.py:307:                            self.printer(f"Dumped qfprom at offset {hex(qfp[0])} as {filename}.")
+edlclient/Library/streaming_client.py:311:                    self.error("Error on dumping qfprom")
+edlclient/Tools/fhloaderparse.py:38:    oem_id = ''
+edlclient/Tools/fhloaderparse.py:47:    pk_hash = ''
+edlclient/Tools/fhloaderparse.py:85:        major, minor, sw_id, hw_id, oem_id, model_id, app_id = unpack("<IIIIIII",
+edlclient/Tools/fhloaderparse.py:89:        sign_info.oem_id = "%04X" % oem_id
+edlclient/Tools/fhloaderparse.py:92:        sign_info.hw_id += sign_info.oem_id + sign_info.model_id
+edlclient/Tools/fhloaderparse.py:101:        oem_id_independent=(v >> 3) & 1
+edlclient/Tools/fhloaderparse.py:166:        if "OEM_ID" in signature:
+edlclient/Tools/fhloaderparse.py:167:            sign_info.oem_id = signature["OEM_ID"]
+edlclient/Tools/fhloaderparse.py:175:            sign_info.pk_hash = hashlib.sha256(rootsignature3).hexdigest()
+edlclient/Tools/fhloaderparse.py:177:            sign_info.pk_hash = hashlib.sha384(
+edlclient/Tools/fhloaderparse.py:180:            sign_info.pk_hash = hashlib.sha384(
+edlclient/Tools/fhloaderparse.py:202:        sign_info.pk_hash = hashlib.sha256(rootsignature3).hexdigest()
+edlclient/Tools/fhloaderparse.py:232:        if "OEM_ID" in signature:
+edlclient/Tools/fhloaderparse.py:233:            sign_info.oem_id = signature["OEM_ID"]
+edlclient/Tools/fhloaderparse.py:241:            sign_info.pk_hash = hashlib.sha256(rootsignature3).hexdigest()
+edlclient/Tools/fhloaderparse.py:243:            sign_info.pk_hash = hashlib.sha384(
+edlclient/Tools/fhloaderparse.py:271:                pkhash = filename.split("_")[1].lower()
+edlclient/Tools/fhloaderparse.py:277:                    if pkhash not in loaderdb[mhwid]:
+edlclient/Tools/fhloaderparse.py:278:                        loaderdb[mhwid][pkhash] = file_name
+edlclient/Tools/fhloaderparse.py:280:                        loaderdb[mhwid][pkhash].append(file_name)
+edlclient/Tools/fhloaderparse.py:287:    lhash = sign_info.pk_hash[:16].lower()
+edlclient/Tools/fhloaderparse.py:323:        for pkhash in loaderdb[mhwid]:
+edlclient/Tools/fhloaderparse.py:324:            fname = loaderdb[mhwid][pkhash]
+edlclient/Tools/fhloaderparse.py:463:        pk_hash: str = ''
+edlclient/Tools/fhloaderparse.py:468:        if item.oem_id != '':
+edlclient/Tools/fhloaderparse.py:469:            oemid = int(item.oem_id, 16)
+edlclient/Tools/fhloaderparse.py:473:                oeminfo = item.oem_id
+edlclient/Tools/fhloaderparse.py:476:            info = f"OEM:{oeminfo}\tMODEL:{item.model_id}\tHWID:{item.hw_id}\tSWID:{item.sw_id}\tSWSIZE:{item.sw_size}\tPK_HASH:{item.pk_hash}\t{item.filename}\t{str(item.filesize)}"
+edlclient/Tools/fhloaderparse.py:481:            loader_info.pk_hash = item.pk_hash
+edlclient/Tools/fhloaderparse.py:503:                                                loader_info.pk_hash[0:16] + "_FHPRG" + auth + ".bin").lower())
+edlclient/Tools/fhloaderparse.py:508:                                                      (loader_info.pk_hash[0:16] + "_FHPRG" + auth + ".bin").lower()))
+edlclient/Tools/fhloaderparse.py:512:                                                                                 loader_info.pk_hash[0:16] +
+edlclient/Tools/fhloaderparse.py:519:                                                              loader_info.pk_hash[0:16] +
+edlclient/Tools/fhloaderparse.py:526:                                      (loader_info.hw_id + "_" + loader_info.pk_hash[0:16] + "_FHPRG.bin").lower()))
+edlclient/Tools/fhloaderparse.py:537:        if item.oem_id == '' and (".bin" in item.filename or ".mbn" in item.filename or ".hex" in item.filename):
+exit=0

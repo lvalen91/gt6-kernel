@@ -1,0 +1,49 @@
+$ [msi] cd ~/fuse_study/edk2_nicobar && grep -rnE 'define (SECBOOT_FUSE|SHK_FUSE|DEBUG_DISABLED_FUSE|DEBUG_RE_ENABLED_FUSE|RPMB_ENABLED_FUSE|TZ_FVER_QSEE|CHECK_BIT)|ERROR_SECURITY_STATE' QcomModulePkg; grep -rn -B2 -A12 'tz_get_secure_state_rsp_s' QcomModulePkg/Include/Protocol/scm_sip_interface.h | head -40; grep -rnE 'IsSecureDevice|secure_device|"secure"|GetFuse' QcomModulePkg/Library --include=*.c | head
+QcomModulePkg/Library/avb/libavb/avb_util.c:60:#define SECBOOT_FUSE 0
+QcomModulePkg/Library/avb/libavb/avb_util.c:61:#define SHK_FUSE 1
+QcomModulePkg/Library/avb/libavb/avb_util.c:62:#define DEBUG_DISABLED_FUSE 2
+QcomModulePkg/Library/avb/libavb/avb_util.c:65:#define RPMB_ENABLED_FUSE 5
+QcomModulePkg/Library/avb/libavb/avb_util.c:66:#define DEBUG_RE_ENABLED_FUSE 6
+QcomModulePkg/Library/avb/libavb/avb_util.c:67:#define CHECK_BIT(var, pos) ((var) & (1 << (pos)))
+QcomModulePkg/Library/avb/libavb/avb_util.c:68:#define TZ_FVER_QSEE 10
+QcomModulePkg/Library/avb/libavb/avb_util.c:465:    Status = ERROR_SECURITY_STATE;
+QcomModulePkg/Library/avb/libavb/avb_util.c:475:    Status = ERROR_SECURITY_STATE;
+QcomModulePkg/Library/avb/libavb/avb_util.c:483:    Status = ERROR_SECURITY_STATE;
+QcomModulePkg/Library/avb/libavb/avb_util.c:508:  if (SecureState == ERROR_SECURITY_STATE) {
+QcomModulePkg/Library/avb/libavb/avb_util.h:42:#define ERROR_SECURITY_STATE 0xFFFFFFFF
+1602-     0x00000000
+1603-
+1604:   @sys_call_params{tz_get_secure_state_rsp_s}
+1605-     @table{weak__tz__get__secure__state__rsp__s}
+1606-
+1607-   @return
+1608-     E_SUCCESS on success; a negative value on failure.
+1609- */
+1610-#define TZ_INFO_GET_SECURE_STATE                                               \
+1611-  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_INFO, 0x4)
+1612-
+1613-#define TZ_INFO_GET_SECURE_STATE_PARAM_ID TZ_SYSCALL_CREATE_PARAM_ID_0
+1614-
+1615-/** TODO: Shifted to SVC_PIL. Remove this ID once APPS changes are promoted.
+1616-  Changed ID from TZ_MSS_RESTART to TZBSP_MSS_RESTART to avoid compiler error.
+--
+4210-
+4211-/**
+4212:   @weakgroup weak_tz_get_secure_state_rsp_s
+4213-@{
+4214-*/
+4215:typedef struct tz_get_secure_state_rsp_s {
+4216-  tz_syscall_rsp_t common_rsp; /**< Common response structure */
+4217-  UINT64 status_0;             /**< First half of the secure status. */
+4218-  UINT64 status_1;             /**< Second half of the secure status. */
+4219-} __attribute__ ((packed)) tz_get_secure_state_rsp_t;
+4220-
+4221-/** @} */ /* end_weakgroup */
+4222-
+4223-/**
+4224-   @weakgroup weak_tz_get_secure_state_legacy_req_s
+4225-@{
+4226-*/
+4227-typedef struct tz_get_secure_state_legacy_req_s {
+zsh:1: no matches found: --include=*.c
+exit=0

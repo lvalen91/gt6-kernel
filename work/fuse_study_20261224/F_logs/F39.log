@@ -1,0 +1,15 @@
+$ [local] for f in source/firmware/partbackup_20261210/tz_a.img source/firmware/partbackup_20261210/hyp_a.img; do echo "## $f svc 8"; python3 -I /private/tmp/claude-501/s/379569653391/scratchpad/svcscan.py 020008 $f; echo "## $f svc 1 0x1e (rollback version)"; python3 -I /private/tmp/claude-501/s/379569653391/scratchpad/svcscan.py 020001 $f | grep -E 'id 0x0200011e|id 0x02000110'; echo "## $f svc 5 io"; python3 -I /private/tmp/claude-501/s/379569653391/scratchpad/svcscan.py 020005 $f; done
+## source/firmware/partbackup_20261210/tz_a.img svc 8
+off 10df7c id 0x02000806 param 0x884 flags 0x8 handler 0x0
+off 10e984 id 0x02000801 param 0x1 flags 0x0 handler 0x0
+off 10e99c id 0x02000802 param 0x1 flags 0x1 handler 0x0
+## source/firmware/partbackup_20261210/tz_a.img svc 1 0x1e (rollback version)
+## source/firmware/partbackup_20261210/tz_a.img svc 5 io
+off 10e45c id 0x02000501 param 0x1 flags 0x201 handler 0x0
+off 10e474 id 0x02000502 param 0x2 flags 0x200 handler 0x0
+## source/firmware/partbackup_20261210/hyp_a.img svc 8
+## source/firmware/partbackup_20261210/hyp_a.img svc 1 0x1e (rollback version)
+## source/firmware/partbackup_20261210/hyp_a.img svc 5 io
+off 36dc4 id 0x02000501 param 0x2000502 flags 0x2000902 handler 0x400000f02000109
+off 36dc8 id 0x02000502 param 0x2000902 flags 0x5 handler 0x40000130400000f
+exit=0

@@ -1,0 +1,64 @@
+$ [msi] cd ~/fuse_study/edk2_nicobar && grep -rnE 'TZ_SVC_FUSE|TAMPER|SetFuse|GetFuse|IsSecureDevice|AllowSetFuse|ReadSecurityState|TZ_INFO_GET_SECURE_STATE|TZ_INFO_GET_FEATURE|GetFeatureVersion|ScmGetFeatureVersion|0x801|HLOS_' QcomModulePkg | grep -v 'Binary file' | head -80
+QcomModulePkg/Include/Protocol/EFIMdtp.h:88:  MDTP_STATE_TAMPERED, /* MDTP is tampered on the device. */
+QcomModulePkg/Include/Protocol/EFIScmModeSwitch.h:53:typedef struct _EFI_HLOS_BOOT_ARGS EFI_HLOS_BOOT_ARGS;
+QcomModulePkg/Include/Protocol/EFIScmModeSwitch.h:55:struct _EFI_HLOS_BOOT_ARGS {
+QcomModulePkg/Include/Protocol/EFIScmModeSwitch.h:81:    IN EFI_HLOS_BOOT_ARGS HlosBootInfo);
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:234:#define TZ_SVC_FUSE 8                       /* Fuse services.                 */
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:1560:#define TZ_INFO_GET_FEATURE_VERSION_ID                                         \
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:1563:#define TZ_INFO_GET_FEATURE_VERSION_ID_PARAM_ID                                \
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:1610:#define TZ_INFO_GET_SECURE_STATE                                               \
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:1613:#define TZ_INFO_GET_SECURE_STATE_PARAM_ID TZ_SYSCALL_CREATE_PARAM_ID_0
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:1660:#define TZ_INFO_GET_SECURE_STATE_LEGACY                                        \
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:1663:#define TZ_INFO_GET_SECURE_STATE_LEGACY_PARAM_ID                               \
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:1890:  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_FUSE, 0x01)
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:1918:  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_FUSE, 0x02)
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:1942:  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_FUSE, 0x03)
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:1970:  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_FUSE, 0x04)
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:1995:  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_FUSE, 0x05)
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:2026:  TZ_SYSCALL_CREATE_SMC_ID (TZ_OWNER_SIP, TZ_SVC_FUSE, 0x06)
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:3306:  TZ_HLOS_IMG_TAMPER_FUSE = 0,   /**< Used during boot to determine
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:3339:  TZ_MDTP_HLOS_MS_FUSE = 16,     /**< Used by MDTP to prevent access
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:3351:  TZ_HLOS_BL_MILESTONE_FUSE = 22,  /**< Used to notify the bootloader
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:3353:  TZ_HLOS_TAMPER_NOTIFY_FUSE = 23, /**< Used to notify TZ that HLOS
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:4701:  AC_VM_HLOS_UNMAPPED, /* Memory owned by HLOS but not currently mapped in HLOS
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:5271:  TZ_OCMEM_CLNT_DEBUG,    /**< Maps to HLOS_VMID; for debugging only. */
+QcomModulePkg/Library/BootLib/BootLinux.c:177:  EFI_HLOS_BOOT_ARGS HlosBootArgs;
+QcomModulePkg/Library/avb/KeymasterClient.c:310:  if (((Status = IsSecureDevice (&secure_device)) == EFI_SUCCESS) &&
+QcomModulePkg/Library/avb/KeymasterClient.c:312:    if (AllowSetFuse ()) {
+QcomModulePkg/Library/avb/KeymasterClient.c:313:      Status = SetFuse (TZ_HLOS_IMG_TAMPER_FUSE);
+QcomModulePkg/Library/avb/KeymasterClient.c:316:                             "SetFuse (TZ_HLOS_IMG_TAMPER_FUSE) fails!\n"));
+QcomModulePkg/Library/avb/KeymasterClient.c:319:      Status = SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE);
+QcomModulePkg/Library/avb/KeymasterClient.c:322:                             "SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE) fails!\n"));
+QcomModulePkg/Library/avb/VerifiedBoot.c:1570:    Status = IsSecureDevice (&SecureDevice);
+QcomModulePkg/Library/avb/libavb/avb_util.c:449:UINT32 ReadSecurityState ()
+QcomModulePkg/Library/avb/libavb/avb_util.c:463:    DEBUG ((EFI_D_ERROR, "ReadSecurityState: Locate SCM Status: (0x%x)\r\n",
+QcomModulePkg/Library/avb/libavb/avb_util.c:470:      pQcomScmProtocol, TZ_INFO_GET_SECURE_STATE,
+QcomModulePkg/Library/avb/libavb/avb_util.c:471:      TZ_INFO_GET_SECURE_STATE_PARAM_ID, Parameters, Results);
+QcomModulePkg/Library/avb/libavb/avb_util.c:473:    DEBUG ((EFI_D_ERROR, "ReadSecurityState: ScmSipSysCall Status: (0x%x)\r\n",
+QcomModulePkg/Library/avb/libavb/avb_util.c:481:          "ReadSecurityState: ScmSysCall failed: Status = (0x%x)\r\n",
+QcomModulePkg/Library/avb/libavb/avb_util.c:497:EFI_STATUS IsSecureDevice (bool *is_secure)
+QcomModulePkg/Library/avb/libavb/avb_util.c:507:  UINT32 SecureState = ReadSecurityState ();
+QcomModulePkg/Library/avb/libavb/avb_util.c:509:    DEBUG ((EFI_D_ERROR, "ReadSecurityState failed!\n"));
+QcomModulePkg/Library/avb/libavb/avb_util.c:531:EFI_STATUS SetFuse (uint32_t FuseId)
+QcomModulePkg/Library/avb/libavb/avb_util.c:542:    DEBUG ((EFI_D_ERROR, "LocateProtocol failed for SetFuse!\n"));
+QcomModulePkg/Library/avb/libavb/avb_util.c:553:    DEBUG ((EFI_D_ERROR, "ScmSipSysCall failed for SetFuse!\n"));
+QcomModulePkg/Library/avb/libavb/avb_util.c:559:EFI_STATUS GetFuse (uint32_t FuseId, bool *get_fuse_id)
+QcomModulePkg/Library/avb/libavb/avb_util.c:573:    DEBUG ((EFI_D_ERROR, "LocateProtocol failed for GetFuse!\n"));
+QcomModulePkg/Library/avb/libavb/avb_util.c:584:    DEBUG ((EFI_D_ERROR, "ScmSipSysCall failed for GetFuse!\n"));
+QcomModulePkg/Library/avb/libavb/avb_util.c:596:STATIC EFI_STATUS ScmGetFeatureVersion (uint32_t FeatureId, uint32_t *Version)
+QcomModulePkg/Library/avb/libavb/avb_util.c:615:    DEBUG ((EFI_D_ERROR, "LocateProtocol failed for ScmGetFeatureVersion!\n"));
+QcomModulePkg/Library/avb/libavb/avb_util.c:622:      test_scm_protocol, TZ_INFO_GET_FEATURE_VERSION_ID,
+QcomModulePkg/Library/avb/libavb/avb_util.c:623:      TZ_INFO_GET_FEATURE_VERSION_ID_PARAM_ID, Parameters, Results);
+QcomModulePkg/Library/avb/libavb/avb_util.c:625:    DEBUG ((EFI_D_ERROR, "ScmSipSysCall failed for ScmGetFeatureVersion!\n"));
+QcomModulePkg/Library/avb/libavb/avb_util.c:631:            "TZ_INFO_GET_FEATURE_VERSION_ID failed, Status = (0x%x)\r\n",
+QcomModulePkg/Library/avb/libavb/avb_util.c:640:bool AllowSetFuse ()
+QcomModulePkg/Library/avb/libavb/avb_util.c:645:  Status = ScmGetFeatureVersion (TZ_FVER_QSEE, &version);
+QcomModulePkg/Library/avb/libavb/avb_util.c:648:        "KeyMasterSetRotAndBootState: ScmGetFeatureVersion fails!\n"));
+QcomModulePkg/Library/avb/libavb/avb_util.c:706:  Status = ScmGetFeatureVersion(TZ_FVER_QSEE, &FeatureVersion);
+QcomModulePkg/Library/avb/libavb/avb_util.c:708:    DEBUG ((EFI_D_ERROR, "UpdateRollbackSyscall: ScmGetFeatureVersion fails!"));
+QcomModulePkg/Library/avb/libavb/avb_util.h:282:UINT32 ReadSecurityState ();
+QcomModulePkg/Library/avb/libavb/avb_util.h:284:EFI_STATUS IsSecureDevice (bool *is_secure);
+QcomModulePkg/Library/avb/libavb/avb_util.h:286:EFI_STATUS SetFuse (uint32_t FuseId);
+QcomModulePkg/Library/avb/libavb/avb_util.h:288:EFI_STATUS GetFuse (uint32_t FuseId, bool *get_fuse_id);
+QcomModulePkg/Library/avb/libavb/avb_util.h:290:bool AllowSetFuse ();
+exit=0

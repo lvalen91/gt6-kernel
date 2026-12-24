@@ -1,0 +1,19 @@
+$ [local] python3 -I -c "
+import re,sys
+d=open('source/firmware/edl_loader/001750e100000000_d40eee56f3194665_qcm6125_fhprg.bin','rb').read()
+for w in [b'peek',b'poke',b'ufs',b'emmc',b'read',b'nop',b'getsecureboot',b'fuse',b'qfprom',b'sec.dat',b'secdat',b'provision']:
+  print(w.decode(),[hex(m.start()) for m in re.finditer(re.escape(w),d)][:20], 'nul-term:',[hex(m.start()+1) for m in re.finditer(b'\\x00'+re.escape(w)+b'\\x00',d)])
+"
+peek ['0x5960'] nul-term: []
+poke ['0x57e6', '0x5965'] nul-term: []
+ufs ['0x5886', '0x6b83', '0x8377', '0x84c8', '0xbfa2', '0xd833'] nul-term: ['0x5886']
+emmc ['0x5881', '0x6cea'] nul-term: ['0x5881']
+read ['0x581d', '0x591e', '0x6a57', '0x6adc', '0x6efe', '0x7066', '0x70b5', '0x714d', '0x716e', '0x71f8', '0x82cb', '0x8c42', '0x9054', '0x9b72', '0xaa8e', '0xb2fd', '0xb601', '0xb632'] nul-term: ['0x581d']
+nop ['0x5822'] nul-term: ['0x5822']
+getsecureboot [] nul-term: []
+fuse [] nul-term: []
+qfprom [] nul-term: []
+sec.dat [] nul-term: []
+secdat [] nul-term: []
+provision ['0x6afa'] nul-term: []
+exit=0

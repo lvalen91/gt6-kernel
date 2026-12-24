@@ -1,0 +1,9 @@
+$ [local] for a in 0x100e833d 0x100e85fb 0x100ea5ff 0x100ebd28; do printf '%s ' $a; r2 -q -e scr.color=0 -c "ps @ $a" source/firmware/partbackup_20261210/tz_a.img 2>/dev/null; done; echo '### initial u32 at VA 0x1013cfb0'; r2 -q -e scr.color=0 -c 'pxw 16 @ 0x1013cfb0' source/firmware/partbackup_20261210/tz_a.img 2>/dev/null; xxd -s 0x152fb0 -l 16 source/firmware/partbackup_20261210/tz_a.img
+0x100e833d /tz/oem
+0x100e85fb OEM_counter_measure_enable
+0x100ea5ff boot_restrict
+0x100ebd28 bypass_boot_restrict
+### initial u32 at VA 0x1013cfb0
+0x1013cfb0  0x00000000 0x00000000 0x00000000 0x00000000  ................
+00152fb0: 0000 0000 0000 0000 0000 0000 0000 0000  ................
+exit=0

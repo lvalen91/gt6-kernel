@@ -1,0 +1,40 @@
+            0x100bdd7c      ffc300d1       sub sp, sp, 0x30
+            0x100bdd80      f30b00f9       str x19, [sp, 0x10]
+            0x100bdd84      fd7b02a9       stp x29, x30, [sp, 0x20]
+            0x100bdd88      fd830091       add x29, sp, 0x20
+            0x100bdd8c      080200f0       adrp x8, 0x10100000
+            0x100bdd90      f303002a       mov w19, w0
+            0x100bdd94      7f5e0071       cmp w19, 0x17
+            0x100bdd98      089140f9       ldr x8, [x8, 0x120]
+            0x100bdd9c      e80700f9       str x8, [sp, 8]
+        ┌─< 0x100bdda0      69000054       b.ls 0x100bddac
+        │   0x100bdda4      e0771e32       mov w0, -4
+       ┌──< 0x100bdda8      17000014       b 0x100bde04
+      ┌─└─> 0x100bddac      80010054       b.eq 0x100bdddc
+      ││    0x100bddb0      7f5a0071       cmp w19, 0x16
+      ││┌─< 0x100bddb4      41000054       b.ne 0x100bddbc
+      │││   0x100bddb8      d2f4fd97       bl 0x1003b100
+     ┌──└─> 0x100bddbc      e80300f0       adrp x8, 0x1013c000
+     ╎││    0x100bddc0      ea030032       mov w10, 1
+     ╎││    0x100bddc4      4a21d31a       lsl w10, w10, w19
+     ╎││    0x100bddc8      09b14fb9       ldr w9, [x8, 0xfb0]
+     ╎││    0x100bddcc      e0031f2a       mov w0, wzr
+     ╎││    0x100bddd0      29010a2a       orr w9, w9, w10
+     ╎││    0x100bddd4      09b10fb9       str w9, [x8, 0xfb0]
+     ╎││┌─< 0x100bddd8      0b000014       b 0x100bde04
+     ╎└───> 0x100bdddc      83a1fd97       bl 0x100263e8
+     ╎┌───< 0x100bdde0      00010036       tbz w0, 0, 0x100bde00
+     ╎│││   0x100bdde4      c0028052       mov w0, 0x16
+     ╎│││   0x100bdde8      e1130091       add x1, sp, 4
+     ╎│││   0x100bddec      e2030032       mov w2, 1
+     ╎│││   0x100bddf0      86ffff97       bl 0x100bdc08
+    ┌─────< 0x100bddf4      c0010035       cbnz w0, 0x100bde2c
+    │╎│││   0x100bddf8      e8134039       ldrb w8, [sp, 4]
+    │└────< 0x100bddfc      08feff34       cbz w8, 0x100bddbc
+    │ └───> 0x100bde00      e0031f2a       mov w0, wzr
+    │  └└─> 0x100bde04      090200f0       adrp x9, 0x10100000
+    │       0x100bde08      e80740f9       ldr x8, [sp, 8]
+    │       0x100bde0c      299140f9       ldr x9, [x9, 0x120]
+    │       0x100bde10      280108cb       sub x8, x9, x8
+    │   ┌─< 0x100bde14      a80000b5       cbnz x8, 0x100bde28
+    │   │   0x100bde18      fd7b42a9       ldp x29, x30, [sp, 0x20]
