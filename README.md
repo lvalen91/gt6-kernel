@@ -18,6 +18,7 @@ The unit is installed in a 2020 Jeep Gladiator (JT), in place of the stock Uconn
 | Stock Android access | Since 2026-12-23: adb over the direct SoC USB (vendor init patch, D53); TWRP v5 in both recovery slots; EDL backup of LUN 0-5 (local only) |
 | GKI study (work/gki_study_20261224/) | All needed drivers build as GKI vendor modules with patches 0001-0012; GKI limits: no fbcon, no simpledrm; stock firmware protocols against upstream drivers; boot chain and partition policy. Independently verified (V4). Decisions D59-D63 |
 | Prior art (work/prior_art_20261224/) | Public kernels, vendor GKI sources, board-chip drivers, boot loaders and AOSP userspace that the port can reuse. Independently verified (V5) |
+| Fuse guard (D66; work/d66_check/ and work/fuse_guard/) | No fuse-write path in any form: Claude Code PreToolUse hook (owner machine), build check of images, vmlinux and modules (scan_fuse_paths.py, run by make_image.sh), read-only QFPROM driver (patch 0013), EDL wrapper with an allowlist of commands and partitions |
 | Audit of 2026-12-23 (work/audit_20261223/) | All files that changed on 2026-12-23 and the kept earlier documents were checked against raw data. The tables A-J list each claim with its verdict; the fix logs list each correction |
 
 ## Hardware (runtime evidence)
@@ -70,12 +71,13 @@ Apply the patches in this order on ACK android17-6.18, HEAD 58e1a36b:
 | 0010 | linux-6.18/0010-dt-bindings-watchdog-qcom-wdt-add-sm6125.patch | Watchdog compatible |
 | 0011 | linux-6.18/soc_thermal/0011-arm64-dts-qcom-sm6125-add-tsens-cpufreq-thermal.patch | tsens, cpufreq-hw and thermal zones in sm6125.dtsi |
 | 0012 | linux-6.18/soc_thermal/0012-dt-bindings-add-sm6125-tsens-cpufreq-hw.patch | tsens and cpufreq-hw compatibles for SM6125 |
+| 0013 | linux-6.18/0013-nvmem-qcom-make-the-fuse-driver-read-only.patch | QFPROM nvmem driver without fuse programming: read-only (D66) |
 
 ```sh
 GT6=~/gt6-copy                   # a copy of this project in the VM
 cd ack-6.18                      # clean worktree at 58e1a36b
 for p in 0001 0002 0003 soc_camera/0004 soc_camera/0005 soc_camera/0006 \
-         0007 0008 0009 0010 soc_thermal/0011 soc_thermal/0012; do
+         0007 0008 0009 0010 soc_thermal/0011 soc_thermal/0012 0013; do
 	git apply "$GT6/linux-6.18/$p"-*.patch
 done
 ```
@@ -123,7 +125,7 @@ NOTE (2026-12-23): The owner removed the USB hub IC and connected the SoC USB li
 - Documents use ASD-STE100 (Simplified Technical English) for prose only, never for code, pseudo-code or data that a program reads.
 - Each claim in a document has evidence: a file:line, a command with its saved output, or a URL.
 - Earlier AI documents are leads only. Only raw data (binaries, raw logs and captures, photos, datasheets, owner statements) confirms a claim.
-- DECISIONS.md gives the owner decisions D25-D65. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
+- DECISIONS.md gives the owner decisions D25-D66. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
 - The working rules for agents and the session handoff (AGENTS.md, CLAUDE.md, HANDOFF.md) are local files. They are not in the repository.
 
 ## Licence

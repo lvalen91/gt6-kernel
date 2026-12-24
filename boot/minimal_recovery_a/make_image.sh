@@ -48,3 +48,14 @@ for img in gt6min_recovery_a.img gt6min_recovery_a_noearlycon.img; do
 	python3 -I "$CHECK" "${img%.img}" "$img"
 	python3 -I extra_checks.py "${img%.img}" "$img"
 done
+
+# D66: no fuse-write path. The image strings are checked here. Kernel
+# symbol names are compressed in Image, so the vmlinux of the same build
+# must be given in VMLINUX; the image is not usable without this check.
+D66=$ROOT/work/d66_check/scan_fuse_paths.py
+python3 -I "$D66" gt6min_recovery_a.img gt6min_recovery_a_noearlycon.img
+if [ -z "${VMLINUX:-}" ]; then
+	echo "D66 check FAILED: set VMLINUX to the vmlinux of this build" >&2
+	exit 1
+fi
+python3 -I "$D66" "$VMLINUX"

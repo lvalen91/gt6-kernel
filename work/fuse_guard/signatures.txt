@@ -1,0 +1,26 @@
+# Fuse-write signatures (GT6 decision D66). One Python regular expression per
+# line, matched case-insensitively. Lines that start with '#' are comments.
+#
+# Users:
+#   - work/fuse_guard/scan_fuse_paths.py (build check: strings in binaries,
+#     text in sources and patches)
+#   - ~/.claude/hooks/fuse_guard.py (Claude Code PreToolUse guard); the hook
+#     only adds these patterns to its built-in list, so a line here can only
+#     make the guard stricter.
+#
+# Add patterns from work/fuse_guard_study (F4_guard_signatures.tsv) here.
+# Do not remove a pattern without an owner instruction.
+
+# Stock ABL tamper-fuse path (KeyMasterSetRotAndBootState -> SetFuse, SCM 0x801)
+\bSetFuse\b
+TAMPER_(NOTIFY_)?FUSE
+# QFPROM programming in drivers, TZ service names and tools
+QFPROM\w*WRITE
+qfprom\w*_write
+qfprom_reg_write
+QFPROM_WRITE_(MULTIPLE_)?ROWS?
+blow(ing)?[_ -]?(the[_ -])?(soc[_ -])?fuses?
+fuses?[_ -]?blow
+(burn|program|provision)[_ -]?(the[_ -])?(soc[_ -]|qfprom[_ -])?fuses?
+\bsec\.dat\b
+\bfuseprov\b|\bfuse_prov
