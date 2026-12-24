@@ -1,0 +1,105 @@
+# id: B08
+# host: macpro
+# utc: 2026-12-24T19:57:21Z
+# command: cd ~/boot_stage/u-boot; echo "=== bcb_find_partition_and_load"; grep -n -A12 "^int bcb_find_partition_and_load" cmd/bcb.c; grep -n -B2 -A25 "^static int __bcb_initialize\|^static int __bcb_reset\|blk_get_dev" cmd/bcb.c | head -50; echo "=== avb_ops_alloc"; grep -n -A30 "^struct AvbOps \*avb_ops_alloc" common/avb_verify.c | head -45; echo "=== fastboot backends"; ls drivers/fastboot; grep -n -E "config FASTBOOT_FLASH_(BLOCK|MMC|NAND|SPI)|FASTBOOT_FLASH_BLOCK_INTERFACE_NAME" -A4 drivers/fastboot/Kconfig | head -40
+# ----
+=== bcb_find_partition_and_load
+326:int bcb_find_partition_and_load(const char *iface, int devnum, char *partp)
+327-{
+328-	int ret;
+329-
+330-	__bcb_reset();
+331-
+332-	ret = __bcb_initialize(iface, devnum, partp);
+333-	if (ret != CMD_RET_SUCCESS)
+334-		return ret;
+335-
+336-	return __bcb_load();
+337-}
+338-
+71-}
+72-
+73:static int __bcb_initialize(const char *iface, int devnum, const char *partp)
+74-{
+75-	char *endp;
+76-	int part, ret;
+77-
+78:	block = blk_get_dev(iface, devnum);
+79-	if (!block) {
+80-		ret = -ENODEV;
+81-		goto err_read_fail;
+82-	}
+83-
+84-	/*
+85-	 * always select the first hwpart in case another
+86-	 * blk operation selected a different hwpart
+87-	 */
+88-	ret = blk_dselect_hwpart(block, 0);
+89-	if (IS_ERR_VALUE(ret)) {
+90-		ret = -ENODEV;
+91-		goto err_read_fail;
+92-	}
+93-
+94-	part = simple_strtoul(partp, &endp, 0);
+95-	if (*endp == '\0') {
+96-		ret = part_get_info(block, part, partition);
+97-		if (ret)
+98-			goto err_read_fail;
+99-	} else {
+100-		part = part_get_info_by_name(block, partp, partition);
+101-		if (part < 0) {
+102-			ret = part;
+103-			goto err_read_fail;
+=== avb_ops_alloc
+=== fastboot backends
+fb_block.c
+fb_command.c
+fb_common.c
+fb_getvar.c
+fb_mmc.c
+fb_nand.c
+fb_spi_flash.c
+fb_usb.c
+Kconfig
+Makefile
+149:config FASTBOOT_FLASH_MMC
+150-	bool "FASTBOOT on MMC"
+151-	depends on MMC
+152-
+153:config FASTBOOT_FLASH_NAND
+154-	bool "FASTBOOT on NAND"
+155-	depends on MTD_RAW_NAND && CMD_MTDPARTS
+156-
+157:config FASTBOOT_FLASH_SPI
+158-	bool "FASTBOOT on SPI flash"
+159-	depends on DM_SPI_FLASH
+160-
+161:config FASTBOOT_FLASH_BLOCK
+162-	bool "FASTBOOT on block device"
+163-	depends on BLK
+164-
+165-endchoice
+--
+167:config FASTBOOT_FLASH_MMC_DEV
+168-	int "Define FASTBOOT MMC FLASH default device"
+169-	depends on FASTBOOT_FLASH_MMC
+170-	default 0 if ARCH_ROCKCHIP
+171-	default 0 if ARCH_SUNXI && MMC_SUNXI_SLOT_EXTRA = -1
+--
+178:config FASTBOOT_FLASH_NAND_TRIMFFS
+179-	bool "Skip empty pages when flashing NAND"
+180-	depends on FASTBOOT_FLASH_NAND
+181-	help
+182-	  When flashing NAND enable the DROP_FFS flag to drop trailing all-0xff
+--
+239:config FASTBOOT_FLASH_BLOCK_INTERFACE_NAME
+240-	string "Define FASTBOOT block interface name"
+241-	depends on FASTBOOT_FLASH_BLOCK
+242-	help
+243-	  The fastboot "flash" and "erase" commands support operations
+--
+251:config FASTBOOT_FLASH_BLOCK_DEVICE_ID
+252-	int "Define FASTBOOT block device identifier"
+253-	depends on FASTBOOT_FLASH_BLOCK
+254-	default 0
+# exit: 0

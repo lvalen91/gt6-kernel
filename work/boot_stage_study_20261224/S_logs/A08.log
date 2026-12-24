@@ -1,0 +1,26 @@
+# id: A08
+# host: msi
+# utc: 2026-12-24T20:03:27Z
+# command: cd ~/boot_stage/wt_port && for c in 48e1217f6 7bbb188c5 d84185d02 c8656a96e 111a6a8b0 7cb026c58 c92cabede; do git reset -q --hard d109c3f6cadc2aadbc922ee500bbe7210e4daf2f; if git cherry-pick -x $c >/dev/null 2>&1; then echo -e "$c\tclean_alone"; else f=$(git diff --name-only --diff-filter=U | tr "\n" " "); h=0; for x in $f; do h=$((h+$(grep -c "^<<<<<<<" $x))); done; echo -e "$c\tconflict_alone\tfiles: $f\thunks: $h"; git cherry-pick --abort; fi; done; git reset -q --hard d109c3f6cadc2aadbc922ee500bbe7210e4daf2f; echo "=== commits on lnx60 lineage touching BootLinux.c between merge-base and 48e1217f6"; git rev-list --count b5f47dc24cba3a14a28058af7debc0a4a211c1d3..48e1217f6 -- QcomModulePkg/Library/BootLib/BootLinux.c; git log --format="%h %ad %s" --date=short b5f47dc24cba3a14a28058af7debc0a4a211c1d3..48e1217f6 -- QcomModulePkg/Library/BootLib/BootLinux.c | head -20
+# ----
+48e1217f6	conflict_alone	files: QcomModulePkg/Library/BootLib/BootLinux.c 	hunks: 6
+7bbb188c5	conflict_alone	files: QcomModulePkg/Library/BootLib/BootLib.inf QcomModulePkg/Library/BootLib/BootLinux.c 	hunks: 4
+d84185d02	conflict_alone	files: QcomModulePkg/Library/avb/libavb/avb_slot_verify.c 	hunks: 1
+c8656a96e	conflict_alone	files: QcomModulePkg/Include/Library/BootImage.h QcomModulePkg/Library/BootLib/BootLinux.c QcomModulePkg/Library/avb/VerifiedBoot.c 	hunks: 6
+111a6a8b0	conflict_alone	files: QcomModulePkg/Library/BootLib/BootLinux.c QcomModulePkg/Library/avb/VerifiedBoot.c 	hunks: 4
+7cb026c58	conflict_alone	files: QcomModulePkg/Library/BootLib/BootLinux.c 	hunks: 3
+c92cabede	conflict_alone	files: QcomModulePkg/Library/BootLib/BootLinux.c 	hunks: 2
+=== commits on lnx60 lineage touching BootLinux.c between merge-base and 48e1217f6
+11
+48e1217f6 2021-03-17 QcomModulePkg: Parsing logic for V4 header
+c35b15fa5 2021-05-03 QcomModulePkg: Add functionality for appended recovery images
+bd8bc48da 2021-05-07 QcomModulePkg: map HypBootInfo before accessing
+0a12517c1 2021-04-14 QcomModulePkg: Ensure vendor image header is not NULL
+298db08e1 2021-04-13 QcomModulePkg: Remove logging after shutting down UEFI services
+7a270fdfe 2021-01-19 QcomModulePkg: Add command line arguments for PASR
+047061be4 2020-11-24 QcomModulePkg: Revise PreparePlatformHardware
+ac2913523 2020-11-05 QcomModulePkg: Secure call to Hyp to disable HYP uart logging
+7d0bc8cff 2020-12-07 BootLinux: Check UINTN size to determine mode switch
+c50077951 2020-10-28 QcomModulePkg: Use kernel Image header for load address offset
+9a08ac83d 2020-09-30 edk2: Add fixes to update to edk2-stable202002 tag
+# exit: 0

@@ -1,0 +1,89 @@
+# id: A17
+# host: msi
+# utc: 2026-12-24T20:07:15Z
+# command: cd ~/boot_stage/wt_n; sed -n 765,800p QcomModulePkg/Library/BootLib/LinuxLoaderLib.c; echo ...; sed -n 490,535p QcomModulePkg/Library/avb/libavb/avb_util.c
+# ----
+
+  return Status;
+}
+
+BOOLEAN IsSecureBootEnabled (VOID)
+{
+  EFI_STATUS Status = EFI_INVALID_PARAMETER;
+  QCOM_VERIFIEDBOOT_PROTOCOL *VbIntf;
+  BOOLEAN IsSecure = FALSE;
+
+  // Initialize verified boot & Read Device Info
+  Status = gBS->LocateProtocol (&gEfiQcomVerifiedBootProtocolGuid, NULL,
+                                (VOID **)&VbIntf);
+  if (Status != EFI_SUCCESS) {
+    DEBUG ((EFI_D_ERROR, "Unable to locate VB protocol: %r\n", Status));
+    return FALSE;
+  }
+
+  Status = VbIntf->VBIsDeviceSecure (VbIntf, &IsSecure);
+  if (Status != EFI_SUCCESS) {
+    DEBUG ((EFI_D_ERROR, "Error Reading the secure state: %r\n", Status));
+    return FALSE;
+  }
+
+  return IsSecure;
+}
+
+EFI_STATUS
+ResetDeviceState (VOID)
+{
+  EFI_STATUS Status = EFI_INVALID_PARAMETER;
+  QCOM_VERIFIEDBOOT_PROTOCOL *VbIntf;
+
+  /* If verified boot is not enabled, return SUCCESS */
+  if (!VerifiedBootEnbled () ||
+     (GetAVBVersion () == AVB_LE )) {
+...
+
+/**
+  Determine whether the devcie is secure or not.
+  @param[out]  *is_secure  indicates whether the device is secure or not
+  @retval  status  Indicates whether reading the security state was successful
+**/
+
+EFI_STATUS IsSecureDevice (bool *is_secure)
+{
+  EFI_STATUS Status = EFI_SUCCESS;
+  bool secure_value= false;
+
+  if (is_secure == NULL) {
+    DEBUG ((EFI_D_ERROR, "Invalid parameter is_secure\n"));
+    Status = EFI_INVALID_PARAMETER;
+    return Status;
+  }
+  UINT32 SecureState = ReadSecurityState ();
+  if (SecureState == ERROR_SECURITY_STATE) {
+    DEBUG ((EFI_D_ERROR, "ReadSecurityState failed!\n"));
+    Status = EFI_LOAD_ERROR;
+    return Status;
+  }
+  *is_secure = false;
+
+  secure_value = !CHECK_BIT (SecureState, SECBOOT_FUSE) &&
+                 !CHECK_BIT (SecureState, SHK_FUSE) &&
+                 !CHECK_BIT (SecureState, DEBUG_DISABLED_FUSE) &&
+                 CHECK_BIT (SecureState, DEBUG_RE_ENABLED_FUSE);
+
+  if (!(CheckRootDeviceType () == NAND)) {
+    secure_value = secure_value && !CHECK_BIT (SecureState, RPMB_ENABLED_FUSE);
+  }
+
+  if (secure_value) {
+    *is_secure = true;
+  }
+
+  return Status;
+}
+
+EFI_STATUS SetFuse (uint32_t FuseId)
+{
+  EFI_STATUS Status = EFI_SUCCESS;
+  QCOM_SCM_PROTOCOL *test_scm_protocol = 0;
+  uint64_t Param[SCM_MAX_NUM_PARAMETERS] = {0};
+# exit: 0

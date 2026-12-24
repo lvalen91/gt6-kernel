@@ -1,0 +1,108 @@
+=== bootflow_iter_check_mmc
+756:int bootflow_iter_check_mmc(const struct bootflow_iter *iter)
+757-{
+758-	const struct udevice *media = dev_get_parent(iter->dev);
+759-	enum uclass_id id = device_get_uclass_id(media);
+760-
+761-	log_debug("uclass %d: %s\n", id, uclass_get_name(id));
+762-	if (id == UCLASS_MMC)
+763-		return 0;
+764-
+765-	return -ENOTSUPP;
+766-}
+767-
+768-int bootflow_iter_check_sf(const struct bootflow_iter *iter)
+769-{
+770-	const struct udevice *media = dev_get_parent(iter->dev);
+=== fastboot block backend
+239:config FASTBOOT_FLASH_BLOCK_INTERFACE_NAME
+240-	string "Define FASTBOOT block interface name"
+241-	depends on FASTBOOT_FLASH_BLOCK
+242-	help
+243-	  The fastboot "flash" and "erase" commands support operations
+244-	  on any Block device, this should specify the block device name
+245-	  like ide, scsi, usb, sata, nvme, virtio, blkmap, mtd...
+246-	  The mmc block device type can be used but most of the features
+247-	  available in the FASTBOOT_MMC will be missing.
+--
+251:config FASTBOOT_FLASH_BLOCK_DEVICE_ID
+252-	int "Define FASTBOOT block device identifier"
+253-	depends on FASTBOOT_FLASH_BLOCK
+254-	default 0
+255-	help
+256-	  The fastboot "flash" and "erase" commands support operations
+257-	  on any Block device, this should specify the block device
+258-	  identifier on the system, as a number.
+259-	  Device identifiers are numbered starting from 0 and the most
+149:	*dev_desc = blk_get_dev(interface, device);
+=== avb_verify.c rollback / unlocked without OP-TEE
+711:#ifdef CONFIG_OPTEE_TA_AVB
+786:static AvbIOResult read_rollback_index(AvbOps *ops,
+790:#ifndef CONFIG_OPTEE_TA_AVB
+795:		*out_rollback_index = 0;
+832:static AvbIOResult write_rollback_index(AvbOps *ops,
+836:#ifndef CONFIG_OPTEE_TA_AVB
+870:static AvbIOResult read_is_device_unlocked(AvbOps *ops, bool *out_is_unlocked)
+872:#ifndef CONFIG_OPTEE_TA_AVB
+876:	*out_is_unlocked = true;
+964:#ifdef CONFIG_OPTEE_TA_AVB
+1084:#ifdef CONFIG_OPTEE_TA_AVB
+1260:#ifdef CONFIG_OPTEE_TA_AVB
+1281:#ifdef CONFIG_OPTEE_TA_AVB
+--- read_rollback_index
+786: static AvbIOResult read_rollback_index(AvbOps *ops,
+787: 				       size_t rollback_index_slot,
+788: 				       u64 *out_rollback_index)
+789: {
+790: #ifndef CONFIG_OPTEE_TA_AVB
+791: 	/* For now we always return 0 as the stored rollback index. */
+792: 	debug("%s: rollback protection is not implemented\n", __func__);
+793: 
+794: 	if (out_rollback_index)
+795: 		*out_rollback_index = 0;
+796: 
+797: 	return AVB_IO_RESULT_OK;
+798: #else
+799: 	AvbIOResult rc;
+800: 	struct tee_param param[2];
+801: 
+802: 	if (rollback_index_slot >= TA_AVB_MAX_ROLLBACK_LOCATIONS)
+803: 		return AVB_IO_RESULT_ERROR_NO_SUCH_VALUE;
+804: 
+805: 	memset(param, 0, sizeof(param));
+806: 	param[0].attr = TEE_PARAM_ATTR_TYPE_VALUE_INPUT;
+807: 	param[0].u.value.a = rollback_index_slot;
+808: 	param[1].attr = TEE_PARAM_ATTR_TYPE_VALUE_OUTPUT;
+809: 
+810: 	rc = invoke_func(ops->user_data, TA_AVB_CMD_READ_ROLLBACK_INDEX,
+811: 			 ARRAY_SIZE(param), param);
+812: 	if (rc)
+813: 		return rc;
+814: 
+815: 	*out_rollback_index = (u64)param[1].u.value.a << 32 |
+816: 			      (u32)param[1].u.value.b;
+817: 	return AVB_IO_RESULT_OK;
+818: #endif
+819: }
+--- read_is_device_unlocked
+870: static AvbIOResult read_is_device_unlocked(AvbOps *ops, bool *out_is_unlocked)
+871: {
+872: #ifndef CONFIG_OPTEE_TA_AVB
+873: 	/* For now we always return that the device is unlocked. */
+874: 	debug("%s: device locking is not implemented\n", __func__);
+875: 
+876: 	*out_is_unlocked = true;
+877: 
+878: 	return AVB_IO_RESULT_OK;
+879: #else
+880: 	AvbIOResult rc;
+881: 	struct tee_param param = { .attr = TEE_PARAM_ATTR_TYPE_VALUE_OUTPUT };
+882: 
+883: 	rc = invoke_func(ops->user_data, TA_AVB_CMD_READ_LOCK_STATE, 1, &param);
+884: 	if (rc)
+885: 		return rc;
+886: 	*out_is_unlocked = !param.u.value.a;
+887: 	return AVB_IO_RESULT_OK;
+888: #endif
+889: }
+exit=0

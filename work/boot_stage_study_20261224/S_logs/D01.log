@@ -1,0 +1,26 @@
+# id: D01
+# host: local
+# utc: 2026-12-24T20:09:19Z
+# command: cd /Volumes/stuff/projects/GT6-Kernel/work/work_abl && shasum -a 256 x/LinuxLoader_pe0.efi && xxd -s 0x1a50 -l 0x20 x/LinuxLoader_pe0.efi && python3 -I -c "
+import struct
+d=open('x/LinuxLoader_pe0.efi','rb').read()
+for a in (0x1a3c,0x1a54,0x1a5c,0x1a60,0x1a64,0x1a6c):
+    w=struct.unpack_from('<I',d,a)[0]; print(hex(a), hex(w))
+print('expected ldrb w8,[x21,#4] =', hex(0x39400000|(4<<10)|(21<<5)|8))
+print('replacement mov w8,#1 =', hex(0x52800000|(1<<5)|8))
+" && grep -n 'FUN_00006dc8(' ll_decomp.c | head; grep -n 'disasm\|text.elf' C08_disasm_excerpts.log | head -3
+# ----
+76f01bac83e3d59b146130bfb5679561fab361a5912e426e2219ce4567c6b75f  x/LinuxLoader_pe0.efi
+00001a50: ebd2 0094 a812 4039 e023 0091 a916 4039  ......@9.#....@9
+00001a60: f323 0039 e827 0039 e92b 0039 300d 0094  .#.9.'.9.+.90...
+0x1a3c 0x3949f2c8
+0x1a54 0x394012a8
+0x1a5c 0x394016a9
+0x1a60 0x390023f3
+0x1a64 0x390027e8
+0x1a6c 0x94000d30
+expected ldrb w8,[x21,#4] = 0x394012a8
+replacement mov w8,#1 = 0x52800028
+5218:                            uVar15 = FUN_00006dc8(pbVar24);
+6015:longlong FUN_00006dc8(byte *param_1)
+# exit: 0

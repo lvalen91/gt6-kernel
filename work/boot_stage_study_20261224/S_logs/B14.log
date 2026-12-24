@@ -1,0 +1,70 @@
+# id: B14
+# host: macpro
+# utc: 2026-12-24T19:58:47Z
+# command: cd ~/boot_stage/u-boot && rm -rf ../out_phone && make -s CROSS_COMPILE=aarch64-linux-gnu- O=../out_phone qcom_defconfig qcom-phone.config 2>&1 | tail -20; echo cfg_exit=${PIPESTATUS[0]}; make CROSS_COMPILE=aarch64-linux-gnu- O=../out_phone -j40 2>&1 | tail -40; echo build_exit=${PIPESTATUS[0]}; ls -la ../out_phone/u-boot-nodtb.bin ../out_phone/u-boot.bin 2>&1; ls ../out_phone/dts/upstream/src/arm64/qcom/ 2>/dev/null | grep sm6125
+# ----
+  Input buffer size (CONSOLE_RECORD_IN_SIZE) [0x100] (NEW) 
+Console input buffer size (SYS_CBSIZE) [512] 512
+Console output buffer size (SYS_PBSIZE) [1044] 1044
+Add functionality to disable console completely (DISABLE_CONSOLE) [N/y/?] n
+Board specific string to be added to uboot version string (IDENT_STRING) [] 
+loglevel (LOGLEVEL) [4] 4
+Support a silent console (SILENT_CONSOLE) [N/y/?] n
+Use a silent console in SPL (SPL_SILENT_CONSOLE) [N/y/?] n
+Use a silent console in TPL (TPL_SILENT_CONSOLE) [N/y/?] n
+Buffer characters before the console is available (PRE_CONSOLE_BUFFER) [N/y/?] n
+Enable console flush support (CONSOLE_FLUSH_SUPPORT) [Y/n/?] y
+Flush console buffer on every newline character (CONSOLE_FLUSH_ON_NEWLINE) [N/y/?] n
+Enable console multiplexing (CONSOLE_MUX) [Y/n/?] y
+Select console devices from the environment (SYS_CONSOLE_IS_IN_ENV) [Y/n/?] y
+Allow board control over console overwriting (SYS_CONSOLE_OVERWRITE_ROUTINE) [N/y/?] n
+Update environment variables during console init (SYS_CONSOLE_ENV_OVERWRITE) [N/y/?] n
+Don't display the console devices on boot (SYS_CONSOLE_INFO_QUIET) [N/y/?] n
+Allow deregistering stdio devices (SYS_STDIO_DEREGISTER) [Y/?] y
+Allow deregistering stdio devices in SPL (SPL_SYS_STDIO_DEREGISTER) [N/y/?] n
+Enable a null device for stdio (SYS_DEVICE_NULLDEV) [N/y/?] n
+cfg_exit=0
+  HOSTCC  tools/generated/lib/hash-checksum.o
+  HOSTCC  tools/generated/lib/sha1.o
+  HOSTCC  tools/generated/lib/sha256.o
+  HOSTCC  tools/generated/lib/sha256_common.o
+  HOSTCC  tools/generated/lib/sha512.o
+  HOSTCC  tools/generated/common/hash.o
+  HOSTCC  tools/generated/lib/fdt-libcrypto.o
+  HOSTCC  tools/generated/lib/ecdsa/ecdsa-libcrypto.o
+  HOSTCC  tools/generated/lib/rsa/rsa-sign.o
+  HOSTCC  tools/generated/lib/rsa/rsa-verify.o
+  HOSTCC  tools/generated/lib/rsa/rsa-mod-exp.o
+  HOSTCC  tools/generated/lib/aes/aes-encrypt.o
+  HOSTCC  tools/generated/lib/aes/aes-decrypt.o
+  HOSTCC  tools/mkimage.o
+  HOSTCC  tools/fit_info.o
+  HOSTCC  tools/fdt_add_pubkey.o
+  WRAP    tools/generated/boot/image-pre-load.c
+  HOSTCC  tools/preload_check_sign.o
+  HOSTCC  tools/proftool.o
+  WRAP    tools/generated/lib/abuf.c
+  HOSTCC  tools/relocate-rela
+  HOSTCC  tools/fdtgrep.o
+  HOSTCC  tools/spl_size_limit
+  WRAP    tools/generated/lib/uuid.c
+tools/bmp_logo --gen-info ~/boot_stage/u-boot/tools/logos/denx.bmp > include/bmp_logo.h
+tools/bmp_logo --gen-bmp ~/boot_stage/u-boot/tools/logos/denx.bmp > include/bmp_logo_data.h
+  HOSTCC  tools/mkeficapsule.o
+  HOSTCC  tools/generated/lib/crc8.o
+  HOSTLD  tools/mkenvimage
+  HOSTCC  tools/generated/boot/image-pre-load.o
+  HOSTCC  tools/generated/lib/abuf.o
+  HOSTCC  tools/generated/lib/uuid.o
+~/boot_stage/u-boot/tools/mkeficapsule.c:20:10: fatal error: gnutls/gnutls.h: No such file or directory
+   20 | #include <gnutls/gnutls.h>
+      |          ^~~~~~~~~~~~~~~~~
+compilation terminated.
+make[2]: *** [~/boot_stage/u-boot/scripts/Makefile.host:113: tools/mkeficapsule.o] Error 1
+make[2]: *** Waiting for unfinished jobs....
+make[1]: *** [~/boot_stage/u-boot/Makefile:2214: tools] Error 2
+make: *** [Makefile:179: __sub-make] Error 2
+build_exit=2
+ls: cannot access '../out_phone/u-boot-nodtb.bin': No such file or directory
+ls: cannot access '../out_phone/u-boot.bin': No such file or directory
+# exit: 1

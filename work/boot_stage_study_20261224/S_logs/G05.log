@@ -1,0 +1,38 @@
+# id: G05
+# host: macpro
+# utc: 2026-12-24T19:54:43Z
+# command: cd ~/aosp/aaos-26q4; echo "=== soong bootimg.go Partition_name"; grep -n -i "partition_name" build/soong/filesystem/bootimg.go | head -20; echo "=== make core: --partition_name boot / BOOT partition name vars"; grep -n -E "partition_name (boot|init_boot|vendor_boot)|BOARD_[A-Z_]*PARTITION_NAME|BOOT_PARTITION_NAME" build/make/core/Makefile build/make/core/board_config.mk build/make/core/config.mk 2>/dev/null | head -20; echo "exit=$?"; echo "=== releasetools: how payload partition names are made"; grep -n -E "AB_OTA_PARTITIONS|ab_partitions" build/make/tools/releasetools/ota_from_target_files.py | head -10; grep -n "ab_partitions.txt" build/make/core/Makefile | head -5
+# ----
+=== soong bootimg.go Partition_name
+96:	Partition_name *string
+205:	return proptools.StringDefault(b.commonProperties.Partition_name, b.BaseModuleName())
+527:	cmd.FlagWithArg("--partition_name ", b.bootImageType.String())
+596:	partitionName := proptools.StringDefault(b.commonProperties.Partition_name, b.Name())
+597:	addStr("partition_name", partitionName)
+809:		FlagWithArg("--partition_name ", b.bootImageType.String()).
+=== make core: --partition_name boot / BOOT partition name vars
+build/make/core/Makefile:1359:          --partition_name boot $(INTERNAL_AVB_BOOT_SIGNING_ARGS) \
+build/make/core/Makefile:1479:	    --partition_name boot $(INTERNAL_AVB_BOOT_SIGNING_ARGS) \
+build/make/core/Makefile:1632:	   --partition_name init_boot $(INTERNAL_AVB_INIT_BOOT_SIGNING_ARGS) \
+build/make/core/Makefile:1661:	    --partition_name init_boot $(INTERNAL_AVB_INIT_BOOT_SIGNING_ARGS) \
+build/make/core/Makefile:1837:	   --partition_name vendor_boot $(INTERNAL_AVB_VENDOR_BOOT_SIGNING_ARGS) \
+build/make/core/Makefile:1862:	    --partition_name vendor_boot $(INTERNAL_AVB_VENDOR_BOOT_SIGNING_ARGS) \
+build/make/core/Makefile:2889:      $(AVBTOOL) add_hash_footer --image $(1) $(call get-partition-size-argument,$(call get-bootimage-partition-size,$(1),boot)) --partition_name boot $(INTERNAL_AVB_BOOT_SIGNING_ARGS) $(BOARD_AVB_BOOT_ADD_HASH_FOOTER_ARGS),\
+build/make/core/Makefile:3073:  --partition_name boot $(INTERNAL_AVB_BOOT_TEST_SIGNING_ARGS) \
+build/make/core/Makefile:3181:  --partition_name vendor_boot $(INTERNAL_AVB_VENDOR_BOOT_TEST_SIGNING_ARGS) \
+build/make/core/Makefile:3322:	    --partition_name vendor_boot $(INTERNAL_AVB_VENDOR_BOOT_SIGNING_ARGS) \
+build/make/core/Makefile:8607:	$(hide) $(AVBTOOL) add_hash_footer --image $@ --partition_name vendor_boot --partition_size $(BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE)
+exit=0
+=== releasetools: how payload partition names are made
+208:      Generate partial updates, overriding ab_partitions list with the given
+364:AB_PARTITIONS = 'META/ab_partitions.txt'
+469:  META/ab_partitions.txt, because there are no matching partitions on device.
+534:      # ab_partitions file.
+621:def GetTargetFilesZipForPartialUpdates(input_file, ab_partitions):
+624:  This function modifies ab_partitions list with the desired partitions before
+630:    ab_partitions: A list of partitions to include in the partial update
+636:  original_ab_partitions = common.ReadFromInputFile(input_file, AB_PARTITIONS)
+638:  unrecognized_partitions = [partition for partition in ab_partitions if
+639:                             partition not in original_ab_partitions]
+7385:	  echo "$${part}" >> $(zip_root)/META/ab_partitions.txt; \
+# exit: 0

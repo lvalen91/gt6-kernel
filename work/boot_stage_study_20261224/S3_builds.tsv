@@ -1,0 +1,19 @@
+build/test	host	result	output path	command id
+Clone u-boot main (904d52b8cc8a, 2026-12-21 "Prepare v2027.01-rc5") into ~/boot_stage/u-boot	macpro	PASS	macpro ~/boot_stage/u-boot	B01
+U-Boot qcom_defconfig + qcom-phone.config build, first try	macpro	FAIL	S_logs/B14.log (tools/mkeficapsule.c:20: fatal error: gnutls/gnutls.h: No such file or directory)	B14
+U-Boot qcom_defconfig + qcom-phone.config, CONFIG_TOOLS_MKEFICAPSULE off (host tool only)	macpro	PASS	S_out/u-boot-nodtb.bin (sha256 19ed4b89...); S_out/u-boot_qcom_phone.config	B15
+U-Boot + Android options (BOOTMETH_ANDROID, ANDROID_AB, AVB_VERIFY, LIBAVB, CMD_ABOOTIMG, CMD_BCB, FASTBOOT_FLASH_BLOCK scsi 4)	macpro	PASS	S_out/gt6-android.config; macpro ~/boot_stage/out_android/u-boot-nodtb.bin (sha256 186127c3...)	B23
+Package U-Boot as Android boot image v2 (doc/board/qualcomm/board.rst v2 example: gzip kernel, --kernel_offset 0x8000, --dtb_offset 0x01f00000) with the GT6 DTB boot/net_thermal_recovery_a/sm6125-aucar-gt6.dtb (sha256 2d5f0cf8...), os_version 11.0.0 / 2021-09	macpro	PASS	S_out/gt6_uboot_v2_gz.img (sha256 b28cd288...)	B19
+Same, raw (not gzip) u-boot-nodtb.bin	macpro	PASS	S_out/gt6_uboot_v2_raw.img (sha256 0cb742b8...)	B19
+Same, Android-option U-Boot, gzip	macpro	PASS	S_out/gt6_uboot_android_v2_gz.img (sha256 4cd6993e...)	B24
+abl_contract_check.py on gt6_uboot_v2_gz.img and gt6_uboot_v2_raw.img	local	PASS (0 FAIL each)	S_logs/C01.log	C01
+abl_contract_check.py on gt6_uboot_android_v2_gz.img	local	PASS (0 FAIL)	S_logs/C02.log	C02
+Independent extraction of the XBL DXE volume from xbl_a.img (gzip GUIDed section) and compare with work/xblfv/xbl_dxe_fv.bin	local	PASS (equal, sha256 23fcd241...)	S_logs/A11.log; S_logs/scripts/xbl_gzip_extract.py	A11
+Protocol GUID scan: LinuxLoader of d109c3f and uefi.lnx.6.0 against stock LinuxLoader, xbl_a.img, XBL DXE volume	msi + local	PASS (scan ran; 5 of 10 new GUIDs absent from XBL)	S_logs/A10.log; S_logs/A12.log; S_logs/proto_n.tsv; S_logs/proto_l.tsv	A10 A12
+Trial cherry-pick of the 7 v4/bootconfig/init_boot commits onto d109c3f (worktree ~/boot_stage/wt_port)	msi	FAIL (conflicts: 26 hunks; first commit 6 hunks in BootLinux.c)	S_logs/A06.log; S_logs/A07.log; S_logs/A08.log	A06 A07 A08
+Build of CLO ABL with the v4 patches in the VM (~/abl_study)	gt6-dev VM	NOT RUN (port is a manual merge of 7 commits, 26 conflict hunks, plus the vendor patches of custom_abl_study.tsv B08; larger than this study)	-	-
+D1 hybrid: patch stock LinuxLoader at PE 0x1a54 (0x394012a8 -> 0x52800028), repack LZMA/FFS/FV	local	PASS (PE differs in 4 bytes; FV 2034 bytes free)	S_out/abl_d1_forcerec_unsigned.elf (sha256 4fad08cb...); S_logs/scripts/abl_d1_patch.py	D01 D02
+D1 sign: qtestsign 0eef3b55 abl -v6 + copy_oem_metadata.py (stock metadata)	gt6-dev VM	PASS	S_out/abl_d1_forcerec.qtestsign_v6_stockmeta.mbn (sha256 177469e2...); VM ~/abl_study/art	D03
+D1 MBN v6 hash table check (and stock control) and LinuxLoader extraction of the signed image	local	PASS (3/3 entries match; sw_id 0x1c; PE sha256 21fd9434...)	S_logs/D04.log; S_logs/scripts/mbn_v6_hash_check.py	D04
+Any boot of U-Boot, D1 ABL or a CLO ABL on the unit	unit	NOT RUN (forbidden in this study; needs owner instruction)	-	-
+Run of U-Boot in QEMU	-	NOT RUN (no sm6125 machine model)	-	-

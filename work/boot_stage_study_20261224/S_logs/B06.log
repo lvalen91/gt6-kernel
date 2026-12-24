@@ -1,0 +1,104 @@
+# id: B06
+# host: macpro
+# utc: 2026-12-24T19:56:53Z
+# command: cd ~/boot_stage/u-boot; f=boot/bootmeth_android.c; wc -l $f; grep -n -E "\"misc\"|\"boot\"|\"vendor_boot\"|\"init_boot\"|\"vbmeta\"|\"recovery\"|android_ab_select|avb_|androidboot|bootconfig|BCB|bcb_|slot|dtbo|fastboot|boot-recovery|boot-fastboot|bootonce|unlock|orange|verifiedbootstate" $f | head -100
+# ----
+724 boot/bootmeth_android.c
+13:#include <avb_verify.h>
+29:#define BCB_FIELD_COMMAND_SZ 32
+30:#define BCB_PART_NAME "misc"
+31:#define BOOT_PART_NAME "boot"
+32:#define VENDOR_BOOT_PART_NAME "vendor_boot"
+42: * @slot: Nul-terminated partition slot suffix read from BCB ("a\0" or "b\0")
+47:	char *slot;
+83:	if (priv->slot)
+84:		sprintf(partname, BOOT_PART_NAME "_%s", priv->slot);
+130:	if (priv->slot)
+131:		sprintf(partname, VENDOR_BOOT_PART_NAME "_%s", priv->slot);
+166:static int android_read_slot_from_bcb(struct bootflow *bflow, bool decrement)
+171:	char slot_suffix[3];
+175:		priv->slot = NULL;
+179:	ret = part_get_info_by_name(desc, BCB_PART_NAME, &misc);
+183:	ret = ab_select_slot(desc, &misc, decrement);
+185:		return log_msg_ret("slot", ret);
+187:	priv->slot = malloc(SLOT_LEN);
+188:	priv->slot[0] = BOOT_SLOT_NAME(ret);
+189:	priv->slot[1] = '\0';
+191:	sprintf(slot_suffix, "_%s", priv->slot);
+192:	ret = bootflow_cmdline_set_arg(bflow, "androidboot.slot_suffix",
+193:				       slot_suffix, false);
+207:	return bootflow_cmdline_set_arg(bflow, "androidboot.serialno", serialno, false);
+212:	return bootflow_cmdline_set_arg(bflow, "androidboot.bootloader",
+221:	char command[BCB_FIELD_COMMAND_SZ];
+227:	 * bcb_find_partition_and_load() will print errors to stdout
+228:	 * if BCB_PART_NAME is not found. To avoid that, check if the
+231:	ret = part_get_info_by_name(desc, BCB_PART_NAME, &misc);
+235:	ret = bcb_find_partition_and_load("mmc", desc->devnum, BCB_PART_NAME);
+239:	ret = bcb_get(BCB_FIELD_COMMAND, command, sizeof(command));
+247:	if (!strcmp("bootonce-bootloader", command)) {
+250:	} else if (!strcmp("boot-fastboot", command)) {
+252:		bflow->os_name = strdup("Android (fastbootd)");
+253:	} else if (!strcmp("boot-recovery", command)) {
+266:		/* Clear BCB */
+268:		ret = bcb_set(BCB_FIELD_COMMAND, command);
+273:		ret = bcb_store();
+287:	ret = android_read_slot_from_bcb(bflow, false);
+289:		log_err("read slot: %d", ret);
+314:	if (priv->boot_mode == ANDROID_BOOT_MODE_NORMAL && priv->slot) {
+315:		ret = bootflow_cmdline_set_arg(bflow, "androidboot.force_normal_boot",
+345: * read_slotted_partition() - Read a partition by appending a slot suffix
+355: * @slot: Nul-terminated slot suffixed to partition name ("a\0" or "b\0")
+360:static int read_slotted_partition(struct blk_desc *desc, const char *const name,
+361:				  const char slot[2], ulong image_size, ulong addr,
+373:	 * For A/B, it should be <name>_<slot>\0
+384:	if (slot)
+385:		sprintf(partname, "%s_%s", name, slot);
+412:static int avb_append_commandline_arg(struct bootflow *bflow, char *arg)
+425:static int avb_append_commandline(struct bootflow *bflow, char *cmdline)
+431:		ret = avb_append_commandline_arg(bflow, arg);
+441:static int run_avb_verification(struct bootflow *bflow)
+445:	const char * const requested_partitions[] = {"boot", "vendor_boot", NULL};
+446:	struct AvbOps *avb_ops;
+449:	enum avb_boot_state boot_state;
+451:	char slot_suffix[3] = "";
+453:	bool unlocked = false;
+456:	avb_ops = avb_ops_alloc(desc->uclass_id, desc->devnum);
+457:	if (!avb_ops)
+460:	if (priv->slot)
+461:		sprintf(slot_suffix, "_%s", priv->slot);
+469:	snprintf(partname, sizeof(partname), "boot%s", slot_suffix);
+470:	ret = avb_ops_add_preloaded(avb_ops, partname,
+479:			 slot_suffix);
+480:		ret = avb_ops_add_preloaded(avb_ops, partname,
+490:	ret = avb_ops->read_is_device_unlocked(avb_ops, &unlocked);
+496:	result = avb_slot_verify(avb_ops,
+498:				 slot_suffix,
+499:				 unlocked,
+503:	if (!unlocked) {
+507:			       str_avb_slot_error(result));
+513:		/* When device is unlocked, we also accept verification errors */
+517:			       str_avb_slot_error(result));
+518:			ret = log_msg_ret("avb verify unlocked", -EIO);
+524:	extra_args = avb_set_state(avb_ops, boot_state);
+527:		ret = avb_append_commandline_arg(bflow, extra_args);
+535:		ret = avb_append_commandline(bflow, out_data->cmdline);
+546:		avb_slot_verify_data_free(out_data);
+547:	avb_ops_free(avb_ops);
+552:static int run_avb_verification(struct bootflow *bflow)
+558:				       "androidboot.verifiedbootstate",
+559:				       "orange", false);
+608:	 * buffers (see run_avb_verification()), so a storage device that
+611:	ret = read_slotted_partition(desc, "boot", priv->slot, priv->boot_img_size,
+618:		ret = read_slotted_partition(desc, "vendor_boot", priv->slot,
+626:	ret = run_avb_verification(bflow);
+630:	/* Read slot once more to decrement counter from BCB */
+631:	ret = android_read_slot_from_bcb(bflow, true);
+633:		return log_msg_ret("read slot", ret);
+639:	if (priv->slot)
+640:		free(priv->slot);
+648:	return log_msg_ret("boot", ret);
+657:	return log_msg_ret("boot", ret);
+664:	ret = run_command("fastboot usb 0", 0);
+667:	return log_msg_ret("boot", ret);
+686:		printf("ANDROID: Unknown boot mode %d. Running fastboot...\n",
+# exit: 0

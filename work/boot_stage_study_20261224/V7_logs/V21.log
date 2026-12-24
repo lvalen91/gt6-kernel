@@ -1,0 +1,82 @@
+    28	    print("mkmbn: ", file=sys.stderr, end='')
+    29	    print(*args, *kwargs, file=sys.stderr)
+    30	
+    31	class SwId(Enum):
+    32	    sbl1 = 0x00
+    33	    mba = 0x01
+    34	    modem = 0x02
+    35	    prog = 0x03
+    36	    adsp = 0x04
+    37	    devcfg = 0x05
+    38	    tz = 0x07
+    39	    aboot = 0x09
+    40	    uefi = 0x09
+    41	    rpm = 0x0A
+    42	    tz_app = 0x0C
+    43	    wcnss = 0x0D
+    44	    venus = 0x0E
+    45	    wlanmdsp = 0x12
+    46	    gpu = 0x14
+    47	    hyp = 0x15
+    48	    cdsp = 0x17
+    49	    slpi = 0x18
+    50	    abl = 0x1C
+    51	    cmnlib = 0x1F
+    52	    aop = 0x21
+    53	    qup = 0x24
+    54	    xbl_config = 0x25
+    55	
+    56	class MbnData:
+    57	
+    58	    # sw_id 0x9 is aboot/uefi, the most common
+    59	    def __init__(self, loadaddr: int, version: int, sw_id: SwId = SwId.aboot):
+    60	        self.loadaddr = loadaddr
+    61	        self.version = version
+    62	        self.sw_id = sw_id
+    63	
+    64	
+    65	"""
+    66	This dictionary is used to map a board or platform to the appropriate load address and
+    67	other MBN metadata. When adding support for a new platform to U-Boot, the appropriate
+    68	data should be filled out here. The load address can typically be determined by looking
+    69	at the uefi.elf or xbl.elf for the platform. For the uefi.elf it is the load address, and
+    70	for xbl.elf it is typically the RWX section in the middle, just BEFORE the section loaded
+    71	at 0x1495xxxx or similar. Looking at similar platforms in the table below may help.
+    72	"""
+    73	boards: dict[bytes, MbnData] = {
+    74	    # Exact matches for boards, these are preferred
+    75	    b"qcom,qcs6490-rb3gen2\0": MbnData(0x9FC00000, 6, SwId.uefi),
+    76	    b"qcom,qcs9100-ride-r3\0": MbnData(0xAF000000, 6, SwId.uefi),  # Dragonwing IQ9
+    77	    b"qcom,qcs8300-ride\0": MbnData(0xAF000000, 6, SwId.uefi),  # Dragonwing IQ8
+    78	    b"qcom,qcs615-ride\0": MbnData(0x9FC00000, 6, SwId.uefi),  # Dragonwing IQ6
+    79	    # Fallback/generic matches since most boards for a platform will
+    80	    # use the same load address
+    81	    b"qcom,qcm6490\0": MbnData(0x9FC00000, 6, SwId.uefi),  # rb3gen2, rubikpi3
+    82	    b"qcom,qcs9100\0": MbnData(0xAF000000, 6, SwId.uefi),  # Dragonwing IQ9
+    83	    b"qcom,qcs8300\0": MbnData(0xAF000000, 6, SwId.uefi),  # Dragonwing IQ8
+    84	    b"qcom,qcs8550\0": MbnData(0xA7000000, 7, SwId.uefi),  # C8550
+    85	    b"qcom,sm8550\0": MbnData(0xA7000000, 7, SwId.uefi),  # C8550
+    86	    b"qcom,sm8650\0": MbnData(0xA7000000, 7, SwId.uefi),  # SM8650
+    87	    b"qcom,qcs615\0": MbnData(0x9FC00000, 6, SwId.uefi),  # Dragonwing IQ6
+    88	    b"qcom,ipq5424\0": MbnData(0x8a380000, 6, SwId.aboot),
+    89	    b"qcom,ipq9574\0": MbnData(0x4A240000, 6, SwId.aboot),
+    90	
+    91	    # msm8916/apq8016 has an "aboot" partition but the process is the same
+    92	    # They use header version 3.
+    93	    b"qcom,apq8016\0": MbnData(0x8f600000, 3, SwId.aboot),
+    94	    b"qcom,msm8916\0": MbnData(0x8f600000, 3, SwId.aboot),
+    95	}
+    96	
+    97	parser = argparse.ArgumentParser(
+    98	    description="""
+    99		Create a signed Qualcomm "uefi" ELF image
+   100	"""
+4:parser.add_argument(
+7:parser.add_argument(
+10:parser.add_argument(
+11:    "bin", type=argparse.FileType("rb"), help="Binary to embed (e.g. u-boot.bin)"
+41:        mbn = mbndata
+59:# QLI boards use v6 sw_id is "aboot"
+60:hashseg.generate(elf, mbn.version, mbn.sw_id.value)
+1c7d4133296 2026-05-11 tools: qcom: add mkmbn.py
+exit=0

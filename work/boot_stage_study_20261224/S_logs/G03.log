@@ -1,0 +1,241 @@
+# id: G03
+# host: macpro
+# utc: 2026-12-24T19:54:12Z
+# command: cd ~/aosp/aaos-26q4; echo "=== generic_boot_image_test.cpp:185-262"; sed -n 185,262p test/vts-testcase/kernel/gki/generic_boot_image_test.cpp; echo "=== FirmwareBootHeaderVerification.java:95-175"; sed -n 95,175p test/vts/tests/firmware_test/src/com/android/tests/firmware/FirmwareBootHeaderVerification.java; echo "=== hardware_android.cc:265-300"; sed -n 265,300p system/update_engine/aosp/hardware_android.cc; echo "=== libboot_control.cpp:115-150"; sed -n 115,150p hardware/interfaces/boot/1.1/default/boot_control/libboot_control.cpp
+# ----
+=== generic_boot_image_test.cpp:185-262
+  int first_api_level = android::base::GetIntProperty(
+      "ro.board.first_api_level",
+      android::base::GetIntProperty("ro.vendor.api_level", 1000000));
+
+  std::string slot_suffix = GetProperty("ro.boot.slot_suffix", "");
+  // Launching devices with T+ using android13+ kernels have the ramdisk in
+  // init_boot instead of boot
+  std::string error_msg;
+  const auto kernel_level =
+      VintfObject::GetInstance()->getKernelLevel(&error_msg);
+  ASSERT_NE(Level::UNSPECIFIED, kernel_level) << error_msg;
+  std::string boot_path;
+  if (kernel_level >= Level::T) {
+    if (first_api_level >= __ANDROID_API_T__) {
+      boot_path = "/dev/block/by-name/init_boot" + slot_suffix;
+    } else {
+      // This is the case of a device launched before Android 13 that is
+      // upgrading its kernel to android13+. These devices can't add an
+      // init_boot partition and need to include the equivalent ramdisk
+      // functionality somewhere outside of boot.img (most likely in the
+      // vendor_boot image). Since we don't know where to look, or which files
+      // will be present, we can skip the rest of this test case.
+      GTEST_SKIP() << "Exempt generic ramdisk test on upgrading device that "
+                   << "launched before Android 13 and is now using an Android "
+                   << "13+ kernel.";
+      return;
+    }
+  } else {
+    boot_path = "/dev/block/by-name/boot" + slot_suffix;
+  }
+  if (0 != access(boot_path.c_str(), R_OK)) {
+    int saved_errno = errno;
+    FAIL() << "Can't access " << boot_path << ": " << strerror(saved_errno);
+    return;
+  }
+
+  const auto extracted_ramdisk = android::ExtractRamdiskToDirectory(boot_path);
+  ASSERT_TRUE(extracted_ramdisk.ok())
+      << "Failed to extract ramdisk: " << extracted_ramdisk.error();
+
+  std::set<std::string> actual_files;
+  const std::filesystem::path extracted_ramdisk_path((*extracted_ramdisk)->path);
+  for (auto& p : recursive_directory_iterator(extracted_ramdisk_path)) {
+    if (p.is_directory()) continue;
+    auto rel_path = p.path().lexically_relative(extracted_ramdisk_path);
+    actual_files.insert(rel_path.string());
+  }
+
+  const auto sdk_level =
+      android::base::GetIntProperty("ro.bootimage.build.version.sdk", 0);
+  const std::set<std::string> generic_ramdisk_required_list =
+      GetRequirementBySdkLevel(sdk_level);
+  std::set<std::string> generic_ramdisk_allow_list =
+      GetAllowListBySdkLevel(sdk_level);
+
+  // init_boot was considered a system partition since its introduction,
+  // however, many devices accidentally shipped it under vendor freeze. As of
+  // 2025Q4 we are now validating the requirement.
+  if (first_api_level >= 202504) {
+    const auto system_sdk_level =
+        android::base::GetIntProperty("ro.system.build.version.sdk", 0);
+    ASSERT_EQ(sdk_level, system_sdk_level)
+        << "The generic ramdisk must be updated along with the system image "
+           "and be built from the same source code. The current system level "
+           "is "
+        << system_sdk_level << " and the ramdisk was built at level "
+        << sdk_level;
+  }
+
+  const bool is_debuggable = GetBoolProperty("ro.debuggable", false);
+  if (is_debuggable) {
+    const std::set<std::string> debuggable_allowlist{
+        "adb_debug.prop",
+        "force_debuggable",
+        "userdebug_plat_sepolicy.cil",
+    };
+    generic_ramdisk_allow_list.insert(debuggable_allowlist.begin(),
+                                      debuggable_allowlist.end());
+=== FirmwareBootHeaderVerification.java:95-175
+        Matcher m1 = p.matcher(output);
+        Assert.assertTrue("Unable to parse kernel release version: %s".format(output), m1.find());
+        return Integer.parseInt(m1.group(1)) < major
+                || (Integer.parseInt(m1.group(1)) == major
+                        && Integer.parseInt(m1.group(2)) < minor);
+    }
+
+    private void CheckImageHeader(String imagePath, boolean isRecovery) throws Exception {
+        BootImageInfo bootImgInfo = new BootImageInfo(imagePath);
+        // Check kernel size.
+        Assert.assertNotEquals(
+                "boot.img/recovery.img must contain kernel", bootImgInfo.getKernelSize(), 0);
+        if (mLaunchApiLevel > PLATFORM_API_LEVEL_P) {
+            // Check image version.
+            Assert.assertTrue("Device must at least have a boot image of version 2",
+                    (bootImgInfo.getImgHeaderVer() >= 2));
+            // Check ramdisk size for kernels < 5.10. Kernels with versions >= 5.10
+            // are verified by vts_generic_boot_image_test
+            if (isKernelVersionLessThan(5, 10)) {
+                Assert.assertNotEquals(
+                        "boot.img must contain ramdisk", bootImgInfo.getRamdiskSize(), 0);
+            }
+        } else {
+            Assert.assertTrue("Device must at least have a boot image of version 1",
+                    (bootImgInfo.getImgHeaderVer() >= 1));
+        }
+        if (isRecovery) {
+            Assert.assertNotEquals(
+                    "recovery partition for non-A/B devices must contain the recovery DTBO",
+                    bootImgInfo.getRecoveryDtboSize(), 0);
+        }
+        if (bootImgInfo.getImgHeaderVer() == 2) {
+            Assert.assertNotEquals(
+                    "Boot/recovery image must contain DTB", bootImgInfo.getDtbSize(), 0);
+        }
+        Assert.assertEquals(
+                String.format(
+                        "Test failure due to boot header size mismatch. Expected %s Actual %s",
+                        bootImgInfo.getExpectHeaderSize(), bootImgInfo.getBootHeaderSize()),
+                bootImgInfo.getExpectHeaderSize(), bootImgInfo.getBootHeaderSize());
+    }
+
+    @AfterClass
+    public static void postTestTearDown() {
+        mTemptFolder.delete();
+    }
+
+    /* Validates boot image header. */
+    @Test
+    public void testBootImageHeader() throws Exception {
+        String currentBootPartition = "boot" + mSlotSuffix;
+        String[] options = {"-type", "l"};
+        ArrayList<String> bootPaths = TargetFileUtils.findFile(
+                mBlockDevPath, currentBootPartition, Arrays.asList(options), mDevice);
+        CLog.d("Boot path %s", bootPaths);
+        Assert.assertFalse("Unable to find path to boot image on device.", bootPaths.isEmpty());
+        File localBootImg = new File(mTemptFolder, "boot.img");
+        Assert.assertTrue("Pull " + bootPaths.get(0) + " failed!",
+                mDevice.pullFile(bootPaths.get(0), localBootImg));
+        CLog.d("Remote boot path %s", bootPaths);
+        CLog.d("Local boot path %s", localBootImg.getAbsolutePath());
+        CheckImageHeader(localBootImg.getAbsolutePath(), false);
+    }
+
+    /* Validates recovery image header. */
+    @Test
+    public void testRecoveryImageHeader() throws Exception {
+        Assume.assumeTrue("Skipping test: A/B devices do not have a separate recovery partition",
+                mSlotSuffix.equals(""));
+        String[] options = {"-type", "l"};
+        ArrayList<String> recoveryPaths = TargetFileUtils.findFile(
+                mBlockDevPath, "recovery", Arrays.asList(options), mDevice);
+        CLog.d("Recovery path %s", recoveryPaths);
+        Assert.assertFalse(
+                "Unable to find path to recovery image on device.", recoveryPaths.isEmpty());
+        File localRecoveryImg = new File(mTemptFolder, "recovery.img");
+        Assert.assertTrue("Pull " + recoveryPaths.get(0) + " failed!",
+                mDevice.pullFile(recoveryPaths.get(0), localRecoveryImg));
+        CLog.d("Remote boot path %s", recoveryPaths);
+        CLog.d("Local boot path %s", localRecoveryImg.getAbsolutePath());
+        CheckImageHeader(localRecoveryImg.getAbsolutePath(), true);
+=== hardware_android.cc:265-300
+
+  std::string digest = CalculateVbmetaDigestForInactiveSlot();
+  if (digest.empty()) {
+    LOG(WARNING) << "Failed to calculate the vbmeta digest for the other slot";
+    return;
+  }
+  SetVbmetaDigestProp(digest);
+}
+
+string HardwareAndroid::GetVersionForLogging(
+    const string& partition_name) const {
+  if (partition_name == "boot") {
+    // ro.bootimage.build.date.utc
+    return GetPartitionBuildDate("bootimage");
+  }
+  return GetPartitionBuildDate(partition_name);
+}
+
+ErrorCode HardwareAndroid::IsPartitionUpdateValid(
+    const string& partition_name, const string& new_version) const {
+  if (partition_name == "boot") {
+    const auto old_version = GetPartitionBuildDate("bootimage");
+    auto error_code =
+        IsTimestampNewerLogged(partition_name, old_version, new_version);
+    if (error_code == ErrorCode::kPayloadTimestampError) {
+      bool prevent_downgrade =
+          android::sysprop::GkiProperties::prevent_downgrade_version().value_or(
+              false);
+      if (!prevent_downgrade) {
+        LOG(WARNING) << "Downgrade of boot image is detected, but permitting "
+                        "update because device does not prevent boot image "
+                        "downgrade";
+        // If prevent_downgrade_version sysprop is not explicitly set, permit
+        // downgrade in boot image version.
+        // Even though error_code is overridden here, always call
+        // IsTimestampNewerLogged to produce log messages.
+=== libboot_control.cpp:115-150
+void InitDefaultBootloaderControl(BootControl* control, bootloader_control* boot_ctrl) {
+  memset(boot_ctrl, 0, sizeof(*boot_ctrl));
+
+  unsigned int current_slot = control->GetCurrentSlot();
+  if (current_slot < kMaxNumSlots) {
+    strlcpy(boot_ctrl->slot_suffix, kSlotSuffixes[current_slot], sizeof(boot_ctrl->slot_suffix));
+  }
+  boot_ctrl->magic = BOOT_CTRL_MAGIC;
+  boot_ctrl->version = BOOT_CTRL_VERSION;
+
+  // Figure out the number of slots by checking if the partitions exist,
+  // otherwise assume the maximum supported by the header.
+  boot_ctrl->nb_slot = kMaxNumSlots;
+  std::string base_path = control->misc_device();
+  size_t last_path_sep = base_path.rfind('/');
+  if (last_path_sep != std::string::npos) {
+    // We test the existence of the "boot" partition on each possible slot,
+    // which is a partition required by Android Bootloader Requirements.
+    base_path = base_path.substr(0, last_path_sep + 1) + "boot";
+    int last_existing_slot = -1;
+    int first_missing_slot = -1;
+    for (unsigned int slot = 0; slot < kMaxNumSlots; ++slot) {
+      std::string partition_path = base_path + kSlotSuffixes[slot];
+      struct stat part_stat;
+      int err = stat(partition_path.c_str(), &part_stat);
+      if (!err) {
+        last_existing_slot = slot;
+        LOG(INFO) << "Found slot: " << kSlotSuffixes[slot];
+      } else if (err < 0 && errno == ENOENT && first_missing_slot == -1) {
+        first_missing_slot = slot;
+      }
+    }
+    // We only declare that we found the actual number of slots if we found all
+    // the boot partitions up to the number of slots, and no boot partition
+    // after that. Not finding any of the boot partitions implies a problem so
+    // we just leave the number of slots in the maximum value.
+# exit: 0

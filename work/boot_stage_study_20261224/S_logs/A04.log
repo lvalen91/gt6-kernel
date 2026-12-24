@@ -1,0 +1,23 @@
+# id: A04
+# host: msi
+# utc: 2026-12-24T19:53:37Z
+# command: cd ~/boot_stage/abl && N=d109c3f6cadc2aadbc922ee500bbe7210e4daf2f; L=f5526d28a29c1358f9e59f9e4bd50c253a95dc67; MB=$(git merge-base $N $L); for s in BOOT_HEADER_VERSION_FOUR vendor_ramdisk_table AddBootConfigTrailer IMG_INIT_BOOT init_boot; do echo "== pickaxe -S $s (MB..L, QcomModulePkg)"; git log --reverse --format="%h %ci %s" -S"$s" $MB..$L -- QcomModulePkg | head -20; done
+# ----
+== pickaxe -S BOOT_HEADER_VERSION_FOUR (MB..L, QcomModulePkg)
+48e1217f6 2021-05-20 15:34:56 -0700 QcomModulePkg: Parsing logic for V4 header
+d84185d02 2021-11-24 00:15:04 -0800 QcomModulePkg: Get boot and vendor_boot actual size for image verification
+6f3eb87fe 2022-01-10 11:05:24 -0800 edk2: QcomModulePkg: Update libavb
+c8656a96e 2022-03-16 09:50:56 -0700 QcomModulePkg: Add functionality for init_boot partition
+111a6a8b0 2022-10-24 10:01:55 -0700 QcomModulePkg: init_boot: Fix check for versions less than 4
+7cb026c58 2022-11-08 17:11:18 +0800 BootLib: Get actual ramdisk size from image header
+c92cabede 2022-12-13 21:37:39 +0530 BootLib: Adding check for header version for getting actual ramdisk size
+== pickaxe -S vendor_ramdisk_table (MB..L, QcomModulePkg)
+48e1217f6 2021-05-20 15:34:56 -0700 QcomModulePkg: Parsing logic for V4 header
+== pickaxe -S AddBootConfigTrailer (MB..L, QcomModulePkg)
+7bbb188c5 2021-05-20 15:35:49 -0700 QcomModulePkg: Bootconfig support for v4 header
+== pickaxe -S IMG_INIT_BOOT (MB..L, QcomModulePkg)
+c8656a96e 2022-03-16 09:50:56 -0700 QcomModulePkg: Add functionality for init_boot partition
+== pickaxe -S init_boot (MB..L, QcomModulePkg)
+c8656a96e 2022-03-16 09:50:56 -0700 QcomModulePkg: Add functionality for init_boot partition
+c550aa3a9 2022-12-15 10:41:50 +0530 QcomModulePkg: Add markers to capture vendor_boot and init_boot
+# exit: 0

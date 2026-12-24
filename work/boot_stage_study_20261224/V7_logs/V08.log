@@ -1,0 +1,117 @@
+    50		u32 vendor_boot_img_size;
+    51		/* Where boot and vendor_boot were loaded, and the partition sizes */
+    52		ulong boot_addr;
+    53		ulong boot_part_size;
+    54		ulong vendor_boot_addr;
+    55		ulong vendor_boot_part_size;
+    56	};
+    57	
+    58	static int android_check(struct udevice *dev, struct bootflow_iter *iter)
+    59	{
+    60		/* This only works on mmc devices */
+    61		if (bootflow_iter_check_mmc(iter))
+    62			return log_msg_ret("mmc", -ENOTSUPP);
+    63	
+    64		/*
+    65		 * This only works on whole devices, as multiple
+    66		 * partitions are needed to boot Android
+    67		 */
+    68		if (iter->part != 0)
+    69			return log_msg_ret("mmc part", -ENOTSUPP);
+    70	
+   160	
+   161		free(buf);
+   162	
+   163		return 0;
+   164	}
+   165	
+   166	static int android_read_slot_from_bcb(struct bootflow *bflow, bool decrement)
+   167	{
+   168		struct blk_desc *desc = dev_get_uclass_plat(bflow->blk);
+   169		struct android_priv *priv = bflow->bootmeth_priv;
+   170		struct disk_partition misc;
+   171		char slot_suffix[3];
+   172		int ret;
+   173	
+   174		if (!CONFIG_IS_ENABLED(ANDROID_AB)) {
+   175			priv->slot = NULL;
+   176			return 0;
+   177		}
+   178	
+   179		ret = part_get_info_by_name(desc, BCB_PART_NAME, &misc);
+   180		if (ret < 0)
+   181			return log_msg_ret("part", ret);
+   182	
+   183		ret = ab_select_slot(desc, &misc, decrement);
+   184		if (ret < 0)
+   185			return log_msg_ret("slot", ret);
+   186	
+   187		priv->slot = malloc(SLOT_LEN);
+   188		priv->slot[0] = BOOT_SLOT_NAME(ret);
+   189		priv->slot[1] = '\0';
+   190	
+   191		sprintf(slot_suffix, "_%s", priv->slot);
+   192		ret = bootflow_cmdline_set_arg(bflow, "androidboot.slot_suffix",
+   193					       slot_suffix, false);
+   194		if (ret < 0)
+   195			return log_msg_ret("cmdl", ret);
+   196	
+   197		return 0;
+   198	}
+   199	
+   200	static int configure_serialno(struct bootflow *bflow)
+   201	{
+   202		char *serialno = env_get("serial#");
+   203	
+   204		if (!serialno)
+   205			return log_msg_ret("serial", -ENOENT);
+   206	
+   207		return bootflow_cmdline_set_arg(bflow, "androidboot.serialno", serialno, false);
+   208	}
+   209	
+   210	static int configure_bootloader_version(struct bootflow *bflow)
+   211	{
+   212		return bootflow_cmdline_set_arg(bflow, "androidboot.bootloader",
+   213						PLAIN_VERSION, false);
+   214	}
+   215	
+   216	static int android_read_bootflow(struct udevice *dev, struct bootflow *bflow)
+   217	{
+   218		struct blk_desc *desc = dev_get_uclass_plat(bflow->blk);
+   219		struct disk_partition misc;
+   220		struct android_priv *priv;
+   221		char command[BCB_FIELD_COMMAND_SZ];
+   222		int ret;
+   223	
+   224		bflow->state = BOOTFLOWST_MEDIA;
+   225	
+   226		/*
+   227		 * bcb_find_partition_and_load() will print errors to stdout
+   228		 * if BCB_PART_NAME is not found. To avoid that, check if the
+   229		 * partition exists first.
+   230		 */
+   231		ret = part_get_info_by_name(desc, BCB_PART_NAME, &misc);
+   232		if (ret < 0)
+   233			return log_msg_ret("part", ret);
+   234	
+   235		ret = bcb_find_partition_and_load("mmc", desc->devnum, BCB_PART_NAME);
+   236		if (ret < 0)
+   237			return log_msg_ret("bcb load", ret);
+   238	
+   239		ret = bcb_get(BCB_FIELD_COMMAND, command, sizeof(command));
+   240		if (ret < 0)
+   440	
+   441	static int run_avb_verification(struct bootflow *bflow)
+   442	{
+   443		struct blk_desc *desc = dev_get_uclass_plat(bflow->blk);
+   444		struct android_priv *priv = bflow->bootmeth_priv;
+   445		const char * const requested_partitions[] = {"boot", "vendor_boot", NULL};
+   446		struct AvbOps *avb_ops;
+   447		AvbSlotVerifyResult result;
+   448		AvbSlotVerifyData *out_data = NULL;
+   449		enum avb_boot_state boot_state;
+   450		char *extra_args;
+91e8829767c 2026-10-23 17:24:30 +0200 avb: verify the boot images in the buffers they are booted from
+09f6362327c 2026-10-21 11:07:26 +0200 avb: Take a storage interface in the AVB operations
+35432ef6fe2 2026-08-12 09:46:11 +0200 bootstd: android: bound the boot image read by its partition size
+exit=0

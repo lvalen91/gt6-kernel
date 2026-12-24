@@ -1,0 +1,31 @@
+=== by-name in test/vts-testcase/kernel/gki
+gki/generic_boot_image_test.cpp:199:      boot_path = "/dev/block/by-name/init_boot" + slot_suffix;
+gki/generic_boot_image_test.cpp:213:    boot_path = "/dev/block/by-name/boot" + slot_suffix;
+exit=0
+=== hardware_android.cc:270-290
+   270	  }
+   271	  SetVbmetaDigestProp(digest);
+   272	}
+   273	
+   274	string HardwareAndroid::GetVersionForLogging(
+   275	    const string& partition_name) const {
+   276	  if (partition_name == "boot") {
+   277	    // ro.bootimage.build.date.utc
+   278	    return GetPartitionBuildDate("bootimage");
+   279	  }
+   280	  return GetPartitionBuildDate(partition_name);
+   281	}
+   282	
+   283	ErrorCode HardwareAndroid::IsPartitionUpdateValid(
+   284	    const string& partition_name, const string& new_version) const {
+   285	  if (partition_name == "boot") {
+   286	    const auto old_version = GetPartitionBuildDate("bootimage");
+   287	    auto error_code =
+   288	        IsTimestampNewerLogged(partition_name, old_version, new_version);
+   289	    if (error_code == ErrorCode::kPayloadTimestampError) {
+   290	      bool prevent_downgrade =
+=== bootimg.go Partition_name
+96:	Partition_name *string
+205:	return proptools.StringDefault(b.commonProperties.Partition_name, b.BaseModuleName())
+596:	partitionName := proptools.StringDefault(b.commonProperties.Partition_name, b.Name())
+exit=0

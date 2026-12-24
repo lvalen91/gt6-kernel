@@ -1,0 +1,24 @@
+# id: A15
+# host: msi
+# utc: 2026-12-24T20:06:53Z
+# command: cd ~/boot_stage/wt_n; echo "=== IsSecureDevice impl"; grep -rn -A25 "^IsSecureDevice" QcomModulePkg/Library | head -45; echo "=== fastboot secure getvar"; grep -rn -B3 -A3 "\"secure\"" QcomModulePkg/Library/FastbootLib/*.c | head -30; grep -rn -A8 "IsSecureBootEnabled\b\|IsSecureBootEnabled (" QcomModulePkg/Library/FastbootLib/FastbootCmds.c | head -20
+# ----
+=== IsSecureDevice impl
+=== fastboot secure getvar
+QcomModulePkg/Library/FastbootLib/FastbootCmds.c-3785-  AsciiSPrint (FullProduct, sizeof (FullProduct), "%a", PRODUCT_NAME);
+QcomModulePkg/Library/FastbootLib/FastbootCmds.c-3786-  FastbootPublishVar ("product", FullProduct);
+QcomModulePkg/Library/FastbootLib/FastbootCmds.c-3787-  FastbootPublishVar ("serialno", StrSerialNum);
+QcomModulePkg/Library/FastbootLib/FastbootCmds.c:3788:  FastbootPublishVar ("secure", IsSecureBootEnabled () ? "yes" : "no");
+QcomModulePkg/Library/FastbootLib/FastbootCmds.c-3789-  if (MultiSlotBoot) {
+QcomModulePkg/Library/FastbootLib/FastbootCmds.c-3790-    /*Find ActiveSlot, bydefault _a will be the active slot
+QcomModulePkg/Library/FastbootLib/FastbootCmds.c-3791-     *Populate MultiSlotMeta data will publish fastboot variables
+3788:  FastbootPublishVar ("secure", IsSecureBootEnabled () ? "yes" : "no");
+3789-  if (MultiSlotBoot) {
+3790-    /*Find ActiveSlot, bydefault _a will be the active slot
+3791-     *Populate MultiSlotMeta data will publish fastboot variables
+3792-     *like slot_successful, slot_unbootable,slot_retry_count and
+3793-     *CurrenSlot, these can modified using fastboot set_active command
+3794-     */
+3795-    FindPtnActiveSlot ();
+3796-    PopulateMultislotMetadata ();
+# exit: 0

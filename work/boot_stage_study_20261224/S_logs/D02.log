@@ -1,0 +1,27 @@
+# id: D02
+# host: local
+# utc: 2026-12-24T20:10:36Z
+# command: cd /Volumes/stuff/projects/GT6-Kernel && shasum -a 256 source/firmware/partbackup_20261210/abl_a.img && python3 -I /Volumes/stuff/projects/GT6-Kernel/work/boot_stage_study_20261224/S_logs/scripts/abl_d1_patch.py source/firmware/partbackup_20261210/abl_a.img /Volumes/stuff/projects/GT6-Kernel/work/boot_stage_study_20261224/S_out/abl_d1_forcerec_unsigned.elf && mkdir -p /private/tmp/claude-501/s/379569653391/scratchpad/d1x && python3 -I work/work_abl/extract_abl.py /Volumes/stuff/projects/GT6-Kernel/work/boot_stage_study_20261224/S_out/abl_d1_forcerec_unsigned.elf /private/tmp/claude-501/s/379569653391/scratchpad/d1x | grep -E 'lzma_out|pe32|ui_name|wrote' && python3 -I -c "
+a=open('work/work_abl/x/LinuxLoader_pe0.efi','rb').read(); b=open('/private/tmp/claude-501/s/379569653391/scratchpad/d1x/LinuxLoader_pe0.efi','rb').read()
+d=[i for i in range(len(a)) if a[i]!=b[i]]
+print('PE len', len(a), len(b), 'differing bytes', len(d), 'at', [hex(x) for x in d])
+" && cmp -l source/firmware/partbackup_20261210/abl_a.img /Volumes/stuff/projects/GT6-Kernel/work/boot_stage_study_20261224/S_out/abl_d1_forcerec_unsigned.elf | awk '{print $1}' | python3 -I -c "import sys; v=[int(x)-1 for x in sys.stdin]; print('ELF differing bytes', len(v), 'first', hex(v[0]) if v else '-', 'last', hex(v[-1]) if v else '-')"
+# ----
+db64328239e3b043f54417511dd16c9899f2b2ad7e1315b533fd9f1ae12a0fa4  source/firmware/partbackup_20261210/abl_a.img
+outer FV len 0x22000 hdr 0x48 attrs 0x3feff erase 0xff; FFS at 0x48 type 0xb attr 0x0 size 137114
+LZMA in 137066 -> out 463048 sha256 34d99052390cbae0635659eba70dafaab3ccf10f89787bb2b21574e844ea697e
+stock PE sha256 76f01bac83e3d59b146130bfb5679561fab361a5912e426e2219ce4567c6b75f (462848 bytes)
+PE at payload+0xb8; word at PE+0x1a54 = 0x394012a8
+patched PE sha256 21fd9434cf7aef8ad545444f5e9838630469986174447713aa405d77ba3b19ff
+inner FFS at payload+0x80 size 462904 attr 0x0 state 0xf8
+patched payload sha256 44c77858198ea63dcef3061de2661ee17c070a696d1287f3039c40673ee90cc5
+LZMA recompressed 137110 bytes (stock 137066)
+FV free bytes after FFS: 2034
+out /Volumes/stuff/projects/GT6-Kernel/work/boot_stage_study_20261224/S_out/abl_d1_forcerec_unsigned.elf 1048576 bytes sha256 4fad08cb0a72bd30ed9f07dd641fd837c2e00dd6835cbd70d49dc83349a48c32
+lzma_out	abl/9e21fd93-9c72-4c15-8c4b-e77f1db2d792	463048	44c77858198ea63dcef3061de2661ee17c070a696d1287f3039c40673ee90cc5
+pe32	abl/9e21fd93-9c72-4c15-8c4b-e77f1db2d792/lzma/fv/f536d559-459f-48fa-8bbc-43b554ecae8d	462848	21fd9434cf7aef8ad545444f5e9838630469986174447713aa405d77ba3b19ff
+wrote	/private/tmp/claude-501/s/379569653391/scratchpad/d1x/LinuxLoader_pe0.efi	462848	21fd9434cf7aef8ad545444f5e9838630469986174447713aa405d77ba3b19ff
+ui_name	abl/9e21fd93-9c72-4c15-8c4b-e77f1db2d792/lzma/fv/f536d559-459f-48fa-8bbc-43b554ecae8d	LinuxLoader
+PE len 462848 462848 differing bytes 4 at ['0x1a54', '0x1a55', '0x1a56', '0x1a57']
+ELF differing bytes 136465 first 0x3058 last 0x2480d
+# exit: 0

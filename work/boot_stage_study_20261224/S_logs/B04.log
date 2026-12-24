@@ -1,0 +1,106 @@
+# id: B04
+# host: macpro
+# utc: 2026-12-24T19:56:28Z
+# command: cd ~/boot_stage/u-boot; f=arch/arm/mach-snapdragon/board.c; grep -n -E "board_fdt_blob_setup|fdt_check_header|internal|external|prev_bl|ABL|bootargs|qcom_parse_memory|reserved|get_usable_ram_top|kaslr|memory" $f | head -60; echo "=== board_fdt_blob_setup body"; awk "/^int board_fdt_blob_setup/,/^}/" $f
+# ----
+34:#if CONFIG_IS_ENABLED(SYSRESET_PSCI)
+78:/* We support booting U-Boot with an internal DT when running as a first-stage bootloader
+80: * to improve ABL compatibility. Otherwise, we use the DT provided by ABL.
+82:int board_fdt_blob_setup(void **fdtp)
+84:	struct fdt_header *external_fdt, *internal_fdt;
+85:	bool internal_valid, external_valid;
+88:	internal_fdt = (struct fdt_header *)*fdtp;
+89:	external_fdt = (struct fdt_header *)get_prev_bl_fdt_addr();
+90:	external_valid = external_fdt && !fdt_check_header(external_fdt);
+91:	internal_valid = !fdt_check_header(internal_fdt);
+97:	if (!internal_valid && !external_valid)
+98:		panic("Internal FDT is invalid and no external FDT was provided! (fdt=%#llx)\n",
+99:		      (phys_addr_t)external_fdt);
+101:	/* Prefer memory information from internal DT if it's present */
+102:	if (internal_valid)
+103:		ret = qcom_parse_memory(internal_fdt, true);
+105:	if (ret < 0 && external_valid) {
+106:		/* No internal FDT or it lacks a proper /memory node.
+109:		if (internal_valid)
+110:			debug("No memory info in internal FDT, falling back to external\n");
+112:		ret = qcom_parse_memory(external_fdt, false);
+116:		panic("No valid memory ranges found!\n");
+118:	/* If we have an external FDT, it can only have come from the Android bootloader. */
+119:	if (external_valid)
+127:	if (internal_valid) {
+131:		debug("Using external FDT\n");
+132:		*fdtp = external_fdt;
+136:#if CONFIG_IS_ENABLED(SYSRESET_PSCI)
+155:#if CONFIG_IS_ENABLED(SYSRESET_PSCI)
+187:/* The bootargs are populated by the previous stage bootloader */
+200:	cmdline = ofnode_read_string(node, "bootargs");
+219:		log_debug("Failed to get bootargs\n");
+358:		boot_source = "ABL";
+419:	if (IS_ENABLED(CONFIG_FASTBOOT)) {
+423:		 * Override loadaddr for memory rich soc since ${loadaddr} and
+434:	if (IS_ENABLED(CONFIG_OF_LIBFDT_OVERLAY)) {
+444:		log_warning("%s: Failed to reserve memory for copying FDT\n",
+450:	/* Initialise SMEM if it wasn't done already and ensure it's memory is mapped */
+458:	if (IS_ENABLED(CONFIG_SCSI)) {
+=== board_fdt_blob_setup body
+int board_fdt_blob_setup(void **fdtp)
+{
+	struct fdt_header *external_fdt, *internal_fdt;
+	bool internal_valid, external_valid;
+	int ret = -ENODATA;
+
+	internal_fdt = (struct fdt_header *)*fdtp;
+	external_fdt = (struct fdt_header *)get_prev_bl_fdt_addr();
+	external_valid = external_fdt && !fdt_check_header(external_fdt);
+	internal_valid = !fdt_check_header(internal_fdt);
+
+	/*
+	 * There is no point returning an error here, U-Boot can't do anything useful in this situation.
+	 * Bail out while we can still print a useful error message.
+	 */
+	if (!internal_valid && !external_valid)
+		panic("Internal FDT is invalid and no external FDT was provided! (fdt=%#llx)\n",
+		      (phys_addr_t)external_fdt);
+
+	/* Prefer memory information from internal DT if it's present */
+	if (internal_valid)
+		ret = qcom_parse_memory(internal_fdt, true);
+
+	if (ret < 0 && external_valid) {
+		/* No internal FDT or it lacks a proper /memory node.
+		 * The previous bootloader handed us something, let's try that.
+		 */
+		if (internal_valid)
+			debug("No memory info in internal FDT, falling back to external\n");
+
+		ret = qcom_parse_memory(external_fdt, false);
+	}
+
+	if (ret < 0)
+		panic("No valid memory ranges found!\n");
+
+	/* If we have an external FDT, it can only have come from the Android bootloader. */
+	if (external_valid)
+		qcom_boot_source = QCOM_BOOT_SOURCE_ANDROID;
+	else
+		qcom_boot_source = QCOM_BOOT_SOURCE_XBL;
+
+	debug("ram_base = %#011lx, ram_size = %#011llx\n",
+	      gd->ram_base, gd->ram_size);
+
+	if (internal_valid) {
+		debug("Using built in FDT\n");
+		ret = -EEXIST;
+	} else {
+		debug("Using external FDT\n");
+		*fdtp = external_fdt;
+		ret = 0;
+	}
+
+#if CONFIG_IS_ENABLED(SYSRESET_PSCI)
+	qcom_psci_fixup(*fdtp);
+#endif
+
+	return ret;
+}
+# exit: 0

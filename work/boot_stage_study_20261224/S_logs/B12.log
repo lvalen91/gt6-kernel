@@ -1,0 +1,57 @@
+# id: B12
+# host: macpro
+# utc: 2026-12-24T19:58:27Z
+# command: cd ~/boot_stage/u-boot; grep -n -i -E "SM6125|SM6115|UFS|SCSI|DWC3|FASTBOOT|AVB|ANDROID|BOOTMETH|ABOOTIMG|BCB|OF_UPSTREAM|DEFAULT_DEVICE_TREE|TEXT_BASE|POSITION_INDEPENDENT|EFI_LOADER|VIDEO|SIMPLE_FB" configs/qcom_defconfig; echo; grep -n -B1 -A6 "config CLK_QCOM_SM6125" drivers/clk/qcom/Kconfig; grep -n -B1 -A6 "config PINCTRL_QCOM_SM6125" drivers/pinctrl/qcom/Kconfig; aarch64-linux-gnu-gcc --version | head -1; python3 -c "import elftools; print(\"pyelftools\", elftools.__version__)"; python3 -c "import libfdt" 2>&1 | tail -1; pkg-config --modversion openssl gnutls 2>&1
+# ----
+3:CONFIG_POSITION_INDEPENDENT=y
+7:CONFIG_DEFAULT_DEVICE_TREE="qcom/sdm845-db845c"
+40:CONFIG_CMD_UFS=y
+50:CONFIG_OF_UPSTREAM_BUILD_VENDOR=y
+65:CONFIG_CLK_QCOM_SM6115=y
+66:CONFIG_CLK_QCOM_SM6125=y
+77:CONFIG_DFU_SCSI=y
+79:CONFIG_USB_FUNCTION_FASTBOOT=y
+80:CONFIG_FASTBOOT_BUF_ADDR=0x0
+81:CONFIG_FASTBOOT_FLASH=y
+82:CONFIG_FASTBOOT_FLASH_MMC_DEV=0
+83:CONFIG_FASTBOOT_MMC_USER_SUPPORT=y
+115:CONFIG_PHY_QCOM_QMP_UFS=y
+130:CONFIG_SCSI=y
+141:CONFIG_USB_XHCI_DWC3=y
+142:CONFIG_USB_DWC3=y
+143:CONFIG_USB_DWC3_GENERIC=y
+145:CONFIG_UFS=y
+146:CONFIG_UFS_QCOM=y
+147:CONFIG_VIDEO=y
+148:# CONFIG_VIDEO_FONT_8X16 is not set
+149:CONFIG_VIDEO_FONT_16X32=y
+152:CONFIG_VIDEO_SIMPLE=y
+
+123-
+124:config CLK_QCOM_SM6125
+125-	bool "Qualcomm SM6125 GCC"
+126-	select CLK_QCOM
+127-	help
+128-	  Say Y here to enable support for the Global Clock Controller
+129-	  on the Snapdragon SM6125 SoC. This driver supports the clocks
+130-	  and resets exposed by the GCC hardware block.
+150-
+151:config PINCTRL_QCOM_SM6125
+152-	bool "Qualcomm SM6125 Pinctrl"
+153-	default y if PINCTRL_QCOM_GENERIC
+154-	select PINCTRL_QCOM
+155-	help
+156-	  Say Y here to enable support for pinctrl on the Snapdragon SM6125 SoC,
+157-	  as well as the associated GPIO driver.
+aarch64-linux-gnu-gcc (GCC) 16.2.1 20260819 (Red Hat Cross 16.2.1-1)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import elftools; print("pyelftools", elftools.__version__)
+    ^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'elftools'. Did you mean: 'setools'?
+ModuleNotFoundError: No module named 'libfdt'
+Package gnutls was not found in the pkg-config search path.
+Perhaps you should add the directory containing `gnutls.pc'
+to the PKG_CONFIG_PATH environment variable
+Package 'gnutls' not found
+# exit: 1

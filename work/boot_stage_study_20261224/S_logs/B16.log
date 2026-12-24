@@ -1,0 +1,72 @@
+# id: B16
+# host: macpro
+# utc: 2026-12-24T20:00:58Z
+# command: cd ~/boot_stage/out_phone; grep -E "LINUX_KERNEL_IMAGE_HEADER|POSITION_INDEPENDENT|CONFIG_TEXT_BASE|CONFIG_BOOTMETH_ANDROID|CONFIG_ANDROID_AB|CONFIG_AVB_VERIFY|CONFIG_LIBAVB|CONFIG_CMD_ABOOTIMG|CONFIG_CMD_BCB|CONFIG_FASTBOOT_FLASH_|CONFIG_USB_DWC3_|CONFIG_USB_GADGET=|CONFIG_EFI_LOADER=|CONFIG_OF_BOARD|CONFIG_OF_SEPARATE|CONFIG_SYS_LOAD_ADDR|CONFIG_PANIC_HANG|CONFIG_DEBUG_UART=|CONFIG_SERIAL_MSM_GENI|CONFIG_SYSRESET_PSCI|CONFIG_SYSRESET_QCOM_PSHOLD|CONFIG_QCOM_PMIC|CONFIG_BUTTON|CONFIG_DM_PMIC|CONFIG_VIDEO_SIMPLE" .config; echo "=== Image header of u-boot-nodtb.bin"; xxd -l 64 u-boot-nodtb.bin; echo "=== ufs/phy/gcc compatibles in U-Boot drivers for sm6125"; grep -n "sm6125" ../u-boot/drivers/ufs/ufs-qcom.c ../u-boot/drivers/phy/qcom/phy-qcom-qmp-ufs.c ../u-boot/drivers/clk/qcom/clock-sm6125.c ../u-boot/drivers/pinctrl/qcom/pinctrl-sm6125.c ../u-boot/drivers/usb/dwc3/dwc3-generic.c ../u-boot/drivers/phy/qcom/*.c 2>/dev/null | grep -i compatible -A0 | head; grep -n "compatible" ../u-boot/drivers/ufs/ufs-qcom.c | head
+# ----
+CONFIG_POSITION_INDEPENDENT=y
+CONFIG_LINUX_KERNEL_IMAGE_HEADER=y
+CONFIG_TEXT_BASE=0x0
+CONFIG_SYS_LOAD_ADDR=0xA0000000
+# CONFIG_OF_BOARD_FIXUP is not set
+CONFIG_EFI_LOADER=y
+CONFIG_BUTTON_CMD=y
+# CONFIG_BOOTMETH_ANDROID is not set
+# CONFIG_OF_BOARD_SETUP is not set
+# CONFIG_OF_BOARD_SETUP_EXTENDED is not set
+# CONFIG_ANDROID_AB is not set
+# CONFIG_CMD_ABOOTIMG is not set
+# CONFIG_CMD_BCB is not set
+CONFIG_OF_SEPARATE=y
+CONFIG_OF_BOARD=y
+CONFIG_BUTTON=y
+CONFIG_BUTTON_REMAP_PHONE_KEYS=y
+CONFIG_BUTTON_GPIO=y
+CONFIG_BUTTON_QCOM_PMIC=y
+CONFIG_FASTBOOT_FLASH_MMC=y
+# CONFIG_FASTBOOT_FLASH_BLOCK is not set
+CONFIG_FASTBOOT_FLASH_MMC_DEV=0
+CONFIG_QCOM_PMIC_GPIO=y
+CONFIG_BUTTON_KEYBOARD=y
+CONFIG_DM_PMIC=y
+# CONFIG_DM_PMIC_DA9063 is not set
+# CONFIG_DM_PMIC_BD71837 is not set
+# CONFIG_DM_PMIC_FAN53555 is not set
+# CONFIG_DM_PMIC_MP5416 is not set
+# CONFIG_DM_PMIC_PCA9450 is not set
+# CONFIG_DM_PMIC_PF9453 is not set
+# CONFIG_DM_PMIC_PFUZE100 is not set
+# CONFIG_DM_PMIC_MAX8907 is not set
+# CONFIG_DM_PMIC_MAX77663 is not set
+# CONFIG_DM_PMIC_MAX77686 is not set
+# CONFIG_DM_PMIC_MAX8998 is not set
+# CONFIG_DM_PMIC_MC34708 is not set
+# CONFIG_DM_PMIC_SANDBOX is not set
+# CONFIG_DM_PMIC_CPCAP is not set
+# CONFIG_DM_PMIC_TPS65910 is not set
+# CONFIG_DM_PMIC_TPS80031 is not set
+# CONFIG_DM_PMIC_MTK_PWRAP is not set
+CONFIG_SYSRESET_PSCI=y
+CONFIG_SYSRESET_QCOM_PSHOLD=y
+CONFIG_USB_DWC3_GADGET=y
+CONFIG_USB_DWC3_GENERIC=y
+# CONFIG_USB_DWC3_LAYERSCAPE is not set
+CONFIG_USB_GADGET=y
+CONFIG_VIDEO_SIMPLE=y
+CONFIG_PANIC_HANG=y
+# CONFIG_LIBAVB is not set
+=== Image header of u-boot-nodtb.bin
+00000000: 1800 0014 0000 0000 0000 0080 ffff ffff  ................
+00000010: e0e3 2c00 0000 0000 0a00 0000 0000 0000  ..,.............
+00000020: 0000 0000 0000 0000 0000 0000 0000 0000  ................
+00000030: 0000 0000 0000 0000 4152 4d64 0000 0000  ........ARMd....
+=== ufs/phy/gcc compatibles in U-Boot drivers for sm6125
+../u-boot/drivers/phy/qcom/phy-qcom-qmp-ufs.c:1745:	{ .compatible = "qcom,sm6125-qmp-ufs-phy", .data = (ulong)&sm6115_ufsphy_cfg, },
+--
+../u-boot/drivers/clk/qcom/clock-sm6125.c:248:		.compatible = "qcom,gcc-sm6125",
+--
+../u-boot/drivers/pinctrl/qcom/pinctrl-sm6125.c:137:	{ .compatible = "qcom,sm6125-tlmm", .data = (ulong)&sm6125_data },
+--
+../u-boot/drivers/phy/qcom/phy-qcom-qmp-ufs.c:1745:	{ .compatible = "qcom,sm6125-qmp-ufs-phy", .data = (ulong)&sm6115_ufsphy_cfg, },
+322:	    ofnode_device_is_compatible(opp_table.node, "operating-points-v2")) {
+707:	{ .compatible = "qcom,ufshc" },
+# exit: 0

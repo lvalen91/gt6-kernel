@@ -1,0 +1,61 @@
+# id: A05
+# host: msi
+# utc: 2026-12-24T20:02:41Z
+# command: cd ~/boot_stage/abl && for c in 48e1217f6 7bbb188c5 d84185d02 c8656a96e 111a6a8b0 7cb026c58 c92cabede c550aa3a9; do echo "== $c"; git show --stat=120 --format="%H %ci %s" $c | head -20; done
+# ----
+== 48e1217f6
+48e1217f64b40fa29753125d3b2ff4d5a42df709 2021-05-20 15:34:56 -0700 QcomModulePkg: Parsing logic for V4 header
+
+ QcomModulePkg/Include/Library/BootImage.h | 171 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ QcomModulePkg/Library/BootLib/BootLinux.c | 202 +++++++++++++++++++++++++++++++++++++++++++++++++++++-----------------
+ 2 files changed, 322 insertions(+), 51 deletions(-)
+== 7bbb188c5
+7bbb188c55cb45ba8f052535028e433eb8b2b457 2021-05-20 15:35:49 -0700 QcomModulePkg: Bootconfig support for v4 header
+
+ QcomModulePkg/Include/Library/BootLinux.h  |   3 ++
+ QcomModulePkg/Include/Library/Bootconfig.h |  66 ++++++++++++++++++++++++++++++
+ QcomModulePkg/Library/BootLib/BootLib.inf  |   1 +
+ QcomModulePkg/Library/BootLib/BootLinux.c  |  78 ++++++++++++++++++++++++++++-------
+ QcomModulePkg/Library/BootLib/Bootconfig.c | 154 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 288 insertions(+), 14 deletions(-)
+== d84185d02
+d84185d022d18e769739dc43f90123c57ecdf3dc 2021-11-24 00:15:04 -0800 QcomModulePkg: Get boot and vendor_boot actual size for image verification
+
+ QcomModulePkg/Library/avb/libavb/avb_ops.c         | 154 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ QcomModulePkg/Library/avb/libavb/avb_ops.h         |  38 +++++++++++++++
+ QcomModulePkg/Library/avb/libavb/avb_slot_verify.c |  12 ++++-
+ 3 files changed, 201 insertions(+), 3 deletions(-)
+== c8656a96e
+c8656a96ec0dde1c5aef140b5c55550eb1c38a60 2022-03-16 09:50:56 -0700 QcomModulePkg: Add functionality for init_boot partition
+
+ QcomModulePkg/Include/Library/BootImage.h | 15 ++++++++++++-
+ QcomModulePkg/Include/Library/BootLinux.h | 44 ++++++++++++++++++++++++++++++++++++++-
+ QcomModulePkg/Library/BootLib/BootLinux.c | 71 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++----
+ QcomModulePkg/Library/avb/VerifiedBoot.c  | 81 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ 4 files changed, 203 insertions(+), 8 deletions(-)
+== 111a6a8b0
+111a6a8b03b73b2ec2a59955d7411072600c354b 2022-10-24 10:01:55 -0700 QcomModulePkg: init_boot: Fix check for versions less than 4
+
+ QcomModulePkg/Library/BootLib/BootLinux.c | 6 ++++--
+ QcomModulePkg/Library/avb/VerifiedBoot.c  | 6 ++++--
+ 2 files changed, 8 insertions(+), 4 deletions(-)
+== 7cb026c58
+7cb026c58510db04151900f818610950f5d88721 2022-11-08 17:11:18 +0800 BootLib: Get actual ramdisk size from image header
+
+ QcomModulePkg/Library/BootLib/BootLinux.c | 80 +++++++++++++++++++++++++++++++++++++++++++++++++++--------------------
+ 1 file changed, 58 insertions(+), 22 deletions(-)
+== c92cabede
+c92cabede383e0246aacdf007be5da7efbaed128 2022-12-13 21:37:39 +0530 BootLib: Adding check for header version for getting actual ramdisk size
+
+ QcomModulePkg/Library/BootLib/BootLinux.c | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+== c550aa3a9
+c550aa3a9edbadb557cc16a32a267e25650f3259 2022-12-15 10:41:50 +0530 QcomModulePkg: Add markers to capture vendor_boot and init_boot
+
+ QcomModulePkg/Application/LinuxLoader/hibernation/HibernationImageLoader.c |  6 ++--
+ QcomModulePkg/Include/Library/BootStats.h                                  | 49 ++++++++++++++++++++++++++---
+ QcomModulePkg/Library/BootLib/BootLinux.c                                  |  6 ++--
+ QcomModulePkg/Library/BootLib/BootStats.c                                  | 64 ++++++++++++++++++++++++--------------
+ QcomModulePkg/Library/avb/libavb/avb_ops.c                                 | 17 ++++++++++
+ 5 files changed, 109 insertions(+), 33 deletions(-)
+# exit: 0

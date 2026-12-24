@@ -1,0 +1,120 @@
+# id: B22
+# host: macpro
+# utc: 2026-12-24T20:08:27Z
+# command: cd ~/boot_stage; echo "=== GT6 DTB memory and reserved-memory"; awk "/memory@40000000 \{/,/\};/" gt6/gt6.dts | head -8; awk "/reserved-memory \{/,/^\t\};/" gt6/gt6.dts | grep -E "@|reg =|no-map" | head -60; echo "=== U-Boot ram_top / relocation"; grep -n -E "board_get_usable_ram_top|ram_top|gd->ram_size|qcom_parse_memory" u-boot/arch/arm/mach-snapdragon/dram.c u-boot/arch/arm/mach-snapdragon/board.c | head -20; echo "=== of_fixup.c functions"; grep -n -E "^static|^int|^void|log_|dr_mode|fixup" u-boot/arch/arm/mach-snapdragon/of_fixup.c | head -40; echo "=== lmb reserved-memory"; grep -n -E "boot_fdt_add_mem_rsv_regions|reserved-memory" u-boot/lib/lmb.c u-boot/boot/image-fdt.c | head
+# ----
+=== GT6 DTB memory and reserved-memory
+	memory@40000000 {
+		reg = <0x00 0x40000000 0x00 0x00>;
+		device_type = "memory";
+	};
+		hyp_mem: memory@45700000 {
+			reg = <0x00 0x45700000 0x00 0x600000>;
+			no-map;
+		xbl_aop_mem: memory@45e00000 {
+			reg = <0x00 0x45e00000 0x00 0x140000>;
+			no-map;
+		sec_apps_mem: memory@45fff000 {
+			reg = <0x00 0x45fff000 0x00 0x1000>;
+			no-map;
+		smem_mem: memory@46000000 {
+			reg = <0x00 0x46000000 0x00 0x200000>;
+			no-map;
+		reserved_mem1: memory@46200000 {
+			reg = <0x00 0x46200000 0x00 0x2d00000>;
+			no-map;
+		camera_mem: memory@4ab00000 {
+			reg = <0x00 0x4ab00000 0x00 0x500000>;
+			no-map;
+		modem_mem: memory@4b000000 {
+			reg = <0x00 0x4b000000 0x00 0x7e00000>;
+			no-map;
+		venus_mem: memory@52e00000 {
+			reg = <0x00 0x52e00000 0x00 0x500000>;
+			no-map;
+		wlan_msa_mem: memory@53300000 {
+			reg = <0x00 0x53300000 0x00 0x200000>;
+			no-map;
+		cdsp_mem: memory@53500000 {
+			reg = <0x00 0x53500000 0x00 0x1e00000>;
+			no-map;
+		adsp_pil_mem: memory@55300000 {
+			reg = <0x00 0x55300000 0x00 0x1e00000>;
+			no-map;
+		ipa_fw_mem: memory@57100000 {
+			reg = <0x00 0x57100000 0x00 0x10000>;
+			no-map;
+		ipa_gsi_mem: memory@57110000 {
+			reg = <0x00 0x57110000 0x00 0x5000>;
+			no-map;
+		gpu_mem: memory@57115000 {
+			reg = <0x00 0x57115000 0x00 0x2000>;
+			no-map;
+		cont_splash_mem: memory@5c000000 {
+			reg = <0x00 0x5c000000 0x00 0xf00000>;
+			no-map;
+		dfps_data_mem: memory@5cf00000 {
+			reg = <0x00 0x5cf00000 0x00 0x100000>;
+			no-map;
+		cdsp_sec_mem: memory@5f800000 {
+			reg = <0x00 0x5f800000 0x00 0x1e00000>;
+			no-map;
+		qseecom_mem: memory@5e400000 {
+			reg = <0x00 0x5e400000 0x00 0x1400000>;
+			no-map;
+		sdsp_mem: memory@f3000000 {
+			reg = <0x00 0xf3000000 0x00 0x400000>;
+			no-map;
+		adsp_mem: memory@f3400000 {
+			reg = <0x00 0xf3400000 0x00 0x800000>;
+			no-map;
+=== U-Boot ram_top / relocation
+u-boot/arch/arm/mach-snapdragon/dram.c:27:	 * in qcom_parse_memory().
+u-boot/arch/arm/mach-snapdragon/dram.c:80:static int qcom_parse_memory_smem(phys_addr_t *ram_end)
+u-boot/arch/arm/mach-snapdragon/dram.c:150:static void qcom_parse_memory_dt(const fdt64_t *fdt, int *banks, phys_addr_t *ram_end)
+u-boot/arch/arm/mach-snapdragon/dram.c:190: * 1. It sets gd->ram_size and gd->ram_base to represent a single memory block
+u-boot/arch/arm/mach-snapdragon/dram.c:212:int qcom_parse_memory(const void *fdt, bool fdt_is_internal)
+u-boot/arch/arm/mach-snapdragon/dram.c:220:	qcom_parse_memory_dt(fdt, &banks, &ram_end);
+u-boot/arch/arm/mach-snapdragon/dram.c:227:		banks = qcom_parse_memory_smem(&ram_end);
+u-boot/arch/arm/mach-snapdragon/dram.c:237:	gd->ram_size = ram_end - gd->ram_base;
+u-boot/arch/arm/mach-snapdragon/board.c:103:		ret = qcom_parse_memory(internal_fdt, true);
+u-boot/arch/arm/mach-snapdragon/board.c:112:		ret = qcom_parse_memory(external_fdt, false);
+u-boot/arch/arm/mach-snapdragon/board.c:125:	      gd->ram_base, gd->ram_size);
+=== of_fixup.c functions
+3: * OF_LIVE devicetree fixup.
+5: * This file implements runtime fixups for Qualcomm DT to improve
+9: * We use OF_LIVE for this rather than early FDT fixup for a couple
+19:#define pr_fmt(fmt) "of_fixup: " fmt
+40:static struct device_node *find_ssphy_node(struct device_node *dwc3)
+74:static bool has_driver_for_node(struct device_node *np)
+119:static int fixup_qcom_dwc3(struct device_node *root, struct device_node *glue_np, bool flat)
+134:			log_err("Failed to find dwc3 node\n");
+154:		log_err("Failed to read second phy name: %d\n", ret);
+161:		debug("Skipping USB fixup for %s (SS-PHY driver available)\n",
+166:	/* No driver available - apply the fixup */
+167:	debug("Applying USB high-speed fixup to %s\n", dwc3->name);
+172:		log_err("Failed to add property 'qcom,select-utmi-as-pipe-clk': %d\n", ret);
+186:		log_err("Failed to overwrite 'phys' property: %d\n", ret);
+193:		log_err("Failed to overwrite 'phy-names' property: %d\n", ret);
+199:		log_err("Failed to set 'maximum-speed' property: %d\n", ret);
+206:static void fixup_usb_nodes(struct device_node *root)
+226:		ret = fixup_qcom_dwc3(root, glue_np, flat);
+228:			log_warning("Failed to fixup node %s: %d\n", glue_np->name, ret);
+232:static void add_optee_node(struct device_node *root)
+239:		log_err("Failed to find /firmware node\n");
+245:		log_err("Failed to add 'optee' subnode: %d\n", ret);
+252:		log_err("Failed to add optee 'compatible' property: %d\n", ret);
+258:		log_err("Failed to add optee 'method' property: %d\n", ret);
+270:static int qcom_of_fixup_nodes(void * __maybe_unused ctx, struct event *event)
+274:	time_call(fixup_usb_nodes, root);
+282:EVENT_SPY_FULL(EVT_OF_LIVE_BUILT, qcom_of_fixup_nodes);
+=== lmb reserved-memory
+u-boot/lib/lmb.c:585:		boot_fdt_add_mem_rsv_regions(fdt_blob);
+u-boot/boot/image-fdt.c:127: * boot_fdt_handle_mem_rsv_regions - Handle FDT memreserve and reserved-memory
+u-boot/boot/image-fdt.c:132: * Adds or removes reserved-memory and memreserve regions in the dtb to the lmb
+u-boot/boot/image-fdt.c:152:	/* process reserved-memory */
+u-boot/boot/image-fdt.c:153:	nodeoffset = fdt_subnode_offset(fdt_blob, 0, "reserved-memory");
+u-boot/boot/image-fdt.c:176: * boot_fdt_add_mem_rsv_regions - Add FDT memreserve and reserved-memory
+u-boot/boot/image-fdt.c:180: * Adds reserved-memory and memreserve regions in the dtb to the lmb block.
+u-boot/boot/image-fdt.c:188:void boot_fdt_add_mem_rsv_regions(const void *fdt_blob)
+# exit: 0

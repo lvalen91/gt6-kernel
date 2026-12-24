@@ -1,0 +1,70 @@
+# id: A14
+# host: msi
+# utc: 2026-12-24T20:06:40Z
+# command: cd ~/boot_stage; for t in n l; do f=wt_$t/QcomModulePkg/Library/avb/KeymasterClient.c; echo "=== $t $f"; grep -n -E "TAMPER|SetFuse|GetFuse|AllowSetFuse|BootState.*GREEN|!= GREEN|== GREEN|FuseStatus" $f | head -20; done; echo "=== n: SetFuse callsite context"; f=wt_n/QcomModulePkg/Library/avb/KeymasterClient.c; L=$(grep -n "TZ_HLOS_IMG_TAMPER_FUSE" $f | head -1 | cut -d: -f1); sed -n "$((L-25)),$((L+20))p" $f; echo "=== TZ_HLOS fuse ids"; grep -rn -E "define (TZ_HLOS_IMG_TAMPER_FUSE|TZ_HLOS_TAMPER_NOTIFY_FUSE)|TZ_HLOS_IMG_TAMPER_FUSE *=|TZ_HLOS_TAMPER_NOTIFY_FUSE *=" wt_n/QcomModulePkg | head; grep -rn -B2 -A12 "^SetFuse\|^EFI_STATUS SetFuse\|SetFuse (UINT32" wt_n/QcomModulePkg/Library/BootLib/*.c | head -40
+# ----
+=== n wt_n/QcomModulePkg/Library/avb/KeymasterClient.c
+311:      secure_device && (BootState->Color != GREEN)) {
+312:    if (AllowSetFuse ()) {
+313:      Status = SetFuse (TZ_HLOS_IMG_TAMPER_FUSE);
+316:                             "SetFuse (TZ_HLOS_IMG_TAMPER_FUSE) fails!\n"));
+319:      Status = SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE);
+322:                             "SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE) fails!\n"));
+=== l wt_l/QcomModulePkg/Library/avb/KeymasterClient.c
+475:      secure_device && (BootState->Color != GREEN)) {
+476:    if (AllowSetFuse ()) {
+477:      Status = SetFuse (TZ_HLOS_IMG_TAMPER_FUSE);
+480:                             "SetFuse (TZ_HLOS_IMG_TAMPER_FUSE) fails!\n"));
+483:      Status = SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE);
+486:                             "SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE) fails!\n"));
+=== n: SetFuse callsite context
+  BootStateReq.Version = 0;
+  BootStateReq.Size = sizeof (BootStateReq.BootState);
+  BootStateReq.Offset =
+      (UINT8 *)&BootStateReq.BootState - (UINT8 *)&BootStateReq;
+  BootStateReq.BootState.Color = BootState->Color;
+  BootStateReq.BootState.IsUnlocked = BootState->IsUnlocked;
+  BootStateReq.BootState.SystemSecurityLevel = BootState->SystemSecurityLevel;
+  BootStateReq.BootState.SystemVersion = BootState->SystemVersion;
+  CopyMem (BootStateReq.BootState.PublicKey, BootStateDigest,
+           AVB_SHA256_DIGEST_SIZE);
+
+  Status = Handle.QseeComProtocol->QseecomSendCmd (
+      Handle.QseeComProtocol, Handle.AppId, (UINT8 *)&BootStateReq,
+      sizeof (BootStateReq), (UINT8 *)&BootStateRsp, sizeof (BootStateRsp));
+  if (Status != EFI_SUCCESS || BootStateRsp.Status != 0) {
+    DEBUG ((EFI_D_ERROR, "KeyMasterSendRotAndBootState: Set BootState err, "
+                         "Status: %r, response status: %d\n",
+            Status, BootStateRsp.Status));
+    return EFI_LOAD_ERROR;
+  }
+
+  /* Provide boot tamper state to TZ */
+  if (((Status = IsSecureDevice (&secure_device)) == EFI_SUCCESS) &&
+      secure_device && (BootState->Color != GREEN)) {
+    if (AllowSetFuse ()) {
+      Status = SetFuse (TZ_HLOS_IMG_TAMPER_FUSE);
+      if (Status != EFI_SUCCESS) {
+        DEBUG ((EFI_D_ERROR, "KeyMasterSetRotAndBootState: "
+                             "SetFuse (TZ_HLOS_IMG_TAMPER_FUSE) fails!\n"));
+        return Status;
+      }
+      Status = SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE);
+      if (Status != EFI_SUCCESS) {
+        DEBUG ((EFI_D_ERROR, "KeyMasterSetRotAndBootState: "
+                             "SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE) fails!\n"));
+        return Status;
+      }
+    }
+  }
+  DEBUG ((EFI_D_VERBOSE, "KeyMasterSetRotAndBootState success\n"));
+  return Status;
+}
+
+EFI_STATUS
+SetVerifiedBootHash (CONST CHAR8 *Vbh, UINTN VbhSize)
+{
+=== TZ_HLOS fuse ids
+wt_n/QcomModulePkg/Include/Protocol/scm_sip_interface.h:3306:  TZ_HLOS_IMG_TAMPER_FUSE = 0,   /**< Used during boot to determine
+wt_n/QcomModulePkg/Include/Protocol/scm_sip_interface.h:3353:  TZ_HLOS_TAMPER_NOTIFY_FUSE = 23, /**< Used to notify TZ that HLOS
+# exit: 0

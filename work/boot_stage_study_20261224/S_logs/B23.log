@@ -1,0 +1,34 @@
+# id: B23
+# host: macpro
+# utc: 2026-12-24T20:11:29Z
+# command: cd ~/boot_stage && printf "%s\n" CONFIG_BOOTMETH_ANDROID=y CONFIG_ANDROID_AB=y CONFIG_ANDROID_BOOT_IMAGE=y CONFIG_CMD_ABOOTIMG=y CONFIG_CMD_BCB=y CONFIG_LIBAVB=y CONFIG_AVB_VERIFY=y CONFIG_CMD_AVB=y CONFIG_PARTITION_UUIDS=y CONFIG_FASTBOOT_FLASH_BLOCK=y CONFIG_FASTBOOT_FLASH_BLOCK_INTERFACE_NAME=\"scsi\" CONFIG_FASTBOOT_FLASH_BLOCK_DEVICE_ID=4 "# CONFIG_TOOLS_MKEFICAPSULE is not set" > gt6/gt6-android.config && cat gt6/gt6-android.config && rm -rf out_android && cd u-boot && cp ../gt6/gt6-android.config board/qualcomm/gt6-android.config.tmp 2>/dev/null; rm -f board/qualcomm/gt6-android.config.tmp; make -s CROSS_COMPILE=aarch64-linux-gnu- O=../out_android qcom_defconfig qcom-phone.config </dev/null >/dev/null 2>&1; ./scripts/kconfig/merge_config.sh -m -O ../out_android ../out_android/.config ../gt6/gt6-android.config >/dev/null 2>&1; make -s CROSS_COMPILE=aarch64-linux-gnu- O=../out_android olddefconfig </dev/null >/dev/null 2>&1; for o in BOOTMETH_ANDROID ANDROID_AB AVB_VERIFY LIBAVB CMD_ABOOTIMG CMD_BCB FASTBOOT_FLASH_BLOCK FASTBOOT_FLASH_MMC TOOLS_MKEFICAPSULE; do grep -E "CONFIG_$o(=| is)" ../out_android/.config; done; make CROSS_COMPILE=aarch64-linux-gnu- O=../out_android -j40 2>&1 | grep -E -i "error|warning: unused|undefined" | head -20; make CROSS_COMPILE=aarch64-linux-gnu- O=../out_android -j40 >/dev/null 2>&1; echo build_exit=$?; ls -l ../out_android/u-boot-nodtb.bin && sha256sum ../out_android/u-boot-nodtb.bin
+# ----
+CONFIG_BOOTMETH_ANDROID=y
+CONFIG_ANDROID_AB=y
+CONFIG_ANDROID_BOOT_IMAGE=y
+CONFIG_CMD_ABOOTIMG=y
+CONFIG_CMD_BCB=y
+CONFIG_LIBAVB=y
+CONFIG_AVB_VERIFY=y
+CONFIG_CMD_AVB=y
+CONFIG_PARTITION_UUIDS=y
+CONFIG_FASTBOOT_FLASH_BLOCK=y
+CONFIG_FASTBOOT_FLASH_BLOCK_INTERFACE_NAME="scsi"
+CONFIG_FASTBOOT_FLASH_BLOCK_DEVICE_ID=4
+# CONFIG_TOOLS_MKEFICAPSULE is not set
+CONFIG_BOOTMETH_ANDROID=y
+CONFIG_ANDROID_AB=y
+CONFIG_AVB_VERIFY=y
+CONFIG_LIBAVB=y
+CONFIG_CMD_ABOOTIMG=y
+CONFIG_CMD_BCB=y
+CONFIG_FASTBOOT_FLASH_BLOCK=y
+# CONFIG_FASTBOOT_FLASH_MMC is not set
+# CONFIG_TOOLS_MKEFICAPSULE is not set
+  HOSTCC  scripts/dtc/libfdt/fdt_strerror.o
+  HOSTCC  tools/libfdt/fdt_strerror.o
+  CC      lib/libfdt/fdt_strerror.o
+build_exit=0
+-rw-r--r--. 1 owner owner 1618296 Dec 24 11:12 ../out_android/u-boot-nodtb.bin
+186127c337cfaa430a0dd1234de2cf5ab44038b9e66b0d95d87ad74b9d767de9  ../out_android/u-boot-nodtb.bin
+# exit: 0

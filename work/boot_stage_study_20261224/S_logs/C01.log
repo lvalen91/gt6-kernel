@@ -1,0 +1,63 @@
+# id: C01
+# host: local
+# utc: 2026-12-24T20:02:28Z
+# command: cd /Volumes/stuff/projects/GT6-Kernel && python3 -I work/work_abl/abl_contract_check.py gt6_uboot_v2_gz /Volumes/stuff/projects/GT6-Kernel/work/boot_stage_study_20261224/S_out/gt6_uboot_v2_gz.img; python3 -I work/work_abl/abl_contract_check.py gt6_uboot_v2_raw /Volumes/stuff/projects/GT6-Kernel/work/boot_stage_study_20261224/S_out/gt6_uboot_v2_raw.img; echo; for f in /Volumes/stuff/projects/GT6-Kernel/work/boot_stage_study_20261224/S_out/gt6_uboot_v2_gz.img /Volumes/stuff/projects/GT6-Kernel/work/boot_stage_study_20261224/S_out/gt6_uboot_v2_raw.img; do printf '%s FAIL=%s\n' $(basename $f) $(python3 -I work/work_abl/abl_contract_check.py x $f 2>/dev/null | awk -F'\t' '$3=="FAIL"' | wc -l); done
+# ----
+# sha256 b28cd2884716a95674c580fb74a6921be66b9ef8518f8a9533365cf15f161c69
+gt6_uboot_v2_gz	H1_magic	PASS	ANDROID!	0x13b48
+gt6_uboot_v2_gz	H2_header_version	PASS	2	0x13b48 (v<3 path) / 0x12030
+gt6_uboot_v2_gz	H3_header_size_v2	PASS	1660	0x13b48 (recovery: v2 needs 0x67c, v1 needs 0x670)
+gt6_uboot_v2_gz	H4_page_size	PASS	4096	0x13b48 "Invalid image pagesize"
+gt6_uboot_v2_gz	H5_kernel_size_nonzero	PASS	565276	0x13b48 "Invalid image Sizes"
+gt6_uboot_v2_gz	H6_rec_dtbo_size_max_24MiB	PASS	0	0x13b48 "Recovery Dtbo Size too big"
+gt6_uboot_v2_gz	H7_image_size_from_header	INFO	623569	0x12030 (DtbOffset=(1+k+r+s+rdo pages)*page)
+gt6_uboot_v2_gz	H8_image_fits_file	PASS	623569<=626688	CALC
+gt6_uboot_v2_gz	H9_cmdline_len	INFO	0	header field 512 bytes; ABL copies header+0x40 (0x12030)
+gt6_uboot_v2_gz	H10_os_version_field	INFO	0x16000159	0x4f2c reads header+0x2c (os_version/patch level) for KeyMaster
+gt6_uboot_v2_gz	K1_kernel_format	INFO	gzip	0x12030 (0x644d5241 at +0x38; gzip via 0x149c8)
+gt6_uboot_v2_gz	K2_image_text_offset	INFO	0x0	ABL ignores; loads at KernelBaseAddr+0x80000 (0x12030)
+gt6_uboot_v2_gz	K3_ramdisk_load_addr	INFO	0x456ff000	CALC 0x12030 formula
+gt6_uboot_v2_gz	K4_dt_load_addr	INFO	0x454fe000	CALC 0x12030 formula
+gt6_uboot_v2_gz	K5_space_for_kernel_image_size	PASS	avail=0x547e000 image_size=0x0	0x12030 "DTB header can get corrupted due to runtime kernel size"
+gt6_uboot_v2_gz	K6_2MiB_aligned_load	INFO	load 0x40080000, 2MiB aligned=False	kernel-side requirement not checked by ABL
+gt6_uboot_v2_gz	D1_rec_dtbo_table	INFO	recovery_dtbo_size=0 -> buffer=header, "Dtbo hdr magic mismatch" -> legacy DTB path	0x23da8 / 0x14a40
+gt6_uboot_v2_gz	T1_dtb_count	PASS	1	0x16020 / 0x14a40
+gt6_uboot_v2_gz	T2_soc_dtb_match	PASS	idx0	0x16020 (bit 53, msm-id low 16 bits == 0x1d3)
+gt6_uboot_v2_gz	T3_soc_dtb_exact	INFO	platform_match=True subtype_match=True -> exact needs platform type 0x22 + subtype + foundry + pmic	0x16020 mask 0x35555555550000
+gt6_uboot_v2_gz	T4_base_has___symbols__	PASS	True	0x282b8 "Bad main_symbols in ufdt_overlay_do_fixups"
+gt6_uboot_v2_gz	T5_base_chosen	PASS	True	0x18608 "Could not find chosen node"
+gt6_uboot_v2_gz	T6_base_memory	PASS	True	0x18608 "Could not find memory node"
+gt6_uboot_v2_gz	T7_root_cells	PASS	(2,)/(2,)	0x18608 "Mismatch memory address cell and size cell size"
+gt6_uboot_v2_gz	T8_base_bootargs	INFO	-	0x3ac18 (ABL appends cmdline after existing bootargs, joined by a space)
+gt6_uboot_v2_gz	T9_splash_region	INFO	False	0x18608 (missing = log only)
+# sha256 0cb742b866adc0d5b4e0b52013fc7c332ca503280c095f8d30a29269bcf0bcac
+gt6_uboot_v2_raw	H1_magic	PASS	ANDROID!	0x13b48
+gt6_uboot_v2_raw	H2_header_version	PASS	2	0x13b48 (v<3 path) / 0x12030
+gt6_uboot_v2_raw	H3_header_size_v2	PASS	1660	0x13b48 (recovery: v2 needs 0x67c, v1 needs 0x670)
+gt6_uboot_v2_raw	H4_page_size	PASS	4096	0x13b48 "Invalid image pagesize"
+gt6_uboot_v2_raw	H5_kernel_size_nonzero	PASS	1551888	0x13b48 "Invalid image Sizes"
+gt6_uboot_v2_raw	H6_rec_dtbo_size_max_24MiB	PASS	0	0x13b48 "Recovery Dtbo Size too big"
+gt6_uboot_v2_raw	H7_image_size_from_header	INFO	1606609	0x12030 (DtbOffset=(1+k+r+s+rdo pages)*page)
+gt6_uboot_v2_raw	H8_image_fits_file	PASS	1606609<=1609728	CALC
+gt6_uboot_v2_raw	H9_cmdline_len	INFO	0	header field 512 bytes; ABL copies header+0x40 (0x12030)
+gt6_uboot_v2_raw	H10_os_version_field	INFO	0x16000159	0x4f2c reads header+0x2c (os_version/patch level) for KeyMaster
+gt6_uboot_v2_raw	K1_kernel_format	PASS	raw arm64 Image	0x12030 (0x644d5241 at +0x38; gzip via 0x149c8)
+gt6_uboot_v2_raw	K2_image_text_offset	INFO	0xffffffff80000000	ABL ignores; loads at KernelBaseAddr+0x80000 (0x12030)
+gt6_uboot_v2_raw	K3_ramdisk_load_addr	INFO	0x456ff000	CALC 0x12030 formula
+gt6_uboot_v2_raw	K4_dt_load_addr	INFO	0x454fe000	CALC 0x12030 formula
+gt6_uboot_v2_raw	K5_space_for_kernel_image_size	PASS	avail=0x547e000 image_size=0x2ce3e0	0x12030 "DTB header can get corrupted due to runtime kernel size"
+gt6_uboot_v2_raw	K6_2MiB_aligned_load	INFO	load 0x40080000, 2MiB aligned=False	kernel-side requirement not checked by ABL
+gt6_uboot_v2_raw	D1_rec_dtbo_table	INFO	recovery_dtbo_size=0 -> buffer=header, "Dtbo hdr magic mismatch" -> legacy DTB path	0x23da8 / 0x14a40
+gt6_uboot_v2_raw	T1_dtb_count	PASS	1	0x16020 / 0x14a40
+gt6_uboot_v2_raw	T2_soc_dtb_match	PASS	idx0	0x16020 (bit 53, msm-id low 16 bits == 0x1d3)
+gt6_uboot_v2_raw	T3_soc_dtb_exact	INFO	platform_match=True subtype_match=True -> exact needs platform type 0x22 + subtype + foundry + pmic	0x16020 mask 0x35555555550000
+gt6_uboot_v2_raw	T4_base_has___symbols__	PASS	True	0x282b8 "Bad main_symbols in ufdt_overlay_do_fixups"
+gt6_uboot_v2_raw	T5_base_chosen	PASS	True	0x18608 "Could not find chosen node"
+gt6_uboot_v2_raw	T6_base_memory	PASS	True	0x18608 "Could not find memory node"
+gt6_uboot_v2_raw	T7_root_cells	PASS	(2,)/(2,)	0x18608 "Mismatch memory address cell and size cell size"
+gt6_uboot_v2_raw	T8_base_bootargs	INFO	-	0x3ac18 (ABL appends cmdline after existing bootargs, joined by a space)
+gt6_uboot_v2_raw	T9_splash_region	INFO	False	0x18608 (missing = log only)
+
+gt6_uboot_v2_gz.img FAIL=0
+gt6_uboot_v2_raw.img FAIL=0
+# exit: 0

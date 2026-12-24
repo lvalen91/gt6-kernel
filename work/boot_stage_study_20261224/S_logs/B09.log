@@ -1,0 +1,77 @@
+# id: B09
+# host: macpro
+# utc: 2026-12-24T19:57:32Z
+# command: cd ~/boot_stage/u-boot; grep -n -E "avb_ops_alloc|blk_get_dev|mmc_|UCLASS_MMC|uclass_id|read_is_device_unlocked|read_rollback_index|write_rollback_index|tee|optee|CONFIG_OPTEE" common/avb_verify.c | head -40; grep -n -E "config AVB_VERIFY|depends|config ANDROID_AB|config BOOTMETH_ANDROID" -A6 common/Kconfig boot/Kconfig 2>/dev/null | grep -E -A6 "AVB_VERIFY|ANDROID_AB$|BOOTMETH_ANDROID$" | head -40
+# ----
+14:#include <tee.h>
+15:#include <tee/optee_ta_avb.h>
+397:	mmc = find_mmc_device(dev_num);
+403:	ret = mmc_init(mmc);
+412:		ret = mmc_switch_part(mmc, 0);
+425:	enum uclass_id uclass_id;
+436:	uclass_id = get_boot_interface(ops);
+437:	if (uclass_id == UCLASS_INVALID || dev_num < 0) {
+443:	if (uclass_id == UCLASS_MMC) {
+449:	blk = blk_get_devnum_by_uclass_id(uclass_id, dev_num);
+453:		       blk_get_uclass_name(uclass_id), dev_num);
+711:#ifdef CONFIG_OPTEE_TA_AVB
+714:	struct udevice *tee = NULL;
+716:	while (!ops_data->tee) {
+717:		const struct tee_optee_ta_uuid uuid = TA_AVB_UUID;
+718:		struct tee_open_session_arg arg;
+721:		tee = tee_find_device(tee, NULL, NULL, NULL);
+722:		if (!tee)
+726:		tee_optee_ta_uuid_to_octets(arg.uuid, &uuid);
+727:		rc = tee_open_session(tee, &arg, 0, NULL);
+731:		ops_data->tee = tee;
+739:			       ulong num_param, struct tee_param *param)
+741:	struct tee_invoke_arg arg;
+750:	if (tee_invoke_func(ops_data->tee, &arg, num_param, param))
+766:		tee_close_session(ops_data->tee, ops_data->session);
+767:		ops_data->tee = NULL;
+776: * read_rollback_index() - gets the rollback index corresponding to the
+786:static AvbIOResult read_rollback_index(AvbOps *ops,
+790:#ifndef CONFIG_OPTEE_TA_AVB
+800:	struct tee_param param[2];
+822: * write_rollback_index() - sets the rollback index corresponding to the
+832:static AvbIOResult write_rollback_index(AvbOps *ops,
+836:#ifndef CONFIG_OPTEE_TA_AVB
+842:	struct tee_param param[2];
+860: * read_is_device_unlocked() - gets whether the device is unlocked
+870:static AvbIOResult read_is_device_unlocked(AvbOps *ops, bool *out_is_unlocked)
+872:#ifndef CONFIG_OPTEE_TA_AVB
+881:	struct tee_param param = { .attr = TEE_PARAM_ATTR_TYPE_VALUE_OUTPUT };
+964:#ifdef CONFIG_OPTEE_TA_AVB
+972:	struct tee_shm *shm_name;
+common/Kconfig:887:config AVB_VERIFY
+common/Kconfig-888-	bool "Build Android Verified Boot operations"
+common/Kconfig:889:	depends on LIBAVB
+common/Kconfig:890:	depends on MMC
+common/Kconfig:891:	depends on PARTITION_UUIDS
+common/Kconfig:892:	depends on FASTBOOT
+common/Kconfig-893-	select SHA256
+--
+common/Kconfig:1091:config ANDROID_AB
+common/Kconfig-1092-	bool "Android A/B updates"
+common/Kconfig-1093-	help
+common/Kconfig-1094-	  If enabled, adds support for the new Android A/B update model. This
+common/Kconfig-1095-	  allows the bootloader to select which slot to boot from based on the
+common/Kconfig-1096-	  information provided by userspace via the Android boot_ctrl HAL. This
+common/Kconfig-1097-	  allows a bootloader to try a new version of the system but roll back
+--
+common/Kconfig:1102:	depends on ANDROID_AB
+common/Kconfig-1103-	default 0x0
+common/Kconfig-1104-	help
+common/Kconfig-1105-	  If non-zero, a backup bootloader message starting at this offset in
+common/Kconfig-1106-	  the partition will tried in the event that the primary one (starting
+common/Kconfig-1107-	  at offset 0) fails its checksum. The offset is in bytes and must be
+common/Kconfig-1108-	  multiple of the block size.
+--
+boot/Kconfig:614:config BOOTMETH_ANDROID
+boot/Kconfig-615-	bool "Bootdev support for Android"
+boot/Kconfig:616:	depends on X86 || ARM || SANDBOX
+boot/Kconfig:617:	depends on CMDLINE
+boot/Kconfig-618-	select ANDROID_BOOT_IMAGE
+boot/Kconfig-619-	select CMD_ABOOTIMG
+boot/Kconfig-620-	select CMD_BCB
+# exit: 0

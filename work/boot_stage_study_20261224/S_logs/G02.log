@@ -1,0 +1,97 @@
+# id: G02
+# host: macpro
+# utc: 2026-12-24T19:53:59Z
+# command: cd ~/aosp/aaos-26q4; for p in test/vts-testcase/kernel bootable/libbootloader test/vts system/update_engine system/core/fs_mgr hardware/interfaces/boot build/make build/soong system/extras/partition_tools bootable/recovery; do [ -d $p ] || { echo "MISSING $p"; continue; }; echo "=== $p @ $(git -C $p rev-parse --short=12 HEAD)"; git -C $p grep -n -E "by-name/(boot|init_boot|vendor_boot)|\"/dev/block/by-name/\"|kBootPartition|\"boot\"" -- ":!*.md" | grep -v -E "_test_data|testdata/" | head -40; echo "exit=${PIPESTATUS[0]}"; done
+# ----
+=== test/vts-testcase/kernel @ 1d8e9e6558bc
+gki/generic_boot_image_test.cpp:199:      boot_path = "/dev/block/by-name/init_boot" + slot_suffix;
+gki/generic_boot_image_test.cpp:213:    boot_path = "/dev/block/by-name/boot" + slot_suffix;
+exit=0
+=== bootable/libbootloader @ 757ee15b5c50
+exit=1
+=== test/vts @ d64f5c683557
+tests/firmware_test/src/com/android/tests/firmware/FirmwareBootHeaderVerification.java:145:        String currentBootPartition = "boot" + mSlotSuffix;
+exit=0
+=== system/update_engine @ 84e8caedd50d
+aosp/dynamic_partition_control_android.cc:427:  //   /dev/block/platform/soc.0/7824900.sdhci/by-name/boot_a
+aosp/dynamic_partition_control_android.cc:932:  std::string block_device_path = "/dev/block/by-name/" + block_name;
+aosp/hardware_android.cc:276:  if (partition_name == "boot") {
+aosp/hardware_android.cc:285:  if (partition_name == "boot") {
+payload_consumer/partition_update_generator_android_unittest.cc:131:      "boot", device_map_["boot_a"], device_map_["boot_b"], 4096 * 5);
+payload_consumer/partition_update_generator_android_unittest.cc:133:  CheckPartitionUpdate("boot", boot_contents, boot_partition_update.value());
+payload_consumer/partition_update_generator_android_unittest.cc:155:  CheckPartitionUpdate("boot", boot_contents, update_list[0]);
+exit=0
+MISSING system/core/fs_mgr
+=== hardware/interfaces/boot @ ad6c3f901a7d
+1.1/default/boot_control/libboot_control.cpp:131:    // We test the existence of the "boot" partition on each possible slot,
+1.1/default/boot_control/libboot_control.cpp:133:    base_path = base_path.substr(0, last_path_sep + 1) + "boot";
+exit=0
+=== build/make @ db2af4273fbe
+tools/releasetools/add_img_to_target_files.py:977:    banner("boot")
+tools/releasetools/common.py:557:    prop_partition = "bootimage" if partition == "boot" or partition == "init_boot" else partition
+tools/releasetools/common.py:1047:    ramdisk_format: If name is "boot", the format of ramdisk inside the
+tools/releasetools/common.py:1075:    if name in ("boot", "init_boot"):
+tools/releasetools/common.py:1760:  # "boot" or "recovery", without extension.
+tools/releasetools/common.py:1772:    kernel = image_name.replace("boot", "kernel")
+tools/releasetools/common.py:1939:  if partition_name != "boot":
+tools/releasetools/create_brick_ota.py:31:                      "/dev/block/by-name/boot",
+tools/releasetools/create_brick_ota.py:32:                      "/dev/block/by-name/boot_a",
+tools/releasetools/create_brick_ota.py:33:                      "/dev/block/by-name/boot_b",
+tools/releasetools/create_brick_ota.py:34:                      "/dev/block/by-name/vendor_boot",
+tools/releasetools/create_brick_ota.py:35:                      "/dev/block/by-name/vendor_boot_a",
+tools/releasetools/create_brick_ota.py:36:                      "/dev/block/by-name/vendor_boot_b",
+tools/releasetools/create_brick_ota.py:37:                      "/dev/block/by-name/init_boot_a",
+tools/releasetools/create_brick_ota.py:38:                      "/dev/block/by-name/init_boot_b",
+tools/releasetools/sign_target_files_apks.py:772:    args.extend(["--partition_name", "boot", signed_boot_image])
+tools/releasetools/test_common.py:1705:        "/dev/soc.0/by-name/boot /boot emmc defaults defaults",
+tools/releasetools/test_common.py:1714:    # echo -n "boot" | gzip -f | hd
+exit=0
+=== build/soong @ dd2b84ae9715
+apex/dexpreopt_bootjars_test.go:652:						"boot"+suffix+ext))
+filesystem/android_device_product_out.go:177:	copyBootImg(a.partitionProps.Boot_partition_name, "boot")
+filesystem/boot_otas_16k.go:114:		cmd.FlagWithArg("--partition_name ", "boot")
+filesystem/bootimg.go:128:	case "boot":
+filesystem/bootimg.go:145:		return "boot"
+filesystem/bootimg.go:209:	b.bootImageType = toBootImageType(ctx, proptools.StringDefault(b.commonProperties.Boot_image_type, "boot"))
+filesystem/bootimg.go:651:	if bootImgType != "boot" {
+filesystem/bootimg.go:737:	b.bootImageType = toBootImageType(ctx, proptools.StringDefault(b.commonProperties.Boot_image_type, "boot"))
+filesystem/ota_recovery.go:214:		bootType := proptools.StringDefault(m.commonProperties.Boot_image_type, "boot")
+filesystem/ota_recovery.go:238:		bootType := proptools.StringDefault(b.commonProperties.Boot_image_type, "boot")
+filesystem/vbmeta.go:205:	"boot",
+fsgen/boot_imgs.go:23:	avbInfo := getAvbInfo(ctx.Config(), "boot")
+fsgen/boot_imgs.go:57:				Boot_image_type:             proptools.StringPtr("boot"),
+fsgen/boot_imgs.go:58:				Partition_name:              proptools.StringPtr("boot"),
+fsgen/boot_imgs.go:105:	if dtbImg.include && dtbImg.imgType == "boot" {
+fsgen/boot_imgs.go:123:			Boot_image_type:             proptools.StringPtr("boot"),
+fsgen/boot_imgs.go:124:			Partition_name:              proptools.StringPtr("boot"),
+fsgen/boot_imgs.go:542:		imgType = "boot"
+fsgen/desktop_images.go:114:	setPartition("boot", buildingBootImage(partitionVars) || partitions.nameForType("boot") != "", &desktopPartitions.Boot)
+fsgen/filesystem_creator.go:333:			f.properties.Boot_image = ":" + generatedModuleNameForPartition(ctx.Config(), "boot")
+fsgen/filesystem_creator.go:335:			f.properties.Unsupported_partition_types = append(f.properties.Unsupported_partition_types, "boot")
+fsgen/filesystem_creator.go:725:		partitionProps.Boot_partition_name = proptools.StringPtr(generatedModuleNameForPartition(ctx.Config(), "boot"))
+fsgen/ota_recovery.go:182:		Boot_image_type: proptools.StringPtr("boot"),
+fsgen/vbmeta_partitions.go:35:	"boot",
+fsgen/vbmeta_partitions.go:197:		case "boot":
+fsgen/vbmeta_partitions.go:236:		allGeneratedPartitionTypes = append(allGeneratedPartitionTypes, "boot")
+java/bootclasspath_fragment.go:145:	// If specified then it must be one of "art" or "boot".
+java/dexpreopt_bootjars.go:92:// For example, assuming that the stem is "boot", the location is /apex/com.android.art/javalib/,
+java/dexpreopt_bootjars.go:128:// For example, assuming that the stem is "boot", the location is /system/framework, the set of
+java/dexpreopt_bootjars.go:693:				if config.name == "boot" && variant.target.Os.Class == android.Device {
+java/dexpreopt_bootjars.go:796:	dexpreoptInfix := "boot"
+java/dexpreopt_bootjars.go:813:		case "boot":
+java/dexpreopt_config.go:45:	frameworkBootImageName   = "boot"
+java/dexpreopt_config.go:47:	bootImageStem            = "boot"
+java/dexpreopt_config.go:54:	return []string{"art", "boot", "mainline"}
+java/dexpreopt_config_testing.go:228:		stem:                     "boot",
+java/dexpreopt_config_testing.go:553:		name:                     "boot",
+java/dexpreopt_config_testing.go:554:		stem:                     "boot",
+java/dexpreopt_config_testing.go:928:		stem:                     "boot",
+exit=0
+=== system/extras/partition_tools @ 7ea2595d8a2d
+exit=1
+=== bootable/recovery @ e22a98009c34
+tests/unit/install_test.cpp:93:    "/dev/block/bootdevice/by-name/boot_a",   "/dev/block/bootdevice/by-name/boot_b",
+tests/unit/install_test.cpp:108:    "/dev/block/bootdevice/by-name/userdata", "/dev/block/bootdevice/by-name/boot_a",
+tests/unit/install_test.cpp:109:    "/dev/block/bootdevice/by-name/boot_b",
+exit=0
+# exit: 0

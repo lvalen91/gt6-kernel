@@ -1,0 +1,18 @@
+# id: A16
+# host: msi
+# utc: 2026-12-24T20:07:07Z
+# command: cd ~/boot_stage/wt_n; grep -rn -E "IsSecureDevice|IsSecureBootEnabled" QcomModulePkg --include=*.c --include=*.h | head -20; f=$(grep -rln -E "^IsSecureBootEnabled|^BOOLEAN IsSecureBootEnabled" QcomModulePkg | head -1); echo "def file: $f"; [ -n "$f" ] && awk "/^IsSecureBootEnabled/,/^}/" $f; f2=$(grep -rln -E "^IsSecureDevice" QcomModulePkg | head -1); echo "def2 file: $f2"; [ -n "$f2" ] && awk "/^IsSecureDevice/,/^}/" $f2
+# ----
+QcomModulePkg/Include/Library/LinuxLoaderLib.h:175:BOOLEAN IsSecureBootEnabled (VOID);
+QcomModulePkg/Library/BootLib/DeviceInfo.c:289:    if (IsSecureBootEnabled ()) {
+QcomModulePkg/Library/BootLib/FastbootMenu.c:294:          IsSecureBootEnabled () ? "yes" : "no",
+QcomModulePkg/Library/BootLib/FastbootMenu.c:295:          IsSecureBootEnabled () ? AsciiStrLen ("yes") : AsciiStrLen ("no"));
+QcomModulePkg/Library/BootLib/LinuxLoaderLib.c:769:BOOLEAN IsSecureBootEnabled (VOID)
+QcomModulePkg/Library/FastbootLib/FastbootCmds.c:3788:  FastbootPublishVar ("secure", IsSecureBootEnabled () ? "yes" : "no");
+QcomModulePkg/Library/avb/KeymasterClient.c:310:  if (((Status = IsSecureDevice (&secure_device)) == EFI_SUCCESS) &&
+QcomModulePkg/Library/avb/VerifiedBoot.c:1570:    Status = IsSecureDevice (&SecureDevice);
+QcomModulePkg/Library/avb/libavb/avb_util.c:497:EFI_STATUS IsSecureDevice (bool *is_secure)
+QcomModulePkg/Library/avb/libavb/avb_util.h:284:EFI_STATUS IsSecureDevice (bool *is_secure);
+def file: QcomModulePkg/Include/Library/LinuxLoaderLib.h
+def2 file: 
+# exit: 1

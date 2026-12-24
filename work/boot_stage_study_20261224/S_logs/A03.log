@@ -1,0 +1,191 @@
+# id: A03
+# host: msi
+# utc: 2026-12-24T19:53:14Z
+# command: cd ~/boot_stage/abl && N=d109c3f6cadc2aadbc922ee500bbe7210e4daf2f; L=f5526d28a29c1358f9e59f9e4bd50c253a95dc67; MB=$(git merge-base $N $L); git log -1 --format="merge-base %H %ci %s" $MB; echo "commits MB..N: $(git rev-list --count $MB..$N)  in QcomModulePkg: $(git rev-list --count $MB..$N -- QcomModulePkg)"; echo "commits MB..L: $(git rev-list --count $MB..$L)  in QcomModulePkg: $(git rev-list --count $MB..$L -- QcomModulePkg)"; echo "== diff --shortstat N L whole tree"; git diff --shortstat $N $L; echo "== diff --shortstat QcomModulePkg"; git diff --shortstat $N $L -- QcomModulePkg; echo "== diff --stat QcomModulePkg (top dirs)"; git diff --dirstat=files,1 $N $L -- QcomModulePkg; echo "== diff --stat key files"; git diff --stat=200 $N $L -- QcomModulePkg/Library/BootLib QcomModulePkg/Include QcomModulePkg/Application QcomModulePkg/Library/avb | tail -150
+# ----
+merge-base b5f47dc24cba3a14a28058af7debc0a4a211c1d3 2020-09-19 09:09:13 -0700 Merge "QcomModulePkg: Write qmmi to kernel cmd line when read "ffbm-02" from misc partiton"
+commits MB..N: 63  in QcomModulePkg: 42
+commits MB..L: 17015  in QcomModulePkg: 968
+== diff --shortstat N L whole tree
+ 18235 files changed, 2880576 insertions(+), 2538446 deletions(-)
+warning: exhaustive rename detection was skipped due to too many files.
+warning: you may want to set your diff.renameLimit variable to at least 8851 and retry the command.
+== diff --shortstat QcomModulePkg
+ 2068 files changed, 1861461 insertions(+), 3458 deletions(-)
+== diff --stat QcomModulePkg (top dirs)
+   1.3% QcomModulePkg/Include/Library/
+   1.3% QcomModulePkg/Include/Protocol/
+   1.4% QcomModulePkg/Library/BootLib/
+   1.4% QcomModulePkg/Library/OpenDice/boringssl/src/crypto/asn1/
+   1.6% QcomModulePkg/Library/OpenDice/boringssl/src/crypto/cipher_extra/test/
+   1.3% QcomModulePkg/Library/OpenDice/boringssl/src/crypto/err/
+   1.1% QcomModulePkg/Library/OpenDice/boringssl/src/crypto/evp/
+   2.2% QcomModulePkg/Library/OpenDice/boringssl/src/crypto/fipsmodule/bn/
+   1.3% QcomModulePkg/Library/OpenDice/boringssl/src/crypto/fipsmodule/ec/
+   5.7% QcomModulePkg/Library/OpenDice/boringssl/src/crypto/fipsmodule/
+   4.3% QcomModulePkg/Library/OpenDice/boringssl/src/crypto/x509/test/
+   2.5% QcomModulePkg/Library/OpenDice/boringssl/src/crypto/x509/
+   1.2% QcomModulePkg/Library/OpenDice/boringssl/src/crypto/x509v3/
+  11.0% QcomModulePkg/Library/OpenDice/boringssl/src/crypto/
+   1.2% QcomModulePkg/Library/OpenDice/boringssl/src/decrepit/
+   4.0% QcomModulePkg/Library/OpenDice/boringssl/src/include/openssl/
+   2.1% QcomModulePkg/Library/OpenDice/boringssl/src/ssl/test/runner/
+   1.0% QcomModulePkg/Library/OpenDice/boringssl/src/ssl/test/
+   2.0% QcomModulePkg/Library/OpenDice/boringssl/src/ssl/
+  11.3% QcomModulePkg/Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/
+   1.3% QcomModulePkg/Library/OpenDice/boringssl/src/util/fipstools/acvp/acvptool/test/expected/
+   1.4% QcomModulePkg/Library/OpenDice/boringssl/src/util/fipstools/acvp/acvptool/test/vectors/
+   1.3% QcomModulePkg/Library/OpenDice/boringssl/src/util/fipstools/acvp/acvptool/
+   1.1% QcomModulePkg/Library/OpenDice/boringssl/src/util/fipstools/delocate/
+   3.2% QcomModulePkg/Library/OpenDice/boringssl/src/util/
+   3.3% QcomModulePkg/Library/OpenDice/boringssl/src/
+   8.9% QcomModulePkg/Library/OpenDice/boringssl/
+   1.1% QcomModulePkg/Library/OpenDice/open-dice/include/dice/
+   1.4% QcomModulePkg/Library/OpenDice/open-dice/
+   1.6% QcomModulePkg/Library/avb/libavb/
+   1.7% QcomModulePkg/Library/lz4/build/
+   1.4% QcomModulePkg/Library/lz4/contrib/
+   1.1% QcomModulePkg/Library/lz4/lib/
+   1.0% QcomModulePkg/Library/lz4/ossfuzz/
+   1.1% QcomModulePkg/Library/lz4/tests/
+   2.8% QcomModulePkg/Library/lz4/
+   2.1% QcomModulePkg/Library/
+   3.4% QcomModulePkg/
+== diff --stat key files
+ QcomModulePkg/Application/LinuxLoader/LinuxLoader.c                             |  241 ++++++++---
+ QcomModulePkg/Application/LinuxLoader/LinuxLoader.inf                           |   29 +-
+ QcomModulePkg/Application/LinuxLoader/hibernation/Hibernation.h                 |  206 ++++++++++
+ QcomModulePkg/Application/LinuxLoader/hibernation/HibernationImageLoader.c      | 2462 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ QcomModulePkg/Application/LinuxLoader/hibernation/IHibernateTzDataMgr.h         |   90 +++++
+ QcomModulePkg/Application/LinuxLoader/hibernation/Jumptokernel.s                |  257 ++++++++++++
+ QcomModulePkg/Include/Library/Board.h                                           |   59 ++-
+ QcomModulePkg/Include/Library/BootImage.h                                       |  184 ++++++++-
+ QcomModulePkg/Include/Library/BootLinux.h                                       |   95 ++++-
+ QcomModulePkg/Include/Library/BootStats.h                                       |   54 ++-
+ QcomModulePkg/Include/Library/Bootconfig.h                                      |   66 +++
+ QcomModulePkg/Include/Library/Debug.h                                           |   63 +++
+ QcomModulePkg/Include/Library/DeviceInfo.h                                      |   84 +++-
+ QcomModulePkg/Include/Library/DisplayCtrl.h                                     |   36 ++
+ QcomModulePkg/Include/Library/DrawUI.h                                          |   37 ++
+ QcomModulePkg/Include/Library/EarlyEthernet.h                                   |   60 +++
+ QcomModulePkg/{Library/avb/KeymasterClient.h => Include/Library/EarlyUsbInit.h} |   43 +-
+ QcomModulePkg/Include/Library/FdtRw.h                                           |    4 +-
+ QcomModulePkg/Include/Library/HypervisorMvCalls.h                               |   38 +-
+ QcomModulePkg/Include/Library/KeymasterClient.h                                 |  108 +++++
+ QcomModulePkg/Include/Library/LinuxLoaderLib.h                                  |   52 ++-
+ QcomModulePkg/Include/Library/LocateDeviceTree.h                                |   53 ++-
+ QcomModulePkg/Include/Library/PartialGoods.h                                    |   71 +++-
+ QcomModulePkg/Include/Library/PartitionTableUpdate.h                            |   60 +--
+ QcomModulePkg/Include/Library/QcBcc.h                                           |  119 ++++++
+ QcomModulePkg/Include/Library/Recovery.h                                        |   41 +-
+ QcomModulePkg/Include/Library/Rtic.h                                            |   39 ++
+ QcomModulePkg/Include/Library/ShutdownServices.h                                |   58 ++-
+ QcomModulePkg/Include/Library/SmciInvokeUtils.h                                 |  176 ++++++++
+ QcomModulePkg/Include/Library/ThreadStack.h                                     |    3 +
+ QcomModulePkg/Include/Library/UpdateCmdLine.h                                   |   89 +++-
+ QcomModulePkg/Include/Library/UpdateDeviceTree.h                                |   55 ++-
+ QcomModulePkg/Include/Library/VerifiedBoot.h                                    |   36 +-
+ QcomModulePkg/Include/Library/VerifiedBootMenu.h                                |   27 +-
+ QcomModulePkg/Include/Protocol/DALStdDef.h                                      |  207 ++++++++++
+ QcomModulePkg/Include/Protocol/DDRDetails.h                                     |   93 ++++-
+ QcomModulePkg/Include/Protocol/EFICardInfo.h                                    |  102 ++++-
+ QcomModulePkg/Include/Protocol/EFIChargerEx.h                                   |  243 ++++++++---
+ QcomModulePkg/Include/Protocol/EFIChipInfo.h                                    |  300 +++++++++++++-
+ QcomModulePkg/Include/Protocol/EFIChipInfoTypes.h                               |   93 ++++-
+ QcomModulePkg/Include/Protocol/EFIDDRGetConfig.h                                |  185 ++++++++-
+ QcomModulePkg/Include/Protocol/EFIDisplayPwr.h                                  |  144 +++++++
+ QcomModulePkg/Include/Protocol/EFIDisplayUtils.h                                |   20 +-
+ QcomModulePkg/Include/Protocol/EFIHSUart.h                                      |  160 ++++++++
+ QcomModulePkg/Include/Protocol/EFIListenerDef.h                                 |   25 ++
+ QcomModulePkg/Include/Protocol/EFIPlatformInfo.h                                |   44 +-
+ QcomModulePkg/Include/Protocol/EFIPlatformInfoTypes.h                           |   41 +-
+ QcomModulePkg/Include/Protocol/EFIPmicUsb.h                                     |  466 +++++++++++++++++++++
+ QcomModulePkg/Include/Protocol/EFIPmicVersion.h                                 |  118 ++++--
+ QcomModulePkg/Include/Protocol/EFIQcomCharger.h                                 |  831 ++++++++++++++++++++++++++++++++++++++
+ QcomModulePkg/Include/Protocol/EFIRamPartition.h                                |   47 ++-
+ QcomModulePkg/Include/Protocol/EFIRmVm.h                                        |  270 +++++++++++++
+ QcomModulePkg/Include/Protocol/EFISPSS.h                                        |   86 ++++
+ QcomModulePkg/Include/Protocol/EFIScm.h                                         |   90 ++++-
+ QcomModulePkg/Include/Protocol/EFISecRSA.h                                      |    5 +
+ QcomModulePkg/Include/Protocol/EFISoftSkuInfo.h                                 |  166 ++++++++
+ QcomModulePkg/Include/Protocol/EFIULog.h                                        | 1221 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ QcomModulePkg/Include/Protocol/EFIUsbfnIo.h                                     |   46 ++-
+ QcomModulePkg/Include/Protocol/EFIVerifiedBoot.h                                |   54 ++-
+ QcomModulePkg/Include/Protocol/ULog_common.h                                    |  317 +++++++++++++++
+ QcomModulePkg/Include/Protocol/scm_sip_interface.h                              |   31 ++
+ QcomModulePkg/Library/BootLib/Board.c                                           |  292 ++++++++++++--
+ QcomModulePkg/Library/BootLib/BootLib.inf                                       |   32 +-
+ QcomModulePkg/Library/BootLib/BootLinux.c                                       | 1562 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-----
+ QcomModulePkg/Library/BootLib/BootStats.c                                       |  101 +++--
+ QcomModulePkg/Library/BootLib/Bootconfig.c                                      |  199 +++++++++
+ QcomModulePkg/Library/BootLib/Decompress.c                                      |   40 +-
+ QcomModulePkg/Library/BootLib/DeviceInfo.c                                      |  441 +++++++++++++++++++-
+ QcomModulePkg/Library/BootLib/DisplayCtrl.c                                     |  209 ++++++++++
+ QcomModulePkg/Library/BootLib/DrawUI.c                                          |   37 ++
+ QcomModulePkg/Library/BootLib/EarlyEthernet.c                                   |  266 ++++++++++++
+ QcomModulePkg/Library/BootLib/EarlyUsbInit.c                                    |  303 ++++++++++++++
+ QcomModulePkg/Library/BootLib/FastbootMenu.c                                    |  170 ++++++--
+ QcomModulePkg/Library/BootLib/FdtRw.c                                           |  162 +++++++-
+ QcomModulePkg/Library/BootLib/HypervisorMvCalls.c                               |  101 ++++-
+ QcomModulePkg/Library/BootLib/KeyPad.c                                          |   37 ++
+ QcomModulePkg/Library/BootLib/LECmdLine.c                                       |  139 ++-----
+ QcomModulePkg/Library/BootLib/LinuxLoaderLib.c                                  |  280 ++++++++-----
+ QcomModulePkg/Library/BootLib/LocateDeviceTree.c                                |  464 ++++++++++++++++++++-
+ QcomModulePkg/Library/BootLib/MenuKeysDetection.c                               |   44 ++
+ QcomModulePkg/Library/BootLib/PartialGoods.c                                    | 1350 +++++++++++++++++++++++++++++++++++++++++++++++--------------
+ QcomModulePkg/Library/BootLib/PartitionTableUpdate.c                            |  828 +++++++++++++++++++++++++++++++------
+ QcomModulePkg/Library/BootLib/Recovery.c                                        |  232 ++++++++++-
+ QcomModulePkg/Library/BootLib/Rtic.c                                            |   37 +-
+ QcomModulePkg/Library/BootLib/ShutdownServices.c                                |   86 +++-
+ QcomModulePkg/Library/BootLib/ThreadStack.c                                     |  114 ++++++
+ QcomModulePkg/Library/BootLib/UnlockMenu.c                                      |  169 +++++++-
+ QcomModulePkg/Library/BootLib/UpdateCmdLine.c                                   | 1898 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++------
+ QcomModulePkg/Library/BootLib/UpdateDeviceTree.c                                | 1095 +++++++++++++++++++++++++++++++++++++++++++++----
+ QcomModulePkg/Library/BootLib/VerifiedBootMenu.c                                |   58 ++-
+ QcomModulePkg/Library/avb/AllowedVbmetaSysPublicKeys.h                          |   27 ++
+ QcomModulePkg/Library/avb/AvbLib.inf                                            |   20 +-
+ QcomModulePkg/Library/avb/AvbPopulateBccParams.c                                |  188 +++++++++
+ QcomModulePkg/Library/avb/AvbPopulateBccParams.h                                |   20 +
+ QcomModulePkg/Library/avb/CUpdateRollbackVersion.h                              |   16 +
+ QcomModulePkg/Library/avb/Hash2Client.c                                         |   10 +-
+ QcomModulePkg/Library/avb/IUpdateRollbackVersion.h                              |   55 +++
+ QcomModulePkg/Library/avb/KeymasterClient.c                                     |  606 +++++++++++++++++++++++++---
+ QcomModulePkg/Library/avb/VerifiedBoot.c                                        | 1323 ++++++++++++++++++++++++++++++++++++++++++++++++------------
+ QcomModulePkg/Library/avb/keys/GSIVbmetaSysPublicKeys.h                         |   97 +++++
+ QcomModulePkg/Library/avb/keys/OEMVbmetaSysPublicKey.h                          |   56 +++
+ QcomModulePkg/Library/avb/libavb/avb_chain_partition_descriptor.c               |    1 +
+ QcomModulePkg/Library/avb/libavb/avb_chain_partition_descriptor.h               |   17 +-
+ QcomModulePkg/Library/avb/libavb/avb_cmdline.c                                  |  582 +++++++++++++++++++++++++++
+ QcomModulePkg/Library/avb/libavb/avb_cmdline.h                                  |   94 +++++
+ QcomModulePkg/Library/avb/libavb/avb_crc32.c                                    |  151 +++----
+ QcomModulePkg/Library/avb/libavb/avb_crypto.c                                   |    3 +-
+ QcomModulePkg/Library/avb/libavb/avb_crypto.h                                   |    9 +
+ QcomModulePkg/Library/avb/libavb/avb_descriptor.c                               |   59 ++-
+ QcomModulePkg/Library/avb/libavb/avb_hash_descriptor.c                          |    1 +
+ QcomModulePkg/Library/avb/libavb/avb_hash_descriptor.h                          |   17 +-
+ QcomModulePkg/Library/avb/libavb/avb_hashtree_descriptor.c                      |    1 +
+ QcomModulePkg/Library/avb/libavb/avb_hashtree_descriptor.h                      |   20 +-
+ QcomModulePkg/Library/avb/libavb/avb_load_verify_parallel.c                     |  545 +++++++++++++++++++++++++
+ QcomModulePkg/Library/avb/libavb/avb_load_verify_parallel.h                     |   46 +++
+ QcomModulePkg/Library/avb/libavb/avb_ops.c                                      |  195 +++++++--
+ QcomModulePkg/Library/avb/libavb/avb_ops.h                                      |  138 ++++++-
+ QcomModulePkg/Library/avb/libavb/avb_property_descriptor.h                      |    8 +-
+ QcomModulePkg/Library/avb/libavb/avb_rsa.c                                      |   30 +-
+ QcomModulePkg/Library/avb/libavb/avb_sha.h                                      |   52 ++-
+ QcomModulePkg/Library/avb/libavb/avb_slot_verify.c                              | 2397 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++---------------------------------------------
+ QcomModulePkg/Library/avb/libavb/avb_slot_verify.h                              |  118 +++++-
+ QcomModulePkg/Library/avb/libavb/avb_sysdeps.c                                  |   92 ++++-
+ QcomModulePkg/Library/avb/libavb/avb_sysdeps.h                                  |   18 +-
+ QcomModulePkg/Library/avb/libavb/avb_sysdeps_posix.c                            |   38 ++
+ QcomModulePkg/Library/avb/libavb/avb_util.c                                     |  222 +++++++++-
+ QcomModulePkg/Library/avb/libavb/avb_util.h                                     |  345 ++++++++++------
+ QcomModulePkg/Library/avb/libavb/avb_vbmeta_image.c                             |   12 +-
+ QcomModulePkg/Library/avb/libavb/avb_vbmeta_image.h                             |    8 +-
+ QcomModulePkg/Library/avb/libavb/avb_version.h                                  |    6 +-
+ QcomModulePkg/Library/avb/libavb/boringssl/avb_crypto_ops_impl.h                |   50 +++
+ QcomModulePkg/Library/avb/libavb/boringssl/sha.c                                |   61 +++
+ QcomModulePkg/Library/avb/libavb/sha/avb_crypto_ops_impl.h                      |   71 ++++
+ QcomModulePkg/Library/avb/libavb/sha/sha256_impl.c                              |  407 +++++++++++++++++++
+ QcomModulePkg/Library/avb/libavb/sha/sha512_impl.c                              |  393 ++++++++++++++++++
+ 135 files changed, 26696 insertions(+), 3175 deletions(-)
+# exit: 0

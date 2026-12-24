@@ -1,0 +1,61 @@
+# id: B20
+# host: macpro
+# utc: 2026-12-24T20:07:45Z
+# command: cd ~/boot_stage/u-boot; sed -n 1,80p doc/board/qualcomm/signing.rst; echo "=== mkmbn table"; grep -n -E "MbnData\(|qcom,(sm6125|sm6115|qcm6125|trinket)" tools/qcom/mkmbn/*.py | head -30; echo "=== SCM / smccc in qcom code"; grep -rn -l -E "qcom_scm|arm_smccc_smc|QCOM_SCM" arch/arm/mach-snapdragon drivers/firmware drivers/soc/qcom drivers/misc 2>/dev/null | head; grep -rn -E "ARM_SMCCC_OWNER_SIP|0x0200|qcom_scm_call" arch/arm/mach-snapdragon/*.c drivers/soc/qcom/*.c 2>/dev/null | head
+# ----
+.. SPDX-License-Identifier: GPL-2.0+
+.. sectionauthor:: Casey Connolly <casey.connolly@linaro.org>
+
+Qualcomm Image Signing
+======================
+
+On some boards like the RB3 Gen 2 where U-Boot runs as the first stage bootloader,
+it must be in a Qualcomm specific signed ELF format called ``mbn``.
+
+For most boards this is handled automatically with the ``mkmbn`` tool in the U-Boot
+build system. If you're bringing up a new platform which will run U-Boot as the first
+stage bootloader, you may need to add your board and platform compatible string and
+the load address used by your board to the ``boards`` table in ``tools/qcom/mkmbn/mkmbn.py``.
+
+For example:
+
+.. code-block:: python
+
+	boards: dict[bytes, int] = {
+		# Exact matches for boards, these are preferred
+		# Don't forget the null terminator!
+		b"qcom,qcs6490-rb3gen2\0": MbnData(0x9FC00000, 6, SwId.aboot),
+	...
+	}
+
+
+When you run make to build the ``u-boot.mbn`` target, ``mkmbn`` will inspect the DTB in your
+U-Boot image and try to match the compatible to the table, then it will build an ELF image and
+hash/sign it per the MBN spec.
+
+The mkmbn tool requires the python ``cryptography`` module, this can be installed in a virtualenv
+using pip, or from your distros package repositories.
+=== mkmbn table
+tools/qcom/mkmbn/mkmbn.py:75:    b"qcom,qcs6490-rb3gen2\0": MbnData(0x9FC00000, 6, SwId.uefi),
+tools/qcom/mkmbn/mkmbn.py:76:    b"qcom,qcs9100-ride-r3\0": MbnData(0xAF000000, 6, SwId.uefi),  # Dragonwing IQ9
+tools/qcom/mkmbn/mkmbn.py:77:    b"qcom,qcs8300-ride\0": MbnData(0xAF000000, 6, SwId.uefi),  # Dragonwing IQ8
+tools/qcom/mkmbn/mkmbn.py:78:    b"qcom,qcs615-ride\0": MbnData(0x9FC00000, 6, SwId.uefi),  # Dragonwing IQ6
+tools/qcom/mkmbn/mkmbn.py:81:    b"qcom,qcm6490\0": MbnData(0x9FC00000, 6, SwId.uefi),  # rb3gen2, rubikpi3
+tools/qcom/mkmbn/mkmbn.py:82:    b"qcom,qcs9100\0": MbnData(0xAF000000, 6, SwId.uefi),  # Dragonwing IQ9
+tools/qcom/mkmbn/mkmbn.py:83:    b"qcom,qcs8300\0": MbnData(0xAF000000, 6, SwId.uefi),  # Dragonwing IQ8
+tools/qcom/mkmbn/mkmbn.py:84:    b"qcom,qcs8550\0": MbnData(0xA7000000, 7, SwId.uefi),  # C8550
+tools/qcom/mkmbn/mkmbn.py:85:    b"qcom,sm8550\0": MbnData(0xA7000000, 7, SwId.uefi),  # C8550
+tools/qcom/mkmbn/mkmbn.py:86:    b"qcom,sm8650\0": MbnData(0xA7000000, 7, SwId.uefi),  # SM8650
+tools/qcom/mkmbn/mkmbn.py:87:    b"qcom,qcs615\0": MbnData(0x9FC00000, 6, SwId.uefi),  # Dragonwing IQ6
+tools/qcom/mkmbn/mkmbn.py:88:    b"qcom,ipq5424\0": MbnData(0x8a380000, 6, SwId.aboot),
+tools/qcom/mkmbn/mkmbn.py:89:    b"qcom,ipq9574\0": MbnData(0x4A240000, 6, SwId.aboot),
+tools/qcom/mkmbn/mkmbn.py:93:    b"qcom,apq8016\0": MbnData(0x8f600000, 3, SwId.aboot),
+tools/qcom/mkmbn/mkmbn.py:94:    b"qcom,msm8916\0": MbnData(0x8f600000, 3, SwId.aboot),
+=== SCM / smccc in qcom code
+arch/arm/mach-snapdragon/board.c
+arch/arm/mach-snapdragon/include/mach/sdm845_spl_boot0.h
+drivers/firmware/psci.c
+drivers/firmware/scmi/smccc_agent.c
+drivers/misc/imx8/fuse.c
+drivers/misc/k3_fuse.c
+# exit: 0

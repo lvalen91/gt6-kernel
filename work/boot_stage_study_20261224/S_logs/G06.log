@@ -1,0 +1,38 @@
+# id: G06
+# host: macpro
+# utc: 2026-12-24T19:55:46Z
+# command: cd ~/aosp/aaos-26q4; f=bootable/recovery/bootloader_message/include/bootloader_message/bootloader_message.h; grep -n -E "OFFSET_IN_MISC|struct bootloader_message|struct bootloader_message_ab|struct bootloader_control|struct misc_virtual_ab_message|char slot_suffix|char command|MISC_VIRTUAL_AB_MAGIC|BOOT_CTRL_MAGIC" $f; echo "=== misc device lookup"; grep -n -E "get_misc_blk_device|\"/misc\"|fstab" bootable/recovery/bootloader_message/bootloader_message.cpp | head -15; echo "=== boot aidl default"; ls hardware/interfaces/boot/aidl/default 2>&1; grep -rn -E "libboot_control|BootControl\(" hardware/interfaces/boot/aidl/default/*.cpp | head -5; echo "=== snapshot merge status users"; grep -rn "SetSnapshotMergeStatus\|merge_status" hardware/interfaces/boot/1.1/default/boot_control/libboot_control.cpp | head -8
+# ----
+77:// Read the wipe package from BCB (from offset WIPE_PACKAGE_OFFSET_IN_MISC).
+80:// Write the wipe package into BCB (to offset WIPE_PACKAGE_OFFSET_IN_MISC).
+=== misc device lookup
+34:#include <fstab/fstab.h>
+50:std::string get_misc_blk_device(std::string* err) {
+54:  Fstab fstab;
+55:  if (!ReadDefaultFstab(&fstab)) {
+56:    *err = "failed to read default fstab";
+59:  for (const auto& entry : fstab) {
+60:    if (entry.mount_point == "/misc") {
+143:  std::string misc_blk_device = get_misc_blk_device(err);
+156:  std::string misc_blk_device = get_misc_blk_device(err);
+170:  std::string misc_blk_device = get_misc_blk_device(err);
+244:  std::string misc_blk_device = get_misc_blk_device(err);
+254:  std::string misc_blk_device = get_misc_blk_device(err);
+281:  auto misc_blk_device = get_misc_blk_device(err);
+294:  auto misc_blk_device = get_misc_blk_device(err);
+=== boot aidl default
+Android.bp
+android.hardware.boot-service.default.rc
+android.hardware.boot-service.default_recovery.rc
+android.hardware.boot-service.default.xml
+apex_file_contexts
+apex_manifest.json
+BootControl.cpp
+BootControl.h
+main.cpp
+hardware/interfaces/boot/aidl/default/BootControl.cpp:27:BootControl::BootControl() {
+=== snapshot merge status users
+360:bool BootControl::SetSnapshotMergeStatus(MergeStatus status) {
+413:  message.merge_status = static_cast<uint8_t>(status);
+435:  *status = static_cast<MergeStatus>(message.merge_status);
+# exit: 0

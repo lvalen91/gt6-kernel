@@ -1,0 +1,40 @@
+# id: G04
+# host: macpro
+# utc: 2026-12-24T19:54:25Z
+# command: cd ~/aosp/aaos-26q4/test/vts-testcase/kernel; ls gki; git grep -n -i -E "boot(_a|\" *\+|_partition|Partition|img)" -- gki | head -40; echo "exit=${PIPESTATUS[0]}"; echo "=== grep slot_suffix block paths in whole vts-testcase/kernel"; git grep -n -E "by-name" | head -30; echo exit=$?
+# ----
+Android.bp
+cpio.cpp
+cpio.h
+eol_enforcement_test.cpp
+eol_enforcement_test.xml
+generic_boot_image_test.cpp
+lz4_legacy.cpp
+lz4_legacy.h
+ramdisk_utils.cpp
+ramdisk_utils.h
+vts_dlkm_partition_test.cpp
+gki/Android.bp:122:        "bootimg_headers",
+gki/Android.bp:147:        "bootimg_headers",
+gki/generic_boot_image_test.cpp:199:      boot_path = "/dev/block/by-name/init_boot" + slot_suffix;
+gki/generic_boot_image_test.cpp:213:    boot_path = "/dev/block/by-name/boot" + slot_suffix;
+gki/ramdisk_utils.cpp:27:#include <bootimg.h>
+gki/ramdisk_utils.cpp:45:  android::base::unique_fd bootimg(
+gki/ramdisk_utils.cpp:47:  if (!bootimg.ok()) return ErrnoError() << "open(" << boot_path << ")";
+gki/ramdisk_utils.cpp:49:  if (!ReadFullyAtOffset(bootimg.get(), &hdr, sizeof(hdr), 0))
+gki/ramdisk_utils.cpp:58:                   << " contains a valid bootimg header but no ramdisk";
+gki/ramdisk_utils.cpp:61:  // See bootimg.h
+gki/ramdisk_utils.cpp:66:  if (!ReadFullyAtOffset(bootimg.get(), ramdisk_content.data(),
+gki/ramdisk_utils.cpp:81:  android::base::unique_fd bootimg(
+gki/ramdisk_utils.cpp:83:  if (!bootimg.ok()) return ErrnoError() << "open(" << vendor_boot_path << ")";
+gki/ramdisk_utils.cpp:85:  if (!ReadFullyAtOffset(bootimg.get(), &hdr, sizeof(hdr), 0))
+gki/ramdisk_utils.cpp:94:  // See bootimg.h
+gki/ramdisk_utils.cpp:108:    if (!ReadFullyAtOffset(bootimg.get(), ramdisk_content.data(),
+gki/ramdisk_utils.cpp:122:    if (!ReadFullyAtOffset(bootimg.get(), &hdr_4, sizeof(hdr_4), 0))
+gki/ramdisk_utils.cpp:133:      if (!ReadFullyAtOffset(bootimg.get(), &entry, sizeof(entry),
+exit=0
+=== grep slot_suffix block paths in whole vts-testcase/kernel
+gki/generic_boot_image_test.cpp:199:      boot_path = "/dev/block/by-name/init_boot" + slot_suffix;
+gki/generic_boot_image_test.cpp:213:    boot_path = "/dev/block/by-name/boot" + slot_suffix;
+exit=0
+# exit: 0

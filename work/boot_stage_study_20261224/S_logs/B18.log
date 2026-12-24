@@ -1,0 +1,36 @@
+# id: B18
+# host: macpro
+# utc: 2026-12-24T20:01:35Z
+# command: cd ~/boot_stage/gt6 && cp ../out_phone/u-boot-nodtb.bin . && gzip -9 -n -k -f u-boot-nodtb.bin && mkbootimg --help 2>&1 | head -3; mkbootimg --pagesize 4096 --header_version 2 --kernel_offset 0x00008000 --kernel u-boot-nodtb.bin.gz --dtb_offset 0x01f00000 --dtb sm6125-aucar-gt6.dtb --os_version 16.0.0 --os_patch_level 2026-12 --output gt6_uboot_v2.img; echo mkbootimg_exit=$?; ls -l gt6_uboot_v2.img; sha256sum u-boot-nodtb.bin u-boot-nodtb.bin.gz sm6125-aucar-gt6.dtb gt6_uboot_v2.img; unpack_bootimg --boot_img gt6_uboot_v2.img --out unpack 2>&1 | head -30 || true; which unpack_bootimg
+# ----
+usage: mkbootimg [-h] [--kernel KERNEL] [--ramdisk RAMDISK] [--second SECOND]
+                 [--dtb DTB] [--recovery_dtbo RECOVERY_DTBO |
+                 --recovery_acpio RECOVERY_ACPIO] [--cmdline CMDLINE]
+mkbootimg_exit=0
+-rw-r--r--. 1 owner owner 626688 Dec 24 11:01 gt6_uboot_v2.img
+19ed4b8989434157bed9d662ef509f609158602deadfd63abd1ef08792649062  u-boot-nodtb.bin
+e162ec5ec3ebf317454e5894aea3abd1d390bd943b6934ed345757ef2d7e4136  u-boot-nodtb.bin.gz
+2d5f0cf8ff3d15b9f5fe7682d368e6ba8d10c8cba1e4dd37bb0ba1740cf6fbd1  sm6125-aucar-gt6.dtb
+94e05939836ddd771faeff633de0941c43341f6f363bf4c75542a86ff03160cd  gt6_uboot_v2.img
+boot magic: ANDROID!
+kernel_size: 565276
+kernel load address: 0x10008000
+ramdisk size: 0
+ramdisk load address: 0x00000000
+second bootloader size: 0
+second bootloader load address: 0x00000000
+kernel tags load address: 0x10000100
+page size: 4096
+os version: 16.0.0
+os patch level: 2026-12
+boot image header version: 2
+product name: 
+command line args: 
+additional command line args: 
+recovery dtbo size: 0
+recovery dtbo offset: 0x0000000000000000
+boot header size: 1660
+dtb size: 50129
+dtb address: 0x0000000011f00000
+/usr/bin/unpack_bootimg
+# exit: 0

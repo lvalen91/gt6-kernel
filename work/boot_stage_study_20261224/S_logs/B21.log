@@ -1,0 +1,36 @@
+# id: B21
+# host: macpro
+# utc: 2026-12-24T20:08:03Z
+# command: cd ~/boot_stage/u-boot; ls configs | grep -i efi; grep -n -B2 -A8 "config EFI_APP$" lib/efi/Kconfig 2>/dev/null | head -20; grep -rn "depends on.*ARM64\|ARM64" lib/efi/Kconfig 2>/dev/null | head; grep -n -E "SwId|class SwId" -A12 tools/qcom/mkmbn/mkmbn.py | sed -n 1,25p
+# ----
+efi-x86_app32_defconfig
+efi-x86_app64_defconfig
+efi-x86_payload32_defconfig
+efi-x86_payload64_defconfig
+k3_efi_capsule.config
+31:class SwId(Enum):
+32-    sbl1 = 0x00
+33-    mba = 0x01
+34-    modem = 0x02
+35-    prog = 0x03
+36-    adsp = 0x04
+37-    devcfg = 0x05
+38-    tz = 0x07
+39-    aboot = 0x09
+40-    uefi = 0x09
+41-    rpm = 0x0A
+42-    tz_app = 0x0C
+43-    wcnss = 0x0D
+--
+59:    def __init__(self, loadaddr: int, version: int, sw_id: SwId = SwId.aboot):
+60-        self.loadaddr = loadaddr
+61-        self.version = version
+62-        self.sw_id = sw_id
+63-
+64-
+65-"""
+66-This dictionary is used to map a board or platform to the appropriate load address and
+67-other MBN metadata. When adding support for a new platform to U-Boot, the appropriate
+68-data should be filled out here. The load address can typically be determined by looking
+69-at the uefi.elf or xbl.elf for the platform. For the uefi.elf it is the load address, and
+# exit: 0

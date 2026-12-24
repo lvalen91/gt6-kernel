@@ -1,0 +1,65 @@
+# id: B11
+# host: macpro
+# utc: 2026-12-24T19:58:05Z
+# command: cd ~/boot_stage/u-boot; echo "=== init_boot users"; git grep -n -i "init_boot" -- boot cmd include | head -20; echo "=== MAINTAINERS snapdragon"; awk "/^ARM SNAPDRAGON/,/^$/" MAINTAINERS; echo "=== commits per year, qcom paths"; for y in 2022 2023 2024 2025 2026; do n=$(git rev-list --count --no-merges --since=$y-01-01 --until=$y-12-31 main -- arch/arm/mach-snapdragon drivers/clk/qcom drivers/pinctrl/qcom drivers/ufs/ufs-qcom.c drivers/phy/qcom board/qualcomm doc/board/qualcomm configs/qcom_defconfig); a=$(git rev-list --count --no-merges --since=$y-01-01 --until=$y-12-31 main -- boot/bootmeth_android.c boot/image-android.c cmd/abootimg.c boot/android_ab.c common/avb_verify.c drivers/fastboot cmd/bcb.c); echo "$y qcom=$n android=$a"; done; echo "=== top qcom authors 2026"; git shortlog -s -n --no-merges --since=2026-01-01 main -- arch/arm/mach-snapdragon drivers/clk/qcom drivers/pinctrl/qcom board/qualcomm | head -8 | sed -E "s/<[^>]*>//"; echo "=== sm6125 commits"; git log --format="%h %ad %s" --date=short main -- drivers/clk/qcom/clock-sm6125.c drivers/pinctrl/qcom/pinctrl-sm6125.c
+# ----
+=== init_boot users
+boot/image-board.c:411:				ulong init_boot_img = get_ainit_bootimg_addr();
+boot/image-board.c:415:				if (init_boot_img == -1)
+boot/image-board.c:418:					ramdisk_img = map_sysmem(init_boot_img, 0);
+cmd/abootimg.c:18:static ulong _ainit_bootimg_addr = -1;
+cmd/abootimg.c:31:ulong get_ainit_bootimg_addr(void)
+cmd/abootimg.c:33:	return _ainit_bootimg_addr;
+cmd/abootimg.c:215:			printf("Error: Wrong init_boot image address\n");
+cmd/abootimg.c:219:		_ainit_bootimg_addr = img_addr;
+cmd/abootimg.c:322:	"addr <boot_img_addr> [<vendor_boot_img_addr> [<init_boot_img_addr>]]\n"
+include/configs/khadas-vim3_android.h:31:	"name=init_boot_a,size=8M,uuid=${uuid_gpt_init_boot_a};" \
+include/configs/khadas-vim3_android.h:32:	"name=init_boot_b,size=8M,uuid=${uuid_gpt_init_boot_b};" \
+include/configs/khadas-vim3_android.h:58:	"init_boot_comp_addr_r=0x41000000\0"                          \
+include/configs/khadas-vim3l_android.h:31:	"name=init_boot_a,size=8M,uuid=${uuid_gpt_init_boot_a};" \
+include/configs/khadas-vim3l_android.h:32:	"name=init_boot_b,size=8M,uuid=${uuid_gpt_init_boot_b};" \
+include/configs/khadas-vim3l_android.h:58:	"init_boot_comp_addr_r=0x41000000\0"                          \
+include/env/ti/android.env:11:partitions+=name=init_boot_a,size=8M,uuid=${uuid_gpt_init_boot_a};
+include/env/ti/android.env:12:partitions+=name=init_boot_b,size=8M,uuid=${uuid_gpt_init_boot_b};
+include/image.h:2250: * get_ainit_bootimg_addr() - Get Android init boot image address
+include/image.h:2254:ulong get_ainit_bootimg_addr(void);
+=== MAINTAINERS snapdragon
+ARM SNAPDRAGON
+M:	Casey Connolly <casey.connolly@linaro.org>
+M:	Neil Armstrong <neil.armstrong@linaro.org>
+R:	Sumit Garg <sumit.garg@kernel.org>
+L:	u-boot-qcom@groups.io
+S:	Maintained
+T:	git https://git.u-boot-project.org/u-boot/custodians/u-boot-snapdragon.git
+F:	configs/qcm6490_defconfig
+F:	drivers/gpio/msm_gpio.c
+F:	drivers/mmc/msm_sdhci.c
+F:	drivers/phy/qcom/
+F:	drivers/serial/serial_msm.c
+F:	drivers/serial/serial_msm_geni.c
+F:	drivers/spmi/spmi-msm.c
+F:	drivers/usb/host/ehci-msm.c
+N:	qcom
+N:	snapdragon
+N:	qualcomm
+
+=== commits per year, qcom paths
+2022 qcom=17 android=11
+2023 qcom=16 android=35
+2024 qcom=144 android=48
+2025 qcom=149 android=25
+2026 qcom=123 android=32
+=== top qcom authors 2026
+    21	Balaji Selvanathan
+    10	Casey Connolly
+     8	Aswin Murugan
+     8	Michael Srba
+     5	Alexey Minnekhanov
+     5	Luca Weiss
+     4	Biswapriyo Nath
+     3	Petr Hodina
+=== sm6125 commits
+786c189a8a6 2026-07-15 clk/qcom: Add newly added GDSC flags to all qcom clk drivers
+60bc1eb8c2f 2026-02-04 drivers: pinctrl: Add Qualcomm SM6125 TLMM driver
+140f248556f 2026-02-04 clk/qcom: Add SM6125 clock driver
+# exit: 0

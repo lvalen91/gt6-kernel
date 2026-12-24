@@ -1,0 +1,206 @@
+=== QcomModulePkg/Library/BootLib/PartitionTableUpdate.c:1745-1765
+  1745	BOOLEAN
+  1746	LoadAndValidateDtboImg (BootInfo *Info,
+  1747	                         BootParamlist *BootParamlistPtr)
+  1748	{
+  1749	  UINT64 DtboImgSize = 0;
+  1750	  EFI_STATUS Status = EFI_SUCCESS;
+  1751	  struct DtboTableHdr *DtboTableHdr = NULL;
+  1752	
+  1753	  if ((!Info->MultiSlotBoot ||
+  1754	      IsDynamicPartitionSupport ()) &&
+  1755	      Info->BootIntoRecovery &&
+  1756	      Info->HeaderVersion > BOOT_HEADER_VERSION_ZERO &&
+  1757	      Info->HeaderVersion < BOOT_HEADER_VERSION_THREE) {
+  1758	    Status = GetRecoveryDtboInfo (Info, BootParamlistPtr, &DtboImgSize);
+  1759	  } else {
+  1760	    Status = GetImage (Info, &BootParamlistPtr->DtboImgBuffer,
+  1761	                       (UINTN *)&DtboImgSize, "dtbo");
+  1762	  }
+  1763	
+  1764	  if (Status != EFI_SUCCESS) {
+  1765	    DEBUG ((EFI_D_ERROR, "BootLinux: failed to get dtbo image\n"));
+=== QcomModulePkg/Library/BootLib/UpdateCmdLine.c:310-325
+   310	  *SysPath = AllocateZeroPool (sizeof (CHAR8) * MAX_PATH_SIZE);
+   311	  if (!*SysPath) {
+   312	    DEBUG ((EFI_D_ERROR, "Failed to allocated memory for System path query\n"));
+   313	    return 0;
+   314	  }
+   315	
+   316	  if (IsLEVariant () &&
+   317	      Info->BootIntoRecovery) {
+   318	    StrnCpyS (PartitionName, MAX_GPT_NAME_SIZE, (CONST CHAR16 *)L"recoveryfs",
+   319	            StrLen ((CONST CHAR16 *)L"recoveryfs"));
+   320	  } else {
+   321	    StrnCpyS (PartitionName, MAX_GPT_NAME_SIZE, (CONST CHAR16 *)L"system",
+   322	            StrLen ((CONST CHAR16 *)L"system"));
+   323	  }
+   324	
+   325	  /* Append slot info for A/B Variant */
+=== QcomModulePkg/Library/BootLib/BootLinux.c:875-885
+   875	    }
+   876	  }
+   877	
+   878	  PartitionName = Info->Pname;
+   879	  Recovery = Info->BootIntoRecovery;
+   880	  AlarmBoot = Info->BootReasonAlarm;
+   881	
+   882	  if (!StrnCmp (PartitionName, (CONST CHAR16 *)L"boot",
+   883	                StrLen ((CONST CHAR16 *)L"boot"))) {
+   884	    Status = GetFfbmCommand (FfbmStr, FFBM_MODE_BUF_SIZE);
+   885	    if (Status != EFI_SUCCESS) {
+=== QcomModulePkg/Library/BootLib/BootLinux.c:1236-1246
+  1236	    }
+  1237	  }
+  1238	
+  1239	  if (BootIntoRecovery &&
+  1240	      HeaderVersion > BOOT_HEADER_VERSION_ZERO &&
+  1241	      HeaderVersion < BOOT_HEADER_VERSION_THREE) {
+  1242	
+  1243	    struct boot_img_hdr_v1 *Hdr1 =
+  1244	      (struct boot_img_hdr_v1 *) (ImageHdrBuffer + sizeof (boot_img_hdr));
+  1245	    UINT32 RecoveryDtboActual = 0;
+  1246	
+=== QcomModulePkg/Library/avb/VerifiedBoot.c:1184-1194
+  1184	  RequestedPartition = RequestedPartitionAll;
+  1185	
+  1186	  if ( ( (!Info->MultiSlotBoot) ||
+  1187	           IsDynamicPartitionSupport ()) &&
+  1188	           (Info->BootIntoRecovery &&
+  1189	           !IsBuildUseRecoveryAsBoot ())) {
+  1190	    if (!Info->MultiSlotBoot)
+  1191	              VerifyFlags = VerifyFlags | AVB_SLOT_VERIFY_FLAGS_NO_VBMETA_PARTITION;
+  1192	    AddRequestedPartition (RequestedPartitionAll, IMG_RECOVERY);
+  1193	    NumRequestedPartition += 1;
+  1194	    Result = avb_slot_verify (Ops, (CONST CHAR8 *CONST *)RequestedPartition,
+=== QcomModulePkg/Library/avb/VerifiedBoot.c:1348-1376
+  1348	
+  1349	  GUARD_OUT (GetImage (Info, &ImageBuffer, &ImageSize,
+  1350	                    ( (!Info->MultiSlotBoot ||
+  1351	                     IsDynamicPartitionSupport ()) &&
+  1352	                     (Info->BootIntoRecovery &&
+  1353	                     !IsBuildUseRecoveryAsBoot ())) ?
+  1354	                     "recovery" : "boot"));
+  1355	
+  1356	  if (ImageSize < sizeof (boot_img_hdr)) {
+  1357	    DEBUG ((EFI_D_ERROR, "Invalid boot image header size: %u\n", ImageSize));
+  1358	    Status = EFI_BAD_BUFFER_SIZE;
+  1359	    goto out;
+  1360	  }
+  1361	
+  1362	  BootImgHdr = (boot_img_hdr *)ImageBuffer;
+  1363	
+  1364	  if (BootImgHdr->header_version >= BOOT_HEADER_VERSION_THREE) {
+  1365	    GUARD_OUT (GetImage (Info, &VendorBootImageBuffer,
+  1366	                         &VendorBootImageSize, "vendor_boot"));
+  1367	  }
+  1368	
+  1369	  Status = CheckImageHeader (ImageBuffer, ImageHdrSize,
+  1370	                             VendorBootImageBuffer, VendorBootImageSize,
+  1371	                             &ImageSizeActual, &PageSize,
+  1372	                             Info->BootIntoRecovery);
+  1373	  if (Status != EFI_SUCCESS) {
+  1374	    DEBUG ((EFI_D_ERROR, "Invalid boot image header:%r\n", Status));
+  1375	    goto out;
+  1376	  }
+=== QcomModulePkg/Library/avb/VerifiedBoot.c:1425-1440
+  1425	      }
+  1426	    }
+  1427	    else {
+  1428	      Data.SystemSecurityLevel = (OSVersion & 0x7FF);
+  1429	    }
+  1430	  }
+  1431	  else {
+  1432	    Data.SystemSecurityLevel = (OSVersion & 0x7FF);
+  1433	  }
+  1434	  Data.SystemVersion = (OSVersion & 0xFFFFF800) >> 11;
+  1435	
+  1436	  GUARD_OUT (KeyMasterSetRotAndBootState (&Data));
+  1437	  ComputeVbMetaDigest (SlotData, (CHAR8 *)&Digest);
+  1438	  GUARD_OUT (SetVerifiedBootHash ((CONST CHAR8 *)&Digest, sizeof(Digest)));
+  1439	  DEBUG ((EFI_D_INFO, "VB2: Authenticate complete! boot state is: %a\n",
+  1440	          VbSn[Info->BootState].name));
+=== QcomModulePkg/Library/avb/VerifiedBoot.c:1530-1540
+  1530	  }
+  1531	
+  1532	  /* dm-verity warning */
+  1533	  if ((GetAVBVersion () != AVB_2) &&
+  1534	      !IsEnforcing () &&
+  1535	     !Info->BootIntoRecovery) {
+  1536	    Status = DisplayVerifiedBootMenu (DISPLAY_MENU_EIO);
+  1537	      if (Status == EFI_SUCCESS) {
+  1538	        WaitForExitKeysDetection ();
+  1539	      } else {
+  1540	        DEBUG ((EFI_D_INFO, "The dm-verity is not started in restart mode." \
+=== QcomModulePkg/Library/avb/VerifiedBoot.c:1660-1700
+  1660	  UINT32 AVBVersion = NO_AVB;
+  1661	
+  1662	  WaitForFlashFinished ();
+  1663	
+  1664	  if (Info == NULL) {
+  1665	    DEBUG ((EFI_D_ERROR, "Invalid parameter Info\n"));
+  1666	    return EFI_INVALID_PARAMETER;
+  1667	  }
+  1668	
+  1669	  /* Get Partition Name*/
+  1670	  if (!Info->MultiSlotBoot) {
+  1671	    if (Info->BootIntoRecovery) {
+  1672	      DEBUG ((EFI_D_INFO, "Booting Into Recovery Mode\n"));
+  1673	      StrnCpyS (Info->Pname, ARRAY_SIZE (Info->Pname), L"recovery",
+  1674	                StrLen (L"recovery"));
+  1675	    } else {
+  1676	      DEBUG ((EFI_D_INFO, "Booting Into Mission Mode\n"));
+  1677	      StrnCpyS (Info->Pname, ARRAY_SIZE (Info->Pname), L"boot",
+  1678	                StrLen (L"boot"));
+  1679	    }
+  1680	  } else {
+  1681	    Slot CurrentSlot = {{0}};
+  1682	
+  1683	    GUARD (FindBootableSlot (&CurrentSlot));
+  1684	    if (IsSuffixEmpty (&CurrentSlot)) {
+  1685	      DEBUG ((EFI_D_ERROR, "No bootable slot\n"));
+  1686	      return EFI_LOAD_ERROR;
+  1687	    }
+  1688	
+  1689	    if (IsDynamicPartitionSupport () &&
+  1690	          Info->BootIntoRecovery) {
+  1691	      DEBUG ((EFI_D_INFO, "Booting Into Recovery Mode\n"));
+  1692	      StrnCpyS (Info->Pname, ARRAY_SIZE (Info->Pname), L"recovery",
+  1693	                     StrLen (L"recovery"));
+  1694	    } else {
+  1695	      DEBUG ((EFI_D_INFO, "Booting Into Mission Mode\n"));
+  1696	      GUARD (StrnCpyS (Info->Pname, ARRAY_SIZE (Info->Pname), L"boot",
+  1697	                     StrLen (L"boot")));
+  1698	    }
+  1699	
+  1700	    GUARD (StrnCatS (Info->Pname, ARRAY_SIZE (Info->Pname), CurrentSlot.Suffix,
+=== QcomModulePkg/Application/LinuxLoader/LinuxLoader.c:112-125
+   112	  TargetPauseForBatteryCharge (&BatteryStatus);
+   113	
+   114	  /* Do not decrement bootable retry count in below states:
+   115	     * fastboot, fastbootd, charger, recovery
+   116	     */
+   117	  if ((BatteryStatus &&
+   118	       IsChargingScreenEnable ()) ||
+   119	       BootIntoFastboot ||
+   120	       BootIntoRecovery) {
+   121	    return FALSE;
+   122	  }
+   123	  return TRUE;
+   124	}
+   125	
+=== QcomModulePkg/Application/LinuxLoader/LinuxLoader.c:300-312
+   300	    DEBUG ((EFI_D_ERROR, "VM Hyp calls not present\n"));
+   301	  }
+   302	
+   303	  if (!BootIntoFastboot) {
+   304	    BootInfo Info = {0};
+   305	    Info.MultiSlotBoot = MultiSlotBoot;
+   306	    Info.BootIntoRecovery = BootIntoRecovery;
+   307	    Info.BootReasonAlarm = BootReasonAlarm;
+   308	    Status = LoadImageAndAuth (&Info);
+   309	    if (Status != EFI_SUCCESS) {
+   310	      DEBUG ((EFI_D_ERROR, "LoadImageAndAuth failed: %r\n", Status));
+   311	      goto fastboot;
+   312	    }
+exit=0

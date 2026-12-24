@@ -1,0 +1,20 @@
+# id: A06
+# host: msi
+# utc: 2026-12-24T20:02:54Z
+# command: cd ~/boot_stage/abl && git config user.email study@localhost && git config user.name study && rm -rf ../wt_port && git worktree prune && git worktree add -q --detach ../wt_port d109c3f6cadc2aadbc922ee500bbe7210e4daf2f && cd ../wt_port && for c in 48e1217f6 7bbb188c5 d84185d02 c8656a96e 111a6a8b0 7cb026c58 c92cabede; do echo "== cherry-pick $c"; if git cherry-pick -x $c >/tmp/cp_$c.log 2>&1; then echo "clean"; else echo "CONFLICT"; git diff --name-only --diff-filter=U; git diff | grep -c "^[+ -]<<<<<<<\|^<<<<<<<"; echo "conflict hunks: $(git diff | grep -c "^.<<<<<<<")"; git cherry-pick --abort; echo "aborted; series stopped at $c"; break; fi; done; git log --oneline -8
+# ----
+== cherry-pick 48e1217f6
+CONFLICT
+QcomModulePkg/Library/BootLib/BootLinux.c
+0
+conflict hunks: 0
+aborted; series stopped at 48e1217f6
+d109c3f6c Merge 18095283360fd1e1f9bb62d5db86139e20abb31e on remote branch
+604052c26 Merge 6c564b0c6126393633e0740a91bbe0d2444fab7a on remote branch
+180952833 Verifiedboot: Update Copyrights.
+6c564b0c6 Verifiedboot: Check ramloaded image header
+e942b42d3 Merge d6ce8d7d692aed0c45669632709444b13a1b958d on remote branch
+d6ce8d7d6 QcomModulePkg: dm-verity: LE: Add QUIC clearBSD copyright.
+cdc77f1d5 QcomModulePkg: dm-verity: LE: Support dm-verity on UFS.
+42e4f7862 Merge 89c6e7b6ca39977b5213c53a8af959f0f3831691 on remote branch
+# exit: 0

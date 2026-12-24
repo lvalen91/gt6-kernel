@@ -1,0 +1,38 @@
+cert.py
+elf.py
+hashseg.py
+mkmbn.py
+=== sm6125/sm6115/qcm6125/trinket/nicobar in mkmbn
+grep_exit=1
+=== sw_id / SwId definitions and uses
+tools/qcom/mkmbn/elf.py:38:	START_COUNT = 9
+tools/qcom/mkmbn/hashseg.py:275:def generate(elff: elf.Elf, version: int, sw_id: int):
+tools/qcom/mkmbn/hashseg.py:287:		hash_seg.software_id = sw_id
+tools/qcom/mkmbn/hashseg.py:305:			# Note: The SW_ID is checked by the firmware on some platforms (even if secure boot
+tools/qcom/mkmbn/hashseg.py:309:			"01 %016X SW_ID" % sw_id,
+tools/qcom/mkmbn/mkmbn.py:31:class SwId(Enum):
+tools/qcom/mkmbn/mkmbn.py:39:    aboot = 0x09
+tools/qcom/mkmbn/mkmbn.py:40:    uefi = 0x09
+tools/qcom/mkmbn/mkmbn.py:50:    abl = 0x1C
+tools/qcom/mkmbn/mkmbn.py:58:    # sw_id 0x9 is aboot/uefi, the most common
+tools/qcom/mkmbn/mkmbn.py:59:    def __init__(self, loadaddr: int, version: int, sw_id: SwId = SwId.aboot):
+tools/qcom/mkmbn/mkmbn.py:62:        self.sw_id = sw_id
+tools/qcom/mkmbn/mkmbn.py:75:    b"qcom,qcs6490-rb3gen2\0": MbnData(0x9FC00000, 6, SwId.uefi),
+tools/qcom/mkmbn/mkmbn.py:76:    b"qcom,qcs9100-ride-r3\0": MbnData(0xAF000000, 6, SwId.uefi),  # Dragonwing IQ9
+tools/qcom/mkmbn/mkmbn.py:77:    b"qcom,qcs8300-ride\0": MbnData(0xAF000000, 6, SwId.uefi),  # Dragonwing IQ8
+tools/qcom/mkmbn/mkmbn.py:78:    b"qcom,qcs615-ride\0": MbnData(0x9FC00000, 6, SwId.uefi),  # Dragonwing IQ6
+tools/qcom/mkmbn/mkmbn.py:81:    b"qcom,qcm6490\0": MbnData(0x9FC00000, 6, SwId.uefi),  # rb3gen2, rubikpi3
+tools/qcom/mkmbn/mkmbn.py:82:    b"qcom,qcs9100\0": MbnData(0xAF000000, 6, SwId.uefi),  # Dragonwing IQ9
+tools/qcom/mkmbn/mkmbn.py:83:    b"qcom,qcs8300\0": MbnData(0xAF000000, 6, SwId.uefi),  # Dragonwing IQ8
+tools/qcom/mkmbn/mkmbn.py:84:    b"qcom,qcs8550\0": MbnData(0xA7000000, 7, SwId.uefi),  # C8550
+tools/qcom/mkmbn/mkmbn.py:85:    b"qcom,sm8550\0": MbnData(0xA7000000, 7, SwId.uefi),  # C8550
+tools/qcom/mkmbn/mkmbn.py:86:    b"qcom,sm8650\0": MbnData(0xA7000000, 7, SwId.uefi),  # SM8650
+tools/qcom/mkmbn/mkmbn.py:87:    b"qcom,qcs615\0": MbnData(0x9FC00000, 6, SwId.uefi),  # Dragonwing IQ6
+tools/qcom/mkmbn/mkmbn.py:88:    b"qcom,ipq5424\0": MbnData(0x8a380000, 6, SwId.aboot),
+tools/qcom/mkmbn/mkmbn.py:89:    b"qcom,ipq9574\0": MbnData(0x4A240000, 6, SwId.aboot),
+tools/qcom/mkmbn/mkmbn.py:93:    b"qcom,apq8016\0": MbnData(0x8f600000, 3, SwId.aboot),
+tools/qcom/mkmbn/mkmbn.py:94:    b"qcom,msm8916\0": MbnData(0x8f600000, 3, SwId.aboot),
+tools/qcom/mkmbn/mkmbn.py:158:# QLI boards use v6 sw_id is "aboot"
+tools/qcom/mkmbn/mkmbn.py:159:hashseg.generate(elf, mbn.version, mbn.sw_id.value)
+=== compatible table
+exit=0

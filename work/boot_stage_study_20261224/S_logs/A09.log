@@ -1,0 +1,22 @@
+# id: A09
+# host: msi
+# utc: 2026-12-24T20:04:31Z
+# command: cd ~/boot_stage && for t in LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0 heads_uefi.lnx.6.0.r51-rel; do git -C ~/prior_art/clo_abl/$t log -1 --format="$t %H" ; python3 -I scripts/abl_protocols.py ~/prior_art/clo_abl/$t > proto_$t.tsv; echo "exit=$? rows=$(wc -l < proto_$t.tsv) unresolved=$(grep -c UNRESOLVED proto_$t.tsv)"; done; echo "=== in lnx60 not in d109c3f"; cut -f1-3 proto_heads_uefi.lnx.6.0.r51-rel.tsv | sort > /tmp/l.tsv; cut -f1-3 proto_LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0.tsv | sort > /tmp/n.tsv; comm -23 /tmp/l.tsv /tmp/n.tsv | tee new_in_lnx60.tsv; echo "=== in d109c3f not in lnx60"; comm -13 /tmp/l.tsv /tmp/n.tsv
+# ----
+LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0 d109c3f6cadc2aadbc922ee500bbe7210e4daf2f
+Traceback (most recent call last):
+  File "~/boot_stage/scripts/abl_protocols.py", line 20, in <module>
+    for ln in open(dsc, errors='replace'):
+              ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/prior_art/clo_abl/LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0/QcomModulePkg/QcomModulePkg.dsc'
+exit=1 rows=0 unresolved=0
+heads_uefi.lnx.6.0.r51-rel f5526d28a29c1358f9e59f9e4bd50c253a95dc67
+exit=1 rows=0 unresolved=0
+=== in lnx60 not in d109c3f
+=== in d109c3f not in lnx60
+Traceback (most recent call last):
+  File "~/boot_stage/scripts/abl_protocols.py", line 20, in <module>
+    for ln in open(dsc, errors='replace'):
+              ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/prior_art/clo_abl/heads_uefi.lnx.6.0.r51-rel/QcomModulePkg/QcomModulePkg.dsc'
+# exit: 0

@@ -1,0 +1,40 @@
+# id: A13
+# host: msi
+# utc: 2026-12-24T20:06:25Z
+# command: cd ~/boot_stage/abl && for c in 48e1217f6 7bbb188c5 d84185d02 c8656a96e 111a6a8b0 7cb026c58 c92cabede; do echo "== $c added lines with Guid/LocateProtocol/gBS/gRT/ScmSipSysCall:"; git show --format= $c | grep -E "^\+" | grep -E "Guid|LocateProtocol|gBS->|gRT->|ScmSipSysCall|ScmCall" ; echo "count=$(git show --format= $c | grep -E "^\+" | grep -c -E "Guid|LocateProtocol|gBS->|gRT->|ScmSipSysCall|ScmCall")"; done; echo "=== uses of the 10 new GUIDs in lnx60 QcomModulePkg (files)"; cd ~/boot_stage/wt_l && for g in gEfiNvme0Guid gVirtioMmioTransportGuid gEfiDisplayPowerStateProtocolGuid gEfiPartitionInfoProtocolGuid gEfiQcomPmicUsbProtocolGuid gEfiRmVmProtocolGuid gEfiSPSSProtocolGuid gEfiSerialIoProtocolGuid gEfiSoftSkuProtocolGuid gQcomChargerProtocolGuid; do echo "$g: $(grep -rl --include=*.c $g QcomModulePkg | tr "\n" " ")"; done
+# ----
+== 48e1217f6 added lines with Guid/LocateProtocol/gBS/gRT/ScmSipSysCall:
+count=0
+== 7bbb188c5 added lines with Guid/LocateProtocol/gBS/gRT/ScmSipSysCall:
++    gBS->CopyMem ((CHAR8 *)RamdiskLoadAddr,
++  Status = gRT->GetVariable ((CHAR16 *)L"KernelSize", &gQcomTokenSpaceGuid,
++  gBS->CopyMem ((VOID *)End, Params, ParamSize);
++  gBS->CopyMem ((VOID *)(End), &BootconfigSize, V4_BOOTCONFIG_SIZE_SIZE);
++  gBS->CopyMem ((VOID *)(End + V4_BOOTCONFIG_SIZE_SIZE), &Sum
++  gBS->CopyMem ((VOID *)(End + V4_BOOTCONFIG_SIZE_SIZE +
+count=6
+== d84185d02 added lines with Guid/LocateProtocol/gBS/gRT/ScmSipSysCall:
+count=0
+== c8656a96e added lines with Guid/LocateProtocol/gBS/gRT/ScmSipSysCall:
++    gBS->CopyMem ((CHAR8 *)RamdiskLoadAddr,
++    gBS->CopyMem ((CHAR8 *)RamdiskLoadAddr,
+count=2
+== 111a6a8b0 added lines with Guid/LocateProtocol/gBS/gRT/ScmSipSysCall:
+count=0
+== 7cb026c58 added lines with Guid/LocateProtocol/gBS/gRT/ScmSipSysCall:
++  gBS->CopyMem ((CHAR8 *)RamdiskLoadAddr,
+count=1
+== c92cabede added lines with Guid/LocateProtocol/gBS/gRT/ScmSipSysCall:
+count=0
+=== uses of the 10 new GUIDs in lnx60 QcomModulePkg (files)
+gEfiNvme0Guid: QcomModulePkg/Library/BootLib/Board.c QcomModulePkg/Library/BootLib/PartitionTableUpdate.c 
+gVirtioMmioTransportGuid: QcomModulePkg/Library/BootLib/Board.c QcomModulePkg/Library/BootLib/PartitionTableUpdate.c 
+gEfiDisplayPowerStateProtocolGuid: QcomModulePkg/Library/BootLib/UpdateDeviceTree.c 
+gEfiPartitionInfoProtocolGuid: QcomModulePkg/Library/BootLib/LinuxLoaderLib.c QcomModulePkg/Library/BootLib/PartitionTableUpdate.c QcomModulePkg/Library/FastbootLib/FastbootCmds.c 
+gEfiQcomPmicUsbProtocolGuid: 
+gEfiRmVmProtocolGuid: QcomModulePkg/Library/BootLib/BootLinux.c 
+gEfiSPSSProtocolGuid: QcomModulePkg/Library/avb/KeymasterClient.c 
+gEfiSerialIoProtocolGuid: QcomModulePkg/Library/DebugLib/DebugLib.c 
+gEfiSoftSkuProtocolGuid: QcomModulePkg/Library/BootLib/Board.c 
+gQcomChargerProtocolGuid: 
+# exit: 0

@@ -1,0 +1,133 @@
+# id: A07
+# host: msi
+# utc: 2026-12-24T20:03:10Z
+# command: cd ~/boot_stage/wt_port && git reset -q --hard d109c3f6cadc2aadbc922ee500bbe7210e4daf2f && git cherry-pick -x 48e1217f6 >/dev/null 2>&1; echo "markers in BootLinux.c: $(grep -c "^<<<<<<<" QcomModulePkg/Library/BootLib/BootLinux.c)"; awk "/^<<<<<<</{p=1;n++} p{c++} /^>>>>>>>/{print \"hunk\",n,\"lines\",c; c=0; p=0}" QcomModulePkg/Library/BootLib/BootLinux.c; grep -n -A40 "^<<<<<<<" QcomModulePkg/Library/BootLib/BootLinux.c | head -120; git cherry-pick --abort
+# ----
+markers in BootLinux.c: 6
+hunk 1 lines 7
+hunk 2 lines 24
+hunk 3 lines 7
+hunk 4 lines 5
+hunk 5 lines 16
+hunk 6 lines 9
+813:<<<<<<< HEAD
+814-=======
+815-  boot_img_hdr_v3 *RecoveryBootImgHdrV3;
+816-  boot_img_hdr_v4 *BootImgHdrV4;
+817-  vendor_boot_img_hdr_v4 *VendorBootImgHdrV4;
+818-  boot_img_hdr_v4 *RecoveryBootImgHdrV4;
+819->>>>>>> 48e1217f6 (QcomModulePkg: Parsing logic for V4 header)
+820-
+821-  if (Info->HeaderVersion < BOOT_HEADER_VERSION_THREE) {
+822-    BootParamlistPtr->KernelSize =
+823-               ((boot_img_hdr *)(BootParamlistPtr->ImageBuffer))->kernel_size;
+824-    BootParamlistPtr->RamdiskSize =
+825-               ((boot_img_hdr *)(BootParamlistPtr->ImageBuffer))->ramdisk_size;
+826-    BootParamlistPtr->SecondSize =
+827-               ((boot_img_hdr *)(BootParamlistPtr->ImageBuffer))->second_size;
+828-    BootParamlistPtr->PageSize =
+829-               ((boot_img_hdr *)(BootParamlistPtr->ImageBuffer))->page_size;
+830-    BootParamlistPtr->CmdLine = (CHAR8 *)&(((boot_img_hdr *)
+831-                             (BootParamlistPtr->ImageBuffer))->cmdline[0]);
+832-    BootParamlistPtr->CmdLine[BOOT_ARGS_SIZE - 1] = '\0';
+833-
+834-    return EFI_SUCCESS;
+835-  } else if (Info->HeaderVersion == BOOT_HEADER_VERSION_THREE) {
+836-    BootImgHdrV3 = BootParamlistPtr->ImageBuffer;
+837-    Status = GetImage (Info, (VOID **)&VendorBootImgHdrV3,
+838-    &VendorBootImgSize, "vendor_boot");
+839-    if (Status != EFI_SUCCESS) {
+840-      DEBUG ((EFI_D_ERROR,
+841-        "UpdateBootParamsSizeAndCmdLine: Failed to find vendor_boot image\n"));
+842-      return Status;
+843-    }
+844-
+845-    if (Info->BootIntoRecovery &&
+846-        IsRecoveryHasNoKernel ()) {
+847-      Status = GetImage (Info, (VOID **)&RecoveryBootImgHdrV3,
+848-                         &RecoveryBootImgSize, "recovery");
+849-
+850-        if (Status != EFI_SUCCESS) {
+851-          DEBUG ((EFI_D_ERROR,
+852-          "UpdateBootParamsSizeAndCmdLine: Failed to find recovery image\n"));
+853-          return Status;
+--
+918:<<<<<<< HEAD
+919-  BootImgHdrV3 = BootParamlistPtr->ImageBuffer;
+920-
+921-  Status = GetImage (Info, (VOID **)&VendorBootImgHdrV3,
+922-                     &VendorBootImgSize, "vendor_boot");
+923-  if (Status != EFI_SUCCESS) {
+924-    DEBUG ((EFI_D_ERROR,
+925-    "UpdateBootParamsSizeAndCmdLine: Failed to find vendor_boot image\n"));
+926-    return Status;
+927-  }
+928-
+929-  BootParamlistPtr->VendorImageBuffer = VendorBootImgHdrV3;
+930-  BootParamlistPtr->VendorImageSize = VendorBootImgSize;
+931-  BootParamlistPtr->KernelSize = BootImgHdrV3->kernel_size;
+932-  BootParamlistPtr->RamdiskSize = BootImgHdrV3->ramdisk_size;
+933-  BootParamlistPtr->VendorRamdiskSize =
+934-                    VendorBootImgHdrV3->vendor_ramdisk_size;
+935-  BootParamlistPtr->PageSize = VendorBootImgHdrV3->page_size;
+936-  BootParamlistPtr->SecondSize = 0;
+937-
+938-  Status = CatCmdLine (BootParamlistPtr, BootImgHdrV3, VendorBootImgHdrV3);
+939-=======
+940-  Status = CatCmdLine (BootParamlistPtr, Info);
+941->>>>>>> 48e1217f6 (QcomModulePkg: Parsing logic for V4 header)
+942-  if (Status != EFI_SUCCESS) {
+943-    DEBUG ((EFI_D_ERROR,
+944-           "UpdateBootParamsSizeAndCmdLine: Failed to cat cmdline\n"));
+945-    return Status;
+946-  }
+947-
+948-  return EFI_SUCCESS;
+949-}
+950-
+951-EFI_STATUS
+952-BootLinux (BootInfo *Info)
+953-{
+954-
+955-  EFI_STATUS Status;
+956-  CHAR16 *PartitionName = NULL;
+957-  BOOLEAN Recovery = FALSE;
+958-  BOOLEAN AlarmBoot = FALSE;
+--
+1209:<<<<<<< HEAD
+1210-=======
+1211-  boot_img_hdr_v3 *RecoveryImgHdrV3 = NULL;
+1212-  boot_img_hdr_v4 *BootImgHdrV4;
+1213-  vendor_boot_img_hdr_v4 *VendorBootImgHdrV4;
+1214-  boot_img_hdr_v4 *RecoveryImgHdrV4;
+1215->>>>>>> 48e1217f6 (QcomModulePkg: Parsing logic for V4 header)
+1216-
+1217-  UINT32 KernelSizeActual = 0;
+1218-  UINT32 DtSizeActual = 0;
+1219-  UINT32 RamdiskSizeActual = 0;
+1220-  UINT32 VendorRamdiskSizeActual = 0;
+1221-
+1222-  // Boot Image header information variables
+1223-  UINT32 HeaderVersion = 0;
+1224-  UINT32 KernelSize = 0;
+1225-  UINT32 RamdiskSize = 0;
+1226-  UINT32 VendorRamdiskSize = 0;
+1227-  UINT32 SecondSize = 0;
+1228-  UINT32 DtSize = 0;
+1229-  UINT32 tempImgSize = 0;
+1230-
+1231-  if (CompareMem ((VOID *)((boot_img_hdr *)(ImageHdrBuffer))->magic, BOOT_MAGIC,
+1232-                  BOOT_MAGIC_SIZE)) {
+1233-    DEBUG ((EFI_D_ERROR, "Invalid boot image header\n"));
+1234-    return EFI_NO_MEDIA;
+1235-  }
+1236-
+1237-  HeaderVersion = ((boot_img_hdr *)(ImageHdrBuffer))->header_version;
+1238-  if (HeaderVersion < BOOT_HEADER_VERSION_THREE) {
+1239-    KernelSize = ((boot_img_hdr *)(ImageHdrBuffer))->kernel_size;
+1240-    RamdiskSize = ((boot_img_hdr *)(ImageHdrBuffer))->ramdisk_size;
+1241-    SecondSize = ((boot_img_hdr *)(ImageHdrBuffer))->second_size;
+1242-    *PageSize = ((boot_img_hdr *)(ImageHdrBuffer))->page_size;
+1243:<<<<<<< HEAD
+1244-  } else {
+# exit: 0

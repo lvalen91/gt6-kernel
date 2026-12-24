@@ -1,0 +1,223 @@
+# id: B07
+# host: macpro
+# utc: 2026-12-24T19:57:06Z
+# command: cd ~/boot_stage/u-boot; sed -n 215,345p boot/bootmeth_android.c; echo "=== bootconfig commit"; git show --stat 733f5a601989 | head -30; echo "=== bootconfig handling of androidboot args"; grep -n -E "bootconfig|androidboot" boot/image-android.c | head -60
+# ----
+
+static int android_read_bootflow(struct udevice *dev, struct bootflow *bflow)
+{
+	struct blk_desc *desc = dev_get_uclass_plat(bflow->blk);
+	struct disk_partition misc;
+	struct android_priv *priv;
+	char command[BCB_FIELD_COMMAND_SZ];
+	int ret;
+
+	bflow->state = BOOTFLOWST_MEDIA;
+
+	/*
+	 * bcb_find_partition_and_load() will print errors to stdout
+	 * if BCB_PART_NAME is not found. To avoid that, check if the
+	 * partition exists first.
+	 */
+	ret = part_get_info_by_name(desc, BCB_PART_NAME, &misc);
+	if (ret < 0)
+		return log_msg_ret("part", ret);
+
+	ret = bcb_find_partition_and_load("mmc", desc->devnum, BCB_PART_NAME);
+	if (ret < 0)
+		return log_msg_ret("bcb load", ret);
+
+	ret = bcb_get(BCB_FIELD_COMMAND, command, sizeof(command));
+	if (ret < 0)
+		return log_msg_ret("bcb read", ret);
+
+	priv = calloc(1, sizeof(struct android_priv));
+	if (!priv)
+		return log_msg_ret("buf", -ENOMEM);
+
+	if (!strcmp("bootonce-bootloader", command)) {
+		priv->boot_mode = ANDROID_BOOT_MODE_BOOTLOADER;
+		bflow->os_name = strdup("Android (bootloader)");
+	} else if (!strcmp("boot-fastboot", command)) {
+		priv->boot_mode = ANDROID_BOOT_MODE_RECOVERY;
+		bflow->os_name = strdup("Android (fastbootd)");
+	} else if (!strcmp("boot-recovery", command)) {
+		priv->boot_mode = ANDROID_BOOT_MODE_RECOVERY;
+		bflow->os_name = strdup("Android (recovery)");
+	} else {
+		priv->boot_mode = ANDROID_BOOT_MODE_NORMAL;
+		bflow->os_name = strdup("Android");
+	}
+	if (!bflow->os_name) {
+		free(priv);
+		return log_msg_ret("os", -ENOMEM);
+	}
+
+	if (priv->boot_mode == ANDROID_BOOT_MODE_BOOTLOADER) {
+		/* Clear BCB */
+		memset(command, 0, sizeof(command));
+		ret = bcb_set(BCB_FIELD_COMMAND, command);
+		if (ret < 0) {
+			free(priv);
+			return log_msg_ret("bcb set", ret);
+		}
+		ret = bcb_store();
+		if (ret < 0) {
+			free(priv);
+			return log_msg_ret("bcb store", ret);
+		}
+
+		bflow->bootmeth_priv = priv;
+		bflow->state = BOOTFLOWST_READY;
+		return 0;
+	}
+
+	bflow->bootmeth_priv = priv;
+
+	/* For recovery and normal boot, we need to scan the partitions */
+	ret = android_read_slot_from_bcb(bflow, false);
+	if (ret < 0) {
+		log_err("read slot: %d", ret);
+		goto free_priv;
+	}
+
+	ret = scan_boot_part(bflow->blk, priv);
+	if (ret < 0) {
+		log_debug("scan boot failed: err=%d\n", ret);
+		goto free_priv;
+	}
+
+	if (priv->header_version >= 3) {
+		ret = scan_vendor_boot_part(bflow->blk, priv);
+		if (ret < 0) {
+			log_debug("scan vendor_boot failed: err=%d\n", ret);
+			goto free_priv;
+		}
+	}
+
+	/*
+	 * Ignoring return code for the following configurations:
+	 * these are not mandatory for booting.
+	 */
+	configure_serialno(bflow);
+	configure_bootloader_version(bflow);
+
+	if (priv->boot_mode == ANDROID_BOOT_MODE_NORMAL && priv->slot) {
+		ret = bootflow_cmdline_set_arg(bflow, "androidboot.force_normal_boot",
+					       "1", false);
+		if (ret < 0) {
+			log_debug("normal_boot %d", ret);
+			goto free_priv;
+		}
+	}
+
+	bflow->state = BOOTFLOWST_READY;
+
+	return 0;
+
+ free_priv:
+	free(priv);
+	bflow->bootmeth_priv = NULL;
+	return ret;
+}
+
+static int android_read_file(struct udevice *dev, struct bootflow *bflow,
+			     const char *file_path, ulong addr,
+			     enum bootflow_img_t type, ulong *sizep)
+{
+	/*
+	 * Reading individual files is not supported since we only
+	 * operate on whole mmc devices (because we require multiple partitions)
+	 */
+	return log_msg_ret("Unsupported", -ENOSYS);
+}
+
+/**
+ * read_slotted_partition() - Read a partition by appending a slot suffix
+=== bootconfig commit
+commit 733f5a601989f5404947c4b268d40724bac414f6
+Author: Guillaume La Roque (TI.com) <glaroque@baylibre.com>
+Date:   Mon Jan 12 11:55:39 2026 +0100
+
+    boot: android: Add bootconfig support
+    
+    For android vendor boot image version 4 bootconfig is mandatory.[1]
+    
+    In the android_image_get_ramdisk function, after copying both vendor and
+    boot ramdisks, we extract all androidboot.* entries from the kernel
+    command line. These entries are added to the bootconfig section.
+    We then update the sizes of the ramdisk and bootconfig.
+    Finally, all androidboot.* entries are removed from the kernel command
+    line.
+    
+    [1] https://source.android.com/docs/core/architecture/partitions/vendor-boot-partitions#bootloader-support
+    
+    Reviewed-by: Simon Glass <sjg@chromium.org>
+    Signed-off-by: Guillaume La Roque (TI.com) <glaroque@baylibre.com>
+    Link: https://lore.kernel.org/r/20260112-bootconfig-v5-3-79b242159ac7@baylibre.com
+    [mkorpershoek: dropped irrelevant code comments]
+    Signed-off-by: Mattijs Korpershoek <mkorpershoek@kernel.org>
+
+ boot/image-android.c | 174 +++++++++++++++++++++++++++++++++++++++++++++++----
+ 1 file changed, 163 insertions(+), 11 deletions(-)
+=== bootconfig handling of androidboot args
+30:static bool is_trailer_present(ulong bootconfig_end_addr)
+32:	return !strncmp((char *)(bootconfig_end_addr - BOOTCONFIG_MAGIC_SIZE),
+36:static ulong add_trailer(ulong bootconfig_start_addr, ulong bootconfig_size)
+41:	if (!bootconfig_start_addr)
+43:	if (!bootconfig_size)
+46:	end = bootconfig_start_addr + bootconfig_size;
+50:	memcpy((void *)(end), &bootconfig_size, BOOTCONFIG_SIZE_SIZE);
+51:	sum = checksum((unsigned char *)bootconfig_start_addr, bootconfig_size);
+62: * NOTE: This function expects bootconfig_start_addr to be already mapped.
+65:static long add_bootconfig_parameters(char *params, long params_len,
+66:				      ulong bootconfig_start_addr, u32 bootconfig_size)
+72:	if (!params || !bootconfig_start_addr)
+78:	end = bootconfig_start_addr + bootconfig_size;
+86:		 * When no trailer is present, the bootconfig_size includes the actual content.
+89:		end = bootconfig_start_addr + bootconfig_size;
+90:		new_size = bootconfig_size;
+95:	applied_bytes += add_trailer(bootconfig_start_addr,
+96:				     bootconfig_size + applied_bytes);
+149:	data->bootconfig_size = hdr->bootconfig_size;
+169:	data->bootconfig_addr = end;
+170:	if (hdr->bootconfig_size) {
+172:			void *bootconfig_ptr = map_sysmem(data->bootconfig_addr,
+173:							  data->bootconfig_size +
+175:			data->bootconfig_size += add_trailer((ulong)bootconfig_ptr,
+176:							     data->bootconfig_size);
+177:			unmap_sysmem(bootconfig_ptr);
+181:			 * size-only query), so the bootconfig region is not
+186:			data->bootconfig_size += BOOTCONFIG_TRAILER_SIZE;
+188:		data->ramdisk_size += data->bootconfig_size;
+190:	end += ALIGN(data->bootconfig_size, hdr->page_size);
+521: * android_boot_append_bootconfig() - Append bootconfig parameters to ramdisk
+527: * This function copies the vendor ramdisk, boot ramdisk, and bootconfig to
+528: * the destination. It then appends the provided bootconfig parameters.
+530: * Return: Bytes added to the bootconfig on success, negative on error.
+532:static long android_boot_append_bootconfig(const struct andr_image_data *img_data,
+538:	void *bootconfig_src;
+555:	if (img_data->bootconfig_size) {
+556:		bootconfig_src = map_sysmem(img_data->bootconfig_addr,
+557:					    img_data->bootconfig_size);
+560:		       bootconfig_src, img_data->bootconfig_size);
+561:		unmap_sysmem(bootconfig_src);
+564:			void *bootconfig_ptr = (char *)ramdisk_dest +
+567:			bytes_added = add_bootconfig_parameters(params, params_len,
+568:								(ulong)bootconfig_ptr,
+569:								img_data->bootconfig_size);
+583: * android_image_set_bootconfig() - Extract androidboot.* args and append to bootconfig
+588: * Return: Size of the bootconfig section (including new params) on success, negative on error.
+590:static long android_image_set_bootconfig(const void *hdr,
+610:	/* Extract androidboot.* parameters from bootargs */
+611:	if (bootargs && img_data.bootconfig_size) {
+627:		/* Extract androidboot.* and build new bootargs in one pass */
+635:			/* Check if this param starts with androidboot. */
+636:			if (strncmp(src, "androidboot.", 12) == 0) {
+637:				/* Copy to bootconfig (add newline if not first) */
+651:		*bc_dst++ = '\n'; /* Final newline for bootconfig */
+656:		/* Update bootargs if we extracted any androidboot params */
+662:	total_size = img_data.ramdisk_size + img_data.bootconfig_size;
+670:	ret = android_boot_append_bootconfig(&img_data, params, params_len,
+713:				android_image_set_bootconfig(hdr, vendor_boot_img, ramdisk_ptr);
+# exit: 0

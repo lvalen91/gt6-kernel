@@ -1,0 +1,35 @@
+# id: B17
+# host: local
+# utc: 2026-12-24T20:01:15Z
+# command: shasum -a 256 /Volumes/stuff/projects/GT6-Kernel/boot/net_thermal_recovery_a/sm6125-aucar-gt6.dtb /Volumes/stuff/projects/GT6-Kernel/boot/minimal_recovery_a/sm6125-aucar-gt6.dtb; grep -n 'sm6125-aucar-gt6.dtb' /Volumes/stuff/projects/GT6-Kernel/boot/net_thermal_recovery_a/SHA256SUMS.tsv; ssh macpro 'mkdir -p ~/boot_stage/gt6' && scp -q /Volumes/stuff/projects/GT6-Kernel/boot/net_thermal_recovery_a/sm6125-aucar-gt6.dtb macpro:boot_stage/gt6/ && ssh macpro 'cd ~/boot_stage/gt6 && sha256sum sm6125-aucar-gt6.dtb && dtc -I dtb -O dts -o gt6.dts sm6125-aucar-gt6.dtb 2>/dev/null; grep -n -E "compatible = \"qcom,(gcc-sm6125|sm6125-tlmm|sm6125-ufshc|ufshc|sm6125-qmp-ufs-phy|sm6125-dwc3|dwc3)|qcom,msm-id|qcom,board-id|cont_splash|framebuffer@|ramoops|psci" gt6.dts | head -30; grep -c "status = \"okay\"" gt6.dts'
+# ----
+2d5f0cf8ff3d15b9f5fe7682d368e6ba8d10c8cba1e4dd37bb0ba1740cf6fbd1  /Volumes/stuff/projects/GT6-Kernel/boot/net_thermal_recovery_a/sm6125-aucar-gt6.dtb
+147c81f2c621bf87fd2f24345ec89cfe7b8dd4623b4a244a5630ee0184d5cfc2  /Volumes/stuff/projects/GT6-Kernel/boot/minimal_recovery_a/sm6125-aucar-gt6.dtb
+5:boot/net_thermal_recovery_a/sm6125-aucar-gt6.dtb	50129	2d5f0cf8ff3d15b9f5fe7682d368e6ba8d10c8cba1e4dd37bb0ba1740cf6fbd1	
+2d5f0cf8ff3d15b9f5fe7682d368e6ba8d10c8cba1e4dd37bb0ba1740cf6fbd1  sm6125-aucar-gt6.dtb
+10:	qcom,msm-id = <0x1d3 0x00>;
+11:	qcom,board-id = <0x22 0x00>;
+17:		stdout-path = "/chosen/framebuffer@5c000000";
+19:		framebuffer0: framebuffer@5c000000 {
+57:			enable-method = "psci";
+77:			enable-method = "psci";
+90:			enable-method = "psci";
+103:			enable-method = "psci";
+116:			enable-method = "psci";
+136:			enable-method = "psci";
+149:			enable-method = "psci";
+162:			enable-method = "psci";
+232:	psci {
+233:		compatible = "arm,psci-1.0";
+461:		cont_splash_mem: memory@5c000000 {
+503:		ramoops@61600000 {
+504:			compatible = "ramoops";
+533:			compatible = "qcom,sm6125-tlmm";
+894:			compatible = "qcom,gcc-sm6125";
+1118:			compatible = "qcom,sm6125-ufshc", "qcom,ufshc", "jedec,ufs-2.0";
+1141:			compatible = "qcom,sm6125-qmp-ufs-phy";
+1490:			compatible = "qcom,sm6125-dwc3", "qcom,dwc3";
+2237:		framebuffer0 = "/chosen/framebuffer@5c000000";
+2287:		cont_splash_mem = "/reserved-memory/memory@5c000000";
+5
+# exit: 0

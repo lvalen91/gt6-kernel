@@ -1,0 +1,204 @@
+# id: B05
+# host: macpro
+# utc: 2026-12-24T19:56:40Z
+# command: cd ~/boot_stage/u-boot; sed -n 180,235p arch/arm/mach-snapdragon/board.c; echo ...; sed -n 340,470p arch/arm/mach-snapdragon/board.c; echo "=== get_prev_bl_fdt_addr"; grep -rn "get_prev_bl_fdt_addr\|save_boot_params\|prev_bl_fdt" arch/arm/mach-snapdragon/ arch/arm/lib/*.c arch/arm/cpu/armv8/*.S 2>/dev/null | head
+# ----
+
+	memcpy(out, p, len);
+	out[len] = '\0';
+
+	return 0;
+}
+
+/* The bootargs are populated by the previous stage bootloader */
+static const char *get_cmdline(void)
+{
+	ofnode node;
+	static const char *cmdline = NULL;
+
+	if (cmdline)
+		return cmdline;
+
+	node = ofnode_path("/chosen");
+	if (!ofnode_valid(node))
+		return NULL;
+
+	cmdline = ofnode_read_string(node, "bootargs");
+
+	return cmdline;
+}
+
+void qcom_set_serialno(void)
+{
+	const char *cmdline;
+	char serial[32];
+
+	if (env_get("serial#"))
+		return;
+
+	if (!qcom_socinfo_init())
+		return;
+
+	cmdline = get_cmdline();
+
+	if (!cmdline) {
+		log_debug("Failed to get bootargs\n");
+		return;
+	}
+
+	if (get_cmdline_option(cmdline, "androidboot.serialno=", serial, sizeof(serial)))
+		return;
+
+	if (serial[0] != '\0')
+		env_set("serial#", serial);
+}
+
+/* Sets up the "board", and "soc" environment variables as well as constructing the devicetree
+ * path, with a few quirks to handle non-standard dtb filenames. This is not meant to be a
+ * comprehensive solution to automatically picking the DTB, but aims to be correct for the
+ * majority case. For most devices it should be possible to make this algorithm work by
+ * adjusting the root compatible property in the U-Boot DTS. Handling devices with multiple
+ * variants that are all supported by a single U-Boot image will require implementing device-
+...
+		env_set("soc", tmp);
+	}
+
+	/* Now build the full path name */
+	snprintf(dt_path, sizeof(dt_path), "qcom/%s-%s.dtb",
+		 env_get("soc"), env_get("board"));
+	env_set("fdtfile", dt_path);
+
+	qcom_set_serialno();
+}
+
+static void qcom_show_boot_context(void)
+{
+	const char *boot_source = "UNKNOWN";
+	const char *memmap_source = "UNKNOWN";
+
+	switch (qcom_boot_source) {
+	case QCOM_BOOT_SOURCE_ANDROID:
+		boot_source = "ABL";
+		break;
+	case QCOM_BOOT_SOURCE_XBL:
+		boot_source = "XBL";
+		break;
+	}
+
+	log_info("U-Boot loaded from %s\n", boot_source);
+	env_set("boot_source", boot_source);
+
+	switch (qcom_memmap_source) {
+	case QCOM_MEMMAP_SOURCE_INTERNAL_FDT:
+		memmap_source = "INTERNAL_FDT";
+		break;
+	case QCOM_MEMMAP_SOURCE_EXTERNAL_FDT:
+		memmap_source = "EXTERNAL_FDT";
+		break;
+	case QCOM_MEMMAP_SOURCE_SMEM:
+		memmap_source = "SMEM";
+		break;
+	}
+
+	log_info("Memory map loaded from %s\n", memmap_source);
+	env_set("memmap_source", memmap_source);
+}
+
+void __weak qcom_late_init(void)
+{
+}
+
+#define KERNEL_COMP_SIZE	SZ_64M
+#ifdef CONFIG_FASTBOOT_BUF_SIZE
+#define FASTBOOT_BUF_SIZE CONFIG_FASTBOOT_BUF_SIZE
+#else
+#define FASTBOOT_BUF_SIZE 0
+#endif
+
+#define lmb_alloc(size, addr) lmb_alloc_mem(LMB_MEM_ALLOC_ANY, SZ_2M, addr, size, LMB_NONE)
+
+/* Stolen from arch/arm/mach-apple/board.c */
+int board_late_init(void)
+{
+	u32 status = 0, fdt_status = 0;
+	phys_addr_t addr;
+	struct fdt_header *fdt_blob = (struct fdt_header *)gd->fdt_blob;
+	int ret;
+
+	/* We need to be fairly conservative here as we support boards with just 1G of TOTAL RAM */
+	status |= !lmb_alloc(SZ_128M, &addr) ?
+		env_set_hex("loadaddr", addr) : 1;
+	status |= env_set_hex("kernel_addr_r", addr);
+	status |= !lmb_alloc(SZ_128M, &addr) ?
+		env_set_hex("ramdisk_addr_r", addr) : 1;
+	status |= !lmb_alloc(KERNEL_COMP_SIZE, &addr) ?
+		env_set_hex("kernel_comp_addr_r", addr) : 1;
+	status |= env_set_hex("kernel_comp_size", KERNEL_COMP_SIZE);
+	status |= !lmb_alloc(SZ_4M, &addr) ?
+		env_set_hex("scriptaddr", addr) : 1;
+	status |= !lmb_alloc(SZ_4M, &addr) ?
+		env_set_hex("pxefile_addr_r", addr) : 1;
+
+	if (IS_ENABLED(CONFIG_FASTBOOT)) {
+		status |= !lmb_alloc(FASTBOOT_BUF_SIZE, &addr) ?
+			env_set_hex("fastboot_addr_r", addr) : 1;
+		/*
+		 * Override loadaddr for memory rich soc since ${loadaddr} and
+		 * ${kernel_addr_r} need to be different for the Android boot image
+		 * flow. It's typically safe for ${loadaddr} to be the same address
+		 * as the fastboot buffer.
+		 */
+		status |= env_set_hex("loadaddr", addr);
+	}
+
+	fdt_status |= !lmb_alloc(SZ_2M, &addr) ?
+		env_set_hex("fdt_addr_r", addr) : 1;
+
+	if (IS_ENABLED(CONFIG_OF_LIBFDT_OVERLAY)) {
+		status |= !lmb_alloc(SZ_1M, &addr) ?
+			env_set_hex("fdtoverlay_addr_r", addr) : 1;
+	}
+
+	if (status || fdt_status)
+		log_warning("%s: Failed to set run time variables\n", __func__);
+
+	/* By default copy U-Boots FDT, it will be used as a fallback */
+	if (fdt_status)
+		log_warning("%s: Failed to reserve memory for copying FDT\n",
+			    __func__);
+	else
+		memcpy((void *)addr, (void *)gd->fdt_blob,
+		       fdt32_to_cpu(fdt_blob->totalsize));
+
+	/* Initialise SMEM if it wasn't done already and ensure it's memory is mapped */
+	qcom_smem_init();
+
+	configure_env();
+	qcom_late_init();
+
+	qcom_show_boot_context();
+
+	if (IS_ENABLED(CONFIG_SCSI)) {
+		/* Scan for SCSI devices */
+		ret = scsi_scan_new(false);
+		if (ret)
+			debug("Failed to scan SCSI devices: %d\n", ret);
+	}
+
+	/* Configure the dfu_string for capsule updates */
+	qcom_configure_capsule_updates();
+
+	return 0;
+}
+=== get_prev_bl_fdt_addr
+arch/arm/mach-snapdragon/board.c:89:	external_fdt = (struct fdt_header *)get_prev_bl_fdt_addr();
+arch/arm/lib/save_prev_bl_data.c:23:void save_boot_params(ulong r0)
+arch/arm/lib/save_prev_bl_data.c:26:	save_boot_params_ret();
+arch/arm/lib/save_prev_bl_data.c:47:phys_addr_t get_prev_bl_fdt_addr(void)
+arch/arm/cpu/armv8/fel_utils.S:16: * We don't overwrite save_boot_params() here, to save the FEL state upon
+arch/arm/cpu/armv8/start.S:57:	b	save_boot_params
+arch/arm/cpu/armv8/start.S:58:.globl	save_boot_params_ret
+arch/arm/cpu/armv8/start.S:59:save_boot_params_ret:
+arch/arm/cpu/armv8/start.S:387:WEAK(save_boot_params)
+arch/arm/cpu/armv8/start.S:395:	b	save_boot_params_ret	/* back to my caller */
+# exit: 0

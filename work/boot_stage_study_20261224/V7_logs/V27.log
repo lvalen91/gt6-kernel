@@ -1,0 +1,25 @@
+   130					 char *response)
+   131	{
+   132		int ret;
+   133		const char *interface = CONFIG_IS_ENABLED(FASTBOOT_FLASH_BLOCK,
+   134							  (CONFIG_VAL(FASTBOOT_FLASH_BLOCK_INTERFACE_NAME)),
+   135							  (NULL));
+   136		const int device = CONFIG_IS_ENABLED(FASTBOOT_FLASH_BLOCK,
+   137							     (CONFIG_VAL(FASTBOOT_FLASH_BLOCK_DEVICE_ID)),
+   138							     (-1));
+   139	
+   140		if (!part_name || !strcmp(part_name, "")) {
+   141			fastboot_fail("partition not given", response);
+   142			return -ENOENT;
+   143		}
+   144		if (!interface || !strcmp(interface, "")) {
+   145			fastboot_fail("block interface isn't provided", response);
+   146			return -EINVAL;
+   147		}
+   148	
+   149		*dev_desc = blk_get_dev(interface, device);
+   150		if (!dev_desc) {
+   151			fastboot_fail("no such device", response);
+   152			return -ENODEV;
+60:backend for UFS storage. If your device uses eMMC or has an sdcard slot, fastboot will use that by
+exit=0
