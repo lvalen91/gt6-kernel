@@ -1,0 +1,26 @@
+# id: V26
+# host: msi
+# command: cd ~/prior_art_v5 && rm -rf uboot && git clone -q --filter=blob:none --no-checkout https://source.denx.de/u-boot/u-boot.git uboot && cd uboot && git log -1 --format="%H %cd %s" origin/master && R=origin/master && git ls-tree -r --name-only $R | grep -E "clock-sm6125.c|pinctrl-sm6125.c|ufs-qcom.c|image-android.c|bootmeth_android.c|doc/board/qualcomm/"; echo "## grep image-android/bootmeth"; for p in init_boot vendor_boot bootconfig vendor_ramdisk_table "header_version"; do echo "$p: $(git grep -c "$p" $R -- boot/image-android.c boot/bootmeth_android.c include/android_image.h | tr "\n" " ")"; done
+# date: 2026-12-24T19:30:09Z
+# ---
+ece349ade2973e220f524ce59e59711cc919263f Mon Jul 6 17:50:43 2026 -0600 Prepare v2026.07
+boot/bootmeth_android.c
+boot/image-android.c
+doc/board/qualcomm/board.rst
+doc/board/qualcomm/debugging.rst
+doc/board/qualcomm/dragonboard410c.rst
+doc/board/qualcomm/dragonwing.rst
+doc/board/qualcomm/index.rst
+doc/board/qualcomm/iq8.rst
+doc/board/qualcomm/phones.rst
+doc/board/qualcomm/rb3gen2.rst
+doc/board/qualcomm/rdp.rst
+drivers/ufs/ufs-qcom.c
+## grep image-android/bootmeth
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+init_boot: 
+vendor_boot: origin/master:boot/bootmeth_android.c:13 origin/master:boot/image-android.c:40 origin/master:include/android_image.h:2 
+bootconfig: origin/master:boot/image-android.c:52 origin/master:include/android_image.h:9 
+vendor_ramdisk_table: origin/master:boot/image-android.c:1 origin/master:include/android_image.h:5 
+header_version: origin/master:boot/bootmeth_android.c:5 origin/master:boot/image-android.c:21 origin/master:include/android_image.h:4 
+# exit: 0

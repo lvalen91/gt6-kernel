@@ -1,0 +1,31 @@
+# B26
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ssh macpro "cd ~/gt6-gki-study/ack && git show HEAD:drivers/usb/dwc3/dwc3-qcom-legacy.c | sed -n 795,815p | cat -n | sed \"s/^ *\([0-9]*\)/L\$((794+0))+\1/\"; git show HEAD:drivers/usb/dwc3/dwc3-qcom-legacy.c | grep -n \"vbus_override_enable\|usb_get_dr_mode\""
+# date: 2026-12-24T19:55:15Z
+L794+1	
+L794+2		ret = dwc3_qcom_of_register_core(pdev);
+L794+3		if (ret) {
+L794+4			dev_err(dev, "failed to register DWC3 Core, err=%d\n", ret);
+L794+5			goto clk_disable;
+L794+6		}
+L794+7	
+L794+8		ret = dwc3_qcom_interconnect_init(qcom);
+L794+9		if (ret)
+L794+10			goto depopulate;
+L794+11	
+L794+12		qcom->mode = usb_get_dr_mode(&qcom->dwc3->dev);
+L794+13	
+L794+14		/* enable vbus override for device mode */
+L794+15		if (qcom->mode != USB_DR_MODE_HOST)
+L794+16			dwc3_qcom_vbus_override_enable(qcom, true);
+L794+17	
+L794+18		/* register extcon to override sw_vbus on Vbus change later */
+L794+19		ret = dwc3_qcom_register_extcon(qcom);
+L794+20		if (ret)
+L794+21			goto interconnect_exit;
+119:static void dwc3_qcom_vbus_override_enable(struct dwc3_qcom *qcom, bool enable)
+140:	dwc3_qcom_vbus_override_enable(qcom, event);
+152:	dwc3_qcom_vbus_override_enable(qcom, !event);
+806:	qcom->mode = usb_get_dr_mode(&qcom->dwc3->dev);
+810:		dwc3_qcom_vbus_override_enable(qcom, true);
+# exit: 0

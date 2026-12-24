@@ -1,0 +1,19 @@
+# id: V57
+# host: msi
+# command: cd ~/prior_art_v5/abl && U=https://git.codelinaro.org/clo/la/abl/tianocore/edk2.git; git ls-remote $U "refs/tags/LA.UM.9.15.2.r1-11500-KAMORTA.QSSI14.0*"; git fetch -q --depth 1 $U refs/tags/LA.UM.9.15.2.r1-11500-KAMORTA.QSSI14.0 && r=$(git rev-parse FETCH_HEAD^{commit}); echo "kamorta commit $r"; for p in init_boot BOOT_HEADER_VERSION_FOUR bootconfig vendor_ramdisk_table; do echo "$p files=$(git grep -il "$p" $r -- QcomModulePkg | wc -l)"; done; cd ../uboot; git show "origin/main:doc/board/qualcomm/signing.rst" | grep -n -i "mkmbn\|aboot\|SwId\|rb3" | head -8
+# date: 2026-12-24T19:38:45Z
+# ---
+11509ddf23079bb112c9c239c643f3e816d72395	refs/tags/LA.UM.9.15.2.r1-11500-KAMORTA.QSSI14.0
+b97307722f2063bf57ca686e2e0a0c41c434cab1	refs/tags/LA.UM.9.15.2.r1-11500-KAMORTA.QSSI14.0^{}
+kamorta commit b97307722f2063bf57ca686e2e0a0c41c434cab1
+init_boot files=0
+BOOT_HEADER_VERSION_FOUR files=0
+bootconfig files=0
+vendor_ramdisk_table files=0
+7:On some boards like the RB3 Gen 2 where U-Boot runs as the first stage bootloader,
+10:For most boards this is handled automatically with the ``mkmbn`` tool in the U-Boot
+13:the load address used by your board to the ``boards`` table in ``tools/qcom/mkmbn/mkmbn.py``.
+22:		b"qcom,qcs6490-rb3gen2\0": MbnData(0x9FC00000, 6, SwId.aboot),
+27:When you run make to build the ``u-boot.mbn`` target, ``mkmbn`` will inspect the DTB in your
+31:The mkmbn tool requires the python ``cryptography`` module, this can be installed in a virtualenv
+# exit: 0

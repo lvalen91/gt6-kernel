@@ -1,0 +1,12 @@
+# B10
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: P=linux-6.18/soc_thermal/0011-arm64-dts-qcom-sm6125-add-tsens-cpufreq-thermal.patch; grep -c "thermal-sensors = <&tsens0" $P; grep -nE "temperature = <[0-9]+>|type = \"(passive|critical|hot)\"" $P | sed -E "s/^[0-9]+://" | sort | uniq -c; grep -n "V4.09" boot/net_thermal_recovery_a/verify.tsv | cut -c1-900
+# date: 2026-12-24T19:56:49Z
+15
+   6 +					temperature = <110000>;
+  15 +					temperature = <115000>;
+   1 +					temperature = <95000>;
+  15 +					type = "critical";
+   7 +					type = "passive";
+20:V4.09	All tsens zone trips <= 120000	CONFIRMED	RAW	zone parse: max trip 115000 (critical) in each tsens zone; passive 95000 (cpuss0) and 110000 (cpuss1, cpuss2, cpu4-cpu7)	Round 1 check (image f9d9c684..., replaced by round 3 f09d32f4...; not run again).
+# exit: 0

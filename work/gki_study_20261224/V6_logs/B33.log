@@ -1,0 +1,64 @@
+# B33
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: sed -n 395,450p work/work_abl/ll_decomp.c; grep -n "SCAN_DOWN\|RESIN\|volume down" re/firmware/abl_boot/*.tsv | head -5 | cut -c1-400
+# date: 2026-12-24T19:56:04Z
+    cVar1 = FUN_00001c2c();
+    if ((cVar1 != '\0') && (cVar1 = FUN_00001c24(), cVar1 != '\0')) {
+      pcVar5 = "Initialize the device info failed: %r\n";
+      goto LAB_000016fc;
+    }
+    goto LAB_00001700;
+  }
+  lVar3 = FUN_000214a0();
+  if (lVar3 < 0) {
+    cVar1 = FUN_00001c2c();
+    if ((cVar1 != '\0') && (cVar1 = FUN_00001c24(), cVar1 != '\0')) {
+      pcVar5 = "LinuxLoader: Could not enumerate partitions: %r\n";
+      goto LAB_000016fc;
+    }
+    goto LAB_00001700;
+  }
+  FUN_000201d0();
+  uVar4 = FUN_0001fc58(L"boot");
+  if ((uVar4 & 0xff) != 0) {
+    cVar1 = FUN_000020cc();
+    if ((cVar1 != '\0') && (cVar1 = FUN_00001c34(), cVar1 != '\0')) {
+      FUN_00001c58(0x400000,(byte *)"Multi Slot boot is supported\n");
+    }
+    FUN_00021748();
+  }
+  lVar3 = FUN_0001da48(&local_4a0);
+  if (lVar3 == -0x7ffffffffffffff9) {
+    cVar1 = FUN_000020cc();
+    if ((cVar1 != '\0') && (cVar1 = FUN_00001c24(), cVar1 != '\0')) {
+      pcVar5 = "Error reading key status: %r\n";
+      unaff_x20 = (longlong *)0x8000000000000007;
+      goto LAB_000016fc;
+    }
+    unaff_x20 = (longlong *)0x8000000000000007;
+    goto LAB_00001700;
+  }
+  if (lVar3 == 0) {
+    if (local_4a0 == 1) {
+      DAT_00059280 = 1;
+    }
+    else if (local_4a0 == 0x17) {
+      FUN_00010480(-1);
+    }
+    else if (local_4a0 == 2) {
+      DAT_0005927c = 1;
+    }
+  }
+  uVar2 = FUN_00001b38(&local_49c);
+  if ((uVar2 & 0xff) != 0) {
+    unaff_x20 = (longlong *)((ulonglong)uVar2 & 0xff);
+    cVar1 = FUN_000020cc();
+    if ((cVar1 != '\0') && (cVar1 = FUN_00001c24(), cVar1 != '\0')) {
+      pcVar5 = "Failed to get Reboot reason: %r\n";
+      goto LAB_000016fc;
+    }
+    goto LAB_00001700;
+re/firmware/abl_boot/boot_flow.tsv:6:BootIntoRecovery is set by: key code 1 (SCAN_UP), reboot reason 1, or misc BCB command "boot-recovery" or "boot-fastboot". BootIntoFastboot is set by key code 2 (SCAN_DOWN) or reboot reason 2.	RAW	work/work_abl/ll_decomp.c:432-440 (keys), 449-458 (reason), 22970-22983 (BCB, fn 0x1e408)	C02
+re/firmware/abl_boot/custom_abl_study.tsv:56:R10	test plan step 3	From the stock ABL fastboot (slot _a), run "fastboot set_active b" and "fastboot reboot bootloader". Pass: fastboot shows on the host with current-slot b. Fail (no USB device): go to EDL, write the stock image to abl_b, power-cycle; the unit then boots slot _b with stock ABL; run "fastboot set_active a". Slot _b does not start Andro
+re/firmware/abl_boot/fastboot_fallback_paths.tsv:2:P1: key code 2 (SCAN_DOWN) at entry sets BootIntoFastboot. LoadImageAndAuth and BootLinux are not called. Result: fastboot.	RAW	work/work_abl/ll_decomp.c:438-440, 519-537	C02
+# exit: 0

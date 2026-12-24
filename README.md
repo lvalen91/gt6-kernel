@@ -16,6 +16,8 @@ The unit is installed in a 2020 Jeep Gladiator (JT), in place of the stock Uconn
 | Interconnect, remoteprocs, audio, GPU, WLAN | Not in the images yet. Specs for several of them are in re/platform/ |
 | Vehicle CAN database (re/can/) | Two DBC files (CAN IHS and CAN C) built from a third-party VP4R radio image and the owner CAN logs. The VP4R data is INFERENCE for this vehicle. Loads with cantools strict mode |
 | Stock Android access | Since 2026-12-23: adb over the direct SoC USB (vendor init patch, D53); TWRP v5 in both recovery slots; EDL backup of LUN 0-5 (local only) |
+| GKI study (work/gki_study_20261224/) | All needed drivers build as GKI vendor modules with patches 0001-0012; GKI limits: no fbcon, no simpledrm; stock firmware protocols against upstream drivers; boot chain and partition policy. Independently verified (V4). Decisions D59-D63 |
+| Prior art (work/prior_art_20261224/) | Public kernels, vendor GKI sources, board-chip drivers, boot loaders and AOSP userspace that the port can reuse. Independently verified (V5) |
 | Audit of 2026-12-23 (work/audit_20261223/) | All files that changed on 2026-12-23 and the kept earlier documents were checked against raw data. The tables A-J list each claim with its verdict; the fix logs list each correction |
 
 ## Hardware (runtime evidence)
@@ -121,7 +123,7 @@ NOTE (2026-12-23): The owner removed the USB hub IC and connected the SoC USB li
 - Documents use ASD-STE100 (Simplified Technical English) for prose only, never for code, pseudo-code or data that a program reads.
 - Each claim in a document has evidence: a file:line, a command with its saved output, or a URL.
 - Earlier AI documents are leads only. Only raw data (binaries, raw logs and captures, photos, datasheets, owner statements) confirms a claim.
-- DECISIONS.md gives the owner decisions D25-D58. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
+- DECISIONS.md gives the owner decisions D25-D63. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
 - The working rules for agents and the session handoff (AGENTS.md, CLAUDE.md, HANDOFF.md) are local files. They are not in the repository.
 
 ## Licence

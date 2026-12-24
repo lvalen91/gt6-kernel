@@ -1,0 +1,52 @@
+From 61086632648f34c5717fc7867c7b4642529920a2 Mon Sep 17 00:00:00 2001
+From: <NAME>
+ <<EMAIL>>
+Date: Wed, 28 Oct 2026 21:33:06 +0100
+Subject: [PATCH] remoteproc: qcom_q6v5_pas: Add minidump_id for SM6115
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+SM6115 PAS have minidump_id define it.
+
+Signed-off-by:<NAME> <NAME>
+---
+ drivers/remoteproc/qcom_q6v5_pas.c | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/remoteproc/qcom_q6v5_pas.c b/drivers/remoteproc/qcom_q6v5_pas.c
+index a005546c265d..2b2fb38954b7 100644
+--- a/drivers/remoteproc/qcom_q6v5_pas.c
++++ b/drivers/remoteproc/qcom_q6v5_pas.c
+@@ -1690,6 +1690,22 @@ static const struct qcom_pas_data shikra_mpss_resource = {
+ 	.ssctl_id = 0x12,
+ };
+ 
++static const struct qcom_pas_data sm6115_mpss_resource = {
++	.crash_reason_smem = 421,
++	.firmware_name = "modem.mdt",
++	.pas_id = 4,
++	.minidump_id = 3,
++	.auto_boot = false,
++	.proxy_pd_names = (char*[]){
++		"cx",
++		NULL
++	},
++	.load_state = "modem",
++	.ssr_name = "mpss",
++	.sysmon_name = "modem",
++	.ssctl_id = 0x12,
++};
++
+ static const struct qcom_pas_data sm8650_cdsp_resource = {
+ 	.crash_reason_smem = 601,
+ 	.firmware_name = "cdsp.mdt",
+@@ -1877,7 +1893,7 @@ static const struct of_device_id qcom_pas_of_match[] = {
+ 	{ .compatible = "qcom,shikra-mpss-pas", .data = &shikra_mpss_resource },
+ 	{ .compatible = "qcom,sm6115-adsp-pas", .data = &adsp_resource_init },
+ 	{ .compatible = "qcom,sm6115-cdsp-pas", .data = &cdsp_resource_init },
+-	{ .compatible = "qcom,sm6115-mpss-pas", .data = &sc8180x_mpss_resource },
++	{ .compatible = "qcom,sm6115-mpss-pas", .data = &sm6115_mpss_resource },
+ 	{ .compatible = "qcom,sm6350-adsp-pas", .data = &sm6350_adsp_resource },
+ 	{ .compatible = "qcom,sm6350-cdsp-pas", .data = &sm6350_cdsp_resource },
+ 	{ .compatible = "qcom,sm6350-mpss-pas", .data = &mpss_resource_init },

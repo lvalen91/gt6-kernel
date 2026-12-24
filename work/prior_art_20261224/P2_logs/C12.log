@@ -1,0 +1,54 @@
+== Opal-Camera/tadpole-gpl2 kernel/private/platform/vin/decoders/pr2000/pr2000.c lines=     417
+7: * Copyright 2008-2021 Ambarella International LP
+10: * modify it under the terms of the GNU General Public License
+12: * of the License, or (at your option) any later version.
+17: * GNU General Public License for more details.
+19: * You should have received a copy of the GNU General Public License
+20: * along with this program; if not, see <http://www.gnu.org/licenses/>.
+54:MODULE_PARM_DESC(fhd_mode, "use 1080p or 720p AHD");
+56:static bool ntsc_mode = 1;
+57:module_param(ntsc_mode, bool, 0644);
+58:MODULE_PARM_DESC(ntsc_mode, "use NTSC or PAL mode");
+65:	u8 mipi_lane;
+145:	pr2000_config.interface_type = SENSOR_MIPI;
+== milkv-duo/duo-buildroot-sdk-v2 cvi_mpi/component/isp/sensor/sg200x/pixelplus_pr2000/pr2000_sensor_ctrl.c lines=     890
+186:void pr2000_set_cvbs_pal_50(VI_PIPE ViPipe)
+188:	printf("pr2000_set_cvbs_pal_50 ViPipe=%d\n", ViPipe);
+425:	//                      Stop mipi 2lane
+433:	//                      Start mipi 2lane
+448:void pr2000_set_1080p_30(VI_PIPE ViPipe)
+681:	// mipi stop
+718:		if ((detvideo & 0x03) == 0x00) { //NTSC
+719:			if (signal_type != PR2000_MODE_720H_NTSC) {//shold set reg again
+725:				pr2000_set_cvbs_ntsc_60(ViPipe);
+726:				signal_type = PR2000_MODE_720H_NTSC;
+727:				printf("pr2000 download NTSC reg!\n");
+729:		} else if ((detvideo & 0x03) == 0x01) { //PAL
+== kendryte/k230_sdk src/big/mpp/kernel/sensor/src/xs9922b_drv.c lines=    2017
+1:/* Copyright (c) 2023, Canaan Bright Sight Co., Ltd
+5: * 1. Redistributions of source code must retain the above copyright
+7: * 2. Redistributions in binary form must reproduce the above copyright
+11: * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+15: * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+59:mipi：
+61:mipi rate : 1.2G
+62:mipi 连续模式：  连续模式
+76:static const k_sensor_reg xs9922b_mipi4lane_720p_30fps_linear[] = {
+302:    {0x4800, 0x81},
+303:    {0x4802, 0x01},
+312:    {0x50e7, 0x01},//0=1lane,1=2lane,2=3lane,3=4lane
+== milkv-duo/duo-buildroot-sdk-v2 cvi_mpi/component/isp/sensor/sg200x/chipup_xs9922b/xs9922b_sensor_ctrl.c lines=     260
+18:static void xs9922b_set_720p_25fps(VI_PIPE ViPipe);
+180:	xs9922b_set_720p_25fps(ViPipe);
+193:static void xs9922b_set_720p_25fps(VI_PIPE ViPipe)
+214:	while (xs9922_mipi_dphy_set[i].addr != REG_NULL) {
+215:		addr = xs9922_mipi_dphy_set[i].addr;
+216:		val = xs9922_mipi_dphy_set[i].val;
+217:		nDelay = xs9922_mipi_dphy_set[i].nDelay;
+224:	while (xs9922_720p_4lanes_25fps_1500M[i].addr != REG_NULL) {
+225:		addr = xs9922_720p_4lanes_25fps_1500M[i].addr;
+226:		val = xs9922_720p_4lanes_25fps_1500M[i].val;
+227:		nDelay = xs9922_720p_4lanes_25fps_1500M[i].nDelay;
+234:        while (xs9922_mipi_quick_streams[i].addr != REG_NULL) {
+Opal-Camera/tadpole-gpl2 | main | pushed 2025-08-08T18:23:15Z | lic=GPL-2.0
+milkv-duo/duo-buildroot-sdk-v2 | main | pushed 2025-12-30T09:35:40Z | lic=none

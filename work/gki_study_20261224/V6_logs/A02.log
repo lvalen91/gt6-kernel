@@ -1,0 +1,79 @@
+# A02
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ls re/platform/ re/platform/07_thermal_cpufreq re/platform/08_remoteprocs re/platform/03_backlight; grep -rniE "125|monitor|120000" re/platform/07_thermal_cpufreq/*.tsv | head -30
+# date: 2026-12-24T19:50:12Z
+re/platform/:
+01_i2c_pmic
+02_display_rails
+03_backlight
+04_touch
+05_interconnect
+06_wdt_adc
+07_thermal_cpufreq
+08_remoteprocs
+
+re/platform/03_backlight:
+block_decision.tsv
+dt_nodes.tsv
+feeds_next_items.tsv
+kernel_pwm_path.tsv
+linux618_mapping.tsv
+lpg_register_map.tsv
+method.tsv
+userspace_brightness.tsv
+xbl_backlight_path.tsv
+
+re/platform/07_thermal_cpufreq:
+cpu_clock.tsv
+cpu_topology.tsv
+feeds_next_items.tsv
+lmh_and_isolation.tsv
+method.tsv
+runtime_values.tsv
+thermal_zones.tsv
+tsens_sensors.tsv
+tsens.tsv
+upstream_618.tsv
+
+re/platform/08_remoteprocs:
+feeds_next_items.tsv
+firmware_images.tsv
+method.tsv
+qmi_services.tsv
+reserved_memory.tsv
+rmtfs.tsv
+runtime_state.tsv
+smp2p_glink.tsv
+subsystems.tsv
+upstream_618.tsv
+re/platform/07_thermal_cpufreq/cpu_clock.tsv:22:K.21	Upstream 300 MHz row: qcom-cpufreq-hw computes source-0 rows as clk_get_rate("alternate") / 2. With alternate = <&gcc GPLL0_OUT_EARLY> (600 MHz) the result is 300 MHz, the same as stock.	DOC + RUNTIME + CALC	ACK 6.18 git 58e1a36 HEAD:drivers/cpufreq/qcom-cpufreq-hw.c:27,648-652; include/dt-bindings/clock/qcom,gcc-sm6125.h:15 (GPLL0_OUT_EARLY 6); 22_clocks.txt:344	U02 R04
+re/platform/07_thermal_cpufreq/cpu_topology.tsv:4:P.03	capacity-dmips-mhz: CPU0-3 = 0x400 (1024); CPU4-7 = 0x666 (1638). Upstream sm6125.dtsi has the same values.	RAW + DOC	base_dtb0.dts:23,62,94,126,158,197,229,261; ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi:46,60,69,78,87,101,110,119	C01 U01
+re/platform/07_thermal_cpufreq/cpu_topology.tsv:17:P.16	The PSCI suspend-param encoding for SM6125 6.18 idle-states is UNKNOWN from stock data. Stock gives only mode values and shifts (cpu 3 at shift 0, L2 2/4 at shift 4, system 3 at shift 8). The sm6115.dtsi parameters (0x40000003, 0x40000022/0x40000042, 0x41000044) are a candidate only.	UNKNOWN + INFERENCE (basis: P.15 equal latencies)	P.10-P.14; sm6115.dtsi:213,223,235,244,253,262	U01
+re/platform/07_thermal_cpufreq/cpu_topology.tsv:19:P.18	Upstream sm6125.dtsi has cpus, cpu-map and capacity-dmips-mhz only. It has no idle-states, no power-domains, no clocks, no qcom,freq-domain and no #cooling-cells in cpu nodes.	DOC (absence)	ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi:37-153; ABS.out A10b exit 1	U01 A10b
+re/platform/07_thermal_cpufreq/feeds_next_items.tsv:4:F.03	step 13 GPU	For 6.18, add #cooling-cells = <2> to the Adreno node. Add a gpu-thermal zone on <&tsens0 15> with a 95000 passive trip that maps to the GPU. Keep the trip <= 120000 (tsens limit).	INFERENCE (basis: F.01; upstream_618.tsv U.20)	upstream_618.tsv U.16, U.20	C02 U01
+re/platform/07_thermal_cpufreq/feeds_next_items.tsv:9:F.08	step 2 rails	cx_cdev (qcom,regulator-cooling-device) supply = pm6125_s3_floor_level (VDD_CX floor, phandle 0x57); mx_cdev supply = pm6125_s5_level (VDD_MX level, phandle 0x17). Both regulator-levels <0x100 0x00>. Only the *-lowf zones (cold floor) use them.	RAW	base_dtb0.dts:3083-3091,3098-3112,3128-3135,3155-3166	C03
+re/platform/07_thermal_cpufreq/feeds_next_items.tsv:14:F.13	step 6 ADC (closes F.01 of step 06)	pm6125-tz reads TSENS hw_id 6 (cpuss-0). In 6.18 it is the cpuss0-thermal zone on <&tsens0 6>, not a PMIC zone.	RAW	tsens_sensors.tsv S.06; upstream_618.tsv U.17	C02
+re/platform/07_thermal_cpufreq/feeds_next_items.tsv:15:F.14	kernel build	Enable CONFIG_QCOM_TSENS, CONFIG_ARM_QCOM_CPUFREQ_HW, CONFIG_CPU_FREQ_THERMAL. Add 2 binding compatibles (qcom,sm6125-tsens, qcom,sm6125-cpufreq-hw).	DOC + INFERENCE	upstream_618.tsv U.04, U.09, U.25	U01
+re/platform/07_thermal_cpufreq/feeds_next_items.tsv:16:F.IMP	IMPORTANT: later 6.18 test image (after the first boot)	DONE in image 2 (patches 0011, 0012; D49; boot/net_thermal_recovery_a): tsens0 node, thermal zones (trips 95 °C, 110 °C and 115 °C: D49 implementation (owner 2026-12-23), DECISIONS.md "D49 thermal trips"), the cpufreq-hw node with the qcom,sm6125-cpufreq-hw and qcom,sm6125-tsens binding compatibles, and the cpu-node changes. Not tested on the unit. Owner decision D40 kept them out of the first test image (image A).	DOC	DECISIONS.md D40, D49 thermal trips; upstream_618.tsv; tsens.tsv T.V1; boot/net_thermal_recovery_a/gen_0011_thermal.py:87-93, 114	-
+re/platform/07_thermal_cpufreq/lmh_and_isolation.tsv:16:L.15	Upstream LMh: drivers/thermal/qcom/lmh.c matches only qcom,sc8180x-lmh, qcom,sdm845-lmh, qcom,sm8150-lmh. No SM6125 entry. GT6 stock does not enable LMh algorithms (L.04), so no lmh node is necessary in 6.18.	DOC + INFERENCE (basis: L.04)	ACK 6.18 git 58e1a36 HEAD:drivers/thermal/qcom/lmh.c:235-237; ABS.out A11, A12	U01 A11 A12
+re/platform/07_thermal_cpufreq/method.tsv:9:C04	grep -n fragment@/target ov2.dts; sed -n 1,130p; 5543,5553p; awk 18-93 ov2.dts	0	console	fragment@0 pm6125-tz maps, @1 mdss_mdp #cooling-cells, @14 quiet-therm-step disabled
+re/platform/07_thermal_cpufreq/method.tsv:29:U00	limactl shell gt6-dev -- bash -lc 'git rev-parse HEAD; git ls-tree --name-only HEAD arch/arm64/boot/dts/qcom/ drivers/thermal/qcom/ drivers/cpufreq/ drivers/clk/qcom/ | grep ...'	0	work_p07/out/U00_tree.out	HEAD 58e1a36bc54cdd07a88ad6196c92340ba2797a9f. No sm6125 CPU clock driver in drivers/clk/qcom (only dispcc, gcc, gpucc sm6125).
+re/platform/07_thermal_cpufreq/method.tsv:30:U01	limactl shell gt6-dev -- bash -lc "git show HEAD:<path>" for 16 files	0 (each)	work_p07/ack/*, work_p07/out/U01_export.out	sm6125.dtsi, sm6115.dtsi, 3 sm6125 board dts, cpufreq-dt-platdev.c, qcom-cpufreq-hw.c, lmh.c, tsens-v2.c, tsens.c, tsens.h, thermal/qcom/Kconfig, qcom-tsens.yaml, cpufreq-qcom-hw.yaml, qcom-lmh.yaml, cpufreq/Kconfig.arm
+re/platform/07_thermal_cpufreq/method.tsv:31:U02	git show HEAD:include/dt-bindings/clock/qcom,gcc-sm6125.h, qcom,rpmcc.h, drivers/clk/qcom/gcc-sm6125.c, sm6125.dtsi, qcom-cpufreq-hw.c | grep	0	work_p07/out/U02_clk.out	GPLL0_OUT_EARLY = 6, RPM_SMD_XO_CLK_SRC = 0
+re/platform/07_thermal_cpufreq/runtime_values.tsv:7:RV.05	*-usr trip0 differs from DT	DT active-config0 = 125000 for all 15 *-usr zones. Runtime trip_point_0 = 100000 for cdsp, wlan, camera, video, mdm-core, display, gpu -usr; 125000 for aoss0, cpuss-0/1/2, cpu-1-0..3 -usr.	RUNTIME + RAW	05_thermal.txt:9-12,41-48,51-54,120-131 vs 13-40,116-119; base_dtb0.dts:908-1341	R02 C02
+re/platform/07_thermal_cpufreq/runtime_values.tsv:12:RV.10	TSENS sensor 6 cross-check	hwscan: pm6125-tz 40600 and cpuss-0-usr 40300 (both hw_id 6, read in one loop pass); gap: 30600 and 32200	RUNTIME	21_thermal_sensors.txt:3,6; 05_thermal.txt:3,13	R02 R03
+re/platform/07_thermal_cpufreq/runtime_values.tsv:14:RV.12	camera-ftherm-adc	119420 (gap) / 119528 (hwscan): ADC zone, not TSENS. Value is near its 125000 trip. Step 06 owns this channel.	RUNTIME	05_thermal.txt:96-97; 21_thermal_sensors.txt:37	R02 R03
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:2:TZ.01	pm6125-tz	0x23 0x6 = tsens0(/soc/tsens@4410000) sensor 6	trip0=95000; trip1=120000; trip2=145000	0; 0; 0	passive / step_wise / passive 0 / poll 0 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:791-821	ov2 fragment@0 (ov2.dts:10-96) adds cooling-maps: trip0 (95000) -> CPU0..CPU7 <0xfffffffd 0xfffffffd> = state 7; trip1 (120000) -> CPU1..CPU7 <0xfffffffe 0xfffffffe> = state 8 (isolate). trip2 145000 has no map.	RAW + RUNTIME	C02 C04 R02
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:3:TZ.02	rf-pa0-therm-adc	0x24 0x4d = pm6125_adc_tm(/soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3500) sensor 77	active-config0=125000	1000	passive / user_space / passive 0 / poll 0 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:823-838	none	RAW	C02 C04
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:4:TZ.03	quiet-therm-adc	0x24 0x4e = pm6125_adc_tm(/soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3500) sensor 78	active-config0=125000	1000	passive / user_space / passive 0 / poll 5000 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:840-855	none	RAW	C02 C04
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:5:TZ.04	xo-therm-adc	0x24 0x4c = pm6125_adc_tm(/soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3500) sensor 76	active-config0=125000	1000	passive / user_space / passive 0 / poll 0 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:857-872	none	RAW	C02 C04
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:6:TZ.05	camera-ftherm-adc	0x25 0x52 = pm6125_adc_tm_iio(/soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3400) sensor 82	active-config0=125000	1000	passive / user_space / passive 0 / poll 5000 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:874-889	none	RAW	C02 C04
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:7:TZ.06	emmc-ufs-therm-adc	0x25 0x54 = pm6125_adc_tm_iio(/soc/qcom,spmi@1c40000/qcom,pm6125@0/adc_tm@3400) sensor 84	active-config0=125000	1000	passive / user_space / passive 0 / poll 5000 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:891-906	none	RAW	C02 C04
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:8:TZ.07	aoss0-usr	0x23 0x0 = tsens0(/soc/tsens@4410000) sensor 0	active-config0=125000; reset-mon-1-cfg=110000; reset-mon-2-cfg=115000	1000; 5000; 5000	passive / user_space / passive 0 / poll 0 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:908-935	none	RAW	C02 C04
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:9:TZ.08	cdsp-usr	0x23 0x1 = tsens0(/soc/tsens@4410000) sensor 1	active-config0=125000; reset-mon-1-cfg=110000; reset-mon-2-cfg=115000	1000; 5000; 5000	passive / user_space / passive 0 / poll 0 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:937-964	none	RAW	C02 C04
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:10:TZ.09	wlan-usr	0x23 0x2 = tsens0(/soc/tsens@4410000) sensor 2	active-config0=125000; reset-mon-1-cfg=110000; reset-mon-2-cfg=115000	1000; 5000; 5000	passive / user_space / passive 0 / poll 0 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:966-993	none	RAW	C02 C04
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:11:TZ.10	camera-usr	0x23 0x3 = tsens0(/soc/tsens@4410000) sensor 3	active-config0=125000; reset-mon-1-cfg=110000; reset-mon-2-cfg=115000	1000; 5000; 5000	passive / user_space / passive 0 / poll 0 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:995-1022	none	RAW	C02 C04
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:12:TZ.11	video-usr	0x23 0x4 = tsens0(/soc/tsens@4410000) sensor 4	active-config0=125000; reset-mon-1-cfg=110000; reset-mon-2-cfg=115000	1000; 5000; 5000	passive / user_space / passive 0 / poll 0 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:1024-1051	none	RAW	C02 C04
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:13:TZ.12	cpuss-0-usr	0x23 0x6 = tsens0(/soc/tsens@4410000) sensor 6	active-config0=125000; reset-mon-1-cfg=110000; reset-mon-2-cfg=115000	1000; 5000; 5000	passive / user_space / passive 0 / poll 0 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:1053-1080	none	RAW	C02 C04
+re/platform/07_thermal_cpufreq/thermal_zones.tsv:14:TZ.13	cpuss-1-usr	0x23 0x7 = tsens0(/soc/tsens@4410000) sensor 7	active-config0=125000; reset-mon-1-cfg=110000; reset-mon-2-cfg=115000	1000; 5000; 5000	passive / user_space / passive 0 / poll 0 / wake-capable-sensor	none	re/inputs/base_dtb0.dts:1082-1109	none	RAW	C02 C04
+# exit: 0

@@ -1,0 +1,28 @@
+# B22
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ssh macpro "cd ~/gt6-gki-study/ack && git show HEAD:kernel/reboot.c | grep -n -A22 \"^static void hw_failure_emergency_action_func\""
+# date: 2026-12-24T19:54:48Z
+965:static void hw_failure_emergency_action_func(struct work_struct *work)
+966-{
+967-	const char *action_str = hw_protection_action_str(hw_failure_emergency_action);
+968-
+969-	pr_emerg("Hardware protection timed-out. Trying forced %s\n",
+970-		 action_str);
+971-
+972-	/*
+973-	 * We have reached here after the emergency action waiting period has
+974-	 * expired. This means orderly_poweroff/reboot has not been able to
+975-	 * shut off the system for some reason.
+976-	 *
+977-	 * Try to shut off the system immediately if possible
+978-	 */
+979-
+980-	if (hw_failure_emergency_action == HWPROT_ACT_REBOOT)
+981-		kernel_restart(NULL);
+982-	else
+983-		kernel_power_off();
+984-
+985-	/*
+986-	 * Worst of the worst case trigger emergency restart
+987-	 */
+# exit: 0

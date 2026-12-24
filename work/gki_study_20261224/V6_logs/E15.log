@@ -1,0 +1,38 @@
+# E15
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: grep -n "" work/gki_study_20261224/V4_logs/V42.log | grep -nE "^[0-9]+:(4[0-6][0-9])[^0-9]|bootconfig|HeaderVersion|header_version" | head -60
+# date: 2026-12-24T19:51:37Z
+1:1:./android/variable.go:707:	BoardBootHeaderVersion            string   `json:",omitempty"`
+2:2:./android/variable.go:708:	BoardInitBootHeaderVersion        string   `json:",omitempty"`
+3:3:./filesystem/android_device.go:1795:				Textf("echo mkbootimg_args='--header_version %s' >> %s", a.getBootimgHeaderVersion(ctx, a.partitionProps.Boot_partition_name), miscInfo).
+4:4:./filesystem/android_device.go:1797:				Textf(" && echo recovery_mkbootimg_args='--header_version %s' >> %s", a.getBootimgHeaderVersion(ctx, a.partitionProps.Boot_partition_name), miscInfo)
+5:5:./filesystem/android_device.go:1800:				Textf("echo mkbootimg_args='--header_version %s' >> %s", a.getBootimgHeaderVersion(ctx, a.partitionProps.Vendor_boot_partition_name), miscInfo)
+6:6:./filesystem/android_device.go:1805:				Textf("echo mkbootimg_init_args='--header_version' %s >> %s", a.getBootimgHeaderVersion(ctx, a.partitionProps.Init_boot_partition_name), miscInfo)
+7:7:./filesystem/android_device.go:1980:func (a *androidDevice) getBootimgHeaderVersion(ctx android.ModuleContext, bootImgName *string) string {
+8:8:./filesystem/android_device.go:1983:	return bootImgInfo.HeaderVersion
+9:9:./filesystem/bootimg.go:63:	// and `header_version` is greater than or equal to 4.
+11:11:./filesystem/bootimg.go:274:		HeaderVersion:       proptools.String(b.commonProperties.Header_version),
+12:12:./filesystem/bootimg.go:329:	HeaderVersion       string
+15:15:./filesystem/bootimg.go:415:		ctx.PropertyErrorf("header_version", "must be set")
+17:17:./filesystem/bootimg.go:420:		ctx.PropertyErrorf("header_version", "%q is not a number", headerVersion)
+18:18:./filesystem/bootimg.go:425:			ctx.PropertyErrorf("header_version", "must be 3 or higher for vendor_boot")
+19:19:./filesystem/bootimg.go:430:	cmd.FlagWithArg("--header_version ", headerVersion)
+20:20:./filesystem/bootimg.go:454:			ctx.PropertyErrorf("bootconfig", "requires header_version: 4 or later")
+21:21:./filesystem/bootimg.go:758:		HeaderVersion:       proptools.String(b.commonProperties.Header_version),
+22:22:./filesystem/filesystem_enc.go:133:	if err = gobtools.EncodeString(buf, r.HeaderVersion); err != nil {
+23:23:./filesystem/filesystem_enc.go:296:	hasher.WriteString(r.HeaderVersion)
+24:24:./filesystem/filesystem_enc.go:379:	err = gobtools.DecodeString(buf, &r.HeaderVersion)
+25:25:./fsgen/boot_imgs.go:59:				Header_version:              proptools.StringPtr(partitionVariables.BoardBootHeaderVersion),
+26:26:./fsgen/boot_imgs.go:125:			Header_version:              proptools.StringPtr(partitionVariables.BoardBootHeaderVersion),
+27:27:./fsgen/boot_imgs.go:216:			Header_version:              proptools.StringPtr(partitionVariables.BoardBootHeaderVersion),
+28:28:./fsgen/boot_imgs.go:271:			Header_version:              proptools.StringPtr(partitionVariables.BoardBootHeaderVersion),
+29:29:./fsgen/boot_imgs.go:326:			Header_version:              proptools.StringPtr(partitionVariables.BoardBootHeaderVersion),
+31:31:./fsgen/boot_imgs.go:418:			Header_version:              proptools.StringPtr(partitionVariables.BoardInitBootHeaderVersion),
+32:32:./fsgen/boot_imgs.go:462:	if v, exists := boardBootHeaderVersion(partitionVars); exists && v >= 3 {
+33:33:./fsgen/boot_imgs.go:512:func boardBootHeaderVersion(partitionVars android.PartitionVariables) (int, bool) {
+34:34:./fsgen/boot_imgs.go:513:	if len(partitionVars.BoardBootHeaderVersion) == 0 {
+35:35:./fsgen/boot_imgs.go:516:	v, err := strconv.ParseInt(partitionVars.BoardBootHeaderVersion, 10, 32)
+36:36:./fsgen/boot_imgs.go:518:		panic(fmt.Sprintf("BOARD_BOOT_HEADER_VERSION must be an int, got: %q", partitionVars.BoardBootHeaderVersion))
+37:37:./fsgen/desktop_images.go:286:		if partitionVars.BoardBootHeaderVersion != "" {
+38:38:./fsgen/desktop_images.go:290:			boardMkbootimgArgs += "--header_version " + partitionVars.BoardBootHeaderVersion
+# exit: 0

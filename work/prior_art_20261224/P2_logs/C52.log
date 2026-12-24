@@ -1,0 +1,13 @@
+blob AidlConversionXsdc.cpp blob Android.bp blob AudioPolicyConfigXmlConverter.cpp blob Bluetooth.cpp blob CapEngineConfigXmlConverter.cpp blob Config.cpp blob Configuration.cpp blob EffectConfig.cpp blob EffectContext.cpp blob EffectFactory.cpp blob EffectImpl.cpp blob EffectMain.cpp blob EffectThread.cpp blob EngineConfigXmlConverter.cpp blob Module.cpp blob ModulePrimary.cpp blob SoundDose.cpp blob Stream.cpp blob Telephony.cpp blob XsdcConversion.cpp tree acousticEchoCanceler tree alsa blob android.hardware.audio.service-aidl.example.rc blob android.hardware.audio.service-aidl.xml tree apex blob audio_effects_config.xml tree automaticGainControlV1 tree automaticGainControlV2 tree bassboost tree bluetooth tree config tree deprecated tree downmix tree dynamicProcessing tree envReverb tree equalizer tree eraser tree extension tree hapticGenerator tree include tree loudnessEnhancer blob main.cpp tree noiseSuppression tree presetReverb tree primary tree r_submix tree spatializer tree stub tree tests tree usb tree virtualizer tree visualizer tree volume 
+Mixer.cpp Mixer.h ModuleAlsa.cpp StreamAlsa.cpp Utils.cpp Utils.h 
+Android.bp api audio_policy_configuration.xsd capengine engine 
+2: * Copyright (C) 2016 The Android Open Source Project
+4: * Licensed under the Apache License, Version 2.0 (the "License");
+49:#include <tinyalsa/asoundlib.h>
+77:static int get_audio_card(int direction, int port) {
+79:    int card = 0;
+81:    while (!params && card < 8) {
+83:        params = pcm_params_get(card, port, direction);
+84:	card++;
+88:    return card - 1;
+184:     * tinyalsa.

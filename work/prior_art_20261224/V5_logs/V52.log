@@ -1,0 +1,19 @@
+# id: V52
+# host: msi
+# command: cd ~/prior_art_v5/next.git && R=next-20261221; F="${R}:arch/arm64/boot/dts/qcom/sm6125.dtsi"; git cat-file -e "$F" && echo "file present"; for p in uart9 "sound" "gpu@" "tsens" "cpufreq" "wifi" "remoteproc_mpss" "qusb2" "mdss"; do echo "$p: $(git show "$F" | grep -c "$p")"; done; git show "$F" | grep -n "qusb2\|qcom,.*qusb2-phy" | head -3
+# date: 2026-12-24T19:38:03Z
+# ---
+file present
+uart9: 0
+sound: 0
+gpu@: 0
+tsens: 0
+cpufreq: 0
+wifi: 0
+remoteproc_mpss: 0
+qusb2: 3
+mdss: 17
+685:			compatible = "qcom,sm6125-qusb2-phy",
+686:				     "qcom,sm6115-qusb2-phy";
+1225:					  "qusb2_phy",
+# exit: 0

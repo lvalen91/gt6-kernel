@@ -1,0 +1,15 @@
+# E27
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: cd work/gki_study_20261224; sed -n 89p A_gki_build.tsv | cut -c1-400; echo; sed -n 4,5p C_target_layout.tsv | cut -c1-400; echo; sed -n 16p C_target_layout.tsv | cut -c1-700; echo; grep -c "12 of them" C_target_layout.tsv; grep -n "Q3.05" C_boot_chain.tsv | cut -c1-500
+# date: 2026-12-24T19:55:05Z
+hci_uart QCA protocol	BT WCN3990	CONFIG_BT_HCIUART_QCA	y	y	bool	n (V4 correction: =y links hci_qca.o into the protected GKI module hci_uart.ko, drivers/bluetooth/Makefile:51; vmlinux has no qca_setup)	NO	gki_defconfig builds it into hci_uart.ko; the driver works as built; no project patch changes it (M17 nm diff empty with patches 0001-0012 applied)	RAW	drivers/bluetooth/Kconfig:240 (C14/M20); bas
+
+LUN0	recovery_a	4203016	4227591	100663296	move; keep size 96 MiB (V4 correction: stock GPT 24576 LBAs) (TWRP / self-contained v2 recovery)	stock ABL needs a standalone v1/v2 recovery image (C_boot_chain Q1.11)	RAW
+LUN0	recovery_b	4227592	4252167	100663296	move; keep size 96 MiB (V4 correction: the LBAs of the later LUN0 rows in this table are from the first draft and are 2048 too high; recompute them before use)	as recovery_a	RAW
+
+LUN4	rpm_a .. catecontentfv (56 entries)	6	241826	990498816	keep unchanged (entries, LBAs, GUIDs)	xbl_a holds 11 LUN4 type GUIDs (9 in the table at 0x54710-0x547e0, modem_a at 0xa50c, rawdump at 0x2d6da8; V4 correction); a GUID in the binary does not prove a lookup; boot_a/_b 64 MiB fit a GKI Image.gz or a raw GKI Image (43080192 bytes); Image.lz4 needs the custom ABL (stock ABL has no lz4/zstd string, V4) (stock 6.18 Image.gz 25431880 bytes)	RAW + INFERENCE
+
+0
+24:Q3.05	Does first-stage/second-stage init still read androidboot.* from /proc/cmdline?	Yes. PropertyInit runs ProcessKernelDt, then ProcessBootconfig (/proc/bootconfig), then ProcessKernelCmdline (/proc/cmdline androidboot.* -> ro.boot.*) (V4 correction: order in AAOS 26Q4 system/core/init/property_service.cpp:1428-1430). Missing /proc/bootconfig only gives an empty string.	v2 v3 v4	DOC	https://android.googlesource.com/platform/system/core/+/a3b721a32242006b59cb12bd62c9133632af3a2d/init/proper
+28:Q3.09	Is a kernel 6.x device without bootconfig refused at runtime or only flagged by a test?	Runtime: no refusal found; init and fs_mgr fall back to /proc/cmdline (Q3.05-Q3.07). Test (V4 correction): bootable/libbootloader/vts/VtsBootconfigTest.cpp:24-45, in vts-kernel.xml:32, fails when /proc/cmdline contains androidboot for first_api_level >= 34. The stock ABL puts androidboot.* on the cmdline, so a stock-ABL build fails this test with every header version.	v2 v3 v4	DOC + RAW	Search roots 
+# exit: 0

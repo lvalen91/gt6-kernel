@@ -1,0 +1,48 @@
+# id: V19
+# host: macpro
+# command: cd ~/gt6-gki-study/ack && echo "## qcom_scm.c qtee"; git show HEAD:drivers/firmware/qcom/qcom_scm.c | grep -n "qtee\|qcomtee\|SMCINVOKE\|smcinvoke" | head -40; echo "## core.c probe"; git show HEAD:drivers/tee/qcomtee/core.c | grep -n "probe\|platform_driver\|module_platform\|qcomtee_object_invoke\|get_version\|EOPNOTSUPP\|tee_device_alloc\|tee_device_register" | head -40
+# date: 2026-12-24T19:28:45Z
+# ---
+## qcom_scm.c qtee
+2101: * qcom_scm_qtee_invoke_smc() - Invoke a QTEE object.
+2114:int qcom_scm_qtee_invoke_smc(phys_addr_t inbuf, size_t inbuf_size,
+2119:		.svc = QCOM_SCM_SVC_SMCINVOKE,
+2120:		.cmd = QCOM_SCM_SMCINVOKE_INVOKE,
+2144:EXPORT_SYMBOL(qcom_scm_qtee_invoke_smc);
+2147: * qcom_scm_qtee_callback_response() - Submit response for callback request.
+2157:int qcom_scm_qtee_callback_response(phys_addr_t buf, size_t buf_size,
+2161:		.svc = QCOM_SCM_SVC_SMCINVOKE,
+2162:		.cmd = QCOM_SCM_SMCINVOKE_CB_RSP,
+2183:EXPORT_SYMBOL(qcom_scm_qtee_callback_response);
+2185:static void qcom_scm_qtee_free(void *data)
+2187:	struct platform_device *qtee_dev = data;
+2189:	platform_device_unregister(qtee_dev);
+2192:static void qcom_scm_qtee_init(struct qcom_scm *scm)
+2194:	struct platform_device *qtee_dev;
+2199:	 * Probe for smcinvoke support. This will fail due to invalid buffers,
+2203:	ret = qcom_scm_qtee_invoke_smc(0, 0, 0, 0, &result, &response_type);
+2208:	qtee_dev = platform_device_register_data(scm->dev, "qcomtee",
+2210:	if (IS_ERR(qtee_dev))
+2213:	devm_add_action_or_reset(scm->dev, qcom_scm_qtee_free, qtee_dev);
+2449:	qcom_scm_qtee_init(scm);
+## core.c probe
+51:qcomtee_qtee_object_alloc(struct qcomtee_object_invoke_ctx *oic,
+182:static int qcomtee_idx_alloc(struct qcomtee_object_invoke_ctx *oic, u32 *idx,
+194:struct qcomtee_object *qcomtee_idx_erase(struct qcomtee_object_invoke_ctx *oic,
+216:static int qcomtee_object_id_get(struct qcomtee_object_invoke_ctx *oic,
+245:static void qcomtee_object_id_put(struct qcomtee_object_invoke_ctx *oic,
+264:qcomtee_local_object_get(struct qcomtee_object_invoke_ctx *oic,
+360:static int qcomtee_object_qtee_init(struct qcomtee_object_invoke_ctx *oic,
+397:static int qcomtee_prepare_msg(struct qcomtee_object_invoke_ctx *oic,
+483:			       struct qcomtee_object_invoke_ctx *oic)
+531: * It initializes &qcomtee_object_invoke_ctx->u based on the QTEE request in
+540:static int qcomtee_prepare_args(struct qcomtee_object_invoke_ctx *oic)
+578:static int qcomtee_update_msg(struct qcomtee_object_invoke_ctx *oic)
+620:static void qcomtee_cb_object_invoke(struct qcomtee_object_invoke_ctx *oic,
+683:qcomtee_object_invoke_ctx_invoke(struct qcomtee_object_invoke_ctx *oic,
+743:int qcomtee_object_do_invoke_internal(struct qcomtee_object_invoke_ctx *oic,
+779:		ret = qcomtee_object_invoke_ctx_invoke(oic, result, &res_type);
+850:int qcomtee_object_do_invoke(struct qcomtee_object_invoke_ctx *oic,
+882:qcomtee_object_get_client_env(struct qcomtee_object_invoke_ctx *oic)
+900:qcomtee_object_get_service(struct qcomtee_object_invoke_ctx *oic,
+# exit: 0

@@ -1,0 +1,83 @@
+btqca.c:774:	else if (soc_type == QCA_WCN3998)
+btqca.c:800:		case QCA_WCN3990:
+btqca.c:802:		case QCA_WCN3998:
+btqca.c:804:				 "qca/crbtfw%02x.tlv", rom_ver);
+btqca.c:808:				 "qca/apbtfw%02x.tlv", rom_ver);
+btqca.c:898:		case QCA_WCN3990:
+btqca.c:900:		case QCA_WCN3998:
+btqca.c:905:				 "qca/crnv%02x%s.bin", rom_ver, variant);
+btqca.c:909:				 "qca/apnv%02x.bin", rom_ver);
+btqca.c:947:	case QCA_WCN3990:
+btqca.c:966:	case QCA_WCN3990:
+btqca.c:968:	case QCA_WCN3998:
+btqca.h:36:#define QCA_WCN3990_POWERON_PULSE	0xFC
+btqca.h:37:#define QCA_WCN3990_POWEROFF_PULSE	0xC0
+btqca.h:153:	QCA_WCN3990,
+btqca.h:154:	QCA_WCN3998,
+hci_qca.c:624:		case QCA_WCN3990:
+hci_qca.c:626:		case QCA_WCN3998:
+hci_qca.c:1224:		/* For the WCN3990 the vendor command for a baudrate change
+hci_qca.c:1387:	case QCA_WCN3990:
+hci_qca.c:1389:	case QCA_WCN3998:
+hci_qca.c:1416:	u8 cmd = on ? QCA_WCN3990_POWERON_PULSE : QCA_WCN3990_POWEROFF_PULSE;
+hci_qca.c:1419:	 * at required baudrate to wcn3990. On wcn3990, we have an external
+hci_qca.c:1421:	 * For example, wcn3990 supports RF COEX antenna for both Wi-Fi/BT
+hci_qca.c:1475:	case QCA_WCN3990:
+hci_qca.c:1477:	case QCA_WCN3998:
+hci_qca.c:1513:		/* Disable flow control for wcn3990 to deassert RTS while
+hci_qca.c:1519:		case QCA_WCN3990:
+hci_qca.c:1521:		case QCA_WCN3998:
+hci_qca.c:1535:		case QCA_WCN3990:
+
+	bt_dev_dbg(hdev, "QCA setup on UART");
+
+	soc_ver = get_soc_ver(ver.soc_id, ver.rom_ver);
+
+	bt_dev_info(hdev, "QCA controller version 0x%08x", soc_ver);
+
+	config.user_baud_rate = baudrate;
+
+	/* Firmware files to download are based on ROM version.
+	 * ROM version is derived from last two bytes of soc_ver.
+	 */
+	if (soc_type == QCA_WCN3988)
+		rom_ver = ((soc_ver & 0x00000f00) >> 0x05) | (soc_ver & 0x0000000f);
+	else if (soc_type == QCA_WCN3998)
+		rom_ver = ((soc_ver & 0x0000f000) >> 0x07) | (soc_ver & 0x0000000f);
+	else
+		rom_ver = ((soc_ver & 0x00000f00) >> 0x04) | (soc_ver & 0x0000000f);
+
+	if (soc_type == QCA_WCN6750)
+		qca_send_patch_config_cmd(hdev);
+
+	/* Download rampatch file */
+	config.type = TLV_TYPE_PATCH;
+	if (rampatch_name) {
+		snprintf(config.fwname, sizeof(config.fwname), "qca/%s", rampatch_name);
+	} else {
+		switch (soc_type) {
+		case QCA_QCA2066:
+			snprintf(config.fwname, sizeof(config.fwname),
+				 "qca/hpbtfw%02x.tlv", rom_ver);
+			break;
+		case QCA_QCA6390:
+			snprintf(config.fwname, sizeof(config.fwname),
+				 "qca/htbtfw%02x.tlv", rom_ver);
+			break;
+		case QCA_WCN3950:
+			snprintf(config.fwname, sizeof(config.fwname),
+				 "qca/cmbtfw%02x.tlv", rom_ver);
+			break;
+		case QCA_WCN3990:
+		case QCA_WCN3991:
+		case QCA_WCN3998:
+			snprintf(config.fwname, sizeof(config.fwname),
+				 "qca/crbtfw%02x.tlv", rom_ver);
+			break;
+		case QCA_WCN3988:
+			snprintf(config.fwname, sizeof(config.fwname),
+				 "qca/apbtfw%02x.tlv", rom_ver);
+			break;
+		case QCA_WCN6750:
+			/* Choose mbn file by default.If mbn file is not found
+			 * then choose tlv file

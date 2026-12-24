@@ -1,0 +1,11 @@
+# A08
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: grep -rn "panel0-backlight" re/platform/03_backlight/*.tsv | cut -c1-300 | head -6; grep -rln "panel0-backlight" source/captures/aucar_runtime 2>/dev/null | head -5; grep -rn "panel0-backlight" source/captures/aucar_runtime 2>/dev/null | head -3 | cut -c1-250
+# date: 2026-12-24T19:50:47Z
+re/platform/03_backlight/feeds_next_items.tsv:8:Android userspace on 6.18	Keep a backlight class device named panel0-backlight with max_brightness 255 for libsdmcore, lights HAL and libdpps.	INFERENCE	userspace_brightness.tsv U.01-U.04, U.12	-
+re/platform/03_backlight/kernel_pwm_path.tsv:2:K.01	backlight core (sysfs)	-	User space writes /sys/class/backlight/panel0-backlight/brightness (0..255). Backlight core calls ops->update_status.	brightness 0..max_brightness 255	RAW (RUNTIME) + INFERENCE (core path)	captures/aucar_runtime/field_20261
+re/platform/03_backlight/linux618_mapping.tsv:11:L.10	Panel link: the DSI/eDP panel node (through the LT8911EXB bridge) uses backlight = <&backlight>. The backlight device name from pwm-backlight is the node name, not panel0-backlight. Android vendor code expects panel0-backlight (U.12). Name handli
+re/platform/03_backlight/method.tsv:29:U02	strings lights-service.qti | grep hw_get_module/lights; grep -rl -a panel0-backlight|/sys/class/backlight /Volumes/stuff/projects/GT6-Kernel/extracts/vendor_fs	0	/Volumes/stuff/projects/GT6-Kernel/work/work_p03/out/U02.out	
+re/platform/03_backlight/userspace_brightness.tsv:3:U.02	lights.trinket.so (legacy lights HAL) holds "/sys/class/backlight/panel0-backlight/brightness" and "/sys/class/leds/lcd-backlight/brightness". The AIDL service android.hardware.lights-service.qti loads it through hw_get_module.	RAW (strings) +
+re/platform/03_backlight/userspace_brightness.tsv:5:U.04	libdpps.so reads and writes /sys/class/backlight/panel0-backlight/ (brightness, max_brightness).	RAW (strings)	/Volumes/stuff/projects/GT6-Kernel/extracts/vendor_fs/lib64/libdpps.so (sha256 e804543d0402eed708d32ef1c08a606d65fb08f07a2989ff6d198
+# exit: 0

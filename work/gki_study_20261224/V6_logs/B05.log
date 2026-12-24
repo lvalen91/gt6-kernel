@@ -1,0 +1,16 @@
+# B05
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: sed -n "1p;14,18p" re/platform/05_interconnect/sm6125_icc_draft.tsv; grep -n "CAMNOC_SF\|mas-qxm-cpp\|qport" re/platform/05_interconnect/sm6125_icc_draft.tsv | head; echo ---; grep -n "O.16" linux-6.18/drivers/media/i2c/open_items.tsv; grep -n "EBUSY" linux-6.18/drivers/media/i2c/pr2000.c | head
+# date: 2026-12-24T19:50:34Z
+provider (stock fabric -> icc-rpm type)	binding index (CALC proposal, stock DT order)	id macro (proposal; sm6115 name when a sm6115 match exists)	.name (proposal)	stock node label	.channels (agg-ports)	.buswidth	.mas_rpm_id	.slv_rpm_id	.qos.ap_owned	.qos.qos_mode	.qos.qos_port	.qos.prio_level (BIMC: prio-lvl)	.qos.areq_prio (BIMC: prio-rd; QNOC: qcom,prio)	.qos.urg_fwd_en (qcom,forwarding)	.links (proposal names)	notes	label	evidence	command id
+sys_noc (QCOM_ICC_QNOC)	3	SM6125_MASTER_BIMC_SNOC	mas_bimc_snoc	mas-bimc-snoc	1	8	21	-1	false	INVALID(unset)	-	-	-	false	slv_qxs_pimem slv_qxs_imem slv_qhs_apss slv_snoc_cnoc slv_xs_sys_tcu_cfg slv_xs_qdss_stm	-	RAW (values) + CALC (index, macro name)	re/inputs/base_dtb0.dts:12305-12314	P01 G01
+mmnrt_virt (QCOM_ICC_QNOC)	0	SM6125_MASTER_CAMNOC_SF	mas_qxm_cpp	mas-qxm-cpp	1	16	115	-1	true	NOC_QOS_MODE_FIXED	15	-	3	false	slv_snoc_bimc_nrt	-	RAW (values) + CALC (index, macro name)	re/inputs/base_dtb0.dts:12316-12329	P01 G01
+mmnrt_virt (QCOM_ICC_QNOC)	1	SM6125_MASTER_QXM_JPEG	mas_qxm_jpeg	mas-qxm-jpeg	1	16	7	-1	true	NOC_QOS_MODE_FIXED	4	-	1	false	slv_snoc_bimc_nrt	-	RAW (values) + CALC (index, macro name)	re/inputs/base_dtb0.dts:12331-12344	P01 G01
+mmrt_virt (QCOM_ICC_QNOC)	0	SM6125_MASTER_MDP_PORT0	mas_qxm_mdp0	mas-qxm-mdp0	1	16	8	-1	true	NOC_QOS_MODE_BYPASS	5	-	-	true	slv_snoc_bimc_rt	display RT path; forwarding (urg_fwd_en) set	RAW (values) + CALC (index, macro name)	re/inputs/base_dtb0.dts:12346-12359	P01 G01
+sys_noc (QCOM_ICC_QNOC)	4	SM6125_MASTER_PIMEM	mas_qxm_pimem	mas-qxm-pimem	1	8	113	-1	true	NOC_QOS_MODE_FIXED	20	-	2	false	slv_qxs_imem slv_snoc_bimc	-	RAW (values) + CALC (index, macro name)	re/inputs/base_dtb0.dts:12361-12374	P01 G01
+15:mmnrt_virt (QCOM_ICC_QNOC)	0	SM6125_MASTER_CAMNOC_SF	mas_qxm_cpp	mas-qxm-cpp	1	16	115	-1	true	NOC_QOS_MODE_FIXED	15	-	3	false	slv_snoc_bimc_nrt	-	RAW (values) + CALC (index, macro name)	re/inputs/base_dtb0.dts:12316-12329	P01 G01
+---
+17:O.16	LT8918 stream stop (F-T02)	OPEN (known limit, owner decision 2026-12-15)	disable_streams writes only a bank select (0xff = 0x60). The stock AIS stop table has the same single write (re/vendor/ais_camera/register_tables.tsv:1824, count=1). The RE data has no TX disable register. Search command: grep -rniE 'tx[ _-]?(disable|off|stop)|disable[ _-]?tx|stream[ _-]?(off|stop)|stop[ _-]?stream|output[ _-]?(disable|off)|mipi[ _-]?(off|disable|stop)' re/kernel/lt8918/ ; exit code 1 (no match in 7 files; work/code_review_20261214/r9/logs/D02.log). The only stop of the chip is the reset line TLMM 48. zxw-io holds that line (O.10). It is UNKNOWN if the CSI-2 output continues after a stream stop.	Medium. Possibly, the chip sends CSI-2 data after a stream stop and during runtime suspend.	Test a camera stream stop on the unit (O.14). If the output continues, find the TX disable register or move TLMM 48 to the LT8918 node (O.10).
+1009:		return -EBUSY;
+1107:		ret = -EBUSY;
+# exit: 0

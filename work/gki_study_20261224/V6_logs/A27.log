@@ -1,0 +1,25 @@
+# A27
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ls re/firmware/abl_boot/; for r in R9 R11 R19; do grep -nE "^$r\b" re/firmware/abl_boot/requirements_for_618.tsv | cut -c1-500; done; grep -niE "0x22|board-id|subtype|__fixups__|__symbols__" re/firmware/abl_boot/dtbo_handling.tsv | cut -c1-350 | head -12
+# date: 2026-12-24T19:54:56Z
+avb_unlocked.tsv
+boot_flow.tsv
+bootimg_contract.tsv
+cmdline.tsv
+custom_abl_study.tsv
+dt_fixups.tsv
+dtb_selection.tsv
+dtbo_handling.tsv
+extraction.tsv
+fastboot_fallback_paths.tsv
+method.tsv
+negative_control_7.3.8_v2.tsv
+positive_controls.tsv
+requirements_for_618.tsv
+10:R9 Overlay route (a valid recovery_dtbo or dtbo): the base DTB must have /__symbols__ and each overlay must have /__fixups__; every fixup label must exist in the base /__symbols__.	Build the base DTB with dtc -@ (DTC_FLAGS += -@). Build each overlay with /plugin/ and at least one label reference so that dtc writes /__fixups__.	fn 0x282b8 (C08); C07	RAW
+12:R11 Normal boot from boot_a with 6.18: the stock dtbo_a overlays (119 fixups) need the stock labels.	Replace dtbo_a with a DTBO made for the 6.18 DTB, or with a dtbo that fails the table check (for example zero bytes). Unlocked AVB accepts the hash mismatch. Not tested on the unit.	C07; dtbo_handling.tsv rows 3, 12, 15	RAW + INFERENCE
+20:R19 A failure in DTB/DTBO/overlay/DT update gives ABL fastboot. Since 2026-12-23 the host can reach it on the direct USB connection (fastboot devices: 1519398f; getvar unlocked yes, secure no: raw getvar output in field_20261223_edl_restore/transcript_unit_outputs.log block 10:30:49Z; the USB IDs are in field_20261223_edl_restore/n_image2_usbwatch.log). A failure in LoadImageAndAuth marks the slot unbootable.	Before each test, run abl_contract_check.py on the image and get PASS for every item
+10:ufdt_overlay_apply (0x282b8) runs local fixups (a missing /__local_fixups__ is accepted, fn 0x28dd8 returns 0), then fixups. Fixups need /__symbols__ in the base and /__fixups__ in the overlay. A missing node in either returns -1. An overlay without /__fixups__ is not accepted.	RAW	C08 ranges 0x28510-0x28560, 0x285c0-0x285e0, 0x287ac-0x287d0, 0x
+11:A fixup label that is not in the base /__symbols__ gives "Failed one fixup in ufdt_do_one_fixup" and the apply fails.	INFERENCE	basis: string LL+0x4e83f in the same fixup function; libufdt behaviour; control flow not traced in full	C11
+13:Stock dtbo_a/_b (sha256 77af2838...): 3 entries with board-id <0x22 0x1>, <0x22 0x2>, <0x22 0x0>, msm-id <0x1d3 0x10000>. Entry 2 has 119 /__fixups__ labels. All 119 are in the stock base /__symbols__ (1013 labels). None are in the mainline v2 DTB (no /__symbols__).	RAW	work/work_abl/C05_dtbo_tables.log; work/work_abl/C07_fixups_symbols.log	C05,
+# exit: 0

@@ -1,0 +1,20 @@
+# A30
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ls boot/minimal_recovery_a/init; strings boot/minimal_recovery_a/sm6125-aucar-gt6.dtb | grep -iE "tsens|cpufreq-hw|thermal-zones"; F=$(ls boot/minimal_recovery_a/init/* | head -5); echo $F; grep -nE "120|sleep|reboot" boot/minimal_recovery_a/init/* 2>/dev/null | head -15
+# date: 2026-12-24T19:55:12Z
+build_init.sh
+gt6min_init.bin
+gt6min_init.c
+thermal-zones
+boot/minimal_recovery_a/init/build_init.sh boot/minimal_recovery_a/init/gt6min_init.bin boot/minimal_recovery_a/init/gt6min_init.c
+Binary file boot/minimal_recovery_a/init/gt6min_init.bin matches
+boot/minimal_recovery_a/init/gt6min_init.c:16: *  6. For 120 s: writes a pin-finder line to /dev/ttyMSM0 each 200 ms
+boot/minimal_recovery_a/init/gt6min_init.c:18: *  7. Calls reboot(LINUX_REBOOT_CMD_RESTART).
+boot/minimal_recovery_a/init/gt6min_init.c:24:#define WINDOW_S	120
+boot/minimal_recovery_a/init/gt6min_init.c:359:		msleep(TICK_MS);
+boot/minimal_recovery_a/init/gt6min_init.c:362:	logk("120 s window ends. Restart now (LINUX_REBOOT_CMD_RESTART).");
+boot/minimal_recovery_a/init/gt6min_init.c:364:	reboot(LINUX_REBOOT_CMD_RESTART);
+boot/minimal_recovery_a/init/gt6min_init.c:366:	/* reboot() does not return on success. Stay here if it fails. */
+boot/minimal_recovery_a/init/gt6min_init.c:367:	logk("reboot() failed");
+boot/minimal_recovery_a/init/gt6min_init.c:369:		sleep(60);
+# exit: 0

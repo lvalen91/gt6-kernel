@@ -1,0 +1,46 @@
+# A06
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ls re/platform/06_wdt_adc; grep -rniE "0x52|ftherm|flash|bark|timeout-sec|15000|D29|D30" re/platform/06_wdt_adc/*.tsv | cut -c1-350 | head -30; grep -nE "camera-ftherm|qcom,bark-time|qcom,pet-time" re/inputs/base_dtb0.dts | head; grep -n "96\|97" /dev/null
+# date: 2026-12-24T19:50:35Z
+adc_channels.tsv
+adc_thermal_zones.tsv
+feeds_next_items.tsv
+method.tsv
+runtime_values.tsv
+temp_alarm.tsv
+upstream_618.tsv
+watchdog.tsv
+re/platform/06_wdt_adc/adc_channels.tsv:12:C.10	0x52	camera_flash_therm	<1 1>	200	yes	6 = HW_CALIB_THERM_100K_PULLUP ("gpio1_pu2")	ADC5_GPIO1_100K_PU 0x52; "gpio1_100k_pu" SCALE_HW_CALIB_THERM_100K_PULLUP; board dts adds it	re/inputs/base_dtb0.dts:4620-4626; ACK 6.18 git 58e1a36 HEAD:include/dt-bindings/iio/qcom,spmi-vadc.h:170; ACK 6.18 git 58e1a3
+re/platform/06_wdt_adc/adc_thermal_zones.tsv:3:Z.01	(sensor node) pm6125_adc_tm_iio: adc_tm@3400	compatible "qcom,adc-tm5-iio", reg <0x3400 0x100>, no IRQ, #thermal-sensor-cells 1, io-channels 0x52 0x54; children camera_flash_therm 0x52, emmc_ufs_therm 0x54 (ratiometric, 200 us)	-	-	driver ops adc_tm_ops_iio = get_temp only (IIO read, no HW thresho
+re/platform/06_wdt_adc/adc_thermal_zones.tsv:7:Z.05	camera-ftherm-adc	pm6125_adc_tm_iio 0x52 (camera_flash_therm)	125000, 1000, passive	none	user_space; polling-delay 5000 ms	re/inputs/base_dtb0.dts:874-889	RAW	C03
+re/platform/06_wdt_adc/adc_thermal_zones.tsv:11:Z.09	runtime zone set	thermal_zone1 rf-pa0-therm-adc, zone2 quiet-therm-adc, zone3 xo-therm-adc, zone4 camera-ftherm-adc, zone5 emmc-ufs-therm-adc; each has trip_point_0 = 125000 passive, mode enabled	125000 passive	-	-	captures/aucar_runtime/field_20261213_hwscan/hwscan/21_thermal_sensors.txt:4,15,26
+re/platform/06_wdt_adc/feeds_next_items.tsv:7:F.06	step 7 thermal (CAUTION)	camera-ftherm-adc reads 119.4-119.5 C at both captures. CAUTION: A "critical" trip at 125000 (as in upstream laurel-sprout/pdx201) gives a margin of only about 5.5 C. A false value can then cause an orderly shutdown.	RUNTIME + CALC + DOC	runtime_values.tsv RV.09-RV.15; ACK 
+re/platform/06_wdt_adc/feeds_next_items.tsv:13:F.12	camera	One camera thermistor input: camera_flash_therm, ADC 0x52 (ADC5_GPIO1_100K_PU), zone camera-ftherm-adc. The stock pinctrl state has no pins. The runtime value is abnormal (F.06).	RAW + RUNTIME	re/inputs/base_dtb0.dts:4620-4626, 4730-4735, 874-889	C02 C03 R01
+re/platform/06_wdt_adc/method.tsv:6:C01	grep -n "msm-watchdog\|qcom,wdt\|kpss-wdt\|qcom,bark-time\|qcom,pet-time\|qcom,ipi-ping\|qcom,wakeup-enable\|qcom,scandump" base_dtb0.dts ov2.dts; sed -n 3705,3725p base_dtb0.dts	0	console	watchdog node lines 3711-3721
+re/platform/06_wdt_adc/method.tsv:14:R03	grep -n -i "wdog\|watchdog\|bark\|adc\|eoc\|thr\|temp\|alarm\|tsens\|spmi\|pm6125" .../24_interrupts.txt	0	console	-
+re/platform/06_wdt_adc/method.tsv:17:V01	python3 -I work_p06/bin/kdis.py vmlinux54.elf kallsyms_54.map <VA> <len> for msm_trigger_wdog_bite ffffff80085e3178 0x1d0, msm_watchdog_probe ffffff80085e3368 0xbf0, suspend/resume ffffff80085e46c0 0x1b0, wdog_bark_handler ffffff80085e4058 0xe8, wdog_disable ffffff80085e4498 0x100, keep_alive_response ffffff
+re/platform/06_wdt_adc/method.tsv:27:V11	strings -t x vmlinux54.elf | grep -i "gpio_vadc\|vadc_pm_gpio\|camera_flash_therm\|emmc_ufs_therm\|quiet_therm\|rf_pa0\|xo_therm"; python3 -I -c (rela xrefs); python3 -I work_p06/bin/adrpscan2.py vmlinux54.elf kallsyms_54.map ffffff8009abc000 ffffff8009abc756 ffffff8009abc767	0; 0; 0	work_p06/out/A07_string_
+re/platform/06_wdt_adc/runtime_values.tsv:11:RV.09	camera-ftherm-adc (0x52)	119528	hwscan	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/21_thermal_sensors.txt:37	R01
+re/platform/06_wdt_adc/runtime_values.tsv:12:RV.10	camera-ftherm-adc (0x52)	119420; trip 125000 passive	gap	RUNTIME	captures/aucar_runtime/field_20261212_gap/05_thermal.txt:96-97	R02
+re/platform/06_wdt_adc/runtime_values.tsv:15:RV.13	camera-ftherm-adc input voltage	about 53.8 mV for 119528 mC (LUT points 62000 uV/115000 and 53000 uV/120000, linear)	hwscan	CALC	RV.09; work_p06/out/A05_lut_1875.out	V08
+re/platform/06_wdt_adc/runtime_values.tsv:16:RV.14	camera-ftherm-adc thermistor resistance	about 3.0 kOhm (100 kOhm pull-up, ratiometric to 1.875 V: 100k*0.0538/(1.875-0.0538))	hwscan	CALC	RV.13	V08
+re/platform/06_wdt_adc/runtime_values.tsv:17:RV.15	camera-ftherm-adc meaning	The input is near 0 V at both captures. The reading does not follow the other 4 thermistors (25-35 C). The pin state is not a 100 kOhm NTC at board temperature. An open input would read -40 C, not 119 C.	both	INFERENCE (basis RV.09-RV.14, LUT direction C.15; camera_therm_d
+re/platform/06_wdt_adc/runtime_values.tsv:19:RV.17	IRQ counts	pm-adc5 838 (CPU0); thr-int-en 0; apps_wdog_bark 0; tsens-upper-lower 0; tsens-critical 0	hwscan	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/24_interrupts.txt:8-9,14,27-28	R03
+re/platform/06_wdt_adc/temp_alarm.tsv:12:T.11	Upstream pm6125.dtsi has pm6125_temp: temp-alarm@2400 with io-channels = <&pm6125_adc ADC5_DIE_TEMP>, io-channel-names "thermal", and zone pm6125-thermal (polling-delay-passive 100; trips 95000 passive, 115000 hot, 145000 critical). No change is necessary for 6.18.	DOC	ACK 6.18 git 58e1a36 HEAD:arch/arm
+re/platform/06_wdt_adc/upstream_618.tsv:4:U.03	HAVE	arch/arm64/boot/dts/qcom/pm6125.dtsi	pm6125_temp temp-alarm@2400 with die-temp IIO channel and zone pm6125-thermal (95000 passive, 115000 hot, 145000 critical).	DOC	ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dts/qcom/pm6125.dtsi:10-37, 70-77	U00
+re/platform/06_wdt_adc/upstream_618.tsv:25:U.11f	LINE	<GT6 board dts>	    channel@52 { reg = <ADC5_GPIO1_100K_PU>; qcom,ratiometric; qcom,hw-settle-time = <200>; qcom,pre-scaling = <1 1>; label = "camera_flash_therm"; };	RAW	re/inputs/base_dtb0.dts:4620-4626	C02
+re/platform/06_wdt_adc/upstream_618.tsv:31:U.13b	LINE	<GT6 board dts>	No pinctrl state for the camera_flash_therm input: the stock state camera_therm_default has no pins property. Upstream boards use PMIC gpio3 for this input; the GT6 pin is UNKNOWN.	RAW + DOC + UNKNOWN	re/inputs/base_dtb0.dts:4730-4735; ACK 6.18 git 58e1a36 HEAD:arch/arm64/boot/dt
+re/platform/06_wdt_adc/upstream_618.tsv:39:U.15f	LINE	<GT6 board dts>	    cam-flash-therm@3 { reg = <3>; io-channels = <&pm6125_adc ADC5_GPIO1_100K_PU>; qcom,ratiometric; qcom,hw-settle-time-us = <200>; };	RAW (stock adc_tm@3400 child) + INFERENCE (move to @3500)	re/inputs/base_dtb0.dts:4774-4778	C02
+re/platform/06_wdt_adc/upstream_618.tsv:42:U.16	ADD	<GT6 board dts>	Thermal zones. Zone names must match ^[a-zA-Z][a-zA-Z0-9-]{1,10}-thermal$, so camera-ftherm-adc and emmc-ufs-therm-adc get new names.	DOC	ACK 6.18 git 58e1a36 HEAD:Documentation/devicetree/bindings/thermal/thermal-zones.yaml:55	U00
+re/platform/06_wdt_adc/upstream_618.tsv:46:U.16d	LINE	<GT6 board dts>	    cam-flash-thermal { thermal-sensors = <&pm6125_adc_tm 3>; trips { active-config0 { temperature = <125000>; hysteresis = <1000>; type = "passive"; }; }; };	RAW + CAUTION (RV.09: 119.5 C at idle; do not use type critical)	re/inputs/base_dtb0.dts:874-889; runtime_values.tsv RV.0
+re/platform/06_wdt_adc/watchdog.tsv:4:W.03	qcom,bark-time = <0x3a98> = 15000 ms. qcom,pet-time = <0x2490> = 9360 ms.	RAW + CALC	re/inputs/base_dtb0.dts:3716-3717	C01
+re/platform/06_wdt_adc/watchdog.tsv:8:W.07	Driver msm_watchdog_v2: msm_watchdog_probe parses qcom,bark-time (pdata +0x2c), qcom,pet-time (+0x28), qcom,ipi-ping (+0x38), qcom,wakeup-enable (+0x39), qcom,scandump-sizes; irq index 0 -> +0x30 (bark), irq index 1 -> +0x34 (bite).	RAW	re/inputs/vmlinux54.elf msm_watchdog_probe VA ffffff80085e34c4-ffffff8
+re/platform/06_wdt_adc/watchdog.tsv:9:W.08	Register map (offsets from wdt-base): WDT0_RST +0x4, WDT0_EN +0x8, WDT0_STS +0xc, WDT0_BARK_TIME +0x10, WDT0_BITE_TIME +0x14. The bite dump string names them "STS, CTL, BARK TIME, BITE TIME" in read order +0xc, +0x8, +0x10, +0x14.	RAW	re/inputs/vmlinux54.elf msm_trigger_wdog_bite VA ffffff80085e3178 (file 
+re/platform/06_wdt_adc/watchdog.tsv:11:W.10	Init sequence in probe: BARK_TIME = WDT_HZ*bark_ms/1000; BITE_TIME = BARK_TIME + 3*WDT_HZ; EN = 3 when wakeup-enable is set, else 1; RST = 1.	RAW	re/inputs/vmlinux54.elf msm_watchdog_probe VA ffffff80085e3c68-ffffff80085e3e14 (file off 0x563ea8-0x564054)	V01
+re/platform/06_wdt_adc/watchdog.tsv:12:W.11	With the GT6 values: BARK_TIME = 491475 ticks (15.0 s), BITE_TIME = 589770 ticks (18.0 s), EN = 3.	CALC	W.03 + W.09 + W.10: 32765*15000/1000 = 491475; 491475 + 3*32765 = 589770	V01
+re/platform/06_wdt_adc/watchdog.tsv:14:W.13	Bark IRQ: per-CPU request (__request_percpu_irq, handler wdog_ppi_bark) when the IRQ is a PPI, else request_irq with handler wdog_bark_handler. Both use the name "apps_wdog_bark". The driver does not request the bite IRQ (index 1).	RAW (bite: INFERENCE, no second request_irq call with +0x34 found in probe
+re/platform/06_wdt_adc/watchdog.tsv:17:W.16	Runtime: IRQ "apps_wdog_bark" is mpm-gic hwirq 35 (= GIC SPI 3), type Edge, count 0 on all 8 CPUs.	RUNTIME	captures/aucar_runtime/field_20261213_hwscan/hwscan/24_interrupts.txt:14	R03
+874:			camera-ftherm-adc {
+3716:			qcom,bark-time = <0x3a98>;
+3717:			qcom,pet-time = <0x2490>;
+# exit: 1

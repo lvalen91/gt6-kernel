@@ -1,0 +1,19 @@
+# C41
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: awk -F"\t" "\$3==\"NO\"" work/gki_study_20261224/A_kmi_symbols.tsv | grep -vE "drm/sysfb|drm/msm/msm.ko" | cut -c1-260; echo; awk -F"\t" "\$3==\"NO\"" work/gki_study_20261224/A_kmi_symbols.tsv | wc -l; grep -nE "KMI|8 symbols|7 modules" work/gki_study_20261224/V4_verify.tsv | cut -c1-400 | head -5
+# date: 2026-12-24T20:03:21Z
+drivers/input/misc/zxw-io.ko	gpio_device_find_by_fwnode	NO	provider=vmlinux (vmlinux); exported by gki_defconfig vmlinux=yes; in final build out2=yes; A_logs/macpro/kmi_rows.tsv (M11); lists/STG hits in M18
+drivers/input/misc/zxw-io.ko	gpio_device_put	NO	provider=vmlinux (vmlinux); exported by gki_defconfig vmlinux=yes; in final build out2=yes; A_logs/macpro/kmi_rows.tsv (M11); lists/STG hits in M18
+drivers/input/misc/zxw-io.ko	of_parse_phandle_with_args_map	NO	provider=vmlinux (vmlinux); exported by gki_defconfig vmlinux=yes; in final build out2=yes; A_logs/macpro/kmi_rows.tsv (M11); lists/STG hits in M18
+drivers/media/i2c/lt8918.ko	v4l2_link_freq_to_bitmap	NO	provider=vmlinux (vmlinux); exported by gki_defconfig vmlinux=yes; in final build out2=yes; A_logs/macpro/kmi_rows.tsv (M11); lists/STG hits in M18
+drivers/media/i2c/pr2000.ko	v4l2_link_freq_to_bitmap	NO	provider=vmlinux (vmlinux); exported by gki_defconfig vmlinux=yes; in final build out2=yes; A_logs/macpro/kmi_rows.tsv (M11); lists/STG hits in M18
+drivers/media/platform/qcom/camss/qcom-camss.ko	video_device_pipeline_alloc_start	NO	provider=vmlinux (vmlinux); exported by gki_defconfig vmlinux=yes; in final build out2=yes; A_logs/macpro/kmi_rows.tsv (M11); lists/STG hits in M18
+drivers/mfd/qcom-pm8008.ko	devm_regmap_add_irq_chip_fwnode	NO	provider=vmlinux (vmlinux); exported by gki_defconfig vmlinux=yes; in final build out2=yes; A_logs/macpro/kmi_rows.tsv (M11); lists/STG hits in M18
+drivers/regulator/qcom-pm8008-regulator.ko	linear_range_values_in_range	NO	provider=vmlinux (vmlinux); exported by gki_defconfig vmlinux=yes; in final build out2=yes; A_logs/macpro/kmi_rows.tsv (M11); lists/STG hits in M18
+
+      24
+7:6	A_kmi_symbols.tsv (zxw-io.ko gpio_device_put)	not in a GKI KMI list, exported by GKI vmlinux	CONFIRMED	git grep -w in HEAD gki/ (all arches: symbol lists and abi.stg): 0 hits, rc 1. android/: rc 1. out-base Module.symvers: vmlinux EXPORT_SYMBOL_GPL. Positive control gpiod_get gives hits in gki/aarch64/abi.stg and symbols/.	git grep HEAD -- gki/ android/ (ack 58e1a36bc54c); V4_logs/V08.log	V08
+8:7	A_kmi_symbols.tsv (pr2000.ko/lt8918.ko v4l2_link_freq_to_bitmap)	not in a GKI KMI list	CONFIRMED	No hit in gki/aarch64/ (abi.stg and all 31 symbol lists). The symbol is in gki/x86_64/abi.stg:340687 and gki/x86_64/symbols/desktop:3626 only; these do not apply to arm64. Exported by GKI vmlinux (EXPORT_SYMBOL_GPL).	git grep HEAD -- gki/; V4_logs/V08.log	V08
+9:8	A_kmi_symbols.tsv (qcom-pm8008-regulator.ko linear_range_values_in_range)	not in a GKI KMI list	CONFIRMED	git grep -w in HEAD gki/: rc 1. Exported by out-base vmlinux (EXPORT_SYMBOL_GPL).	V4_logs/V08.log	V08
+10:9	A_kmi_symbols.tsv (qcom-pm8008.ko devm_regmap_add_irq_chip_fwnode)	not in a GKI KMI list	CONFIRMED	git grep -w in HEAD gki/: rc 1. Exported by out-base vmlinux (EXPORT_SYMBOL_GPL). The table has 8 such rows for out2 (7 different symbols; v4l2_link_freq_to_bitmap has 2 rows).	V4_logs/V08.log; A_kmi_symbols.tsv rows with "NO" and "in final build out2=yes"	V08
+# exit: 0

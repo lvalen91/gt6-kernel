@@ -1,0 +1,42 @@
+# id: V37
+# host: msi
+# command: cd ~/prior_art_v5/sm61x5.git && git show cee0ec59006e | grep -E "^[+-]" | head -60; echo "## ca7bb03 reg-names"; git show ca7bb03babb5 | grep -nE "reg-names|compatible|gpu@|kgsl" | head
+# date: 2026-12-24T19:35:12Z
+# ---
+--- a/drivers/cpufreq/qcom-cpufreq-hw.c
++++ b/drivers/cpufreq/qcom-cpufreq-hw.c
++static const struct qcom_cpufreq_soc_data sm6125_soc_data = {
++	.reg_enable = 0x0,
++	.reg_dcvs_ctrl = 0xbc,
++	.reg_freq_lut = 0x110,
++	.reg_volt_lut = 0x114,
++	.reg_perf_state = 0x920,
++	.lut_row_size = 32,
++	.lut_max_entries = 12,
++};
++
++	{ .compatible = "qcom,sm6125-cpufreq-hw", .data = &sm6125_soc_data },
+-	clk = clk_get(dev, "xo");
++	clk = clk_get_optional(dev, "xo");
+-	xo_rate = clk_get_rate(clk);
++	if(clk)
++		xo_rate = clk_get_rate(clk);
++	else
++		xo_rate = 19200000;
+-	clk = clk_get(dev, "alternate");
++	clk = clk_get_optional(dev, "alternate");
+-	cpu_hw_rate = clk_get_rate(clk) / CLK_HW_DIV;
++	if (clk)
++		cpu_hw_rate = clk_get_rate(clk) / CLK_HW_DIV;
++	else
++		cpu_hw_rate = 300000000;
+## ca7bb03 reg-names
+29:+		gpu: gpu@5900000 {
+30:+			compatible = "qcom,adreno-610.0", "qcom,adreno";
+32:+			reg-names = "kgsl_3d0_reg_memory";
+63:+				compatible = "operating-points-v2";
+103:+			compatible = "qcom,adreno-gmu-wrapper";
+105:+			reg-names = "gmu";
+114: 			compatible = "qcom,sm6125-gpucc";
+125:+			compatible = "qcom,sm6125-smmu-500", "qcom,adreno-smmu",
+# exit: 0

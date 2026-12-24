@@ -1,0 +1,22 @@
+# B37
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: I=boot/net_thermal_recovery_a/initramfs/init; grep -nE "trap|reboot -f|gt6-reboot|/sbin/reboot" $I | head; grep -nE "sbin/reboot|gt6-reboot" boot/net_thermal_recovery_a/initramfs/initramfs.list; grep -n "^F.V5.07\|^F.V2.04" boot/net_thermal_recovery_a/verify.tsv | cut -c1-600; ls boot/net_thermal_recovery_a/qemu_restart_sigterm.log && tail -5 boot/net_thermal_recovery_a/qemu_restart_sigterm.log
+# date: 2026-12-24T19:56:33Z
+16:#    "gt6-stay" adds time; "gt6-reboot" restarts at once.
+17:#    /sbin/reboot (used by the kernel for hw_protection=reboot) and
+18:#    SIGTERM to this script also give gt6-reboot.
+32:# The kernel runs /sbin/reboot for a thermal critical trip. The busybox
+34:rm -f /sbin/reboot
+35:printf '#!/bin/sh\nexec /sbin/gt6-reboot\n' > /sbin/reboot
+36:chmod 755 /sbin/reboot
+159:cat > /sbin/gt6-reboot <<'EOS'
+163:exec /bin/busybox reboot -f
+165:trap '/sbin/gt6-reboot' TERM
+51:F.V5.07	Round 2 action for V5.07 (hw_protection=reboot gave no restart)	FIXED	RUNTIME (QEMU)	build_log.tsv R2.01, R2.03; qemu_restart_sbin_reboot.log; qemu_restart_sigterm.log	/sbin/reboot runs gt6-reboot; TERM trap; THERMAL_EMERGENCY_POWEROFF_DELAY_MS=5000. A real critical trip is NOT RUN (QEMU has no tsens).
+boot/net_thermal_recovery_a/qemu_restart_sigterm.log
+[    2.615736] gt6net: httpd on 10.77.0.2:80 (/tmp/www)
+[   29.944670] gt6net: restart with no command (normal boot)
+[   29.955473] Flash device refused suspend due to active operation (state 20)
+[   29.955791] Flash device refused suspend due to active operation (state 20)
+[   29.956583] reboot: Restarting system
+# exit: 0

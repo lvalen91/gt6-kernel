@@ -1,0 +1,41 @@
+# B20
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: grep -n "^V5.07\|^V5.0[0-9]" boot/net_thermal_recovery_a/verify.tsv | cut -c1-900; L=work/work_abl/ll_decomp.c; wc -l $L; sed -n 425,436p $L; echo ...; sed -n 22962,22975p $L; grep -n "defaulting to Normal Boot" $L | head -3
+# date: 2026-12-24T19:54:38Z
+25:V5.01	qcom-pon.c writes magic << reason_shift to PON_SOFT_RB_SPARE 0x8f; pm8998-pon has shift 1	CONFIRMED	RAW	git show HEAD:drivers/power/reset/qcom-pon.c :15 "#define PON_SOFT_RB_SPARE 0x8f"; :18 "GEN2_REASON_SHIFT 1"; :37-40 regmap_update_bits(..., GENMASK(7, pon->reason_shift), magic << pon->reason_shift); :92 pm8998-pon .data = GEN2_REASON_SHIFT	Round 1 check (image f9d9c684..., replaced by round 3 f09d32f4...; not run again). 0x20 << 1 = 0x40 with mask 0xfe.
+26:V5.02	reboot-mode.c maps a NULL cmd to "normal"	CONFIRMED	RAW	git show HEAD:drivers/power/reset/reboot-mode.c :25 normal = "normal"; :29-30 "if (!cmd) cmd = normal;"; :58-60 writes only if magic != 0; :114 register_reboot_notifier	Round 1 check (image f9d9c684..., replaced by round 3 f09d32f4...; not run again). The write runs only from the reboot notifier chain.
+27:V5.03	kernel/reboot.c parses hw_protection=reboot	CONFIRMED	RAW	git show HEAD:kernel/reboot.c :1066 "*action = HWPROT_ACT_REBOOT"; :1078 __setup("hw_protection=", hw_protection_setup)	Round 1 check (image f9d9c684..., replaced by round 3 f09d32f4...; not run again).
+28:V5.04	busybox "reboot -f" calls reboot(2) with no command string	CONFIRMED	RAW	VM (uid 501, syscalls injected): strace -e inject=kill:retval=0 -e inject=reboot:retval=0 /bin/busybox reboot -f -> "sync() = 0", "reboot(LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2, LINUX_REBOOT_CMD_RESTART) = 0 (INJECTED)"	Round 1 check (image f9d9c684..., replaced by round 3 f09d32f4...; not run again). kernel/reboot.c:768-770 CMD_RESTART -> kernel_restart(NULL); :103-105 kernel_restart_prepare calls reboot_notifier_list.
+29:V5.05	The /sbin/gt6-reboot path sets mode normal before the restart	CONFIRMED	RAW + INFERENCE	V5.01 + V5.02 + V5.04	Round 1 check (image f9d9c684..., replaced by round 3 f09d32f4...; not run again). The value that PSCI SYSTEM_RESET keeps in the PMIC spare register is UNKNOWN (no TZ analysis here).
+30:V5.06	D50: panic=10 gives a restart that is a normal boot	WRONG	RAW	kernel/panic.c:574-582 panic_timeout != 0 -> emergency_restart(); kernel/reboot.c:95-99 emergency_restart -> machine_emergency_restart(); include/asm-generic/emergency-restart.h -> machine_restart(NULL); arch/arm64/kernel/process.c:131-145 -> do_kernel_restart (restart handlers only)	Round 1 check (image f9d9c684..., replaced by round 3 f09d32f4...; not run again). The reboot notifier chain does not run, thus reboot-mode does not write 0x40. A panic (also a PID 1 exit) restarts with the spare value that is in the register. This is the same state as the image A restart (INFERENCE).
+31:V5.07	D50: hw_protection=reboot gives a restart	WRONG	RAW + INFERENCE	kernel/reboot.c:1052-1054 __hw_protection_trigger -> orderly_reboot(); :865-874 run_cmd("/sbin/reboot") with UMH_WAIT_EXEC, kernel_restart(NULL) only if exec fails; :1006-1009 no forced action if delay <= 0; kernel.config:4883 CONFIG_THERMAL_EMERGENCY_POWEROFF_DELAY_MS=0; busybox --list-full -> sbin/reboot exists after --install -s; strace busybox reboot (no -f) -> "kill(1, SIGTERM) = 0 (INJECTED)", no reboot(2); busybox sh script SigCgt 0x10002 (SIGTERM not caught); kernel/signal.c sig_task_ignored drops SIG_DFL signals to SIGNAL_UNKILLABLE init	Round 1 check (image f9d9c684..., replaced by round 3 f09d32f4...; not run again). A critical trip (115 C) prints "HARDWARE PROTECTION REBOOT" and then nothing restarts. INFERENCE basis: ash signal mask was measured as non-PID-1. Only the init 105 C check restarts the unit 
+   49472 work/work_abl/ll_decomp.c
+      unaff_x20 = (longlong *)0x8000000000000007;
+      goto LAB_000016fc;
+    }
+    unaff_x20 = (longlong *)0x8000000000000007;
+    goto LAB_00001700;
+  }
+  if (lVar3 == 0) {
+    if (local_4a0 == 1) {
+      DAT_00059280 = 1;
+    }
+    else if (local_4a0 == 0x17) {
+      FUN_00010480(-1);
+...
+        if (((*(char *)(lVar9 + uVar10) != '\0') && (cVar6 = FUN_000020cc(), cVar6 != '\0')) &&
+           (cVar6 = FUN_000020f4(0x400000), cVar6 != '\0')) {
+          FUN_00001c58(0x400000,(byte *)"Recovery command: %d %a\n");
+        }
+        lVar9 = FUN_000037e4();
+        if (0xe < lVar9 + 1U) {
+          FUN_00003fbc();
+        }
+        lVar9 = FUN_00003a68(lVar1,"boot-recovery",lVar9);
+        if (lVar9 == 0) {
+          *param_1 = 1;
+        }
+        uVar10 = FUN_00013b38();
+        if ((uVar10 & 0xff) != 0) {
+495:      FUN_00001c58(0x80000000,(byte *)"Boot reason: 0x%x not handled, defaulting to Normal Boot\n");
+# exit: 0

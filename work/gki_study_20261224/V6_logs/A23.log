@@ -1,0 +1,21 @@
+# A23
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ssh macpro "cd ~/gt6-gki-study/ack && git show HEAD:drivers/soc/qcom/mdt_loader.c | sed -n 75,90p"
+# date: 2026-12-24T19:54:22Z
+
+	if (strlen(fw_name) < 4)
+		return -EINVAL;
+
+	char *seg_name __free(kfree) = kstrdup(fw_name, GFP_KERNEL);
+	if (!seg_name)
+		return -ENOMEM;
+
+	sprintf(seg_name + strlen(fw_name) - 3, "b%02d", segment);
+	ret = request_firmware_into_buf(&seg_fw, seg_name, dev,
+					ptr, phdr->p_filesz);
+	if (ret) {
+		dev_err(dev, "error %zd loading %s\n", ret, seg_name);
+		return ret;
+	}
+
+# exit: 0

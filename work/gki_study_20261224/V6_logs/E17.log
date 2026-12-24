@@ -1,0 +1,52 @@
+# E17
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ssh -o BatchMode=yes -o ConnectTimeout=10 macpro "cd ~/aosp/aaos-26q4/build/soong && grep -n \"\" filesystem/bootimg.go | sed -n 410,456p"
+# date: 2026-12-24T19:51:48Z
+410:		cmd.FlagWithArg(flag, proptools.ShellEscapeIncludingSpaces(cmdline))
+411:	}
+412:
+413:	headerVersion := proptools.String(b.commonProperties.Header_version)
+414:	if headerVersion == "" {
+415:		ctx.PropertyErrorf("header_version", "must be set")
+416:		return output
+417:	}
+418:	verNum, err := strconv.Atoi(headerVersion)
+419:	if err != nil {
+420:		ctx.PropertyErrorf("header_version", "%q is not a number", headerVersion)
+421:		return output
+422:	}
+423:	if b.bootImageType.isVendorBoot() {
+424:		if verNum < 3 {
+425:			ctx.PropertyErrorf("header_version", "must be 3 or higher for vendor_boot")
+426:			return output
+427:		}
+428:	}
+429:
+430:	cmd.FlagWithArg("--header_version ", headerVersion)
+431:
+432:	ramdiskName := proptools.String(b.properties.Ramdisk_module)
+433:	if ramdiskName != "" {
+434:		ramdisk := ctx.GetDirectDepProxyWithTag(ramdiskName, bootimgRamdiskDep)
+435:		if fsInfo, ok := android.OtherModuleProvider(ctx, ramdisk, FilesystemProvider); ok {
+436:			flag := "--ramdisk "
+437:			if b.bootImageType.isVendorBoot() || b.bootImageType.isVendorKernelBoot() {
+438:				flag = "--vendor_ramdisk "
+439:			}
+440:			cmd.FlagWithInput(flag, fsInfo.Output)
+441:		} else {
+442:			ctx.PropertyErrorf("ramdisk", "%q is not android_filesystem module", ramdisk.Name())
+443:			return output
+444:		}
+445:	}
+446:
+447:	bootconfig := proptools.String(b.properties.Bootconfig)
+448:	if bootconfig != "" {
+449:		if !b.bootImageType.isVendorBoot() {
+450:			ctx.PropertyErrorf("bootconfig", "requires vendor_boot: true")
+451:			return output
+452:		}
+453:		if verNum < 4 {
+454:			ctx.PropertyErrorf("bootconfig", "requires header_version: 4 or later")
+455:			return output
+456:		}
+# exit: 0

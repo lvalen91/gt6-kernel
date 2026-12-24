@@ -1,0 +1,23 @@
+# C09
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: grep -nE "D[0-9]+-D[0-9]+" README.md AGENTS.md HANDOFF.md CLAUDE.md DECISIONS.md source/project_rules/DECISIONS.md
+# date: 2026-12-24T19:50:14Z
+README.md:19:| GKI study (work/gki_study_20261224/) | All needed drivers build as GKI vendor modules with patches 0001-0012; GKI limits: no fbcon, no simpledrm; stock firmware protocols against upstream drivers; boot chain and partition policy. Independently verified (V4). Decisions D59-D63 |
+README.md:126:- DECISIONS.md gives the owner decisions D25-D63. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
+AGENTS.md:88:| DECISIONS.md | Kernel decisions D25-D63. Decisions D1-D24 are in source/project_rules/DECISIONS.md. |
+HANDOFF.md:4:Read this file first. Then read AGENTS.md (rules, with the new section 1.1) and DECISIONS.md (D25-D63). Decisions D1-D24 are in source/project_rules/DECISIONS.md.
+HANDOFF.md:34:| GKI study 2026-12-24 | Done and verified (V4: 41 CONFIRMED, 3 PARTLY, 4 WRONG, corrected). All needed drivers build as GKI vendor modules on gki_defconfig with patches 0001-0012 (build on macpro); vmlinux exports equal plain GKI. GKI-only limits: no VT/fbcon, no simpledrm. 8 symbols of 7 modules are not in the KMI lists. The frozen stock firmware speaks protocols that upstream drivers know, except the TrustZone apps (QSEECom). Stock ABL: v2 yes, v3 by code, no v4/init_boot/bootconfig. Decisions D59-D63 | work/gki_study_20261224/ |
+HANDOFF.md:74:| Remoteproc nodes and PAS compatibles | Decided (D35-D37); no code yet | re/platform/08_remoteprocs/upstream_618.tsv |
+HANDOFF.md:94:- Interconnect camnoc_sf = CPP, PR2000 query during streaming, LT8918 stream stop as a known limit, xcheck.py and the generator comment: done in round 9 (work/code_review_20261214/r9/, verified in r9_verify.tsv: 42 CONFIRMED, 0 WRONG). Decisions D41-D48 are in DECISIONS.md.
+CLAUDE.md:16:- Decisions D1-D24 are in source/project_rules/DECISIONS.md. Read them when a task touches the recovery slots (D22), the kernel target (D24) or the PII rules (D10, D21).
+DECISIONS.md:6:Earlier decisions D1-D24 are in source/project_rules/DECISIONS.md. The owner moved that file, AGENTS.md and CLAUDE.md from GT6_capture_20261209 on 2026-12-14. The project rules are in AGENTS.md and CLAUDE.md in this folder. These two files are local; they are not in the public repository (D42). D24 sets the kernel target: ACK android17-6.18 (non-GKI, header v2 boot image). D59 replaces the non-GKI part of D24 for the long-term target; the Stage 1 test images stay non-GKI with header v2.
+DECISIONS.md:14:## D25-D33: 6.18 port policy (owner, 2026-12-14)
+DECISIONS.md:30:## D35-D37: remote processors (owner, 2026-12-14)
+DECISIONS.md:43:## D38-D39: debug access and dtbo (owner, 2026-12-14)
+DECISIONS.md:59:| D40 | The first 6.18 test images (boot/minimal_recovery_a/) do not contain tsens, the thermal zones or cpufreq-hw. These items are IMPORTANT for later testing. Add them in a later image only after a 6.18 kernel boots on the unit. Sources: re/platform/07_thermal_cpufreq/ (verified), decisions D25-D28. |
+DECISIONS.md:62:## D41-D47 (owner, 2026-12-14 and 2026-12-15)
+DECISIONS.md:81:## D49-D50 (owner, 2026-12-22): test image 2 and the restart rule
+DECISIONS.md:85:| D49 | Test image 2 (boot/net_thermal_recovery_a/) adds network access and thermal protection to the gt6min image. Network: USB host on usb3 (dwc3, dr_mode host) and hsusb_phy1, the RTL8153 adapter (r8152), a fixed address 10.77.0.2/24, a busybox telnetd shell on port 23 and netconsole to 10.77.0.1 port 6666. Thermal: tsens0, the thermal zones of re/platform/07_thermal_cpufreq/upstream_618.tsv (D25-D28) and cpufreq-hw as the CPU cooling device. adbd follows in a later image with the AOSP ramdisk work. |
+DECISIONS.md:160:## D59-D63 (owner, 2026-12-24): GKI study, partition policy, ABL fuse rule
+source/project_rules/DECISIONS.md:62:## D23-D24 (owner, 2026-12-13)
+# exit: 0

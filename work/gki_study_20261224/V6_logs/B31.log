@@ -1,0 +1,19 @@
+# B31
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: cd re/firmware/abl_boot; echo "avb row4:"; sed -n 1p avb_unlocked.tsv | cut -c1-200; sed -n 5p avb_unlocked.tsv | cut -c1-600; echo; awk -F"\t" "NR==1||\$1==4" avb_unlocked.tsv | cut -c1-600; echo "bootimg row21:"; sed -n 1p bootimg_contract.tsv | cut -c1-200; awk -F"\t" "\$1==21||\$1==20" bootimg_contract.tsv | cut -c1-600; sed -n 22p bootimg_contract.tsv | cut -c1-600; echo "P7:"; grep -n "^P7" fastboot_fallback_paths.tsv | cut -c1-700; echo "R19:"; grep -n "^R19" requirements_for_618.tsv | cut -c1-700; echo "boot_flow row9:"; sed -n 1p boot_flow.tsv | cut -c1-200; sed -n 10p boot_flow.tsv | cut -c1-700; awk -F"\t" "\$1==9" boot_flow.tsv | cut -c1-700
+# date: 2026-12-24T19:55:48Z
+avb row4:
+claim	label	evidence	command id
+Unlocked: results OK, VERIFICATION, ROLLBACK_INDEX and PUBLIC_KEY_REJECTED continue ("State: Unlocked, AvbSlotVerify returned %a, continue boot"). A hash mismatch only warns.	RAW	fn 0x6b98 mask 0x39; LL+0x43288	C08
+
+claim	label	evidence	command id
+bootimg row21:
+claim	label	evidence	command id
+P7:
+8:P7: BootLinux errors return to LinuxLoaderEntry and give fastboot directly. They do not set the unbootable bit. The errors are: GetImage failed, base memory not found, "Not Enough space left to load kernel image", decompression errors, "DTB offset goes beyond kernel size", "DTB header can get corrupted due to runtime kernel size", DTB not found, "Error: Board Dtbo blob not found", "Error: Dtb overlay failed", "Error updating cmdline", "Device Tree update failed", ramdisk or kernel over the limit, ExitBootServices failure.	RAW	work/work_abl/ll_decomp.c:15398-16215 (fn 0x12030)	C02
+R19:
+20:R19 A failure in DTB/DTBO/overlay/DT update gives ABL fastboot. Since 2026-12-23 the host can reach it on the direct USB connection (fastboot devices: 1519398f; getvar unlocked yes, secure no: raw getvar output in field_20261223_edl_restore/transcript_unit_outputs.log block 10:30:49Z; the USB IDs are in field_20261223_edl_restore/n_image2_usbwatch.log). A failure in LoadImageAndAuth marks the slot unbootable.	Before each test, run abl_contract_check.py on the image and get PASS for every item. Write the image to recovery_a and boot recovery. "fastboot boot" is valid only for images with the stock 4.14 kernel and DTB (TWRP); for a 6.18 image ABL stays in fastboot (results.tsv E21, D53). Ke
+boot_flow row9:
+claim	label	evidence	command id
+The misc backup of 2026-12-10 has zero bytes at offsets 0x0 and 0x1000 (no BCB command) and a virtual A/B message at 0x8000 (02 b0 0a 74 56 ...). ABL code for the 0x8000 message was not traced.	RAW	work/work_abl/C12_misc_devinfo.log:2-12	C12
+# exit: 0

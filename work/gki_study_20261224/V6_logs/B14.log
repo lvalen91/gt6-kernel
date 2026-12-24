@@ -1,0 +1,55 @@
+# B14
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: I=boot/net_thermal_recovery_a/initramfs/init; grep -nE "1d6b|0x0104|GT6 test|bDeviceClass|EF|bDeviceSubClass|bDeviceProtocol|acm.gs0|ncm.usb0|setsid|10\.77|udhcpd|telnetd|httpd|netconsole|6666|misc|boot-recovery|dd |32|PARTNAME|partname" $I | head -60; ls boot/net_thermal_recovery_a/initramfs boot/net_thermal_recovery_a/initramfs/etc 2>/dev/null
+# date: 2026-12-24T19:54:04Z
+6:# 2. Clear the command field of the misc BCB (D51), thus the next
+12:#    NCM (usb0 = 10.77.0.2/24). udhcpd gives 10.77.0.1 to the host.
+13:#    telnetd on port 23, netconsole to 10.77.0.1:6666, httpd on
+19:# The only block device write: the first 32 bytes (BCB command) of
+20:# the partition with the GPT name "misc", and only if they are not
+27:HOST=10.77.0.1
+28:ADDR=10.77.0.2
+58:# --- misc BCB command clear (D51) ---
+59:# Android init writes "boot-recovery" to the misc BCB for
+61:# the 32-byte command field. Wait up to 30 s for UFS and the GPT.
+68:			grep -qx 'PARTNAME=misc' "$u" 2>/dev/null || continue
+77:		log "misc BCB: $n partitions named misc after $i s. No write."
+80:	old=$(dd if="/dev/$dev" bs=32 count=1 2>/dev/null | tr -d '\000')
+82:		log "misc BCB ($dev): command is empty. No write."
+85:	log "misc BCB ($dev): command \"$old\". Clear it."
+86:	dd if=/dev/zero of="/dev/$dev" bs=32 count=1 conv=notrunc,fsync 2>/dev/null
+88:	new=$(dd if="/dev/$dev" bs=32 count=1 2>/dev/null | tr -d '\000')
+90:		log "misc BCB ($dev): command is now empty."
+92:		log "WARNING: misc BCB ($dev) still has \"$new\"."
+174:# Gadget 1d6b:0104 (Linux Foundation multifunction composite gadget).
+175:# Class EF/02/01 (IAD) for a composite device with ACM and NCM.
+184:	echo 0x1d6b > $G/idVendor
+185:	echo 0x0104 > $G/idProduct
+188:	echo 0xEF > $G/bDeviceClass
+189:	echo 0x02 > $G/bDeviceSubClass
+190:	echo 0x01 > $G/bDeviceProtocol
+192:	echo "GT6 test" > $G/strings/0x409/manufacturer
+193:	echo "GT6 test" > $G/strings/0x409/product
+199:	mkdir -p $G/functions/acm.gs0 $G/functions/ncm.usb0 || return 1
+200:	echo 02:47:36:00:00:02 > $G/functions/ncm.usb0/dev_addr
+201:	echo 02:47:36:00:00:01 > $G/functions/ncm.usb0/host_addr
+202:	ln -s $G/functions/acm.gs0 $G/configs/c.1/
+203:	ln -s $G/functions/ncm.usb0 $G/configs/c.1/
+216:	log "USB gadget 1d6b:0104 (ACM + NCM) on UDC $udc"
+220:# setsid -c makes a new session and sets stdin (ttyGS0) as the
+225:			setsid -c /bin/sh -i <>/dev/ttyGS0 >&0 2>&0
+237:		[ -z "$NETIF" ] && NETIF=$(cat $G/functions/ncm.usb0/ifname 2>/dev/null)
+248:		ip addr add $ADDR/24 dev "$NETIF"
+250:		mkdir -p /var/lib/misc
+251:		: > /var/lib/misc/udhcpd.leases
+253:			$HOST $HOST "$NETIF" > /tmp/udhcpd.conf
+254:		udhcpd /tmp/udhcpd.conf && log "udhcpd gives $HOST to the host on $NETIF"
+255:		nc_dir=/sys/kernel/config/netconsole/host
+260:			echo 6666 > $nc_dir/remote_port
+261:			echo 1 > $nc_dir/enabled && log "netconsole to $HOST:6666"
+263:		telnetd -l /bin/sh -p 23 && log "telnetd on $ADDR:23"
+264:		httpd -p 80 -h /tmp/www && log "httpd on $ADDR:80 (/tmp/www)"
+boot/net_thermal_recovery_a/initramfs:
+init
+initramfs.list
+# exit: 1

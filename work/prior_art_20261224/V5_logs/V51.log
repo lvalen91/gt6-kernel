@@ -1,0 +1,55 @@
+# id: V51
+# host: msi
+# command: cd ~/prior_art_v5/next.git && R=next-20261221; echo "## 932e8a diff"; git show --format="%H %s" 932e8a6405bd | grep -E "^[0-9a-f]{40}|^\+[^+]"; echo "## pd_mapper sm6125 at R"; git show $R:drivers/soc/qcom/qcom_pd_mapper.c | grep -n sm6125; echo "## v7.4 pd_mapper sm6125"; git show v7.4:drivers/soc/qcom/qcom_pd_mapper.c | grep -c sm6125; echo "## icc sm6125.c / trinket in R"; git ls-tree --name-only $R drivers/interconnect/qcom/ | grep -i "sm6125\|trinket"; echo "exit=$?"; echo "## venus/iris sm6125 in R"; git grep -n -i "sm6125\|trinket" $R -- drivers/media/platform/qcom/; echo "exit=$?"; echo "## tsens yaml sm6125"; git show $R:Documentation/devicetree/bindings/thermal/qcom-tsens.yaml | grep -c sm6125; echo "## sm6125.dtsi uart9 / sound / gpu@ / tsens / cpufreq"; for p in uart9 "sound" "gpu@" "tsens" "cpufreq" "wifi" "remoteproc_mpss"; do echo "$p: $(git show $R:arch/arm64/boot/dts/qcom/sm6125.dtsi | grep -c "$p")"; done; echo "## leds-qcom-lpg pm6125"; git show $R:drivers/leds/rgb/leds-qcom-lpg.c | grep -c -i "pm6125"; echo "## cpufreq-hw yaml SM6125"; git show $R:Documentation/devicetree/bindings/cpufreq/cpufreq-qcom-hw.yaml | grep -n -i sm6125; echo "## cpufreq-hw driver sm6125"; git show $R:drivers/cpufreq/qcom-cpufreq-hw.c | grep -c -i sm6125
+# date: 2026-12-24T19:37:53Z
+# ---
+## 932e8a diff
+932e8a6405bd4818a646d58ee152403670826069 soc: qcom: pd-mapper: Add support for SM6125
++	{ .compatible = "qcom,sm6125", .data = sm6115_domains, },
+## pd_mapper sm6125 at R
+687:	{ .compatible = "qcom,sm6125", .data = sm6115_domains, },
+## v7.4 pd_mapper sm6125
+0
+## icc sm6125.c / trinket in R
+exit=1
+## venus/iris sm6125 in R
+exit=1
+## tsens yaml sm6125
+0
+## sm6125.dtsi uart9 / sound / gpu@ / tsens / cpufreq
+uart9: 0
+sound: 0
+gpu@: 0
+tsens: 0
+cpufreq: 0
+wifi: 0
+remoteproc_mpss: 0
+fatal: ambiguous argument '~/prior_art_v5/next.git/next-20261221rch/arm64/boot/dts/qcom/sm6125.dtsi': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+fatal: ambiguous argument '~/prior_art_v5/next.git/next-20261221rch/arm64/boot/dts/qcom/sm6125.dtsi': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+fatal: ambiguous argument '~/prior_art_v5/next.git/next-20261221rch/arm64/boot/dts/qcom/sm6125.dtsi': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+fatal: ambiguous argument '~/prior_art_v5/next.git/next-20261221rch/arm64/boot/dts/qcom/sm6125.dtsi': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+fatal: ambiguous argument '~/prior_art_v5/next.git/next-20261221rch/arm64/boot/dts/qcom/sm6125.dtsi': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+fatal: ambiguous argument '~/prior_art_v5/next.git/next-20261221rch/arm64/boot/dts/qcom/sm6125.dtsi': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+fatal: ambiguous argument '~/prior_art_v5/next.git/next-20261221rch/arm64/boot/dts/qcom/sm6125.dtsi': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+## leds-qcom-lpg pm6125
+0
+## cpufreq-hw yaml SM6125
+31:              - qcom,sm6125-cpufreq-hw
+153:              - qcom,sm6125-cpufreq-hw
+## cpufreq-hw driver sm6125
+0
+# exit: 1

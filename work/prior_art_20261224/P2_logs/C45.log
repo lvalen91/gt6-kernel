@@ -1,0 +1,60 @@
+## common/audio
+<EMAIL> <EMAIL> audio_policy_configuration.xml board.mk device.mk sepolicy 
+## common/bluetooth
+board.mk device.mk no-bluetooth.mk 
+## common/camera
+<EMAIL> board.mk device.mk external_camera_config.xml sepolicy 
+## common/graphics
+<EMAIL> <EMAIL> board.mk device.mk patches-drm_hwcomposer-experimental patches-mesa3d_slowgpu patches-minigbm sepolicy 
+## common/audio/device.mk
+PRODUCT_PACKAGES += \
+    android.hardware.audio.service \
+    android.hardware.audio@7.1-impl \
+    android.hardware.audio.effect@7.0-impl \
+    audio.primary.$(TARGET_PRODUCT) \
+    audio.usb.default \
+    audio.r_submix.default \
+    tinyalsa tinymix tinycap tinypcminfo tinyplay \
+GD_AUDIOPOLICY_FILE ?= $(LOCAL_PATH)/audio_policy_configuration.xml
+    $(GD_AUDIOPOLICY_FILE):$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
+    frameworks/av/services/audiopolicy/config/a2dp_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/a2dp_audio_policy_configuration_7_0.xml \
+    frameworks/av/services/audiopolicy/config/a2dp_in_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/a2dp_in_audio_policy_configuration_7_0.xml \
+    frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration_7_0.xml \
+    frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml \
+## common/bluetooth/device.mk
+PRODUCT_PACKAGES += android.hardware.bluetooth-service.default
+    frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
+    frameworks/native/data/etc/android.hardware.bluetooth_le.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth_le.xml \
+    frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration.xml \
+PRODUCT_PACKAGES += \
+    android.hardware.bluetooth.audio@2.1-impl \
+    android.hardware.bluetooth.audio-impl \
+    audio.bluetooth.default \
+## common/camera/device.mk
+PRODUCT_PACKAGES += \
+    android.hardware.camera.provider@2.5-external-service \
+    $(LOCAL_PATH)/external_camera_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/external_camera_config.xml
+PRODUCT_PACKAGES += \
+    camera.libcamera libcamera libcamera-base libcamera-cam lc-compliance \
+    android.hardware.camera.provider@2.5-service_64 \
+PRODUCT_VENDOR_PROPERTIES += ro.hardware.camera=libcamera
+    frameworks/native/data/etc/android.hardware.camera.concurrent.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.concurrent.xml \
+    frameworks/native/data/etc/android.hardware.camera.flash-autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.flash-autofocus.xml \
+    frameworks/native/data/etc/android.hardware.camera.front.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.front.xml \
+    frameworks/native/data/etc/android.hardware.camera.full.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.full.xml \
+    frameworks/native/data/etc/android.hardware.camera.raw.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.raw.xml \
+## common/graphics/device.mk
+PRODUCT_PACKAGES += \
+    libEGL_mesa \
+    libGLESv1_CM_mesa \
+    libGLESv2_mesa \
+PRODUCT_VENDOR_PROPERTIES += ro.hardware.egl=mesa
+    frameworks/native/data/etc/android.software.opengles.deqp.level-2023-03-01.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.opengles.deqp.level.xml
+ifeq ($(GD_USE_RS_HWCOMPOSER),)
+PRODUCT_PACKAGES += \
+    android.hardware.composer.hwc3-service.drm_aospext
+    DEVICE_MANIFEST_FILE += glodroid/configuration/common/graphics/<EMAIL>
+    PRODUCT_COPY_FILES += glodroid/configuration/common/graphics/<EMAIL>:$(TARGET_COPY_OUT_VENDOR)/etc/init/<EMAIL>
+PRODUCT_PACKAGES += \
+    android.hardware.composer.hwc3-service.rs \
+    android.hardware.composer.hwc3-rs.rc android.hardware.composer.hwc3-rs.xml

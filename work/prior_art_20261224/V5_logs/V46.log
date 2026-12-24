@@ -1,0 +1,34 @@
+# id: V46
+# host: macpro
+# command: cd ~/gt6-gki-study/ack && git show HEAD:arch/arm64/boot/dts/qcom/sm6115.dtsi | grep -n -A3 "wifi@c800000"; git show HEAD:arch/arm64/boot/dts/qcom/sm6125.dtsi | grep -n "wifi\|gpu@\|remoteproc"; echo "sm6125 grep exit=$?"; git show HEAD:drivers/bluetooth/hci_qca.c | grep -n "wcn3988"; git show HEAD:drivers/gpu/drm/msm/adreno/a6xx_catalog.c | grep -n "0x06010000\|a610_zap\|speedbin" | head; git show HEAD:drivers/remoteproc/qcom_q6v5_pas.c | grep -n "sm6115\|sm6125"; git show HEAD:drivers/clk/qcom/Makefile | grep -n "sm6125"; git show HEAD:sound/soc/codecs/Makefile | grep -n "wcd937x"
+# date: 2026-12-24T19:37:00Z
+# ---
+2999:		wifi: wifi@c800000 {
+3000-			compatible = "qcom,wcn3990-wifi";
+3001-			reg = <0x0 0x0c800000 0x0 0x800000>;
+3002-			reg-names = "membase";
+185:	rpm: remoteproc {
+sm6125 grep exit=0
+2109:static const struct qca_device_data qca_soc_data_wcn3988 __maybe_unused = {
+2756:	{ .compatible = "qcom,wcn3988-bt", .data = &qca_soc_data_wcn3988},
+675:		.chip_ids = ADRENO_CHIP_IDS(0x06010000),
+685:		.zapfw = "a610_zap.mdt",
+695:		 * not have speedbinning, as only a single SKU exists and we
+699:		.speedbins = ADRENO_SPEEDBINS(
+725:		.speedbins = ADRENO_SPEEDBINS(
+756:		.speedbins = ADRENO_SPEEDBINS(
+781:		.speedbins = ADRENO_SPEEDBINS(
+806:		.speedbins = ADRENO_SPEEDBINS(
+831:		.speedbins = ADRENO_SPEEDBINS(
+856:		.speedbins = ADRENO_SPEEDBINS(
+1496:	{ .compatible = "qcom,sm6115-adsp-pas", .data = &adsp_resource_init},
+1497:	{ .compatible = "qcom,sm6115-cdsp-pas", .data = &cdsp_resource_init},
+1498:	{ .compatible = "qcom,sm6115-mpss-pas", .data = &sc8180x_mpss_resource},
+141:obj-$(CONFIG_SM_DISPCC_6125) += dispcc-sm6125.o
+152:obj-$(CONFIG_SM_GCC_6125) += gcc-sm6125.o
+166:obj-$(CONFIG_SM_GPUCC_6125) += gpucc-sm6125.o
+353:snd-soc-wcd937x-y := wcd937x.o
+354:snd-soc-wcd937x-sdw-y := wcd937x-sdw.o
+786:obj-$(CONFIG_SND_SOC_WCD937X)	+= snd-soc-wcd937x.o
+789:obj-$(CONFIG_SND_SOC_WCD937X) += snd-soc-wcd937x-sdw.o
+# exit: 0

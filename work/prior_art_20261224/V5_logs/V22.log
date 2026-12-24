@@ -1,0 +1,26 @@
+# id: V22
+# host: macpro
+# command: cd ~/gt6-gki-study/ack && git show HEAD:drivers/tee/qcomtee/Kconfig; git show HEAD:drivers/firmware/qcom/qcom_tzmem.c | grep -n "EOPNOTSUPP\|shm_bridge_enable\|qcom_tzmem_using_shm_bridge" | head; git log --oneline -1 --format="%H %s" --grep="tee: add Qualcomm TEE driver" HEAD
+# date: 2026-12-24T19:29:09Z
+# ---
+# SPDX-License-Identifier: GPL-2.0-only
+# Qualcomm Trusted Execution Environment Configuration
+config QCOMTEE
+	tristate "Qualcomm TEE Support"
+	depends on ARCH_QCOM || COMPILE_TEST
+	depends on !CPU_BIG_ENDIAN
+	select QCOM_SCM
+	select QCOM_TZMEM_MODE_SHMBRIDGE
+	help
+	  This option enables the Qualcomm Trusted Execution Environment (QTEE)
+	  driver. It provides an API to access services offered by QTEE and
+	  its loaded Trusted Applications (TAs). Additionally, it facilitates
+	  the export of userspace services provided by supplicants to QTEE.
+76:static bool qcom_tzmem_using_shm_bridge;
+99:	ret = qcom_scm_shm_bridge_enable(qcom_tzmem_dev);
+100:	if (ret == -EOPNOTSUPP)
+104:		qcom_tzmem_using_shm_bridge = true;
+130:	if (!qcom_tzmem_using_shm_bridge)
+162:	if (qcom_tzmem_using_shm_bridge)
+8db2fabb5ecd9e4917a938d6021fd0a2f4bfbfc5 tee: qcomtee: add missing va_end in early return qcomtee_object_user_init()
+# exit: 0

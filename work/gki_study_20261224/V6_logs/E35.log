@@ -1,0 +1,22 @@
+# E35
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: for f in $(find source/legacy_20261209/firmware -iname "*metadata*" -type f); do echo "== $f"; shasum -a 256 "$f"; python3 -I -c "
+import re,sys
+d=open(sys.argv[1],errors=\"replace\").read()
+for tag in [\"EFWEK\",\"EXTENDEDEFWEK\"]:
+    for m in re.finditer(r\"<%s>\\s*([0-9A-Fa-f]+)\\s*</%s>\"%(tag,tag),d):
+        print(tag,len(m.group(1)),m.group(1)[:8])
+print(\"IV tags\",len(re.findall(r\"<IV>\",d)))
+" "$f"; done
+# date: 2026-12-24T19:55:52Z
+== source/legacy_20261209/firmware/uconnect_vp4r/metadata_39.6.xml
+a0d6b8460ab06ccae7a475004eef079ce81e5c3024349c4ba5d18ec958e86184  source/legacy_20261209/firmware/uconnect_vp4r/metadata_39.6.xml
+EFWEK 64 C75EC57B
+EXTENDEDEFWEK 512 6FCA53FA
+IV tags 10
+== source/legacy_20261209/firmware/uconnect_vp4r/metadata_40.1.xml
+b3aaee8948efd2e6af8de527d958af1cd8f9285922a2a5c4236452bcdbde2af2  source/legacy_20261209/firmware/uconnect_vp4r/metadata_40.1.xml
+EFWEK 64 C75EC57B
+EXTENDEDEFWEK 512 6FCA53FA
+IV tags 10
+# exit: 0

@@ -1,0 +1,107 @@
+# C08
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: git diff -- DECISIONS.md source/project_rules/DECISIONS.md README.md | cat
+# date: 2026-12-24T19:49:45Z
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 905fb1a..cb5b32c 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -3,7 +3,7 @@
+ 
+ This project holds the GT6 kernel work (stock-firmware RE and the Linux 6.18 port). The owner moved it out of GT6_capture_20261209 on 2026-12-14. The owner does not sync that old project to GitHub any more.
+ 
+-Earlier decisions D1-D24 are in source/project_rules/DECISIONS.md. The owner moved that file, AGENTS.md and CLAUDE.md from GT6_capture_20261209 on 2026-12-14. The project rules are in AGENTS.md and CLAUDE.md in this folder. These two files are local; they are not in the public repository (D42). D24 sets the kernel target: ACK android17-6.18 (non-GKI, header v2 boot image).
++Earlier decisions D1-D24 are in source/project_rules/DECISIONS.md. The owner moved that file, AGENTS.md and CLAUDE.md from GT6_capture_20261209 on 2026-12-14. The project rules are in AGENTS.md and CLAUDE.md in this folder. These two files are local; they are not in the public repository (D42). D24 sets the kernel target: ACK android17-6.18 (non-GKI, header v2 boot image). D59 replaces the non-GKI part of D24 for the long-term target; the Stage 1 test images stay non-GKI with header v2.
+ 
+ ## D34 (owner, 2026-12-14)
+ 
+@@ -48,6 +48,7 @@ The owner selected option A for D35. The owner told Claude to make the decisions
+ | D38 evidence | The stock DT enables the console UART qupv3_se4_2uart at 0x4a90000 on TLMM gpio16/gpio17 (function qup04) (re/inputs/base_dtb0.dts "qupv3_se4_2uart: qcom,qup_uart@0x4a90000"). The stock cmdline has console=ttyMSM0. The runtime tty list has no ttyMSM0 (source/captures/aucar_runtime/field_20261213_hwscan/hwscan/19_tty_serial.txt). INFERENCE: the stock kernel did not register a serial console. It is UNKNOWN if the probed pads connect to gpio16/gpio17. |
+ | D38 effect | First-boot logs must use other paths: the kernel console on the XBL splash framebuffer (simplefb + fbcon), a pstore/ramoops region that the 6.18 DT adds (stock has no ramoops region and no CONFIG_PSTORE), and network or USB logging after the USB host and the RTL8153 work. |
+ | D38 note (2026-12-23) | The DBG_UART pads are identified: silkscreen TX_1.8 and RX_1.8 on GT6A-MV01, next to the SC138 edge (board_photos/IMG_0507.jpg). The owner found no other location of DBG_UART than these pogo-type pads [VERIFIED-USER]. The 3.3 V pads of the D38 probe are a different pair (INFERENCE). A 1.8 V capture is NOT RUN. Source: re/hardware_spec/hw_spec.tsv Debug row, conflicts.tsv K53. |
++| D38 note (2026-12-24) | A GKI kernel has no VT and no fbcon (work/gki_study_20261224/A_gki_build.tsv, HARD rows; V4 confirmed). GKI images must log through the GENI UART console (built into GKI), ramoops or the USB gadget. The 1.8 V debug UART capture becomes more important for the GKI stages. |
+ | D39 | A 6.18 kernel that boots from boot_a (normal boot) uses a custom dtbo_a made for the 6.18 DTB: the base DTB is built with dtc -@, and the overlay entry has /__fixups__ that reference only 6.18 labels and matches board-id 0x22 (subtype 0). Replace dtbo_a only after a 6.18 kernel boots from recovery_a, and only with a dtbo that passes work/work_abl/abl_contract_check.py. Slot _b and dtbo_b stay stock. |
+ | D39 basis | re/firmware/abl_boot/dtbo_handling.tsv and requirements_for_618.tsv R9, R11, R19. CAUTION: a DTB, DTBO or overlay failure sends ABL to fastboot without a slot mark, and fastboot is not reachable from a host on this unit. [2026-12-23] Superseded for fastboot access: ABL fastboot is reachable over the direct USB tap (D52). |
+ 
+@@ -69,6 +70,7 @@ The owner selected option A for D35. The owner told Claude to make the decisions
+ | D45 | Interconnect: the stock CPP master (mas-qxm-cpp, qport 15) is SM6125_MASTER_CAMNOC_SF. The pairing with the qcm2290 name is a label only. The sm6125 provider draft keeps both stock nodes (CPP and JPEG) with their stock values (re/platform/05_interconnect/sm6125_icc_draft.tsv rows 15-16). |
+ | D46 | pr2000.c: while the device streams, querystd returns -EBUSY (as upstream adv7180.c), and g_input_status and query_dv_timings return the last result with no register write. LT8918 stream stop: no code change; the RE data has no TX disable register, and the stock stop table writes only a bank select. It is a known limit until a test on the unit (open_items.tsv O.16). |
+ | D47 | The RTL8153 USB Ethernet (0bda:8153) is an external adapter, not a part of the radio. It is the ADB access path [VERIFIED-USER]. |
++| D47 update (2026-12-23) | Superseded for ADB access: the owner removed the hub (D52), the adapter no longer connects, and ADB runs over the direct SoC USB (D53). |
+ 
+ ## D48 (owner, 2026-12-15): publication of source/captures
+ 
+@@ -83,6 +85,7 @@ The owner selected option A for D35. The owner told Claude to make the decisions
+ | D49 | Test image 2 (boot/net_thermal_recovery_a/) adds network access and thermal protection to the gt6min image. Network: USB host on usb3 (dwc3, dr_mode host) and hsusb_phy1, the RTL8153 adapter (r8152), a fixed address 10.77.0.2/24, a busybox telnetd shell on port 23 and netconsole to 10.77.0.1 port 6666. Thermal: tsens0, the thermal zones of re/platform/07_thermal_cpufreq/upstream_618.tsv (D25-D28) and cpufreq-hw as the CPU cooling device. adbd follows in a later image with the AOSP ramdisk work. |
+ | D49 thermal trips | Owner decision 2026-12-23: keep the image 2 trips. cpuss0: 95 °C passive to all CPUs. cpuss1, cpuss2 and cpu4-cpu7: 110 °C passive to their CPUs. Each of the 15 tsens zones: 115 °C critical (hw_protection=reboot). These values replace the 120 °C map of D26 for image 2. The session of 2026-12-22/23 selected them after the owner instruction "add network access and thermal to image 2" and did not record a decision. Evidence: boot/net_thermal_recovery_a/verify.tsv V4.09; patch soc_thermal/0011. |
+ | D49 basis | Owner instruction 2026-12-22. Image A (gt6min) booted on the unit on 2026-12-22: the kernel, fbcon on the splash buffer and the init ran (VERIFIED-USER, field_20261222_gt6min_ra). The Ethernet link stayed up during the 6.18 run and dropped only at each restart (12_t4_link_watch.txt), thus the hub and the adapter had power with no GPIO action by Linux. Image 2 does not drive TLMM 92 or TLMM 124. |
++| D49 update (2026-12-23) | The network part of D49 (USB host, RTL8153, Ethernet telnetd and netconsole) is superseded by D52 (USB device mode with ACM and NCM). The thermal part stays. |
+ | D50 | Each test image must set a normal boot as the next boot before it restarts, so that a restart gives Android on the active slot and never a recovery loop. The DT gives the PM6125 PON reboot-mode the value mode-normal = <0x20>. The init restarts with no command (mode "normal"). The cmdline has panic=10 and hw_protection=reboot; /sbin/reboot and SIGTERM to the init give a forced restart with no command; CONFIG_THERMAL_EMERGENCY_POWEROFF_DELAY_MS=5000 gives kernel_restart(NULL) if the orderly reboot does not end. The image never writes misc, the slot metadata, boot_a/b or recovery_b. UPDATE: D51 and D52 permit one misc write: the BCB command clear at init start. |
+ | D50 basis | Image A gave a recovery loop on 2026-12-22 (VERIFIED-USER): each restart started recovery_a again. XBL ResetRuntimeDxe (sha256 cb639524...) reads the reason from the PM6125 PON spare register, bits 7:1 (fn 0x1291c), and writes it with mask 0xfe (fn 0x12b58). qcom-pon.c writes magic << 1 to PON_SOFT_RB_SPARE (0x8f). ABL handles reasons 0-7 and gives "defaulting to Normal Boot" for other values (work/work_abl/ll_decomp.c fn 0x15d8 switch). Linux reboot-mode cannot write 0, thus 0x20 is used. The cause of the loop is UNKNOWN: ABL calls the clear function on each boot, and the gt6min init wrote no reason. Other ABL recovery inputs are a misc "boot-recovery" command and a key code (ll_decomp.c:431-433, 22970). Image 2 prints the PON spare value at boot: ABL reads and clears it before Linux starts, thus a nonzero value shows that the clear did not work. |
+ | D50 limit | A kernel panic or a PID 1 exit restarts through emergency_restart(), with no reboot notifier. Then reboot-mode does not write 0x20, and the PON spare keeps the value that ABL left (boot/net_thermal_recovery_a/verify.tsv V5.06). |
+@@ -122,6 +125,9 @@ The owner selected option A for D35. The owner told Claude to make the decisions
+ | D54 ABL | Base: CodeLinaro edk2 LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0 (d109c3f), the closest public source of the stock ABL (custom_abl_study.tsv). Add from LA.VENDOR.1.0.r2-14600-WAIPIO: header v4 parsing, the vendor ramdisk table, bootconfig and init_boot. Re-implement only the needed Fibocom/ZXW patches. Also fix the overlay route: a normal boot must not fail on a DTB without __symbols__ (D23, E21). Sign with qtestsign and copy the stock MBN metadata (copy_oem_metadata.py). |
+ | D54 order | Each write needs an owner instruction. (1) EDL restore rehearsal: write the stock ABL to abl_b and read it back. (2) Re-signed stock ABL on abl_b, fastboot set_active b: tests only that XBL accepts the qtestsign format. (3) Clean CLO ABL on abl_b. (4) ABL with v4, bootconfig and init_boot on abl_b. (5) GPT plan for init_boot, vendor_boot and a resized super, written by EDL rawprogram/patch XML from edl_backup_20261223. (6) First AAOS boot. Slot _a keeps the stock ABL and Android until step 6 passes. |
+ | D54 risk | A bad ABL on the active slot stops the boot after XBL; the PBL is in ROM, thus EDL (BOOT-M1.8V bridge) stays available to restore abl_* and to set the active slot. The XBL checks for ABL with this PK hash are UNKNOWN (custom_abl_study.tsv). |
++| D54 stock ABL facts (2026-12-24) | The stock ABL boots header v2, and by code reading v3 with vendor_boot (not tested on the unit). It has no init_boot load, no v4 vendor ramdisk table and no bootconfig (work/gki_study_20261224/C_boot_chain.tsv Q1.*; V4 confirmed). AOSP android17-qpr2 builds header v2 and v3; bootconfig needs vendor_boot v4 (V4: soong bootimg.go:423-426, 450-455). VtsBootconfigTest fails for first_api_level 34 or higher when /proc/cmdline holds androidboot (V4: bootable/libbootloader/vts/VtsBootconfigTest.cpp:24-45), and the stock ABL always puts androidboot.* on the cmdline. Thus a compliant v4 layout needs a new boot stage; a v2 or v3 bring-up does not. |
++| D54 correction (2026-12-24) | LA.VENDOR.1.0.r2-14600-WAIPIO has no init_boot code in QcomModulePkg (work/prior_art_20261224/P2_chips_abl_userspace.tsv; V5 confirmed). Replace it as the source of the v4 items: CodeLinaro branch uefi.lnx.6.0.r51-rel (f5526d28a29c, BSD) has header v4, bootconfig, the vendor ramdisk table and init_boot in one tree. It is UNKNOWN if that code runs with the GT6 XBL (BOOT.XF.4.0). The newest NICOBAR tag (c25-02800) points to the same commit d109c3f as the D54 base. |
++| D54 option (2026-12-24, not decided) | Alternative to a custom ABL: mainline U-Boot (branch main 904d52b8cc8a: clock-sm6125.c, pinctrl-sm6125.c, ufs-qcom, Android boot method with v4, vendor_boot, bootconfig, A/B and AVB; init_boot through abootimg) loaded by the stock ABL as an Android boot image. The stock ABL then keeps its tamper-fuse calls (D63), and U-Boot sets the kernel cmdline. Open design items: the partition that holds U-Boot (ABL loads only boot_a/_b), A/B OTA with update_engine, and AVB. A design study compares this option with the custom ABL before any ABL write. U-Boot as a signed ABL replacement does not make the stock tamper-fuse calls and conflicts with D63. |
+ 
+ ## D55 (owner, 2026-12-23): stock Uconnect update file
+ 
+@@ -157,8 +163,11 @@ Study: work/gki_study_20261224/ (tables A, B, C; independent verification V4_ver
+ 
+ | ID | Decision |
+ |---|---|
+-| D59 | The kernel target is a GKI kernel. Stage 1 test images stay non-GKI (fbcon console). The GKI path is open for prior-art research (earlier public kernels for SM6125 and the board chips) before the final build setup. |
++| D59 | The kernel target is a GKI kernel. Stage 1 test images stay non-GKI (fbcon console). The prior-art research for the GKI path is done (row D59 prior art). The build source of the GKI Image is open (row D59 open). |
+ | D59 basis | All needed drivers build as vendor modules on gki_defconfig with patches 0001-0012, and vmlinux exports equal plain GKI (A_gki_build.tsv, V4 A:129). GKI-only limits: no VT/fbcon, no simpledrm (A_gki_build.tsv HARD rows). 8 symbols of 7 modules are not in the GKI KMI lists (A_kmi_symbols.tsv). |
++| D59 prior art (2026-12-24) | Qualcomm publishes a QCM6125 GKI android13-5.15 release: CodeLinaro LA.VENDOR.13.2.5.r1-07500-QCM6125.QSSI15.0 (manifest d03b9e4bda47; kernel tag AU_LINUX_KERNEL.PLATFORM.2.0.R23.00.00.00.044.040 = msm-5.15 15768568b6f1 with build.config.msm.trinket; device/qcom/trinket 0e0d9371e828). Its trinket vendor modules (audio-kernel, video-driver, graphics-kernel, dataipa, camera-kernel, securemsm-kernel) and the msm-5.15 interconnect provider trinket.c use downstream 5.15 APIs. They are register, ID and clock data for the 6.18 upstream-style drivers, not loadable modules (INFERENCE). Tables: work/prior_art_20261224/P1_soc_kernel.tsv, P2_chips_abl_userspace.tsv; verification V5_verify.tsv (52 CONFIRMED, 10 PARTLY, 0 WRONG; corrections applied). |
++| D59 gaps (2026-12-24) | No public work covers: the sm6125 interconnect provider (vendor data only), a venus sm6125 entry (AR50 core), the sm6125 audio DT and sound card, PM6125 LPG data for leds-qcom-lpg, the CAN-box Vehicle HAL and an AOSP device tree for sm6115 or sm6125 on an upstream kernel (P1, P2). No other SC138/QCM6125 head unit has public kernel source (P2). |
++| D59 open | Build source of the GKI Image: (a) built by the project from ACK with an extended symbol list (recommended, because 8 symbols of 7 modules are not in the GKI KMI lists, A_kmi_symbols.tsv), or (b) the Google prebuilt GKI Image, which needs changes to zxw-io, pr2000 and lt8918 and to the imports of the upstream camss and pm8008 modules. Owner decision OPEN. |
+ | D60 | Partition policy: EDL is the only limit. Partitions can be removed, changed, moved or added, if the change cannot stop the PBL EDL path or hard-brick the unit. privdata1 and privdata2 can move and be written again from source/firmware/edl_backup_20261223. Off-limits: QFPROM fuses, RPMB, UFS provisioning, and any change that can stop EDL entry (C_partition_policy.tsv). |
+ | D61 | A read-only firehose getstorageinfo read is permitted when the unit is on the bench. |
+ | D62 | A removal test of mdtp, dip, limits, spunvm, toolsfv and the cate* partitions on slot _b is permitted, with EDL ready. A re-signed XBL test is not done now. |
+diff --git a/README.md b/README.md
+index eb8aee3..0a906bd 100644
+--- a/README.md
++++ b/README.md
+@@ -16,6 +16,8 @@ The unit is installed in a 2020 Jeep Gladiator (JT), in place of the stock Uconn
+ | Interconnect, remoteprocs, audio, GPU, WLAN | Not in the images yet. Specs for several of them are in re/platform/ |
+ | Vehicle CAN database (re/can/) | Two DBC files (CAN IHS and CAN C) built from a third-party VP4R radio image and the owner CAN logs. The VP4R data is INFERENCE for this vehicle. Loads with cantools strict mode |
+ | Stock Android access | Since 2026-12-23: adb over the direct SoC USB (vendor init patch, D53); TWRP v5 in both recovery slots; EDL backup of LUN 0-5 (local only) |
++| GKI study (work/gki_study_20261224/) | All needed drivers build as GKI vendor modules with patches 0001-0012; GKI limits: no fbcon, no simpledrm; stock firmware protocols against upstream drivers; boot chain and partition policy. Independently verified (V4). Decisions D59-D63 |
++| Prior art (work/prior_art_20261224/) | Public kernels, vendor GKI sources, board-chip drivers, boot loaders and AOSP userspace that the port can reuse. Independently verified (V5) |
+ | Audit of 2026-12-23 (work/audit_20261223/) | All files that changed on 2026-12-23 and the kept earlier documents were checked against raw data. The tables A-J list each claim with its verdict; the fix logs list each correction |
+ 
+ ## Hardware (runtime evidence)
+@@ -121,7 +123,7 @@ NOTE (2026-12-23): The owner removed the USB hub IC and connected the SoC USB li
+ - Documents use ASD-STE100 (Simplified Technical English) for prose only, never for code, pseudo-code or data that a program reads.
+ - Each claim in a document has evidence: a file:line, a command with its saved output, or a URL.
+ - Earlier AI documents are leads only. Only raw data (binaries, raw logs and captures, photos, datasheets, owner statements) confirms a claim.
+-- DECISIONS.md gives the owner decisions D25-D58. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
++- DECISIONS.md gives the owner decisions D25-D63. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
+ - The working rules for agents and the session handoff (AGENTS.md, CLAUDE.md, HANDOFF.md) are local files. They are not in the repository.
+ 
+ ## Licence
+diff --git a/source/project_rules/DECISIONS.md b/source/project_rules/DECISIONS.md
+index 4f3bbc9..ab334e9 100644
+--- a/source/project_rules/DECISIONS.md
++++ b/source/project_rules/DECISIONS.md
+@@ -46,7 +46,7 @@ Date of each decision: 2026-12-12, unless stated. A later decision replaces an e
+ 
+ | Item | State |
+ |---|---|
+-| Kernel for the AAOS 26Q4 build (ACK 6.18 or mainline 7.x) | Decided 2026-12-13: ACK android17-6.18 (D24). |
++| Kernel for the AAOS 26Q4 build (ACK 6.18 or mainline 7.x) | Decided 2026-12-13: ACK android17-6.18 (D24). Kernel type: GKI (D59, 2026-12-24). |
+ | Login name in the kernel banner of the 5 mainline binaries (software/mainline/*.img, *.gz) | Decided 2026-12-13: stop tracking the binaries in git (.gitignore); no history rewrite now. The 2 serial logs are redacted. |
+ | TWRP v5: confirm before a wipe | Design only, not built. NOTE: the installed TWRP v5 (twrp11_v5_usbdev, 7aa19d9e…) is a different build: it adds adb over USB only. TWRP keeps the wipe request as a flag and shows a confirmation page. On cancel, TWRP stays open with adb over TCP 5555. Precondition: a test that a long RST press boots recovery. |
+ | TWRP as the recovery and install path | Proven: boot from recovery_b, mounts, exFAT USB, "Reboot System", adb TCP 5555, TWRP reboots into fastbootd with the correct command [VERIFIED-USER]; host access to fastboot was not possible until 2026-12-23 (the two USB-A ports did not expose device mode, D22 note); since the hub removal on 2026-12-23 the host reaches fastboot, EDL and adb on the direct USB. UNVERIFIED: install of a dynamic-partition AOSP build from TWRP. Conditions: the known-good TWRP on recovery_b (v5 since 2026-12-23; D22); recovery_a is the test slot; builds never write recovery; test one install first. |
+@@ -64,5 +64,5 @@ Date of each decision: 2026-12-12, unless stated. A later decision replaces an e
+ | ID | Decision |
+ |---|---|
+ | D23 | Mainline 7.3.8 v2 recovery image (software/mainline/proposed/gt6_recovery_mainline_7.3.8_v2.img, sha256 e957c37d85052d708f3048dd15eeabec0245aa03cda410c678e26523a07326e1) is defective. On the unit (recovery_a, slot _a, 2026-12-13T02:46Z) it did not boot; the ABL entered fastboot [VERIFIED-USER]; slot _a was marked unbootable; the unit returned on slot _b. No further work on v2. recovery_a keeps v2 until the owner decides. UPDATED: recovery_a later held image A (gt6min, 2026-12-22) and holds TWRP v5 since 2026-12-23. |
+-| D24 | Kernel target for the AAOS 26Q4 build: ACK android17-6.18 (non-GKI, header v2 boot image). |
++| D24 | Kernel target for the AAOS 26Q4 build: ACK android17-6.18 (non-GKI, header v2 boot image). UPDATED 2026-12-24: D59 (DECISIONS.md) sets a GKI kernel as the long-term target. The Stage 1 test images stay non-GKI with header v2. |
+ | D24 note | adb root access: run `adb root` to restart adbd as root. |
+# exit: 0

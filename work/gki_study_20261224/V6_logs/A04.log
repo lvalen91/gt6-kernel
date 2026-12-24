@@ -1,0 +1,56 @@
+# A04
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: sed -n 625,645p re/inputs/base_dtb0.dts; grep -n "lowf" re/inputs/base_dtb0.dts | head -12; grep -c "low_limits_floor" re/inputs/base_dtb0.dts; ssh macpro "cd ~/gt6-gki-study/ack && git show HEAD:drivers/cpufreq/qcom-cpufreq-hw.c | grep -n -A3 request_threaded_irq; git show HEAD:drivers/thermal/cpufreq_cooling.c | sed -n 555,562p; git ls-tree --name-only HEAD drivers/thermal/ | grep gov_"
+# date: 2026-12-24T19:50:23Z
+			phandle = <0x1fe>;
+
+			lmh_dcvs0: qcom,limits-dcvs@f521000 {
+				compatible = "qcom,msm-hw-limits";
+				interrupts = <0x00 0x25 0x04>;
+				qcom,affinity = <0x00>;
+				reg = <0xf550800 0x1000 0xf521000 0x1000>;
+				qcom,plat-mitigation-disable;
+				#thermal-sensor-cells = <0x00>;
+				phandle = <0x05>;
+			};
+
+			lmh_dcvs1: qcom,limits-dcvs@f523000 {
+				compatible = "qcom,msm-hw-limits";
+				interrupts = <0x00 0x25 0x04>;
+				qcom,affinity = <0x01>;
+				reg = <0xf550800 0x1000 0xf523000 0x1000>;
+				qcom,plat-mitigation-disable;
+				#thermal-sensor-cells = <0x00>;
+				phandle = <0x09>;
+			};
+1636:			aoss0-lowf {
+1723:			cdsp-lowf {
+1810:			wlan-lowf {
+1897:			camera-lowf {
+1984:			video-lowf {
+2071:			cpu-1-0-lowf {
+2081:					cpu4_lowf_trip: cpu4-lowf-trip {
+2158:			cpuss-0-lowf {
+2168:					cpu0_lowf_trip: cpu0-lowf-trip {
+2245:			mdm-core-lowf {
+2332:			display-lowf {
+2419:			gpu-lowf {
+10
+450:	ret = request_threaded_irq(data->throttle_irq, NULL, qcom_lmh_dcvs_handle_irq,
+451-				   IRQF_ONESHOT | IRQF_NO_AUTOEN, data->irq_name, data);
+452-	if (ret) {
+453-		dev_err(&pdev->dev, "Error registering %s: %d\n", data->irq_name, ret);
+		goto free_cdev;
+	}
+
+	/* max_level is an index, not a counter */
+	cpufreq_cdev->max_level = i - 1;
+
+	cooling_ops = &cpufreq_cdev->cooling_ops;
+	cooling_ops->get_max_state = cpufreq_get_max_state;
+drivers/thermal/gov_bang_bang.c
+drivers/thermal/gov_fair_share.c
+drivers/thermal/gov_power_allocator.c
+drivers/thermal/gov_step_wise.c
+drivers/thermal/gov_user_space.c
+# exit: 0

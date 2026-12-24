@@ -1,0 +1,114 @@
+4c57e7b2701d9a83f3e895992dfadd96ed7c4e54 Thu Dec 3 22:26:57 2026 -0800
+	MACHINE_OBJS += qcs405.o
+endif
+
+# for KONA sound card driver
+ifdef CONFIG_SND_SOC_KONA
+	MACHINE_OBJS += kona.o
+endif
+
+# for TRINKET sound card driver
+ifdef CONFIG_SND_SOC_TRINKET
+	MACHINE_OBJS += sm6150.o
+endif
+
+# for LAHAINA sound card driver
+ifdef CONFIG_SND_SOC_LAHAINA
+	MACHINE_OBJS += lahaina.o
+Android.mk:17:ifeq ($(call is-board-platform, trinket),true)
+Android.mk:18:AUDIO_SELECT  := CONFIG_SND_SOC_TRINKET=m
+Android.mk:22:ifeq ($(call is-board-platform-in-list,msmnile kona trinket), true)
+Android.mk:48:ifneq ($(call is-board-platform-in-list,trinket), true)
+Android.mk:145:ifneq ($(call is-board-platform-in-list,trinket), true)
+Android.mk:160:ifeq ($(call is-board-platform-in-list,kona trinket), true)
+Android.mk:233:ifeq ($(call is-board-platform-in-list,trinket), true)
+Android.mk:252:endif #TRINKET check
+----securemsm
+Android.bp
+Android.mk
+Kbuild
+Makefile
+config/sec-kernel_defconfig.conf
+config/sec-kernel_defconfig.h
+config/sec-kernel_defconfig_qseecom.conf
+config/sec-kernel_defconfig_qseecom.h
+config/sec-kernel_defconfig_smcinvoke.conf
+config/sec-kernel_defconfig_smcinvoke.h
+crypto-qti/compat_qcedev.c
+crypto-qti/compat_qcedev.h
+crypto-qti/ota_crypto.c
+crypto-qti/qce.h
+crypto-qti/qce50.c
+crypto-qti/qce50.h
+crypto-qti/qce_ota.h
+crypto-qti/qcedev.c
+crypto-qti/qcedev_smmu.c
+crypto-qti/qcedev_smmu.h
+crypto-qti/qcedevi.h
+crypto-qti/qcrypto.c
+crypto-qti/qcryptohw_50.h
+hdcp/hdcp_qseecom.c
+linux/fips_status.h
+linux/misc/qseecom_kernel.h
+linux/misc/qseecom_priv.h
+linux/platform_data/qcom_crypto_device.h
+linux/qcedev.h
+linux/qcota.h
+linux/qcrypto.h
+linux/qrng.h
+linux/smcinvoke.h
+qrng/msm_rng.c
+qseecom/ice.h
+qseecom/qseecom.c
+qseecom/qseecom_32bit_impl.c
+qseecom/qseecom_32bit_impl.h
+securemsm_kernel_product_board.mk
+securemsm_kernel_vendor_board.mk
+smcinvoke/IClientEnv.h
+smcinvoke/IQSEEComCompat.h
+smcinvoke/IQSEEComCompatAppLoader.h
+smcinvoke/smcinvoke.c
+smcinvoke/smcinvoke.h
+smcinvoke/smcinvoke_kernel.c
+smcinvoke/smcinvoke_object.h
+smcinvoke/trace_smcinvoke.h
+ssg_kernel_headers.py
+tz_log/tz_log.c
+----video
+msm/vidc/msm_vidc_platform.c-3262-};
+msm/vidc/msm_vidc_platform.c-3263-
+msm/vidc/msm_vidc_platform.c:3264:static struct msm_vidc_platform_data trinket_data = {
+msm/vidc/msm_vidc_platform.c-3265-	.codec_data = trinket_codec_data,
+msm/vidc/msm_vidc_platform.c-3266-	.codec_data_length =  ARRAY_SIZE(trinket_codec_data),
+msm/vidc/msm_vidc_platform.c-3267-	.common_data = trinket_common_data,
+msm/vidc/msm_vidc_platform.c-3268-	.common_data_length =  ARRAY_SIZE(trinket_common_data),
+msm/vidc/msm_vidc_platform.c-3269-	.csc_data.vpe_csc_custom_bias_coeff = vpe_csc_custom_bias_coeff,
+msm/vidc/msm_vidc_platform.c-3270-	.csc_data.vpe_csc_custom_matrix_coeff = vpe_csc_custom_matrix_coeff,
+msm/vidc/msm_vidc_platform.c-3271-	.csc_data.vpe_csc_custom_limit_coeff = vpe_csc_custom_limit_coeff,
+msm/vidc/msm_vidc_platform.c-3272-	.efuse_data = NULL,
+msm/vidc/msm_vidc_platform.c-3273-	.efuse_data_length = 0,
+msm/vidc/msm_vidc_platform.c-3274-	.sku_version = 0,
+msm/vidc/msm_vidc_platform.c-3275-	.vpu_ver = VPU_VERSION_AR50,
+msm/vidc/msm_vidc_platform.c-3276-	.num_vpp_pipes = 0x1,
+msm/vidc/msm_vidc_platform.c-3277-	.ubwc_config = trinket_ubwc_data,
+msm/vidc/msm_vidc_platform.c-3278-	.codecs = default_codecs,
+----wlanplat
+icnss2/main.c:5355:		.compatible = "qcom,wcn6750",
+icnss2/main.c:5358:		.compatible = "qcom,icnss",
+icnss2/main.c:5361:		.compatible = "qcom,wcn6450",
+----graphics
+Kbuild:53:	include $(KGSL_PATH)/config/gki_trinket.conf
+----display
+msm/Android.mk:22:NO_MMRM_BOARDS          := monaco trinket
+msm/Android.mk:24:NO_SEC_BOARDS           := taro bengal monaco trinket
+msm/Android.mk:25:NO_HW_FENCE_BOARDS      := taro bengal monaco trinket
+msm/Kbuild:56:	include $(DISPLAY_ROOT)/config/trinketdisp.conf
+msm/Kbuild:57:	LINUX_INC += -include $(DISPLAY_ROOT)/config/trinketdispconf.h
+----camera
+# Settings for compiling trinket camera architecture
+
+# Localized KCONFIG settings
+CONFIG_MSM_CAMERA=y
+CONFIG_MSM_CAMERA_DEBUG=y
+----dataipa
+dataipa_dlkm_vendor_board.mk:12:DATA_DLKM_BOARD_PLATFORMS_LIST := taro kalama bengal monaco crow $(TRINKET)

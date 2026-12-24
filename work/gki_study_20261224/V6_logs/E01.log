@@ -1,0 +1,25 @@
+# E01
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: W=work/gki_study_20261224; P=work/prior_art_20261224; for f in $W/V4_verify.tsv $P/V5_verify.tsv; do echo "== $f"; head -2 $f | cut -c1-400; awk -F"\t" "NR==1{for(i=1;i<=NF;i++)print i\": \"\$i}" $f; done
+# date: 2026-12-24T19:50:15Z
+== work/gki_study_20261224/V4_verify.tsv
+id	table:row	claim (short)	verdict	what you found	evidence	command id
+1	A_gki_build.tsv:113	gki_defconfig has "# CONFIG_VT is not set"; VT is bool	CONFIRMED	gki_defconfig line 441 is "# CONFIG_VT is not set". drivers/tty/Kconfig line 13 is "config VT" with "bool". The out-base .config has "# CONFIG_VT is not set" (line 3106).	git show HEAD:arch/arm64/configs/gki_defconfig:441 and HEAD:drivers/tty/Kconfig:13-14 (ack 58e1a36bc54c on macpro); V4_logs/V02.log; V4_logs/V
+1: id
+2: table:row
+3: claim (short)
+4: verdict
+5: what you found
+6: evidence
+7: command id
+== work/prior_art_20261224/V5_verify.tsv
+id	table:row	claim (short)	verdict	what you found	evidence	command id
+V5-01	P1:47	CodeLinaro publishes tag LA.VENDOR.13.2.5.r1-07500-QCM6125.QSSI15.0 (manifest of 60 projects)	CONFIRMED	The tag exists in la/la/vendor/manifest and peels to d03b9e4bda47 (2026-12-14). It is the highest QCM6125 tag by version sort. The XML file has 60 project lines. Revisions: audio-kernel(legacy) 4c57e7b2701d, audio-kernel-ar e2214874d193, camera-kernel 50b65d295e98, dataipa 446d810307
+1: id
+2: table:row
+3: claim (short)
+4: verdict
+5: what you found
+6: evidence
+7: command id
+# exit: 0

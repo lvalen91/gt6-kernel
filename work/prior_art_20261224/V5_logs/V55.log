@@ -1,0 +1,25 @@
+# id: V55
+# host: msi
+# command: cd ~/prior_art_v5/msm515 && F="FETCH_HEAD:drivers/remoteproc/qcom_q6v5_pas.c"; git show "$F" | grep -n -A16 "static const struct adsp_data trinket_\(modem\|adsp\|cdsp\)_resource" | grep -E "resource =|pas_id|crash_reason_smem|ssctl_id|sysmon_name"; git show "$F" | grep -n "qcom,trinket-"; echo "## ICC apps_proc qos"; git show FETCH_HEAD:drivers/interconnect/qcom/trinket.c | grep -n -A12 "mas_apps_proc = {" | grep -E "qos|offset|0x8300|mas_rpm_id" | head
+# date: 2026-12-24T19:38:32Z
+# ---
+2226:static const struct adsp_data trinket_modem_resource = {
+2227-	.crash_reason_smem = 421,
+2229-	.pas_id = 4,
+2235-	.sysmon_name = "modem",
+2236-	.ssctl_id = 0x12,
+2239:static const struct adsp_data trinket_adsp_resource = {
+2240-	.crash_reason_smem = 423,
+2242-	.pas_id = 1,
+2247-	.sysmon_name = "adsp",
+2249-	.ssctl_id = 0x14,
+2252:static const struct adsp_data trinket_cdsp_resource = {
+2253-	.crash_reason_smem = 601,
+2255-	.pas_id = 18,
+2260-	.sysmon_name = "cdsp",
+2262-	.ssctl_id = 0x17,
+2326:	{ .compatible = "qcom,trinket-modem-pas", .data = &trinket_modem_resource},
+2327:	{ .compatible = "qcom,trinket-adsp-pas", .data = &trinket_adsp_resource},
+2328:	{ .compatible = "qcom,trinket-cdsp-pas", .data = &trinket_cdsp_resource},
+## ICC apps_proc qos
+# exit: 0

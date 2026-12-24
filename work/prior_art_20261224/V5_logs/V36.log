@@ -1,0 +1,35 @@
+# id: V36
+# host: msi
+# command: cd ~/prior_art_v5/sm61x5.git && echo "## 7.2.3 subjects matching cx regs/GPU"; git log --format="%h %s" v7.2.3..sm61x5/7.2.3 2>/dev/null | grep -i "cx\|gpu" ; git log --format="%h %s" -60 sm61x5/7.2.3 | grep -i "cx regs\|gpu"; echo "## cdcfb diff key lines"; git show cdcfb13863fa -- arch/arm64/boot/dts/qcom/sm6125.dtsi | grep -nE "^\+.*(@|compatible|reg = |power-domains|qcom,smem|memory-region)" | head -50
+# date: 2026-12-24T19:35:06Z
+# ---
+## 7.2.3 subjects matching cx regs/GPU
+5a88d98fa3d2 arm64: dts: qcom: sm6125: set cx regs
+f473e45a59e6 arm64: dts: qcom: sm6125-xiaomi-laurel-sprout: Enable GPU
+24038d11dde9 arm64: dts: qcom: sm6125: Add GPU
+6f03a2f937eb arm64: dts: qcom: sm6125: Add GPU clock controller
+## cdcfb diff key lines
+24:+		rmtfs_mem: memory@f4101000 {
+25:+			compatible = "qcom,rmtfs-mem";
+26:+			reg = <0x0 0xf4101000 0x0 0x200000>;
+35:+		compatible = "qcom,smp2p";
+36:+		qcom,smem = <443>, <429>;
+47:+			#qcom,smem-state-cells = <1>;
+59:+		compatible = "qcom,smp2p";
+60:+		qcom,smem = <94>, <432>;
+71:+			#qcom,smem-state-cells = <1>;
+83:+		compatible = "qcom,smp2p";
+84:+		qcom,smem = <435>, <428>;
+95:+			#qcom,smem-state-cells = <1>;
+111:+		remoteproc_mpss: remoteproc@6080000 {
+112:+			compatible = "qcom,sm6125-mpss-pas", "qcom,sm6115-mpss-pas";
+113:+			reg = <0x0 0x06080000 0x0 0x10000>;
+127:+			power-domains = <&rpmpd SM6125_VDDCX>;
+129:+			memory-region = <&modem_mem>;
+131:+			qcom,smem-states = <&modem_smp2p_out 0>;
+132:+			qcom,smem-state-names = "stop";
+151:+		wifi: wifi@c800000 {
+152:+			compatible = "qcom,wcn3990-wifi";
+153:+			reg = <0x0 0x0c800000 0x0 0x800000>;
+155:+			memory-region = <&wlan_msa_mem>;
+# exit: 0

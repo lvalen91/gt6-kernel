@@ -1,0 +1,39 @@
+=== andyp13/AA-headhunt
+master pushed 2026-11-08 lic=none | 
+822d4a9e8192
+An Android Automotive OS head-unit kit for cars that predate CAN and
+The platform stays stock AOSP automotive. We own everything the driver sees
+tools/rpi5/           Build host setup, pinned AOSP sync, build and flash for the Pi 5.
+platform/vhal/        Vehicle HAL that bridges the car to Android.   (M2+)
+machine that can run the Android emulator with hardware acceleration (Linux
+tools/keys/make-platform-keystore.sh # AOSP platform test key -> tools/keys/platform.p12 (once)
+- **Overlay before fork.** If a resource overlay or Car Service config can do
+- **Standard properties only.** The Eclipse VHAL publishes the same
+=== rahulgoswami27/AAOS_CAN_VHAL_Bridge
+main pushed 2026-08-02 lic=none | A CAN-bus-to-Android-Automotive bridge
+f774be53c1e8
+# aaos-can-vhal-bridge
+A CAN-bus-to-Android-Automotive bridge: simulated CAN traffic flows through a
+| `can-sim/` | Python 3 stdlib only | `python3 -m unittest` -- runs anywhere |
+| `vhal-core/` | C++17 only, no AOSP | Compiles with plain `g++`/CMake, custom test harness, no gtest needed |
+| `vhal-aidl/` | AOSP source tree (generated AIDL headers, Binder, SELinux) | Builds only inside AOSP / Cuttlefish -- see below |
+| `app/` | AAOS `Car` API, Android SDK | Builds only inside AOSP / with the Car API SDK |
+`vhal-core`, which has zero AOSP dependency and is fully unit tested. The
+AOSP-only layers (`vhal-aidl`, `app`) are complete, real implementations
+=== remotivelabs/remotivelabs-android-vhal
+main pushed 2026-10-01 lic=Apache-2.0 | Android AAOS VHAL integration
+89fb3d52c880
+curl --output - https://dl.google.com/dl/android/aosp/google_devices-sunfish-sp1a.210812.016.a1-e0021644.tgz  | tar -xzvf -
+curl --output - https://dl.google.com/dl/android/aosp/qcom-sunfish-sp1a.210812.016.a1-1827786a.tgz | tar -xzvf -
+tail -n +315 extract-qcom-sunfish.sh | tar -xzvf -
+lunch aosp_sunfish_car
+>Flashing can be tricky even if following the guide. When using fastboot it doesn't go to homescreen, however, `adb root`, `adb remount` and `adb sync` works. Once the automotive binaries are in place it does boot properly to homescreen
+~/aaos_on_phone/vendor/remotivelabs/grpc-service$ cp -r ~/remotivelabs-android-vhal/* .
+lunch aosp_sunfish_car	
+Ensure that `YOUR_BROKER_URL` matches your broker's URL, for example, `android-vhal-demo-jnjbmq2tja-ez.a.run.app`,
+=== COVESA/aasig-vhal-demo
+main pushed 2021-08-31 lic=none | Repository to collect up the parts and configuration of AASIG VHAL work as submodules
+e21615adcaf6
+base64: stdin: (null): error decoding base64 input stream
+## AOSP hardware/interfaces automotive/can/
+1.0 OWNERS aidl 

@@ -1,0 +1,81 @@
+# id: V30
+# host: msi
+# command: cd ~/prior_art_v5/uboot && R=origin/main; git show $R:boot/image-board.c | sed -n "400,425p"; git grep -c -i "init_boot" $R -- boot/bootmeth_android.c; echo "bootmeth grep exit=$?"; git log --format="%h %ad %s" -S"_ainit_bootimg_addr" $R -- cmd/abootimg.c | tail -3; git show $R:doc/board/qualcomm/board.rst | sed -n "10,40p"
+# date: 2026-12-24T19:31:58Z
+# ---
+			images->fit_hdr_rd = map_sysmem(rd_addr, 0);
+			images->fit_uname_rd = fit_uname_ramdisk;
+			images->fit_noffset_rd = rd_noffset;
+			done = true;
+		}
+		break;
+	case IMAGE_FORMAT_ANDROID:
+		if (IS_ENABLED(CONFIG_ANDROID_BOOT_IMAGE)) {
+			int ret;
+			if (IS_ENABLED(CONFIG_CMD_ABOOTIMG)) {
+				ulong boot_img = get_abootimg_addr();
+				ulong init_boot_img = get_ainit_bootimg_addr();
+				void *vendor_boot_img = map_sysmem(get_avendor_bootimg_addr(), 0);
+				void *ramdisk_img;
+
+				if (init_boot_img == -1)
+					ramdisk_img = map_sysmem(boot_img, 0);
+				else
+					ramdisk_img = map_sysmem(init_boot_img, 0);
+
+				ret = android_image_get_ramdisk(ramdisk_img, vendor_boot_img,
+								rd_datap, rd_lenp);
+				unmap_sysmem(vendor_boot_img);
+				unmap_sysmem(ramdisk_img);
+			} else {
+				void *ptr = map_sysmem(images->os.start, 0);
+bootmeth grep exit=1
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+17b1656dcd Thu May 23 07:06:07 2024 +0000 abootimg: Add init_boot image support
+boards. Right now the generic target supports the Snapdragon 845 SoC, however
+it's expected to support more SoCs going forward.
+
+SDM845 - high-end qualcomm chip, introduced in late 2017.
+Mostly used in flagship phones and tablets of 2018.
+
+The current boot flow support loading u-boot as an Android boot image via
+Qualcomm's UEFI-based ABL (Android) Bootloader. The DTB used by U-Boot will
+be appended to the U-Boot image the same way as when booting Linux. U-Boot
+will then retrieve the DTB during init. This way the memory layout and KASLR
+offset will be populated by ABL.
+
+Installation
+------------
+Build
+^^^^^
+We will build ``u-boot-nodtb.bin`` from the u-boot source tree.
+
+Generate FIT image (optional)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+See doc/usage/fit for more details
+
+Pack android boot image
+^^^^^^^^^^^^^^^^^^^^^^^
+We'll assemble android boot image with ``u-boot-nodtb.bin`` instead of linux kernel,
+and FIT image instead of ``initramfs``. Android bootloader expect gzipped kernel
+with appended dtb, so let's mimic linux to satisfy stock bootloader.
+
+Boards
+------
+
+# exit: 0

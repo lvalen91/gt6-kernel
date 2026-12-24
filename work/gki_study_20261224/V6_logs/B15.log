@@ -1,0 +1,21 @@
+# B15
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: grep -nE "^CONFIG_(USB_DWC3_GADGET|USB_CONFIGFS_ACM|USB_CONFIGFS_NCM|USB_F_ACM|USB_F_NCM|USB_RTL8152|THERMAL_EMERGENCY_POWEROFF_DELAY_MS|USB_DWC3_HOST|USB_DWC3_DUAL_ROLE)=|USB_RTL8152 is not" boot/net_thermal_recovery_a/kernel.config; grep -nE "dr_mode|mode-normal|tlmm 92|tlmm 124|<&tlmm 92|<&tlmm 124|reboot-mode" linux-6.18/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts; grep -n "cmdline\|panic=10\|hw_protection" boot/net_thermal_recovery_a/make_image.sh | head; grep -n "f09d32f4" boot/net_thermal_recovery_a/SHA256SUMS.tsv; shasum -a 256 boot/net_thermal_recovery_a/gt6net_recovery_a.img
+# date: 2026-12-24T19:54:11Z
+3271:# CONFIG_USB_RTL8152 is not set
+4883:CONFIG_THERMAL_EMERGENCY_POWEROFF_DELAY_MS=5000
+7160:CONFIG_USB_DWC3_GADGET=y
+7344:CONFIG_USB_F_ACM=y
+7349:CONFIG_USB_F_NCM=y
+7359:CONFIG_USB_CONFIGFS_ACM=y
+7361:CONFIG_USB_CONFIGFS_NCM=y
+106:	 * writes 0x20. reboot-mode cannot write 0.
+108:	mode-normal = <0x20>;
+227: * dr_mode "peripheral"; this file sets it again to show the role.
+234:	dr_mode = "peripheral";
+14:# panic=10 and hw_protection=reboot give a restart, and the PON reboot
+17:TAIL="clk_ignore_unused pd_ignore_unused fbcon=font:TER16x32 panic=10 hw_protection=reboot loglevel=7 printk.devkmsg=on"
+39:		--cmdline "$cmd" -o "$out"
+2:boot/net_thermal_recovery_a/gt6net_recovery_a.img	71938048	f09d32f434a2d43fb89ac87f77a73e52bf4c0a84eeacb2f41fb4904aa3525a43	image 2 round 3 (USB device mode ACM + NCM, BCB clear, D52); write to recovery_a only
+f09d32f434a2d43fb89ac87f77a73e52bf4c0a84eeacb2f41fb4904aa3525a43  boot/net_thermal_recovery_a/gt6net_recovery_a.img
+# exit: 0

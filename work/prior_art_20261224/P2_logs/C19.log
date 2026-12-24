@@ -1,0 +1,86 @@
+docs/INDEX.md
+docs/architecture
+docs/architecture/ARCHITECTURE.md
+docs/architecture/DEPENDENCIES.md
+docs/architecture/DEVICE.md
+docs/boot
+docs/boot/instinct
+docs/boot/instinct/01-guepardo.png
+docs/boot/instinct/02-halcon.png
+docs/boot/instinct/03-delfin.png
+docs/boot/instinct/04-dragon.png
+docs/design
+docs/design/CAPTURES.md
+docs/design/DESIGN.md
+docs/design/IMAGES.md
+docs/feature-ai
+docs/feature-ai/IMPLEMENTATION.md
+docs/feature-ai/README.md
+docs/feature-ai/SECURITY.md
+docs/feature-ai/TESTING.md
+docs/feature-boot
+docs/feature-boot/BOOT_ANIMATION.md
+docs/feature-boot/README.md
+docs/feature-home-themes
+docs/feature-home-themes/README.md
+docs/feature-map
+docs/feature-map/MAP.md
+docs/feature-map/MAPS.md
+docs/feature-map/README.md
+docs/feature-map/WAZE.md
+docs/feature-native-telemetry
+docs/feature-native-telemetry/APP-com.ankai.cardvr.md
+docs/feature-native-telemetry/APP-com.choiceway.weather.md
+docs/feature-native-telemetry/APP-com.ivicar.avm.md
+docs/feature-native-telemetry/APP-com.szchoiceway.ambient.md
+docs/feature-native-telemetry/APP-com.szchoiceway.apkinstall.md
+docs/feature-native-telemetry/APP-com.szchoiceway.btsuite.md
+docs/feature-native-telemetry/APP-com.szchoiceway.carktv.md
+docs/feature-native-telemetry/APP-com.szchoiceway.customerui.md
+docs/feature-native-telemetry/APP-com.szchoiceway.dsp.md
+== docs/feature-native-telemetry/FEASIBILITY.md
+21:total (kernel `4.19.157` + `vendor` Android 11) es inviable por drivers/HALs
+22:propietarios (`zxw_io`, `lt9211c`, `pr2000k`, `vendor.fibo.multicamera@1.0`),
+41:- Existencia de otros subcomandos MCU de conducción no publicados por el
+48:actuales. Si exige acceder al puerto MCU, sólo se probará en laboratorio con
+== docs/feature-native-telemetry/FIRMWARE-2026-11-19-GT7H-HDBT.md
+7:   Android del fabricante (kernel, vendor, GSI o ROM limpia).
+8:2. **Comunicación MMI / CAN / MCU ↔ Android:** protocolo completo, diferencias
+63:- **Versión de MCU:** `023090gGS-ADg-EHU-MP.b-260113`
+87:- **`H`**: familia Fibocom `GT7H` (`SC228`).
+91:     GPIO 1217 y puerto serie `/dev/ttyHS2` / `/dev/BT_serial` en `BTSuite.apk`.
+104:   (PMIC, DDR, `DisplayDxe` o chip Dual-BT) puede provocar fallos de arranque
+130:### Frontera Treble, kernel, firma y servicios propietarios
+135:- **Kernel:** `Linux 4.19.157-perf` monolítico (no-GKI), compilado con clang
+136:  10.0.7, con drivers propietarios en kernel/DTBO: `zxw_io` (`/dev/zxw_io`,
+139:  (`pr2000`/`pr2000k`, `xs9922`) y controladores táctiles (`gt9xx`, `focaltech`,
+146:  leyendo `/dev/ttyHS1` + `privdata2`), `frvc_monitor`, `rvc_drm`, `fibo_wccd`,
+156:  `BTSuite`, `TransmitBt`, `ZXW_Launcher3`, `zlink5-ksw`, `NaviSettings`,
+157:  `FatSet`, `UpdateMCU`, etc.) están firmadas con la **`testkey` pública de AOSP**
+164:  abrir un túnel TCP inverso del puerto local ADB `5555` hacia `zxwgps.vip`.
+170:| **Nivel 1** | Reemplazo total (kernel + vendor + AOSP desde cero) | **Inviable** | Sin código fuente del kernel `4.19.157`, `zxw_io`, `lt9211c`/`lt8918`, `pr2000`/`xs9922`, `vendor.fibo.multicamera` ni blobs QTI/Blink. Se perderían pantalla, cámaras, DSP y gestión ACC/MCU. |
+171:| **Nivel 2** | GSI AOSP 14 en `system`+`product` manteniendo `vendor`+`boot`+`dtbo` | **Arrancable, coste y riesgo altos** | Arranca por Treble VNDK 30 con GPU, Wi-Fi, GPS y audio QTI básicos, pero pierde `EventCenter`, MCU/CAN, conmutación MMI, cámara integrada, `blink` BT, `z-link` CarPlay y `install_apk.sh`. Al usarse AOSP `testkey`, en teoría podrían portarse `EventCenter`+`SysVarProvider`+daemons a una GSI `testkey`, pero con alto riesgo de regresiones en el coche. |
+172:| **Nivel 3 (Recomendado)** | Stock Android 14 limpio/endurecido + `a5-launcher` como Home | **Óptimo** | Conserva el 100 % de compatibilidad hardware/MCU/MMI/cámara/CarPlay y permite retirar bloatware y el acceso remoto no deseado. |
+175:  `remote_adb` (`remote_adb.sh` + `frpc` hacia `zxwgps.vip`), `GlocalMeCarUI`,
+179:  `ZXW_Launcher3` (verificar dependencias de `CustomerUI` antes de deshabilitarla).
+182:  `find_mfi`, `NaviSettings`, `FatSet`, `UpdateMCU`, `getserialservice`,
+187:## 4. Comunicación MMI / CAN / MCU ↔ Android
+199:| `com.szchoiceway.updatemcu` | `1.02025-11-27:16-17` (`2149cdb5…`) | `a641347f…` | Actualizada |
+203:- **`IEventService.java`, `ICallbackfn.java` y `ZXWSerialPort.java` son idénticos
+211:    `/dev/zxw_io` por `/sys/zxwio/ioctrl` + UEvents en ese modelo.
+215:    en `ZXW_ACTION_SEND_MCU_DATA_FROM_EVENTCENTER` (`"data"`).
+220:    (`KSW_DATA_MCU_SLEEP_CONTROL`) y `58` (`0x3A`, fragancia).
+225:### Mapa completo de transporte y comandos MCU
+227:- **UART:** `/dev/ttyHS1` (`0660 system:system` según `vendor/ueventd.rc`) a
+233:- **Nodos de control hardware:** `/dev/zxw_io` (`0666`, táctil OEM en paquetes
+235:  `/sys/lt9211/*`, `/sys/lt8918/*`, `/sys/pr2000k/*`, `/sys/zxw/xs9922b_param`
+237:- **Comandos RX principales (`MCU → Android`):**
+249:    ACC/sleep, cámara, brillo, versión MCU, táctil OEM, diagnósticos, avisos de
+251:- **Comandos TX principales (`Android → MCU`):** `00/61` (handshake/heartbeat),
+255:  (actualización CAN/MCU).
+260:  system:system` en `/dev/ttyHS1`; además la UART es de **consumidor único** y
+281:   - Los botones de volante/MMI emiten el broadcast `ZXW_CAN_KEY_EVT`
+282:     (`extra: ZXW_CAN_KEY_EVT_EXTRA`).
+284:   - `ZXW_ACTION_SEND_MCU_DATA_FROM_EVENTCENTER` (`"data"`): tramas `00/A1/1C`
+286:   - `ZXW_ACTION_GEAR_TYPE_CHANGE`, `MCU_MSG_BACKCAR_START_EVT`/`END`,
+287:     `KSW_ORIGINAL_START`/`END`, `BT_STATE`, `ZXW_ACTION_BT_PHONE_CALL_INTERFACE`,

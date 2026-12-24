@@ -1,0 +1,44 @@
+    1671 /private/tmp/claude-501/s/379569653391/scratchpad/dl/unifreq_xs9922.c
+7eddc3acce675326d96bef7fce02a1c4e820af18 2026-10-13T06:09:16Z | media: i2c: Add xs9922 driver
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * xs9922 driver
+ *
+ * Copyright (C) 2021 Rockchip Electronics Co., Ltd.
+ *
+ * V0.0X01.0X00 first version.
+ */
+
+#define DEBUG
+#include <linux/clk.h>
+#include <linux/device.h>
+50:#define XS9922_LINK_FREQ_1500M		(1500000000UL >> 1) //1.5G
+51:#define XS9922_LINK_FREQ_1200M		(1200000000UL >> 1) //1.2G
+96:	u32 lanes;
+116:	struct v4l2_ctrl	*link_freq;
+154:static const s64 link_freq_items[] = {
+155:	XS9922_LINK_FREQ_1500M,
+156:	XS9922_LINK_FREQ_1200M,
+226:		.bus_fmt = MEDIA_BUS_FMT_UYVY8_2X8,//MEDIA_BUS_FMT_UYVY8_2X8,
+227:		.width = 1280,
+228:		.height = 720,
+234:		.reg_list = xs9922_720p_4lanes_25fps,
+238:		.lanes = 4,	// 1,
+239:		//.lanes = 1,
+246:		.bus_fmt = MEDIA_BUS_FMT_UYVY8_2X8,//MEDIA_BUS_FMT_UYVY8_2X8,
+247:		.width = 1920,
+254:		.reg_list = xs9922_1080p_4lanes_25fps,
+258:		.lanes = 4,
+546:        __v4l2_ctrl_s_ctrl(xs9922->link_freq, mode->mipi_freq_idx);
+547:        pixel_rate = (u32)link_freq_items[mode->mipi_freq_idx] / mode->bpp * 2 * XS9922_LANES;
+657:	dev_dbg(&client->dev, "%s: mode->lanes = %d\n", __func__, mode->lanes);
+660:	cfg->bus.mipi_csi2.num_data_lanes = mode->lanes;
+746:	case RKMODULE_GET_MODULE_INFO:
+750:	case RKMODULE_GET_VC_HOTPLUG_INFO:
+755:	case RKMODULE_GET_VICAP_RST_INFO:
+760:	case RKMODULE_SET_VICAP_RST_INFO:
+765:	case RKMODULE_GET_START_STREAM_SEQ:
+766:		*(int *)arg = RKMODULE_START_STREAM_FRONT;
+776:	case RKMODULE_SET_QUICK_STREAM:
+847:	case RKMODULE_GET_MODULE_INFO:
+859:	case RKMODULE_AWB_CFG:

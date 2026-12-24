@@ -1,0 +1,78 @@
+## boot/image-android.c lines=    1143
+ee3ab6988860 2026-07-08 | boot: android: fix out-of-bounds access in bootconfig parsing
+733f5a601989 2026-01-12 | boot: android: Add bootconfig support
+30:static bool is_trailer_present(ulong bootconfig_end_addr)
+32:	return !strncmp((char *)(bootconfig_end_addr - BOOTCONFIG_MAGIC_SIZE),
+33:			BOOTCONFIG_MAGIC, BOOTCONFIG_MAGIC_SIZE);
+36:static ulong add_trailer(ulong bootconfig_start_addr, ulong bootconfig_size)
+41:	if (!bootconfig_start_addr)
+43:	if (!bootconfig_size)
+46:	end = bootconfig_start_addr + bootconfig_size;
+50:	memcpy((void *)(end), &bootconfig_size, BOOTCONFIG_SIZE_SIZE);
+51:	sum = checksum((unsigned char *)bootconfig_start_addr, bootconfig_size);
+52:	memcpy((void *)(end + BOOTCONFIG_SIZE_SIZE), &sum,
+53:	       BOOTCONFIG_CHECKSUM_SIZE);
+54:	memcpy((void *)(end + BOOTCONFIG_SIZE_SIZE + BOOTCONFIG_CHECKSUM_SIZE),
+55:	       BOOTCONFIG_MAGIC, BOOTCONFIG_MAGIC_SIZE);
+57:	return BOOTCONFIG_TRAILER_SIZE;
+62: * NOTE: This function expects bootconfig_start_addr to be already mapped.
+65:static long add_bootconfig_parameters(char *params, long params_len,
+66:				      ulong bootconfig_start_addr, u32 bootconfig_size)
+72:	if (!params || !bootconfig_start_addr)
+78:	end = bootconfig_start_addr + bootconfig_size;
+81:		end -= BOOTCONFIG_TRAILER_SIZE;
+82:		applied_bytes -= BOOTCONFIG_TRAILER_SIZE;
+83:		memcpy(&new_size, (void *)end, BOOTCONFIG_SIZE_SIZE);
+86:		 * When no trailer is present, the bootconfig_size includes the actual content.
+89:		end = bootconfig_start_addr + bootconfig_size;
+90:		new_size = bootconfig_size;
+## boot/bootmeth_android.c lines=     724
+91e8829767c4 2026-10-23 | avb: verify the boot images in the buffers they are booted from
+09f6362327c0 2026-10-16 | avb: Take a storage interface in the AVB operations
+12:#if CONFIG_IS_ENABLED(AVB_VERIFY)
+13:#include <avb_verify.h>
+32:#define VENDOR_BOOT_PART_NAME "vendor_boot"
+33:#define SLOT_LEN 2
+42: * @slot: Nul-terminated partition slot suffix read from BCB ("a\0" or "b\0")
+43: * @header_version: Android boot image header version
+47:	char *slot;
+48:	u32 header_version;
+50:	u32 vendor_boot_img_size;
+51:	/* Where boot and vendor_boot were loaded, and the partition sizes */
+54:	ulong vendor_boot_addr;
+55:	ulong vendor_boot_part_size;
+83:	if (priv->slot)
+84:		sprintf(partname, BOOT_PART_NAME "_%s", priv->slot);
+114:	priv->header_version = ((struct andr_boot_img_hdr_v0 *)buf)->header_version;
+121:static int scan_vendor_boot_part(struct udevice *blk, struct android_priv *priv)
+130:	if (priv->slot)
+131:		sprintf(partname, VENDOR_BOOT_PART_NAME "_%s", priv->slot);
+133:		sprintf(partname, VENDOR_BOOT_PART_NAME);
+151:	if (!is_android_vendor_boot_image_header(buf)) {
+156:	if (!android_image_get_vendor_bootimg_size(buf, &priv->vendor_boot_img_size)) {
+166:static int android_read_slot_from_bcb(struct bootflow *bflow, bool decrement)
+171:	char slot_suffix[3];
+175:		priv->slot = NULL;
+183:	ret = ab_select_slot(desc, &misc, decrement);
+## qcom board dir
+Kconfig Makefile board.c board_spl.c capsule_update.c dram.c include mem_map.c of_fixup.c qcom-priv.h rampart.h 
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:30:static bool is_trailer_present(ulong bootconfig_end_addr)
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:32:	return !strncmp((char *)(bootconfig_end_addr - BOOTCONFIG_MAGIC_SIZE),
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:33:			BOOTCONFIG_MAGIC, BOOTCONFIG_MAGIC_SIZE);
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:36:static ulong add_trailer(ulong bootconfig_start_addr, ulong bootconfig_size
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:41:	if (!bootconfig_start_addr)
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:43:	if (!bootconfig_size)
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:46:	end = bootconfig_start_addr + bootconfig_size;
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:50:	memcpy((void *)(end), &bootconfig_size, BOOTCONFIG_SIZE_SIZE);
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:51:	sum = checksum((unsigned char *)bootconfig_start_addr, bootconfig_size);
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:52:	memcpy((void *)(end + BOOTCONFIG_SIZE_SIZE), &sum,
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:53:	       BOOTCONFIG_CHECKSUM_SIZE);
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:54:	memcpy((void *)(end + BOOTCONFIG_SIZE_SIZE + BOOTCONFIG_CHECKSUM_SIZE),
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:55:	       BOOTCONFIG_MAGIC, BOOTCONFIG_MAGIC_SIZE);
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:57:	return BOOTCONFIG_TRAILER_SIZE;
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:62: * NOTE: This function expects bootconfig_start_addr to be already mapped.
+## init_boot / ramdisk table hits
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_image-android.c:0
+/private/tmp/claude-501/s/379569653391/scratchpad/dl/ub_bootmeth_android.c:0
+168:	end += ALIGN(hdr->vendor_ramdisk_table_size, hdr->page_size);
+## configs

@@ -1,0 +1,29 @@
+# id: V43
+# host: msi
+# command: cd ~/prior_art_v5 && g(){ d=$1; u=$2; rm -rf $d; git clone -q --filter=blob:none --no-checkout $u $d && echo "$d HEAD $(git -C $d rev-parse HEAD) $(git -C $d log -1 --format=%cd)"; }; g nerves https://github.com/bbangert/nerves_system_rk3326_frame156.git; g framarchy https://github.com/lachieh/framarchy.git; g xpressreal https://github.com/XpressReal/linux-sdk.git; cd nerves; git cat-file -t 638369aac9f0; P=patches/linux/0005-drm-bridge-add-Lontium-LT8911EXB-DSI-to-eDP-bridge-driver.patch; git show 638369aac9f0:${P} | grep -n "SPDX\|compatible\|0x6e\|atomic_enable" | head -12; cd ../framarchy; git cat-file -t 68552119a0d8; git show 68552119a0d8:kernel/patches/0001-drm-bridge-add-lontium-lt8911exb.patch | grep -n "SPDX\|compatible\|test_pattern\|ssc" | head -10
+# date: 2026-12-24T19:36:29Z
+# ---
+nerves HEAD 111c11278f5fe5bae47e32daaa03df7ad2565cb8 Thu Dec 17 20:23:42 2026 -0800
+framarchy HEAD c76f4e834d5dea09dda064ea4338130f15b0706a Wed Oct 28 21:25:17 2026 -0400
+xpressreal HEAD fb52f14efeef12832a3d0a2e24b79d9b90c34156 Mon Nov 9 11:47:44 2026 +0800
+commit
+8:configuration happens in atomic_enable from the adjusted mode.
+43:+// SPDX-License-Identifier: GPL-2.0
+51:+ * atomic_enable from the CRTC's adjusted mode.
+216:+		lt8911exb_write(ctx, 0x6e, 0x82);	/* 44-88 MHz */
+219:+		lt8911exb_write(ctx, 0x6e, 0x81);	/* 88-176 MHz */
+427:+static void lt8911exb_atomic_enable(struct drm_bridge *bridge,
+487:+	.atomic_enable		= lt8911exb_atomic_enable,
+621:+	{ .compatible = "lontium,lt8911exb" },
+commit
+40:+// SPDX-License-Identifier: GPL-2.0
+68:+static bool test_pattern;
+69:+module_param(test_pattern, bool, 0444);
+70:+MODULE_PARM_DESC(test_pattern, "Show the bridge's built-in test pattern instead of the DSI input");
+83:+	bool			test_pattern;
+208:+static const struct reg_sequence lt8911exb_dessc_seq[] = {
+248:+	ret = lt8911exb_seq(ctx, lt8911exb_dessc_seq,
+249:+			    ARRAY_SIZE(lt8911exb_dessc_seq));
+262:+			{ 0xd026, ctx->test_pattern ? (pcr_m | 0x80) : pcr_m },
+293:+	if (ctx->test_pattern) {
+# exit: 0

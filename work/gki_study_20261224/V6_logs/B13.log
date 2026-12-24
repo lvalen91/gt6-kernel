@@ -1,0 +1,32 @@
+# B13
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: sed -n 22p source/captures/aucar_runtime/field_20261223_edl_restore/results.tsv | cut -c700-3000; ls boot/net_thermal_recovery_a; find boot/net_thermal_recovery_a -maxdepth 3 -name init -type f
+# date: 2026-12-24T19:53:58Z
+v row 21). NOT traced in the ABL code: that the fastboot RAM boot takes the normal route, and which overlay step fails (no ABL log). Raw fastboot output: transcript_unit_outputs.log blocks 2026-12-23T10:50:52Z (Sending/Booting OKAY, 10:50:54) and 10:53:02Z (fastboot devices 1519398f, current-slot a; oem dmesg: unknown command). INFERENCE: fastboot boot takes the normal-boot route, BootLinux applies the stock dtbo_a overlay to the 6.18 DTB, the overlay fails, and BootLinux returns to fastboot (fastboot_fallback_paths.tsv P7). The image DTB has __symbols__ (DTC_FLAGS -@), thus the D23 cause (no __symbols__) does not apply. Image A booted only by the recovery_a no-DTBO route. Thus 'fastboot boot' is NOT a test path for the 6.18 images; write them to recovery_a and boot recovery. The image itself is NOT tested. The unit was returned with 'fastboot reboot' (misc zero).	owner report (screen); owner statement (cause); transcript_unit_outputs.log blocks 2026-12-23T10:50:52Z and 10:53:02Z
+build_log.tsv
+contract_check_stderr.log
+contract_check.tsv
+gen_0011_thermal.py
+gt6net_recovery_a.img
+Image
+Image.gz
+initramfs
+initramfs.cpio.gz
+kernel.config
+make_image.sh
+qemu_r3_bcb_net_telnet.log
+qemu_r3_bcb_net.log
+qemu_r3_dummyhcd_gadget_telnet.log
+qemu_r3_dummyhcd_gadget.log
+qemu_r3_gadget_noudc.log
+qemu_restart_gt6_reboot.log
+qemu_restart_sbin_reboot.log
+qemu_restart_sigterm.log
+qemu_smoke.log
+qemu_telnet.log
+SHA256SUMS.tsv
+sm6125-aucar-gt6.dtb
+test_procedure.tsv
+verify.tsv
+boot/net_thermal_recovery_a/initramfs/init
+# exit: 0

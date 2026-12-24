@@ -1,0 +1,28 @@
+# C16
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: cd source/captures/aucar_runtime/field_20261213_mainline_v2_ra && grep -nE "sda8|recovery_b|ae2290a2|50499584|e957c37d|02:3|02:4|unbootable|slot|T0" 00_host_image_sha256.txt 01_pre_slots_and_hashes.txt 03_dd_recovery_a.txt 04_verify_and_set_slot_a.txt 05_state_after_failed_boot.txt 07_set_slot_b.txt | head -60
+# date: 2026-12-24T19:53:20Z
+00_host_image_sha256.txt:1:e957c37d85052d708f3048dd15eeabec0245aa03cda410c678e26523a07326e1  /Volumes/stuff/projects/GT6_capture_20261209/software/mainline/proposed/gt6_recovery_mainline_7.3.8_v2.img
+01_pre_slots_and_hashes.txt:1:# host_utc: 2026-12-13T02:45:44Z
+01_pre_slots_and_hashes.txt:6:slot 0 suffix=_a bootable=0 successful=0
+01_pre_slots_and_hashes.txt:7:slot 1 suffix=_b bootable=0 successful=0
+01_pre_slots_and_hashes.txt:9:recovery_b /dev/block/sda8 size=100663296 ae2290a2aaa71f1c57d43e8938253cdc772362bb6907f9cab8a7608e6f51f2e3  -
+03_dd_recovery_a.txt:1:# host_utc: 2026-12-13T02:46:01Z
+03_dd_recovery_a.txt:2:# write mainline v2 to recovery_a only (D22: recovery_b is never written)
+03_dd_recovery_a.txt:8:readback_a=e957c37d85052d708f3048dd15eeabec0245aa03cda410c678e26523a07326e1  -
+03_dd_recovery_a.txt:9:readback_b=ae2290a2aaa71f1c57d43e8938253cdc772362bb6907f9cab8a7608e6f51f2e3  -
+04_verify_and_set_slot_a.txt:1:# host_utc: 2026-12-13T02:46:08Z
+04_verify_and_set_slot_a.txt:2:# drop caches, re-read, then select slot _a
+04_verify_and_set_slot_a.txt:3:a=e957c37d85052d708f3048dd15eeabec0245aa03cda410c678e26523a07326e1  -
+04_verify_and_set_slot_a.txt:4:b=ae2290a2aaa71f1c57d43e8938253cdc772362bb6907f9cab8a7608e6f51f2e3  -
+04_verify_and_set_slot_a.txt:7:slot 0 bootable_rc=0 successful_rc=70
+04_verify_and_set_slot_a.txt:8:slot 1 bootable_rc=0 successful_rc=0
+05_state_after_failed_boot.txt:1:# host_utc: 2026-12-13T02:53:29Z
+05_state_after_failed_boot.txt:12:slot 0 bootable_rc=70 successful_rc=70
+05_state_after_failed_boot.txt:13:slot 1 bootable_rc=0 successful_rc=0
+05_state_after_failed_boot.txt:16:head: /dev/block/sda8: Permission denied
+07_set_slot_b.txt:1:# host_utc: 2026-12-13T02:53:46Z
+07_set_slot_b.txt:2:# set active slot 1 (_b) explicitly
+07_set_slot_b.txt:5:slot 0 bootable_rc=70 successful_rc=70
+07_set_slot_b.txt:6:slot 1 bootable_rc=0 successful_rc=70
+# exit: 0

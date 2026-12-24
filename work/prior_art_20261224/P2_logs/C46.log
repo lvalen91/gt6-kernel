@@ -1,0 +1,42 @@
+## device-common.mk
+## BoardConfigCommon.mk
+# WiFi
+BOARD_WLAN_DEVICE := qcwcn
+BOARD_HOSTAPD_PRIVATE_LIB := //hardware/qcom/wlan/wcn6740/qcwcn/wpa_supplicant_8_lib:lib_driver_cmd_$(BOARD_WLAN_DEVICE)
+BOARD_HAVE_BLUETOOTH := true
+## shared/graphics/minigbm_msm/device.mk
+# which will be used by the minigbm allocator compilation
+$(call soong_config_set,minigbm,platform,msm)
+    android.hardware.graphics.allocator-service.minigbm \
+    <EMAIL>
+    ro.hardware.gralloc=minigbm
+    vendor.minigbm.debug=nocompression
+## shared/graphics/mesa/device.mk
+    libGLES_mesa \
+    libEGL_mesa \
+    libGLESv1_CM_mesa \
+    libGLESv2_mesa \
+TARGET_BUILD_MESA ?= false
+ifeq ($(TARGET_BUILD_MESA), true)
+       external/mesa3d
+    ro.hardware.egl=mesa \
+    vulkan.freedreno
+    ro.hardware.vulkan=freedreno
+# Will need to enable this after ANDROID_external_memory_android_hardware_buffer lands in Freedreno
+## device-common.mk raw grep (second pass)
+    include device/linaro/dragonboard/shared/utils/dlkm_loader/vendor.modules.list.mk
+  endif
+    product \
+    system \
+    system_ext \
+    vendor
+  else
+  endif
+## db845c/device.mk
+android.hardware.boot android.hardware.boot-service.default_recovery android.hardware.power-service.example android.hardware.power.stats-service.example android.hardware.thermal audio.primary.db845c device/linaro/dragonboard/device-common device/linaro/dragonboard/shared/utils/bdaddr/set_bdaddr device/linaro/dragonboard/shared/utils/dlkm_loader/device device/linaro/dragonboard/shared/utils/dlkm_loader/dlkm_loader device/linaro/dragonboard/shared/utils/ethaddr/ethaddr device/linaro/dragonboard/shared/utils/ethaddr/set_ethaddr device/linaro/dragonboard/shared/utils/set_hw device/linaro/dragonboard/shared/utils/set_udc external/libpm/device 
+## full.mk
+android.hardware.audio.effect@7.0-impl android.hardware.audio.service android.hardware.audio@7.0-impl android.hardware.bluetooth_le.xml android.hardware.bluetooth-service.default android.hardware.bluetooth.audio-impl android.hardware.bluetooth.audio@2.0-impl android.hardware.bluetooth.xml android.hardware.camera.front.xml android.hardware.camera.provider@2.4-external-service android.hardware.camera.provider@2.4-impl android.hardware.drm-service.clearkey android.hardware.drm-service.widevine android.hardware.ethernet.xml android.hardware.gatekeeper.nonsecure android.hardware.keymint.rust_nonsecure android.hardware.keystore.app_attest_key.xml android.hardware.soundtrigger@2.3-impl android.hardware.usb.accessory.xml android.hardware.usb.host.xml android.hardware.wifi.direct.xml android.hardware.wifi.xml device/linaro/dragonboard/etc/permissions/android device/linaro/dragonboard/manifest pd-mapper qrtr-ns rmtfs tqftpserv 
+## mini.mk
+android.hardware.keymaster@4.1-service device/generic/goldfish/fvpbase/minimal_system device/linaro/dragonboard/mini-manifest 
+## sm8x50/device.mk
+android.hardware.boot@1.2-impl <EMAIL> android.hardware.boot@1.2-service android.hardware.power-service.example android.hardware.power.stats-service.example android.hardware.thermal audio.primary.sm8x50 device/linaro/dragonboard/device-common device/linaro/dragonboard/shared/utils/bdaddr/set_bdaddr device/linaro/dragonboard/shared/utils/dlkm_loader/device device/linaro/dragonboard/shared/utils/dlkm_loader/dlkm_loader device/linaro/dragonboard/shared/utils/dlkm_loader/vendor_ramdisk device/linaro/dragonboard/shared/utils/ethaddr/ethaddr device/linaro/dragonboard/shared/utils/ethaddr/set_ethaddr device/linaro/dragonboard/shared/utils/set_hw device/linaro/dragonboard/shared/utils/set_udc 

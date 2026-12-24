@@ -1,0 +1,26 @@
+# A01
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ssh macpro "cd ~/gt6-gki-study/ack && git rev-parse HEAD && git show HEAD:drivers/thermal/qcom/tsens-v2.c | sed -n 50,65p && git show HEAD:drivers/thermal/qcom/tsens.c | grep -n \"120000\|max_temp\|THRESHOLD_MAX\" | head"
+# date: 2026-12-24T19:50:04Z
+58e1a36bc54cdd07a88ad6196c92340ba2797a9f
+static struct tsens_features tsens_v2_feat = {
+	.ver_major	= VER_2_X,
+	.crit_int	= 1,
+	.combo_int	= 0,
+	.adc		= 0,
+	.srot_split	= 1,
+	.max_sensors	= 16,
+	.trip_min_temp	= -40000,
+	.trip_max_temp	= 120000,
+};
+
+static struct tsens_features ipq8074_feat = {
+	.ver_major	= VER_2_X,
+	.crit_int	= 1,
+	.combo_int	= 1,
+	.adc		= 0,
+296:	return clamp_val(code, THRESHOLD_MIN_ADC_CODE, THRESHOLD_MAX_ADC_CODE);
+709:	cl_high = clamp_val(high, priv->feat->trip_min_temp, priv->feat->trip_max_temp);
+710:	cl_low  = clamp_val(low, priv->feat->trip_min_temp, priv->feat->trip_max_temp);
+1271:				   tsens_mC_to_hw(priv->sensor, 120000));
+# exit: 0

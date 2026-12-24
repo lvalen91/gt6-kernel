@@ -1,0 +1,39 @@
+# C31
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: sed -n 1,6p source/captures/aucar_runtime/field_20261222_gt6min_ra/results.tsv; cat -n source/captures/aucar_runtime/field_20261222_gt6min_ra/04_recovery_a_pre_identity.txt | head -20; ls source/firmware | head; grep -rn "d2bff005" --include=*.tsv --include=*.txt source/firmware 2>/dev/null | cut -c1-250 | head -5
+# date: 2026-12-24T19:56:06Z
+step	result	label	evidence
+P3	PASS. Slot _b current and successful. Slot _a not bootable (rc 70) after the 2026-12-13 test. bootctl get-active-boot-slot: "Error getting bootctrl v1.2 module."	RUNTIME	01_p3_slots.txt
+P4	PASS. recovery_b first 50499584 bytes = ae2290a2... (TWRP v4). recovery_a held a Linux 7.3.8-dirty test image (sha256 d2bff005...); full backup in source/firmware/recovery_a_pre_gt6min_20261222/recovery_a.img (sha256 equal)	RUNTIME	02_p4_recovery_hashes.txt; 04_recovery_a_pre_identity.txt
+P5	PASS. misc blocks 0 and 1: zero bytes	RUNTIME	03_p5_misc_bcb.txt
+P6	PASS. vbmeta_system_a afcf394f... -> af97610e... (= vbmeta_system_b)	RUNTIME	05_p6_precheck.txt; 06_p6_vbmeta_system_write.txt
+T0	PASS. set-active-boot-slot 0 cleared the unbootable flag; Android started on _a about 33 s after the reboot; verity enforcing; update_verifier marked slot _a successful. adbd on slot _a starts without root; adb root works	RUNTIME	07_t0_set_slot_a.txt; 08_t0_boot_slot_a.txt
+     1	## recovery_a pre-test identity 2026-12-23T05:30:39Z
+     2	100663296
+     3	100663296
+     4	0000000   A   N   D   R   O   I   D   !  \0 232 244 002  \0 200  \0  \0
+     5	0000016   V   } 325  \0  \0  \0  \0 001  \0  \0  \0  \0  \0  \0  \0  \0
+     6	0000032  \0 001  \0  \0  \0 020  \0  \0 002  \0  \0  \0   Y 001  \0 026
+     7	0000048  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0
+     8	0000064   c   o   n   s   o   l   e   =   t   t   y   M   S   M   0   ,
+     9	0000080   1   1   5   2   0   0   n   8       a   n   d   r   o   i   d
+    10	0000096   b   o   o   t   .   h   a   r   d   w   a   r   e   =   q   c
+    11	0000112   o   m       a   n   d   r   o   i   d   b   o   o   t   .   c
+    12	0000128   o   n   s   o   l   e   =   t   t   y   M   S   M   0       a
+    13	0000144   n   d   r   o   i   d   b   o   o   t   .   m   e   m   c   g
+    14	0000160   =   1       l   p   m   _   l   e   v   e   l   s   .   s   l
+    15	0000176   e   e   p   _   d   i   s   a   b   l   e   d   =   1       v
+    16	0000192   i   d   e   o   =   v   f   b   :   6   4   0   x   4   0   0
+    17	0000208   ,   b   p   p   =   3   2   ,   m   e   m   s   i   z   e   =
+    18	0000224   3   0   7   2   0   0   0       m   s   m   _   r   t   b   .
+    19	0000240   f   i   l   t   e   r   =   0   x   2   3   7       s   e   r
+    20	0000256   v   i   c   e   _   l   o   c   a   t   o   r   .   e   n   a
+canbox_20261223
+edl_backup_20261223
+edl_loader
+partbackup_20261210
+recovery_a_pre_gt6min_20261222
+SHA256SUMS
+stock_usb_device_patch_20261223
+update13-2
+# exit: 0

@@ -1,0 +1,63 @@
+# id: V29
+# host: msi
+# command: cd ~/prior_art_v5/uboot && R=origin/main; for p in init_boot vendor_boot bootconfig vendor_ramdisk_table; do echo "$p: $(git grep -c "$p" $R -- boot/image-android.c boot/bootmeth_android.c include/android_image.h | tr "\n" " ")"; done; echo "## init_boot anywhere in boot/ cmd/ include/"; git grep -n -i "init_boot" $R -- boot cmd include; echo "grep exit=$?"; git grep -n "header_version\|hdr_v4\|HEADER_V4\|version 4\|v4" $R -- boot/image-android.c | head -8; echo "## doc chainload"; git ls-tree --name-only $R doc/board/qualcomm/; git grep -n -i "chainload\|Android boot image\|mkbootimg" $R -- doc/board/qualcomm/ | head -20
+# date: 2026-12-24T19:31:44Z
+# ---
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+init_boot: 
+vendor_boot: origin/main:boot/bootmeth_android.c:25 origin/main:boot/image-android.c:40 origin/main:include/android_image.h:2 
+bootconfig: origin/main:boot/image-android.c:54 origin/main:include/android_image.h:9 
+vendor_ramdisk_table: origin/main:boot/image-android.c:1 origin/main:include/android_image.h:5 
+## init_boot anywhere in boot/ cmd/ include/
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+origin/main:boot/image-board.c:411:				ulong init_boot_img = get_ainit_bootimg_addr();
+origin/main:boot/image-board.c:415:				if (init_boot_img == -1)
+origin/main:boot/image-board.c:418:					ramdisk_img = map_sysmem(init_boot_img, 0);
+origin/main:cmd/abootimg.c:18:static ulong _ainit_bootimg_addr = -1;
+origin/main:cmd/abootimg.c:31:ulong get_ainit_bootimg_addr(void)
+origin/main:cmd/abootimg.c:33:	return _ainit_bootimg_addr;
+origin/main:cmd/abootimg.c:215:			printf("Error: Wrong init_boot image address\n");
+origin/main:cmd/abootimg.c:219:		_ainit_bootimg_addr = img_addr;
+origin/main:cmd/abootimg.c:322:	"addr <boot_img_addr> [<vendor_boot_img_addr> [<init_boot_img_addr>]]\n"
+origin/main:include/configs/khadas-vim3_android.h:31:	"name=init_boot_a,size=8M,uuid=${uuid_gpt_init_boot_a};" \
+origin/main:include/configs/khadas-vim3_android.h:32:	"name=init_boot_b,size=8M,uuid=${uuid_gpt_init_boot_b};" \
+origin/main:include/configs/khadas-vim3_android.h:58:	"init_boot_comp_addr_r=0x41000000\0"                          \
+origin/main:include/configs/khadas-vim3l_android.h:31:	"name=init_boot_a,size=8M,uuid=${uuid_gpt_init_boot_a};" \
+origin/main:include/configs/khadas-vim3l_android.h:32:	"name=init_boot_b,size=8M,uuid=${uuid_gpt_init_boot_b};" \
+origin/main:include/configs/khadas-vim3l_android.h:58:	"init_boot_comp_addr_r=0x41000000\0"                          \
+origin/main:include/env/ti/android.env:11:partitions+=name=init_boot_a,size=8M,uuid=${uuid_gpt_init_boot_a};
+origin/main:include/env/ti/android.env:12:partitions+=name=init_boot_b,size=8M,uuid=${uuid_gpt_init_boot_b};
+origin/main:include/image.h:2250: * get_ainit_bootimg_addr() - Get Android init boot image address
+origin/main:include/image.h:2254:ulong get_ainit_bootimg_addr(void);
+grep exit=0
+origin/main:boot/image-android.c:105:static void android_boot_image_v3_v4_parse_hdr(const struct andr_boot_img_hdr_v3 *hdr,
+origin/main:boot/image-android.c:111:	data->header_version = hdr->header_version;
+origin/main:boot/image-android.c:127:	if (hdr->header_version > 3)
+origin/main:boot/image-android.c:133:static void android_vendor_boot_image_v3_v4_parse_hdr(const struct andr_vnd_boot_img_hdr
+origin/main:boot/image-android.c:152:	if (hdr->header_version > 3)
+origin/main:boot/image-android.c:203:	data->header_version = hdr->header_version;
+origin/main:boot/image-android.c:227:	if (hdr->header_version >= 1) {
+origin/main:boot/image-android.c:233:	if (hdr->header_version >= 2) {
+## doc chainload
+doc/board/qualcomm/board.rst
+doc/board/qualcomm/debugging.rst
+doc/board/qualcomm/dragonboard410c.rst
+doc/board/qualcomm/dragonwing.rst
+doc/board/qualcomm/index.rst
+doc/board/qualcomm/iq8.rst
+doc/board/qualcomm/phones.rst
+doc/board/qualcomm/rb3gen2.rst
+doc/board/qualcomm/rdp.rst
+doc/board/qualcomm/rubikpi3.rst
+doc/board/qualcomm/signing.rst
+doc/board/qualcomm/spl.rst
+warning: redirecting to https://git.u-boot-project.org//u-boot/u-boot.git/
+origin/main:doc/board/qualcomm/board.rst:16:The current boot flow support loading u-boot as an Android boot image via
+origin/main:doc/board/qualcomm/board.rst:32:Pack android boot image
+origin/main:doc/board/qualcomm/board.rst:34:We'll assemble android boot image with ``u-boot-nodtb.bin`` instead of linux kernel,
+origin/main:doc/board/qualcomm/board.rst:129:- Now we've got everything to build android boot image::
+origin/main:doc/board/qualcomm/board.rst:131:	mkbootimg --kernel u-boot-nodtb.bin.gz-dtb --ramdisk db845c.itb \
+origin/main:doc/board/qualcomm/board.rst:136:	mkbootimg --kernel u-boot-nodtb.bin.gz-dtb \
+origin/main:doc/board/qualcomm/board.rst:141:	mkbootimg --pagesize 4096 --header_version 2 \
+origin/main:doc/board/qualcomm/dragonboard410c.rst:12:partition. Note that the U-Boot port used to be loaded as an Android boot image
+# exit: 0

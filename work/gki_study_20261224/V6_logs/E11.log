@@ -1,0 +1,16 @@
+# E11
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: f=work/work_abl/x/LinuxLoader_pe0.efi; shasum -a 256 $f; for s in TZ_HLOS_IMG_TAMPER_FUSE init_boot bootconfig BOOTCONFIG "androidboot." "vendor_boot" "boot_a"; do printf "%s " "$s"; LC_ALL=C grep -a -c -- "$s" $f; done; strings -a $f | grep -E "^(boot|recovery|vendor_boot|init_boot)(_a|_b)?$|\"boot\"" | sort | uniq -c
+# date: 2026-12-24T19:51:17Z
+76f01bac83e3d59b146130bfb5679561fab361a5912e426e2219ce4567c6b75f  work/work_abl/x/LinuxLoader_pe0.efi
+TZ_HLOS_IMG_TAMPER_FUSE 1
+init_boot 0
+bootconfig 0
+BOOTCONFIG 0
+androidboot. 7
+vendor_boot 4
+boot_a 0
+   1 assert fail: avb_strcmp(slot_data->vbmeta_images[0].partition_name, "boot") == 0
+   1 recovery
+   1 vendor_boot
+# exit: 0

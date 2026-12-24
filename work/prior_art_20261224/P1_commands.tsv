@@ -1,0 +1,36 @@
+id	host	command or URL	exit code	saved output
+P1C01	msi	git clone --filter=blob:none --no-checkout https://git.kernel.org/pub/scm/linux/kernel/git/next/linux-next.git next (server ignored filter; full clone)	0	msi:~/prior_art/clone_next.log; HEAD 742bc5bf1c12 next-20261221 in P1_logs/upstream_firstin.log
+P1C02	msi	git clone --depth 1 https://gitlab.postmarketos.org/postmarketOS/pmaports.git pmaports	0	msi:~/prior_art/clone_pma.log; P1_logs/pmaports_sm61x5_apkbuild.log
+P1C03	msi	git ls-remote --heads https://github.com/SoMainline/linux.git	0	P1_logs/somainline_heads.log
+P1C04	msi	curl https://lore.kernel.org/all/?q=s:sm6125&x=A (and 13 more lore search queries)	0 (HTTP 200, body = anti-bot challenge page) = FAILED	msi:~/prior_art/lore/*.atom (challenge HTML only)
+P1C05	msi	curl https://patchwork.kernel.org/api/1.3/series/?project=linux-arm-msm&q=sm6125	0 (HTTP 200, anti-bot page, JSON parse error) = FAILED	msi:~/prior_art/lore/pw_test.json
+P1C06	msi	git clone --bare --mirror https://lore.kernel.org/linux-arm-msm/git/0.git and /1.git (public-inbox archive 2010-03-05..2026-12-25); epochs 2-4 do not exist (remote: Not Found)	0;0	msi:~/prior_art/lore_msm/c0.log c1.log
+P1C07	msi	~/prior_art/scripts/loreq.sh '<pattern>' (git log of public-inbox epochs 0,1; subject filter [PATCH, no replies; message-id read from blob m)	0	P1_logs/all6125_uniq.log, icc.log, rproc6115.log, rproc6125.log, lore_covers.log
+P1C08	msi	loreq.sh 'sm6125|trinket|qcm6125' (all sm6125 patch mails)	0	P1_logs/all6125_uniq.log (176 unique subjects)
+P1C09	msi	loreq.sh '(sm6125|trinket|sm6115|qcm2290|qrb4210|sm4250).*(interconnect|icc|noc)|...'	0	P1_logs/icc.log (84 lines; no sm6125 provider)
+P1C10	msi	loreq.sh sm6125/sm6115 remoteproc|pas|pd-mapper patterns	0	P1_logs/rproc6125.log (1 line), P1_logs/rproc6115.log
+P1C11	msi	loreq.sh audio/lpass/wcd/wsa + sm6115|qrb4210|qcm2290; ipa; camss; pm6125; pm8008; qseecom|smcinvoke|qcomtee; lpg|tsens|bluetooth sm6125	0	msi:~/prior_art/out/audio6115.txt; key covers in P1_logs/lore_covers.log
+P1C12	msi	~/prior_art/scripts/firstin.sh <file> <string> (git log -S on linux-next origin/master; git describe --contains; git merge-base --is-ancestor <c> v6.18)	0	P1_logs/upstream_firstin.log
+P1C13	msi	git grep -il sm6125 origin/master -- arch drivers sound include Documentation (linux-next)	0	listed in agent transcript; file list summarised in P1_soc_kernel.tsv rows
+P1C14	msi	git ls-remote --tags/--heads https://codeberg.org/sm61x5-mainline/linux.git	0	tags v7.2.3-r0..r2; heads barni2000/6.19..7.3-develop, master, sm61x5/7.2.3
+P1C15	msi	git fetch sm61x5 refs/heads/sm61x5/7.2.3 (+ stable tag v7.2.3)	0 (first combined try: 128 HTTP 504 = FAILED; retry 0)	P1_logs/sm61x5_7.2.3_log.log (24 commits v7.2.3..c3ec6200b526)
+P1C16	msi	git fetch sm61x5 refs/heads/barni2000/7.3-develop and master	128 (HTTP 504 / timeout) = FAILED	msi:~/prior_art/fetch_sm61x5_*.log
+P1C17	msi	curl https://codeberg.org/api/v1/repos/sm61x5-mainline/linux/commits?sha=barni2000/7.3-develop&limit=50	0 (HTTP 200)	P1_logs/cb_73dev.json
+P1C18	msi	curl https://codeberg.org/sm61x5-mainline/linux/commit/<sha>.patch for 11 commits	0 (HTTP 200 each)	P1_logs/sm61x5_patches/*.patch
+P1C19	msi	git ls-remote --tags https://git.codelinaro.org/clo/la/kernel/{msm-4.14,msm-4.19,msm-5.4,msm-5.10,msm-5.15,qcom}.git	0 (all)	msi:~/prior_art/clo/tags_*.txt; NICOBAR/KAMORTA counts in transcript
+P1C20	msi	scripts/clofetch.sh msm-4.14 LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0 ; msm-4.19 LA.UM.9.15.2.r1-12000-KAMORTA.QISI14.0 (depth 1)	0;0 (first launch under zsh did not start = FAILED, rerun with bash)	P1_logs/clo_msm414_nicobar_trinket_files.log, clo_msm414_ipa_ver.log
+P1C21	msi	scripts/clotree.sh msm-5.10 refs/heads/kernel.lnx.5.10.r7-rel ; msm-5.15 refs/heads/kernel.lnx.5.15.r71-rel (blobless depth 1)	0;0	msi:~/prior_art/clo/tree_*; P1_logs/k515/*
+P1C22	msi	curl https://git.codelinaro.org/api/v4/projects/clo%2Fla%2Fkernel%2Fmsm-5.15/repository/commits?path=<file>&ref_name=kernel.lnx.5.15.r71-rel	0	P1_logs/k515/hist_*.json
+P1C23	msi	git ls-remote --tags https://git.codelinaro.org/clo/la/platform/vendor/opensource/{audio-kernel,display-drivers,video-driver,camera-kernel}.git | grep QCM6125	0	QCM6125 tag list in transcript (LA.UM.8.11.1.r1-*-QCM6125.0, LA.VENDOR.13.2.5.r1/c1-*-QCM6125.*)
+P1C24	msi	git fetch --depth 1 https://git.codelinaro.org/clo/la/la/vendor/manifest.git refs/tags/LA.VENDOR.13.2.5.r1-07500-QCM6125.QSSI15.0	0	P1_logs/k515/manifest_qcm6125_07500.xml
+P1C25	msi	scripts/clovend.sh <name> <repo> <manifest revision> for securemsm-kernel, audio-kernel(legacy), display-drivers, video-driver, graphics-kernel, bt-kernel, wlan/platform, dataipa, camera-kernel	0 (all)	P1_logs/clo_qcm6125_vendor_repos.log
+P1C26	msi	git fetch --depth 1 https://git.codelinaro.org/clo/la/platform/vendor/qcom/trinket.git 0e0d9371e828f400231b00bfcf8070b7251fefea	0	P1_logs/k515/device_qcom_trinket_BoardConfig_head.log
+P1C27	msi	git ls-remote https://git.codelinaro.org/clo/la/<9 candidate devicetree repo paths>	0; only platform/vendor/qcom-opensource/devicetree exists (heads kernel.lnx.6.6/6.12 only)	msi:~/prior_art/clo/dt_refs.txt
+P1C28	msi	git clone --depth 1 --filter=blob:none https://android.googlesource.com/device/linaro/dragonboard	0	HEAD 56ea9d7378a6 2025-03-26; no rb1/rb2/sm6115/qcm2290/sm6125 path (grep rc 1)
+P1C29	msi	git ls-remote --heads https://github.com/LineageOS/<14 candidate repos>	0	laurel_sprout, ginkgo, sm6125-common, android_kernel_xiaomi_sm6125, android_kernel_motorola_sm6125 exist (lineage-24.0); others NONE
+P1C30	msi	git fetch --depth 1 --filter=blob:none https://github.com/LineageOS/android_kernel_{xiaomi,motorola}_sm6125.git lineage-24.0	0;0	Makefile VERSION 4 PATCHLEVEL 14 SUBLEVEL 357; HEADs e51dd574901c (2026-11-27), 61ab82ce4da8 (2026-12-09)
+P1C31	msi	curl https://api.github.com/orgs/GloDroid/repos ; git clone --depth 1 GloDroid/glodroid_device, glodroid_configuration	0	12 repos; device dirs opi*, pinephone*, pinetab, rpi4; no qcom path
+P1C32	host	WebSearch: 'sm6125 mainline linux kernel github ginkgo laurel_sprout seine'; 'postmarketOS linux-postmarketos-qcom-sm6125 pmaports'; 'git.codelinaro.org kernel msm-4.19 bengal sm6115 LA.UM.9.15 tag'; 'qualcomm bengal GKI 5.15 vendor modules ...'; 'AOSP Android RB2 qrb4210 Linaro ...'; 'LineageOS device tree sm6125 ...'; 'GloDroid supported devices sm6115 ...'	n/a	leads only; each lead was checked on the primary source (rows cite primary URLs)
+P1C33	msi	git grep (linux-next origin/master) qcomtee Kconfig, qcom_scm.c qcom_scm_qtee_init, qcom_tzmem.c shm_bridge, qcom_scm_qseecom_allowlist	0	excerpts in transcript; rows TEE-*
+P1C34	msi	git show (linux-next) a6xx_catalog.c lines 738-775; venus/core.c resources; qcom,ipa.yaml lines 55-64	0	rows GPU-1, VENUS-1, IPA-1
+R-PII	Mac	redaction 2026-12-24 (AGENTS.md section 4): e-mail addresses -> <EMAIL> (b4 message-ids without names kept), author/committer/trailer names -> <NAME>, codeberg commit JSON reduced to sha (and subject where parsable), branch name prefixes of persons -> <NAME>	0	work/prior_art_20261224/P1_logs, P2_logs, work/gki_study_20261224/V6_logs

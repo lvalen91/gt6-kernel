@@ -1,0 +1,79 @@
+    1960 /private/tmp/claude-501/s/379569653391/scratchpad/dl/xr_pr2000.c
+38a82d982c90aa6d955d6e6a26bd58df892c8cf3 2026-09-01T07:44:07Z
+1:// SPDX-License-Identifier: GPL-2.0-only
+53:#define FMT_HD_720P25  4
+54:#define FMT_HD_720P30  5
+55:#define FMT_HD_720P50  6
+56:#define FMT_HD_720P60  7
+64:#define MD_BT656     1
+98:	/* Alternative data, compatible for the base-n state, esp. n > 2 */
+106:	"FMT_HD_720P25", "FMT_HD_720P30", "FMT_HD_720P50", "FMT_HD_720P60",
+119:	"SD 480i", "SD 576i", "HD720p", "HD1080p",
+165:static const struct regval pr2k_720p25_setting[] = {
+385:}; /* End of pr2k_720p25_setting */
+387:static const struct regval pr2k_720p30_setting[] = {
+607:}; /* End of pr2k_720p30_setting */
+1284:static int pr2k_720p25_init_cfg(struct v4l2_subdev *sd)
+1291:	for (i = 0; i < ARRAY_SIZE(pr2k_720p25_setting); i++)
+1292:		pr2k_write_reg(sd, pr2k_720p25_setting[i].addr, pr2k_720p25_setting[i].val);
+1297:static int pr2k_720p30_init_cfg(struct v4l2_subdev *sd)
+1304:	for (i = 0; i < ARRAY_SIZE(pr2k_720p30_setting); i++)
+1305:		pr2k_write_reg(sd, pr2k_720p30_setting[i].addr, pr2k_720p30_setting[i].val);
+1339:	case FMT_HD_720P25:
+1340:		ret = pr2k_720p25_init_cfg(sd);
+1342:	case FMT_HD_720P30:
+1343:		ret = pr2k_720p30_init_cfg(sd);
+1425:		/* 1x4F[5], 0-BT1120 1-BT656 */
+1429:		if (pr2k->bt_mode == MD_BT656)
+1515:		(val != FMT_HD_720P25) && (val != FMT_HD_720P30) &&
+1516:		(val != FMT_HD_720P50) && (val != FMT_HD_720P60) &&
+1589:		format->format.width = 720;
+1593:		format->format.width = 720;
+1596:	case FMT_HD_720P25:
+1597:	case FMT_HD_720P30: /* FALLTHROUGH */
+1598:	case FMT_HD_720P50: /* FALLTHROUGH */
+1599:	case FMT_HD_720P60: /* FALLTHROUGH */
+1600:		format->format.width = 1280;
+1601:		format->format.height = 720;
+1605:		format->format.width = 1920;
+1610:		format->format.width = 1280;
+1700:		else if (man_ifmt == pr2k_720p25_setting[P0X10_OFFSET_HD].val)
+1701:			pr2k->format = FMT_HD_720P25;
+1702:		else if (man_ifmt == pr2k_720p30_setting[P0X10_OFFSET_HD].val)
+1703:			pr2k->format = FMT_HD_720P30;
+1719:static const struct v4l2_subdev_core_ops pr2k_core_ops = {
+1725:static const struct v4l2_subdev_pad_ops pr2k_pad_ops = {
+1732:static const struct v4l2_subdev_ops pr2k_subdev_ops = {
+1737:static const struct media_entity_operations pr2k_entity_ops = {
+1769:static const struct v4l2_ctrl_ops pr2k_ctrl_ops = {
+1819:	if (ret < 0 || pr2k->bt_mode > MD_BT656)
+1941:	{ .compatible = "pixelplus,pr2k" },
+1945:MODULE_DEVICE_TABLE(of, pr2k_of_match);
+1958:MODULE_DESCRIPTION("PIXELPLUS PR2000KA Driver");
+1959:MODULE_AUTHOR: [name removed]n <[email removed]>");
+1960:MODULE_LICENSE("GPL v2");
+Makefile techpoint_common.h techpoint_dev.c techpoint_dev.h techpoint_tp2815.h techpoint_tp2855.c techpoint_tp2855.h techpoint_tp9930.c techpoint_tp9930.h techpoint_tp9950.c techpoint_tp9950.h techpoint_tp9951.c techpoint_tp9951.h techpoint_v4l2.c xr_pr2000.c sha256 aaf2071b7127af8a62168abe405987eea215dfc7ff3aa7c6b358b2cc029337a7
+165:static const struct regval pr2k_720p25_setting[] = {
+387:static const struct regval pr2k_720p30_setting[] = {
+609:static const struct regval pr2k_1080p30_setting[] = {
+838:static const u8 p0_main_480i[] = {
+842:static const u8 p0_main_576i[] = {
+847:static const u8 p0_irq_ctrl_480i[] = {
+852:static const u8 p0_irqena_480i[] = {
+857:static const u8 p0_gpio_iob0_480i[] = {
+861:static const u8 p0_gpio_iob0_576i[] = {
+866:static const u8 p0_d0_480i[] = {
+871:static const u8 p0_e0_480i[] = {
+876:static const u8 p1_00_480i[] = {
+901:static const u8 p1_00_576i[] = {
+927:static const u8 p1_70_480i[] = {
+952:static const u8 p1_70_576i[] = {
+29:#define P0_MIPI_CTRL    0x40
+30:#define P0_MIPI_IN_MD   0x47
+31:#define P0_MIPI_PD_CTRL 0x4E
+1221:	pr2k_write_reg(sd, P0_MIPI_CTRL, 0x0);
+1222:	pr2k_write_reg(sd, P0_MIPI_IN_MD, 0x36);
+1223:	pr2k_write_reg(sd, P0_MIPI_PD_CTRL, 0x3F);
+1258:	pr2k_write_reg(sd, P0_MIPI_CTRL, 0x0);
+1259:	pr2k_write_reg(sd, P0_MIPI_IN_MD, 0x36);
+1260:	pr2k_write_reg(sd, P0_MIPI_PD_CTRL, 0x3F);

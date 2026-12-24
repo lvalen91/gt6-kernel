@@ -1,0 +1,23 @@
+# A09
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ls linux-6.18/drivers/media/i2c/; head -3 linux-6.18/drivers/media/i2c/runtime_crosscheck.tsv | cut -c1-300; grep -niE "ALTERNATE|720x240|720x288|field|lanes|1080" linux-6.18/drivers/media/i2c/runtime_crosscheck.tsv | cut -c1-300 | head -12
+# date: 2026-12-24T19:52:52Z
+build_log.tsv
+design_trace.tsv
+generator
+Kconfig.fragment
+lt8918.c
+Makefile.fragment
+open_items.tsv
+platform_gap.tsv
+pr2000.c
+runtime_crosscheck.tsv
+claim	label	evidence	command id	effect on drivers
+PAL CVBS from PR2000 arrives through CSI as single fields of 720x288 (288 filled lines in a 720x576 buffer). One RDI frame arrives every 20 ms (50 Hz).	RUNTIME (capture provenance UNVERIFIED) + CALC	captures/aucar_runtime/field_20261211_ais_test/run1_ais_cap_16f_720x576_uyvy.raw (sha256 ddc057ff9591
+Byte lanes 0 and 2 are chroma (mean ~120, SD 11-15). Byte lanes 1 and 3 are luma (SD ~55). Y is on the odd bytes. Thus the order is UYVY or VYUY. The statistics do not show the U/V order.	RUNTIME + CALC	same raw file, frames 5 and 6; 11_frame_analysis.tsv (earlier agent) gives the same numbers	RC02 
+2:PAL CVBS from PR2000 arrives through CSI as single fields of 720x288 (288 filled lines in a 720x576 buffer). One RDI frame arrives every 20 ms (50 Hz).	RUNTIME (capture provenance UNVERIFIED) + CALC	captures/aucar_runtime/field_20261211_ais_test/run1_ais_cap_16f_720x576_uyvy.raw (sha256 ddc057ff95
+3:Byte lanes 0 and 2 are chroma (mean ~120, SD 11-15). Byte lanes 1 and 3 are luma (SD ~55). Y is on the odd bytes. Thus the order is UYVY or VYUY. The statistics do not show the U/V order.	RUNTIME + CALC	same raw file, frames 5 and 6; 11_frame_analysis.tsv (earlier agent) gives the same numbers	RC0
+6:With camera_status = 2 and the camera view open, 213 of 222 compared live PR2000 registers (95 %) are equal to the RE tables INIT + PAL_576I_25HZ. The AIS start writes for status 2 (reg 0x40=0x40, 0x47=0x96) cause 2 differences. 7 differences remain (p0 0x12,0x13,0x40,0x94-0x96; p1 0x4e). Possibly
+7:Stock AIS buffer colour format word is 0x07080003 (the sensor_lib word +0x10 that the AIS RE left unnamed).	RUNTIME	field_20261211_ais_test/09_stock_stack_camraw.txt "s_buffers: color_fmt=0x07080003"	RC06 head	Gives the name of the AIS RE UNKNOWN item: it is the qcarcam colour format of the output
+8:When no stream is on, the GCC MCLK0-3 clocks are at rate 0 and the CSI clocks are off. The IRQ counters show a previous stream (ispif 4746, vfe 9494, cci 978, csid1 2). No capture records MCLK during a stream.	RUNTIME	field_20261213_camvid/camvid/12_cam_clocks_regs.txt, 13_cam_gpio_irq.txt	RC07 gr
+# exit: 0

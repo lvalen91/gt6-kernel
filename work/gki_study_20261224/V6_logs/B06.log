@@ -1,0 +1,49 @@
+# B06
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: sed -n 995,1012p linux-6.18/drivers/media/i2c/pr2000.c; echo ...; sed -n 1095,1110p linux-6.18/drivers/media/i2c/pr2000.c; grep -n "g_input_status\|query_dv_timings\|last_" linux-6.18/drivers/media/i2c/pr2000.c | head -20
+# date: 2026-12-24T19:50:39Z
+	fmt->colorspace = mode->std ? V4L2_COLORSPACE_SMPTE170M :
+				      V4L2_COLORSPACE_REC709;
+	fmt->ycbcr_enc = V4L2_MAP_YCBCR_ENC_DEFAULT(fmt->colorspace);
+	fmt->quantization = V4L2_QUANTIZATION_LIM_RANGE;
+	fmt->xfer_func = V4L2_MAP_XFER_FUNC_DEFAULT(fmt->colorspace);
+}
+
+/* Select a new mode. The caller holds pr->lock. */
+static int pr2000_set_mode(struct pr2000 *pr, const struct pr2000_mode *mode)
+{
+	struct v4l2_subdev_state *state;
+	int ret;
+
+	if (pr->streaming)
+		return -EBUSY;
+
+	ret = __v4l2_ctrl_s_ctrl_int64(pr->pixel_rate, mode->pixel_rate);
+	if (ret)
+...
+}
+
+static int pr2000_querystd(struct v4l2_subdev *sd, v4l2_std_id *std)
+{
+	struct pr2000 *pr = to_pr2000(sd);
+	const struct pr2000_mode *mode;
+	enum pr2000_status st;
+	int ret;
+
+	mutex_lock(&pr->lock);
+	/* A detection can write to the chip. Do not disturb an active stream. */
+	if (pr->streaming)
+		ret = -EBUSY;
+	else
+		ret = pr2000_detect_powered(pr, &st);
+	mutex_unlock(&pr->lock);
+773:	enum pr2000_status last_status;
+923:	if (*st != pr->last_status) {
+942:	pr->last_status = *st;
+970:		*st = pr->last_status;
+1127:static int pr2000_g_input_status(struct v4l2_subdev *sd, u32 *status)
+1259:static int pr2000_query_dv_timings(struct v4l2_subdev *sd, unsigned int pad,
+1381:	.g_input_status = pr2000_g_input_status,
+1397:	.query_dv_timings = pr2000_query_dv_timings,
+1438:	pr->last_status = PR2000_ST_NONE;
+# exit: 0

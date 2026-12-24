@@ -1,0 +1,85 @@
+# id: V16
+# host: msi
+# command: cd ~/prior_art_v5/audio; git show FETCH_HEAD:asoc/Kbuild | sed -n "165,180p"; git show FETCH_HEAD:asoc/Kbuild | grep -n "MACHINE_OBJS\|machine_dlkm-y"; git show FETCH_HEAD:asoc/sm6150.c | grep -n "compatible" | head; cd ../video; git show FETCH_HEAD:msm/vidc/msm_vidc_platform.c | sed -n "3262,3280p;3385,3395p"
+# date: 2026-12-24T19:28:14Z
+# ---
+	MACHINE_OBJS += kona.o
+endif
+
+# for TRINKET sound card driver
+ifdef CONFIG_SND_SOC_TRINKET
+	MACHINE_OBJS += sm6150.o
+endif
+
+# for LAHAINA sound card driver
+ifdef CONFIG_SND_SOC_LAHAINA
+	MACHINE_OBJS += lahaina.o
+endif
+
+ifdef CONFIG_SND_SOC_MDM9650
+	MACHINE_OBJS += sdx-target.o
+endif
+144:	MACHINE_OBJS += sm8150.o
+145:	MACHINE_OBJS += machine_815x_init.o
+150:	MACHINE_OBJS += sm6150.o
+155:	MACHINE_OBJS += sa6155.o
+160:	MACHINE_OBJS += qcs405.o
+165:	MACHINE_OBJS += kona.o
+170:	MACHINE_OBJS += sm6150.o
+175:	MACHINE_OBJS += lahaina.o
+179:	MACHINE_OBJS += sdx-target.o
+184:	MACHINE_OBJS += holi.o
+188:	MACHINE_OBJS += kona.o
+193:	MACHINE_OBJS += bengal.o
+197:    MACHINE_OBJS += sa410m.o
+202:	MACHINE_OBJS += sa8155.o
+207:    SPF_MACHINE_OBJS += gvm_auto_spf_dummy.o
+212:	MACHINE_OBJS += sa8155.o
+312:machine_dlkm-y := $(MACHINE_OBJS)
+315:machine_dlkm-y := $(MACHINE_OBJS)
+318:machine_dlkm-y := $(MACHINE_OBJS)
+321:machine_dlkm-y := $(MACHINE_OBJS)
+324:machine_dlkm-y := $(MACHINE_OBJS)
+327:machine_dlkm-y := $(MACHINE_OBJS)
+330:machine_dlkm-y := $(MACHINE_OBJS)
+333:machine_dlkm-y := $(MACHINE_OBJS)
+336:machine_dlkm-y := $(MACHINE_OBJS)
+339:machine_dlkm-y := $(MACHINE_OBJS)
+342:machine_dlkm-y := $(MACHINE_OBJS)
+345:machine_dlkm-y := $(MACHINE_OBJS)
+348:machine_dlkm-y := $(MACHINE_OBJS)
+351:machine_dlkm-y := $(MACHINE_OBJS)
+357:spf_machine_dlkm-y := $(SPF_MACHINE_OBJS)
+8024:	{ .compatible = "qcom,sm6150-asoc-snd",
+8026:	{ .compatible = "qcom,sm6150-asoc-snd-stub",
+};
+
+static struct msm_vidc_platform_data trinket_data = {
+	.codec_data = trinket_codec_data,
+	.codec_data_length =  ARRAY_SIZE(trinket_codec_data),
+	.common_data = trinket_common_data,
+	.common_data_length =  ARRAY_SIZE(trinket_common_data),
+	.csc_data.vpe_csc_custom_bias_coeff = vpe_csc_custom_bias_coeff,
+	.csc_data.vpe_csc_custom_matrix_coeff = vpe_csc_custom_matrix_coeff,
+	.csc_data.vpe_csc_custom_limit_coeff = vpe_csc_custom_limit_coeff,
+	.efuse_data = NULL,
+	.efuse_data_length = 0,
+	.sku_version = 0,
+	.vpu_ver = VPU_VERSION_AR50,
+	.num_vpp_pipes = 0x1,
+	.ubwc_config = trinket_ubwc_data,
+	.codecs = default_codecs,
+	.codecs_count = ARRAY_SIZE(default_codecs),
+	.codec_caps = trinket_capabilities,
+	},
+	{
+		.compatible = "qcom,qcs3165-vidc",
+		.data = &qcs3165_data,
+	},
+	{
+		.compatible = "qcom,trinket-vidc",
+		.data = &trinket_data,
+	},
+	{
+		.compatible = "qcom,qcs605-vidc",
+# exit: 0

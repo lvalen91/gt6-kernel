@@ -1,0 +1,27 @@
+# id: V33
+# host: msi
+# command: cd ~/prior_art_v5/next.git && git log --reverse --format="%h %ad %s" --date=short -S"ADRENO_REV(6, 1, 0, ANY_ID)" next-20261221 -- drivers/gpu/drm/msm/adreno/ | head -3; git log --reverse --format="%h %ad %s" --date=short -G"0x06010000" next-20261221 -- drivers/gpu/drm/msm/adreno/ | head -3; git show next-20261221:drivers/gpu/drm/msm/adreno/a6xx_catalog.c | grep -n -B2 -A14 "0x06010000" | head -40
+# date: 2026-12-24T19:33:05Z
+# ---
+e7fc9398e608 2023-06-16 drm/msm/a6xx: Add A610 support
+90b593ce1c9e 2023-07-27 drm/msm/adreno: Switch to chip-id for identifying GPU
+90b593ce1c9e 2023-07-27 drm/msm/adreno: Switch to chip-id for identifying GPU
+2e819c420e5b 2024-06-18 drm/msm/adreno: Split catalog into separate files
+740-static const struct adreno_info a6xx_gpus[] = {
+741-	{
+742:		.chip_ids = ADRENO_CHIP_IDS(0x06010000),
+743-		.family = ADRENO_6XX_GEN1,
+744-		.revn = 610,
+745-		.fw = {
+746-			[ADRENO_FW_SQE] = "a630_sqe.fw",
+747-		},
+748-		.gmem = (SZ_128K + SZ_4K),
+749-		.quirks = ADRENO_QUIRK_4GB_VA,
+750-		.inactive_period = DRM_MSM_INACTIVE_PERIOD,
+751-		.funcs = &a6xx_gmuwrapper_funcs,
+752-		.zapfw = "a610_zap.mdt",
+753-		.a6xx = &(const struct a6xx_info) {
+754-			.hwcg = a612_hwcg,
+755-			.protect = &a630_protect,
+756-			.gbif_cx = a640_gbif,
+# exit: 0

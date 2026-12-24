@@ -1,0 +1,41 @@
+# HCT QCM6125 firmware analysis
+Offline analysis of XTRONS/HCT QCM6125 head-unit firmware and possible Android porting approaches. **This is research and tooling, not a working ROM or a flashable release.**
+Earlier owner photos showed factory Android 12, kernel 4.14.190 (#103, July 2023), MCU `HCTGQ_HCT_V4.04_1`, and VW RZ CAN integration. Newly supplied Device Info HW photos report Android 13/API 33, a January 2025 build, kernel #369, 8 GB LPDDR4X RAM and a 1280x720 display. The owner confirmed these photos show the current installation; its firmware-provider provenance remains unknown; see [device observations](docs/device-observations.md). Two user-supplied firmware packages were inspected: a November 2022 XTRONS Android 12 factory candidate and a March 2024 Android 13 Malaysk Lite reference previously tested successfully on the unit. The owner confirmed the November 2022 XTRONS archive was the package that did not work on this unit. It is excluded as a porting base. Later memory photos report 7,673 MiB RAM and 227.44 GiB shared-storage capacity, consistent with the advertised 8 GB/256 GB variant.
+**Baseline correction:** the failed XTRONS archive remains historical analysis evidence only. Prefer the currently working January 2025 installation (matching binaries unavailable) and the previously tested Malaysk archive as compatibility references. The user's preference for a working stock base remains; no compatible stock archive is currently available. The experimental transport originated from the failed archive; a static cross-check now confirms the same parameter ABI in the known-working Malaysk native bridge. Neither this code nor the current January 2025 driver has been hardware-tested by this project.
+The key result: car functionality depends on HCT modifications inside the Java framework, system server and native system libraries, as well as kernel drivers and applications. A generic Android image plus copied HCT APKs would omit these dependencies.
+- [Dependency findings and evidence](docs/hct-dependencies.md)
+- [Porting approaches and next offline milestones](docs/porting-approaches.md)
+- [Inspected packages and integrity](docs/firmware-baseline.md)
+- [Device details reported in owner photos](docs/device-observations.md)
+- [Reproducing the analysis](docs/reproduce.md)
+- [Recovered native transport and implementation milestone](docs/native-transport.md)
+- [Native ABI cross-check against the working Malaysk reference](docs/working-reference-crosscheck.md)
+- [Service messages, callbacks, event stream and audio policy](docs/service-layer.md)
+- [Bounded receive decoder and initial event mappings](docs/event-decoder.md)
+- [Integrated host core and radio callback extension](docs/offline-service-core.md)
+- [Typed HCT state, navigation audio and CarData contract](docs/typed-state-contract.md)
+- [Client callback filtering, delivery and attachment lifecycle](docs/callback-delivery.md)
+- [Deferred EQ/loudness/video controls, settings and driver routing](docs/control-methods.md)
+- [EQ preset recovery, custom coefficients and default conversion](docs/eq-policy.md)
+- [Working-reference startup, task, key, touch and permission hooks](docs/platform-hooks.md)
+- [Working HCT manager APK, signing relationship and startup chain](docs/manager-service.md)
+- [Sleep/storage sequence and incompatible HCT vold transaction numbering](docs/sleep-storage-contract.md)
+- [Native external-reset evidence and isolated experimental reconstruction](docs/native-external-reset.md)
+- [Native vold dispatch and selected Java/native transaction agreement](docs/native-vold-dispatch.md)
+- [Android 17 storage-interface experiment preserving standard transaction IDs](platform/experiments/vold17/README.md)
+====
+LICENSE README.md tools 
+AHU-StockMod removes apps you don't need, adds your own, applies supported interface tweaks, and builds a signed `update.zip` from your manufacturer's stock package. A guided terminal interface walks you through it and the result is checked offline.
+![Review and Build screen, QCM6125](docs/screenshots/qcm_5_review.png)
+<summary>More screenshots (QCM6125 and ROCO K706)</summary>
+| ![QCM6125 Inputs](docs/screenshots/qcm_1_inputs.png) | ![QCM6125 Debloat](docs/screenshots/qcm_2_debloat.png) |
+| ![QCM6125 package lists](docs/screenshots/qcm_3_package_lists.png) | ![QCM6125 Patches](docs/screenshots/qcm_4_patches.png) |
+- **The interface (QCM6125).** Recents grid and card spacing, larger navigation keys, a larger clock and Quick Settings, weekday or date next to the clock and network speed and a CPU, RAM and temperature readout, the split-screen switch for displays where stock firmware disables it, and the Developer options tile in Settings.
+- **Apps.** Your own APKs, the Vulcan launcher and HCT Tools (QCM6125); your own APKs preinstalled as system apps (K706, offline only).
+- **Root.** Magisk with a patched boot image and root visible to apps (QCM6125); a very experimental Magisk boot image (K706, offline only).
+QCM6125 starts with several patches enabled, including Magisk; review the selected options before building (defaults are listed in the [platform guide](docs/QCM6125.md#patch-reference-and-defaults)). The manufacturer's original file and the MCU firmware are never changed.
+| | HCT QCM6125 | ROCO K706 / QF001 |
+| Firmware | Android 13: XTRONS LF2 SC138 V2_13 (20260717) is the reference; XTRONS V1, Dasaita G13 and M.I.C. Android 13 are experimental | Android 10, UNISOC UIS7862S; reference QF001 Jitu2 16.10.2026 |
+**Before you install:** use matching firmware, keep your original package, and have a confirmed recovery. Offline checks do not guarantee that a unit boots. Read the [QCM6125 guide](docs/QCM6125.md) or the [K706 guide](docs/K706.md) with the [rescue instructions](RESCUE_K706.md) first.
+====
+# sc138

@@ -1,0 +1,42 @@
+# id: V20
+# host: macpro
+# command: cd ~/gt6-gki-study/ack && git show HEAD:drivers/firmware/qcom/qcom_scm.c | sed -n "2192,2215p"; echo "## call.c probe"; git ls-files drivers/tee/qcomtee | xargs grep -ln "platform_driver" ; git show HEAD:drivers/tee/qcomtee/call.c | grep -n "probe\|platform_driver\|get_version\|tee_device_alloc\|tee_device_register\|qcomtee_object_qtee_init\|\"qcomtee\"" | head
+# date: 2026-12-24T19:28:52Z
+# ---
+static void qcom_scm_qtee_init(struct qcom_scm *scm)
+{
+	struct platform_device *qtee_dev;
+	u64 result, response_type;
+	int ret;
+
+	/*
+	 * Probe for smcinvoke support. This will fail due to invalid buffers,
+	 * but first, it checks whether the call is supported in QTEE syscall
+	 * handler. If it is not supported, -EIO is returned.
+	 */
+	ret = qcom_scm_qtee_invoke_smc(0, 0, 0, 0, &result, &response_type);
+	if (ret == -EIO)
+		return;
+
+	/* Setup QTEE interface device. */
+	qtee_dev = platform_device_register_data(scm->dev, "qcomtee",
+						 PLATFORM_DEVID_NONE, NULL, 0);
+	if (IS_ERR(qtee_dev))
+		return;
+
+	devm_add_action_or_reset(scm->dev, qcom_scm_qtee_free, qtee_dev);
+}
+
+## call.c probe
+drivers/tee/qcomtee/call.c
+626:static void qcomtee_get_version(struct tee_device *teedev,
+686:	.get_version = qcomtee_get_version,
+696:	.name = "qcomtee",
+701:static int qcomtee_probe(struct platform_device *pdev)
+721:	teedev = tee_device_alloc(&qcomtee_desc, NULL, pool, qcomtee);
+730:	err = tee_device_register(qcomtee->teedev);
+803:static const struct platform_device_id qcomtee_ids[] = { { "qcomtee", 0 }, {} };
+806:static struct platform_driver qcomtee_platform_driver = {
+807:	.probe = qcomtee_probe,
+810:		.name = "qcomtee",
+# exit: 0

@@ -1,0 +1,38 @@
+# id: V25
+# host: msi
+# command: cd ~/prior_art_v5/abl; r=f5526d28a29c; echo "bootconfig case-sensitive files: $(git grep -l bootconfig $r -- QcomModulePkg | wc -l)"; git grep -n "init_boot\|INIT_BOOT" $r -- QcomModulePkg | head -40; git grep -n "BOOT_HEADER_VERSION_FOUR" $r -- QcomModulePkg | head; git grep -n "vendor_ramdisk_table" $r -- QcomModulePkg | head -3
+# date: 2026-12-24T19:29:55Z
+# ---
+bootconfig case-sensitive files: 5
+f5526d28a29c:QcomModulePkg/Include/Library/BootImage.h:320: * boot image, the generic ramdisk will be placed in a new init_boot partition
+f5526d28a29c:QcomModulePkg/Include/Library/BootImage.h:321: * Structure for the new init_boot partition:
+f5526d28a29c:QcomModulePkg/Include/Library/BootLinux.h:142:        IMG_INIT_BOOT,
+f5526d28a29c:QcomModulePkg/Include/Library/BootLinux.h:234:   * with init_boot partition
+f5526d28a29c:QcomModulePkg/Include/Library/BootStats.h:77:  BS_KERNEL_LOAD_INIT_BOOT_START,
+f5526d28a29c:QcomModulePkg/Include/Library/BootStats.h:78:  BS_KERNEL_LOAD_INIT_BOOT_END,
+f5526d28a29c:QcomModulePkg/Library/BootLib/BootLinux.c:1907:  /* When there is init_boot partition exist, use ramdisk
+f5526d28a29c:QcomModulePkg/Library/BootLib/BootLinux.c:1908:   * in init_boot anyway. note that BootHasNoKernel will be
+f5526d28a29c:QcomModulePkg/Library/BootLib/BootLinux.c:1909:   * only set true when there is init_boot partition.
+f5526d28a29c:QcomModulePkg/Library/BootLib/BootLinux.c:1921:                       "init_boot");
+f5526d28a29c:QcomModulePkg/Library/BootLib/BootLinux.c:1927:             "init_boot"));
+f5526d28a29c:QcomModulePkg/Library/avb/VerifiedBoot.c:66:     "init_boot",
+f5526d28a29c:QcomModulePkg/Library/avb/VerifiedBoot.c:554:    Status = NoAVBLoadPartitionImage (Info, (CHAR16 *)L"init_boot");
+f5526d28a29c:QcomModulePkg/Library/avb/VerifiedBoot.c:1717:      AddRequestedPartition (RequestedPartitionAll, IMG_INIT_BOOT);
+f5526d28a29c:QcomModulePkg/Library/avb/VerifiedBoot.c:2400:  Status = LoadPartitionImageHeader (Info, (CHAR16 *)L"init_boot",
+f5526d28a29c:QcomModulePkg/Library/avb/VerifiedBoot.c:2404:  /* check early if init_boot exists */
+f5526d28a29c:QcomModulePkg/Library/avb/libavb/avb_ops.c:157:        } else if (avb_strncmp ("init_boot", Partition, 9) == 0) {
+f5526d28a29c:QcomModulePkg/Library/avb/libavb/avb_ops.c:158:                BootStatsSetTimeStamp (BS_KERNEL_LOAD_INIT_BOOT_START);
+f5526d28a29c:QcomModulePkg/Library/avb/libavb/avb_ops.c:330:            } else if (avb_strncmp ("init_boot", Partition, 9) == 0) {
+f5526d28a29c:QcomModulePkg/Library/avb/libavb/avb_ops.c:331:                BootStatsSetTimeStamp (BS_KERNEL_LOAD_INIT_BOOT_END);
+f5526d28a29c:QcomModulePkg/Include/Library/BootImage.h:405:#define BOOT_HEADER_VERSION_FOUR 4
+f5526d28a29c:QcomModulePkg/Library/BootLib/BootLinux.c:1508:         (Info->HeaderVersion >= BOOT_HEADER_VERSION_FOUR)) {
+f5526d28a29c:QcomModulePkg/Library/BootLib/BootLinux.c:1665:  } else if (Info->HeaderVersion == BOOT_HEADER_VERSION_FOUR) {
+f5526d28a29c:QcomModulePkg/Library/BootLib/BootLinux.c:1744:  } else if (Info->HeaderVersion == BOOT_HEADER_VERSION_FOUR) {
+f5526d28a29c:QcomModulePkg/Library/BootLib/BootLinux.c:1914:     (Info->HeaderVersion >= BOOT_HEADER_VERSION_FOUR)) {
+f5526d28a29c:QcomModulePkg/Library/BootLib/BootLinux.c:2009:         (Info->HeaderVersion < BOOT_HEADER_VERSION_FOUR)) {
+f5526d28a29c:QcomModulePkg/Library/BootLib/BootLinux.c:2330:  } else if (HeaderVersion == BOOT_HEADER_VERSION_FOUR) {
+f5526d28a29c:QcomModulePkg/Library/avb/VerifiedBoot.c:553:     (Info->HeaderVersion >= BOOT_HEADER_VERSION_FOUR)) {
+f5526d28a29c:QcomModulePkg/Library/avb/VerifiedBoot.c:1716:       (Info->HeaderVersion >= BOOT_HEADER_VERSION_FOUR)) {
+f5526d28a29c:QcomModulePkg/Library/avb/VerifiedBoot.c:2409:          BOOT_HEADER_VERSION_FOUR &&
+f5526d28a29c:QcomModulePkg/Include/Library/BootImage.h:465:struct vendor_ramdisk_table_entry_v4
+# exit: 0

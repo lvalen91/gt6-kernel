@@ -1,0 +1,32 @@
+# A34
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: sed -n 975,1000p linux-6.18/drivers/media/i2c/pr2000.c; grep -niE "NTSC" linux-6.18/drivers/media/i2c/runtime_crosscheck.tsv | cut -c1-250 | head -5
+# date: 2026-12-24T19:56:26Z
+}
+
+/*
+ * SD (CVBS) modes send one field in each CSI frame. A PAL capture with the
+ * stock AIS stack shows 288 lines with data in each buffer and one RDI frame
+ * each 20 ms (runtime_crosscheck.tsv; owner decision D33). AHD modes are
+ * progressive.
+ */
+static u32 pr2000_mode_height(const struct pr2000_mode *mode)
+{
+	return mode->std ? mode->height / 2 : mode->height;
+}
+
+static void pr2000_fill_fmt(const struct pr2000_mode *mode,
+			    struct v4l2_mbus_framefmt *fmt)
+{
+	fmt->width = mode->width;
+	fmt->height = pr2000_mode_height(mode);
+	fmt->code = MEDIA_BUS_FMT_UYVY8_1X16;
+	fmt->field = mode->std ? V4L2_FIELD_ALTERNATE : V4L2_FIELD_NONE;
+	fmt->colorspace = mode->std ? V4L2_COLORSPACE_SMPTE170M :
+				      V4L2_COLORSPACE_REC709;
+	fmt->ycbcr_enc = V4L2_MAP_YCBCR_ENC_DEFAULT(fmt->colorspace);
+	fmt->quantization = V4L2_QUANTIZATION_LIM_RANGE;
+	fmt->xfer_func = V4L2_MAP_XFER_FUNC_DEFAULT(fmt->colorspace);
+}
+2:PAL CVBS from PR2000 arrives through CSI as single fields of 720x288 (288 filled lines in a 720x576 buffer). One RDI frame arrives every 20 ms (50 Hz).	RUNTIME (capture provenance UNVERIFIED) + CALC	captures/aucar_runtime/field_20261211_ais_test/ru
+# exit: 0

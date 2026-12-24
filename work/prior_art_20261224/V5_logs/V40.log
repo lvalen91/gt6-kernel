@@ -1,0 +1,17 @@
+# id: V40
+# host: msi
+# command: cd ~/prior_art_v5/mesa && for t in mesa-23.2.0 mesa-23.2.1 mesa-23.3.0-rc1 mesa-23.3.0; do git fetch -q --depth 1 --filter=blob:none origin "refs/tags/${t}:refs/tags/${t}" && echo "${t} $(git rev-parse ${t}^{commit}) GPUId610_lines=$(git show ${t}:src/freedreno/common/freedreno_devices.py | grep -c "GPUId(610)")"; done; git show mesa-23.3.0:src/freedreno/common/freedreno_devices.py | grep -n -B3 -A3 "GPUId(610)" | head -30
+# date: 2026-12-24T19:35:45Z
+# ---
+fatal: couldn't find remote ref refs/tags/mesa-23.2.0
+mesa-23.2.1 49a47f187e1de48794a9641821ab1e952814969c GPUId610_lines=0
+mesa-23.3.0-rc1 c8c90eb456aa46fe773e01e881c0b99f0e0264c7 GPUId610_lines=1
+mesa-23.3.0 1fbdd37d4c1133ced5eb9812daa1fff04cbf5daa GPUId610_lines=1
+404-add_gpus([
+405-        GPUId(605), # TODO: Test it, based only on libwrapfake dumps
+406-        GPUId(608), # TODO: Test it, based only on libwrapfake dumps
+407:        GPUId(610),
+408-        GPUId(612), # TODO: Test it, based only on libwrapfake dumps
+409-    ], A6xxGPUInfo(
+410-        CHIP.A6XX,
+# exit: 0

@@ -1,0 +1,33 @@
+5:El AVD `A5_Navifly_API_34` usa Android 14 (API 34) con Google APIs x86_64,
+6:pantalla horizontal de 2400 × 896 a 320 dpi, 8 GB de RAM y hora de Madrid.
+19:Android Version: 14 (14-864712070703017-CY2400X900)
+29:Kernel Architecture: aarch64
+30:Kernel Version: 4.19.157-perf (20261119)
+46:Total RAM: 7690 MB
+47:Available RAM: 4827 MB (62%)
+51:## SoC
+54:Qualcomm Snapdragon 685
+70:La superficie útil observada en las capturas es `2400 x 896` y Android informa
+86:`-dpi-device 320` y los overrides Android `wm size 2400x896` y
+| **Densidad UI** | `320 dpi` (`2400×896`) | `ro.sf.lcd_density=240` |
+| **Sufijo OTA y Bluetooth** | Pendiente de comprobar en vivo | `ro.product.otasuffix=HdBT`, `ro.bluetooth.role=dual` |
+
+### Qué significa `HdBT`
+
+En el esquema de nombres de Choiceway (`update14_H.zip` vs `update14_HdBT.zip`):
+
+- **`H`**: familia Fibocom `GT7H` (`SC228`).
+- **`dBT`**: **Dual Bluetooth** (`ro.bluetooth.role=dual`):
+  1. **Bluetooth UART secundario (`CQ8761` / Blink):** `/system/bin/blink`,
+     `libblinkAEC.so`, licencia BitAnswer en `/metadata/third/.btlicense`,
+     GPIO 1217 y puerto serie `/dev/ttyHS2` / `/dev/BT_serial` en `BTSuite.apk`.
+  2. **Bluetooth Qualcomm QTI + códecs HD:** `android.hardware.bluetooth@1.0-service-qti`,
+     `vendor.qti.hardware.bluetooth_audio@2.0`, A2DP offload `sbc-aptx-aptxtws-aptxhd-aac-ldac`
+     y `TransmitBt.apk`.
+
+### Riesgos de incompatibilidad
+
+1. **Sin barrera de seguridad en el instalador:** `SystemUpdaterSample` configura
+   `verify_payload_metadata=false` y `payload_properties.txt` no incluye
+   `BSP_SELECT`, por lo que el actualizador **no comprueba `pre-device=GT7H-CAR`**
+7a61207427492fbb3e335a154dab6c0ab23f57be 2026-12-24T12:32:45Z

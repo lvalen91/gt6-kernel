@@ -1,0 +1,33 @@
+# A26
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: grep -n "HARD" work/gki_study_20261224/A_gki_build.tsv | cut -c1-400; grep -niE "geni|ramoops|pstore|VT|fbcon" work/gki_study_20261224/V4_verify.tsv | cut -c1-300 | head; ssh macpro "cd ~/gt6-gki-study/ack && git show HEAD:arch/arm64/configs/gki_defconfig | grep -nE \"SERIAL_QCOM_GENI|^CONFIG_VT|# CONFIG_VT|FRAMEBUFFER_CONSOLE|PSTORE_RAM|USB_CONFIGFS|CONFIG_DRM_SIMPLEDRM|CONFIG_FB=\""
+# date: 2026-12-24T19:54:47Z
+1:item	hardware block	Kconfig symbol	requested	result	tristate/bool	in gki vmlinux?	wall? (NO / SOFT / HARD)	reason	label (RAW/DOC/INFERENCE/UNKNOWN)	evidence (file:line, command id)	command id
+111:simpledrm (early console on firmware framebuffer)	Display (early boot)	CONFIG_DRM_SIMPLEDRM	m	m in candidate build (out); dropped in final build (out2)	tristate	no	HARD	DRM_SIMPLEDRM selects APERTURE_HELPERS (drivers/gpu/drm/sysfb/Kconfig:44), a bool that builds drivers/video/aperture.o into vmlinux (drivers/video/Makefile:3). gki_defconfig has APERTURE_HELPERS=n, so GKI vmlinux does not expor
+112:APERTURE_HELPERS	Display (early boot)	CONFIG_APERTURE_HELPERS	(selected by DRM_SIMPLEDRM)	y in out; n in out2	bool	no	HARD	bool, obj-y in drivers/video; selected only by sysfb/fbdev drivers. msm.ko calls aperture_remove_all_conflicting_devices (drivers/gpu/drm/msm/msm_kms.c:272) but include/linux/aperture.h gives static inline stubs when APERTURE_HELPERS=n, so msm.ko needs no vmlinux change (o
+113:fbcon text console (the only console that worked on the unit)	Console	CONFIG_VT / CONFIG_FB / CONFIG_FRAMEBUFFER_CONSOLE	(not requested: needs vmlinux change)	VT=n, FB=n, FRAMEBUFFER_CONSOLE absent, DRM_FBDEV_EMULATION=n	VT bool; FRAMEBUFFER_CONSOLE bool; FB tristate	no	HARD	gki_defconfig has "# CONFIG_VT is not set" (arch/arm64/configs/gki_defconfig:441) and FB=n. VT is bool (drivers/tty/Kcon
+121:BT hci_qca for WCN3990	BT	CONFIG_BT_HCIUART_QCA	(GKI value y kept)	y	bool	m (GKI module hci_uart.ko, protected)	NO	hci_uart.ko, btqca.ko and bluetooth.ko are GKI modules (bazel/modules_private.bzl) and gki_defconfig has BT_HCIUART_QCA=y. Any change to hci_qca would be a change to a protected GKI module (HARD); no change is known to be needed: UNKNOWN until tested	RAW	A_logs/C11.log; A_logs/mac
+2:1	A_gki_build.tsv:113	gki_defconfig has "# CONFIG_VT is not set"; VT is bool	CONFIRMED	gki_defconfig line 441 is "# CONFIG_VT is not set". drivers/tty/Kconfig line 13 is "config VT" with "bool". The out-base .config has "# CONFIG_VT is not set" (line 3106).	git show HEAD:arch/arm64/configs/gki_def
+16:15	B_firmware_protocols.tsv:2 (item 1 ADSP audio protocol)	ADSP image has APR / elite strings at the cited offsets	CONFIRMED	modem_a.img sha256 5d572918... equals MANIFEST.tsv. adsp.b04 sha256 d6b8ad11e1072a00912c59040c772ccf631e0e501fbec3a42f373144742a18e0: +0x149c08 QC_IMAGE_VERSION_STRING=ADSP
+46:45	C_boot_chain.tsv:Q3.09	no VTS test for bootconfig; a cmdline-only device is not refused by a test	WRONG	The 26Q4 tree has VtsBootconfigTest (bootable/libbootloader/vts/VtsBootconfigTest.cpp:24-45, cc_test in vts suite, Android.bp:21-33; vts-kernel.xml:32 includes it). For first_api_level >= __
+47:46	C_boot_chain.tsv:Q3.10	GenericRamdisk opens init_boot<slot> for kernel level >= T and first_api_level >= T; FAIL if absent	CONFIRMED	generic_boot_image_test.cpp:173-218 (test/vts-testcase/kernel 1d8e9e6558bc): skip below 5.10; kernel_level >= T and first_api_level >= T gives /dev/block/by-name
+48:47	C_boot_chain.tsv:Q3.11	FirmwareBootHeaderVerification: launch API > 28 needs header >= 2	CONFIRMED	FirmwareBootHeaderVerification.java:47 PLATFORM_API_LEVEL_P = 28; :107-110 "Device must at least have a boot image of version 2" when mLaunchApiLevel > 28.	~/aosp/aaos-26q4/test/vts/tests/firmwar
+441:# CONFIG_VT is not set
+457:CONFIG_SERIAL_QCOM_GENI=y
+458:CONFIG_SERIAL_QCOM_GENI_CONSOLE=y
+587:CONFIG_USB_CONFIGFS=y
+588:CONFIG_ANDROID_USB_CONFIGFS_UEVENT=y
+589:CONFIG_USB_CONFIGFS_SERIAL=y
+590:CONFIG_USB_CONFIGFS_ACM=y
+591:CONFIG_USB_CONFIGFS_NCM=y
+592:CONFIG_USB_CONFIGFS_ECM=y
+593:CONFIG_USB_CONFIGFS_EEM=y
+594:CONFIG_USB_CONFIGFS_MASS_STORAGE=y
+595:CONFIG_USB_CONFIGFS_F_FS=y
+596:CONFIG_USB_CONFIGFS_F_UAC2=y
+597:CONFIG_USB_CONFIGFS_F_MIDI=y
+598:CONFIG_USB_CONFIGFS_F_HID=y
+599:CONFIG_USB_CONFIGFS_F_UVC=y
+600:CONFIG_ANDROID_USB_CONFIGFS_F_ACC=y
+717:CONFIG_PSTORE_RAM=y
+# exit: 0

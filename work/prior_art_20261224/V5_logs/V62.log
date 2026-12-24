@@ -1,0 +1,43 @@
+# id: V62
+# host: macpro
+# command: cd ~/aosp/aaos-26q4/device/linaro/dragonboard && git log -3 --format="%h %cd %s" 2>&1; git grep -q -i -E "sm6115|sm6125|qrb4210|qrb2210|bengal|trinket"; echo "soc grep exit=$? (1 = no match)"; ls shared/graphics shared/utils; grep -n "PRODUCT_MAKEFILES" -A6 AndroidProducts.mk
+# date: 2026-12-24T19:39:44Z
+# ---
+45426d8 Fri Jun 5 23:14:57 2026 -0700 Snap for 15580435 from aaaa2d7a5ae0416f835ca3d14e2acb5af52b6c9b to 26Q4-release
+aaaa2d7 Sun Feb 22 21:40:11 2026 -0800 Remove com.android.runtime from mini.mk
+4f1476f Thu Dec 4 14:17:20 2025 -0800 db845c-userdebug: Add support for rb3gen2 device
+soc grep exit=1 (1 = no match)
+shared/graphics:
+drm_hwcomposer
+mesa
+minigbm_msm
+swangle
+
+shared/utils:
+bdaddr
+dlkm_loader
+ethaddr
+init.utils.rc
+pd-mapper
+qrtr
+rmtfs
+sdcard-boot
+set_hw.sh
+set_udc.sh
+tqftpserv
+2:# This file should set PRODUCT_MAKEFILES to a list of product makefiles
+3-# to expose to the build system.  LOCAL_DIR will already be set to
+4-# the directory containing this file.
+5-#
+6-# This file may not rely on the value of any variable other than
+7-# LOCAL_DIR; do not use any conditionals, and do not look up the
+8-# value of any variable that isn't set in this file or in a file that
+--
+12:PRODUCT_MAKEFILES := \
+13-    $(LOCAL_DIR)/db845c.mk \
+14-    $(LOCAL_DIR)/db845c_mini.mk \
+15-    $(LOCAL_DIR)/linaro_swr.mk \
+16-    $(LOCAL_DIR)/sm8x50/sm8x50.mk
+17-
+18-COMMON_LUNCH_CHOICES := \
+# exit: 0

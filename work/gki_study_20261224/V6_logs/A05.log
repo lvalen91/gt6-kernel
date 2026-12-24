@@ -1,0 +1,20 @@
+# A05
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ls linux-6.18/soc_thermal/; P=$(ls linux-6.18/soc_thermal/0011*); grep -nE "temperature = <|type = \"" $P | sort -t"<" -k2 | awk -F: "{print \$NF}" | sort | uniq -c; grep -n "lmh\|interrupt" $P | head
+# date: 2026-12-24T19:50:29Z
+0011-arm64-dts-qcom-sm6125-add-tsens-cpufreq-thermal.patch
+0012-dt-bindings-add-sm6125-tsens-cpufreq-hw.patch
+   6 +					temperature = <110000>;
+  15 +					temperature = <115000>;
+   1 +					temperature = <95000>;
+  15 +					type = "critical";
+   7 +					type = "passive";
+7:thermal zones to sm6125.dtsi. The register ranges, interrupts and the
+25: #include <dt-bindings/interrupt-controller/arm-gic.h>
+30: 	interrupt-parent = <&intc>;
+112: 			#interrupt-cells = <4>;
+120:+			interrupts = <GIC_SPI 275 IRQ_TYPE_LEVEL_HIGH>,
+122:+			interrupt-names = "uplow", "critical";
+130: 			interrupt-controller;
+131: 			interrupts = <GIC_PPI 9 IRQ_TYPE_LEVEL_HIGH>;
+# exit: 0

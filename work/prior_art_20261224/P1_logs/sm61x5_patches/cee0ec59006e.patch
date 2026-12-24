@@ -1,0 +1,78 @@
+From cee0ec59006ef4c27c668c9298fca238ef88e493 Mon Sep 17 00:00:00 2001
+From: <NAME>
+ <<EMAIL>>
+Date: Thu, 29 Oct 2026 18:00:05 +0100
+Subject: [PATCH] cpufreq: qcom-cpufreq-hw: Add cpufreq scaling for SM6125
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add cpufreq scaling support for SM6125, it have less
+LUT entries (12) like the default and it have not got
+throttling IRQs.
+The initial rate for the SoC are xo_rate is 19200000
+and initial cpu_hw_rate is 300000000.
+
+Signed-off-by:<NAME> <NAME>
+---
+ drivers/cpufreq/qcom-cpufreq-hw.c | 25 +++++++++++++++++++++----
+ 1 file changed, 21 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/cpufreq/qcom-cpufreq-hw.c b/drivers/cpufreq/qcom-cpufreq-hw.c
+index 874ff3fb9d97..5a71f2410b08 100644
+--- a/drivers/cpufreq/qcom-cpufreq-hw.c
++++ b/drivers/cpufreq/qcom-cpufreq-hw.c
+@@ -410,6 +410,16 @@ static const struct qcom_cpufreq_soc_data qcom_soc_data = {
+ 	.lut_max_entries = LUT_MAX_ENTRIES,
+ };
+ 
++static const struct qcom_cpufreq_soc_data sm6125_soc_data = {
++	.reg_enable = 0x0,
++	.reg_dcvs_ctrl = 0xbc,
++	.reg_freq_lut = 0x110,
++	.reg_volt_lut = 0x114,
++	.reg_perf_state = 0x920,
++	.lut_row_size = 32,
++	.lut_max_entries = 12,
++};
++
+ static const struct qcom_cpufreq_soc_data epss_soc_data = {
+ 	.reg_enable = 0x0,
+ 	.reg_domain_state = 0x20,
+@@ -436,6 +446,7 @@ static const struct qcom_cpufreq_soc_data shikra_epss_soc_data = {
+ 
+ static const struct of_device_id qcom_cpufreq_hw_match[] = {
+ 	{ .compatible = "qcom,cpufreq-hw", .data = &qcom_soc_data },
++	{ .compatible = "qcom,sm6125-cpufreq-hw", .data = &sm6125_soc_data },
+ 	{ .compatible = "qcom,cpufreq-epss", .data = &epss_soc_data },
+ 	{ .compatible = "qcom,shikra-epss", .data = &shikra_epss_soc_data },
+ 	{}
+@@ -655,18 +666,24 @@ static int qcom_cpufreq_hw_driver_probe(struct platform_device *pdev)
+ 	struct clk *clk;
+ 	int ret, i, num_domains;
+ 
+-	clk = clk_get(dev, "xo");
++	clk = clk_get_optional(dev, "xo");
+ 	if (IS_ERR(clk))
+ 		return PTR_ERR(clk);
+ 
+-	xo_rate = clk_get_rate(clk);
++	if(clk)
++		xo_rate = clk_get_rate(clk);
++	else
++		xo_rate = 19200000;
+ 	clk_put(clk);
+ 
+-	clk = clk_get(dev, "alternate");
++	clk = clk_get_optional(dev, "alternate");
+ 	if (IS_ERR(clk))
+ 		return PTR_ERR(clk);
+ 
+-	cpu_hw_rate = clk_get_rate(clk) / CLK_HW_DIV;
++	if (clk)
++		cpu_hw_rate = clk_get_rate(clk) / CLK_HW_DIV;
++	else
++		cpu_hw_rate = 300000000;
+ 	clk_put(clk);
+ 
+ 	cpufreq_qcom_hw_driver.driver_data = pdev;

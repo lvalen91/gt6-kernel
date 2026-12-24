@@ -1,0 +1,46 @@
+# id: V15
+# host: msi
+# command: cd ~/prior_art_v5/audio; echo "## audio"; git grep -n "SND_SOC_TRINKET" FETCH_HEAD | head; git ls-tree -r --name-only FETCH_HEAD | grep -E "asoc/sm6150.c|bolero/(rx|tx|va|wsa)-macro.c|wcd937x/" | head -20; cd ../video; echo "## video"; git grep -nE "trinket_data|trinket_codec_data|AR50|bengal_data" FETCH_HEAD -- msm/vidc/msm_vidc_platform.c | head -30; cd ../gfx; echo "## gfx"; git ls-tree -r --name-only FETCH_HEAD | grep -i trinket; git grep -n "gki_trinket" FETCH_HEAD | head; cd ../secmsm; echo "## secmsm"; git ls-tree -r --name-only FETCH_HEAD | grep -E "qseecom/qseecom.c|smcinvoke/smcinvoke.c|smcinvoke/smcinvoke_kernel.c|tz_log/tz_log.c"
+# date: 2026-12-24T19:28:08Z
+# ---
+## audio
+FETCH_HEAD:Android.mk:18:AUDIO_SELECT  := CONFIG_SND_SOC_TRINKET=m
+FETCH_HEAD:asoc/Kbuild:169:ifdef CONFIG_SND_SOC_TRINKET
+FETCH_HEAD:asoc/Kbuild:326:obj-$(CONFIG_SND_SOC_TRINKET) += machine_dlkm.o
+asoc/codecs/bolero/rx-macro.c
+asoc/codecs/bolero/tx-macro.c
+asoc/codecs/bolero/va-macro.c
+asoc/codecs/bolero/wsa-macro.c
+asoc/codecs/wcd937x/Kbuild
+asoc/codecs/wcd937x/internal.h
+asoc/codecs/wcd937x/wcd937x-mbhc.c
+asoc/codecs/wcd937x/wcd937x-mbhc.h
+asoc/codecs/wcd937x/wcd937x-registers.h
+asoc/codecs/wcd937x/wcd937x-regmap.c
+asoc/codecs/wcd937x/wcd937x-tables.c
+asoc/codecs/wcd937x/wcd937x.c
+asoc/codecs/wcd937x/wcd937x.h
+asoc/codecs/wcd937x/wcd937x_slave.c
+asoc/sm6150.c
+## video
+FETCH_HEAD:msm/vidc/msm_vidc_platform.c:126:static struct msm_vidc_codec_data trinket_codec_data[] =  {
+FETCH_HEAD:msm/vidc/msm_vidc_platform.c:3164:static struct msm_vidc_platform_data bengal_data = {
+FETCH_HEAD:msm/vidc/msm_vidc_platform.c:3177:	.vpu_ver = VPU_VERSION_AR50_LITE,
+FETCH_HEAD:msm/vidc/msm_vidc_platform.c:3227:	.vpu_ver = VPU_VERSION_AR50_LITE,
+FETCH_HEAD:msm/vidc/msm_vidc_platform.c:3252:	.vpu_ver = VPU_VERSION_AR50_LITE,
+FETCH_HEAD:msm/vidc/msm_vidc_platform.c:3264:static struct msm_vidc_platform_data trinket_data = {
+FETCH_HEAD:msm/vidc/msm_vidc_platform.c:3265:	.codec_data = trinket_codec_data,
+FETCH_HEAD:msm/vidc/msm_vidc_platform.c:3266:	.codec_data_length =  ARRAY_SIZE(trinket_codec_data),
+FETCH_HEAD:msm/vidc/msm_vidc_platform.c:3275:	.vpu_ver = VPU_VERSION_AR50,
+FETCH_HEAD:msm/vidc/msm_vidc_platform.c:3343:	.vpu_ver = VPU_VERSION_AR50,
+FETCH_HEAD:msm/vidc/msm_vidc_platform.c:3364:		.data = &bengal_data,
+FETCH_HEAD:msm/vidc/msm_vidc_platform.c:3392:		.data = &trinket_data,
+## gfx
+config/gki_trinket.conf
+FETCH_HEAD:Kbuild:53:	include $(KGSL_PATH)/config/gki_trinket.conf
+## secmsm
+qseecom/qseecom.c
+smcinvoke/smcinvoke.c
+smcinvoke/smcinvoke_kernel.c
+tz_log/tz_log.c
+# exit: 0

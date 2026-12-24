@@ -1,0 +1,126 @@
+# A11
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: sed -n 640,730p linux-6.18/drivers/media/i2c/pr2000.c; grep -nE "num_lanes|lanes|1080|D32|supported|offer" linux-6.18/drivers/media/i2c/pr2000.c | head -30
+# date: 2026-12-24T19:53:02Z
+	u8 lanes;
+	u64 pixel_rate;
+	/* SD modes: analog standard; AHD modes: nominal CEA-861 timings */
+	v4l2_std_id std;
+	struct v4l2_dv_timings timings;
+	const struct pr2000_reg *regs;
+	unsigned int num_regs;
+	const struct pr2000_reg *start;
+	unsigned int num_start;
+	const struct pr2000_reg *stop;
+	unsigned int num_stop;
+};
+
+/* The array index is status - 1 */
+static const struct pr2000_mode pr2000_modes[] = {
+	{
+		.status = PR2000_ST_NTSC, .name = "NTSC",
+		.width = 720, .height = 480,
+		.lanes = 2, .pixel_rate = 74250000,
+		.std = V4L2_STD_NTSC,
+		.regs = pr2000_ntsc_regs,
+		.num_regs = ARRAY_SIZE(pr2000_ntsc_regs),
+		.start = pr2000_ais_start1_regs,
+		.num_start = ARRAY_SIZE(pr2000_ais_start1_regs),
+		.stop = pr2000_ais_stop1_regs,
+		.num_stop = ARRAY_SIZE(pr2000_ais_stop1_regs),
+	}, {
+		.status = PR2000_ST_PAL, .name = "PAL",
+		.width = 720, .height = 576,
+		.lanes = 2, .pixel_rate = 74250000,
+		.std = V4L2_STD_PAL,
+		.regs = pr2000_pal_regs,
+		.num_regs = ARRAY_SIZE(pr2000_pal_regs),
+		.start = pr2000_ais_start2_regs,
+		.num_start = ARRAY_SIZE(pr2000_ais_start2_regs),
+		.stop = pr2000_ais_stop2_regs,
+		.num_stop = ARRAY_SIZE(pr2000_ais_stop2_regs),
+	}, {
+		.status = PR2000_ST_AHD_720P25, .name = "AHD 720p25",
+		.width = 1280, .height = 720,
+		.lanes = 2, .pixel_rate = 74250000,
+		.timings = V4L2_DV_BT_CEA_1280X720P25,
+		.regs = pr2000_ahd720p25_regs,
+		.num_regs = ARRAY_SIZE(pr2000_ahd720p25_regs),
+		.start = pr2000_ais_start3_regs,
+		.num_start = ARRAY_SIZE(pr2000_ais_start3_regs),
+		.stop = pr2000_ais_stop3_regs,
+		.num_stop = ARRAY_SIZE(pr2000_ais_stop3_regs),
+	}, {
+		.status = PR2000_ST_AHD_1080P25, .name = "AHD 1080p25",
+		.width = 1920, .height = 1080,
+		.lanes = 4, .pixel_rate = 148500000,
+		.timings = V4L2_DV_BT_CEA_1920X1080P25,
+		.regs = pr2000_ahd1080p25_regs,
+		.num_regs = ARRAY_SIZE(pr2000_ahd1080p25_regs),
+		.start = pr2000_ais_start4_regs,
+		.num_start = ARRAY_SIZE(pr2000_ais_start4_regs),
+		.stop = pr2000_ais_stop4_regs,
+		.num_stop = ARRAY_SIZE(pr2000_ais_stop4_regs),
+	}, {
+		.status = PR2000_ST_AHD_720P60, .name = "AHD 720p60",
+		.width = 1280, .height = 720,
+		.lanes = 2, .pixel_rate = 74250000,
+		.timings = V4L2_DV_BT_CEA_1280X720P60,
+		.regs = pr2000_ahd720p60_regs,
+		.num_regs = ARRAY_SIZE(pr2000_ahd720p60_regs),
+		.start = pr2000_ais_start5_regs,
+		.num_start = ARRAY_SIZE(pr2000_ais_start5_regs),
+		.stop = pr2000_ais_stop5_regs,
+		.num_stop = ARRAY_SIZE(pr2000_ais_stop5_regs),
+	}, {
+		.status = PR2000_ST_AHD_1080P30, .name = "AHD 1080p30",
+		.width = 1920, .height = 1080,
+		.lanes = 4, .pixel_rate = 148500000,
+		.timings = V4L2_DV_BT_CEA_1920X1080P30,
+		.regs = pr2000_ahd1080p30_regs,
+		.num_regs = ARRAY_SIZE(pr2000_ahd1080p30_regs),
+		.start = pr2000_ais_start6_regs,
+		.num_start = ARRAY_SIZE(pr2000_ais_start6_regs),
+		.stop = pr2000_ais_stop6_regs,
+		.num_stop = ARRAY_SIZE(pr2000_ais_stop6_regs),
+	}, {
+		.status = PR2000_ST_AHD_720P30, .name = "AHD 720p30",
+		.width = 1280, .height = 720,
+		.lanes = 2, .pixel_rate = 74250000,
+		.timings = V4L2_DV_BT_CEA_1280X720P30,
+		.regs = pr2000_ahd720p30_regs,
+		.num_regs = ARRAY_SIZE(pr2000_ahd720p30_regs),
+		.start = pr2000_ais_start7_regs,
+		.num_start = ARRAY_SIZE(pr2000_ais_start7_regs),
+		.stop = pr2000_ais_stop7_regs,
+50: * link_freq = pixel_rate * 16 / (2 * lanes) with the AIS pixel clock and
+51: * lane count of each mode (74.25 MHz on 2 lanes, 148.5 MHz on 4 lanes).
+225: * AHD_1080P_25HZ: kernel/pr2000/spec_registers.tsv steps 662-866,
+229:static const struct pr2000_reg pr2000_ahd1080p25_regs[] = {
+323: * AHD_1080P_30HZ: kernel/pr2000/spec_registers.tsv steps 1073-1277,
+327:static const struct pr2000_reg pr2000_ahd1080p30_regs[] = {
+627:	PR2000_ST_AHD_1080P25 = 4,
+629:	PR2000_ST_AHD_1080P30 = 6,
+640:	u8 lanes;
+658:		.lanes = 2, .pixel_rate = 74250000,
+669:		.lanes = 2, .pixel_rate = 74250000,
+680:		.lanes = 2, .pixel_rate = 74250000,
+689:		.status = PR2000_ST_AHD_1080P25, .name = "AHD 1080p25",
+690:		.width = 1920, .height = 1080,
+691:		.lanes = 4, .pixel_rate = 148500000,
+692:		.timings = V4L2_DV_BT_CEA_1920X1080P25,
+693:		.regs = pr2000_ahd1080p25_regs,
+694:		.num_regs = ARRAY_SIZE(pr2000_ahd1080p25_regs),
+702:		.lanes = 2, .pixel_rate = 74250000,
+711:		.status = PR2000_ST_AHD_1080P30, .name = "AHD 1080p30",
+712:		.width = 1920, .height = 1080,
+713:		.lanes = 4, .pixel_rate = 148500000,
+714:		.timings = V4L2_DV_BT_CEA_1920X1080P30,
+715:		.regs = pr2000_ahd1080p30_regs,
+716:		.num_regs = ARRAY_SIZE(pr2000_ahd1080p30_regs),
+724:		.lanes = 2, .pixel_rate = 74250000,
+735:		.lanes = 2, .pixel_rate = 74250000,
+770:	unsigned int num_lanes;
+788:static bool pr2000_mode_supported(struct pr2000 *pr,
+791:	return mode && mode->lanes <= pr->num_lanes;
+# exit: 0

@@ -1,0 +1,39 @@
+# id: V38
+# host: msi
+# command: curl -sS -m 60 "https://gitlab.freedesktop.org/api/v4/projects/mesa%2Fmesa/merge_requests/43117" | python3 -I -c "import json,sys; d=json.load(sys.stdin); [print(k, \"=\", d.get(k)) for k in (\"iid\",\"title\",\"state\",\"merged_at\",\"merge_commit_sha\",\"squash_commit_sha\",\"target_branch\",\"web_url\")]; print(\"desc_has_1.3:\", \"1.3\" in (d.get(\"description\") or \"\")); print((d.get(\"description\") or \"\")[:1500])"
+# date: 2026-12-24T19:35:22Z
+# ---
+iid = 43117
+title = turnip: VK_KHR_multiview and Vulkan 1.3 on a6xx_gen1_low and a702
+state = merged
+merged_at = 2026-09-23T07:57:49.612Z
+merge_commit_sha = None
+squash_commit_sha = None
+target_branch = main
+web_url = https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/43117
+desc_has_1.3: True
+a6xx_gen1_low devices lack hardware multiview support, which
+currently limits them to Vulkan 1.0.
+
+This MR implements software multiview for these devices by duplicating draws on the
+CPU and passing the current view index through VS driver params.
+
+The vertex shader writes the view index to gl_Layer, so each duplicated draw
+targets the correct layer. For indirect draws, the view index is stored in a
+driver param slot that is not overwritten by `CP_DRAW_INDIRECT_MULTI`.
+
+`multiviewGeometryShader` is still disabled and not implemented for simplicity.
+
+This allows exposing Vulkan 1.3 on these devices. `multiViewport` remains
+disabled, matching the prop driver, since it is an optional feature.
+
+This fully passes CTS for Vulkan 1.3 on a610: https://www.khronos.org/conformance/adopters/conformant-products/vulkan#submission_991
+
+The proprietary Qualcomm driver only supports Vulkan 1.1 on these devices, so this is the first time the following devices can achieve Vulkan 1.3:
+- Adreno 605
+- Adreno 608
+- Adreno 610
+- Adreno 612
+- Adreno 613
+- Adreno 702
+# exit: 0

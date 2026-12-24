@@ -1,0 +1,34 @@
+# E16
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ssh -o BatchMode=yes -o ConnectTimeout=10 macpro "cd ~/aosp/aaos-26q4/build/soong && git rev-parse --short=12 HEAD && sed -n 410,456p filesystem/bootimg.go | cat -n | sed \"s/^ *\([0-9]*\)/L\$((\1+409))/\" ; cd ../../bootable/libbootloader && git rev-parse --short=12 HEAD && sed -n 20,46p vts/VtsBootconfigTest.cpp"
+# date: 2026-12-24T19:51:42Z
+dd2b84ae9715
+757ee15b5c50
+#include "bpf/BpfUtils.h"
+
+class VtsBootconfigTest : public testing::Test {};
+
+TEST_F(VtsBootconfigTest, ProcCmdlineAndroidbootTest) {
+  // This is supported and required in Android S with kernel version
+  // 5.10+. Devices are allowed to launch with kernels < 5.10
+  // through Android T so the expectation from the Android framework, and the
+  // enforcement of this requirement, can only be on devices launched with
+  // Android U and beyond.
+  int first_api_level = android::base::GetIntProperty(
+        "ro.board.first_api_level",
+        android::base::GetIntProperty("ro.vendor.api_level", 1000000));
+  if (first_api_level < __ANDROID_API_U__) {
+    GTEST_SKIP() << "Bootconfig requirements do not apply";
+  }
+
+  std::string cmdline;
+  ASSERT_TRUE(android::base::ReadFileToString("/proc/cmdline", &cmdline));
+  EXPECT_TRUE(cmdline.size() > 0);
+  EXPECT_EQ(cmdline.find("androidboot"), cmdline.npos)
+    << "\"androidboot\" parameters are not allowed in the kernel cmdline for "
+    << "devices using kernel version 5.10 or greater with Android S and beyond. "
+    << "These parameters are to be placed in bootconfig."
+    << "\n/proc/cmdline contents:\n" << cmdline;
+}
+bash: line 1: \1+409: arithmetic syntax error: operand expected (error token is "\1+409")
+# exit: 0

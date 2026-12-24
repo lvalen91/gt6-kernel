@@ -1,0 +1,75 @@
+=== latonita/hiworld-custom-canbox
+main pushed 2026-12-23T21:03:56Z lic=none
+765cbe9d5465336dcffbbc7721ae1c480c17e930
+# JPF20L — replacement firmware for the Hiworld JPF2 canbox (Jeep WK)
+Replacement firmware for the **Hiworld JPF2 canbox** (Nations N32L406) in a **Jeep Grand Cherokee
+WK, 2005–2010**, on an Android head unit. It installs through the stock canbox updater and sends the
+head unit far more car data than the stock firmware does.
+| Protocol | Hiworld JPF2, protocol id 3009001 (unchanged) |
+| Alternative | A Raise Benz emulation build (`H1N4BNZ10L`) also exists. It is not actively used. |
+## What the box exports to the head unit
+Link: UART, 38400 baud, Hiworld frames `AA 55 LEN CMD payload CHK`. CAN sources are on the WK body
+| Steering-wheel key | key code | `3A0` b0:b1 | `0x72` |
+The current custom protocol, on the car since 2026-11-07 (`H1N4JPF20L-071126`). Layout v1
+| Odometer, compass sector + heading | 0.1 km, 2° | `014`, `1B4` | `0xB8` |
+Every field has its own "n/a" sentinel and every CAN source is aged in the box (3x its period).
+| Tyre corner order (LF, RF, RR, LR) | Taken from the module's reply; **not yet confirmed by a deflation test**. |
+| Steering-wheel keys | decoded from `3A0` | same (no data on this car, see above) |
+| Odometer | — | ✓ |
+| Stock protocol 3009001 | ✓ | ✓ still works; stock frames unchanged except `0x32` (gear and RPM now filled) |
+- The tyre poll sends one small diagnostic request on the car's body bus every 30 s. The stock `0x500` to `0x516` CAN mirror is switched off in this build, because `0x500` is the tyre module's reply id.
+- The amplifier frame `0x3D0` now uses the byte order the WK's factory amp expects (VOL, BASS, MID, TRE, BAL, FADE, `FF`), the same order the original radio sent. Stock sends the radio app's slider order, so stock BAL/FAD/BASS/MID/TRE land on the wrong amp controls. The radio app still sees its values in its own order.
+2. Copy it to the head unit's **sdcard root** (the updater takes the first `.iap` it finds in a storage root or in `CanBus/box/`, so leave only one `.iap` there).
+3. On the head unit open the canbus settings (debug menu), choose the canbox update (Hiworld) and run it. Keep the unit powered and do not touch it until it reports success. The box resets into its bootloader, takes the file, then restarts.
+**Back to stock:** run the same update with the stock `.iap` for `H1N4JPF20A-220524` (kept in the repo's `hiworld/` folder, not in this one).
+- WIP; used daily on one car: Jeep Grand Cherokee WH, 3.0 CRD, 2005.
+Building, firmware layout, protocol specs, reverse-engineering notes: [`docs/DEVELOPER.md`](docs/DEVELOPER.md).
+=== smartgauges/canbox
+main pushed 2025-08-04T19:25:06Z lic=none
+ceb88f6e82613116dfb2a5895bce407dc50fb3de
+Since the adapter supports several car models and protocols, the adapter must first be configured for a specific car. To configure, the adapter must be connected to the Rx and TX lines at 38400 speed using any terminal program (putty, hyperterminal, minicom ...)
+Changing the configuration of the adapter is possible in debug mode. Switching to debug mode occurs when you press the corresponding keys on the keyboard:
+- OOOOOOOOOOOOO switch to debug mode (must send at least 10 O characters in 1 second)
+- o switch to normal mode
+- b selection of the emulated protocol from the list Raise VW(PQ), Raise VW(MQB), Oudi BMW(Nbt Evo, HiWorld VW(MQB)
+![od-volvo-02 pcb](volvo_od2/hw/pcb.jpg)
+![od-volvo-02 circuit](volvo_od2/hw/sch.jpg)
+=== iglooom/OpenCANBox
+master pushed 2026-09-09T18:28:21Z lic=none
+db6d555c8c3a51bb7c6b9bd769979763d7d9416c
+Custom CAN gateway / helper module for a Ford vehicle, sitting on both the
+- **MCU:** STM32F105RBT6 (Cortex-M3, 128 KB flash / 64 KB RAM), dual bxCAN
+- **Vehicle state mirror** — decodes ignition, gear/shifter position, coolant
+  HS-CAN and MM-CAN broadcast frames (`inc/can.h` documents all the frame
+  `0x1E6` ACM audio, `0x3B3` body/ignition…).
+- **IPC print** (`src/ipc_print.c`) — periodically renders coolant temp, SoC,
+  standard cruise/limiter: intercepts SWM frames (`0x030`) and re-emits them
+- **ISO-TP transmit** with FlowControl handling for multi-frame messages.
+FreeRTOS (heap_4) on libopencm3. RX ISRs decode known broadcast frames
+inc/           headers, incl. all CAN frame bitfield layouts (can.h)
+libopencm3/    HAL (built via make TARGETS=stm32/f1)
+Each build produces `opencanbox.{elf,hex,bin,map}`. The Makefile wraps CMake
+  STM32 bootloader occupying the first 6 KB that allows reflashing over CAN via
+  the module.
+=== icarome/VwRaiseCanbox
+main pushed 2025-01-03T00:35:44Z lic=GPL-3.0
+71acc04df6d63bf36bb9e5150ebdbcd9ca6a19fb
+# 8227L Android Head unit canbox protocol
+A library to interface bewtween arduino and android head units based on MTK 8227L
+Because it is fun. But other than that if you forgot to order the CAN bus adapter, or you are looking for a DIY project I am here to help. You don't need to have a Volkswagen car for this library, as it is written for the headunit. You can interface any car as long as you implement whatever protocol it uses.  For example you may have a Ford car where you implement the CAN bus parsing, but you use this library telling the headunit that you have a Volksvagen.
+### The protocol
+When you select CAN Type **Volkswagen Raise** from the settings the headunit will use a **38400** baud serial port with a 8 databits 1 stop bit and no parity to communicate with the "CAN box". It uses a simple protocol to send commands.
+    0x2E 0x01 0x02 0x01 0x01 0xDB
+     │    │    │   └───┼───┘  └────── checksum (0xFF - sum of the previous bytes excluding the header, can overflow)
+A basic sketch with VwRaiseCanboxRemote is like this:
+    #include <VwRaiseCanbox.h>
+    VwRaiseCanboxRemote* remote;
+        remote = new VwRaiseCanboxRemote(SoftSerial);
+                remote->SendButtonCode(Source);
+                remote->SendButtonCode(NextTrack);
+                remote->SendButtonCode(PreviousTrack);
+                remote->SendButtonCode(VolumeUp);
+                remote->SendButtonCode(VolumeDown);
+                remote->SendButtonCode(Mute);
+                remote->SendButtonCode(TripComputer);
+- The Android head unit

@@ -1,0 +1,45 @@
+# A24
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: grep -n "qupv3_se4_2uart: qcom,qup_uart@0x4a90000" re/inputs/base_dtb0.dts; L=$(grep -n "qupv3_se4_2uart: qcom,qup_uart@0x4a90000" re/inputs/base_dtb0.dts | cut -d: -f1); sed -n "${L},$((L+20))p" re/inputs/base_dtb0.dts; grep -n -A8 "qupv3_se4_2uart_active\|qupv3_se4_2uart_pins\|qup_uart_tx_active\|qupv3_se4_2uart_tx" re/inputs/base_dtb0.dts | grep -E "pins|function" | head -8; cat -n source/captures/aucar_runtime/field_20261213_hwscan/hwscan/19_tty_serial.txt | head -40
+# date: 2026-12-24T19:54:33Z
+5514:		qupv3_se4_2uart: qcom,qup_uart@0x4a90000 {
+		qupv3_se4_2uart: qcom,qup_uart@0x4a90000 {
+			compatible = "qcom,msm-geni-console";
+			reg = <0x4a90000 0x4000>;
+			reg-names = "se_phys";
+			clock-names = "se-clk", "m-ahb", "s-ahb";
+			clocks = <0x16 0x8f 0x16 0xa1 0x16 0xa2>;
+			pinctrl-names = "default", "sleep";
+			pinctrl-0 = <0x9f>;
+			pinctrl-1 = <0xa0>;
+			interrupts = <0x00 0x14b 0x00>;
+			qcom,wrapper-core = <0x9e>;
+			status = "ok";
+			phandle = <0x24c>;
+		};
+
+		qupv3_se0_i2c: i2c@4a80000 {
+			compatible = "qcom,i2c-geni";
+			reg = <0x4a80000 0x4000>;
+			interrupts = <0x00 0x147 0x00>;
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+6665:			qupv3_se4_2uart_pins: qupv3_se4_2uart_pins {
+6672-						pins = "gpio16", "gpio17";
+6673-						function = "qup04";
+15430:		qupv3_se4_2uart_pins = "/soc/pinctrl@400000/qupv3_se4_2uart_pins";
+15431:		qupv3_se4_2uart_active = "/soc/pinctrl@400000/qupv3_se4_2uart_pins/qupv3_se4_2uart_active";
+15432:		qupv3_se4_2uart_sleep = "/soc/pinctrl@400000/qupv3_se4_2uart_pins/qupv3_se4_2uart_sleep";
+15433-		qupv3_se5_2uart_pins = "/soc/pinctrl@400000/qupv3_se5_2uart_pins";
+15434-		qupv3_se5_rx2 = "/soc/pinctrl@400000/qupv3_se5_2uart_pins/qupv3_se5_rx2";
+     1	# cmd: ls -l /dev/tty* | grep -vE "tty[0-9]+$"; for t in /sys/class/tty/tty*; do [ -e $t/device ] && echo "$t drv=$(basename $(readlink $t/device/driver) 2>/dev/null) dev=$(readlink -f $t/device)"; done
+     2	2026-01-22T01:37:04Z
+     3	crw-rw-rw-    1 0        0           5,   0 Jan  1  1970 /dev/tty
+     4	crw-rw----    1 1002     3002      238,   0 Jan 22 01:14 /dev/ttyHS0
+     5	crw-rw-rw-    1 1000     1000      238,   1 Jan 22 01:37 /dev/ttyHS1
+     6	crw-rw----    1 1002     1002      238,   2 Jan 22 01:36 /dev/ttyHS2
+     7	/sys/class/tty/ttyHS0 drv=msm_geni_serial dev=/sys/devices/platform/soc/4c90000.qcom,qup_uart
+     8	/sys/class/tty/ttyHS1 drv=msm_geni_serial dev=/sys/devices/platform/soc/4c80000.qcom,qup_uart
+     9	/sys/class/tty/ttyHS2 drv=msm_geni_serial dev=/sys/devices/platform/soc/4a80000.uart
+    10	# exit: 0
+# exit: 0

@@ -1,0 +1,37 @@
+# A15
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: grep -nE "dfps_data|qseecom|gpu_mem|gpu_region|reg = <0x00 0x5[0-9a-f]{7}" re/inputs/base_dtb0.dts | head -30; grep -rn "5c000000\|5d000000\|5e400000\|57117000" re/platform/08_remoteprocs/reserved_memory.tsv | cut -c1-300
+# date: 2026-12-24T19:53:27Z
+4441:		qcom_seecom: qseecom@46d00000 {
+4442:			compatible = "qcom,qseecom";
+4452:			qcom,appsbl-qseecom-support;
+4454:			qcom,msm-bus,name = "qseecom-noc";
+9148:			clock-names = "gcc_gpu_memnoc_gfx_clk", "gcc_gpu_snoc_dvm_gfx_clk", "gpu_cc_ahb_clk", "gpu_cc_hlos1_vote_gpu_smmu_clk";
+14939:			reg = <0x00 0x52e00000 0x00 0x500000>;
+14946:			reg = <0x00 0x53300000 0x00 0x200000>;
+14953:			reg = <0x00 0x53500000 0x00 0x1e00000>;
+14960:			reg = <0x00 0x55300000 0x00 0x1e00000>;
+14967:			reg = <0x00 0x57100000 0x00 0x10000>;
+14974:			reg = <0x00 0x57110000 0x00 0x5000>;
+14978:		pil_gpu_mem: gpu_region@57115000 {
+14981:			reg = <0x00 0x57115000 0x00 0x2000>;
+14988:			reg = <0x00 0x5f800000 0x00 0x1e00000>;
+14992:		qseecom_mem: qseecom_region@5e400000 {
+14995:			reg = <0x00 0x5e400000 0x00 0x1400000>;
+14999:		qseecom_ta_mem: qseecom_ta_region {
+15043:			reg = <0x00 0x5c000000 0x00 0xf00000>;
+15048:		dfps_data_memory: dfps_data_region@5cf00000 {
+15049:			reg = <0x00 0x5cf00000 0x00 0x100000>;
+15050:			label = "dfps_data_region";
+15055:			reg = <0x00 0x5c000000 0x00 0xf00000>;
+15282:		qcom_seecom = "/soc/qseecom@46d00000";
+16073:		pil_gpu_mem = "/reserved-memory/gpu_region@57115000";
+16075:		qseecom_mem = "/reserved-memory/qseecom_region@5e400000";
+16076:		qseecom_ta_mem = "/reserved-memory/qseecom_ta_region";
+16082:		dfps_data_memory = "/reserved-memory/dfps_data_region@5cf00000";
+re/platform/08_remoteprocs/reserved_memory.tsv:15:R.14	pil_gpu_mem: gpu_region@57115000	0x57115000	0x2000	0x57117000	removed-dma-pool, no-map	none (phandle 0x3cd unreferenced; zap loads to dynamic 0xf4600000)	line 51; a610_zap line 1105	gpu_mem same (329-332)	RAW + RUNTIME + DOC	re/inputs/base_dtb0.
+re/platform/08_remoteprocs/reserved_memory.tsv:16:R.15	cont_splash_memory / disp_rdump_memory	0x5c000000	0xf00000	0x5cf00000	no compatible, no no-map (label only); two nodes overlap	display	OVERLAP DETECTED warning (line 14)	cont_splash_mem no-map (334-337)	RAW + RUNTIME + DOC	re/inputs/base_dtb0.dt
+re/platform/08_remoteprocs/reserved_memory.tsv:17:R.16	dfps_data_memory: dfps_data_region@5cf00000	0x5cf00000	0x100000	0x5d000000	label only	display	-	dfps_data_mem (339-342)	RAW + RUNTIME + DOC	re/inputs/base_dtb0.dts:15048-15052; captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt (sha256 
+re/platform/08_remoteprocs/reserved_memory.tsv:18:R.17	qseecom_mem: qseecom_region@5e400000	0x5e400000	0x1400000	0x5f800000	shared-dma-pool, no-map	qseecom, ION heap 27	DMA pool 20 MiB (line 53)	qseecom_mem (349-352)	RAW + RUNTIME + DOC	re/inputs/base_dtb0.dts:14992-14997,4441-4445; captures/aucar_r
+re/platform/08_remoteprocs/reserved_memory.tsv:24:R.23	CALC: modem 0x4b000000+0x7e00000 = 0x52e00000 = venus base; venus end 0x53300000 = wlan_msa base; wlan_msa end 0x53500000 = cdsp base; cdsp end 0x55300000 = adsp base; adsp end 0x57100000 = ipa_fw base. The PIL regions make one continuous range 
+# exit: 0

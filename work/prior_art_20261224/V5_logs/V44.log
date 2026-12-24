@@ -1,0 +1,50 @@
+# id: V44
+# host: msi
+# command: cd ~/prior_art_v5/nerves && git ls-tree --name-only 638369aac9f0 | grep -i "licen\|copying"; echo "nerves licence grep exit=$?"; cd ../xpressreal && git cat-file -t 38a82d982c90; F=meta-xpressreal/recipes-kernel/linux/files-6.12/avengers-kmeta/bsp/drivers/media/i2c/pr2000.c; git show 38a82d982c90:${F} > /tmp/pr2000_v5.c; wc -l < /tmp/pr2000_v5.c; sha256sum /tmp/pr2000_v5.c; grep -n "SPDX\|MODULE_LICENSE\|compatible\|720\|1080\|480\|576\|BT656\|BT1120\|AHD\|ahd" /tmp/pr2000_v5.c | head -40; rm -f /tmp/pr2000_v5.c
+# date: 2026-12-24T19:36:40Z
+# ---
+nerves licence grep exit=1
+commit
+1960
+aaf2071b7127af8a62168abe405987eea215dfc7ff3aa7c6b358b2cc029337a7  /tmp/pr2000_v5.c
+1:// SPDX-License-Identifier: GPL-2.0-only
+49:#define FMT_SD_480I  0
+50:#define FMT_SD_576I  1
+51:#define FMT_HD_1080P25 2
+52:#define FMT_HD_1080P30 3
+53:#define FMT_HD_720P25  4
+54:#define FMT_HD_720P30  5
+55:#define FMT_HD_720P50  6
+56:#define FMT_HD_720P60  7
+63:#define MD_BT1120    0
+64:#define MD_BT656     1
+98:	/* Alternative data, compatible for the base-n state, esp. n > 2 */
+105:	"FMT_SD_480I", "FMT_SD_576I", "FMT_HD_1080P25", "FMT_HD_1080P30",
+106:	"FMT_HD_720P25", "FMT_HD_720P30", "FMT_HD_720P50", "FMT_HD_720P60",
+119:	"SD 480i", "SD 576i", "HD720p", "HD1080p",
+165:static const struct regval pr2k_720p25_setting[] = {
+385:}; /* End of pr2k_720p25_setting */
+387:static const struct regval pr2k_720p30_setting[] = {
+607:}; /* End of pr2k_720p30_setting */
+609:static const struct regval pr2k_1080p30_setting[] = {
+838:static const u8 p0_main_480i[] = {
+842:static const u8 p0_main_576i[] = {
+847:static const u8 p0_irq_ctrl_480i[] = {
+852:static const u8 p0_irqena_480i[] = {
+857:static const u8 p0_gpio_iob0_480i[] = {
+861:static const u8 p0_gpio_iob0_576i[] = {
+866:static const u8 p0_d0_480i[] = {
+871:static const u8 p0_e0_480i[] = {
+876:static const u8 p1_00_480i[] = {
+901:static const u8 p1_00_576i[] = {
+927:static const u8 p1_70_480i[] = {
+952:static const u8 p1_70_576i[] = {
+1210:static int pr2k_480i_init_cfg(struct v4l2_subdev *sd)
+1219:	pr2k_write_block(sd, P0_MAN_IFMT, ARRAY_SIZE(p0_main_480i), &p0_main_480i[0]);
+1225:	pr2k_write_block(sd, P0_IRQ_CTRL, ARRAY_SIZE(p0_irq_ctrl_480i), &p0_irq_ctrl_480i[0]);
+1226:	pr2k_write_block(sd, P0_IRQENA, ARRAY_SIZE(p0_irqena_480i), &p0_irqena_480i[0]);
+1227:	pr2k_write_block(sd, P0_GPIO_IOB0, ARRAY_SIZE(p0_gpio_iob0_480i), &p0_gpio_iob0_480i[0]);
+1228:	pr2k_write_block(sd, P0_D0, ARRAY_SIZE(p0_d0_480i), &p0_d0_480i[0]);
+1229:	pr2k_write_block(sd, P0_E0, ARRAY_SIZE(p0_e0_480i), &p0_e0_480i[0]);
+1236:	pr2k_write_block(sd, P1_00, ARRAY_SIZE(p1_00_480i), &p1_00_480i[0]);
+# exit: 0

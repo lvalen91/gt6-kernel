@@ -1,0 +1,25 @@
+# C30
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: grep -nE "sda7|sda8|recovery_b|recovery_a|7aa19d9e|ae2290a2" source/captures/aucar_runtime/field_20261223_edl_restore/transcript_unit_outputs.log | cut -c1-300 | head -30; echo; grep -nE "recovery|TWRP|v5|v4" source/captures/aucar_runtime/field_20261223_edl_restore/results.tsv | cut -c1-300 | head -30
+# date: 2026-12-24T19:55:59Z
+39:A shell 'sha256sum /tmp/v5.img; dd if=/tmp/v5.img of=/dev/block/sda7 bs=1048576 conv=fsync 2>&1 | tail -1; sync; head -c 50454528 /dev/block/sda7 | sha256sum; head -c 50499584 /dev/block/sdb1 >/dev/null 2>&1; readlink /dev/block/bootdevice/by-name/recovery_b'
+41:7aa19d9e71899420eaa6adc3d581293dd3c1baa03b8529ebd6c7f8a1ff34acb0  /tmp/v5.img
+43:7aa19d9e71899420eaa6adc3d581293dd3c1baa03b8529ebd6c7f8a1ff34acb0  -
+44:/dev/block/sda8
+47:$ A(){ $HOME/Library/Android/sdk/platform-tools/adb -s 1519398f "$@"; }; A shell 'readlink /dev/block/bootdevice/by-name/recovery_b; dd if=/tmp/v5.img of=/dev/block/sda8 bs=1048576 conv=fsync 2>&1 | tail -1; sync; echo -n "recovery_b "; head -c 50454528 /dev/block/sda8 | sha256sum; echo -n "recov
+48:/dev/block/sda8
+50:recovery_b 7aa19d9e71899420eaa6adc3d581293dd3c1baa03b8529ebd6c7f8a1ff34acb0  -
+51:recovery_a 7aa19d9e71899420eaa6adc3d581293dd3c1baa03b8529ebd6c7f8a1ff34acb0  -
+54:$ sed -i '' 's/or write TWRP v4 back/or write TWRP v5 back/' /Volumes/stuff/projects/GT6-Kernel/boot/net_thermal_recovery_a/test_procedure.tsv; F=$HOME/Library/Android/sdk/platform-tools/fastboot; $F devices; $F boot /Volumes/stuff/projects/GT6-Kernel/boot/net_thermal_recovery_a/gt6net_recovery_a
+
+5:E4	misc (LUN0 sector 8200) read before restore: BCB command = boot-recovery. This verifies the BCB part of the D51 cause. The writer of the BCB stays an INFERENCE.	misc_pre_restore.bin
+6:E5	recovery_a read before restore = gt6min_recovery_a.img (prefix sha256 9b9f6fab473174aa...)	read-back compare
+7:E6	Wrote twrp_gt6_fromsrc_twrp11_v4.img to recovery_a (LUN0 sector 1581576). Read-back prefix sha256 ae2290a2aaa71f1c57d43e8938253cdc772362bb6907f9cab8a7608e6f51f2e3 = image	read-back compare
+8:E7	recovery_b not written; read-back prefix sha256 checked after the restore	read-back compare
+9:E8	After the reset, TWRP (recovery_a) and Android both booted [VERIFIED-USER 2026-12-23]. adb does not show on the direct USB tap in TWRP or Android.	owner report
+12:E11	Compare with partbackup_20261210/MANIFEST.tsv (81 partitions): 71 same; 10 changed: recovery_a (TWRP v4 now), recovery_b (TWRP v4, prefix ae2290a2...), vbmeta_system_a, metadata, persist, privdata1, uefivarstore, modemst1, modemst2, devinfo. None missing, none new.	MANIFEST compare
+19:E18	TWRP v4 gives no USB adb: its gt6_net.rc writes ssusb mode host, and init.rc sets sys.usb.configfs 0 with no sys.usb.controller. TWRP v5 (source/software/twrp/out/twrp_gt6_fromsrc_twrp11_v5_usbdev.img, sha256 7aa19d9e71899420eaa6adc3d581293dd3c1baa03b8529ebd6c7f8a1ff34acb0, 50454528 B): only 
+20:E19	TWRP v5 written to recovery_a (sda7) from TWRP v5 adb with dd; read-back sha256 7aa19d9e... = image (transcript_unit_outputs.log block 2026-12-23T10:31:31Z). recovery_b (sda8) unchanged (TWRP v4, prefix ae2290a2...).	transcript_unit_outputs.log block 2026-12-23T10:31:31Z
+21:E20	Owner instruction: TWRP v5 written also to recovery_b (sda8) from TWRP v5 adb with dd. Read-back sha256 7aa19d9e... for recovery_a and recovery_b (transcript_unit_outputs.log block 2026-12-23T10:31:46Z; the EDL backup ended at 10:15:53Z, before this write, and holds TWRP v4). TWRP v4 stays in
+22:E21	Image 2 round 3 (gt6net_recovery_a.img sha256 f09d32f4...) by 'fastboot boot' (RAM) at 10:50:54Z: fastboot reported OKAY, but ABL stayed in fastboot (fastboot devices: 1519398f after 2 min; screen: stock boot logo, no kernel text) [RUNTIME + VERIFIED-USER]. Cause (owner statement 2026-12-23, 
+# exit: 0

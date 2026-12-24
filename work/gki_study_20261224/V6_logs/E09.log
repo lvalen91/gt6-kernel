@@ -1,0 +1,22 @@
+# E09
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: f=source/firmware/partbackup_20261210/abl_a.img; shasum -a 256 $f; strings -a $f | grep -c . ; python3 -I - "$f" <<EOF
+import sys,lzma,re
+d=open(sys.argv[1],"rb").read()
+for s in [b"TZ_HLOS_IMG_TAMPER_FUSE",b"TAMPER",b"init_boot",b"bootconfig",b"androidboot."]:
+    print(s, len(re.findall(re.escape(s),d)))
+EOF
+grep -n -i "tamper" work/gki_study_20261224/C_logs/C22_fuse_strings.log | head; grep -rn -i tamper work/work_abl/ll_strings.tsv | head -5
+# date: 2026-12-24T19:51:09Z
+db64328239e3b043f54417511dd16c9899f2b2ad7e1315b533fd9f1ae12a0fa4  source/firmware/partbackup_20261210/abl_a.img
+1691
+b'TZ_HLOS_IMG_TAMPER_FUSE' 0
+b'TAMPER' 0
+b'init_boot' 0
+b'bootconfig' 0
+b'androidboot.' 0
+10:KeyMasterSetRotAndBootState: SetFuse (TZ_HLOS_IMG_TAMPER_FUSE) fails!
+11:KeyMasterSetRotAndBootState: SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE) fails!
+work/work_abl/ll_strings.tsv:244:438a0	A	KeyMasterSetRotAndBootState: SetFuse (TZ_HLOS_IMG_TAMPER_FUSE) fails!\n
+work/work_abl/ll_strings.tsv:245:438e7	A	KeyMasterSetRotAndBootState: SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE) fails!\n
+# exit: 0

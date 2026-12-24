@@ -1,0 +1,24 @@
+# A13
+# cwd: /Volumes/stuff/projects/GT6-Kernel
+# cmd: ssh macpro "cd ~/gt6-gki-study/ack && git show HEAD:drivers/remoteproc/qcom_q6v5_pas.c | grep -nE -A12 \"^static const struct qcom_pas_data (adsp_resource_init|cdsp_resource_init|sc8180x_mpss_resource) \" | grep -E \"resource|proxy_pd|pd_names|\\\"cx\\\"|\\\"mx\\\"|\\\"lcx\\\"\""; grep -niE "cx|vdd_cx|proxy" re/platform/08_remoteprocs/subsystems.tsv re/platform/08_remoteprocs/upstream_618.tsv | cut -c1-300 | head -12
+# date: 2026-12-24T19:53:16Z
+823:static const struct qcom_pas_data adsp_resource_init = {
+833-static const struct qcom_pas_data sa8775p_adsp_resource = {
+954:static const struct qcom_pas_data cdsp_resource_init = {
+964-static const struct qcom_pas_data sa8775p_cdsp0_resource = {
+1194:static const struct qcom_pas_data sc8180x_mpss_resource = {
+1199-	.proxy_pd_names = (char*[]){
+1200-		"cx",
+re/platform/08_remoteprocs/subsystems.tsv:1:id	subsystem (stock node path)	pas-id	firmware name	memory region base/size	supplies/power domains	proxy clocks/votes	interrupts	smem states	sysmon/ssctl ids	other loader parameters	file:line	label (RAW/RUNTIME/DOC/CALC/INFERENCE/UNKNOWN)	command id
+re/platform/08_remoteprocs/subsystems.tsv:2:S.01	modem MSS/MPSS: /soc/qcom,mss@6080000 (label pil_modem, phandle 0x20c); compatible "qcom,pil-tz-generic"; reg <0x6080000 0x100>	0x04 (4)	"modem" (modem.mdt + modem.bNN)	memory-region <0x54> = pil_modem_mem modem_region@4b000000: base 0x4b000000 size 0
+re/platform/08_remoteprocs/subsystems.tsv:3:S.02	ADSP (LPASS Q6): /soc/qcom,lpass@ab00000; compatible "qcom,pil-tz-generic"; reg <0xab00000 0x100>	0x01 (1)	"adsp" (adsp.mdt + adsp.b00-b27)	memory-region <0x5b> = pil_adsp_mem pil_adsp_region@55300000: base 0x55300000 size 0x1e00000 (30 MiB), end 0x57
+re/platform/08_remoteprocs/subsystems.tsv:4:S.03	CDSP (Turing Q6): /soc/qcom,turing@b300000; compatible "qcom,pil-tz-generic"; reg <0xb300000 0x100000>	0x12 (18)	"cdsp" (cdsp.mdt + cdsp.b00-b06,b08,b10)	memory-region <0x5e> = pil_cdsp_mem cdsp_regions@53500000: base 0x53500000 size 0x1e00000 (30 MiB
+re/platform/08_remoteprocs/subsystems.tsv:5:S.04	Venus (video ARM9): /soc/qcom,venus@5ae0000; compatible "qcom,pil-tz-generic"; reg <0x5ae0000 0x4000>	0x09 (9)	"venus" (venus.mdt + venus.b00-b04)	memory-region <0x93> = pil_video_mem pil_video_region@52e00000: base 0x52e00000 size 0x500000 (5 MiB)	vd
+re/platform/08_remoteprocs/subsystems.tsv:8:S.07	WLAN (WCN3990-class core, firmware runs under modem MSA): no PIL node. /soc/qcom,icnss@C800000 (compatible "qcom,icnss")	none (no qcom,pas-id)	wlanmdsp.mbn in modem_a.img:image (loader UNKNOWN, see firmware_images.tsv)	qcom,wlan-msa-fixed-region <0x1f
+re/platform/08_remoteprocs/subsystems.tsv:12:S.11	Property names read by subsys-pil-tz / subsys_register in #54: "qcom,wdog", "qcom,err-fatal", "qcom,err-ready", "qcom,stop-ack", "qcom,shutdown-ack", "qcom,ramdump-disabled", "qcom,proxy-unvote" (pil_desc_init), "qcom,force-stop" (qcom,smem-states), 
+re/platform/08_remoteprocs/upstream_618.tsv:3:U.02	HAVE	arch/arm64/boot/dts/qcom/sm6125.dtsi	smem (hwlocks <&tcsr_mutex 3>), tcsr_mutex hwlock@340000, apcs_glb mailbox@f111000 (#mbox-cells 1), rpm remoteproc glink-edge, rpmcc (RPM_SMD_XO_CLK_SRC), rpmpd (SM6125_VDDCX / VDDMX only).	DOC	ACK 6.18 git 
+re/platform/08_remoteprocs/upstream_618.tsv:6:U.05	HAVE	drivers/remoteproc/qcom_q6v5_pas.c	Closest MPSS: "qcom,sm6115-mpss-pas" -> sc8180x_mpss_resource: modem.mdt, pas_id 4, crash_reason_smem 421, proxy_pd_names {"cx"}, load_state "modem", ssr_name "mpss", sysmon_name "modem", ssctl_id 0x12, auto_b
+re/platform/08_remoteprocs/upstream_618.tsv:7:U.06	HAVE	drivers/remoteproc/qcom_q6v5_pas.c	Closest CDSP: "qcom,sm6115-cdsp-pas" -> cdsp_resource_init: cdsp.mdt, pas_id 18, crash 601, ssr "cdsp", sysmon "cdsp", ssctl 0x17, auto_boot true, no proxy_pd_names. The ids are equal to stock (0x12, 0x259, 0x
+re/platform/08_remoteprocs/upstream_618.tsv:8:U.07	HAVE	drivers/remoteproc/qcom_q6v5_pas.c	Closest ADSP: "qcom,sm6115-adsp-pas" -> adsp_resource_init: adsp.mdt, pas_id 1, crash 423, ssr "lpass", sysmon "adsp", ssctl 0x14, no proxy_pd_names. The ids are equal to stock. Difference: the sm6115 binding 
+re/platform/08_remoteprocs/upstream_618.tsv:9:U.08	HAVE	drivers/remoteproc/qcom_q6v5_pas.c	Candidate data with a single "cx" proxy domain that does not need QMP: msm8996_adsp_resource (adsp.mdt, pas 1, crash 423, ssctl 0x14, proxy {"cx"}); sm8150_cdsp_resource (cdsp.mdt, pas 18, crash 601, ssctl 0x1
+# exit: 0
