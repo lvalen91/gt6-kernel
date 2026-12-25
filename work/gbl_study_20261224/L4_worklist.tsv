@@ -1,0 +1,31 @@
+step	path	action	precondition	needs owner instruction
+G00	GBL + thin ABL (recommended)	Owner decision: change the D54 decision from "full custom ABL" to "GBL from source + thin ABL", or keep D54. Record it in DECISIONS.md.	This study and an independent verification (AGENTS.md section 2)	YES (decision and DECISIONS.md edit)
+G01	GBL + thin ABL	Keep local copies (D68): the uefi-gbl-mainline checkout (pinned manifest L_out/uefi-gbl-mainline_pinned_manifest.xml, about 39 GB), edk2 EmbeddedPkg GblEfi*.h (edk2 d5c4cfbfe183), CLO d109c3f. Record origin URL, commit and sha256 for each.	Disk space on the build host	YES (storage location of the 39 GB copy)
+G02	GBL + thin ABL	Pin the GBL branch for the project: gbl-android17 (45b258bcfa59, licenses frozen 2026-12-18) for the Android 17 target, gbl-mainline for development. Build with BUILD_NUMBER set (no account name in binaries).	G01	YES (branch choice)
+G03	GBL + thin ABL	Create the thin ABL source tree: edk2 application on CLO d109c3f (QcomModulePkg build already PASS in the VM, custom_abl_study.tsv B07), UI name LinuxLoader, GUIDs and structs from edk2 EmbeddedPkg GblEfi*.h (BSD-2-Clause-Patent). Alternative: Rust on the GBL QEMU launcher pattern (tests/qemu/gbl_launcher).	G00	YES (language and base choice)
+G04	GBL + thin ABL	Thin ABL stage 1: slot read and retry decrement with fallback to _a (Qualcomm GPT attribute format, reuse PartitionTableUpdate.c), GblBootControlProtocol, gbl_fw_api_level variable, EFI_DT_FIXUP_PROTOCOL with /memory from RamPartition, load \EFI\BOOT\BOOTAA64.EFI from android_esp_<slot> through the XBL Fat driver, StartImage.	G03	NO (code only, no radio action)
+G05	GBL + thin ABL	QEMU test of the thin ABL logic: run the stage 1 code (or its Rust twin) on QEMU AAVMF with fake Qualcomm protocols and the GBL dev EFI, as in the GBL Bazel QEMU tests (L21).	G04	NO
+G06	GBL + thin ABL	Thin ABL stage 2: GblFastbootTransportProtocol over XBL UsbDevice/Usbfn (reuse FastbootMain.c + UsbDescriptors.c), GetOneShotBootMode from keys and PON reason, GblFastbootProtocol serial number.	G04	NO
+G07	GBL + thin ABL	Thin ABL stage 3: GblOsConfigurationProtocol (qcom,msm-id/board-id selection of DTB and DTBO, FixupBootConfig with serialno and vendor items, FixupKernelCommandLine), full DtFixup (DDR, splash_region, partial goods, fstab), GblAvbProtocol (always unlocked, AOSP test key, rollback read 0 and no store, RoT to keymaster without any fuse call), Fibocom/ZXW behaviour.	G06	NO
+G08	GBL + thin ABL	Package: ABL FV with LZMA, MBN v6 via qtestsign + copy_oem_metadata.py (sw_id 0x1c); run work/d66_check/scan_fuse_paths.py on the thin ABL ELF, the FV payload and the GBL EFI; all must give 0 findings.	G04 (stage 1 is enough for the first unit test)	NO
+G09	GBL + thin ABL	Build android_esp images: FAT (vfat:16, 16 MiB as Cuttlefish), \EFI\BOOT\BOOTAA64.EFI = GBL dev EFI signed with the AOSP AVB test key.	G02	NO
+G10	GBL + thin ABL	GPT plan with init_boot_a/_b, vendor_boot_a/_b and android_esp_a/_b (D54 step 5 extended); rawprogram/patch XML from edl_backup_20261223; the work/d66_check/edl wrapper refuses rawprogram, so the owner runs a separate procedure.	D60 limits; EDL restore rehearsal (T01)	YES
+G11	GBL + thin ABL	Unit test plan T00-T12 (L4 rows T00-T12).	G08, G09, G10	YES (each T step)
+G12	GBL + thin ABL	After T12 passes on slot _b: replace slot _a (stock ABL) as in the D54 order; switch GBL to the prod flavor with GblAvbProtocol.	T12	YES
+T00	GBL + thin ABL (unit test)	Read-only check of the secure state on the bench (fastboot getvar secure / unlocked, existing EDL captures), as D66 order requires. No write.	Owner connects the radio	YES
+T01	GBL + thin ABL (unit test)	EDL restore rehearsal: write the stock ABL to abl_b and read it back (D54 order step 1).	T00	YES
+T02	GBL + thin ABL (unit test)	Re-signed stock ABL on abl_b, set_active b: shows if XBL accepts the qtestsign format (D54 order step 2). Same step for both paths.	T01	YES
+T03	GBL + thin ABL (unit test)	Write the new GPT (G10) by the owner procedure; verify that slot _a still boots stock Android and TWRP on recovery_b still works.	T02, G10	YES
+T04	GBL + thin ABL (unit test)	Write android_esp_b (G09). No change to boot.	T03	YES
+T05	GBL + thin ABL (unit test)	Write thin ABL stage 1 to abl_b and activate slot _b. Expected: GBL starts; without boot images it stops or resets; the thin ABL fallback returns to slot _a after the retries. CAUTION: a crash before the retry decrement gives a boot loop on abl_b; restore by EDL.	T04, G08	YES
+T06	GBL + thin ABL (unit test)	Thin ABL stage 2 on abl_b: GBL fastboot over USB; host runs fastboot getvar all and fastboot oem gbl-integration-test-required (dev GBL).	T05, G06	YES
+T07	GBL + thin ABL (unit test)	fastboot boot of a 6.18 test image (header v4 boot + vendor_boot with the GT6 DTB + init_boot) through GBL, no flash.	T06	YES
+T08	GBL + thin ABL (unit test)	Flash boot_b, vendor_boot_b, init_boot_b, dtbo_b, vbmeta_b with AOSP test keys; normal boot of the 6.18 image from slot _b.	T07	YES
+T09	GBL + thin ABL (unit test)	Check /proc/bootconfig (androidboot.* only there), /proc/cmdline without androidboot.*, memory size, DT model, slot suffix.	T08	YES
+T10	GBL + thin ABL (unit test)	Recovery and fastbootd: BCB boot-recovery and boot-fastboot through GBL; reboot bootloader through the PON reason.	T08, G07	YES
+T11	GBL + thin ABL (unit test)	A/B: set_active, retry count, fallback after a bad boot image on slot _b.	T08	YES
+T12	GBL + thin ABL (unit test)	First AAOS boot on slot _b with keymaster RoT from GblAvbProtocol (keymaster/KeyMint effect checked in logcat).	T09-T11, G07	YES
+C00	full custom ABL (D54 decision, fallback)	Keep the D54 decision as recorded; this path stays valid if G00 is not changed.	-	YES (decision)
+C01	full custom ABL	Port the 7 uefi.lnx.6.0.r51-rel commits onto d109c3f (26 conflict hunks), move androidboot.* to bootconfig (UpdateCmdLine), fix the overlay route (D23/E21), enlarge the FV.	C00	NO
+C02	full custom ABL	Re-implement Fibocom/ZXW behaviour; remove every fuse call from KeymasterClient.c and avb_util.c paths (D66); build check 0 findings.	C01	NO
+C03	full custom ABL	Unit steps: T00, T01, T02, T03 (GPT without android_esp), then the custom ABL on abl_b (D54 order steps 3-6).	C02	YES (each step)

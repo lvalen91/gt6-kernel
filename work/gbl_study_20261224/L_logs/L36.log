@@ -1,0 +1,90 @@
+# id: L36
+# host: local
+# utc: 2026-12-24T23:31:24Z
+# command: G=/private/tmp/claude-501/s/379569653391/scratchpad/gblsrc/libbootloader/gbl; cd $G && echo "== QEMU launcher and test protocol implementations (prior art for a Rust thin ABL)"; wc -l tests/qemu/gbl_launcher/src/*.rs tests/qemu/gbl_efi_boot_control/src/lib.rs tests/qemu/gbl_efi_boot_memory/src/lib.rs tests/qemu/gbl_efi_fastboot_protocol/src/lib.rs tests/qemu/gbl_efi_avf/src/lib.rs libefi_virtio_vsock/src/*.rs; echo "== GBL code size (Rust, non-test files) per library"; for d in libgbl efi libefi libavb libabr libbootimg libbootparams libdttable libfdt libfastboot libmisc libstorage liblp libboot libefi_types; do n=$(find $d -name '*.rs' ! -name '*test*' 2>/dev/null | xargs cat 2>/dev/null | wc -l); echo "$d $n"; done; echo "== BCB modes that enter recovery"; sed -n 80,100p libmisc/src/lib.rs; echo "== fastboot commands implemented by GBL (string literals)"; grep -rhoE '"(boot|flash|erase|getvar|set_active|reboot[-a-z]*|continue|download|upload|flashing [a-z_]+|oem [a-z-]+|fetch|snapshot-update[ a-z]*|get_staged|stage)"' libfastboot/src libgbl/src/fastboot | sort | uniq -c | sort -rn | head -40
+# ----
+== QEMU launcher and test protocol implementations (prior art for a Rust thin ABL)
+     206 tests/qemu/gbl_launcher/src/aarch64.rs
+     154 tests/qemu/gbl_launcher/src/main.rs
+      94 tests/qemu/gbl_efi_boot_control/src/lib.rs
+     111 tests/qemu/gbl_efi_boot_memory/src/lib.rs
+     108 tests/qemu/gbl_efi_fastboot_protocol/src/lib.rs
+     148 tests/qemu/gbl_efi_avf/src/lib.rs
+     220 libefi_virtio_vsock/src/fastboot_transport.rs
+     529 libefi_virtio_vsock/src/lib.rs
+    1570 total
+== GBL code size (Rust, non-test files) per library
+libgbl    33581
+efi     8477
+libefi    17299
+libavb      146
+libabr     1603
+libbootimg      429
+libbootparams     1317
+libdttable      383
+libfdt     1574
+libfastboot     3109
+libmisc      878
+libstorage     4592
+liblp     2195
+libboot     1282
+libefi_types     3967
+== BCB modes that enter recovery
+    }
+}
+
+impl AndroidBootMode {
+    /// Whether the boot mode should be handled in recovery.
+    pub const fn should_enter_recovery(&self) -> bool {
+        match self {
+            AndroidBootMode::Recovery | AndroidBootMode::Fastboot | AndroidBootMode::Rescue => true,
+            AndroidBootMode::Normal | AndroidBootMode::BootloaderBootOnce => false,
+        }
+    }
+}
+
+/// BCB command field size in bytes.
+const COMMAND_FIELD_SIZE: usize = 32;
+
+/// Android bootloader message structure that usually placed in the first block of misc partition
+///
+/// Reference code:
+/// https://cs.android.com/android/platform/superproject/main/+/95ec3cc1d879b92dd9db3bb4c4345c5fc812cdaa:bootable/recovery/bootloader_message/include/bootloader_message/bootloader_message.h;l=67
+#[repr(C, packed)]
+== fastboot commands implemented by GBL (string literals)
+ 134 "continue"
+  32 "boot"
+  18 "oem gbl-sync-tasks"
+  15 "oem gbl-enable-async-task"
+  12 "upload"
+  10 "snapshot-update"
+   9 "reboot-recovery"
+   9 "reboot-bootloader"
+   9 "flashing unlock"
+   8 "reboot-fastboot"
+   7 "reboot"
+   7 "flashing unlock_critical"
+   6 "flashing lock"
+   6 "fetch"
+   5 "download"
+   4 "set_active"
+   4 "oem oem-command"
+   3 "oem mutate-download"
+   3 "getvar"
+   3 "flashing lock_critical"
+   3 "flash"
+   3 "erase"
+   2 "oem test-oem"
+   2 "oem gbl-partition-info"
+   1 "reboot-return"
+   1 "oem gbl-unset-download-crc"
+   1 "oem gbl-sync-gpt"
+   1 "oem gbl-stage"
+   1 "oem gbl-set-download-crc"
+   1 "oem gbl-pause-fastboot-after-load"
+   1 "oem gbl-add-staged-data"
+   1 "oem gbl-add-cmdline"
+   1 "oem gbl-add-bootconfig"
+   1 "oem add-staged-bootloader-file"
+   1 "flashing get_unlock_ability"
+# exit: 0

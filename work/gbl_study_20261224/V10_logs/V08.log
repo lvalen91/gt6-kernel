@@ -1,0 +1,182 @@
+libbootloader 286cbbbd61ac57ed584eaf666c2638b8299d4456
+== libgbl/src/partition.rs 295-315
+   295	    /// * Returns `Ok(Some(sync_res))` if partition type is GPT and disk access is successful, where
+   296	    ///   `sync_res` contains the GPT verification and restoration result.
+   297	    /// * Returns `Ok(None)` if partition type is not GPT.
+   298	    /// * Returns `Err` in other cases.
+   299	    //
+   300	    // `partitions` is intentionally borrowed across the `.await` to act as a lock while the GPT
+   301	    // is being modified. See the comment on `partitions`.
+   302	    #[allow(clippy::await_holding_refcell_ref)]
+   303	    pub async fn sync_gpt(&self) -> Result<Option<GptSyncResult>, Error> {
+   304	        match self.partitions.try_borrow_mut().map_err(|_| Error::NotReady)?.deref_mut() {
+   305	            PartitionTable::Raw(_, _) => Ok(None),
+   306	            PartitionTable::Gpt(gpt) => {
+   307	                // Don't repair GPT silently.
+   308	                // TODO(b/578053160): Provides a mechanism for platform to configure whether GPT
+   309	                // should be repaired.
+   310	                Ok(Some(self.disk.sync_gpt(gpt, false).await?))
+   311	            }
+   312	        }
+   313	    }
+   314	
+   315	    /// Updates GPT to the block device and sync primary and secondary GPT.
+== libstorage/src/gpt.rs sync_gpt signature
+== gpt.rs 1020-1050
+  1020	        let gpt_entries = Ref::<_, [GptEntry]>::new_slice(&mut entries[..])
+  1021	            .ok_or(Error::GptError(GptError::EntriesTruncated))?
+  1022	            .into_mut_slice();
+  1023	        if let Some(v) = gpt_entries.iter_mut().rev().find(|e| !e.is_null()) {
+  1024	            v.last = header.last;
+  1025	        }
+  1026	        header.update_entries_crc(entries);
+  1027	        // Re-verifies everything.
+  1028	        check_header(disk.io(), header, true)?;
+  1029	        check_entries(header, entries)?;
+  1030	    }
+  1031	
+  1032	    disk.write(0, mbr_primary).await?;
+  1033	    disk.sync_gpt(gpt, true).await?.res()
+  1034	}
+  1035	
+  1036	/// Erases GPT if there is one on the device.
+  1037	pub(crate) async fn erase_gpt(
+  1038	    disk: &Disk<impl BlockIo, impl BufferPool>,
+  1039	    gpt: &mut Gpt<impl DerefMut<Target = [u8]>>,
+  1040	) -> Result<()> {
+  1041	    match disk.sync_gpt(gpt, false).await?.res() {
+  1042	        Err(_) => Ok(()), // No valid GPT. Nothing to erase.
+  1043	        _ => {
+  1044	            let blk_sz = disk.block_info().block_size;
+  1045	            let mut load = LoadBufferRef::from(&mut gpt.buffer[..]);
+  1046	            let entries_size = gpt_entries_size(load.primary_header.entries_count);
+  1047	            let scratch = load.primary_entries.as_bytes_mut();
+  1048	            // Invalidate GPT first.
+  1049	            load.block_size.0 = None;
+  1050	            // Erases primary header/entries.
+== gpt.rs 1270-1285
+  1268	        let (mut header, mut entries) = LoadBufferRef::from(&mut self.gpt.buffer[..]).secondary();
+  1269	        let entries = &mut entries[..header.entries_count.cast()];
+  1270	        header.update_entries_crc(entries.as_bytes());
+  1271	        // Check validity. Should not fail if implementation is correct.
+  1272	        check_header(self.disk.io(), &header, false)?;
+  1273	        check_entries(&header, entries.as_bytes())?;
+  1274	        let blk_sz = self.disk.block_info().block_size;
+  1275	        // Writes to secondary header/ entries
+  1276	        self.disk.write(header.current * blk_sz, header.as_bytes_mut()).await?;
+  1277	        self.disk.write(header.entries * blk_sz, entries.as_bytes_mut()).await?;
+  1278	        // Clears primary header magic
+  1279	        self.disk.write(blk_sz, &mut 0u64.to_be_bytes()).await?;
+  1280	        // Re-syncs GPT
+  1281	        self.disk.sync_gpt(&mut self.gpt, true).await?.res()
+  1282	    }
+  1283	}
+  1284	
+  1285	/// Helper for calculcating the Crc32.
+== efi_blocks.rs 194
+   194	            match block_on(disk.as_sync()?.sync_gpt()) {
+   195	                Ok(Some(v)) => efi_println!(efi_entry, "Block #{idx} GPT sync result: {v}"),
+   196	                Err(e) => efi_println!(efi_entry, "Block #{idx} error while syncing GPT: {e}"),
+   197	                _ => {}
+   198	            };
+== fastboot sync_gpts
+  1370	        responder: &mut impl InfoSender,
+  1371	    ) -> CommandResult<()> {
+  1372	        self.sync_tasks(gbl_ops, responder, "Sync").await;
+  1373	        Ok(())
+  1374	    }
+  1375	
+  1376	    /// Re-reads GPT partition tables across all GPT block devices.
+  1377	    async fn sync_gpts(&mut self, gbl_ops: &mut impl GblOps<'a>) {
+  1378	        for (idx, disk) in self.disks.iter().enumerate().filter(|(_, d)| d.is_gpt()) {
+  1379	            // GPT operations are not scheduled as background tasks. No need to wait.
+  1380	            let had_valid_gpt = disk.has_valid_gpt();
+  1381	            match disk.sync_gpt().await {
+  1382	                Ok(Some(GptSyncResult::BothValid)) | Ok(None) => {}
+  1383	                Ok(Some(GptSyncResult::NoValidGpt { .. })) if !had_valid_gpt => {}
+  1384	                Ok(Some(res)) => gbl_println!(gbl_ops, "Block #{idx} GPT sync result: {res}"),
+  1385	                Err(e) => gbl_println!(gbl_ops, "Block #{idx} error while syncing GPT: {e}"),
+  1386	            }
+  1387	        }
+  1388	    }
+  1389	
+  1390	    /// Sets the boot mode for the next reboot.
+  1391	    ///
+  1392	    /// On Android, updating the `misc` BCB is best-effort so that `fastboot reboot-*` commands do
+  1393	    /// not hard-fail when `misc` is missing or not yet provisioned (e.g. during early factory
+  1394	    /// bringup): on failure, a warning is logged and sent to the host as `INFO`.
+  1395	    ///
+  2398	                let blk_idx: usize = FromHexStr::try_from_hex_str(blk_arg)?;
+  2399	                let blk = self.state.disks.get(blk_idx).ok_or("Invalid block index")?;
+  2400	                if !blk.is_gpt() {
+  2401	                    return Err("Block device is not for GPT".into());
+  2402	                }
+  2403	                self.state.sync_tasks(self.gbl_ops, &mut responder, "GPT sync").await;
+  2404	                while matches!(blk.num_partitions(), Err(Error::NotReady)) {
+  2405	                    yield_now().await;
+  2406	                }
+  2407	                if let Some(res) = blk.sync_gpt().await? {
+  2408	                    res.res()?;
+  2409	                    if !matches!(res, GptSyncResult::BothValid) {
+  2410	                        gbl_println!(self.gbl_ops, "Block #{blk_idx} GPT sync result: {res}");
+  2411	                    }
+  2412	                }
+== ops.rs 1395-1403
+  1390	    #[derive(Default)]
+  1391	    pub(crate) struct FakeGblOpsStorage(pub Vec<TestGblDisk>);
+  1392	
+  1393	    impl FakeGblOpsStorage {
+  1394	        /// Adds a GPT disk.
+  1395	        pub(crate) fn add_gpt_device(&mut self, data: impl AsRef<[u8]>) {
+  1396	            // For test GPT images, all block sizes are 512.
+  1397	            self.0.push(TestGblDisk::new_gpt(
+  1398	                Disk::new_ram_alloc(512, 512, data.as_ref().to_vec()).unwrap(),
+  1399	                new_gpt_max(),
+  1400	            ));
+  1401	            let _ = block_on(self.0.last().unwrap().sync_gpt());
+  1402	        }
+  1403	
+   655	    {
+   656	        /// Gets the block io object `B` from the disk.
+   657	        pub(crate) fn get_blk_io(&mut self) -> &mut B {
+   658	            self.disk.io_mut()
+   659	        }
+   660	
+   661	        /// Creates an instance of GptBuilder.
+   662	        pub(crate) fn gpt_builder(
+   663	            &self,
+   664	        ) -> Result<GptBuilder<&Disk<B, P>, RefMut<'_, Gpt<T>>>, Error> {
+   665	            let mut parts = self.partitions.try_borrow_mut().map_err(|_| Error::NotReady)?;
+   666	            match parts.deref_mut() {
+   667	                PartitionTable::Raw(_, _) => Err(Error::Unsupported),
+   668	                PartitionTable::Gpt(_) => {
+   669	                    let gpt = RefMut::map(parts, |v| match v {
+   670	                        PartitionTable::Gpt(v) => v,
+   671	                        _ => unreachable!(),
+   672	                    });
+   673	                    Ok(GptBuilder::new(&self.disk, gpt)?.0)
+   674	                }
+   675	            }
+   676	        }
+   677	    }
+   678	
+   679	    /// Absolute start/end offset and size of "boot_a/b" partitions in
+   680	    /// "../../libstorage/test/gpt_test_1.bin"
+  2105	    }
+  2106	
+  2107	    async fn get_var_all(&mut self, mut resp: impl VarInfoSender) -> CommandResult<()> {
+  2108	        self.state.get_var_all_internal(self.gbl_ops, &mut resp).await
+  2109	    }
+  2110	
+  2111	    async fn flash(&mut self, part: &str, mut responder: impl InfoSender) -> CommandResult<()> {
+  2112	        self.state.check_unlocked(self.gbl_ops)?;
+  2113	        let disks = self.state.disks;
+  2114	
+  2115	        // Checks if we are flashing new GPT partition table.
+  2116	        if let Some((blk_idx, resize)) = self.state.parse_flash_gpt_args(self.gbl_ops, part)? {
+  2117	            self.state.wait_partition_io(blk_idx, None).await?;
+  2118	            let (mut gpt, size) = self.state.take_download().ok_or("No GPT downloaded")?;
+  2119	            responder.send_info("Updating GPT...").await?;
+  2120	            return match disks[blk_idx].update_gpt(&mut gpt[..size], resize).await {
+  2121	                Err(Error::NotReady) => panic!("Should not be busy"),
+  2122	                Err(Error::Unsupported) => Err("Block device is not for GPT".into()),

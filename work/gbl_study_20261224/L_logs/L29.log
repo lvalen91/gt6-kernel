@@ -1,0 +1,25 @@
+# id: L29
+# host: local
+# utc: 2026-12-24T23:28:49Z
+# command: cd /Volumes/stuff/projects/GT6-Kernel && shasum -a 256 work/d66_check/scan_fuse_paths.py && ls work/gbl_study_20261224/L_out && python3 -I work/d66_check/scan_fuse_paths.py work/gbl_study_20261224/L_out/gbl_aarch64_dev.efi work/gbl_study_20261224/L_out/gbl_aarch64_prod.efi work/gbl_study_20261224/L_out/gbl_aarch64_dev_avbtestkey4096.efi work/gbl_study_20261224/L_out/gbl_aarch64_prod_avbtestkey4096.efi work/gbl_study_20261224/L_out/gbl_launcher_aarch64_qemu_test.efi; echo "scan_rc=$?"; echo "== negative control: stock LinuxLoader PE (expected finding)"; python3 -I work/d66_check/scan_fuse_paths.py work/work_abl/x/LinuxLoader_pe0.efi | tail -5; echo "control_rc=$?"
+# ----
+ea06c6f9464faa40d3408d99972c6c10f72a0511b14f1154d32ae400c3872942  work/d66_check/scan_fuse_paths.py
+gbl_aarch64_dev_avbtestkey4096.efi
+gbl_aarch64_dev.efi
+gbl_aarch64_prod_avbtestkey4096.efi
+gbl_aarch64_prod.efi
+gbl_launcher_aarch64_qemu_test.efi
+LICENSE_aarch64_prod
+uefi-gbl-mainline_pinned_manifest.xml
+# scanned 5 files, 0 findings
+file	check	offset	match	context
+scan_rc=0
+== negative control: stock LinuxLoader PE (expected finding)
+# scanned 1 files, 5 findings
+work/work_abl/x/LinuxLoader_pe0.efi	string	0x438a0	SetFuse	KeyMasterSetRotAndBootState: SetFuse (TZ_HLOS_IMG_TAMPER_FUSE) fails!
+work/work_abl/x/LinuxLoader_pe0.efi	string	0x438e7	SetFuse	KeyMasterSetRotAndBootState: SetFuse (TZ_HLOS_TAMPER_NOTIFY_FUSE) fails!
+work/work_abl/x/LinuxLoader_pe0.efi	string	0x4508a	SetFuse	LocateProtocol failed for SetFuse!
+work/work_abl/x/LinuxLoader_pe0.efi	string	0x450ae	SetFuse	ScmSipSysCall failed for SetFuse!
+work/work_abl/x/LinuxLoader_pe0.efi	string	0x4526f	TZ_UPDATE_ROLLBACK_VERSION_ID	TZ_UPDATE_ROLLBACK_VERSION_ID failed, Status = (0x%x)
+control_rc=0
+# exit: 0

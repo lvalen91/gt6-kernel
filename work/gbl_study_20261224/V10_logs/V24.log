@@ -1,0 +1,33 @@
+6645aaefcc104f27a7a661e0dbb250d2701f368dc25b0b2d3f76f9f1e7da0908  espp/EFI/BOOT/bootaa64.efi
+[0.8171] Required protocol not found: EfiRngProtocol
+Fatal error! panicked at external/gbl+/efi/app/main.rs:79:20:
+SECURITY ERROR: Failed to generate stack canary: NotFound
+Resetting...
+[1.6151] Required protocol not found: EfiRngProtocol
+Fatal error! panicked at external/gbl+/efi/app/main.rs:79:20:
+SECURITY ERROR: Failed to generate stack canary: NotFound
+Resetting...
+qemu_rc=124
+== partition.rs 540-560
+   540	        (*self).write(off, data).await
+   541	    }
+   542	}
+   543	
+   544	/// Checks that a partition is unique.
+   545	///
+   546	/// Returns a pair `(<block device index>, `Partition`)` if the partition exists and is unique.
+   547	pub fn check_part_unique(
+   548	    devs: &'_ [GblDisk<Disk<impl BlockIo, impl BufferPool>, Gpt<impl DerefMut<Target = [u8]>>>],
+   549	    part: &str,
+   550	) -> Result<(usize, Partition), Error> {
+   551	    let mut filtered = devs
+   552	        .iter()
+   553	        .enumerate()
+   554	        .filter_map(|(i, v)| v.find_partition(Some(part)).ok().map(|v| (i, v)));
+   555	    match (filtered.next(), filtered.next()) {
+   556	        (Some(v), None) => Ok(v),
+   557	        (Some(_), Some(_)) => Err(Error::NotUnique),
+   558	        _ => Err(Error::PartitionNotFound),
+   559	    }
+   560	}
+== L21 test PASS lines (study log on host: not present; see local L21.log)

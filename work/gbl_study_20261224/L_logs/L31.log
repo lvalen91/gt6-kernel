@@ -1,0 +1,98 @@
+# id: L31
+# host: local
+# utc: 2026-12-24T23:30:10Z
+# command: cd /Volumes/stuff/projects/GT6-Kernel/work/gbl_study_20261224 && shasum -a 256 L_logs/d66_extra_patterns.txt L_logs/scripts/d66_src_grep.py && python3 -I L_logs/scripts/d66_src_grep.py --patterns L_logs/d66_extra_patterns.txt /private/tmp/claude-501/s/379569653391/scratchpad/gblsrc/libbootloader > /private/tmp/claude-501/s/379569653391/scratchpad/d66_extra.tsv; echo "grep_rc=$?"; grep '^#' /private/tmp/claude-501/s/379569653391/scratchpad/d66_extra.tsv; echo "== hits for fuse|qfprom|tamper|efuse|otp (all)"; grep -v '^#' /private/tmp/claude-501/s/379569653391/scratchpad/d66_extra.tsv | grep -E '^(fuse|qfprom|tamper|efuse|\\botp\\b)	' | sed 's#/private/tmp/claude-501/s/379569653391/scratchpad/gblsrc/##'; echo "== smc/hvc and secure boot hits (all)"; grep -v '^#' /private/tmp/claude-501/s/379569653391/scratchpad/d66_extra.tsv | grep -E '^(\\bsmccc|secure)' | sed 's#/private/tmp/claude-501/s/379569653391/scratchpad/gblsrc/##' | head -60; echo "== rpmb hits"; grep -v '^#' /private/tmp/claude-501/s/379569653391/scratchpad/d66_extra.tsv | grep -E '^rpmb' | sed 's#/private/tmp/claude-501/s/379569653391/scratchpad/gblsrc/##' | head -20
+# ----
+a51ab4318d2c07e4283f437c8bcdcddc7ef42dfdbeac26d15a81bb87d0049fd2  L_logs/d66_extra_patterns.txt
+421779bde654fa0ef68d3723971684cdbe4bed027aea92ddbea19bb39846b2af  L_logs/scripts/d66_src_grep.py
+grep_rc=1
+# files scanned: 428, read errors: 0, roots: /private/tmp/claude-501/s/379569653391/scratchpad/gblsrc/libbootloader
+# count	d66_extra_patterns.txt	fuse	32
+# count	d66_extra_patterns.txt	qfprom	0
+# count	d66_extra_patterns.txt	tamper	8
+# count	d66_extra_patterns.txt	efuse	30
+# count	d66_extra_patterns.txt	\botp\b	0
+# count	d66_extra_patterns.txt	secure[_ ]?boot	5
+# count	d66_extra_patterns.txt	\bsmccc?\b|\bhvc\b	0
+# count	d66_extra_patterns.txt	rpmb	2
+== hits for fuse|qfprom|tamper|efuse|otp (all)
+fuse	libbootloader/gbl/rewrite_rust_project_path.py:30	# and this confuses the rust-analyzer. This script will resolve the right
+fuse	libbootloader/gbl/libstorage/src/ram_block.rs:45	/// Private to make sure that tests don't confuse which field is which.
+fuse	libbootloader/gbl/libefi_types/include/uefi/types.h:177	EFI_STATUS_CONNECTION_REFUSED = EFI_ERR(106));
+efuse	libbootloader/gbl/libefi_types/include/uefi/types.h:177	EFI_STATUS_CONNECTION_REFUSED = EFI_ERR(106));
+fuse	libbootloader/gbl/libefi_types/src/status.rs:50	ConnectionRefused,
+efuse	libbootloader/gbl/libefi_types/src/status.rs:50	ConnectionRefused,
+fuse	libbootloader/gbl/libefi_types/src/status.rs:118	EFI_STATUS_CONNECTION_REFUSED => Ok(Self::ConnectionRefused),
+efuse	libbootloader/gbl/libefi_types/src/status.rs:118	EFI_STATUS_CONNECTION_REFUSED => Ok(Self::ConnectionRefused),
+fuse	libbootloader/gbl/libefi_types/src/status.rs:170	EfiError::ConnectionRefused => EFI_STATUS_CONNECTION_REFUSED,
+efuse	libbootloader/gbl/libefi_types/src/status.rs:170	EfiError::ConnectionRefused => EFI_STATUS_CONNECTION_REFUSED,
+tamper	libbootloader/gbl/docs/gbl_efi_avb_protocol.md:109	device state, displaying UI warnings/errors, handling anti-tampering, etc.). See
+tamper	libbootloader/gbl/docs/gbl_efi_avb_protocol.md:962	2. Handle anti-tampering mechanisms.
+fuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:18	with related configuration, and refuses to boot if any error occurs. If the
+efuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:18	with related configuration, and refuses to boot if any error occurs. If the
+fuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:117	`EFI_BUFFER_TOO_SMALL`, and GBL will refuse to boot.
+efuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:117	`EFI_BUFFER_TOO_SMALL`, and GBL will refuse to boot.
+tamper	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:142	3. The FRS (factory reset secret), stored in tamper-evident storage and changed
+fuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:173	| `EFI_BUFFER_TOO_SMALL` | The buffer is too small; `HandoverSize` has been updated with the required size; GBL will refuse to boot. |
+efuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:173	| `EFI_BUFFER_TOO_SMALL` | The buffer is too small; `HandoverSize` has been updated with the required size; GBL will refuse to boot. |
+fuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:174	| Other                  | Error loading vendor DICE handover (including subsequent calls); GBL will refuse to boot.                 |
+efuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:174	| Other                  | Error loading vendor DICE handover (including subsequent calls); GBL will refuse to boot.                 |
+fuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:236	| Other                  | Error loading Secret Keeper public key; GBL will refuse to boot                   |
+efuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:236	| Other                  | Error loading Secret Keeper public key; GBL will refuse to boot                   |
+fuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:309	on it. If `GetDiceScheme()` fails or reports an unsupported scheme, GBL refuses
+efuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:309	on it. If `GetDiceScheme()` fails or reports an unsupported scheme, GBL refuses
+fuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:318	| Other                   | Error reading the scheme; GBL refuses to boot.               |
+efuse	libbootloader/gbl/docs/gbl_efi_avf_protocol.md:318	| Other                   | Error reading the scheme; GBL refuses to boot.               |
+fuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:177	| `EFI_INVALID_PARAMETER` | Unexpected input; GBL will refuse to boot.                                              |
+efuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:177	| `EFI_INVALID_PARAMETER` | Unexpected input; GBL will refuse to boot.                                              |
+fuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:346	1. Exactly one device tree must be selected. GBL will refuse to boot if none or
+efuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:346	1. Exactly one device tree must be selected. GBL will refuse to boot if none or
+fuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:352	overlays are selected, GBL will refuse to boot.
+efuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:352	overlays are selected, GBL will refuse to boot.
+fuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:366	| `EFI_INVALID_PARAMETER` | Unexpected input; GBL will refuse to boot.                    |
+efuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:366	| `EFI_INVALID_PARAMETER` | Unexpected input; GBL will refuse to boot.                    |
+fuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:439	Exactly one FIT configuration must be selected. GBL will refuse to boot if no
+efuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:439	Exactly one FIT configuration must be selected. GBL will refuse to boot if no
+fuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:450	| `EFI_INVALID_PARAMETER` | Unexpected input; GBL will refuse to boot.            |
+efuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:450	| `EFI_INVALID_PARAMETER` | Unexpected input; GBL will refuse to boot.            |
+fuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:536	| `EFI_INVALID_PARAMETER` | Unexpected input; GBL will refuse to boot.                                              |
+efuse	libbootloader/gbl/docs/gbl_efi_os_configuration_protocol.md:536	| `EFI_INVALID_PARAMETER` | Unexpected input; GBL will refuse to boot.                                              |
+fuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:21	/// unless explicitly defused.
+efuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:21	/// unless explicitly defused.
+fuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:25	defused: bool,
+efuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:25	defused: bool,
+fuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:31	Self { val, defused: false }
+efuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:31	Self { val, defused: false }
+fuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:35	pub fn defuse(&mut self) {
+efuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:35	pub fn defuse(&mut self) {
+fuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:36	self.defused = true;
+efuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:36	self.defused = true;
+fuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:42	if !self.defused {
+efuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:42	if !self.defused {
+fuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:80	fn test_defuse_prevents_zeroize() {
+efuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:80	fn test_defuse_prevents_zeroize() {
+fuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:85	guard.defuse();
+efuse	libbootloader/gbl/libgblutils/src/zeroize_guard.rs:85	guard.defuse();
+fuse	libbootloader/gbl/liberror/src/lib.rs:388	(EfiError::ConnectionRefused, Error::OperationProhibited),
+efuse	libbootloader/gbl/liberror/src/lib.rs:388	(EfiError::ConnectionRefused, Error::OperationProhibited),
+fuse	libbootloader/gbl/libgbl/src/fuchsia_boot/vboot.rs:395	// should refuse to verify.
+efuse	libbootloader/gbl/libgbl/src/fuchsia_boot/vboot.rs:395	// should refuse to verify.
+fuse	libbootloader/gbl/libgbl/src/android_boot/avf.rs:312	output_buffer.defuse();
+efuse	libbootloader/gbl/libgbl/src/android_boot/avf.rs:312	output_buffer.defuse();
+tamper	libbootloader/gbl/liblp/src/parser_test.rs:39	fn tamper_header(slot: &mut [u8], edit: impl FnOnce(&mut LpMetadataHeader)) {
+tamper	libbootloader/gbl/liblp/src/parser_test.rs:314	tamper_header(&mut bad, |hdr| {
+tamper	libbootloader/gbl/liblp/src/parser_test.rs:322	tamper_header(&mut bad_size, |hdr| {
+tamper	libbootloader/gbl/liblp/src/parser_test.rs:423	tamper_header(&mut bad, edit);
+tamper	libbootloader/gbl/liblp/src/parser_test.rs:428	tamper_header(&mut bad, |hdr| hdr.tables_size = f.geom.metadata_max_size + 1);
+fuse	libbootloader/gbl/efi/src/ops.rs:216	/// Refuses to use a GBL protocol whose firmware-reported revision is below 1.0.
+efuse	libbootloader/gbl/efi/src/ops.rs:216	/// Refuses to use a GBL protocol whose firmware-reported revision is below 1.0.
+== smc/hvc and secure boot hits (all)
+secure[_ ]?boot	libbootloader/gbl/libboot/src/x86_bootparam.rs:221	/// UEFI Secure Boot status byte.
+secure[_ ]?boot	libbootloader/gbl/libboot/src/x86_bootparam.rs:222	pub secure_boot: u8,
+secure[_ ]?boot	libbootloader/gbl/libboot/src/x86_bootparam.rs:391	secure_boot = 0x1ec,
+secure[_ ]?boot	libbootloader/gbl/signtool/gblsigntool.py:234	print('Erased existing SecureBoot certificates')
+secure[_ ]?boot	libbootloader/gbl/efi/arch/riscv64/riscv64_efi_header.S:115	// such as certification_table might be needed for secure boot in the future.
+== rpmb hits
+rpmb	libbootloader/gbl/docs/gbl_efi_avb_protocol.md:1104	RPMB.
+rpmb	libbootloader/gbl/docs/gbl_efi_avb_protocol.md:1149	such as RPMB to cryptographically erase user data and protect against replay
+# exit: 0

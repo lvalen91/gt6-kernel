@@ -1,0 +1,67 @@
+# id: L02
+# host: macpro
+# utc: 2026-12-24T23:04:45Z
+# command: mkdir -p ~/gbl_study && cd ~/gbl_study && rm -rf manifest_view && git clone -q https://android.googlesource.com/kernel/manifest -b uefi-gbl-mainline manifest_view && cd manifest_view && git log -3 --format='%H %ci %s' && ls && cat default.xml
+# ----
+fbf316d03a5312c3d58699332a0e3a9ffe955c4c 2026-09-15 12:09:41 +0000 Switch to using musl version of Rust toolchain
+31b3aca8f0657e231d61116ab285f50e967482d8 2026-08-18 13:18:18 -0700 Add nasm to checkout
+9640c7dbf1c22d2b49eb4eadb90453e5fef61a0e 2026-05-20 10:57:21 -0700 Remove smoltcp crate, now it's in the monorepo.
+default.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+<!--
+    This branch is a main side branch and is configured to have all project
+    specific rules. When updating this manifest file, please also update the
+    project rule in google3 to ensure new projects get testing.
+    See go/side-branch-testing for details.
+-->
+
+  <remote  name="aosp" fetch=".." review="https://android-review.googlesource.com/" />
+  <default revision="main-kernel" remote="aosp" sync-j="4" />
+
+  <superproject name="kernel/superproject" remote="aosp" revision="uefi-gbl-mainline"/>
+  <contactinfo bugurl="go/repo-bug" />
+  <project path="bootable/libbootloader" name="platform/bootable/libbootloader" revision="gbl-mainline">
+    <linkfile src="gbl/bazel.MODULE.bazel" dest="MODULE.bazel" />
+    <linkfile src="gbl/bazel.bazelrc" dest=".bazelrc" />
+    <linkfile src="gbl/bazel.sh" dest="tools/bazel" />
+    <linkfile src="gbl/gemini/root_gemini.md" dest="GEMINI.md" />
+  </project>
+  <project path="external/arm-trusted-firmware" name="platform/external/arm-trusted-firmware" />
+  <project path="external/avb" name="platform/external/avb" />
+  <project path="external/bazel-contrib-bazel_features" name="platform/external/bazel-contrib-bazel_features"/>
+  <project path="external/bazel-skylib" name="platform/external/bazel-skylib" />
+  <project path="external/bazelbuild-bazel-central-registry" name="platform/external/bazelbuild-bazel-central-registry" />
+  <project path="external/bazelbuild-rules_cc" name="platform/external/bazelbuild-rules_cc" />
+  <project path="external/bazelbuild-rules_license" name="platform/external/bazelbuild-rules_license" />
+  <project path="external/bazelbuild-rules_pkg" name="platform/external/bazelbuild-rules_pkg" />
+  <project path="external/bazelbuild-rules_python" name="platform/external/bazelbuild-rules_python" />
+  <project path="external/bazelbuild-rules_rust" name="platform/external/bazelbuild-rules_rust" />
+  <project path="external/bazelbuild-rules_shell" name="platform/external/bazelbuild-rules_shell" />
+  <project path="external/bazelbuild-platforms" name="platform/external/bazelbuild-platforms" />
+  <project path="external/boringssl" name="platform/external/boringssl" />
+  <project path="external/compiler-rt" name="platform/external/compiler-rt" />
+  <project path="external/dtc" name="platform/external/dtc" />
+  <project path="external/libufdt" name="platform/system/libufdt" />
+  <project path="external/open-dice" name="platform/external/open-dice" />
+  <project path="external/elfutils" name="platform/external/elfutils" />
+  <project path="external/zopfli" name="platform/external/zopfli" />
+  <project path="external/pigz" name="platform/external/pigz" />
+  <project path="external/googletest" name="platform/external/googletest" />
+  <project path="external/mtools" name="platform/external/mtools" />
+  <project path="external/nasm" name="platform/external/nasm" />
+  <project path="external/rust/android-crates-io" name="platform/external/rust/android-crates-io" />
+  <project path="external/zlib" name="platform/external/zlib" />
+  <project path="prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8"
+    name="platform/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8"
+    clone-depth="1" />
+  <project path="prebuilts/build-tools" name="platform/prebuilts/build-tools" clone-depth="1" />
+  <project path="prebuilts/clang/host/linux-x86" name="platform/prebuilts/clang/host/linux-x86" clone-depth="1" />
+  <project path="prebuilts/clang-tools" name="platform/prebuilts/clang-tools" clone-depth="1" />
+  <project path="prebuilts/fuchsia_sdk" name="platform/prebuilts/fuchsia_sdk" clone-depth="1" revision="gbl-mainline"/>
+  <project path="prebuilts/kernel-build-tools" name="kernel/prebuilts/build-tools" clone-depth="1" />
+  <project path="prebuilts/rust-toolchain/linux-musl-x86" name="platform/prebuilts/rust-toolchain/linux-musl-x86" clone-depth="1" />
+  <project path="prebuilts/vmm" name="device/google/cuttlefish_vmm" clone-depth="1" />
+  <project path="tools/mkbootimg" name="platform/system/tools/mkbootimg" />
+</manifest>
+# exit: 0

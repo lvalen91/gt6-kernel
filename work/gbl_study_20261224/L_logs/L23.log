@@ -1,0 +1,273 @@
+# id: L23
+# host: macpro
+# utc: 2026-12-24T23:22:33Z
+# command: cd ~/gbl_study/src && for t in qemu_boot_memory_test qemu_fastboot_misc_test qemu_dice_boot_test_ed25519; do f=$(find -L bazel-testlogs/ -path "*$t/test.outputs/*_log.txt" | head -1); echo "=================== $t $f $(wc -l < $f) lines sha256 $(sha256sum < $f | cut -c1-64)"; tr -d '\033' < "$f" | sed 's/\[[0-9;]*[A-Za-z]//g' | grep -v '^\s*$' | grep -v -E 'Tpm2|Image at .* start failed|HOB overlap|ConvertPages' | head -90; done; ls -d ~/gbl_study/bazel_root 2>&1
+# ----
+=================== qemu_boot_memory_test bazel-testlogs/external/gbl+/tests/qemu/qemu_boot_memory_test/test.outputs/qemu_boot_memory_test_log.txt 116 lines sha256 d8f1da974fe4a2840c1bf0d17f8ac3afd20a7c6d09c54101935a5f0e9e87ddd1
+=== Test Name: qemu_boot_memory_test ===
+=== Device Console Log ===
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Image type X64 can't be loaded on AARCH64 UEFI system.
+[=3h[=3hBdsDxe: failed to load Boot0001 "UEFI Misc Device" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003C000A00000000): Not Found
+BdsDxe: failed to load Boot0002 "UEFI Misc Device 2" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003E000A00000000): Not Found
+BdsDxe: loading Boot0003 "UEFI Misc Device 3" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0003 "UEFI Misc Device 3" from PciRoot(0x0)/Pci(0x3,0x0)
+[1.3165] Launcher started
+[1.3179] Semihosting enabled.
+[1.3281] Initializing vsock Ok(())
+[1.3287] Installing fastboot over vsock transports
+[1.3335] Loaded GBL with 1380352 bytes
+[1.3339] Loading GBL...
+[1.3404] GBL loaded at 0x4c35e000:0x4c4a4000
+[1.3616] Starting GBL..
+[1.3738] Optional protocol not found: EfiTimestampProtocol
+[1.3762] **** Generic Bootloader (GBL) ****
+[1.3771] Fingerprint: dev/mainline-18/eng.USER.2026-12-24
+[1.3782] VCS info: gbl-mainline:286cbbbd61ac
+[1.4010] Block #0 GPT sync result: Found valid GPT.
+[1.4220] Block #2 GPT sync result: Found valid GPT.
+[1.4296] Block #9 GPT sync result: No valid GPT. primary: GptError(IncorrectMagic(0)), secondary: GptError(IncorrectMagic(0)).
+[1.4382] Proceeding as Android
+[1.4625] Allocated 0x100000 bytes for "general_load" buffer at 0x4be2a000.
+[1.4884] Allocated 0x100000 bytes for "kernel" buffer at 0x4bc00000.
+[1.5079] Allocated 0x100000 bytes for "ramdisk" buffer at 0x4ba28000.
+[1.5271] Allocated 0x100000 bytes for "fdt" buffer at 0x4b926018.
+[1.5289] Try booting as Android
+[1.5337] Boot mode from BCB: Normal
+[1.5355] Hardware triggered boot mode override: None
+[1.5384] Optional protocol not found: GblEfiAvbProtocol
+[1.5404] FW requested 0 extra partitions to be loaded/verified
+[1.7583] Optional protocol not found: GblEfiAvbProtocol
+[1.7595] AVB read device status unimplemented, defaulting to Ok(AvbDeviceStatus { is_unlocked: true, is_unlocked_critical: true, is_dm_verity_error: false, is_unlockable: true })
+[1.7882] Found preloaded buffer for "boot"
+external\gbl++gbl_new_local_repository+avb\libavb\avb_footer.c:41: ERROR: Footer magic is incorrect.
+external\gbl++gbl_new_local_repository+avb\libavb\avb_vbmeta_image.c:136: ERROR: Magic is incorrect.
+external\gbl++gbl_new_local_repository+avb\libavb\avb_slot_verify.c:884: ERROR: boot_a: Error verifying vbmeta image: invalid vbmeta header
+[1.8027] AVB verification failed with Invalid metadata. Device is unlocked: true. Color: red. Cannot continue boot.
+[1.8053] Optional protocol not found: GblEfiAvbProtocol
+[1.8068] Optional protocol not found: GblEfiAvbProtocol
+[1.8079] AVB failed with: AvbSlotVerifyError(InvalidMetadata). Dev flavor of GBL, so trying fake AVB flow.
+[1.8133] Optional protocol not found: GblEfiAvbProtocol
+[1.8144] AVB read device status unimplemented, defaulting to Ok(AvbDeviceStatus { is_unlocked: true, is_unlocked_critical: true, is_dm_verity_error: false, is_unlockable: true })
+external\gbl++gbl_new_local_repository+avb\libavb\avb_slot_verify.c:974: ERROR: vbmeta_a: Public key used to sign data rejected.
+[1.8359] Found preloaded buffer for "boot"
+[1.8719] Found designated load buffer for "vendor_boot"
+[1.9199] Fake AVB verification done. Color: orange. Continue current boot attempt.
+[1.9221] "dtb_a" is not loaded by avb. Image is optional. Skipping.
+[1.9240] "dtbo_a" is not loaded by avb. Image is optional. Skipping.
+[1.9263] "pvmfw_a" is not loaded by avb. Image is optional. Skipping.
+[1.9284] Boot image V4.
+[1.9311] "vendor_kernel_boot_a" is not loaded by avb. Image is optional. Skipping.
+[1.9395] Handling device tree from vendor_boot
+[1.9412] Raw device tree found
+[1.9427] Selecting device tree components
+[1.9443] Optional protocol not found: GblEfiOsConfigurationProtocol
+[1.9470] Applying 0 overlays
+[1.9481] Overlays applied
+[1.9582] Optional protocol not found: GblEfiOsConfigurationProtocol
+[1.9600] Optional protocol not found: EfiDtFixupProtocol
+[1.9627] Optional protocol not found: GblEfiOsConfigurationProtocol
+[1.9643] Adding trace buffer info 0x40000000:0x4000000
+[1.9698] linux,initrd-start: 0x4ba28000
+[1.9711] linux,initrd-end: 0x4ba2d277
+[1.9724] final cmdline: "existing_arg_1=existing_val_1 existing_arg_2=existing_val_2 cmd_vendor_key_1=cmd_vendor_val_1,cmd_vendor_key_2=cmd_vendor_val_2"
+[1.9758] handle_loaded_os: kernel @ 0x4bc00000 (0x179c0), ramdisk @ 0x4ba28000 (0x5277), fdt @ 0x4b926018 (0x604)
+[1.9803] 
+[1.9808] Booting kernel @ 0x4bc00000, ramdisk @ 0x4ba28000, fdt @ 0x4b926018
+[1.9824] max stack used: 67872 bytes
+[1.9888] GBL Custom Kernel loaded and self-relocated successfully from Rust!
+[1.9947] Found trace buffer at 0x40000000, sz: 0x4000000
+[2.0172] trace data size: 3131424
+[2.0239] Normal Mode: true
+[2.0244] Exiting QEMU test via semihosting.
+=== Host Test Script Log ===
+[2026-12-24 23:22:05.443][138 ms] Starting boot memory test...
+[2026-12-24 23:22:05.444][138 ms] Waiting for 1 occurrences of ['^\\[\\d+\\.\\d+\\] Found preloaded buffer for "boot"', '^\\[\\d+\\.\\d+\\] Found designated load buffer for "vendor_boot"'] in console log
+[2026-12-24 23:22:07.448][2143 ms] Found 1 occurrences of ['^\\[\\d+\\.\\d+\\] Found preloaded buffer for "boot"', '^\\[\\d+\\.\\d+\\] Found designated load buffer for "vendor_boot"'] in console log!
+[2026-12-24 23:22:07.448][2143 ms] Waiting for 1 occurrences of ['^\\[\\d+\\.\\d+\\] Allocated 0x100000 bytes for "kernel" buffer at (0x[0-9a-fA-F]+)\\.$', '^\\[\\d+\\.\\d+\\] Allocated 0x100000 bytes for "ramdisk" buffer at (0x[0-9a-fA-F]+)\\.$', '^\\[\\d+\\.\\d+\\] Allocated 0x100000 bytes for "fdt" buffer at (0x[0-9a-fA-F]+)\\.$'] in console log
+[2026-12-24 23:22:07.449][2144 ms] Found 1 occurrences of ['^\\[\\d+\\.\\d+\\] Allocated 0x100000 bytes for "kernel" buffer at (0x[0-9a-fA-F]+)\\.$', '^\\[\\d+\\.\\d+\\] Allocated 0x100000 bytes for "ramdisk" buffer at (0x[0-9a-fA-F]+)\\.$', '^\\[\\d+\\.\\d+\\] Allocated 0x100000 bytes for "fdt" buffer at (0x[0-9a-fA-F]+)\\.$'] in console log!
+[2026-12-24 23:22:07.449][2144 ms] Waiting for 1 occurrences of ['^\\[\\d+\\.\\d+\\] handle_loaded_os: kernel @ 0x4bc00000 \\(0x[0-9a-fA-F]+\\), ramdisk @ 0x4ba28000 \\(0x[0-9a-fA-F]+\\), fdt @ 0x4b926018 \\(0x[0-9a-fA-F]+\\)$'] in console log
+[2026-12-24 23:22:07.449][2144 ms] Found 1 occurrences of ['^\\[\\d+\\.\\d+\\] handle_loaded_os: kernel @ 0x4bc00000 \\(0x[0-9a-fA-F]+\\), ramdisk @ 0x4ba28000 \\(0x[0-9a-fA-F]+\\), fdt @ 0x4b926018 \\(0x[0-9a-fA-F]+\\)$'] in console log!
+[2026-12-24 23:22:07.449][2144 ms] Waiting for 1 occurrences of ['^\\[\\d+\\.\\d+\\] Booting kernel @ 0x4bc00000, ramdisk @ 0x4ba28000, fdt @ 0x4b926018$'] in console log
+[2026-12-24 23:22:07.450][2144 ms] Found 1 occurrences of ['^\\[\\d+\\.\\d+\\] Booting kernel @ 0x4bc00000, ramdisk @ 0x4ba28000, fdt @ 0x4b926018$'] in console log!
+[2026-12-24 23:22:07.450][2145 ms] Waiting for 1 occurrences of ['^\\[\\d+\\.\\d+\\] Exiting QEMU test via semihosting\\.$'] in console log
+[2026-12-24 23:22:07.450][2145 ms] Found 1 occurrences of ['^\\[\\d+\\.\\d+\\] Exiting QEMU test via semihosting\\.$'] in console log!
+[2026-12-24 23:22:07.459][2154 ms] Copied trace.bin to artifact directory: ~/gbl_study/src/out/bazel/output_user_root/b78099f120a8e6e92fd3d145e6ce5974/sandbox/linux-sandbox/5209/execroot/_main/bazel-out/k8-fastbuild/testlogs/external/gbl+/tests/qemu/qemu_boot_memory_test/test.outputs
+=================== qemu_fastboot_misc_test bazel-testlogs/external/gbl+/tests/qemu/qemu_fastboot_misc_test/test.outputs/qemu_fastboot_misc_test_log.txt 334 lines sha256 bd3a16ea3c9dc07efc09993e8f3aa73902254282f41c95abf4adca12021083c3
+=== Test Name: qemu_fastboot_misc_test ===
+=== Device Console Log ===
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Image type X64 can't be loaded on AARCH64 UEFI system.
+[=3h[=3hBdsDxe: failed to load Boot0001 "UEFI Misc Device" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003C000A00000000): Not Found
+BdsDxe: failed to load Boot0002 "UEFI Misc Device 2" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003E000A00000000): Not Found
+BdsDxe: loading Boot0003 "UEFI Misc Device 3" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0003 "UEFI Misc Device 3" from PciRoot(0x0)/Pci(0x3,0x0)
+[1.5966] Launcher started
+[1.5981] Semihosting enabled.
+[1.6091] Initializing vsock Ok(())
+[1.6097] Installing fastboot over vsock transports
+[1.6156] Loaded GBL with 1327104 bytes
+[1.6161] Loading GBL...
+[1.6232] GBL loaded at 0x4c379000:0x4c4b1000
+[1.6403] Starting GBL..
+[1.6496] Optional protocol not found: EfiTimestampProtocol
+[1.6518] **** Generic Bootloader (GBL) ****
+[1.6524] Fingerprint: dev/mainline-18/eng.USER.2026-12-24
+[1.6531] VCS info: gbl-mainline:286cbbbd61ac
+[1.6724] Block #0 GPT sync result: Found valid GPT.
+[1.6823] Block #2 GPT sync result: Found valid GPT.
+[1.6952] Block #9 GPT sync result: No valid GPT. primary: GptError(IncorrectMagic(0)), secondary: GptError(IncorrectMagic(0)).
+[1.7013] Proceeding as Android
+[1.7205] Allocated 0x100000 bytes for "general_load" buffer at 0x4c245000.
+[1.7425] Allocated 0x100000 bytes for "kernel" buffer at 0x4c000000.
+[1.7577] Allocated 0x100000 bytes for "ramdisk" buffer at 0x4be43000.
+[1.7804] Allocated 0x400000 bytes for "fdt" buffer at 0x4ba41018.
+[1.7815] Try booting as Android
+[1.8788] Boot mode from BCB: BootloaderBootOnce
+[1.8803] Hardware triggered boot mode override: None
+[1.8816] Entering fastboot mode...
+[1.9352] Allocated 0x1000000 bytes for "fastboot" buffer at 0x4aa41000.
+[1.9367] Fastboot Transport Protocols count: 2.
+[1.9380] Opened Fastboot Transport. Ok("Fastboot over vsock port 1").
+[1.9399] Started Fastboot Channel: Ok("Fastboot over vsock port 1").
+[1.9410] Opened Fastboot Transport. Ok("Fastboot over vsock port 2").
+[1.9421] Started Fastboot Channel: Ok("Fastboot over vsock port 2").
+[1.9931] Warning: Failed to set promiscuous mode InvalidInput. Device may be undiscoverable
+[1.9989] Started Fastboot over TCP
+[1.9994] IP address:
+[1.9999] 	fe80::5054:ff:fe12:3456
+[2.0011] Watchdog successfully reset for fastboot.
+[2.0462] Fastboot Command: oem gbl-integration-test-optional
+[2.0495] Running tests on optional protocols
+[2.0504] Test failed: test_block_io2
+[2.0512] Test failed: test_dt_fixup
+[2.0518] DevicePathProtocol not bound on loaded image
+[2.0524] Could not get file_path
+[2.0530] Test failed: test_device_path
+[2.0536] Test failed: test_erase_block
+[2.0548] Test passed: test_gbl_avf
+[2.0556] Test passed: test_gbl_boot_memory
+[2.0563] Test failed: test_gbl_debug
+[2.0572] No fastboot variables defined
+[2.0578] Test failed: test_gbl_fastboot
+[2.0587] Test passed: test_gbl_fastboot_transport
+[2.0595] Test failed: test_gbl_os_configuration
+[2.0636] Test passed: test_hash2
+[2.0653] Test passed: test_simple_text_input
+[2.0661] Optional protocol not found: EfiTimestampProtocol
+[2.0667] Optional protocol not found: TimestampProtocol
+[2.0675] Test failed: test_timestamp
+[2.0706] Fastboot Command: oem gbl-integration-test-required
+[2.0719] Running tests on required protocols
+[=3hTest string for SimpleTextOutputProtocol
+[2.0737] Test passed: test_simple_text_output
+[2.0746] Checking fields for 0th block_io dev handle
+[2.0753] Checking fields for 1th block_io dev handle
+[2.0761] Checking fields for 2th block_io dev handle
+[2.0767] Checking fields for 3th block_io dev handle
+[2.0774] Checking fields for 4th block_io dev handle
+[2.0781] Checking fields for 5th block_io dev handle
+[2.0787] Checking fields for 6th block_io dev handle
+[2.0794] Checking fields for 7th block_io dev handle
+[2.0801] Checking fields for 8th block_io dev handle
+[2.0807] Checking fields for 9th block_io dev handle
+[2.0814] Checking fields for 10th block_io dev handle
+[2.0821] Test passed: test_block_io
+[2.0827] Checking getting 8 bytes of RNG
+[2.0834] Checking getting 64 bytes of raw RNG.
+[2.0845] Warning: Obtaining 64 bytes of raw random data has failed: Unsupported. Checking getting 64 of default RNG.
+[2.0861] Test passed: test_random_number_generator
+[2.0869] Test failed: test_gbl_avb
+[2.0881] Test passed: test_gbl_boot_control
+[2.0890] Failed to get/parse UEFI variable gbl_fw_api_level: NotFound
+[2.0901] Test failed: test_gbl_uefi_variables
+[2.0922] Fastboot Command: oem readenv GBL_TEST_NAME
+[2.1085] Fastboot Command: readenv:GBL_TEST_NAME
+=================== qemu_dice_boot_test_ed25519 bazel-testlogs/external/gbl+/tests/qemu/qemu_dice_boot_test_ed25519/test.outputs/qemu_dice_boot_test_ed25519_log.txt 93 lines sha256 5994ba10faa2c351dba2d8a4df0f087e5503601ea684c69902703d424fa2aca9
+=== Test Name: qemu_dice_boot_test_ed25519 ===
+=== Device Console Log ===
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Image type X64 can't be loaded on AARCH64 UEFI system.
+[=3h[=3hBdsDxe: failed to load Boot0001 "UEFI Misc Device" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003C000A00000000): Not Found
+BdsDxe: failed to load Boot0002 "UEFI Misc Device 2" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003E000A00000000): Not Found
+BdsDxe: loading Boot0003 "UEFI Misc Device 3" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0003 "UEFI Misc Device 3" from PciRoot(0x0)/Pci(0x3,0x0)
+[1.6156] Launcher started
+[1.6171] Semihosting enabled.
+[1.6282] Initializing vsock Ok(())
+[1.6288] Installing fastboot over vsock transports
+[1.6338] Loaded GBL with 1327104 bytes
+[1.6342] Loading GBL...
+[1.6419] GBL loaded at 0x4c379000:0x4c4b1000
+[1.6595] Starting GBL..
+[1.6672] Optional protocol not found: EfiTimestampProtocol
+[1.6712] **** Generic Bootloader (GBL) ****
+[1.6718] Fingerprint: dev/mainline-18/eng.USER.2026-12-24
+[1.6726] VCS info: gbl-mainline:286cbbbd61ac
+[1.6919] Block #0 GPT sync result: Found valid GPT.
+[1.7016] Block #2 GPT sync result: Found valid GPT.
+[1.7064] Block #11 GPT sync result: No valid GPT. primary: GptError(IncorrectMagic(0)), secondary: GptError(IncorrectMagic(0)).
+[1.7207] Proceeding as Android
+[1.7402] Allocated 0x100000 bytes for "general_load" buffer at 0x4c245000.
+[1.7621] Allocated 0x100000 bytes for "kernel" buffer at 0x4c000000.
+[1.7766] Allocated 0x100000 bytes for "ramdisk" buffer at 0x4be43000.
+[1.8000] Allocated 0x400000 bytes for "fdt" buffer at 0x4ba41018.
+[1.8011] Try booting as Android
+[1.8049] Boot mode from BCB: Normal
+[1.8062] Hardware triggered boot mode override: None
+[1.8080] Optional protocol not found: GblEfiAvbProtocol
+[1.8097] FW requested 0 extra partitions to be loaded/verified
+[1.9510] Optional protocol not found: GblEfiAvbProtocol
+[1.9518] AVB read device status unimplemented, defaulting to Ok(AvbDeviceStatus { is_unlocked: true, is_unlocked_critical: true, is_dm_verity_error: false, is_unlockable: true })
+external\gbl++gbl_new_local_repository+avb\libavb\avb_footer.c:41: ERROR: Footer magic is incorrect.
+external\gbl++gbl_new_local_repository+avb\libavb\avb_vbmeta_image.c:136: ERROR: Magic is incorrect.
+external\gbl++gbl_new_local_repository+avb\libavb\avb_slot_verify.c:884: ERROR: boot_a: Error verifying vbmeta image: invalid vbmeta header
+[1.9905] AVB verification failed with Invalid metadata. Device is unlocked: true. Color: red. Cannot continue boot.
+[1.9930] Optional protocol not found: GblEfiAvbProtocol
+[1.9940] Optional protocol not found: GblEfiAvbProtocol
+[1.9947] AVB failed with: AvbSlotVerifyError(InvalidMetadata). Dev flavor of GBL, so trying fake AVB flow.
+[1.9988] Optional protocol not found: GblEfiAvbProtocol
+[1.9995] AVB read device status unimplemented, defaulting to Ok(AvbDeviceStatus { is_unlocked: true, is_unlocked_critical: true, is_dm_verity_error: false, is_unlockable: true })
+external\gbl++gbl_new_local_repository+avb\libavb\avb_slot_verify.c:974: ERROR: vbmeta_a: Public key used to sign data rejected.
+[2.1256] Fake AVB verification done. Color: orange. Continue current boot attempt.
+[2.1271] "dtb_a" is not loaded by avb. Image is optional. Skipping.
+[2.1284] "dtbo_a" is not loaded by avb. Image is optional. Skipping.
+[2.1303] Boot image V4.
+[2.1325] "vendor_kernel_boot_a" is not loaded by avb. Image is optional. Skipping.
+[2.1378] Handling device tree from vendor_boot
+[2.1391] Raw device tree found
+[2.1402] Selecting device tree components
+[2.1412] Optional protocol not found: GblEfiOsConfigurationProtocol
+[2.1469] Applying 0 overlays
+[2.1475] Overlays applied
+[2.1527] AVF DICE scheme: V1
+[2.2118] Allocated 0x1000000 bytes for "pvmfw" buffer at 0x4a630000.
+[2.2833] Warning: secret keeper public key isn't provided. PVM may not work properly.
+[2.2987] AVF: init successful
+[2.3020] Warning: secret keeper public key isn't provided. PVM may not work properly.
+[2.3083] Optional protocol not found: GblEfiOsConfigurationProtocol
+[2.3095] Optional protocol not found: EfiDtFixupProtocol
+[2.3120] Optional protocol not found: GblEfiOsConfigurationProtocol
+[2.3149] linux,initrd-start: 0x4be43000
+[2.3156] linux,initrd-end: 0x4be48282
+[2.3164] final cmdline: "existing_arg_1=existing_val_1 existing_arg_2=existing_val_2 cmd_vendor_key_1=cmd_vendor_val_1,cmd_vendor_key_2=cmd_vendor_val_2"
+[2.3192] handle_loaded_os: kernel @ 0x4c000000 (0x179c0), ramdisk @ 0x4be43000 (0x5282), fdt @ 0x4ba41018 (0x73f)
+[2.3239] 
+[2.3242] Booting kernel @ 0x4c000000, ramdisk @ 0x4be43000, fdt @ 0x4ba41018
+[2.3317] GBL Custom Kernel loaded and self-relocated successfully from Rust!
+[2.3386] Normal Mode: true
+[2.3417] ICE-TEST] Extracted algorithm: kDiceKeyAlgorithmEd25519
+[2.3422] Exiting QEMU test via semihosting.
+=== Host Test Script Log ===
+[2026-12-24 23:21:25.245][142 ms] Starting DICE boot test...
+[2026-12-24 23:21:25.245][142 ms] Expected DICE algorithm: kDiceKeyAlgorithmEd25519
+[2026-12-24 23:21:25.245][142 ms] Waiting for 1 occurrences of ['^\\[\\d+\\.\\d+\\] \\ICE-TEST\\] Extracted algorithm: kDiceKeyAlgorithmEd25519$'] in console log
+[2026-12-24 23:21:27.850][2747 ms] Found 1 occurrences of ['^\\[\\d+\\.\\d+\\] \\ICE-TEST\\] Extracted algorithm: kDiceKeyAlgorithmEd25519$'] in console log!
+[2026-12-24 23:21:27.850][2747 ms] Waiting for 1 occurrences of ['^\\[\\d+\\.\\d+\\] Exiting QEMU test via semihosting\\.$'] in console log
+[2026-12-24 23:21:27.850][2748 ms] Found 1 occurrences of ['^\\[\\d+\\.\\d+\\] Exiting QEMU test via semihosting\\.$'] in console log!
+[2026-12-24 23:21:27.850][2748 ms] QEMU DICE boot test completed successfully.
+ls: cannot access '~/gbl_study/bazel_root': No such file or directory
+# exit: 2

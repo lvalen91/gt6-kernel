@@ -1,0 +1,25 @@
+# id: L34
+# host: msi
+# utc: 2026-12-24T23:30:47Z
+# command: cd ~/prior_art/clo_abl/LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0 && git ls-tree -r --name-only HEAD QcomModulePkg | grep -i -E 'keymaster|PartitionTableUpdate|FastbootLib|Recovery|UsbDesc' ; echo "== QcomModulePkg C/H line total from HEAD (excluding zlib, lz4, libufdt, libavb, OpenDice)"; t=0; n=0; for f in $(git ls-tree -r --name-only HEAD QcomModulePkg | grep -E '\.(c|h)$' | grep -v -E 'Library/(zlib|lz4|libufdt|avb/libavb|OpenDice)'); do l=$(git cat-file -p HEAD:$f | wc -l); t=$((t+l)); n=$((n+1)); done; echo "files=$n lines=$t"; echo "== libavb lines"; t=0; for f in $(git ls-tree -r --name-only HEAD QcomModulePkg/Library/avb/libavb | grep -E '\.(c|h)$'); do t=$((t+$(git cat-file -p HEAD:$f | wc -l))); done; echo "libavb_lines=$t"
+# ----
+QcomModulePkg/Include/Library/PartitionTableUpdate.h
+QcomModulePkg/Include/Library/Recovery.h
+QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+QcomModulePkg/Library/BootLib/Recovery.c
+QcomModulePkg/Library/FastbootLib/FastbootCmds.c
+QcomModulePkg/Library/FastbootLib/FastbootCmds.h
+QcomModulePkg/Library/FastbootLib/FastbootLib.inf
+QcomModulePkg/Library/FastbootLib/FastbootMain.c
+QcomModulePkg/Library/FastbootLib/FastbootMain.h
+QcomModulePkg/Library/FastbootLib/MetaFormat.h
+QcomModulePkg/Library/FastbootLib/SparseFormat.h
+QcomModulePkg/Library/FastbootLib/UsbDescriptors.c
+QcomModulePkg/Library/FastbootLib/UsbDescriptors.h
+QcomModulePkg/Library/avb/KeymasterClient.c
+QcomModulePkg/Library/avb/KeymasterClient.h
+== QcomModulePkg C/H line total from HEAD (excluding zlib, lz4, libufdt, libavb, OpenDice)
+files=102 lines=39084
+== libavb lines
+libavb_lines=8216
+# exit: 0

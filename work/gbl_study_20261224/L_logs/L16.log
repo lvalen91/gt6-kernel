@@ -1,0 +1,30 @@
+# id: L16
+# host: local
+# utc: 2026-12-24T23:15:32Z
+# command: cd /Volumes/stuff/projects/GT6-Kernel/work && python3 -I -c "
+import re
+d=open('xblfv/xbl_dxe_fv.bin','rb').read()
+for key in [b'ABL FV already mounted', b'LaunchAppFromGuidedFv', b'DefaultChargerApp', b'BDS_Menu']:
+    for m in re.finditer(re.escape(key), d):
+        s=max(0,m.start()-600); e=m.end()+600
+        seg=d[s:e]
+        strs=[x.decode() for x in re.findall(rb'[ -~]{6,}', seg)]
+        print('==', key.decode(), hex(m.start())); print(' | '.join(strs))
+        break
+u=re.findall(rb'(?:[ -~]\x00){5,}', d[0x4cabd0:0x4cabd0+90200])
+print('== QcomBds UTF-16 strings'); print(' | '.join(x.decode('utf-16-le') for x in u))
+"; echo "== BDS_Menu.cfg"; python3 -I -c "
+import re
+d=open('xblfv/xbl_dxe_fv.bin','rb').read()
+i=d.find(b'BDS_Menu'.decode().encode('utf-16-le')); print(hex(i))
+"
+# ----
+== ABL FV already mounted 0x4da400
++PERIPH_SS_SDC1_SDCC_SDCC5_HC | Could not find bootable handle | USB path found | Invalid device path | Authentication failed | Could not allocate resource for boot option | DefaultBDSBootApp | [QcomBds] Failed to load FV ! | ------ProcessFvLoading | ------ABL FV already mounted | QcomBds.c | gST->FirmwareVendor != ((void *) 0) | [QcomBds] Removable boot path | BootNextSize == sizeof(UINT16) | MountFvUtils.c | Decompress GetInfo Failed - %r | Decompress Failed - %r | ReadFromPartitionWithAttrib requires either partition label OR Guid | LaunchAppFromGuidedFv: Could not find required guided FV | LaunchAppFromGuidedFv: Load image from guided FV failed, %r | Start image failed | Connect on FV2 handles failed! | Could not locate FV2 handles | FvGuid is not provided | Could not create file-path device path | UEFI Config Lib
+== LaunchAppFromGuidedFv 0x36227c
+icodeStringLength)) | (AsciiStrnLenS (Format, (_gPcd_FixedAtBuild_PcdMaximumAsciiStringLength) + 1) <= (_gPcd_FixedAtBuild_PcdMaximumAsciiStringLength)) | <null string> | <null guid> | %08x-%04x-%04x-%02x%02x-%02x%02x%02x%02x%02x%02x | <null time> | %02d/%02d/%04d  %02d:%02d | SerialPort Lib | LaunchAppFromGuidedFv: Could not find required guided FV | LaunchAppFromGuidedFv: Load image from guided FV failed, %r | Start image failed | Connect on FV2 handles failed! | Could not locate FV2 handles | FvGuid is not provided | Could not create file-path device path | ERROR: Failed to Get Shared Imem Boot Device type  | SharedIMEMBaseAddr | OverRideSharedImemBootCfg | IoLibArm.c | (Address & 1) == 0 | (Address & 3) == 0
+== QcomBds UTF-16 strings
+cQualcomm Technologies, Inc. | BootUsbFirstDelayValue | USB Media | Removable Media | Non-removable Media | AttemptUSBFirst | FwVerStr | BootNext | Boot%04X | BootCurrent | )BootCurrent | BootOrder | Boot%04X | logfs | cBoot%04x | Primary Master %s | Primary Slave %s | Secondary Master %s | Secondary Slave %s | Floppy | Harddisk | CDROM | PCMCIAe | Network | Unknown | %s %d | BootOrder | LegacyDevOrder | \EFI\BOOT\BOOTAA64.EFI | BootCurrent | EFI Internal Shell | BootNext | tConIn | ConOut | ErrOut | \EFI\BOOT\BOOTAA64.EFI | Boot%04X | BootOrder | Press any key to shutdown | Key detected, shutting down | Shared_IMEM_Base | KernelBaseAddr | KernelSize | MPM2_SLP_CNTR_ADDR | BootDeviceBaseAddr | SharedImemBootCfgVal | RunCycles | SetupMode | SecureBoot | SignatureSupport | VolatileTables | EnableVolatileBootOptions | logfs | Efi System Partition | FwVerStr | PlatformInfo | UefiLog
+== BDS_Menu.cfg
+0x50cd34
+# exit: 0

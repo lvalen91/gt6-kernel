@@ -1,0 +1,99 @@
+== remote libbootloader gbl-mainline/gbl-android17 now
+45b258bcfa59dec5b62c9ead9b992d2bf4600e8d	refs/heads/gbl-android17
+286cbbbd61ac57ed584eaf666c2638b8299d4456	refs/heads/gbl-mainline
+ls_remote_rc=0
+local HEAD 286cbbbd61ac57ed584eaf666c2638b8299d4456 committer 2026-12-23 14:00:44 -0800 author 2026-12-22 13:10:14 -0800
+== protocol docs header lines
+-- gbl_efi_boot_control_protocol.md
+     1	# GBL EFI Boot Control Protocol
+     2	
+     3	|                |            |
+     4	| :------------- | :--------- |
+     5	| **Status**     | Stable     |
+     6	| **Created**    | 2024-9-17  |
+     7	| **Stabilized** | 2026-05-22 |
+     8	
+     9	The protocol defines interfaces that can be used by EFI applications to query
+-- gbl_efi_os_configuration_protocol.md
+     1	# GBL EFI OS Configuration Protocol
+     2	
+     3	|                |            |
+     4	| :------------- | :--------- |
+     5	| **Status**     | Stable     |
+     6	| **Created**    | 2024-07-17 |
+     7	| **Stabilized** | 2026-05-22 |
+     8	
+     9	## GBL_EFI_OS_CONFIGURATION_PROTOCOL
+-- gbl_efi_avb_protocol.md
+     1	# GBL EFI Android Verified Boot Protocol
+     2	
+     3	|                |            |
+     4	| :------------- | :--------- |
+     5	| **Status**     | Stable     |
+     6	| **Created**    | 2024-11-15 |
+     7	| **Stabilized** | 2026-05-22 |
+     8	
+     9	## GBL_EFI_AVB_PROTOCOL
+-- gbl_efi_fastboot_transport_protocol.md
+     1	# GBL EFI Fastboot Transport Protocol
+     2	
+     3	This document describes the GBL Fastboot Transport protocol. The protocol
+     4	defines interfaces that can be used by EFI applications to implement Fastboot
+     5	device side logic.
+     6	
+     7	|                |            |
+     8	| -------------- | ---------- |
+     9	| **Status**     | Stable     |
+-- efi_integration.md 296-326
+   296	GBL prod builds do require some GBL-specific protocols, but not all. Specific
+   297	protocol requirements are listed below, but the general guideline is that
+   298	security-critical protocols such as verified boot are required for prod, whereas
+   299	customization protocols such as the fastboot protocol are optional.
+   300	
+   301	### GBL Custom Protocol Revisions
+   302	
+   303	All GBL custom protocols have an unsigned 64 bit revision as their first field.
+   304	The semantics of the field are explained by the following macros:
+   305	
+   306	```c
+   307	#define GBL_PROTOCOL_MAJOR_REV(x) (((x) >> 16 ) & 0xFFFF)
+   308	#define GBL_PROTOCOL_MINOR_REV(x) ((x) & 0xFFFF)
+   309	
+   310	#define GBL_PROTOCOL_REVISION(major, minor) ((((major) & 0xFFFF) << 16) | ((minor) & 0xFFFF))
+   311	```
+   312	
+   313	The minor revision is the 2 least significant bytes, and the major revision is
+   314	the second 2 least significant bytes.
+   315	
+   316	Note: While the revision field is 64 bits wide, only the least significant 32
+   317	bits are used to define the major and minor version. The most significant 32
+   318	bits are reserved for future use.
+   319	
+   320	Note: Major revisions of `0` indicate that the protocol is still in development
+   321	and backwards compatibility is not guaranteed.
+   322	
+   323	Note: Once a protocol reaches major revision `1`, its specification is stable
+   324	and all subsequent revisions remain backwards compatible. A change that breaks
+   325	ABI compatibility requires a new GUID and a fresh revision sequence.
+   326	
+== revision constants in C headers
+== msi CLO NICOBAR tree
+HEAD d109c3f6cadc2aadbc922ee500bbe7210e4daf2f 2022-04-13 00:03:21 -0700
+2022 commits: 1
+2023 commits: 0
+2024 commits: 0
+2025 commits: 0
+2026 commits: 0
+origin	https://git.codelinaro.org/clo/la/abl/tianocore/edk2.git (fetch) [blob:none]
+origin	https://git.codelinaro.org/clo/la/abl/tianocore/edk2.git (push)
+c4365a23c5f3d87da086f4e5751e685989f8742d	refs/tags/LA.UM.9.11.c25-01100-NICOBAR.QSSI12c25.0
+d109c3f6cadc2aadbc922ee500bbe7210e4daf2f	refs/tags/LA.UM.9.11.c25-01100-NICOBAR.QSSI12c25.0^{}
+5f4c4037a491e110b866f18e6303a702320a89c4	refs/tags/LA.UM.9.11.c25-01700-NICOBAR.QSSI12c25.0
+d109c3f6cadc2aadbc922ee500bbe7210e4daf2f	refs/tags/LA.UM.9.11.c25-01700-NICOBAR.QSSI12c25.0^{}
+b9bde301cee852e0f676018a6b51df37b4e41b84	refs/tags/LA.UM.9.11.c25-01900-NICOBAR.QSSI12c25.0
+d109c3f6cadc2aadbc922ee500bbe7210e4daf2f	refs/tags/LA.UM.9.11.c25-01900-NICOBAR.QSSI12c25.0^{}
+a2fe8a5771f3d68c4b7b5cd3b2828c0ecd266bd3	refs/tags/LA.UM.9.11.c25-02200-NICOBAR.QSSI12c25.0
+d109c3f6cadc2aadbc922ee500bbe7210e4daf2f	refs/tags/LA.UM.9.11.c25-02200-NICOBAR.QSSI12c25.0^{}
+e558ed739de01ff3630b9b950dec71711cd1c990	refs/tags/LA.UM.9.11.c25-02600-NICOBAR.QSSI12c25.0
+d109c3f6cadc2aadbc922ee500bbe7210e4daf2f	refs/tags/LA.UM.9.11.c25-02600-NICOBAR.QSSI12c25.0^{}
+ls_remote_rc=0

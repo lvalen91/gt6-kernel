@@ -1,0 +1,111 @@
+86fc7b82e70bffab72cf2ac6304f38bb930de3d3499ce6ae71e4a66c42d67eec  gbl_aarch64_dev_avbtestkey4096.efi
+665da8e98a841ba0827e35bb64e5ce07e8892c27d59f306608e1b69171f7670d  gbl_aarch64_dev.efi
+982b95cc11b1280a1cd90bc982fb70b04fcda1b2152afcc6b3b01a0ac24dac1b  gbl_aarch64_prod_avbtestkey4096.efi
+external/avb 0008bdd99e5fb385dfdc1d94c84e065eed271fc9
+=== info_image gbl_aarch64_dev.efi
+Footer version:           1.0
+Image size:               1327104 bytes
+Original image size:      1257472 bytes
+VBMeta offset:            1257472
+VBMeta size:              2240 bytes
+--
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     576 bytes
+Auxiliary Block:          1408 bytes
+Public key (sha1):        f5db6f2638789a391b5aa35dac328c3b3cfdc3d5
+Algorithm:                SHA256_RSA4096
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.4.0'
+Descriptors:
+    Hash descriptor:
+      Image Size:            1257472 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        gbl
+      Salt:                  fa543a3582e757124270c46bdfc04d644f6a65a4e91bc6e7584775fa18bcbd9f
+      Digest:                befde85e4fb6bcd85d17252858dfb5d53df917c0e7657dd43a6234b2aa0dc374
+      Flags:                 0
+    Prop: testkey -> 'true'
+    Prop: authenticode -> '63e71acefa1440490a91fea68b383e6033c0aed353df7fc7da0f964775a6b869'
+info_rc=0
+=== info_image gbl_aarch64_dev_avbtestkey4096.efi
+Footer version:           1.0
+Image size:               1327104 bytes
+Original image size:      1257472 bytes
+VBMeta offset:            1257472
+VBMeta size:              2176 bytes
+--
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     576 bytes
+Auxiliary Block:          1344 bytes
+Public key (sha1):        2597c218aae470a130f61162feaae70afd97f011
+Algorithm:                SHA256_RSA4096
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.4.0'
+Descriptors:
+    Hash descriptor:
+      Image Size:            1257472 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        gbl
+      Salt:                  ceb9f5cb69c9877e656998e8f261080a13722ccd953be49ca1907599f72cd78c
+      Digest:                6f53ecdc068462b0cfcb454e5883772c10ea9d605ea928ee9be71f2fe95f2d78
+      Flags:                 0
+    Prop: authenticode -> '63e71acefa1440490a91fea68b383e6033c0aed353df7fc7da0f964775a6b869'
+info_rc=0
+=== info_image gbl_aarch64_prod_avbtestkey4096.efi
+Footer version:           1.0
+Image size:               1024000 bytes
+Original image size:      954368 bytes
+VBMeta offset:            954368
+VBMeta size:              2176 bytes
+--
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     576 bytes
+Auxiliary Block:          1344 bytes
+Public key (sha1):        2597c218aae470a130f61162feaae70afd97f011
+Algorithm:                SHA256_RSA4096
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.4.0'
+Descriptors:
+    Hash descriptor:
+      Image Size:            954368 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        gbl
+      Salt:                  82b4eddca81b8095d2152f1248112cd9ed0f20b557ebd980774230dbf3b8d301
+      Digest:                52224598871c3c013f37797059987e6e30cc851444c8821ce93de0f0193b85c7
+      Flags:                 0
+    Prop: authenticode -> 'f8366915612028c70efd2cb932d5564aaa9e2c5ecb51c513699f0703f204cc25'
+info_rc=0
+=== public key digests
+2597c218aae470a130f61162feaae70afd97f011  aosp4096.avbpk
+f5db6f2638789a391b5aa35dac328c3b3cfdc3d5  gbltest4096.avbpk
+aosp4096.avbpk gbltest4096.avbpk differ: byte 5, line 1
+cmp_rc=1
+6a224754880a57ab9cbd308267cd157d94cf05a1c8cb851aec4090e045d24121  ~/gbl_study_v10/src/external/avb/test/data/testkey_rsa4096.pem
+08bec7a48bac033c84ee7e191450b066afd60bf4136d66eb9cd3cc92f127135a  ~/gbl_study_v10/src/bootable/libbootloader/gbl/signtool/testkeys/testkey_RSA4096.pem
+=== verify_image gbl_aarch64_dev.efi with AOSP testkey
+~/gbl_study_v10/src/external/avb/avbtool.py: Embedded public key does not match given key.
+Verifying image gbl_aarch64_dev.efi using key at ~/gbl_study_v10/src/external/avb/test/data/testkey_rsa4096.pem
+verify_rc=1
+=== verify_image gbl_aarch64_dev_avbtestkey4096.efi with AOSP testkey
+    self._image = open(self.filename, 'rb')
+                  ~~~~^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'gbl.efi'
+verify_rc=1
+=== key-generation words in signtool
+Android.bp
+BUILD
+gblsigntool.py
+gblsigntool_test.py
+README.md
+testdata
+testkeys
+grep_rc=1

@@ -1,0 +1,51 @@
+# id: L11
+# host: msi
+# utc: 2026-12-24T23:08:13Z
+# command: cd ~/gbl_study/libbootloader/gbl && git log -1 --format='%H %ci' && ls efi/src libgbl/src libgbl/src/android 2>&1 | head -120; echo "== BootControl uses in efi/src"; grep -rn -i 'boot_control\|BootControlProtocol\|GblBootControl' efi/src | grep -v '^.*test' | head -40
+# ----
+286cbbbd61ac57ed584eaf666c2638b8299d4456 2026-12-23 14:00:44 -0800
+ls: cannot access 'libgbl/src/android': No such file or directory
+efi/src:
+android_boot.rs
+efi_blocks.rs
+fastboot.rs
+fuchsia_boot.rs
+lib.rs
+net.rs
+ops.rs
+smbios.rs
+utils.rs
+
+libgbl/src:
+android_boot
+constants.rs
+device_tree.rs
+error.rs
+fastboot
+fuchsia_boot
+gbl_avb
+lib.rs
+metrics.rs
+misc.rs
+ops.rs
+partition.rs
+random.rs
+slots.rs
+== BootControl uses in efi/src
+efi/src/ops.rs:30:        gbl_efi_boot_control::GblBootControlProtocol,
+efi/src/ops.rs:256:    /// Helper for opening GblBootControlProtocol.
+efi/src/ops.rs:257:    fn open_boot_control_protocol(&self) -> Result<Protocol<'a, GblBootControlProtocol>> {
+efi/src/ops.rs:262:            .find_first_and_open::<GblBootControlProtocol>()?;
+efi/src/ops.rs:1120:        self.open_boot_control_protocol()?.get_slot_info(slot)?.try_into()
+efi/src/ops.rs:1124:        self.open_boot_control_protocol()?.get_current_slot()?.try_into()
+efi/src/ops.rs:1128:        self.open_boot_control_protocol()?.set_active_slot(slot)
+efi/src/ops.rs:1132:        match self.open_boot_control_protocol().and_then(|p| p.get_one_shot_boot_mode()) {
+efi/src/ops.rs:1187:        self.open_boot_control_protocol()?.get_slot_count()
+efi/src/ops.rs:1196:        self.open_boot_control_protocol()?.handle_loaded_os(&efi_types::GblEfiLoadedOs {
+efi/src/ops.rs:1411:    fn open_boot_control_protocol_rejects_pre_1_0() {
+efi/src/ops.rs:1413:            mock_efi_with_revision::<GblBootControlProtocol>(Revision { major: 0, minor: 256 })
+efi/src/ops.rs:1416:        assert_eq!(ops.open_boot_control_protocol().err(), Some(Error::UnsupportedVersion));
+efi/src/ops.rs:1420:    fn open_boot_control_protocol_accepts_1_0() {
+efi/src/ops.rs:1422:            mock_efi_with_revision::<GblBootControlProtocol>(Revision { major: 1, minor: 0 })
+efi/src/ops.rs:1425:        assert!(ops.open_boot_control_protocol().is_ok());
+# exit: 0

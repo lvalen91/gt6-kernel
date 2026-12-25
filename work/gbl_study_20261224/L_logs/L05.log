@@ -1,0 +1,552 @@
+# id: L05
+# host: msi
+# utc: 2026-12-24T23:05:25Z
+# command: cd ~/gbl_study/libbootloader/gbl && wc -l README.md docs/*.md && for f in docs/README.md docs/efi_integration.md; do echo "=================== $f"; cat -n $f; done
+# ----
+   387 README.md
+   487 docs/efi_integration.md
+    53 docs/gbl_ab_boot_flow.md
+    31 docs/gbl_android_flow.md
+   153 docs/gbl_buffer_usage.md
+  1337 docs/gbl_efi_avb_protocol.md
+   331 docs/gbl_efi_avf_protocol.md
+   556 docs/gbl_efi_boot_control_protocol.md
+   368 docs/gbl_efi_boot_memory_protocol.md
+   152 docs/gbl_efi_debug_protocol.md
+   615 docs/gbl_efi_fastboot_protocol.md
+   380 docs/gbl_efi_fastboot_transport_protocol.md
+   547 docs/gbl_efi_os_configuration_protocol.md
+   489 docs/gbl_fastboot.md
+   157 docs/gbl_fit.md
+    54 docs/partitions.md
+    39 docs/README.md
+  6136 total
+=================== docs/README.md
+     1	# GBL Documentation
+     2	
+     3	This directory contains documentation for the Generic Bootloader (GBL).
+     4	
+     5	## Table of Contents
+     6	
+     7	### General Documentation
+     8	
+     9	- [UEFI Overview](./efi_integration.md): Lists the UEFI protocols and interfaces
+    10	  used by GBL.
+    11	- [A/B Boot Flow](./gbl_ab_boot_flow.md): Explains GBL's A/B boot logic.
+    12	- [Android Boot Flow](./gbl_android_flow.md): Explains GBL's Android boot flow.
+    13	- [Buffer Usage](./gbl_buffer_usage.md): Discusses memory buffer management.
+    14	- [Fastboot](./gbl_fastboot.md): Describes GBL's Fastboot implementation.
+    15	- [FIT Image Handling](./gbl_fit.md): Details how FIT images are processed.
+    16	- [Partition Management](./partitions.md): Details how GBL handles disk
+    17	  partitions.
+    18	
+    19	### Custom UEFI Protocols
+    20	
+    21	- [Android Verified Boot Protocol (`GBL_EFI_AVB_PROTOCOL`)](./gbl_efi_avb_protocol.md)
+    22	- [AVF Protocol (`GBL_EFI_AVF_PROTOCOL`)](./gbl_efi_avf_protocol.md)
+    23	- [Boot Control Protocol (`GBL_EFI_BOOT_CONTROL_PROTOCOL`)](./gbl_efi_boot_control_protocol.md)
+    24	- [Boot Memory Protocol (`GBL_EFI_BOOT_MEMORY_PROTOCOL`)](./gbl_efi_boot_memory_protocol.md)
+    25	- [Debug Protocol (`GBL_EFI_DEBUG_PROTOCOL`)](./gbl_efi_debug_protocol.md)
+    26	- [Fastboot Protocol (`GBL_EFI_FASTBOOT_PROTOCOL`)](./gbl_efi_fastboot_protocol.md)
+    27	- [Fastboot Transport Protocol (`GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL`)](./gbl_efi_fastboot_transport_protocol.md)
+    28	- [OS Configuration Protocol (`GBL_EFI_OS_CONFIGURATION_PROTOCOL`)](./gbl_efi_os_configuration_protocol.md)
+    29	
+    30	## Formatting
+    31	
+    32	GBL documentation uses [Prettier][prettier] to ensure consistent formatting
+    33	across GBL source and documentation files. Example command:
+    34	
+    35	```sh
+    36	prettier --write ./bootable/libbootloader/gbl/**/*.md
+    37	```
+    38	
+    39	[prettier]: https://prettier.io/
+=================== docs/efi_integration.md
+     1	# GBL UEFI Protocols
+     2	
+     3	This document lists every UEFI protocol that GBL may potentially use, and
+     4	describes the use case with any requirements.
+     5	
+     6	## Upstream Protocols
+     7	
+     8	These protocols are taken from an external source, typically the UEFI spec.
+     9	
+    10	### BlockIoProtocol
+    11	
+    12	- [`EFI_BLOCK_IO_PROTOCOL`][efi_block_io_protocol]
+    13	- required
+    14	
+    15	Used to read the GPT, load images from disk, and write data back to disk in e.g.
+    16	in fastboot.
+    17	
+    18	This is required even if the Block I/O 2 Protocol is provided, as some use cases
+    19	might want to use this simpler API.
+    20	
+    21	### BlockIo2Protocol
+    22	
+    23	- [`EFI_BLOCK_IO2_PROTOCOL`][efi_block_io2_protocol]
+    24	- optional: enables performance optimizations.
+    25	
+    26	If provided, GBL may use this protocol instead of the Block I/O Protocol as a
+    27	performance optimization; for example during fastboot flashing it may flash to
+    28	disk while concurrently receiving the next image over USB.
+    29	
+    30	### EraseBlockProtocol
+    31	
+    32	- [`EFI_ERASE_BLOCK_PROTOCOL`][efi_erase_block_protocol]
+    33	- optional: enables block IO specific erase.
+    34	
+    35	If provided, GBL may use this protocol when erasing data on a block device
+    36	instead of writing zeroes. GBL also reports `EraseLengthGranularity` multiplied
+    37	by the block size as the erase block size (`fastboot getvar erase-block-size`).
+    38	Without this protocol, or with a granularity of 0, the erase block size is
+    39	reported as the logical block size.
+    40	
+    41	### DevicePathProtocol
+    42	
+    43	- [`EFI_DEVICE_PATH_PROTOCOL`][efi_device_path_protocol]
+    44	- optional: enables logging the image path on GBL start
+    45	
+    46	Used for logging the GBL image path to the console on load. This can be useful
+    47	as a "Hello world" proof-of-concept that GBL is running and can interact with
+    48	the UEFI protocols.
+    49	
+    50	This logging requires all three of:
+    51	
+    52	- Device Path Protocol
+    53	- Device Path to Text Protocol
+    54	- Loaded Image Protocol
+    55	
+    56	### DevicePathToTextProtocol
+    57	
+    58	- [`EFI_DEVICE_PATH_TO_TEXT_PROTOCOL`][efi_device_path_to_text_protocol]
+    59	- optional: enables logging the image path on GBL start
+    60	
+    61	Used for logging the GBL image path to the console on load. This can be useful
+    62	as a "Hello world" proof-of-concept that GBL is running and can interact with
+    63	the UEFI protocols.
+    64	
+    65	This logging requires all three of:
+    66	
+    67	- Device Path Protocol
+    68	- Device Path to Text Protocol
+    69	- Loaded Image Protocol
+    70	
+    71	### LoadedImageProtocol
+    72	
+    73	- [`EFI_LOADED_IMAGE_PROTOCOL`][efi_loaded_image_protocol]
+    74	- optional: enables logging the image path on GBL start
+    75	
+    76	Used for logging the GBL image path to the console on load. This can be useful
+    77	as a "Hello world" proof-of-concept that GBL is running and can interact with
+    78	the UEFI protocols.
+    79	
+    80	This logging requires all three of:
+    81	
+    82	- Device Path Protocol
+    83	- Device Path to Text Protocol
+    84	- Loaded Image Protocol
+    85	
+    86	### InitrdDevicePathProtocol
+    87	
+    88	- [`LINUX_EFI_INITRD_MEDIA_GUID`][linux_efi_initrd_media_guid]
+    89	- optional: used by the Linux kernel efi boot stub to load the initrd
+    90	
+    91	GBL installs the Initrd Device Path Protocol on the initrd device handle, so
+    92	the Linux kernel efi boot stub can identify it.
+    93	
+    94	### LoadFile2Protocol
+    95	
+    96	- [`EFI_LOAD_FILE2_PROTOCOL`][efi_load_file2_protocol]
+    97	- optional: used by the Linux kernel efi boot stub to load the initrd
+    98	
+    99	GBL installs a Load File 2 Protocol on the Linux initrd device handle, and the
+   100	Linux kernel efi boot stub uses it to load the ramdisk.
+   101	
+   102	### ServiceBindingProtocol
+   103	
+   104	- [`EFI_SERVICE_BINDING_PROTOCOL`][efi_service_binding_protocol]
+   105	- optional: used to create bound handles for certain protocols.
+   106	
+   107	The EFI_SERVICE_BINDING_PROTOCOL provides functionality to create and destroy
+   108	child handles with new protocols installed on them.
+   109	
+   110	Note: the EFI_SERVICE_BINDING_PROTOCOL does not have its own GUID. Drivers for
+   111	protocols that are opened by service binding define GUIDs for a protocol that
+   112	has the same structural interface as the EFI_SERVICE_BINDING_PROTOCOL. Once the
+   113	corresponding EFI_SERVICE_BINDING_PROTOCOL has been opened, a call to
+   114	`CreateChild()` will generate a handle bound to the desired protocol.
+   115	
+   116	### Hash2Protocol
+   117	
+   118	- [`EFI_HASH2_PROTOCOL`][efi_hash2_protocol]
+   119	- optional: enables optimized, incremental cryptographic hash algorithms
+   120	
+   121	Used as part of AVB signature checking. Implementations can use device specific
+   122	extensions to accelerate cryptographic hash functions. If not present GBL will
+   123	use hash implementations provided by BoringSSL.
+   124	
+   125	Note: handles are bound to the EFI_HASH2_PROTOCOL via the
+   126	EFI_SERVICE_BINDING_PROTOCOL. See the documentation for EFI_HASH2_PROTOCOL and
+   127	EFI_SERVICE_BINDING_PROTOCOL for more information.
+   128	
+   129	### Memory Allocation Services
+   130	
+   131	- [Memory allocation services][efi_memory_allocation_services]
+   132	- required
+   133	
+   134	Used by libavb for image verification.
+   135	
+   136	Dynamic memory allocation can be minimized, but not completely eliminated, by
+   137	providing preallocated image buffers via the
+   138	[GBL Boot Memory Protocol](./gbl_efi_boot_memory_protocol.md).
+   139	
+   140	### MemoryAttributeProtocol
+   141	
+   142	- [`EFI_MEMORY_ATTRIBUTE_PROTOCOL`][efi_memory_attribute_protocol]
+   143	- optional: configures page-level memory permissions (`RO` / `XP`)
+   144	
+   145	If provided, GBL uses this protocol to update memory access and execution
+   146	permissions on loaded image buffers before jumping into them on platforms that
+   147	enforce strict memory protection.
+   148	
+   149	### ResetSystem Runtime Service
+   150	
+   151	- [`EFI_RUNTIME_SERVICES.ResetSystem()`][efi_reset_system]
+   152	- required
+   153	
+   154	Used to reboot the device (e.g. after fastboot `reboot*` commands, active slot
+   155	changes, or fatal errors).
+   156	
+   157	GBL invokes `ResetSystem()` with `ResetType = EfiResetCold`:
+   158	
+   159	| Reboot Reason                          | `ResetStatus`                                                    | `DataSize` | `ResetData`                    |
+   160	| :------------------------------------- | :--------------------------------------------------------------- | :--------- | :----------------------------- |
+   161	| Normal (`reboot`, `set_active`)        | `EFI_SUCCESS`                                                    | `0`        | `NULL`                         |
+   162	| Bootloader (`reboot-bootloader`)       | `EFI_SUCCESS`                                                    | `39`       | `u"bootloader"` + GUID + flags |
+   163	| Userspace Fastboot (`reboot-fastboot`) | `EFI_SUCCESS`                                                    | `35`       | `u"fastboot"` + GUID + flags   |
+   164	| Recovery (`reboot-recovery`)           | `EFI_SUCCESS`                                                    | `35`       | `u"recovery"` + GUID + flags   |
+   165	| Unrecoverable fatal error              | Non-`EFI_SUCCESS` (e.g. `EFI_DEVICE_ERROR`, `EFI_ACCESS_DENIED`) | `0`        | `NULL`                         |
+   166	
+   167	For non-normal reboots, `ResetData` follows the UEFI format of a NUL-terminated
+   168	string followed by binary data, where `N` is the size in bytes of the string
+   169	including its NUL terminator:
+   170	
+   171	| Offset   | Size | Field                                                                                    |
+   172	| :------- | :--- | :--------------------------------------------------------------------------------------- |
+   173	| `0`      | `N`  | NUL-terminated `CHAR16` reason string (`u"bootloader"`, `u"fastboot"`, or `u"recovery"`) |
+   174	| `N`      | `16` | `GBL_EFI_RESET_DATA_GUID` (`b86bef58-5d90-41f1-b721-b3e3b31505fc`)                       |
+   175	| `N + 16` | `1`  | `UINT8` bitmask of `GBL_EFI_RESET_DATA_FLAG_*`                                           |
+   176	
+   177	The GUID is not necessarily 8-byte aligned; copy or compare it bytewise (e.g.
+   178	`memcmp()` or EDK2 `CompareGuid()`) rather than dereferencing it in place.
+   179	Firmware must ignore unknown flag bits.
+   180	
+   181	| Flag                               | Value  | Meaning                                                                                 |
+   182	| :--------------------------------- | :----- | :-------------------------------------------------------------------------------------- |
+   183	| `GBL_EFI_RESET_DATA_FLAG_ONE_SHOT` | `0x01` | GBL failed to persist the reboot target (e.g. `misc` is missing or not provisioned yet) |
+   184	
+   185	Firmware may always use the reason string, e.g. for reset-reason logging or
+   186	`androidboot.bootreason` reporting. GBL determines persistent boot modes using
+   187	the bootloader control block (BCB) in the `misc` partition on Android (and ABR
+   188	metadata on Fuchsia), which GBL updates prior to calling `ResetSystem()`.
+   189	
+   190	Warning: Firmware **must not** set any boot-mode override (sticky or
+   191	cleared-on-read `GBL_EFI_BOOT_CONTROL_PROTOCOL.GetOneShotBootMode()`) from
+   192	`ResetData` unless `GBL_EFI_RESET_DATA_FLAG_ONE_SHOT` is set. Storing the boot
+   193	mode in two places can leave one source unconsumed (for example, Fuchsia
+   194	consumes ABR `one-shot-bootloader` before querying `GetOneShotBootMode()`) and
+   195	cause the device to enter the target mode twice. If the flag is set, firmware
+   196	may carry the reboot target across the reset and report it once via a
+   197	cleared-on-read `GetOneShotBootMode()` on the next boot (e.g. if the device
+   198	needs to reach fastboot or recovery without `misc`, such as on a factory line).
+   199	
+   200	### RiscvBootProtocol
+   201	
+   202	- [`RISCV_EFI_BOOT_PROTOCOL`][riscv_efi_boot_protocol]
+   203	- required for RISC-V targets
+   204	
+   205	Used to query the boot hart ID which is required to pass to the kernel.
+   206	
+   207	### SimpleNetworkProtocol
+   208	
+   209	- [`EFI_SIMPLE_NETWORK_PROTOCOL`][efi_simple_network_protocol]
+   210	- optional: enables fastboot over TCP
+   211	
+   212	Used to provide fastboot over TCP. This can be enabled by itself, or in addition
+   213	to fastboot over USB.
+   214	
+   215	Currently if this protocol is available GBL will always start fastboot over TCP,
+   216	but in the future this functionality will be restricted to dev builds only.
+   217	Production devices should not expose fastboot over TCP.
+   218	
+   219	GBL only uses the Simple Network Protocol, and will not use higher-level
+   220	protocols such as the TCP4/6 Protocols even if they are available.
+   221	
+   222	### SimpleTextInputProtocol
+   223	
+   224	- [`EFI_SIMPLE_TEXT_INPUT_PROTOCOL`][efi_simple_text_input_protocol]
+   225	- optional: enables the 'f' key to enter fastboot
+   226	
+   227	This is currently used to look for the 'f' key on the serial line during boot,
+   228	which will trigger GBL to enter fastboot mode. If not provided, GBL will skip
+   229	this check.
+   230	
+   231	We plan to remove this and instead use a more general protocol to allow devices
+   232	to specify their own custom fastboot triggers.
+   233	
+   234	### SimpleTextOutputProtocol
+   235	
+   236	- [`EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL`][efi_simple_text_output_protocol]
+   237	- required, but can be no-op
+   238	
+   239	Used for logging and debugging. Implementations must provide this protocol, but
+   240	the functions may be no-ops.
+   241	
+   242	### TimestampProtocol
+   243	
+   244	- [`EFI_TIMESTAMP_PROTOCOL`][efi_timestamp_protocol]
+   245	- optional: enables performance analysis.
+   246	
+   247	### RandomNumberGeneratorProtocol
+   248	
+   249	- [`EFI_RNG_PROTOCOL`][efi_rng_protocol]
+   250	- required: enables dynamic stack canary values and configures KASLR and
+   251	  bootloader entropy
+   252	
+   253	GBL uses the EFI_RNG_PROTOCOL to set a new random value for the global stack
+   254	canary, and to propagate the `kaslr-seed` and `rng-seed` FDT properties to
+   255	initialize HLOS entropy.
+   256	
+   257	For development builds, the RNG protocol is technically optional: if the
+   258	protocol is absent a random but static value will be used instead to initialize
+   259	the global stack canary value. The `kaslr-seed` and `rng-seed` FDT properties
+   260	will not be propagated.
+   261	
+   262	## Community Protocols
+   263	
+   264	Protocols defined by a community and used across the ecosystem, but not
+   265	officially part of the UEFI specification. None of these protocols are required.
+   266	
+   267	### DtFixupProtocol
+   268	
+   269	- original [proposal][dt_fixup_proposal]
+   270	- [u-boot][u_boot_dt_fixup]
+   271	- optional: allows FW to modify the final device tree
+   272	
+   273	This protocol allows the firmware (FW) to inspect the final device tree and
+   274	apply necessary fixups.
+   275	
+   276	Proposed to be used by FW to inspect and update device tree including Kernel
+   277	command line. GBL will validate the applied changes and prevent booting if any
+   278	of the security limitations (listed below) are violated. Error details will be
+   279	reported through the UEFI log.
+   280	
+   281	TODO (b/578053044): Add limitations
+   282	
+   283	## GBL Custom Protocols
+   284	
+   285	These protocols are defined by GBL to provide specific functionality that is not
+   286	available elsewhere.
+   287	
+   288	### Dev vs Prod
+   289	
+   290	For GBL dev builds, none of these protocols are required. The goal is that dev
+   291	boards should be able to get at least rudimentary Android boot support with
+   292	an out-of-the-box UEFI implementation, no GBL customizations required. This
+   293	also allows more iterative development, bringing up GBL protocols one at a time
+   294	on a dev build.
+   295	
+   296	GBL prod builds do require some GBL-specific protocols, but not all. Specific
+   297	protocol requirements are listed below, but the general guideline is that
+   298	security-critical protocols such as verified boot are required for prod, whereas
+   299	customization protocols such as the fastboot protocol are optional.
+   300	
+   301	### GBL Custom Protocol Revisions
+   302	
+   303	All GBL custom protocols have an unsigned 64 bit revision as their first field.
+   304	The semantics of the field are explained by the following macros:
+   305	
+   306	```c
+   307	#define GBL_PROTOCOL_MAJOR_REV(x) (((x) >> 16 ) & 0xFFFF)
+   308	#define GBL_PROTOCOL_MINOR_REV(x) ((x) & 0xFFFF)
+   309	
+   310	#define GBL_PROTOCOL_REVISION(major, minor) ((((major) & 0xFFFF) << 16) | ((minor) & 0xFFFF))
+   311	```
+   312	
+   313	The minor revision is the 2 least significant bytes, and the major revision is
+   314	the second 2 least significant bytes.
+   315	
+   316	Note: While the revision field is 64 bits wide, only the least significant 32
+   317	bits are used to define the major and minor version. The most significant 32
+   318	bits are reserved for future use.
+   319	
+   320	Note: Major revisions of `0` indicate that the protocol is still in development
+   321	and backwards compatibility is not guaranteed.
+   322	
+   323	Note: Once a protocol reaches major revision `1`, its specification is stable
+   324	and all subsequent revisions remain backwards compatible. A change that breaks
+   325	ABI compatibility requires a new GUID and a fresh revision sequence.
+   326	
+   327	### GblFastbootProtocol
+   328	
+   329	- [`GBL_EFI_FASTBOOT_PROTOCOL`](./gbl_efi_fastboot_protocol.md)
+   330	- optional: enables custom fastboot functionality.
+   331	
+   332	Used to provide an interface for
+   333	
+   334	- Custom variables
+   335	- OEM commands
+   336	- Device lock/unlock controls
+   337	- Lock-contingent partition permission information
+   338	- User data erasure
+   339	
+   340	### GblFastbootTransportProtocol
+   341	
+   342	- [`GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL`](./gbl_efi_fastboot_transport_protocol.md)
+   343	- optional: enables fastboot over platform defined channels such as USB.
+   344	
+   345	This can be enabled by itself, or in addition to fastboot over TCP.
+   346	
+   347	### GblOsConfigurationProtocol
+   348	
+   349	- [`GBL_EFI_OS_CONFIGURATION_PROTOCOL`](./gbl_efi_os_configuration_protocol.md)
+   350	- optional: enables runtime fixups of OS data
+   351	
+   352	Used for device tree and FIT configuration selection, bootconfig and kernel
+   353	command line fixups. If not provided, the data from boot partitions will be used
+   354	without FW-specific modifications.
+   355	
+   356	### GblBootControlProtocol
+   357	
+   358	- [`GBL_EFI_BOOT_CONTROL_PROTOCOL`](./gbl_efi_boot_control_protocol.md)
+   359	- required: enables A/B slotted booting and boot mode selection
+   360	
+   361	Used to read and write A/B slot metadata.
+   362	
+   363	All components that interact with A/B slot metadata must use the same format.
+   364	Typically these components are:
+   365	
+   366	1. The UEFI firmware selecting which GBL slot to load
+   367	2. GBL selecting which OS slot to load
+   368	3. The OS update engine updating the metadata when a new version is downloaded
+   369	
+   370	This protocol allows the device to implement its own A/B metadata format while
+   371	still allowing GBL to implement the boot flow logic.
+   372	
+   373	### GblBootMemoryProtocol
+   374	
+   375	- [`GBL_EFI_BOOT_MEMORY_PROTOCOL`](./gbl_efi_boot_memory_protocol.md)
+   376	- Optional: Provides reserved buffers for loading/preloaded partition image,
+   377	  assembling finalized kernel, ramdisk, fdt, pvmfw image and downloading in
+   378	  fastboot.
+   379	
+   380	### GblAvbProtocol
+   381	
+   382	- [`GBL_EFI_AVB_PROTOCOL`](./gbl_efi_avb_protocol.md)
+   383	- required for production devices: enables AVB-related firmware callbacks.
+   384	
+   385	This protocol delegates some of AVB-related logic to the firmware, including
+   386	tasks such as verifying public keys, handling verification results, and managing
+   387	the device’s secure state (e.g., ROT, lock state, rollback indexes, etc.).
+   388	
+   389	### GblAvfProtocol
+   390	
+   391	- [`GBL_EFI_AVF_PROTOCOL`](./gbl_efi_avf_protocol.md)
+   392	- optional: enables AVF-related firmware callbacks.
+   393	
+   394	This protocol delegates AVF-related logic to the firmware to ensure the
+   395	integrity of pVMs running under the Android Virtualization Framework.
+   396	
+   397	### GblDebugProtocol
+   398	
+   399	- [`GBL_EFI_DEBUG_PROTOCOL`](./gbl_efi_debug_protocol.md)
+   400	- optional: callbacks to facilitate debugging.
+   401	
+   402	This protocol provides a callback for GBL to indicate that a fatal error has
+   403	occurred and gives the firmware an opportunity to save state internally before
+   404	GBL attempts to reset the system.
+   405	
+   406	## GBL UEFI Variables
+   407	
+   408	UEFI variables defined and used by GBL.
+   409	
+   410	### Vendor GUID
+   411	
+   412	| Name                       | Value                                                                            |
+   413	| :------------------------- | :------------------------------------------------------------------------------- |
+   414	| `EFI_GLOBAL_VARIABLE_GUID` | `{0x8be4df61, 0x93ca, 0x11d2, {0xaa, 0x0d, 0x00, 0xe0, 0x98, 0x03, 0x2b, 0x8c}}` |
+   415	| `GBL_EFI_VENDOR_GUID`      | `{0x5a6d92f3, 0xa2d0, 0x4083, {0x91, 0xa1, 0xa5, 0x0f, 0x6c, 0x3d, 0x98, 0x30}}` |
+   416	
+   417	### gbl_debug
+   418	
+   419	- Vendor GUID: `EFI_GLOBAL_VARIABLE_GUID`
+   420	- Feature flag: `gdb_debug` or `always-wait-gdb`
+   421	
+   422	If this variable is defined, enable GDB debugger support.
+   423	
+   424	### gbl_fw_api_level
+   425	
+   426	- Vendor GUID: `GBL_EFI_VENDOR_GUID`
+   427	- Required
+   428	
+   429	This variable must be set to the API level of the platform firmware, indicating
+   430	the API level of the vendor software. This should have the same value as the
+   431	[`ro.board.api_level`][android_vendor_api_level] system property in Android.
+   432	This variable must be read-only and readable from GBL.
+   433	
+   434	GBL shall use this variable to decide the expected feature level and capability
+   435	of the firmware protocols. This variable can be updated when the platform
+   436	firmware is updated.
+   437	
+   438	### gbl_os_boot_fuchsia
+   439	
+   440	- Vendor GUID: `GBL_EFI_VENDOR_GUID`
+   441	- Feature flag: `fuchsia`
+   442	
+   443	If this variable is defined, boot as Fuchsia OS.
+   444	
+   445	[efi_block_io_protocol]:
+   446	  https://uefi.org/specs/UEFI/2.10/13_Protocols_Media_Access.html#efi-block-io-protocol
+   447	[efi_block_io2_protocol]:
+   448	  https://uefi.org/specs/UEFI/2.10/13_Protocols_Media_Access.html#block-i-o-2-protocol
+   449	[efi_erase_block_protocol]:
+   450	  https://uefi.org/specs/UEFI/2.10/13_Protocols_Media_Access.html#erase-block-protocol
+   451	[efi_device_path_protocol]:
+   452	  https://uefi.org/specs/UEFI/2.10/10_Protocols_Device_Path_Protocol.html#efi-device-path-protocol
+   453	[efi_device_path_to_text_protocol]:
+   454	  https://uefi.org/specs/UEFI/2.10/10_Protocols_Device_Path_Protocol.html#device-path-to-text-protocol
+   455	[efi_loaded_image_protocol]:
+   456	  https://uefi.org/specs/UEFI/2.10/09_Protocols_EFI_Loaded_Image.html#efi-loaded-image-protocol
+   457	[efi_service_binding_protocol]:
+   458	  https://uefi.org/specs/UEFI/2.11/11_Protocols_UEFI_Driver_Model.html#efi-service-binding-protocol
+   459	[efi_hash2_protocol]:
+   460	  https://uefi.org/specs/UEFI/2.11/37_Secure_Technologies.html#efi-hash2-protocol
+   461	[efi_memory_allocation_services]:
+   462	  https://uefi.org/specs/UEFI/2.10/07_Services_Boot_Services.html#memory-allocation-services
+   463	[efi_reset_system]:
+   464	  https://uefi.org/specs/UEFI/2.10/08_Services_Runtime_Services.html#resetsystem
+   465	[riscv_efi_boot_protocol]:
+   466	  https://github.com/riscv-non-isa/riscv-uefi/blob/main/boot_protocol.adoc
+   467	[efi_simple_network_protocol]:
+   468	  https://uefi.org/specs/UEFI/2.10/24_Network_Protocols_SNP_PXE_BIS.html#simple-network-protocol
+   469	[efi_simple_text_input_protocol]:
+   470	  https://uefi.org/specs/UEFI/2.10/12_Protocols_Console_Support.html#simple-text-input-protocol
+   471	[efi_simple_text_output_protocol]:
+   472	  https://uefi.org/specs/UEFI/2.10/12_Protocols_Console_Support.html#simple-text-output-protocol
+   473	[efi_timestamp_protocol]:
+   474	  https://uefi.org/specs/UEFI/2.10/39_Micellaneous_Protocols.html?highlight=timestamp#efi-timestampprotocol-micellaneous-protocols
+   475	[efi_rng_protocol]:
+   476	  https://uefi.org/specs/UEFI/2.11/37_Secure_Technologies.html#random-number-generator-protocol
+   477	[dt_fixup_proposal]: https://github.com/U-Boot-EFI/EFI_DT_FIXUP_PROTOCOL
+   478	[u_boot_dt_fixup]:
+   479	  https://github.com/u-boot/u-boot/blob/master/include/efi_dt_fixup.h
+   480	[android_vendor_api_level]:
+   481	  https://source.android.com/docs/core/architecture/api-flags
+   482	[efi_load_file2_protocol]:
+   483	  https://uefi.org/specs/UEFI/2.11/13_Protocols_Media_Access.html#efi-load-file-2-protocol
+   484	[efi_memory_attribute_protocol]:
+   485	  https://uefi.org/specs/UEFI/2.11/37_Secure_Technologies.html#efi-memory-attribute-protocol
+   486	[linux_efi_initrd_media_guid]:
+   487	  https://www.kernel.org/doc/html/v6.6/arch/x86/boot.html
+# exit: 0

@@ -1,0 +1,51 @@
+# id: L17
+# host: local
+# utc: 2026-12-24T23:15:49Z
+# command: cd /Volumes/stuff/projects/GT6-Kernel && python3 -I -c "
+import re,sys
+for p in ['source/firmware/partbackup_20261210/xbl_a.img','source/firmware/partbackup_20261210/xbl_config_a.img','work/xblfv/xbl_dxe_fv.bin']:
+    d=open(p,'rb').read()
+    for key in [b'DefaultBDSBootApp', b'LinuxLoader', b'EnableShell', b'ABL.fv', b'abl.fv']:
+        for k in (key, key.decode().encode('utf-16-le')):
+            hits=[m.start() for m in re.finditer(re.escape(k), d)]
+            print(p, repr(k[:24]), len(hits), [hex(h) for h in hits[:6]])
+            for h in hits[:2]:
+                seg=d[max(0,h-200):h+300]
+                print('   ctx:', ' | '.join(x.decode() for x in re.findall(rb'[ -~]{4,}', seg))[:600])
+"
+# ----
+source/firmware/partbackup_20261210/xbl_a.img b'DefaultBDSBootApp' 1 ['0xbb72a']
+   ctx: i.e. 0b 00000001 00000000 | ## TZ ApPs Notification parameters | TzAppsRegnAddr = 0x46D00000 | TzAppsRegnSize = 0x02200000 | ## Default app to boot in platform BDS init | DefaultChargerApp = "QcomChargerApp" | DefaultBDSBootApp = "LinuxLoader" | ## LogFs partition ## | ## NOTE: Ensure logs 8MB bin is flashed from /Tools/binaries ## | EnableLogFsSyncInRetail = 0x0 | ## ShmBridge Memory Size  | ShmBridgememSize = 0xA00000  | #  Multithreading options | EnableMultiThreading = 1 | MaxCoreCnt = 8 | # Keep the following 
+source/firmware/partbackup_20261210/xbl_a.img b'D\x00e\x00f\x00a\x00u\x00l\x00t\x00B\x00D\x00S\x00B\x00o\x00' 0 []
+source/firmware/partbackup_20261210/xbl_a.img b'LinuxLoader' 1 ['0xbb73f']
+   ctx: 0000 | ## TZ ApPs Notification parameters | TzAppsRegnAddr = 0x46D00000 | TzAppsRegnSize = 0x02200000 | ## Default app to boot in platform BDS init | DefaultChargerApp = "QcomChargerApp" | DefaultBDSBootApp = "LinuxLoader" | ## LogFs partition ## | ## NOTE: Ensure logs 8MB bin is flashed from /Tools/binaries ## | EnableLogFsSyncInRetail = 0x0 | ## ShmBridge Memory Size  | ShmBridgememSize = 0xA00000  | #  Multithreading options | EnableMultiThreading = 1 | MaxCoreCnt = 8 | # Keep the following number of cores activ
+source/firmware/partbackup_20261210/xbl_a.img b'L\x00i\x00n\x00u\x00x\x00L\x00o\x00a\x00d\x00e\x00r\x00' 0 []
+source/firmware/partbackup_20261210/xbl_a.img b'EnableShell' 1 ['0xbb042']
+   ctx: fault 30 entries # | ConfigParameterCount = 64 | ## UEFI CORE ## | PlatConfigFileName = "uefiplatLA.cfg" | OsTypeString = "LA" | NumCpusFuseAddr = 0x5C04C | # Force booting to shell whilst in pre-silicon phase | EnableShell = 0x1 | ## Shared IMEM (Cookies, Offsets) | SharedIMEMBaseAddr    = 0x0C125000  | DloadCookieAddr = 0x003D3000  | DloadCookieValue = 0x10 | ## MPPark ## | ## NumCpus - max number of cores | ## NumActiveCores - number of cores used | NumCpus = 8 | NumActiveCores = 8 | ## ULogFile ## | SpecialLogPartition =
+source/firmware/partbackup_20261210/xbl_a.img b'E\x00n\x00a\x00b\x00l\x00e\x00S\x00h\x00e\x00l\x00l\x00' 0 []
+source/firmware/partbackup_20261210/xbl_a.img b'ABL.fv' 0 []
+source/firmware/partbackup_20261210/xbl_a.img b'A\x00B\x00L\x00.\x00f\x00v\x00' 0 []
+source/firmware/partbackup_20261210/xbl_a.img b'abl.fv' 0 []
+source/firmware/partbackup_20261210/xbl_a.img b'a\x00b\x00l\x00.\x00f\x00v\x00' 0 []
+source/firmware/partbackup_20261210/xbl_config_a.img b'DefaultBDSBootApp' 0 []
+source/firmware/partbackup_20261210/xbl_config_a.img b'D\x00e\x00f\x00a\x00u\x00l\x00t\x00B\x00D\x00S\x00B\x00o\x00' 0 []
+source/firmware/partbackup_20261210/xbl_config_a.img b'LinuxLoader' 0 []
+source/firmware/partbackup_20261210/xbl_config_a.img b'L\x00i\x00n\x00u\x00x\x00L\x00o\x00a\x00d\x00e\x00r\x00' 0 []
+source/firmware/partbackup_20261210/xbl_config_a.img b'EnableShell' 0 []
+source/firmware/partbackup_20261210/xbl_config_a.img b'E\x00n\x00a\x00b\x00l\x00e\x00S\x00h\x00e\x00l\x00l\x00' 0 []
+source/firmware/partbackup_20261210/xbl_config_a.img b'ABL.fv' 0 []
+source/firmware/partbackup_20261210/xbl_config_a.img b'A\x00B\x00L\x00.\x00f\x00v\x00' 0 []
+source/firmware/partbackup_20261210/xbl_config_a.img b'abl.fv' 0 []
+source/firmware/partbackup_20261210/xbl_config_a.img b'a\x00b\x00l\x00.\x00f\x00v\x00' 0 []
+work/xblfv/xbl_dxe_fv.bin b'DefaultBDSBootApp' 1 ['0x4da3b1']
+   ctx: Could not find bootable handle | USB path found | Invalid device path | Authentication failed | Could not allocate resource for boot option | DefaultBDSBootApp | [QcomBds] Failed to load FV ! | ------ProcessFvLoading | ------ABL FV already mounted | QcomBds.c | gST->FirmwareVendor != ((void *) 0) | [QcomBds] Removable boot path | BootNextSize == sizeof(UINT16) | MountFvUtils.c | Decomp
+work/xblfv/xbl_dxe_fv.bin b'D\x00e\x00f\x00a\x00u\x00l\x00t\x00B\x00D\x00S\x00B\x00o\x00' 0 []
+work/xblfv/xbl_dxe_fv.bin b'LinuxLoader' 0 []
+work/xblfv/xbl_dxe_fv.bin b'L\x00i\x00n\x00u\x00x\x00L\x00o\x00a\x00d\x00e\x00r\x00' 0 []
+work/xblfv/xbl_dxe_fv.bin b'EnableShell' 0 []
+work/xblfv/xbl_dxe_fv.bin b'E\x00n\x00a\x00b\x00l\x00e\x00S\x00h\x00e\x00l\x00l\x00' 0 []
+work/xblfv/xbl_dxe_fv.bin b'ABL.fv' 0 []
+work/xblfv/xbl_dxe_fv.bin b'A\x00B\x00L\x00.\x00f\x00v\x00' 0 []
+work/xblfv/xbl_dxe_fv.bin b'abl.fv' 0 []
+work/xblfv/xbl_dxe_fv.bin b'a\x00b\x00l\x00.\x00f\x00v\x00' 0 []
+# exit: 0

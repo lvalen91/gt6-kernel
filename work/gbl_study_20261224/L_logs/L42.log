@@ -1,0 +1,69 @@
+# id: L42
+# host: local
+# utc: 2026-12-24T23:34:53Z
+# command: cd /private/tmp/claude-501/s/379569653391/scratchpad/gblsrc/libbootloader/gbl && echo "libbootloader gbl-mainline 286cbbbd61ac (copy of msi ~/gbl_study/libbootloader, L04)"; grep -n 'jump_linux_el2_or_lower\|exit_boot_services(entry, remains)\|not(feature = "efi_boot_stub")' efi/src/android_boot.rs; grep -n 'logical_partition' efi/src/efi_blocks.rs; grep -n 'pub fn check_part_unique\|Err(Error::NotUnique)' libgbl/src/partition.rs; grep -n 'fn get_fw_api_level' efi/src/ops.rs; grep -n 'get_fw_api_level().ok()' libgbl/src/android_boot/mod.rs; grep -n 'pub(crate) fn get_boot_slot\|Slotting is not supported' libgbl/src/android_boot/mod.rs; grep -n 'On dev boards default to unlocked\|fn with_dev_fallback' libgbl/src/gbl_avb/ops.rs; grep -n 'ANDROID_BOOT_MODE_CMD\|pub const fn should_enter_recovery\|AndroidBootMode::Fastboot | AndroidBootMode::Rescue' libmisc/src/lib.rs; grep -n 'pub fn autoselect\|This is only temporarily\|fn append_from_multifdt_buffer' libgbl/src/device_tree.rs; grep -n 'pub fn fdt_select_from_boot_partitions\|Handling device trees from dtb\|Handling overlays from dtbo' libgbl/src/android_boot/device_tree.rs; grep -n 'is_recovery && matches!(e.ramdisk_type' libgbl/src/android_boot/load.rs; grep -n 'Self::Boot => c"boot"\|Self::Pvmfw => c"pvmfw"' libgbl/src/gbl_avb/mod.rs; grep -n 'MISC_PARTITION' libgbl/src/misc.rs | head -2; grep -n 'Switching slots is unsafe during' libgbl/src/fastboot/mod.rs; grep -n 'PrimaryRestored(Error)\|SecondaryRestored(Error)' libstorage/src/gpt.rs; grep -n 'androidboot.slot_suffix\|androidboot.verifiedbootstate' libgbl/src/android_boot/mod.rs | head -3; grep -n 'test_entry!(test_gbl_avb)\|test_entry!(test_gbl_boot_control)\|test_entry!(test_random_number_generator)\|test_entry!(test_gbl_uefi_variables)' protocol_integration/src/lib.rs; grep -n 'Press .f. to enter fastboot' efi/src/ops.rs; grep -n 'fn find_block_devices' efi/src/efi_blocks.rs; grep -n 'SECURITY ERROR\|Failed to generate stack canary' efi/app/main.rs 2>/dev/null | head -3; grep -n 'BOARD_ANDROID_ESP\|ESP' docs/partitions.md | head -2
+# ----
+libbootloader gbl-mainline 286cbbbd61ac (copy of msi ~/gbl_study/libbootloader, L04)
+74:    #[cfg(all(target_arch = "aarch64", not(feature = "efi_boot_stub")))]
+76:        let _ = efi::exit_boot_services(entry, remains)?;
+77:        // Pass the full reserved region (`..reserved_size`) so `jump_linux_el2_or_lower` flushes
+82:        unsafe { boot::aarch64::jump_linux_el2_or_lower(kernel.reserved(), ramdisk, fdt) };
+85:    #[cfg(all(target_arch = "x86_64", not(feature = "efi_boot_stub")))]
+215:        let _ = efi::exit_boot_services(entry, remains)?;
+157:        if media.logical_partition {
+547:pub fn check_part_unique(
+557:        (Some(_), Some(_)) => Err(Error::NotUnique),
+1220:    fn get_fw_api_level(&self) -> Result<u64> {
+218:    add_android_gbl_bootconfig(&mut bootconfig_builder, ops.get_fw_api_level().ok())?;
+587:pub(crate) fn get_boot_slot<'a>(ops: &mut impl GblOps<'a>) -> Result<Option<Slot>> {
+595:                    "Slotting is not supported but boot_a exists. Defaulting to 'a' slot. \
+602:                    "Slotting is not supported and boot_a not found, but boot exists. Defaulting to slotless. \
+609:                    "Slotting is not supported and neither boot_a nor boot found. Failing."
+224:        // On dev boards default to unlocked and no dm_verity_error, which allows boot to succeed.
+252:    fn with_dev_fallback<R: Debug>(
+50:const ANDROID_BOOT_MODE_CMD_NORMAL: &[u8] = b"";
+51:const ANDROID_BOOT_MODE_CMD_BOOTLOADER: &[u8] = b"bootonce-bootloader";
+52:const ANDROID_BOOT_MODE_CMD_RECOVERY: &[u8] = b"boot-recovery";
+53:const ANDROID_BOOT_MODE_CMD_FASTBOOT: &[u8] = b"boot-fastboot";
+54:const ANDROID_BOOT_MODE_CMD_RESCUE: &[u8] = b"boot-rescue";
+61:            ANDROID_BOOT_MODE_CMD_NORMAL => Ok(AndroidBootMode::Normal),
+62:            ANDROID_BOOT_MODE_CMD_BOOTLOADER => Ok(AndroidBootMode::BootloaderBootOnce),
+63:            ANDROID_BOOT_MODE_CMD_RECOVERY => Ok(AndroidBootMode::Recovery),
+64:            ANDROID_BOOT_MODE_CMD_FASTBOOT => Ok(AndroidBootMode::Fastboot),
+65:            ANDROID_BOOT_MODE_CMD_RESCUE => Ok(AndroidBootMode::Rescue),
+74:            AndroidBootMode::Normal => ANDROID_BOOT_MODE_CMD_NORMAL,
+75:            AndroidBootMode::BootloaderBootOnce => ANDROID_BOOT_MODE_CMD_BOOTLOADER,
+76:            AndroidBootMode::Recovery => ANDROID_BOOT_MODE_CMD_RECOVERY,
+77:            AndroidBootMode::Fastboot => ANDROID_BOOT_MODE_CMD_FASTBOOT,
+78:            AndroidBootMode::Rescue => ANDROID_BOOT_MODE_CMD_RESCUE,
+85:    pub const fn should_enter_recovery(&self) -> bool {
+87:            AndroidBootMode::Recovery | AndroidBootMode::Fastboot | AndroidBootMode::Rescue => true,
+573:        test_parse_bcb(ANDROID_BOOT_MODE_CMD_RECOVERY, Ok(AndroidBootMode::Recovery));
+578:        test_parse_bcb(ANDROID_BOOT_MODE_CMD_FASTBOOT, Ok(AndroidBootMode::Fastboot));
+583:        test_parse_bcb(ANDROID_BOOT_MODE_CMD_BOOTLOADER, Ok(AndroidBootMode::BootloaderBootOnce));
+286:    fn append_from_multifdt_buffer<'b, 'd: 'a>(
+338:                "WARNING: {} additional device trees detected in {}. This is only temporarily \
+394:    pub fn autoselect(&mut self) -> Result<()> {
+96:pub fn fdt_select_from_boot_partitions<'b, 'a: 'b, 'c: 'b>(
+106:            gbl_println!(ops, "Handling overlays from dtbo");
+131:        gbl_println!(ops, "Handling device trees from dtb");
+434:            if !is_recovery && matches!(e.ramdisk_type, VendorBootRamdiskType::RECOVERY) {
+278:            Self::Boot => c"boot",
+284:            Self::Pvmfw => c"pvmfw",
+28:pub(crate) const MISC_PARTITION: &str = "misc";
+46:    ops.read_from_partition_sync(MISC_PARTITION, 0, bcb.as_mut_bytes())?;
+1668:        // Switching slots is unsafe during `Merging` (when COW blocks are actively overwriting the
+548:    PrimaryRestored(Error),
+552:    SecondaryRestored(Error),
+210:    bootconfig_builder.add_item("androidboot.verifiedbootstate", status.color)?;
+216:            .add_item("androidboot.slot_suffix", format_args!("_{}", s.suffix.as_char()))?;
+381:/// is that GBL has already added its bootconfig values e.g. `androidboot.verifiedbootstate`, and we
+268:        test_entry!(test_random_number_generator),
+271:        test_entry!(test_gbl_avb),
+272:        test_entry!(test_gbl_boot_control),
+273:        test_entry!(test_gbl_uefi_variables),
+1148:                    "Press 'f' to enter fastboot now, 'p' to enter fastboot after load."
+126:pub fn find_block_devices(efi_entry: &EfiEntry) -> Result<Vec<EfiGblDisk<'_>>, Error> {
+74:                                 "SECURITY WARNING: Failed to generate stack canary, using fallback: {:?}", e);
+79:            canary.expect("SECURITY ERROR: Failed to generate stack canary")
+# exit: 0

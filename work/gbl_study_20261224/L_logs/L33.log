@@ -1,0 +1,41 @@
+# id: L33
+# host: msi
+# utc: 2026-12-24T23:30:37Z
+# command: cd ~/prior_art/clo_abl/LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0 && git rev-parse HEAD && for f in QcomModulePkg/Library/BootLib/PartitionTableUpdate.c QcomModulePkg/Library/BootLib/UpdateDeviceTree.c QcomModulePkg/Library/BootLib/LocateDeviceTree.c QcomModulePkg/Library/BootLib/Recovery.c QcomModulePkg/Library/BootLib/UpdateCmdLine.c QcomModulePkg/Library/BootLib/BootLinux.c QcomModulePkg/Library/BootLib/KeymasterClient.c QcomModulePkg/Library/avb/VerifiedBoot.c QcomModulePkg/Library/BootLib/DeviceInfo.c QcomModulePkg/Library/BootLib/BootStats.c QcomModulePkg/Library/FastbootLib/UsbDescriptors.c QcomModulePkg/Library/FastbootLib/FastbootMain.c QcomModulePkg/Library/FastbootLib/FastbootCmds.c QcomModulePkg/Application/LinuxLoader/LinuxLoader.c QcomModulePkg/Library/BootLib/Board.c QcomModulePkg/Library/BootLib/LinuxLoaderLib.c QcomModulePkg/Library/BootLib/PartitionTableUpdate.h; do printf '%s\t%s\n' "$(git show HEAD:$f 2>/dev/null | wc -l)" "$f"; done; echo "== totals QcomModulePkg (C/H lines)"; git ls-files QcomModulePkg | grep -E '\.(c|h)$' | grep -v -E 'Library/(zlib|lz4|libufdt|avb/libavb|OpenDice)' | xargs cat | wc -l; echo "== LinuxLoader-related C/H files"; git ls-files QcomModulePkg | grep -E '\.(c|h)$' | grep -v -E 'Library/(zlib|lz4|libufdt|avb/libavb|OpenDice)' | wc -l; echo "== grep KeymasterClient functions"; git show HEAD:QcomModulePkg/Library/BootLib/KeymasterClient.c | grep -n -E '^[A-Za-z].*\(' | head -30
+# ----
+d109c3f6cadc2aadbc922ee500bbe7210e4daf2f
+1899	QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+982	QcomModulePkg/Library/BootLib/UpdateDeviceTree.c
+1655	QcomModulePkg/Library/BootLib/LocateDeviceTree.c
+403	QcomModulePkg/Library/BootLib/Recovery.c
+785	QcomModulePkg/Library/BootLib/UpdateCmdLine.c
+1569	QcomModulePkg/Library/BootLib/BootLinux.c
+0	QcomModulePkg/Library/BootLib/KeymasterClient.c
+1858	QcomModulePkg/Library/avb/VerifiedBoot.c
+420	QcomModulePkg/Library/BootLib/DeviceInfo.c
+121	QcomModulePkg/Library/BootLib/BootStats.c
+349	QcomModulePkg/Library/FastbootLib/UsbDescriptors.c
+398	QcomModulePkg/Library/FastbootLib/FastbootMain.c
+3872	QcomModulePkg/Library/FastbootLib/FastbootCmds.c
+341	QcomModulePkg/Application/LinuxLoader/LinuxLoader.c
+746	QcomModulePkg/Library/BootLib/Board.c
+926	QcomModulePkg/Library/BootLib/LinuxLoaderLib.c
+0	QcomModulePkg/Library/BootLib/PartitionTableUpdate.h
+== totals QcomModulePkg (C/H lines)
+33175
+== LinuxLoader-related C/H files
+102
+== grep KeymasterClient functions
+cat: QcomModulePkg/Application/LinuxLoader/LinuxLoader.c: No such file or directory
+cat: QcomModulePkg/Library/FastbootLib/FastbootCmds.c: No such file or directory
+cat: QcomModulePkg/Library/FastbootLib/FastbootCmds.h: No such file or directory
+cat: QcomModulePkg/Library/FastbootLib/FastbootMain.c: No such file or directory
+cat: QcomModulePkg/Library/FastbootLib/FastbootMain.h: No such file or directory
+cat: QcomModulePkg/Library/FastbootLib/MetaFormat.h: No such file or directory
+cat: QcomModulePkg/Library/FastbootLib/SparseFormat.h: No such file or directory
+cat: QcomModulePkg/Library/FastbootLib/UsbDescriptors.c: No such file or directory
+cat: QcomModulePkg/Library/FastbootLib/UsbDescriptors.h: No such file or directory
+cat: QcomModulePkg/Library/StackCanary/StackCanary.c: No such file or directory
+cat: QcomModulePkg/Library/UbsanLib/UbsanLib.c: No such file or directory
+fatal: path 'QcomModulePkg/Library/BootLib/KeymasterClient.c' does not exist in 'HEAD'
+# exit: 0

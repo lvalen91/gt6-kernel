@@ -1,0 +1,47 @@
+# id: L40
+# host: local
+# utc: 2026-12-24T23:33:31Z
+# command: cd /Volumes/stuff/projects/GT6-Kernel/source/firmware/edl_backup_20261223 && python3 -I -c "
+import os, collections
+m=collections.defaultdict(list)
+for l in ['lun0','lun1','lun2','lun3','lun4','lun5']:
+    for f in sorted(os.listdir(l)):
+        m[f.rsplit('.',1)[0]].append(l)
+print('partition files per LUN:', {l: sum(1 for v in m.values() if l in v) for l in ['lun0','lun1','lun2','lun3','lun4','lun5']})
+print('== names on more than one LUN'); [print(k, ' '.join(v)) for k,v in sorted(m.items()) if len(v)>1]
+print('== GBL-relevant names')
+for n in ['misc','boot_a','boot_b','vendor_boot_a','vendor_boot_b','init_boot_a','init_boot_b','dtbo_a','dtbo_b','dtb_a','vbmeta_a','vbmeta_b','vbmeta_system_a','super','userdata','recovery_a','recovery_b','abl_a','abl_b','xbl_a','android_esp_a','android_esp_b','devinfo','frp','keymaster_a']:
+    print(n, ' '.join(m.get(n,['ABSENT'])))
+"; head -2 MANIFEST.tsv
+# ----
+partition files per LUN: {'lun0': 16, 'lun1': 5, 'lun2': 5, 'lun3': 6, 'lun4': 59, 'lun5': 8}
+== names on more than one LUN
+== GBL-relevant names
+misc lun0
+boot_a lun4
+boot_b lun4
+vendor_boot_a ABSENT
+vendor_boot_b ABSENT
+init_boot_a ABSENT
+init_boot_b ABSENT
+dtbo_a lun4
+dtbo_b lun4
+dtb_a ABSENT
+vbmeta_a lun4
+vbmeta_b lun4
+vbmeta_system_a lun0
+super lun0
+userdata ABSENT
+recovery_a lun0
+recovery_b lun0
+abl_a lun4
+abl_b lun4
+xbl_a lun1
+android_esp_a ABSENT
+android_esp_b ABSENT
+devinfo lun4
+frp lun0
+keymaster_a lun4
+lun	partition	bytes	sha256
+lun0	frp	524288	988f91d20185751139d4ee3b01bcfc8b2ad131070661b57cb5eb889f8f299218
+# exit: 0

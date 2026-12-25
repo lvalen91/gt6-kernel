@@ -1,0 +1,400 @@
+libbootloader 286cbbbd61ac57ed584eaf666c2638b8299d4456
+== gbl/protocol_integration/src/lib.rs 263,288
+   263	/// Run tests for all required protocols
+   264	pub fn test_all_required_protocols(entry: &EfiEntry) -> Result<()> {
+   265	    let tests: &[TestEntry] = &[
+   266	        test_entry!(test_simple_text_output),
+   267	        test_entry!(test_block_io),
+   268	        test_entry!(test_random_number_generator),
+   269	        #[cfg(target_arch = "riscv64")]
+   270	        test_entry!(test_riscv_boot_protocol),
+   271	        test_entry!(test_gbl_avb),
+   272	        test_entry!(test_gbl_boot_control),
+   273	        test_entry!(test_gbl_uefi_variables),
+   274	    ];
+   275	
+   276	    let mut res = Ok(());
+   277	    efi_println!(entry, "Running tests on required protocols");
+   278	    for (test, name) in tests {
+   279	        if let Err(e) = test(entry) {
+   280	            efi_println!(entry, "Test failed: {}", name);
+   281	            res = Err(e);
+   282	        } else {
+   283	            efi_println!(entry, "Test passed: {}", name);
+   284	        }
+   285	    }
+   286	
+   287	    res
+   288	}
+== gbl/efi/src/ops.rs 289,298
+   289	    /// Run protocol integration required tests.
+   290	    #[cfg(all(not(test), feature = "gbl_dev"))]
+   291	    fn run_integration_test_required<Sender: InfoSender + OkaySender + FailSender>(
+   292	        &self,
+   293	        sender: Sender,
+   294	        send_impl: impl FnOnce(&'static str, Sender, Result<()>) -> Result<()>,
+   295	    ) -> Result<()> {
+   296	        let res = libprotocol_test::test_all_required_protocols(self.efi_entry);
+   297	        send_impl("required protocool integration test", sender, res)
+   298	    }
+== gbl/efi/src/ops.rs 1125,1140
+  1125	    }
+  1126	
+  1127	    fn set_active_slot_raw(&mut self, slot: u8) -> Result<()> {
+  1128	        self.open_boot_control_protocol()?.set_active_slot(slot)
+  1129	    }
+  1130	
+  1131	    fn get_one_shot_boot_mode(&mut self) -> Result<Option<OneShotBootMode>> {
+  1132	        match self.open_boot_control_protocol().and_then(|p| p.get_one_shot_boot_mode()) {
+  1133	            Ok(GBL_EFI_ONE_SHOT_BOOT_MODE_NONE) => Ok(None),
+  1134	            Ok(GBL_EFI_ONE_SHOT_BOOT_MODE_BOOTLOADER) => Ok(Some(OneShotBootMode::Bootloader)),
+  1135	            Ok(GBL_EFI_ONE_SHOT_BOOT_MODE_RECOVERY) => Ok(Some(OneShotBootMode::Recovery)),
+  1136	            Ok(v) => {
+  1137	                efi_println!(self.efi_entry, "Unexpected GBL_EFI_ONE_SHOT_BOOT_MODE value: {v:?}");
+  1138	                Err(Error::InvalidInput)
+  1139	            }
+  1140	            // If protocol method is not implemented or unsupported, provides a built-in mechanism
+== gbl/efi/app/main.rs 59,82
+    59	fn generate_canary(entry: &EfiEntry) -> usize {
+    60	    let canary = get_rng(entry, RngAlgorithm::Default);
+    61	
+    62	    cfg_if! {
+    63	        if #[cfg(feature = "gbl_dev")] {
+    64	            cfg_if! {
+    65	                if #[cfg(target_pointer_width = "64")] {
+    66	                    let canary_default = 0x27085dc5dd4d6b7dusize ^ (entry as *const _ as usize);
+    67	                } else {
+    68	                    compile_error!("Only 64 bit targets are supported");
+    69	                }
+    70	            }
+    71	            canary
+    72	                .unwrap_or_else(|e| {
+    73	                    efi_println!(entry,
+    74	                                 "SECURITY WARNING: Failed to generate stack canary, using fallback: {:?}", e);
+    75	                    canary_default}
+    76	                )
+    77	        } else {
+    78	            // It's better to crash on failure than to ignore the error.
+    79	            canary.expect("SECURITY ERROR: Failed to generate stack canary")
+    80	        }
+    81	    }
+    82	}
+== gbl/libgbl/src/android_boot/mod.rs 586,619
+   586	/// Gets the target slot to boot.
+   587	pub(crate) fn get_boot_slot<'a>(ops: &mut impl GblOps<'a>) -> Result<Option<Slot>> {
+   588	    match ops.get_current_slot() {
+   589	        Ok(slot) => Ok(Some(slot)),
+   590	        #[cfg(feature = "gbl_dev")]
+   591	        Err(e @ (Error::Unsupported | Error::NotFound)) => {
+   592	            if ops.partition_size("boot_a")?.is_some() {
+   593	                gbl_println!(
+   594	                    ops,
+   595	                    "Slotting is not supported but boot_a exists. Defaulting to 'a' slot. \
+   596	                    This is only supported on dev GBL"
+   597	                );
+   598	                Ok(Some(Slot { suffix: 'a'.try_into().unwrap(), ..Default::default() }))
+   599	            } else if ops.partition_size("boot")?.is_some() {
+   600	                gbl_println!(
+   601	                    ops,
+   602	                    "Slotting is not supported and boot_a not found, but boot exists. Defaulting to slotless. \
+   603	                    This is only supported on dev GBL"
+   604	                );
+   605	                Ok(None)
+   606	            } else {
+   607	                gbl_println!(
+   608	                    ops,
+   609	                    "Slotting is not supported and neither boot_a nor boot found. Failing."
+   610	                );
+   611	                Err(e.into())
+   612	            }
+   613	        }
+   614	        Err(e) => {
+   615	            gbl_println!(ops, "Failed to get boot slot: {e}");
+   616	            Err(e.into())
+   617	        }
+   618	    }
+   619	}
+== gbl/libgbl/src/gbl_avb/ops.rs 220,238
+   220	    /// Helper for getting AVB device status
+   221	    pub fn avb_read_device_status(&mut self) -> IoResult<AvbDeviceStatus> {
+   222	        let result = self.gbl_ops.avb_read_device_status();
+   223	
+   224	        // On dev boards default to unlocked and no dm_verity_error, which allows boot to succeed.
+   225	        #[cfg(feature = "gbl_dev")]
+   226	        let result = self.with_dev_fallback(
+   227	            result,
+   228	            Ok(AvbDeviceStatus {
+   229	                is_unlocked: true,
+   230	                is_unlocked_critical: true,
+   231	                is_dm_verity_error: false,
+   232	                is_unlockable: true,
+   233	            }),
+   234	            "read device status",
+   235	        );
+   236	
+   237	        result
+   238	    }
+== gbl/efi/src/android_boot.rs 74,83
+    74	    #[cfg(all(target_arch = "aarch64", not(feature = "efi_boot_stub")))]
+    75	    {
+    76	        let _ = efi::exit_boot_services(entry, remains)?;
+    77	        // Pass the full reserved region (`..reserved_size`) so `jump_linux_el2_or_lower` flushes
+    78	        // data caches by VA across trailing `.bss`/scratch pages before disabling MMU/D-cache.
+    79	        // SAFETY: By this function's `# Safety` contract, `kernel` contains a valid Linux kernel
+    80	        // image (with `kernel.reserved()` spanning the image and its reserved memory region), and
+    81	        // `ramdisk` and `fdt` are valid matching boot payloads.
+    82	        unsafe { boot::aarch64::jump_linux_el2_or_lower(kernel.reserved(), ramdisk, fdt) };
+    83	    }
+== gbl/docs/gbl_efi_avb_protocol.md 18,20
+    18	The `GBL_EFI_AVB_PROTOCOL` is not required for the development GBL flavor, which
+    19	is intended to support basic Android boot functionality on unlocked development
+    20	boards. However, this protocol must be implemented on production devices.
+== gbl/docs/efi_integration.md 10,19
+    10	### BlockIoProtocol
+    11	
+    12	- [`EFI_BLOCK_IO_PROTOCOL`][efi_block_io_protocol]
+    13	- required
+    14	
+    15	Used to read the GPT, load images from disk, and write data back to disk in e.g.
+    16	in fastboot.
+    17	
+    18	This is required even if the Block I/O 2 Protocol is provided, as some use cases
+    19	might want to use this simpler API.
+== gbl/docs/efi_integration.md 247,260
+   247	### RandomNumberGeneratorProtocol
+   248	
+   249	- [`EFI_RNG_PROTOCOL`][efi_rng_protocol]
+   250	- required: enables dynamic stack canary values and configures KASLR and
+   251	  bootloader entropy
+   252	
+   253	GBL uses the EFI_RNG_PROTOCOL to set a new random value for the global stack
+   254	canary, and to propagate the `kaslr-seed` and `rng-seed` FDT properties to
+   255	initialize HLOS entropy.
+   256	
+   257	For development builds, the RNG protocol is technically optional: if the
+   258	protocol is absent a random but static value will be used instead to initialize
+   259	the global stack canary value. The `kaslr-seed` and `rng-seed` FDT properties
+   260	will not be propagated.
+== gbl/docs/efi_integration.md 356,359
+   356	### GblBootControlProtocol
+   357	
+   358	- [`GBL_EFI_BOOT_CONTROL_PROTOCOL`](./gbl_efi_boot_control_protocol.md)
+   359	- required: enables A/B slotted booting and boot mode selection
+== gbl/docs/efi_integration.md 380,383
+   380	### GblAvbProtocol
+   381	
+   382	- [`GBL_EFI_AVB_PROTOCOL`](./gbl_efi_avb_protocol.md)
+   383	- required for production devices: enables AVB-related firmware callbacks.
+== gbl/libstorage/src/gpt.rs 539,560
+   539	/// Contains result of GPT syncing/restoration.
+   540	#[derive(Copy, Clone, Debug, Default, PartialEq)]
+   541	pub enum GptSyncResult {
+   542	    /// Both primary and secondary GPT are valid.
+   543	    #[default]
+   544	    BothValid,
+   545	    /// Secondary GPT is valid. Primary GPT is invalid.
+   546	    PrimaryError(Error),
+   547	    /// Secondary GPT is valid. Primary GPT is invalid and restored.
+   548	    PrimaryRestored(Error),
+   549	    /// Primary GPT is valid. Secondary GPT is invalid.
+   550	    SecondaryError(Error),
+   551	    /// Primary GPT is valid. Secondary GPT is invalid and restored.
+   552	    SecondaryRestored(Error),
+   553	    /// Neither primary or secondary GPT is valid.
+   554	    NoValidGpt {
+   555	        /// Primary GPT verify error.
+   556	        primary: Error,
+   557	        /// Secondary GPT verify error.
+   558	        secondary: Error,
+   559	    },
+   560	}
+== gbl/libstorage/src/gpt.rs 855,925
+   855	        let sync_res = match (primary_res, secondary_res) {
+   856	            (Err(primary), Err(secondary)) => {
+   857	                // No valid GPT, wipe the underlying bytes to avoid exposing garbage via accessors.
+   858	                primary_header.as_bytes_mut().fill(0);
+   859	                primary_entries.fill(0);
+   860	                GptSyncResult::NoValidGpt { primary, secondary }
+   861	            }
+   862	            (Ok(()), Ok(())) if is_consistent(&primary_header, &secondary_header) => {
+   863	                GptSyncResult::BothValid
+   864	            }
+   865	            (Err(e), Ok(())) => {
+   866	                // Restores to primary
+   867	                let entries_size = gpt_entries_size(secondary_header.entries_count).try_into()?;
+   868	                primary_header.as_bytes_mut().clone_from_slice(secondary_header.as_bytes());
+   869	                primary_entries[..entries_size]
+   870	                    .clone_from_slice(&secondary_entries[..entries_size]);
+   871	                primary_entries[entries_size..].fill(0);
+   872	                primary_header.current = primary_header_blk;
+   873	                primary_header.backup = secondary_header_blk.try_into()?;
+   874	                primary_header.entries = primary_entries_blk;
+   875	                primary_header.update_crc();
+   876	
+   877	                match repair {
+   878	                    true => {
+   879	                        disk.write(primary_header_pos, primary_header.as_bytes_mut()).await?;
+   880	                        disk.write(
+   881	                            primary_entries_pos.try_into()?,
+   882	                            &mut primary_entries[..entries_size],
+   883	                        )
+   884	                        .await?;
+   885	                        GptSyncResult::PrimaryRestored(e)
+   886	                    }
+   887	                    _ => GptSyncResult::PrimaryError(e),
+   888	                }
+   889	            }
+   890	            (Ok(()), v) => {
+   891	                // Restores to secondary
+   892	                let entries_size = gpt_entries_size(primary_header.entries_count).try_into()?;
+   893	                let pos = secondary_header_blk * blk_sz;
+   894	                let secondary_entries_pos = pos - entries_size;
+   895	                let secondary_entries_blk = secondary_entries_pos / blk_sz;
+   896	
+   897	                secondary_header.as_bytes_mut().clone_from_slice(primary_header.as_bytes());
+   898	                secondary_entries[..entries_size]
+   899	                    .clone_from_slice(&primary_entries[..entries_size]);
+   900	                secondary_entries[entries_size..].fill(0);
+   901	                secondary_header.current = secondary_header_blk.try_into()?;
+   902	                secondary_header.backup = primary_header_blk;
+   903	                secondary_header.entries = secondary_entries_blk.try_into()?;
+   904	                secondary_header.update_crc();
+   905	
+   906	                let e = match v {
+   907	                    Err(e) => e,
+   908	                    _ => Error::GptError(GptError::DifferentFromPrimary),
+   909	                };
+   910	                match repair {
+   911	                    true => {
+   912	                        disk.write(pos.try_into()?, secondary_header.as_bytes_mut()).await?;
+   913	                        disk.write(
+   914	                            secondary_entries_pos.try_into()?,
+   915	                            &mut secondary_entries[..entries_size],
+   916	                        )
+   917	                        .await?;
+   918	                        GptSyncResult::SecondaryRestored(e)
+   919	                    }
+   920	                    _ => GptSyncResult::SecondaryError(e),
+   921	                }
+   922	            }
+   923	        };
+   924	
+   925	        if !matches!(sync_res, GptSyncResult::NoValidGpt { .. }) {
+== gbl/efi/src/efi_blocks.rs 125,207
+   125	/// Finds and returns all EFI devices supporting either EFI_BLOCK_IO or EFI_BLOCK_IO2 protocol.
+   126	pub fn find_block_devices(efi_entry: &EfiEntry) -> Result<Vec<EfiGblDisk<'_>>, Error> {
+   127	    let bs = efi_entry.system_table().boot_services();
+   128	    let block_dev_handles = bs.locate_handle_buffer_by_protocol::<BlockIoProtocol>()?;
+   129	    let mut gbl_disks = vec![];
+   130	    // TODO(b/452455989) Buffer size and capacity can be configurable using vendor path.
+   131	    let gpt_buffer_size = gpt_buffer_size(GPT_MAX_NUM_ENTRIES)?;
+   132	    for (idx, handle) in block_dev_handles.handles().iter().enumerate() {
+   133	        // Skips devices that fail, like `open_disk()` below, so one bad device doesn't hide the
+   134	        // others.
+   135	        let block_io = match bs.open_protocol::<BlockIoProtocol>(*handle) {
+   136	            Ok(v) => v,
+   137	            Err(e) => {
+   138	                efi_println!(efi_entry, "Block #{idx} failed to open EFI_BLOCK_IO: {e}");
+   139	                continue;
+   140	            }
+   141	        };
+   142	        // SAFETY: this code always executes at `EFI_TPL_APPLICATION`.
+   143	        let media = unsafe {
+   144	            block_io.with_lock::<EFI_TPL_APPLICATION, _>(efi_entry, || {
+   145	                // SAFETY: the protocol is locked while we access `media`, we
+   146	                // copy it here for safe access outside the critical section.
+   147	                block_io.media().copied()
+   148	            })
+   149	        };
+   150	        let media = match media.map_err(Error::from) {
+   151	            Ok(v) => v,
+   152	            Err(e) => {
+   153	                efi_println!(efi_entry, "Block #{idx} failed to read media: {e}");
+   154	                continue;
+   155	            }
+   156	        };
+   157	        if media.logical_partition {
+   158	            continue;
+   159	        }
+   160	        let open_disk = || -> Result<_, Error> {
+   161	            let block_io2 = bs.open_protocol::<BlockIo2Protocol>(*handle).ok();
+   162	            let erase = bs.open_protocol::<EraseBlockProtocol>(*handle).ok();
+   163	            let erase_blocks =
+   164	                erase.as_ref().map(|v| v.erase_length_granularity()).unwrap_or_default();
+   165	            let block_info = BlockInfo {
+   166	                // `block_size` is u32 so can always convert to u64
+   167	                block_size: media.block_size as u64,
+   168	                erase_blocks_num: max(1, erase_blocks).into(),
+   169	                num_blocks: (SafeNum::from(media.last_block) + 1).try_into()?,
+   170	                // `io_align` is u32 so can always convert to u64
+   171	                alignment: max(1, media.io_align as u64),
+   172	            };
+   173	            let disk_io = Disk::new_alloc_scratch(EfiBlockDeviceIo {
+   174	                block_io,
+   175	                block_io2,
+   176	                erase,
+   177	                media_id: media.media_id,
+   178	                block_info,
+   179	            })?;
+   180	            let disk = match bs.open_protocol::<DevicePathProtocol>(*handle) {
+   181	                Ok(dpp) => {
+   182	                    if let Some(device_name) = dpp.gbl_vendor_media_device_path()? {
+   183	                        efi_println!(
+   184	                            efi_entry,
+   185	                            "Block #{idx} raw device vendor-defined name: {device_name:?}"
+   186	                        );
+   187	                        GblDisk::new_raw(disk_io, device_name)?
+   188	                    } else {
+   189	                        GblDisk::new_gpt(disk_io, Gpt::new(vec![0u8; gpt_buffer_size])?)
+   190	                    }
+   191	                }
+   192	                _ => GblDisk::new_gpt(disk_io, Gpt::new(vec![0u8; gpt_buffer_size])?),
+   193	            };
+   194	            match block_on(disk.as_sync()?.sync_gpt()) {
+   195	                Ok(Some(v)) => efi_println!(efi_entry, "Block #{idx} GPT sync result: {v}"),
+   196	                Err(e) => efi_println!(efi_entry, "Block #{idx} error while syncing GPT: {e}"),
+   197	                _ => {}
+   198	            };
+   199	            Ok(disk)
+   200	        };
+   201	        match open_disk() {
+   202	            Ok(disk) => gbl_disks.push(disk),
+   203	            Err(e) => efi_println!(efi_entry, "Block #{idx} failed to open device: {e}"),
+   204	        }
+   205	    }
+   206	    Ok(gbl_disks)
+   207	}
+== gbl/libgbl/src/android_boot/load.rs 420,440
+   420	fn parse_vendor_ramdisks<'a, const CAP: usize>(
+   421	    image_data: &'a [u8],
+   422	    info: &VendorBootImageInfo,
+   423	    is_recovery: bool,
+   424	    ramdisks: &mut arrayvec::ArrayVec<&'a [u8], CAP>,
+   425	) -> Result<(), Error> {
+   426	    // Recovery ramdisk is only needed in recovery mode. So if we are not
+   427	    // booting recovery, skip recovery ramdisk
+   428	    if info.ramdisk_table.is_empty() {
+   429	        // No ramdisk table (v3 image), just load all ramdisks.
+   430	        ramdisks.push(get_range(image_data, &info.ramdisk_range)?);
+   431	    } else {
+   432	        for e in info.ramdisk_table.iter() {
+   433	            // Skips recovery ramdisk when booting to normal android
+   434	            if !is_recovery && matches!(e.ramdisk_type, VendorBootRamdiskType::RECOVERY) {
+   435	                continue;
+   436	            }
+   437	            ramdisks.push(get_range(image_data, &e.ramdisk_range)?);
+   438	        }
+   439	    }
+   440	    Ok(())
+== gbl/protocol_integration/src/lib.rs 236,246
+   236	    ) {
+   237	        res = Err(e);
+   238	    }
+   239	
+   240	    if protocol.revision() >= REQUEST_USER_CONFIRMATION_REVISION {
+   241	        if let Err(e) = field_check!(protocol, request_user_confirmation) {
+   242	            res = Err(e);
+   243	        }
+   244	    }
+   245	
+   246	    res

@@ -1,0 +1,1111 @@
+# id: L07
+# host: msi
+# utc: 2026-12-24T23:05:48Z
+# command: cd ~/gbl_study/libbootloader/gbl && for f in docs/gbl_efi_os_configuration_protocol.md docs/gbl_efi_boot_control_protocol.md; do echo "=================== $f"; cat -n $f; done
+# ----
+=================== docs/gbl_efi_os_configuration_protocol.md
+     1	# GBL EFI OS Configuration Protocol
+     2	
+     3	|                |            |
+     4	| :------------- | :--------- |
+     5	| **Status**     | Stable     |
+     6	| **Created**    | 2024-07-17 |
+     7	| **Stabilized** | 2026-05-22 |
+     8	
+     9	## GBL_EFI_OS_CONFIGURATION_PROTOCOL
+    10	
+    11	### Summary
+    12	
+    13	This protocol provides a mechanism for the EFI firmware to build and update OS
+    14	configuration data:
+    15	
+    16	- device tree (select components with which to build the final one)
+    17	- bootconfig (append fixups)
+    18	- FIT configuration (select the configuration corresponding to the platform)
+    19	- kernel command line (append fixups)
+    20	
+    21	GBL will load and verify the data provided by boot partitions, and then call
+    22	these protocol functions to give the firmware a chance to construct and adjust
+    23	the data as needed for the particular device. Device tree fixups are handled by
+    24	the `EFI_DT_FIXUP` protocol.
+    25	
+    26	If no runtime modifications are necessary, this protocol may be left
+    27	unimplemented, in which case GBL autoselection logic will be used. Refer to
+    28	[`SelectDeviceTrees()`][select_device_trees] description for more details.
+    29	
+    30	### GUID
+    31	
+    32	```c
+    33	// {dda0d135-aa5b-42ff-85ac-e3ad6efb4619}
+    34	#define GBL_EFI_OS_CONFIGURATION_PROTOCOL_GUID       \
+    35	  {                                                  \
+    36	    0xdda0d135, 0xaa5b, 0x42ff, {                    \
+    37	      0x85, 0xac, 0xe3, 0xad, 0x6e, 0xfb, 0x46, 0x19 \
+    38	    }                                                \
+    39	  }
+    40	```
+    41	
+    42	### Revision Number
+    43	
+    44	```c
+    45	#define GBL_EFI_OS_CONFIGURATION_PROTOCOL_REVISION GBL_PROTOCOL_REVISION(1, 1)
+    46	```
+    47	
+    48	See [GBL Custom Protocol Revisions][custom_protocol_revisions] for details about
+    49	protocol revisions.
+    50	
+    51	### Protocol Interface Structure
+    52	
+    53	```c
+    54	typedef struct _GBL_EFI_OS_CONFIGURATION_PROTOCOL {
+    55	  UINT64                            Revision;
+    56	  GBL_EFI_FIXUP_BOOTCONFIG          FixupBootConfig;
+    57	  GBL_EFI_SELECT_DEVICE_TREES       SelectDeviceTrees;
+    58	  GBL_EFI_SELECT_FIT_CONFIGURATION  SelectFitConfiguration;
+    59	  GBL_EFI_FIXUP_KERNEL_COMMAND_LINE FixupKernelCommandLine;
+    60	} GBL_EFI_OS_CONFIGURATION_PROTOCOL;
+    61	```
+    62	
+    63	### Parameters
+    64	
+    65	#### Revision
+    66	
+    67	The revision to which the `GBL_EFI_OS_CONFIGURATION_PROTOCOL` adheres. All
+    68	future revisions must be backwards compatible. If a future version is not
+    69	backwards compatible, a different GUID must be used.
+    70	
+    71	#### FixupBootConfig
+    72	
+    73	Applies bootconfig fixups. See [`FixupBootConfig()`][fixup_bootconfig] for more
+    74	information.
+    75	
+    76	#### SelectDeviceTrees
+    77	
+    78	Selects components such as base device tree and overlays to build the final
+    79	device tree. See [`SelectDeviceTrees()`][select_device_trees] for more
+    80	information.
+    81	
+    82	#### SelectFitConfiguration
+    83	
+    84	Selects the FIT configuration corresponding to the platform. See
+    85	[`SelectFitConfiguration()`][select_fit_configuration] for more information.
+    86	
+    87	#### FixupKernelCommandLine
+    88	
+    89	Applies kernel command line fixups. Added in revision 1.1. See
+    90	[`FixupKernelCommandLine()`][fixup_kernel_commandline] for more information.
+    91	
+    92	## GBL_EFI_OS_CONFIGURATION_PROTOCOL.FixupBootConfig()
+    93	
+    94	### Summary
+    95	
+    96	Allows the firmware to append device-specific parameters to the bootconfig built
+    97	by GBL.
+    98	
+    99	### Prototype
+   100	
+   101	```c
+   102	typedef
+   103	EFI_STATUS
+   104	(EFIAPI *GBL_EFI_FIXUP_BOOTCONFIG)(
+   105	  IN GBL_EFI_OS_CONFIGURATION_PROTOCOL *Self,
+   106	  IN UINTN                             BootConfigSize,
+   107	  IN CONST CHAR8                       *BootConfig,
+   108	  IN OUT UINTN                         *FixupBufferSize,
+   109	  OUT CHAR8                            *Fixup
+   110	  );
+   111	```
+   112	
+   113	### Parameters
+   114	
+   115	All parameters are valid only for the duration of the function call and must not
+   116	be retained by the protocol.
+   117	
+   118	#### Self
+   119	
+   120	A pointer to the `GBL_EFI_OS_CONFIGURATION_PROTOCOL` instance.
+   121	
+   122	#### BootConfigSize
+   123	
+   124	Specifies the size of the bootconfig provided by `BootConfig`.
+   125	
+   126	#### BootConfig
+   127	
+   128	A pointer to the bootconfig built by GBL so far. Guaranteed to contain
+   129	`BootConfigSize` bytes of bootconfig parameters, without the bootconfig trailer
+   130	or a null terminator.
+   131	
+   132	#### FixupBufferSize
+   133	
+   134	On input, points to the size of the provided `Fixup` buffer. The firmware is
+   135	free to provide fixup data up to this size.
+   136	
+   137	On output, the firmware must update it according to the return code:
+   138	
+   139	- `EFI_SUCCESS`: the size of the provided fixup data. GBL consumes exactly this
+   140	  number of bytes from `Fixup`.
+   141	- `EFI_BUFFER_TOO_SMALL`: the size required to fit the fixup data. GBL discards
+   142	  any data written to `Fixup` and either repeats the call with a larger buffer
+   143	  or fails to boot.
+   144	- Other: ignored by GBL.
+   145	
+   146	#### Fixup
+   147	
+   148	A pointer to a pre-allocated buffer of `FixupBufferSize` bytes to be filled by
+   149	the firmware with the bootconfig fixup.
+   150	
+   151	### Description
+   152	
+   153	This method allows the firmware to append device-specific parameters to the
+   154	[bootconfig][bootconfig] built by GBL.
+   155	
+   156	GBL appends the fixup verbatim, without parsing or validating it, so every byte
+   157	becomes part of the final bootconfig. A trailing newline is added if missing.
+   158	The override operator `:=` may be used to re-define values provided by GBL.
+   159	
+   160	The fixup must meet the following criteria:
+   161	
+   162	1. Must consist of bootconfig parameters only, without the bootconfig trailer or
+   163	   a null terminator.
+   164	2. Must be derived from trusted data only and must not re-define verified boot
+   165	   parameters, since the OS trusts bootconfig as bootloader-provided data.
+   166	
+   167	If no fixup is needed, `FixupBufferSize` can be set to `0` or `EFI_UNSUPPORTED`
+   168	can be returned - both have the same effect.
+   169	
+   170	### Status Codes Returned
+   171	
+   172	| Return Code             | Semantics                                                                               |
+   173	| :---------------------- | :-------------------------------------------------------------------------------------- |
+   174	| `EFI_SUCCESS`           | Fixup was successfully written.                                                         |
+   175	| `EFI_UNSUPPORTED`       | No fixup is provided; the bootconfig generated by GBL will be used as-is.               |
+   176	| `EFI_BUFFER_TOO_SMALL`  | `Fixup` buffer is too small; `FixupBufferSize` has been updated with the required size. |
+   177	| `EFI_INVALID_PARAMETER` | Unexpected input; GBL will refuse to boot.                                              |
+   178	
+   179	## GBL_EFI_OS_CONFIGURATION_PROTOCOL.SelectDeviceTrees()
+   180	
+   181	### Summary
+   182	
+   183	Inspects device trees and overlays loaded by GBL to determine which ones to use.
+   184	
+   185	### Prototype
+   186	
+   187	```c
+   188	typedef
+   189	EFI_STATUS
+   190	(EFIAPI *GBL_EFI_SELECT_DEVICE_TREES)(
+   191	  IN GBL_EFI_OS_CONFIGURATION_PROTOCOL *Self,
+   192	  IN UINTN                             NumDeviceTrees,
+   193	  IN OUT GBL_EFI_VERIFIED_DEVICE_TREE  *DeviceTrees
+   194	  );
+   195	```
+   196	
+   197	### Related Definitions
+   198	
+   199	#### GBL_EFI_DEVICE_TREE_SOURCE
+   200	
+   201	```c
+   202	enum {
+   203	  GBL_EFI_DEVICE_TREE_SOURCE_BOOT,
+   204	  GBL_EFI_DEVICE_TREE_SOURCE_VENDOR_BOOT,
+   205	  GBL_EFI_DEVICE_TREE_SOURCE_DTBO,
+   206	  GBL_EFI_DEVICE_TREE_SOURCE_DTB,
+   207	};
+   208	
+   209	typedef UINT32 GBL_EFI_DEVICE_TREE_SOURCE;
+   210	```
+   211	
+   212	#### GBL_EFI_DEVICE_TREE_TYPE
+   213	
+   214	```c
+   215	enum {
+   216	  GBL_EFI_DEVICE_TREE_TYPE_DEVICE_TREE,
+   217	  GBL_EFI_DEVICE_TREE_TYPE_OVERLAY,
+   218	  GBL_EFI_DEVICE_TREE_TYPE_PVM_DA_OVERLAY,
+   219	};
+   220	
+   221	typedef UINT32 GBL_EFI_DEVICE_TREE_TYPE;
+   222	```
+   223	
+   224	#### GBL_EFI_DEVICE_TREE_METADATA
+   225	
+   226	```c
+   227	typedef struct {
+   228	  GBL_EFI_DEVICE_TREE_SOURCE Source;
+   229	  GBL_EFI_DEVICE_TREE_TYPE   Type;
+   230	  UINT32                     Id;
+   231	  UINT32                     Rev;
+   232	  UINTN                      CustomSize;
+   233	  CONST UINT8                *Custom;
+   234	} GBL_EFI_DEVICE_TREE_METADATA;
+   235	```
+   236	
+   237	##### Source
+   238	
+   239	A `GBL_EFI_DEVICE_TREE_SOURCE` value identifying the origin partition of the
+   240	loaded device tree component.
+   241	
+   242	##### Type
+   243	
+   244	A `GBL_EFI_DEVICE_TREE_TYPE` value identifying the type of device tree
+   245	component.
+   246	
+   247	##### Id
+   248	
+   249	The ID value from the `dttable` `entry.id`. Zero when the component is loaded as
+   250	a raw image without a `dttable` structure.
+   251	
+   252	##### Rev
+   253	
+   254	The revision value from the `dttable` `entry.rev`. Zero when the component is
+   255	loaded as a raw image without a `dttable` structure.
+   256	
+   257	##### CustomSize
+   258	
+   259	Size, in bytes, of the `Custom` buffer. Zero when no custom metadata is
+   260	associated with the component.
+   261	
+   262	##### Custom
+   263	
+   264	Pointer to the buffer of `CustomSize` bytes with component metadata, or `NULL`
+   265	if no custom metadata is associated with the component.
+   266	
+   267	#### GBL_EFI_VERIFIED_DEVICE_TREE
+   268	
+   269	```c
+   270	typedef struct {
+   271	  GBL_EFI_DEVICE_TREE_METADATA Metadata;
+   272	  CONST VOID                   *DeviceTree;
+   273	  BOOLEAN                      Selected;
+   274	} GBL_EFI_VERIFIED_DEVICE_TREE;
+   275	```
+   276	
+   277	##### Metadata
+   278	
+   279	The metadata associated with this device tree component.
+   280	
+   281	##### DeviceTree
+   282	
+   283	Pointer to the device tree or overlay buffer. Guaranteed to be 8-byte aligned
+   284	and non-`NULL`.
+   285	
+   286	##### Selected
+   287	
+   288	Set to `TRUE` by the firmware if this component must be included in the final
+   289	device tree.
+   290	
+   291	### Parameters
+   292	
+   293	All parameters are valid only for the duration of the function call and must not
+   294	be retained by the protocol.
+   295	
+   296	#### Self
+   297	
+   298	A pointer to the `GBL_EFI_OS_CONFIGURATION_PROTOCOL` instance.
+   299	
+   300	#### NumDeviceTrees
+   301	
+   302	The number of device tree components in the provided `DeviceTrees` array.
+   303	
+   304	#### DeviceTrees
+   305	
+   306	Pointer to an array containing loaded device tree components along with
+   307	associated metadata to distinguish device tree component types
+   308	(`GBL_EFI_DEVICE_TREE_METADATA.Type`) and identify the source from which it's
+   309	loaded (`GBL_EFI_DEVICE_TREE_METADATA.Source`).
+   310	
+   311	### Description
+   312	
+   313	A single set of Android build artifacts may include multiple device tree
+   314	components distributed across Android boot partitions such as `boot`,
+   315	`vendor_boot`, `dtb`, `dtbo`, etc. It is common practice to leverage this
+   316	capability to support multiple SoCs using the same set of artifacts, with the
+   317	appropriate device tree selected dynamically at the bootloader stage.
+   318	
+   319	To support this use case, GBL loads all available device tree components and
+   320	provides them to the firmware along with associated metadata, enabling selection
+   321	via this UEFI call.
+   322	
+   323	Firmware can use the `GBL_EFI_DEVICE_TREE_METADATA.Type` metadata field to
+   324	distinguish between different types of device tree components:
+   325	
+   326	1. Device trees (`DEVICE_TREE`) — Base device tree.
+   327	2. Device tree overlays (`OVERLAY`) — Overlays to be applied to a base device
+   328	   tree.
+   329	3. Device assignment overlays (`PVM_DA_OVERLAY`) — Overlays to be applied to
+   330	   pVMs managed by [AVF][avf]. Device assignment overlay is distinguished from
+   331	   the regular host overlay by 31st bit of `dttable` `entry.id`:
+   332	
+   333	   ```c
+   334	   bool entry_is_vm = (entry.id >> 31) & 0x1;
+   335	   ```
+   336	
+   337	   It also affects the exposed `GBL_EFI_DEVICE_TREE_METADATA.Id` value since
+   338	   it's a pure copy of corresponding `entry.id`.
+   339	
+   340	The `GBL_EFI_DEVICE_TREE_METADATA.Source` field identifies the origin partition
+   341	of each loaded device tree component (`BOOT`, `VENDOR_BOOT`, `DTBO`, `DTB`).
+   342	
+   343	Selection is performed by setting `GBL_EFI_VERIFIED_DEVICE_TREE.Selected` to
+   344	`TRUE` on the firmware side, following these rules:
+   345	
+   346	1. Exactly one device tree must be selected. GBL will refuse to boot if none or
+   347	   multiple base device trees are selected.
+   348	2. Overlays are guaranteed to be provided in the same order as they appear in
+   349	   the `dtbo` partition and the selected ones are applied in that same order.
+   350	   Any number of overlays may be selected, including none.
+   351	3. At most one pVM device assignment overlay can be selected. If multiple such
+   352	   overlays are selected, GBL will refuse to boot.
+   353	
+   354	`EFI_UNSUPPORTED` may be returned to indicate that firmware-specific selection
+   355	isn't required. GBL will use its default autoselection logic, which selects the
+   356	single provided base device tree without applying any overlays. GBL will fail to
+   357	boot if more than one base device tree is provided by the boot partitions. No
+   358	pVM device assignment overlays will be selected by the autoselection logic.
+   359	
+   360	### Status Codes Returned
+   361	
+   362	| Return Code             | Semantics                                                     |
+   363	| :---------------------- | :------------------------------------------------------------ |
+   364	| `EFI_SUCCESS`           | Base device tree, overlays, DA overlays have been selected.   |
+   365	| `EFI_UNSUPPORTED`       | No components have been selected; GBL will use autoselection. |
+   366	| `EFI_INVALID_PARAMETER` | Unexpected input; GBL will refuse to boot.                    |
+   367	
+   368	## GBL_EFI_OS_CONFIGURATION_PROTOCOL.SelectFitConfiguration()
+   369	
+   370	### Summary
+   371	
+   372	Inspects FIT configurations and selects the configuration to be used for the
+   373	platform.
+   374	
+   375	### Prototype
+   376	
+   377	```c
+   378	typedef
+   379	EFI_STATUS
+   380	(EFIAPI *GBL_EFI_SELECT_FIT_CONFIGURATION)(
+   381	  IN GBL_EFI_OS_CONFIGURATION_PROTOCOL *Self,
+   382	  IN UINTN                             FitSize,
+   383	  IN CONST UINT8                       *Fit,
+   384	  IN UINTN                             MetadataSize,
+   385	  IN CONST UINT8                       *Metadata,
+   386	  OUT UINTN                            *SelectedConfigurationOffset
+   387	  );
+   388	```
+   389	
+   390	### Parameters
+   391	
+   392	All parameters are valid only for the duration of the function call and must not
+   393	be retained by the protocol.
+   394	
+   395	#### Self
+   396	
+   397	A pointer to the `GBL_EFI_OS_CONFIGURATION_PROTOCOL` instance.
+   398	
+   399	#### FitSize
+   400	
+   401	Size of the FIT FDT buffer.
+   402	
+   403	#### Fit
+   404	
+   405	Pointer to the FIT FDT loaded by GBL.
+   406	
+   407	#### MetadataSize
+   408	
+   409	Size of the metadata payload. The size is guaranteed to be `0` if `Metadata` is
+   410	NULL.
+   411	
+   412	#### Metadata
+   413	
+   414	Pointer to the first FIT image payload if the type is set to "metadata".
+   415	
+   416	GBL requires the metadata payload to be referenced by the first sub-node inside
+   417	the `/images` node in FIT FDT. The sub-node for metadata must have type set to
+   418	"metadata".
+   419	
+   420	If no such metadata node is found, this parameter will have a `NULL` value.
+   421	
+   422	#### SelectedConfigurationOffset
+   423	
+   424	Pointer to a value to be set by the firmware with the offset of the selected
+   425	configuration node within the `Fit` FDT.
+   426	
+   427	### Description
+   428	
+   429	A single FIT image can contain multiple configurations with various images -
+   430	kernel, DTB, ramdisk, etc. Each configuration can have a different set of images
+   431	corresponding to the platform on which images need to be loaded. Present GBL
+   432	implementation supports only device tree selection via FIT image.
+   433	
+   434	The appropriate configuration can be dynamically selected by the firmware at
+   435	runtime based on the platform. Firmware can use the `Metadata` parameter to read
+   436	additional information required for comparing the configuration entries present
+   437	in the FIT image.
+   438	
+   439	Exactly one FIT configuration must be selected. GBL will refuse to boot if no
+   440	configuration is selected. `EFI_UNSUPPORTED` may be returned to indicate that
+   441	firmware-specific selection isn't required. In this case, GBL will use the
+   442	default configuration of the FIT image.
+   443	
+   444	### Status Codes Returned
+   445	
+   446	| Return Code             | Semantics                                             |
+   447	| :---------------------- | :---------------------------------------------------- |
+   448	| `EFI_SUCCESS`           | FIT configuration has been selected.                  |
+   449	| `EFI_UNSUPPORTED`       | No configuration selected; GBL will continue to boot. |
+   450	| `EFI_INVALID_PARAMETER` | Unexpected input; GBL will refuse to boot.            |
+   451	
+   452	## GBL_EFI_OS_CONFIGURATION_PROTOCOL.FixupKernelCommandLine()
+   453	
+   454	### Summary
+   455	
+   456	Allows the firmware to append device-specific parameters to the kernel command
+   457	line built by GBL.
+   458	
+   459	### Prototype
+   460	
+   461	```c
+   462	typedef
+   463	EFI_STATUS
+   464	(EFIAPI *GBL_EFI_FIXUP_KERNEL_COMMAND_LINE)(
+   465	  IN GBL_EFI_OS_CONFIGURATION_PROTOCOL *Self,
+   466	  IN UINTN                             CommandLineSize,
+   467	  IN CONST CHAR8                       *CommandLine,
+   468	  IN OUT UINTN                         *FixupBufferSize,
+   469	  OUT CHAR8                            *Fixup
+   470	  );
+   471	```
+   472	
+   473	### Parameters
+   474	
+   475	All parameters are valid only for the duration of the function call and must not
+   476	be retained by the protocol.
+   477	
+   478	#### Self
+   479	
+   480	A pointer to the `GBL_EFI_OS_CONFIGURATION_PROTOCOL` instance.
+   481	
+   482	#### CommandLineSize
+   483	
+   484	Specifies the size of the kernel command line provided by `CommandLine`,
+   485	excluding the null terminator.
+   486	
+   487	#### CommandLine
+   488	
+   489	A pointer to the null-terminated kernel command line built by GBL so far.
+   490	
+   491	#### FixupBufferSize
+   492	
+   493	On input, points to the size of the provided `Fixup` buffer. The firmware is
+   494	free to provide fixup data up to this size.
+   495	
+   496	On output, the firmware must update it according to the return code:
+   497	
+   498	- `EFI_SUCCESS`: the size of the provided fixup data, which must not be
+   499	  null-terminated. GBL consumes exactly this number of bytes from `Fixup`.
+   500	- `EFI_BUFFER_TOO_SMALL`: the size required to fit the fixup data. GBL discards
+   501	  any data written to `Fixup` and either repeats the call with a larger buffer
+   502	  or fails to boot.
+   503	- Other: ignored by GBL.
+   504	
+   505	#### Fixup
+   506	
+   507	A pointer to a pre-allocated buffer of `FixupBufferSize` bytes to be filled by
+   508	the firmware with the kernel command line fixup.
+   509	
+   510	### Description
+   511	
+   512	This method allows the firmware to append device-specific parameters to the
+   513	kernel command line built by GBL.
+   514	
+   515	GBL appends the fixup verbatim, separated by a space, so every byte becomes part
+   516	of the final kernel command line.
+   517	
+   518	The fixup must meet the following criteria:
+   519	
+   520	1. Must consist of UTF-8 encoded kernel command line parameters only, without a
+   521	   null terminator or any other null characters.
+   522	2. Must be derived from trusted data only and must not re-define verified boot
+   523	   parameters, since the OS trusts the kernel command line as
+   524	   bootloader-provided data.
+   525	
+   526	If no fixup is needed, `FixupBufferSize` can be set to `0` or `EFI_UNSUPPORTED`
+   527	can be returned - both have the same effect.
+   528	
+   529	### Status Codes Returned
+   530	
+   531	| Return Code             | Semantics                                                                               |
+   532	| :---------------------- | :-------------------------------------------------------------------------------------- |
+   533	| `EFI_SUCCESS`           | Fixup was successfully written.                                                         |
+   534	| `EFI_UNSUPPORTED`       | No fixup is provided; the kernel command line built by GBL will be used as-is.          |
+   535	| `EFI_BUFFER_TOO_SMALL`  | `Fixup` buffer is too small; `FixupBufferSize` has been updated with the required size. |
+   536	| `EFI_INVALID_PARAMETER` | Unexpected input; GBL will refuse to boot.                                              |
+   537	
+   538	[fixup_bootconfig]: #gbl_efi_os_configuration_protocol_fixupbootconfig
+   539	[select_device_trees]: #gbl_efi_os_configuration_protocol_selectdevicetrees
+   540	[select_fit_configuration]:
+   541	  #gbl_efi_os_configuration_protocol_selectfitconfiguration
+   542	[fixup_kernel_commandline]:
+   543	  #gbl_efi_os_configuration_protocol_fixupkernelcommandline
+   544	[custom_protocol_revisions]: efi_integration.md#gbl-custom-protocol-revisions
+   545	[avf]: https://source.android.com/docs/core/virtualization
+   546	[bootconfig]:
+   547	  https://source.android.com/docs/core/architecture/bootloader/implementing-bootconfig
+=================== docs/gbl_efi_boot_control_protocol.md
+     1	# GBL EFI Boot Control Protocol
+     2	
+     3	|                |            |
+     4	| :------------- | :--------- |
+     5	| **Status**     | Stable     |
+     6	| **Created**    | 2024-9-17  |
+     7	| **Stabilized** | 2026-05-22 |
+     8	
+     9	The protocol defines interfaces that can be used by EFI applications to query
+    10	and manipulate boot targets.
+    11	
+    12	See this [document][ab_boot_flow] for details on how GBL uses this protocol to
+    13	implement A/B boot flows.
+    14	
+    15	## GBL_EFI_BOOT_CONTROL_PROTOCOL
+    16	
+    17	### Summary
+    18	
+    19	This protocol provides interfaces for platform specific boot operations, such as
+    20	determining the number of slots, determining the current target slot, and
+    21	changing the target boot slot.
+    22	
+    23	See the [GBL A/B Boot Flow][ab_boot_flow] document for details on how GBL uses
+    24	this protocol to implement A/B boot flows.
+    25	
+    26	### GUID
+    27	
+    28	```c
+    29	// {d382db1b-9ac2-11f0-84c7-047bcba96019}
+    30	#define GBL_EFI_BOOT_CONTROL_PROTOCOL_GUID           \
+    31	  {                                                  \
+    32	    0xd382db1b, 0x9ac2, 0x11f0, {                    \
+    33	      0x84, 0xc7, 0x04, 0x7b, 0xcb, 0xa9, 0x60, 0x19 \
+    34	    }                                                \
+    35	  }
+    36	```
+    37	
+    38	### Revision Number
+    39	
+    40	```c
+    41	#define GBL_EFI_BOOT_CONTROL_PROTOCOL_REVISION GBL_PROTOCOL_REVISION(1, 1)
+    42	```
+    43	
+    44	See [GBL Custom Protocol Revisions][custom_protocol_revisions] for details about
+    45	protocol revisions.
+    46	
+    47	### Protocol Interface Structure
+    48	
+    49	```c
+    50	typedef struct GBL_EFI_BOOT_CONTROL_PROTOCOL {
+    51	  UINT64                                      Revision;
+    52	  GBL_EFI_BOOT_CONTROL_GET_SLOT_COUNT         GetSlotCount;
+    53	  GBL_EFI_BOOT_CONTROL_GET_SLOT_INFO          GetSlotInfo;
+    54	  GBL_EFI_BOOT_CONTROL_GET_CURRENT_SLOT       GetCurrentSlot;
+    55	  GBL_EFI_BOOT_CONTROL_SET_ACTIVE_SLOT        SetActiveSlot;
+    56	  GBL_EFI_BOOT_CONTROL_GET_ONE_SHOT_BOOT_MODE GetOneShotBootMode;
+    57	  GBL_EFI_BOOT_CONTROL_HANDLE_LOADED_OS       HandleLoadedOs;
+    58	} GBL_EFI_BOOT_CONTROL_PROTOCOL;
+    59	```
+    60	
+    61	### Parameters
+    62	
+    63	#### Revision
+    64	
+    65	The revision to which the `GBL_EFI_BOOT_CONTROL_PROTOCOL` adheres. All future
+    66	revisions must be backwards compatible. If a future version is not backwards
+    67	compatible, a different GUID must be used.
+    68	
+    69	#### GetSlotCount
+    70	
+    71	Returns the number of boot slots. See [`GetSlotCount()`][get_slot_count] for
+    72	more information.
+    73	
+    74	#### GetSlotInfo
+    75	
+    76	Returns information about a slot by index. See [`GetSlotInfo()`][get_slot_info]
+    77	for more information.
+    78	
+    79	#### GetCurrentSlot
+    80	
+    81	Returns information about the currently booted slot. See
+    82	[`GetCurrentSlot()`][get_current_slot] for more information.
+    83	
+    84	#### SetActiveSlot
+    85	
+    86	Marks the specified slot as the active boot target. See
+    87	[`SetActiveSlot()`][set_active_slot] for more information.
+    88	
+    89	#### GetOneShotBootMode
+    90	
+    91	Returns the hardware-triggered one-shot boot mode. See
+    92	[`GetOneShotBootMode()`][get_one_shot_boot_mode] for more information.
+    93	
+    94	#### HandleLoadedOs
+    95	
+    96	Handles loaded OS images and allows for overriding the OS entry point logic. See
+    97	[`HandleLoadedOs()`][handle_loaded_os] for more information.
+    98	
+    99	## GBL_EFI_BOOT_CONTROL_PROTOCOL.GetSlotCount()
+   100	
+   101	### Summary
+   102	
+   103	Returns the number of boot slots.
+   104	
+   105	### Prototype
+   106	
+   107	```c
+   108	typedef
+   109	EFI_STATUS
+   110	(EFIAPI *GBL_EFI_BOOT_CONTROL_GET_SLOT_COUNT)(
+   111	  IN GBL_EFI_BOOT_CONTROL_PROTOCOL *Self,
+   112	  OUT UINT8                        *SlotCount
+   113	  );
+   114	```
+   115	
+   116	### Parameters
+   117	
+   118	#### Self
+   119	
+   120	A pointer to the `GBL_EFI_BOOT_CONTROL_PROTOCOL` instance.
+   121	
+   122	#### SlotCount
+   123	
+   124	An output parameter that will contain the number of boot slots.
+   125	
+   126	### Description
+   127	
+   128	Returns the number of boot slots available on the device.
+   129	
+   130	This method may be called multiple times during a boot or Fastboot session.
+   131	Subsequent calls to this method must always return the same value.
+   132	
+   133	### Status Codes Returned
+   134	
+   135	| Return Code             | Semantics                                                    |
+   136	| :---------------------- | :----------------------------------------------------------- |
+   137	| `EFI_SUCCESS`           | Slot metadata was successfully read from persistent storage. |
+   138	| `EFI_INVALID_PARAMETER` | `Self` or `SlotCount` is `NULL`.                             |
+   139	
+   140	## GBL_EFI_BOOT_CONTROL_PROTOCOL.GetSlotInfo()
+   141	
+   142	### Summary
+   143	
+   144	Queries information about a boot slot by index.
+   145	
+   146	### Prototype
+   147	
+   148	```c
+   149	typedef
+   150	EFI_STATUS
+   151	(EFIAPI *GBL_EFI_BOOT_CONTROL_GET_SLOT_INFO)(
+   152	  IN GBL_EFI_BOOT_CONTROL_PROTOCOL *Self,
+   153	  IN UINT8                         Idx,
+   154	  OUT GBL_EFI_SLOT_INFO            *Info
+   155	  );
+   156	```
+   157	
+   158	### Related Definitions
+   159	
+   160	#### GBL_EFI_UNBOOTABLE_REASON
+   161	
+   162	```c
+   163	enum {
+   164	  GBL_EFI_UNBOOTABLE_REASON_UNKNOWN_REASON = 0,
+   165	  GBL_EFI_UNBOOTABLE_REASON_NO_MORE_TRIES,
+   166	  GBL_EFI_UNBOOTABLE_REASON_SYSTEM_UPDATE,
+   167	  GBL_EFI_UNBOOTABLE_REASON_USER_REQUESTED,
+   168	  GBL_EFI_UNBOOTABLE_REASON_VERIFICATION_FAILURE,
+   169	};
+   170	
+   171	typedef UINT8 GBL_EFI_UNBOOTABLE_REASON;
+   172	```
+   173	
+   174	#### GBL_EFI_SLOT_INFO
+   175	
+   176	```c
+   177	typedef struct _GBL_EFI_SLOT_INFO {
+   178	  // One UTF-8 encoded single character
+   179	  UINT32                    Suffix;
+   180	  GBL_EFI_UNBOOTABLE_REASON UnbootableReason;
+   181	  UINT8                     Priority;
+   182	  UINT8                     RemainingTries;
+   183	  UINT8                     Successful;
+   184	} GBL_EFI_SLOT_INFO;
+   185	```
+   186	
+   187	##### Suffix
+   188	
+   189	A single UTF-8 encoded character representing the slot suffix (e.g., 'a' or
+   190	'b').
+   191	
+   192	##### UnbootableReason
+   193	
+   194	A `GBL_EFI_UNBOOTABLE_REASON` value indicating why the slot is considered
+   195	unbootable. This field is only used when the slot is in an unbootable state
+   196	(`RemainingTries` and `Successful` are both zero).
+   197	
+   198	##### Priority
+   199	
+   200	The boot priority of the slot. Higher values indicate higher priority.
+   201	
+   202	##### RemainingTries
+   203	
+   204	The number of remaining attempts to boot this slot before it is marked
+   205	unbootable.
+   206	
+   207	##### Successful
+   208	
+   209	Set to 1 if the slot has successfully booted in the past.
+   210	
+   211	### Parameters
+   212	
+   213	#### Self
+   214	
+   215	A pointer to the `GBL_EFI_BOOT_CONTROL_PROTOCOL` instance.
+   216	
+   217	#### Idx
+   218	
+   219	The index of the slot to query.
+   220	
+   221	#### Info
+   222	
+   223	An output parameter that will contain the metadata for the specified slot. See
+   224	[GBL_EFI_SLOT_INFO][slot_info] for the layout of the metadata structure.
+   225	
+   226	### Description
+   227	
+   228	This method allows GBL or other EFI applications to query metadata for arbitrary
+   229	boot slots. This is useful for debugging, logging, or implementing boot logic.
+   230	
+   231	A slot that is not marked as successful and has zero tries remaining is
+   232	considered unbootable.
+   233	
+   234	### Status Codes Returned
+   235	
+   236	| Return Code             | Semantics                                                     |
+   237	| :---------------------- | :------------------------------------------------------------ |
+   238	| `EFI_SUCCESS`           | The call completed successfully.                              |
+   239	| `EFI_INVALID_PARAMETER` | `Self` or `Info` is `NULL`, or the value of `Idx` is invalid. |
+   240	| `EFI_DEVICE_ERROR`      | There was an error reading metadata from persistent storage.  |
+   241	
+   242	## GBL_EFI_BOOT_CONTROL_PROTOCOL.GetCurrentSlot()
+   243	
+   244	### Summary
+   245	
+   246	Returns information about the currently booted slot.
+   247	
+   248	### Prototype
+   249	
+   250	```c
+   251	typedef
+   252	EFI_STATUS
+   253	(EFIAPI *GBL_EFI_BOOT_CONTROL_GET_CURRENT_SLOT)(
+   254	  IN GBL_EFI_BOOT_CONTROL_PROTOCOL *Self,
+   255	  OUT GBL_EFI_SLOT_INFO            *Info
+   256	  );
+   257	```
+   258	
+   259	### Parameters
+   260	
+   261	#### Self
+   262	
+   263	A pointer to the `GBL_EFI_BOOT_CONTROL_PROTOCOL` instance.
+   264	
+   265	#### Info
+   266	
+   267	An output parameter that will contain the metadata for the current slot. See
+   268	[GBL_EFI_SLOT_INFO][slot_info] for the structure definition.
+   269	
+   270	### Description
+   271	
+   272	Returns information about the slot that is currently being used for the boot
+   273	process.
+   274	
+   275	This is equivalent to determining the index of the current slot and calling
+   276	[`GetSlotInfo()`][get_slot_info] with that index.
+   277	
+   278	### Status Codes Returned
+   279	
+   280	| Return Code             | Semantics                        |
+   281	| :---------------------- | :------------------------------- |
+   282	| `EFI_SUCCESS`           | The call completed successfully. |
+   283	| `EFI_INVALID_PARAMETER` | `Self` or `Info` is `NULL`.      |
+   284	
+   285	## GBL_EFI_BOOT_CONTROL_PROTOCOL.SetActiveSlot()
+   286	
+   287	### Summary
+   288	
+   289	Sets the active slot by index, making it the highest priority bootable slot.
+   290	
+   291	### Prototype
+   292	
+   293	```c
+   294	typedef
+   295	EFI_STATUS
+   296	(EFIAPI *GBL_EFI_BOOT_CONTROL_SET_ACTIVE_SLOT)(
+   297	  IN GBL_EFI_BOOT_CONTROL_PROTOCOL *Self,
+   298	  IN UINT8                         Idx
+   299	  );
+   300	```
+   301	
+   302	### Parameters
+   303	
+   304	#### Self
+   305	
+   306	A pointer to the `GBL_EFI_BOOT_CONTROL_PROTOCOL` instance.
+   307	
+   308	#### Idx
+   309	
+   310	The index of the new active slot.
+   311	
+   312	### Description
+   313	
+   314	Explicitly sets the target boot slot to the one specified by `Idx`. This
+   315	operation performs the following actions on the target slot:
+   316	
+   317	1. Clears any unbootable reason metadata.
+   318	2. Resets the number of tries remaining to a device-specific default.
+   319	3. Resets the priority to a device-specific default.
+   320	4. Ensures the priority of all other slots is lower than that of the target
+   321	   slot.
+   322	5. Clears the slot's `Successful` flag.
+   323	
+   324	All these changes must be visible in subsequent calls to `GetSlotInfo()`.
+   325	Depending on device policy (e.g., lock state), explicitly changing the target
+   326	boot slot may be prohibited.
+   327	
+   328	### Status Codes Returned
+   329	
+   330	| Return Code             | Semantics                                                  |
+   331	| :---------------------- | :--------------------------------------------------------- |
+   332	| `EFI_SUCCESS`           | The call completed successfully.                           |
+   333	| `EFI_INVALID_PARAMETER` | `Self` is `NULL`, or the value of `Idx` is invalid.        |
+   334	| `EFI_DEVICE_ERROR`      | There was an error writing metadata to persistent storage. |
+   335	| `EFI_ACCESS_DENIED`     | Device policy prohibited the boot slot change.             |
+   336	
+   337	## GBL_EFI_BOOT_CONTROL_PROTOCOL.GetOneShotBootMode()
+   338	
+   339	### Summary
+   340	
+   341	Gets the hardware-triggered one-shot boot mode.
+   342	
+   343	### Prototype
+   344	
+   345	```c
+   346	typedef
+   347	EFI_STATUS
+   348	(EFIAPI *GBL_EFI_BOOT_CONTROL_GET_ONE_SHOT_BOOT_MODE)(
+   349	  IN GBL_EFI_BOOT_CONTROL_PROTOCOL *Self,
+   350	  OUT GBL_EFI_ONE_SHOT_BOOT_MODE   *Mode
+   351	  );
+   352	```
+   353	
+   354	### Related Definitions
+   355	
+   356	#### GBL_EFI_ONE_SHOT_BOOT_MODE
+   357	
+   358	```c
+   359	enum {
+   360	  GBL_EFI_ONE_SHOT_BOOT_MODE_NONE = 0,
+   361	  GBL_EFI_ONE_SHOT_BOOT_MODE_BOOTLOADER,
+   362	  GBL_EFI_ONE_SHOT_BOOT_MODE_RECOVERY,
+   363	};
+   364	
+   365	typedef UINT32 GBL_EFI_ONE_SHOT_BOOT_MODE;
+   366	```
+   367	
+   368	### Parameters
+   369	
+   370	#### Self
+   371	
+   372	A pointer to the `GBL_EFI_BOOT_CONTROL_PROTOCOL` instance.
+   373	
+   374	#### Mode
+   375	
+   376	An output parameter that will contain the overriding boot mode. See
+   377	[GBL_EFI_ONE_SHOT_BOOT_MODE][one_shot_boot_mode] for possible values.
+   378	
+   379	### Description
+   380	
+   381	Devices often define custom mechanisms (e.g., hardware key combinations like
+   382	"volume down" during power-on) to determine whether to enter Bootloader or
+   383	Recovery mode.
+   384	
+   385	This method checks whether such a hardware combination is triggered and returns
+   386	the corresponding one-shot boot mode.
+   387	
+   388	Note: This method should **only** return the boot mode triggered by physical
+   389	hardware interactions. It must not check boot mode metadata stored in persistent
+   390	storage.
+   391	
+   392	### Status Codes Returned
+   393	
+   394	| Return Code             | Semantics                        |
+   395	| :---------------------- | :------------------------------- |
+   396	| `EFI_SUCCESS`           | The call completed successfully. |
+   397	| `EFI_INVALID_PARAMETER` | `Self` or `Mode` is `NULL`.      |
+   398	
+   399	## GBL_EFI_BOOT_CONTROL_PROTOCOL.HandleLoadedOs()
+   400	
+   401	### Summary
+   402	
+   403	Handles loaded OS images and allows for overriding the OS entry point logic.
+   404	
+   405	### Prototype
+   406	
+   407	```c
+   408	typedef
+   409	EFI_STATUS
+   410	(EFIAPI *GBL_EFI_BOOT_CONTROL_HANDLE_LOADED_OS)(
+   411	  IN GBL_EFI_BOOT_CONTROL_PROTOCOL *Self,
+   412	  IN CONST GBL_EFI_LOADED_OS       *Os
+   413	  );
+   414	```
+   415	
+   416	### Parameters
+   417	
+   418	#### Self
+   419	
+   420	A pointer to the `GBL_EFI_BOOT_CONTROL_PROTOCOL` instance.
+   421	
+   422	#### Os
+   423	
+   424	A pointer to a `GBL_EFI_LOADED_OS` structure representing the loaded OS images.
+   425	The underlying images are guaranteed to remain at the same physical addresses
+   426	across this call and the default GBL hand-off logic. The `Os` pointer itself is
+   427	only valid for the duration of this call and must not be retained.
+   428	
+   429	### Related Definitions
+   430	
+   431	#### GBL_EFI_LOADED_OS
+   432	
+   433	```c
+   434	typedef struct _GBL_EFI_LOADED_OS {
+   435	  UINTN                KernelSize;
+   436	  EFI_PHYSICAL_ADDRESS Kernel;
+   437	  UINTN                RamdiskSize;
+   438	  EFI_PHYSICAL_ADDRESS Ramdisk;
+   439	  UINTN                DeviceTreeSize;
+   440	  EFI_PHYSICAL_ADDRESS DeviceTree;
+   441	  UINT64               Reserved[8];
+   442	} GBL_EFI_LOADED_OS;
+   443	```
+   444	
+   445	##### KernelSize
+   446	
+   447	The size of the provided kernel image in bytes.
+   448	
+   449	##### Kernel
+   450	
+   451	The physical memory address of the loaded kernel image.
+   452	
+   453	##### RamdiskSize
+   454	
+   455	The size of the provided ramdisk image in bytes.
+   456	
+   457	##### Ramdisk
+   458	
+   459	The physical memory address of the loaded ramdisk image.
+   460	
+   461	##### DeviceTreeSize
+   462	
+   463	The size of the provided device tree image in bytes.
+   464	
+   465	##### DeviceTree
+   466	
+   467	The physical memory address of the loaded device tree image.
+   468	
+   469	##### Reserved
+   470	
+   471	Reserved for potential future use.
+   472	
+   473	### Description
+   474	
+   475	This method allows the firmware to handle OS images after they have been loaded
+   476	by GBL. It can be used to inspect the final kernel, ramdisk, and device tree
+   477	images to finalize internal state or perform additional verification steps.
+   478	
+   479	Additionally, the firmware implementation may override the HLOS handoff by
+   480	performing device-specific hardware preparation and executing the kernel jump
+   481	logic directly, without returning control to GBL. In this case, the firmware is
+   482	responsible for calling `ExitBootServices()`. If the method returns, GBL
+   483	proceeds with its default handoff logic.
+   484	
+   485	`Os->KernelSize` covers only the loaded kernel image (excluding trailing
+   486	reserved space such as `.bss`). On architectures whose kernel header declares a
+   487	runtime memory footprint (e.g., `image_size` on aarch64), GBL guarantees that at
+   488	least `max(KernelSize, image_size)` bytes starting at `Os->Kernel` are reserved
+   489	for kernel use.
+   490	
+   491	GBL guarantees that this method is always executed in the `TPL_APPLICATION`
+   492	context.
+   493	
+   494	Implementation is optional. Returning either `EFI_SUCCESS` or `EFI_UNSUPPORTED`
+   495	has the same effect: the boot process continues.
+   496	
+   497	Starting in revision `1.1`, on unlocked devices firmware may return
+   498	`EFI_ABORTED` to abort the OS handoff and drop into post-load Fastboot mode.
+   499	This is intended for debug, diagnostic, and factory/bring-up flows — for
+   500	example, preserving fail-site state when `HandleLoadedOs()` fails on debug
+   501	builds, or staging final post-load artifacts (such as FDT or kernel command line
+   502	/ `bootconfig`) for the host to retrieve via
+   503	`GBL_EFI_FASTBOOT_PROTOCOL.GetStaged()`.
+   504	
+   505	**Note:** Because pausing in Fastboot halts the boot until a host or user
+   506	restarts the device, returning `EFI_ABORTED` on an unlocked device can prevent
+   507	automatic reset and A/B slot fallback where applicable. For failures where the
+   508	platform instead expects an immediate reset (e.g., to trigger A/B retry or
+   509	fallback), return a fatal error status (such as `EFI_DEVICE_ERROR` or
+   510	`EFI_SECURITY_VIOLATION`) or invoke `EFI_RUNTIME_SERVICES.ResetSystem()`
+   511	directly.
+   512	
+   513	Before entering post-load Fastboot on `EFI_ABORTED`, GBL zeroizes GBL-managed
+   514	sensitive buffers (`GBL_EFI_BOOT_BUFFER_TYPE_PVMFW_DATA`, when populated by
+   515	GBL). Because Fastboot allows host interaction and invokes firmware hooks via
+   516	`GBL_EFI_FASTBOOT_PROTOCOL`, firmware is responsible for:
+   517	
+   518	- Scrubbing any firmware-owned secrets it loaded for the OS and enforcing its
+   519	  own access policy on data or commands exposed through Fastboot.
+   520	- Avoiding irreversible handoff steps (such as committing persistent rollback
+   521	  state or starting co-processors) before deciding to return `EFI_ABORTED`,
+   522	  unless those side effects are undone or safe to leave active during Fastboot.
+   523	
+   524	When leaving a firmware-triggered post-load Fastboot pause (e.g., via
+   525	`fastboot continue`, or immediately if no Fastboot transports are available),
+   526	GBL unconditionally triggers a normal system reboot on both development and
+   527	production builds rather than continuing the aborted boot. Firmware using
+   528	one-shot diagnostic triggers should clear them before returning `EFI_ABORTED` so
+   529	the subsequent reboot proceeds normally rather than repeating the pause (e.g.,
+   530	when no Fastboot transport is available).
+   531	
+   532	On locked devices (or when device lock state cannot be determined), as well as
+   533	on protocol revisions prior to `1.1`, `EFI_ABORTED` is treated as a boot failure
+   534	and does not enter post-load Fastboot.
+   535	
+   536	### Status Codes Returned
+   537	
+   538	| Return Code              | Semantics                                                                                                                                                                                                                                |
+   539	| :----------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   540	| `EFI_SUCCESS`            | OS images were handled successfully.                                                                                                                                                                                                     |
+   541	| `EFI_UNSUPPORTED`        | The firmware does not need to handle OS images. GBL continues the boot process.                                                                                                                                                          |
+   542	| `EFI_ABORTED`            | *(Revision 1.1+, unlocked devices only)* Firmware aborted the OS handoff and requests pausing in post-load Fastboot. Exiting Fastboot unconditionally reboots. Treated as a boot failure on locked devices or revisions prior to `1.1`. |
+   543	| `EFI_INVALID_PARAMETER`  | `Self` or `Os` is `NULL`. GBL will fail to boot.                                                                                                                                                                                         |
+   544	| `EFI_SECURITY_VIOLATION` | The provided OS images fail to meet device security requirements. GBL will fail to boot.                                                                                                                                                 |
+   545	| `EFI_DEVICE_ERROR`       | An internal error occurred while handling OS images. GBL will fail to boot.                                                                                                                                                              |
+   546	
+   547	[get_slot_count]: #gbl_efi_boot_control_protocol_getslotcount
+   548	[get_slot_info]: #gbl_efi_boot_control_protocol_getslotinfo
+   549	[get_current_slot]: #gbl_efi_boot_control_protocol_getcurrentslot
+   550	[set_active_slot]: #gbl_efi_boot_control_protocol_setactiveslot
+   551	[get_one_shot_boot_mode]: #gbl_efi_boot_control_protocol_getoneshotbootmode
+   552	[handle_loaded_os]: #gbl_efi_boot_control_protocol_handleloadedos
+   553	[custom_protocol_revisions]: efi_integration.md#gbl-custom-protocol-revisions
+   554	[slot_info]: #gbl_efi_slot_info
+   555	[one_shot_boot_mode]: #gbl_efi_one_shot_boot_mode
+   556	[ab_boot_flow]: ./gbl_ab_boot_flow.md
+# exit: 0

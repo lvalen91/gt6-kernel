@@ -1,0 +1,64 @@
+# id: L43
+# host: local
+# utc: 2026-12-24T23:39:10Z
+# command: cd /private/tmp/claude-501/s/379569653391/scratchpad/gblsrc/libbootloader/gbl && echo "== ATF use by GBL"; grep -n 'arm_trusted_firmware' MODULE.bazel; grep -n -A8 'name = "aarch64_cache_helper"' libboot/aarch64_cache_helper/BUILD; grep -n 'glob' libboot/aarch64_cache_helper/BUILD.arm_trusted_firmware.bazel; echo "== Qualcomm DT ids in libgbl/efi (expect none)"; grep -rn -i -E 'qcom|msm-id|board-id' libgbl/src efi/src; echo "grep_rc=$?"; echo "== /memory node code in libgbl/efi android boot (expect none)"; grep -rn -E '"/?memory(@|")|c"memory' libgbl/src efi/src; echo "grep_rc=$?"; echo "== serialno in libgbl/efi"; grep -rn -i 'serialno' libgbl/src efi/src; echo "grep_rc=$?"; echo "== AVB protocol doc excerpts"; sed -n 10,20p docs/gbl_efi_avb_protocol.md; sed -n 754,760p docs/gbl_efi_avb_protocol.md; sed -n 785,795p docs/gbl_efi_avb_protocol.md; echo "== QEMU launcher sizes"; wc -l tests/qemu/gbl_launcher/src/main.rs
+# ----
+== ATF use by GBL
+83:    name = "arm_trusted_firmware",
+84:    build_file = "@gbl//libboot/aarch64_cache_helper:BUILD.arm_trusted_firmware.bazel",
+33:    name = "aarch64_cache_helper",
+34-    srcs = [
+35-        "disable_cache_mmu.S",
+36-        "@arm_trusted_firmware//:lib/aarch64/cache_helpers.S",
+37-    ],
+38-    hdrs = ["@arm_trusted_firmware//:include/arch/aarch64/asm_macros.S"],
+39-    defines = ["__ASSEMBLER__"],
+40-    deps = [
+41-        ":asm_macros_common",
+--
+54:    crate_name = "aarch64_cache_helper",
+55-    edition = "2021",
+56-    deps = [":aarch64_cache_helper_staticlib"],
+57-)
+34:exports_files(glob(["**/*"]))
+38:    srcs = glob(["include/**/*.h"]),
+43:    hdrs = glob(["include/**/*.h"]),
+== Qualcomm DT ids in libgbl/efi (expect none)
+grep_rc=1
+== /memory node code in libgbl/efi android boot (expect none)
+grep_rc=1
+== serialno in libgbl/efi
+grep_rc=1
+== AVB protocol doc excerpts
+
+### Summary
+
+Android Verified Boot ([AVB][avb]) is a process of assuring the end user of the
+integrity of the software running on a device. This protocol allows
+vendor-specific [AVB][avb] logic to be implemented by the firmware, enabling
+device-specific security mechanisms to ensure the integrity of the HLOS.
+
+The `GBL_EFI_AVB_PROTOCOL` is not required for the development GBL flavor, which
+is intended to support basic Android boot functionality on unlocked development
+boards. However, this protocol must be implemented on production devices.
+## GBL_EFI_AVB_PROTOCOL.HandleVerificationResult()
+
+### Summary
+
+Allows the firmware to handle the verification result in a vendor-specific
+manner.
+
+
+##### GBL_EFI_AVB_BOOT_COLOR_RED
+
+Flag indicating that no valid OS was found. Set when verification fails or a
+required partition is not verified on a locked device, or when verification
+cannot complete (e.g. I/O error or invalid `vbmeta` metadata) on an unlocked
+device. The [no valid OS][boot_flow_red] error must be shown and boot cannot
+proceed.
+
+Note: The dev GBL will attempt to boot using unverified images on an unlocked
+device, even after a fatal verification failure and `COLOR_RED` has been
+== QEMU launcher sizes
+     154 tests/qemu/gbl_launcher/src/main.rs
+# exit: 0

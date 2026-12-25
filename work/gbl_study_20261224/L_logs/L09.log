@@ -1,0 +1,120 @@
+# id: L09
+# host: msi
+# utc: 2026-12-24T23:06:11Z
+# command: cd ~/gbl_study/libbootloader/gbl && echo "== C EFI_GUID uses"; grep -rn -A3 'EFI_GUID(' libefi_types/include | grep -v 'define EFI_GUID' | tr -s ' ' | paste - - - - | cut -c1-400 ; echo "== rust GUID consts"; grep -rn -B2 -A3 'EfiGuid::new' libefi/src efi/src 2>/dev/null | tr -s ' ' | cut -c1-200 | head -300
+# ----
+== C EFI_GUID uses
+libefi_types/include/uefi/gbl_efi_common.h:32:EFI_GUID(GBL_EFI_VENDOR_GUID, 0x5a6d92f3, 0xa2d0, 0x4083, 0x91, 0xa1, 0xa5,	libefi_types/include/uefi/gbl_efi_common.h-33- 0x0f, 0x6c, 0x3d, 0x98, 0x30);	libefi_types/include/uefi/gbl_efi_common.h-34-	libefi_types/include/uefi/gbl_efi_common.h-35-#define GBL_EFI_OS_BOOT_TARGET_VARNAME "gbl_os_boot_fuchsia"
+--	libefi_types/include/uefi/gbl_efi_common.h:45:EFI_GUID(GBL_EFI_RESET_DATA_GUID, 0xb86bef58, 0x5d90, 0x41f1, 0xb7, 0x21, 0xb3,	libefi_types/include/uefi/gbl_efi_common.h-46- 0xe3, 0xb3, 0x15, 0x05, 0xfc);	libefi_types/include/uefi/gbl_efi_common.h-47-
+libefi_types/include/uefi/gbl_efi_common.h-48-// GBL failed to persist the reboot target (e.g. missing `misc`). Firmware	--	libefi_types/include/uefi/gbl_protocol_utils.h:78:// EFI_GUID(FOO, 0x01234567, 0x89AB, 0xCDEF, 0x01, 0x23, 0x45, 0x67, 0x89, 0xAB,	libefi_types/include/uefi/gbl_protocol_utils.h-79-// 0xCD, 0xEF);
+libefi_types/include/uefi/gbl_protocol_utils.h-80-// ```	libefi_types/include/uefi/gbl_protocol_utils.h-81-//	--	libefi_types/include/uefi/gbl_protocol_utils.h-92- d4_7) \
+libefi_types/include/uefi/gbl_protocol_utils.h-93- /* Note: we use enums here as a bindgen workaround; if we use `static const` \	libefi_types/include/uefi/gbl_protocol_utils.h-94- * and the MSB happens to be set (which it can be for GUIDs) then bindgen \	--	libefi_types/include/uefi/gbl_protocol_utils.h-109- d4_7) \
+libefi_types/include/uefi/gbl_protocol_utils.h-110- static const EfiGuid name = { \	libefi_types/include/uefi/gbl_protocol_utils.h-111- d1, d2, d3, {d4_0, d4_1, d4_2, d4_3, d4_4, d4_5, d4_6, d4_7}}	--	libefi_types/include/uefi/protocols/block_io2_protocol.h:34:EFI_GUID(EFI_BLOCK_IO2_PROTOCOL_GUID, 0xa77b2472, 0xe282, 0x4e9f, 0xa2, 0x45,
+libefi_types/include/uefi/protocols/block_io2_protocol.h-35- 0xc2, 0xc0, 0xe2, 0x7b, 0xbc, 0xc1);	libefi_types/include/uefi/protocols/block_io2_protocol.h-36-	libefi_types/include/uefi/protocols/block_io2_protocol.h-37-typedef struct EfiBlockIoMedia EfiBlockIoMedia;	--
+libefi_types/include/uefi/protocols/block_io_protocol.h:38:EFI_GUID(EFI_BLOCK_IO_PROTOCOL_GUID, 0x964e5b21, 0x6459, 0x11d2, 0x8e, 0x39,	libefi_types/include/uefi/protocols/block_io_protocol.h-39- 0x00, 0xa0, 0xc9, 0x69, 0x72, 0x3b);	libefi_types/include/uefi/protocols/block_io_protocol.h-40-	libefi_types/include/uefi/protocols/block_io_protocol.h-41-struct EfiBlockIoProtocol {
+--	libefi_types/include/uefi/protocols/device_path_protocol.h:32:EFI_GUID(EFI_DEVICE_PATH_PROTOCOL_GUID, 0x09576e91, 0x6d3f, 0x11d2, 0x8e, 0x39,	libefi_types/include/uefi/protocols/device_path_protocol.h-33- 0x00, 0xa0, 0xc9, 0x69, 0x72, 0x3b);	libefi_types/include/uefi/protocols/device_path_protocol.h-34-
+libefi_types/include/uefi/protocols/device_path_protocol.h-35-typedef struct EfiDevicePathProtocol {	--	libefi_types/include/uefi/protocols/device_path_protocol.h:41:EFI_GUID(EFI_DEVICE_PATH_TO_TEXT_PROTOCOL_GUID, 0x8b843e20, 0x8132, 0x4852,	libefi_types/include/uefi/protocols/device_path_protocol.h-42- 0x90, 0xcc, 0x55, 0x1a, 0x4e, 0x4a, 0x7f, 0x1c);
+libefi_types/include/uefi/protocols/device_path_protocol.h-43-	libefi_types/include/uefi/protocols/device_path_protocol.h-44-typedef struct EfiDevicePathToTextProtocol {	--	libefi_types/include/uefi/protocols/device_path_protocol.h:62:EFI_GUID(GBL_VENDOR_MEDIA_DEVICE_PATH_GUID, 0xa09773e3, 0xf027, 0x4f33, 0xad,
+libefi_types/include/uefi/protocols/device_path_protocol.h-63- 0xb3, 0xbd, 0x8d, 0xcf, 0x4b, 0x38, 0x54);	libefi_types/include/uefi/protocols/device_path_protocol.h-64-	libefi_types/include/uefi/protocols/device_path_protocol.h-65-#endif //__DEVICE_PATH_PROTOCOL_H__	--
+libefi_types/include/uefi/protocols/dt_fixup_protocol.h:38:EFI_GUID(EFI_DT_FIXUP_PROTOCOL_GUID, 0x60ed6ba9, 0xdfef, 0x4799, 0xac, 0x7b,	libefi_types/include/uefi/protocols/dt_fixup_protocol.h-39- 0x75, 0xe0, 0xf8, 0x33, 0x45, 0x6c);	libefi_types/include/uefi/protocols/dt_fixup_protocol.h-40-	libefi_types/include/uefi/protocols/dt_fixup_protocol.h-41-typedef struct EfiDtFixupProtocol {
+--	libefi_types/include/uefi/protocols/erase_block_protocol.h:35:EFI_GUID(EFI_ERASE_BLOCK_PROTOCOL_GUID, 0x95a9a93e, 0xa86e, 0x4926, 0xaa, 0xef,	libefi_types/include/uefi/protocols/erase_block_protocol.h-36- 0x99, 0x18, 0xe7, 0x72, 0xd9, 0x87);	libefi_types/include/uefi/protocols/erase_block_protocol.h-37-
+libefi_types/include/uefi/protocols/erase_block_protocol.h-38-typedef struct EfiEraseBlockProtocol EfiEraseBlockProtocol;	--	libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h:38:EFI_GUID(GBL_EFI_AVB_PROTOCOL_GUID, 0x6bc66b9a, 0xd5c9, 0x4c02, 0x9d, 0xa9,	libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h-39- 0x50, 0xaf, 0x19, 0x8d, 0x91, 0x2c);
+libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h-40-	libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h-41-typedef uint64_t GblEfiAvbDeviceStatus;	--	libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h:37:EFI_GUID(GBL_EFI_AVF_PROTOCOL_GUID, 0xe7f1c4a6, 0x0a52, 0x4f61, 0xbd, 0x98,
+libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h-38- 0x9e, 0x60, 0xb5, 0x59, 0x45, 0x2a);	libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h-39-	libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h-40-EFI_ENUM(GblEfiAvfDiceScheme, uint32_t, GBL_EFI_AVF_DICE_SCHEME_INVALID = 0,	--
+libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h:36:EFI_GUID(GBL_EFI_BOOT_CONTROL_PROTOCOL_GUID, 0xd382db1b, 0x9ac2, 0x11f0, 0x84,	libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h-37- 0xc7, 0x04, 0x7b, 0xcb, 0xa9, 0x60, 0x19);	libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h-38-	libefi_types/include/uefi/protocols/gbl_efi_boot_control_protoc
+--	libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h:35:EFI_GUID(GBL_EFI_BOOT_MEMORY_PROTOCOL_GUID, 0x309f2874, 0xad59, 0x4fd2, 0xaf,	libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h-36- 0x5e, 0xce, 0x0f, 0x4a, 0xb4, 0x01, 0xa6);	libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h-37-
+libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h-38-EFI_ENUM(GblEfiBootBufferType, uint32_t, GBL_EFI_BOOT_BUFFER_TYPE_GENERAL_LOAD,	--	libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h:35:EFI_GUID(GBL_EFI_DEBUG_PROTOCOL_GUID, 0x98ca3da1, 0xc1ac, 0x4402, 0x9c, 0x16,	libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h-36- 0x75, 0x58, 0xd3, 0xed, 0x57, 0x05);
+libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h-37-	libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h-38-// TODO (b/578052350): add additional tags.	--	libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h:39:EFI_GUID(GBL_EFI_FASTBOOT_PROTOCOL_GUID, 0xc67e48a0, 0x5eb8, 0x4127, 0xbe, 0x89,
+libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h-40- 0xdf, 0x2e, 0xd9, 0x3d, 0x8a, 0x9a);	libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h-41-	libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h-42-static const size_t GBL_EFI_FASTBOOT_PARTITION_TYPE_BUF_LEN = 56;	--
+libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h:40:EFI_GUID(GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_GUID, 0xedade92c, 0x5c48, 0x440d,	libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h-41- 0x84, 0x9c, 0xe2, 0xa0, 0xc7, 0xe5, 0x51, 0x43);	libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h-42-	libefi_types/include/uefi/protocols/gbl
+--	libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h:75:EFI_GUID(GBL_EFI_OS_CONFIGURATION_PROTOCOL_GUID, 0xdda0d135, 0xaa5b, 0x42ff,	libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h-76- 0x85, 0xac, 0xe3, 0xad, 0x6e, 0xfb, 0x46, 0x19);	libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h-77-
+libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h-78-typedef struct GblEfiOsConfigurationProtocol {	--	libefi_types/include/uefi/protocols/hash2_protocol.h:32:EFI_GUID(EFI_HASH2_PROTOCOL_GUID, 0x55b1d734, 0xc5e1, 0x49db, 0x96, 0x47, 0xb1,	libefi_types/include/uefi/protocols/hash2_protocol.h-33- 0x6a, 0xfb, 0x0e, 0x30, 0x5b);
+libefi_types/include/uefi/protocols/hash2_protocol.h-34-	libefi_types/include/uefi/protocols/hash2_protocol.h:35:EFI_GUID(EFI_HASH2_SERVICE_BINDING_PROTOCOL_GUID, 0xda836f8d, 0x217f, 0x4ca0,	libefi_types/include/uefi/protocols/hash2_protocol.h-36- 0x99, 0xc2, 0x1c, 0xa4, 0xe1, 0x60, 0x77, 0xea);	libefi_types/include/uefi/protocols/hash2_protocol.h-37-
+libefi_types/include/uefi/protocols/hash2_protocol.h:38:EFI_GUID(EFI_HASH_ALGORITHM_SHA1_GUID, 0x2ae9d80f, 0x3fb2, 0x4095, 0xb7, 0xb1,	libefi_types/include/uefi/protocols/hash2_protocol.h-39- 0xe9, 0x31, 0x57, 0xb9, 0x46, 0xb6);	libefi_types/include/uefi/protocols/hash2_protocol.h-40-	libefi_types/include/uefi/protocols/hash2_protocol.h:41:EFI_GUID(EFI_HASH_ALGORITHM_SHA256_GUID, 0x51aa59de, 0xfdf
+libefi_types/include/uefi/protocols/hash2_protocol.h-42- 0x87, 0x5f, 0xb7, 0x84, 0x2e, 0xe9);	libefi_types/include/uefi/protocols/hash2_protocol.h-43-	libefi_types/include/uefi/protocols/hash2_protocol.h:44:EFI_GUID(EFI_HASH_ALGORITHM_SHA512_GUID, 0xcaa4381e, 0x750c, 0x4770, 0xb8, 0x70,	libefi_types/include/uefi/protocols/hash2_protocol.h-45- 0x7a, 0x23, 0xb4, 0xe4, 0x21, 0x30);
+libefi_types/include/uefi/protocols/hash2_protocol.h-46-	libefi_types/include/uefi/protocols/hash2_protocol.h-47-typedef struct EfiHash2Protocol EfiHash2Protocol;	--	libefi_types/include/uefi/protocols/load_file2_protocol.h:34:EFI_GUID(EFI_LOAD_FILE2_PROTOCOL_GUID, 0x4006c0c1, 0xfcb3, 0x403e, 0x99, 0x6d,
+libefi_types/include/uefi/protocols/load_file2_protocol.h-35- 0x4a, 0x6c, 0x87, 0x24, 0xe0, 0x6d);	libefi_types/include/uefi/protocols/load_file2_protocol.h-36-	libefi_types/include/uefi/protocols/load_file2_protocol.h-37-typedef struct EfiLoadFile2Protocol {	--
+libefi_types/include/uefi/protocols/loaded_image_protocol.h:37:EFI_GUID(EFI_LOADED_IMAGE_PROTOCOL_GUID, 0x5b1b31a1, 0x9562, 0x11d2, 0x8e, 0x3f,	libefi_types/include/uefi/protocols/loaded_image_protocol.h-38- 0x00, 0xa0, 0xc9, 0x69, 0x72, 0x3b);	libefi_types/include/uefi/protocols/loaded_image_protocol.h-39-	libefi_types/include/uefi/protocols/loaded_image_protocol.h-40-typedef struct {
+--	libefi_types/include/uefi/protocols/memory_attribute_protocol.h:32:EFI_GUID(EFI_MEMORY_ATTRIBUTE_PROTOCOL_GUID, 0xf4560cf6, 0x40ec, 0x4b4a, 0xa1,	libefi_types/include/uefi/protocols/memory_attribute_protocol.h-33- 0x92, 0xbf, 0x1d, 0x57, 0xd0, 0xb1, 0x89);	libefi_types/include/uefi/protocols/memory_attribute_protocol.h-34-
+libefi_types/include/uefi/protocols/memory_attribute_protocol.h-35-typedef struct EfiMemoryAttributeProtocol {	--	libefi_types/include/uefi/protocols/random_number_generator_protocol.h:32:EFI_GUID(EFI_RNG_PROTOCOL_GUID, 0x3152bca5, 0xeade, 0x433d, 0x86, 0x2e, 0xc0,	libefi_types/include/uefi/protocols/random_number_generator_protocol.h-33- 0x1c, 0xdc, 0x29, 0x1f, 0x44);
+libefi_types/include/uefi/protocols/random_number_generator_protocol.h-34-	libefi_types/include/uefi/protocols/random_number_generator_protocol.h:35:EFI_GUID(EFI_RNG_ALGORITHM_RAW_GUID, 0xe43176d7, 0xb6e8, 0x4827, 0xb7, 0x84,	libefi_types/include/uefi/protocols/random_number_generator_protocol.h-36- 0x7f, 0xfd, 0xc4, 0xb6, 0x85, 0x61);	libefi_types/include/uefi/protocols/random_number_generator_pr
+libefi_types/include/uefi/protocols/random_number_generator_protocol.h-38-typedef EfiGuid EfiRngAlgorithm;	--	libefi_types/include/uefi/protocols/riscv_efi_boot_protocol.h:37:EFI_GUID(EFI_RISCV_BOOT_PROTOCOL_GUID, 0xccd15fec, 0x6f73, 0x4eec, 0x83, 0x95,	libefi_types/include/uefi/protocols/riscv_efi_boot_protocol.h-38- 0x3e, 0x69, 0xe4, 0xb9, 0x40, 0xbf);
+libefi_types/include/uefi/protocols/riscv_efi_boot_protocol.h-39-	libefi_types/include/uefi/protocols/riscv_efi_boot_protocol.h-40-// Source: https://github.com/riscv-non-isa/riscv-uefi	--	libefi_types/include/uefi/protocols/simple_network_protocol.h:47:EFI_GUID(EFI_SIMPLE_NETWORK_PROTOCOL_GUID, 0xa19832b9, 0xac25, 0x11d3, 0x9a,
+libefi_types/include/uefi/protocols/simple_network_protocol.h-48- 0x2d, 0x00, 0x90, 0x27, 0x3f, 0xc1, 0x4d);	libefi_types/include/uefi/protocols/simple_network_protocol.h-49-	libefi_types/include/uefi/protocols/simple_network_protocol.h-50-typedef struct {	--
+libefi_types/include/uefi/protocols/simple_text_input_protocol.h:32:EFI_GUID(EFI_SIMPLE_TEXT_INPUT_PROTOCOL_GUID, 0x387477c1, 0x69c7, 0x11d2, 0x8e,	libefi_types/include/uefi/protocols/simple_text_input_protocol.h-33- 0x39, 0x00, 0xa0, 0xc9, 0x69, 0x72, 0x3b);	libefi_types/include/uefi/protocols/simple_text_input_protocol.h-34-	libefi_types/include/uefi/protocols/simple_text_input_protocol.h-35-typ
+--	libefi_types/include/uefi/protocols/simple_text_output_protocol.h:32:EFI_GUID(EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL_GUID, 0x387477c2, 0x69c7, 0x11d2, 0x8e,	libefi_types/include/uefi/protocols/simple_text_output_protocol.h-33- 0x39, 0x00, 0xa0, 0xc9, 0x69, 0x72, 0x3b);	libefi_types/include/uefi/protocols/simple_text_output_protocol.h-34-
+libefi_types/include/uefi/protocols/simple_text_output_protocol.h-35-typedef struct {	--	libefi_types/include/uefi/protocols/timestamp.h:32:EFI_GUID(EFI_TIMESTAMP_PROTOCOL_GUID, 0xafbfde41, 0x2e6e, 0x4262, 0xba, 0x65,	libefi_types/include/uefi/protocols/timestamp.h-33- 0x62, 0xb9, 0x23, 0x6e, 0x54, 0x95);
+libefi_types/include/uefi/protocols/timestamp.h-34-	libefi_types/include/uefi/protocols/timestamp.h-35-typedef struct {		
+== rust GUID consts
+libefi/src/lib.rs-254-/// GUID for UEFI Memory Attributes Table
+libefi/src/lib.rs-255-pub const EFI_MEMORY_ATTRIBUTES_GUID: EfiGuid =
+libefi/src/lib.rs:256: EfiGuid::new(0xdcfa911d, 0x26eb, 0x469f, [0xa2, 0x20, 0x38, 0xb7, 0xdc, 0x46, 0x12, 0x20]);
+libefi/src/lib.rs-257-
+libefi/src/lib.rs-258-/// GUID for UEFI Global variables
+libefi/src/lib.rs-259-pub const EFI_GLOBAL_VARIABLE_GUID: EfiGuid =
+libefi/src/lib.rs:260: EfiGuid::new(0x8be4df61, 0x93ca, 0x11d2, [0xaa, 0x0d, 0x00, 0xe0, 0x98, 0x03, 0x2b, 0x8c]);
+libefi/src/lib.rs-261-
+libefi/src/lib.rs-262-/// GUID for Device Tree (DTB) configuration table in system table.
+libefi/src/lib.rs-263-pub const EFI_DTB_TABLE_GUID: EfiGuid =
+libefi/src/lib.rs:264: EfiGuid::new(0xb1b621d5, 0xf19c, 0x41a5, [0x83, 0x0b, 0xd9, 0x15, 0x2c, 0x69, 0xaa, 0xe0]);
+libefi/src/lib.rs-265-
+libefi/src/lib.rs-266-/// GUID for ACPI 2.0+ configuration table in system table.
+libefi/src/lib.rs-267-pub const EFI_ACPI_TABLE_GUID: EfiGuid =
+libefi/src/lib.rs:268: EfiGuid::new(0x8868e871, 0xe4f1, 0x11d3, [0xbc, 0x22, 0x00, 0x80, 0xc7, 0x3c, 0x88, 0x81]);
+libefi/src/lib.rs-269-
+libefi/src/lib.rs-270-/// GUID for Linux EFI loaded image fixed placement protocol.
+libefi/src/lib.rs-271-pub const LINUX_EFI_LOADED_IMAGE_FIXED_GUID: EfiGuid =
+libefi/src/lib.rs:272: EfiGuid::new(0xf5a37b6d, 0x3344, 0x42a5, [0xb6, 0xbb, 0x97, 0x86, 0x48, 0xc1, 0x89, 0x0a]);
+libefi/src/lib.rs-273-
+libefi/src/lib.rs-274-/// The name of the UEFI variable that GBL defines to determine whether to boot Fuchsia.
+libefi/src/lib.rs-275-/// The value of the variable is ignored: if the variable is present,
+--
+libefi/src/lib.rs-3238- type InterfaceType = EfiTestProtocol;
+libefi/src/lib.rs-3239-
+libefi/src/lib.rs:3240: const GUID: EfiGuid = EfiGuid::new(
+libefi/src/lib.rs-3241- 0x2ec515d8,
+libefi/src/lib.rs-3242- 0xaff5,
+libefi/src/lib.rs-3243- 0x403f,
+--
+libefi/src/lib.rs-3376- type InterfaceType = EfiTestProtocol;
+libefi/src/lib.rs-3377-
+libefi/src/lib.rs:3378: const GUID: EfiGuid = EfiGuid::new(
+libefi/src/lib.rs-3379- 0x2ec515d8,
+libefi/src/lib.rs-3380- 0xaff5,
+libefi/src/lib.rs-3381- 0x403f,
+--
+libefi/src/lib.rs-3423- type InterfaceType = EfiTestProtocol;
+libefi/src/lib.rs-3424-
+libefi/src/lib.rs:3425: const GUID: EfiGuid = EfiGuid::new(
+libefi/src/lib.rs-3426- 0x2ec515d8,
+libefi/src/lib.rs-3427- 0xaff5,
+libefi/src/lib.rs-3428- 0x403f,
+--
+libefi/src/protocol/device_path.rs-142- /// GUID for the Linux EFI Initrd vendor media device path node.
+libefi/src/protocol/device_path.rs-143- const LINUX_EFI_INITRD_MEDIA_GUID: EfiGuid =
+libefi/src/protocol/device_path.rs:144: EfiGuid::new(0x5568e427, 0x68fc, 0x4f3d, [0xac, 0x74, 0xca, 0x55, 0x52, 0x31, 0xcc, 0x68]);
+libefi/src/protocol/device_path.rs-145-
+libefi/src/protocol/device_path.rs-146- /// Creates a new instance.
+libefi/src/protocol/device_path.rs-147- pub const fn new() -> Self {
+--
+efi/src/ops.rs-100- #[cfg(any(target_arch = "x86_64", test))]
+efi/src/ops.rs-101- pub(super) const EFI_ACPI_20_TABLE_GUID: EfiGuid =
+efi/src/ops.rs:102: EfiGuid::new(0x8868e871, 0xe4f1, 0x11d3, [0xbc, 0x22, 0x00, 0x80, 0xc7, 0x3c, 0x88, 0x81]);
+efi/src/ops.rs-103- #[cfg(any(target_arch = "x86_64", test))]
+efi/src/ops.rs-104- pub(super) const ACPI_TABLE_GUID: EfiGuid =
+efi/src/ops.rs:105: EfiGuid::new(0xeb9d2d30, 0x2d88, 0x11d3, [0x9a, 0x16, 0x00, 0x90, 0x27, 0x3f, 0xc1, 0x4d]);
+efi/src/ops.rs-106-}
+efi/src/ops.rs-107-#[cfg(all(feature = "fuchsia", any(target_arch = "x86_64", test)))]
+efi/src/ops.rs-108-use fuchsia::{
+--
+efi/src/smbios.rs-29-/// UEFI configuration table GUID for SMBIOS 3.0 (64-bit) Entry Point (UEFI Spec §4.6).
+efi/src/smbios.rs-30-pub(crate) const SMBIOS3_TABLE_GUID: EfiGuid =
+efi/src/smbios.rs:31: EfiGuid::new(0xf2fd1544, 0x9794, 0x4a2c, [0x99, 0x2e, 0xe5, 0xbb, 0xcf, 0x20, 0xe3, 0x94]);
+efi/src/smbios.rs-32-
+efi/src/smbios.rs-33-/// UEFI configuration table GUID for SMBIOS 2.1 (32-bit) Entry Point (UEFI Spec §4.6).
+efi/src/smbios.rs-34-pub(crate) const SMBIOS_TABLE_GUID: EfiGuid =
+efi/src/smbios.rs:35: EfiGuid::new(0xeb9d2d31, 0x2d88, 0x11d3, [0x9a, 0x16, 0x00, 0x90, 0x27, 0x3f, 0xc1, 0x4d]);
+efi/src/smbios.rs-36-
+efi/src/smbios.rs-37-/// Maximum length of `ZBI_TYPE_SERIAL_NUMBER` accepted by `fuchsia.sysinfo::SERIAL_NUMBER_LEN`.
+efi/src/smbios.rs-38-const MAX_SERIAL_LEN: usize = 32;
+# exit: 0

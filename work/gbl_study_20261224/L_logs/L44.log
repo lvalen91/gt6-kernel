@@ -1,0 +1,29 @@
+# id: L44
+# host: msi
+# utc: 2026-12-24T23:40:37Z
+# command: cd ~/prior_art/clo_abl/LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0 && git rev-parse HEAD && git grep -n -i -E 'snapshot-update|snapshot_update|VirtualAb|virtual_ab|MergeStatus|SNAPSHOTTED|MERGING' HEAD -- QcomModulePkg > /tmp/vab_$$.txt; echo "git_grep_rc=$?"; wc -l < /tmp/vab_$$.txt; cut -c1-200 /tmp/vab_$$.txt | head -20; rm -f /tmp/vab_$$.txt
+# ----
+d109c3f6cadc2aadbc922ee500bbe7210e4daf2f
+git_grep_rc=0
+103
+HEAD:QcomModulePkg/Include/Library/BootLinux.h:225:BOOLEAN IsVirtualAbOtaSupported (VOID);
+HEAD:QcomModulePkg/Include/Library/Recovery.h:46:#define MISC_VIRTUAL_AB_MESSAGE_VERSION 2
+HEAD:QcomModulePkg/Include/Library/Recovery.h:47:#define MISC_VIRTUAL_AB_MAGIC_HEADER 0x56740AB0
+HEAD:QcomModulePkg/Include/Library/Recovery.h:57:#define MISC_VIRTUALAB_OFFSET (32 * 1024)
+HEAD:QcomModulePkg/Include/Library/Recovery.h:59:static CHAR8 *VabSnapshotMergeStatus[] = {
+HEAD:QcomModulePkg/Include/Library/Recovery.h:62:  "snapshotted",
+HEAD:QcomModulePkg/Include/Library/Recovery.h:63:  "merging",
+HEAD:QcomModulePkg/Include/Library/Recovery.h:70:  SNAPSHOTTED,
+HEAD:QcomModulePkg/Include/Library/Recovery.h:71:  MERGING,
+HEAD:QcomModulePkg/Include/Library/Recovery.h:73:} VirtualAbMergeStatus;
+HEAD:QcomModulePkg/Include/Library/Recovery.h:78:  UINT8 MergeStatus;  // IBootControl 1.1, MergeStatus enum.
+HEAD:QcomModulePkg/Include/Library/Recovery.h:81:} __attribute__ ((packed)) MiscVirtualABMessage;
+HEAD:QcomModulePkg/Include/Library/Recovery.h:89:VirtualAbMergeStatus
+HEAD:QcomModulePkg/Include/Library/Recovery.h:90:GetSnapshotMergeStatus (VOID);
+HEAD:QcomModulePkg/Include/Library/Recovery.h:92:SetSnapshotMergeStatus (VirtualAbMergeStatus MergeStatus);
+HEAD:QcomModulePkg/Library/BootLib/BootLinux.c:1523:#if VIRTUAL_AB_OTA
+HEAD:QcomModulePkg/Library/BootLib/BootLinux.c:1524:BOOLEAN IsVirtualAbOtaSupported (VOID)
+HEAD:QcomModulePkg/Library/BootLib/BootLinux.c:1529:BOOLEAN IsVirtualAbOtaSupported (VOID)
+HEAD:QcomModulePkg/Library/BootLib/Recovery.c:34:STATIC MiscVirtualABMessage *VirtualAbMsg = NULL;
+HEAD:QcomModulePkg/Library/BootLib/Recovery.c:37:WriteVirtualABMessage (UINT8 MergeStatus)
+# exit: 0

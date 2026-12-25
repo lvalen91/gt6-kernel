@@ -1,0 +1,51 @@
+# id: L15
+# host: local
+# utc: 2026-12-24T23:15:19Z
+# command: cd /Volumes/stuff/projects/GT6-Kernel/work/gbl_study_20261224 && python3 -I L_logs/scripts/fv_guid_map.py L_logs/abl_ffs_guids.tsv ../xblfv/xbl_dxe_fv.bin; echo "== ASCII/UTF-16 strings about ABL launch in XBL DXE volume"; LC_ALL=C grep -a -o -E 'LinuxLoader|[A-Za-z]*[Ll]aunch[A-Za-z ]*App[A-Za-z]*|AbL[A-Za-z]*|ABL[A-Za-z_ ]{0,20}' ../xblfv/xbl_dxe_fv.bin | sort | uniq -c | sort -rn | head -20; echo "grep_rc=${PIPESTATUS[0]}"; python3 -I -c "
+import sys
+d=open('../xblfv/xbl_dxe_fv.bin','rb').read()
+for s in ['LinuxLoader','Abl','abl','APPSBL','Applications']:
+    u=s.encode('utf-16-le'); print('utf16', s, d.count(u), [hex(i) for i in range(len(d)) if d.startswith(u,i)][:5])
+"; LC_ALL=C grep -a -n -o -E '[ -~]{0,60}(LinuxLoader|abl|Abl)[ -~]{0,60}' ../xblfv/xbl_dxe_fv.bin | head -20
+# ----
+cname	guid	source	total_in_decoded_files	files (ui_name@ffs_offset_in_fv:count)
+LinuxLoaderFfsGuid	f536d559-459f-48fa-8bbc-43b554ecae8d	abl FV C01_extract.log	0	-
+AblFvFileGuid	9e21fd93-9c72-4c15-8c4b-e77f1db2d792	abl FV C01_extract.log	0	-
+== ASCII/UTF-16 strings about ABL launch in XBL DXE volume
+   6 LaunchAppFromGuidedFv
+   3 ABL
+   2 ABLED 
+   2 ABLED
+   1 ABLEABLE attribute defi
+   1 ABLE_PE_DATA is not set
+   1 ABLE 
+   1 ABLE
+   1 ABL min battery voltage
+   1 ABL FV already mounted
+grep_rc=0
+utf16 LinuxLoader 0 []
+utf16 Abl 0 []
+utf16 abl 9 ['0xccc6c', '0xd18b0', '0x17a9b4', '0x1c6f40', '0x270df2']
+utf16 APPSBL 0 []
+utf16 Applications 0 []
+522: at fixed address failed since specified memory is not available.
+525:Exit: Image is not exitable image
+526:mDebugTable != ((void *) 0)
+526:Index < mMaxTableEntries
+526:PropertiesTable.c
+531:MemoryAttributesTable.c
+531:MemoryAttributesTable != ((void *) 0)
+533:ry) || (Descriptor.GcdMemoryType == EfiGcdMemoryTypeMoreReliable)
+533:Index < ((sizeof (mPoolSizeTable) / sizeof ((mPoolSizeTable)[0])))
+548:Variable
+548:Variable Write
+552:UefiRuntimeServicesTableLib.c
+552:ARM Architectural Timer is not available in the CPU, hence this library cannot be used.
+553:UefiBootServicesTableLib.c
+553:TableGuid != ((void *) 0)
+553:Table != ((void *) 0)
+553:ExtractHandlerGuidTable != ((void *) 0)
+553:TableBits <= 16
+553:SmmCommRegionTable != ((void *) 0)
+553:Index < SmmCommRegionTable->NumberOfEntries
+# exit: 0

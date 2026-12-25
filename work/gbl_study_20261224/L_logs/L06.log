@@ -1,0 +1,535 @@
+# id: L06
+# host: msi
+# utc: 2026-12-24T23:05:36Z
+# command: cd ~/gbl_study/libbootloader/gbl && for f in README.md docs/gbl_ab_boot_flow.md docs/gbl_android_flow.md docs/partitions.md; do echo "=================== $f"; cat -n $f; done
+# ----
+=================== README.md
+     1	# Generic Bootloader Library
+     2	
+     3	This directory hosts the Generic Bootloader Library project. A Bazel workspace
+     4	is setup for building the library as well as an EFI executable that can be
+     5	loaded directly from the firmware.
+     6	
+     7	## Get source tree and build
+     8	
+     9	### Prerequisites
+    10	
+    11	The GBL build currently only supports Linux x86_64 host machines.
+    12	
+    13	Your machine must have the following dependencies installed:
+    14	
+    15	- `repo` to work with android repositories
+    16	  (https://source.android.com/docs/setup/reference/repo)
+    17	
+    18	On Google Linux machines this tool can be installed via:
+    19	
+    20	```sh
+    21	sudo apt install repo
+    22	```
+    23	
+    24	### Download the source
+    25	
+    26	Use `repo` to download the source using the Android
+    27	[uefi-gbl-mainline manifest](https://android.googlesource.com/kernel/manifest/+/refs/heads/uefi-gbl-mainline/default.xml):
+    28	
+    29	```sh
+    30	# You can choose a different directory name if you prefer.
+    31	mkdir gbl
+    32	cd gbl
+    33	
+    34	repo init -u https://android.googlesource.com/kernel/manifest -b uefi-gbl-mainline
+    35	repo sync -j16
+    36	```
+    37	
+    38	### Build the UEFI applications
+    39	
+    40	```sh
+    41	cd bootable/libbootloader/gbl
+    42	./bazel.sh run //bootable/libbootloader:gbl_efi_dist
+    43	```
+    44	
+    45	This command builds all variations of the EFI application (dev + prod for each
+    46	of `x86_64`, `aarch64`, and `riscv64` architectures). The application binaries
+    47	will be placed in `out/gbl_efi/` of the repo root.
+    48	
+    49	Note: The `bootable/libbootloader/gbl/bazel.sh` build script can be executed
+    50	from anywhere in the source tree.
+    51	
+    52	### Run host-side unittests
+    53	
+    54	```sh
+    55	./bazel.sh test @gbl//tests
+    56	```
+    57	
+    58	### Troubleshooting
+    59	
+    60	The Bazel build can sometimes get into a state where it has cached some
+    61	incorrect build files which causes errors on re-build, one example failure
+    62	message in this case is `Inconsistent filesystem operations`.
+    63	
+    64	If you run into this, clean the build with the `--expunge` flag to reset your
+    65	Bazel state:
+    66	
+    67	```sh
+    68	./bazel.sh clean --expunge
+    69	```
+    70	
+    71	## IDE Setup
+    72	
+    73	For rust development, we recommend using the VSCode + rust-analyzer plugin.
+    74	
+    75	rust-analyzer requires `rust-project.json` to work properly. Luckily, bazel has
+    76	support for generating `rust-project.json`:
+    77	
+    78	```sh
+    79	./tools/bazel run @rules_rust//tools/rust_analyzer:gen_rust_project --norepository_disable_download -- --bazel ./tools/bazel --config=no_clippy @gbl//efi/...
+    80	```
+    81	
+    82	`@gbl//efi/...` is the target to generate rust project for, here it means
+    83	"everything under @gbl//efi/ directory" . Omitting the target specifier would
+    84	result in analyzing "@/..." , which would most likely fail due to some obscure
+    85	reason. Should targets get moved around in the future, this path spec also needs
+    86	to be updated.
+    87	
+    88	After generating `rust-project.json`, you would notice that your IDE still
+    89	doesn't offer auto completion. This is because some source file paths point to
+    90	bazel-output dir, and you are most likely editing source files in
+    91	`bootable/libbootloader/gbl`. In addition, the generated rust-project.json sets
+    92	"cfg=test" for all targets, which causes certain dependency graph to resolve
+    93	incorrectly. To fix this, run
+    94	
+    95	```sh
+    96	python3 bootable/libbootloader/gbl/rewrite_rust_project_path.py rust-project.json --arch <arch>
+    97	```
+    98	
+    99	where `<arch>` is the target architecture of interest and should be one of
+   100	`x86_64`, `aarch64`, `riscv64`. `<arch>` affects intellisense on architecture
+   101	specific code.
+   102	
+   103	Note: The generated rust-project.json points to host version of generated
+   104	sources. You may need to run
+   105	
+   106	```sh
+   107	./tools/bazel test @gbl//tests
+   108	```
+   109	
+   110	to make sure all generated sources(bindgen) are populated.
+   111	
+   112	And reload your IDE.
+   113	
+   114	## Code Style and Formatting
+   115	
+   116	- **Rust:** Format with `rustfmt`.
+   117	- **Python:** Format with `pyink`.
+   118	- **C++:** Format with `clang-format` adhering to the Google C++ Style Guide.
+   119	- **Markdown:** Format with `prettier`.
+   120	
+   121	## Gemini CLI
+   122	
+   123	This repo can be used with
+   124	[Gemini CLI](https://github.com/google-gemini/gemini-cli). Refer to that link
+   125	for installation instructions.
+   126	
+   127	To use it, run `gemini` from this directory so that it sees the `GEMINI.md` file
+   128	to help specialize it for this codebase.
+   129	
+   130	## Run the EFI application
+   131	
+   132	### Boot Android on Cuttlefish
+   133	
+   134	If you have a main AOSP checkout and it is set up to run
+   135	[Cuttlefish](https://source.android.com/docs/setup/create/cuttlefish), you can
+   136	run the EFI image directly with:
+   137	
+   138	```sh
+   139	cvd create --android_efi_loader=<path to the EFI image> ...
+   140	```
+   141	
+   142	The above uses the same setting as a normal `cvd create` run, except that
+   143	instead of booting Android directly, the emulator first hands off to the EFI
+   144	application, which will take over booting android.
+   145	
+   146	Note: For x86 platform, use the EFI image built for `x86_64`.
+   147	
+   148	### Boot Fuchsia on Vim3
+   149	
+   150	Booting Fuchsia on a Vim3 development board is supported. To run the
+   151	application:
+   152	
+   153	1. Complete all
+   154	   [bootstrap steps](https://fuchsia.dev/fuchsia-src/development/hardware/khadas-vim3?hl=en)
+   155	   to setup Vim3 as a Fuchsia device.
+   156	2. Reboot the device into fastboot mode.
+   157	3. Run fastboot command:
+   158	
+   159	```sh
+   160	fastboot stage <path to the EFI binary> && fastboot oem run-staged-efi
+   161	```
+   162	
+   163	### Run on standalone QEMU
+   164	
+   165	If you want to test the EFI image directly on QEMU with your custom
+   166	configurations:
+   167	
+   168	1. Install EDK, QEMU and u-boot prebuilts
+   169	
+   170	   ```sh
+   171	   sudo apt-get install qemu-system ovmf u-boot-qemu
+   172	   ```
+   173	
+   174	1. Depending on the target architecture you want to run:
+   175	
+   176	   For `x86_64`:
+   177	
+   178	   ```sh
+   179	   mkdir -p /tmp/esp/EFI/BOOT && \
+   180	   cp <path to EFI image> /tmp/esp/EFI/BOOT/bootx64.efi && \
+   181	   qemu-system-x86_64 -nographic -m 1G \
+   182	       -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+   183	       -drive format=raw,file=fat:rw:/tmp/esp
+   184	   ```
+   185	
+   186	   For `aarch64`:
+   187	
+   188	   ```sh
+   189	   mkdir -p /tmp/esp/EFI/BOOT && \
+   190	   cp <path to EFI image> /tmp/esp/EFI/BOOT/bootaa64.efi && \
+   191	   qemu-system-aarch64 -nographic -machine virt -m 1G -cpu cortex-a57 \
+   192	       -drive if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.fd \
+   193	       -drive format=raw,file=fat:rw:/tmp/esp
+   194	   ```
+   195	
+   196	   For `riscv64`:
+   197	
+   198	   ```sh
+   199	   mkdir -p /tmp/esp/EFI/BOOT && \
+   200	   cp <path to EFI image> /tmp/esp/EFI/BOOT/bootriscv64.efi && \
+   201	   qemu-system-riscv64 -nographic -machine virt -m 1G \
+   202	       -bios /usr/lib/u-boot/qemu-riscv64/u-boot.bin \
+   203	       -drive if=none,format=raw,file=fat:rw:/tmp/esp,id=blk0 \
+   204	       -device virtio-blk-device,drive=blk0
+   205	   ```
+   206	
+   207	### Debug with GDB on QEMU
+   208	
+   209	[qemu_gdb_example/](./qemu_gdb_example/) provides an example for debugging
+   210	x86_64 GBL EFI app on QEMU using rust-gdb. To try the example:
+   211	
+   212	1. Install necessary dependencies:
+   213	
+   214	   ```sh
+   215	   sudo apt-get install qemu-system ovmf
+   216	   ```
+   217	
+   218	   For aarch64 target debugging, also install:
+   219	
+   220	   ```sh
+   221	   sudo apt-get install gdb-multiarch
+   222	   ```
+   223	
+   224	2. Run the following script:
+   225	
+   226	   ```sh
+   227	   ./qemu_gdb_example/launch_qemu_gdb.sh
+   228	   ```
+   229	
+   230	   The above command builds a debug x86_64 GBL EFI app, launches it in QEMU and
+   231	   starts `rust-gdb` in a separate terminal for debugging.
+   232	
+   233	   For debugging aarch64 target, run:
+   234	
+   235	   ```sh
+   236	   ./qemu_gdb_example/launch_qemu_gdb.sh aarch64
+   237	   ```
+   238	
+   239	### Debug with LLDB on Cuttlefish
+   240	
+   241	For x86_64 and aarch64, a pdb file is built along the GBL EFI application. The
+   242	following gives an example of debugging GBL with the pdb file on Cuttlefish.
+   243	(Currently only aarch64 is supported.)
+   244	
+   245	1. Build GBL with GDB connection listening enabled:
+   246	
+   247	   ```sh
+   248	   ./tools/bazel run //bootable/libbootloader:gbl_efi_dist -c dbg --@gbl//toolchain:always_wait_gdb
+   249	   ```
+   250	
+   251	2. Launch cuttlefish with GBL and qemu.
+   252	
+   253	   ```sh
+   254	   launch_cvd \
+   255	      --vm_manager=qemu_cli \
+   256	      --android_efi_loader=./out/gbl_efi/gbl_aarch64_dev.efi \
+   257	      --gdb_port=1337 \
+   258	      --cpus=1
+   259	   ```
+   260	
+   261	3. After cuttlefish emulator started successfully, in a separate terminal,
+   262	   launch lldb.
+   263	
+   264	   ```sh
+   265	   lldb \
+   266	    -o "target create ./out/gbl_efi/gbl_aarch64_dev.efi" \
+   267	    -o "gdb-remote localhost:1337" \
+   268	    -o "command script import bootable/libbootloader/gbl/qemu_gdb_example/lldb_load_gbl.py" \
+   269	    -o "script lldb_load_gbl.start_gbl()"
+   270	   ```
+   271	
+   272	### Boot Fuchsia on emulator
+   273	
+   274	1. Make sure the Fuchsia target passes control to GBL.
+   275	
+   276	   Set path to GBL binary here:
+   277	   [fuchsia/src/firmware/gigaboot/cpp/backends.gni : gigaboot_gbl_efi_app](https://cs.opensource.google/fuchsia/fuchsia/+/main:src/firmware/gigaboot/cpp/backends.gni;l=25?q=gigaboot_gbl_efi_app)
+   278	
+   279	   Temporarily need to enable GBL usage in gigaboot:
+   280	   [fuchsia/src/firmware/gigaboot/cpp/backends.gni : gigaboot_use_gbl](https://cs.opensource.google/fuchsia/fuchsia/+/main:src/firmware/gigaboot/cpp/backends.gni;l=25?q=gigaboot_gbl_efi_app#:~:text=to%20use%20GBL.-,gigaboot_use_gbl)
+   281	
+   282	   E.g. in `fuchsia/src/firmware/gigaboot/cpp/backends.gni`:
+   283	
+   284	   ```sh
+   285	   $ cat ./fuchsia/src/firmware/gigaboot/cpp/backends.gni
+   286	   ...
+   287	   declare_args() {
+   288	      ...
+   289	      gigaboot_gbl_efi_app = "<path to EFI image>/gbl_x86_64.efi"
+   290	      gigaboot_use_gbl = true
+   291	   }
+   292	   ```
+   293	
+   294	   Or in `fx set`:
+   295	
+   296	   ```sh
+   297	   fx set core.x64 --args=gigaboot_gbl_efi_app='"<path to EFI image>/gbl_x86_64.efi"' --args=gigaboot_use_gbl=true
+   298	   ```
+   299	
+   300	2. Build: (this has to be done every time if EFI app changes)
+   301	
+   302	   `fx build`
+   303	
+   304	3. Run emulator in UEFI mode with raw disk
+   305	
+   306	   ```sh
+   307	   fx qemu -a x64 --uefi --disktype=nvme -D ./out/default/obj/build/images/disk.raw
+   308	   ```
+   309	
+   310	## EFI Protocols
+   311	
+   312	List of EFI protocols used by GBL and a brief description of each
+   313	[here](./docs/efi_integration.md).
+   314	
+   315	## Trace Analysis
+   316	
+   317	For aarch64, GBL supports tracing and visualization by Perfetto
+   318	([GBL cuttlefish trace example](https://ui.perfetto.dev/#!/?s=38c35e39b29b6cc328336962e8859384b40788d1)).
+   319	To enable it, build GBL with the following option:
+   320	
+   321	```sh
+   322	./bazel.sh run //bootable/libbootloader:gbl_efi_dist \
+   323	   --@gbl//toolchain:enable_tracing \
+   324	   --@gbl//toolchain:pause_boot_in_fastboot
+   325	```
+   326	
+   327	`--@gbl//toolchain:enable_tracing` enables compiler instrumentation for tracing.
+   328	`--@gbl//toolchain:pause_boot_in_fastboot` instructs GBL to always stop in
+   329	fastboot after loading OS and before booting, which will be needed for
+   330	retrieving trace data.
+   331	
+   332	Boot GBL on your device. Wait until GBL finishes loading OS and stops in
+   333	fastboot. Then run the following fastboot commands to retrieve trace.
+   334	
+   335	```sh
+   336	fastboot oem gbl-stage trace
+   337	fastboot get_staged <trace file>
+   338	```
+   339	
+   340	`<trace file>` is the output path for the trace data. The format of the trace
+   341	data is defined in [libtrace/include/gbl_trace.h](libtrace/include/gbl_trace.h)
+   342	
+   343	To visualize the data with perfetto, run
+   344	[tools/gbl-trace-to-perfetto.py](tools/gbl-trace-to-perfetto.py), which converts
+   345	the trace file to trace event format with symbolized addresses:
+   346	
+   347	```sh
+   348	python3 tools/gbl-trace-to-perfetto.py \
+   349	    <trace file> \
+   350	    <path to GBL binary> \
+   351	    <output trace event format file>
+   352	```
+   353	
+   354	`<path to GBL binary>` is the path to the GBL binary. The corresponding PDB file
+   355	must be in the same directory. `<output trace event format file>` can then be
+   356	opened with [Perfetto UI](https://ui.perfetto.dev/).
+   357	
+   358	By default, GBL allocates 64MB of space from EFI allocation for collecting
+   359	traces. To change the setting, add option
+   360	`--@gbl//toolchain:trace_buffer_size_mb=<size in MB>` when building. If GBL runs
+   361	out of space, additional traces will be truncated.
+   362	[tools/gbl-trace-to-perfetto.py](tools/gbl-trace-to-perfetto.py) will estimate
+   363	and log potential truncation size.
+   364	
+   365	By default, tracing timestamps use the AArch64 Generic Timer (`cntpct_el0` /
+   366	`cntfrq_el0`), which stays synchronized across cores if the GBL thread migrates
+   367	(at coarser tick resolution). To use the per-CPU PMU cycle counter
+   368	(`pmccntr_el0`, calibrated against a 1-second Generic Timer wait at startup) for
+   369	cycle-level resolution when GBL runs on a single core without migration, add
+   370	`--@gbl//toolchain:aarch64_trace_timer=pmu` (`generic_timer` or `pmu`).
+   371	
+   372	## Licensing
+   373	
+   374	Unless stated otherwise, all GBL source files are licensed under the Apache
+   375	License, Version 2.0.
+   376	
+   377	UEFI definitions, along with UEFI, community, and GBL-specific protocol headers
+   378	located in `libefi_types/include/**/*.h`, may alternatively be used under the
+   379	BSD-2-Clause-Patent license.
+   380	
+   381	See `../LICENSES/Apache-2.0.txt` and `../LICENSES/BSD-2-Clause-Patents.txt` for
+   382	the full texts.
+   383	
+   384	GBL also uses third-party code which may be licensed under different terms. When
+   385	the GBL UEFI application is built, a `LICENSE` file will also be generated in
+   386	the output directory containing the set of license texts that apply for GBL and
+   387	its dependencies.
+=================== docs/gbl_ab_boot_flow.md
+     1	# A/B Boot Flow in GBL
+     2	
+     3	This document explains the A/B boot flows implemented by GBL and its interaction
+     4	with EFI protocol
+     5	[`GBL_EFI_BOOT_CONTROL_PROTOCOL`](./gbl_efi_boot_control_protocol.md).
+     6	
+     7	| **Status**  | Work in progress |
+     8	| :---------- | ---------------: |
+     9	| **Created** |       2025-09-04 |
+    10	
+    11	## Android
+    12	
+    13	Both the GBL bootloader and Android OS partitions must be A/B slotted.
+    14	
+    15	Note: The boot flow supports >2 slots. We use A/B simply as an example for
+    16	illustration.
+    17	
+    18	### Platform Setup
+    19	
+    20	This configuration corresponds to the following platform setup.
+    21	
+    22	![Diagram showing a device that uses A/B slots for GBL and OS partitions](./resources/ab-bl-ab-android.png)
+    23	
+    24	Device has A/B GBL bootloader and A/B Android OS. Vendor firmware makes A/B slot
+    25	decision and boots to the corresponding GBL slot. GBL simply continues to boot
+    26	the same Android OS slot.
+    27	
+    28	### Boot Flow
+    29	
+    30	The boot flow is summarized in the following diagram.
+    31	
+    32	![Flowchart of a device booting with A/B slots](./resources/ab-bl-ab-android-flow.png)
+    33	
+    34	GBL queries the current boot slot by calling
+    35	[`GBL_EFI_BOOT_CONTROL_PROTOCOL.GetCurrentSlot()`][get_current_slot]. It also
+    36	tracks whether
+    37	[`GBL_EFI_BOOT_CONTROL_PROTOCOL.SetActiveSlot()`][set_active_slot] has been
+    38	called to change the next active slot to a different slot, i.e. by
+    39	`fastboot set_active`. If it has, GBL considers that the user intends to boot to
+    40	a different slot than the current one and will trigger a reboot. If not, GBL
+    41	proceeds to load and verify the same slot Android OS. If all operations are
+    42	successful, GBL boots from it. Otherwise it triggers a reboot. Note that in this
+    43	flow, vendor firmware is responsible for updating slot metadata such as
+    44	decrementing retry counters before booting GBL.
+    45	
+    46	## Fuchsia
+    47	
+    48	TBD
+    49	
+    50	[get_current_slot]:
+    51	  ./gbl_efi_boot_control_protocol.md#gbl_efi_boot_control_protocol_getcurrentslot
+    52	[set_active_slot]:
+    53	  ./gbl_efi_boot_control_protocol.md#gbl_efi_boot_control_protocol_setactiveslot
+=================== docs/gbl_android_flow.md
+     1	# GBL Android Boot Flow
+     2	
+     3	GBL boots Android in the following stages.
+     4	
+     5	1. **Partition Discovery**: GBL scans block devices and syncs their GPT
+     6	   partition tables.
+     7	2. **Boot Mode & Slot Selection**: GBL reads the bootloader control
+     8	   block (BCB) in the `misc` partition and the platform one-shot boot mode
+     9	   (`GBL_EFI_BOOT_CONTROL_PROTOCOL`) to decide whether to enter Fastboot,
+    10	   Recovery, or Normal boot, and gets the current A/B slot from
+    11	   `GBL_EFI_BOOT_CONTROL_PROTOCOL`.
+    12	3. **Load & Verify**:
+    13	   - Loads `boot`, `init_boot`, `vendor_boot`, `vendor_kernel_boot`, `dtb`,
+    14	     `dtbo`, `pvmfw` (when AVF is supported), and any platform-specific
+    15	     partitions requested via `GBL_EFI_AVB_PROTOCOL` into firmware-designated
+    16	     buffers (`GBL_EFI_BOOT_MEMORY_PROTOCOL`).
+    17	   - Verifies loaded partitions via Android Verified Boot (`libavb` and
+    18	     `GBL_EFI_AVB_PROTOCOL`), enforcing lock state and rollback index updates.
+    19	   - Selects device tree components via `GBL_EFI_OS_CONFIGURATION_PROTOCOL`,
+    20	     applies the selected overlays, and applies final FDT fixups via
+    21	     `EFI_DT_FIXUP_PROTOCOL`.
+    22	   - Assembles kernel command line and `bootconfig` parameters (including AVB,
+    23	     slot, and AVF parameters) and applies platform fixups via
+    24	     `GBL_EFI_OS_CONFIGURATION_PROTOCOL`.
+    25	   - When AVF is enabled, builds the `pvmfw` configuration (a DICE handover
+    26	     derived from the vendor DICE handover and a VM reference device tree
+    27	     containing the Secretkeeper public key) via `GBL_EFI_AVF_PROTOCOL`.
+    28	4. **Kernel Handoff**: GBL calls
+    29	   `GBL_EFI_BOOT_CONTROL_PROTOCOL.HandleLoadedOs()` when implemented. Firmware
+    30	   may use this API to customize boot behavior; otherwise GBL exits UEFI Boot
+    31	   Services and jumps to the kernel entry point.
+=================== docs/partitions.md
+     1	# Partitions in GBL
+     2	
+     3	This document describes how GBL defines and handles partitions on mass storage
+     4	devices.
+     5	
+     6	## Definition of Partition
+     7	
+     8	In GBL, all EFI devices that implement either the `EFI_BLOCK_IO_PROTOCOL` or
+     9	`EFI_BLOCK_IO2_PROTOCOL` are considered storage devices that may contain
+    10	necessary data for GBL to access. For each of these devices, GBL supports two
+    11	schemes of partition:
+    12	
+    13	1. Entire raw storage as a partition.
+    14	
+    15	   This scheme treats the entire storage device as a single partition. For
+    16	   storage devices intended to be used according to this scheme, the device
+    17	   needs to provide an instance of device path that ends with the GBL
+    18	   "Vendor-Defined Media Device Path" defined as follows.
+    19	
+    20	   | Mnemonic            | Bytes Offset | Bytes Length | Description                                                 |
+    21	   | ------------------- | ------------ | ------------ | ----------------------------------------------------------- |
+    22	   | Type                | 0            | 1            | Type 4-Media Device Path.                                   |
+    23	   | Sub-Type            | 1            | 1            | Sub-Type 3 - Vendor.                                        |
+    24	   | Length              | 2            | 2            | Length of this structure in bytes. Length is 92 bytes.      |
+    25	   | Vendor GUID         | 4            | 16           | The `GBL_VENDOR_MEDIA_DEVICE_PATH_GUID` GUID defined below. |
+    26	   | Vendor Defined Data | 20           | 72           | Null-terminated ASCII partition name.                       |
+    27	
+    28	   ```c
+    29	   // {a09773e3-0xf027-0x4f33-adb3-bd8dcf4b3854}
+    30	   #define GBL_VENDOR_MEDIA_DEVICE_PATH_GUID           \
+    31	     {                                                  \
+    32	       0xa09773e3, 0xf027, 0x4f33, {                    \
+    33	         0xad, 0xb3, 0xbd, 0x8d, 0xcf, 0x4b, 0x38, 0x54 \
+    34	       }                                                \
+    35	     }
+    36	   ```
+    37	
+    38	   The partition will be identified using the null-terminated ASCII name from
+    39	   the device path in the context of booting and fastboot.
+    40	
+    41	2. UEFI GUID Partition Table (GPT)
+    42	
+    43	   For all other storage devices that don't have an instance of GBL
+    44	   vendor-defined media device path, GBL considers them to be using the GPT
+    45	   partition scheme defined in the UEFI spec. Each partition will be identified
+    46	   using its corresponding GPT partition name in the context of booting and
+    47	   fastboot.
+    48	
+    49	GBL fastboot implementation introduces a special syntax
+    50	`<part>/<storage id>/<offset>/<size>` for specifying arbitrary subranges of a
+    51	partition on one of the potentially multiple storage devices. Thus the partition
+    52	name cannot contain the character `'/'`. The name `gpt` is reserved for flashing
+    53	GPT partition table and thus should not be used as partition name. See this
+    54	[doc](./gbl_fastboot.md) for more details.
+# exit: 0

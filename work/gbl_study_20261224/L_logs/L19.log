@@ -1,0 +1,23 @@
+# id: L19
+# host: macpro
+# utc: 2026-12-24T23:18:19Z
+# command: cd ~/gbl_study/qemu_a && rm -rf espp && mkdir -p espp/EFI/BOOT && cp ~/gbl_study/src/out/gbl_efi/gbl_aarch64_prod.efi espp/EFI/BOOT/bootaa64.efi && sha256sum espp/EFI/BOOT/bootaa64.efi && cp /usr/share/AAVMF/AAVMF_VARS.fd ./varsp.fd && timeout 45 qemu-system-aarch64 -nographic -machine virt -m 1G -cpu cortex-a57 -drive if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.fd -drive if=pflash,format=raw,file=./varsp.fd -drive format=raw,file=fat:rw:./espp -serial mon:stdio -nic none < /dev/null 2>&1 | tr -d '\033' | sed 's/\[[0-9;]*[A-Za-z]//g' | grep -v '^\s*$' | sed -n 1,200p | grep -A40 -m1 'Generic Bootloader' ; echo "qemu_rc=${PIPESTATUS[0]}"; echo "== qemu tests"; cd ~/gbl_study/src/bootable/libbootloader/gbl && ./bazel.sh --output_user_root=$HOME/gbl_study/bazel_root query 'tests(@gbl//tests/qemu/...)' 2>&1 | tail -30
+# ----
+c9a32914bbc2d7c551bcf39367f87bbad4d3628b5f334bf566a3fd5542c4d199  espp/EFI/BOOT/bootaa64.efi
+qemu_rc=124
+== qemu tests
+Loading: 0 packages loaded
+Loading: 4 packages loaded
+    currently loading: @@gbl+//tests/qemu ... (3 packages)
+@gbl//tests/qemu:qemu_boot_memory_test
+@gbl//tests/qemu:qemu_dice_boot_test_ed25519
+@gbl//tests/qemu:qemu_dice_boot_test_mldsa65
+@gbl//tests/qemu:qemu_dice_boot_test_mldsa87
+@gbl//tests/qemu:qemu_dice_boot_test_p256
+@gbl//tests/qemu:qemu_dice_boot_test_p384
+@gbl//tests/qemu:qemu_fastboot_misc_test
+@gbl//tests/qemu:qemu_fastboot_misc_test_x86_64
+@gbl//tests/qemu:qemu_lldb_debugging_test
+@gbl//tests/qemu:qemu_trace_pmu_test
+@gbl//tests/qemu:qemu_trace_test
+# exit: 0

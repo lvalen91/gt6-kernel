@@ -1,0 +1,34 @@
+# id: L37
+# host: macpro
+# utc: 2026-12-24T23:32:02Z
+# command: cd ~/aosp/aaos-26q4 2>/dev/null && (cd .repo/manifests && git log -1 --format='manifests %H %ci') ; ls device/google/cuttlefish >/dev/null 2>&1 && cd device/google/cuttlefish && git log -1 --format='device/google/cuttlefish %H %ci' && git grep -n -i -E 'android_esp|android_efi_loader|gbl' -- '*.mk' '*.go' '*.bp' '*.json' '*.cpp' '*.h' '*.xml' > /tmp/cf_gbl_$$.txt; echo "git_grep_rc=$?"; wc -l < /tmp/cf_gbl_$$.txt; grep -v -i 'test' /tmp/cf_gbl_$$.txt | head -40; rm -f /tmp/cf_gbl_$$.txt
+# ----
+manifests ca5ae5d0d9caa5c93c6af2c1770b698ebe58b821 2026-12-01 19:06:27 +0000
+device/google/cuttlefish 2258630a0f683a875b0d84c387e9c4cddd69c406 2026-09-26 02:38:04 -0700
+git_grep_rc=0
+24
+host/commands/assemble_cvd/flags_defaults.h:112:#define CF_DEFAULTS_ANDROID_EFI_LOADER CF_DEFAULTS_DYNAMIC_STRING
+host/libs/config/config_constants.h:48:inline constexpr char kGblFastbootStartedMessage[] =
+host/libs/config/cuttlefish_config.h:709:    std::string android_efi_loader() const;
+host/libs/config/cuttlefish_config.h:958:    void set_android_efi_loader(const std::string& android_efi_loader);
+host/libs/config/cuttlefish_config_instance.cpp:361:static constexpr char kAndroidEfiLoader[] = "android_efi_loader";
+host/libs/config/cuttlefish_config_instance.cpp:362:std::string CuttlefishConfig::InstanceSpecific::android_efi_loader() const {
+host/libs/config/cuttlefish_config_instance.cpp:365:void CuttlefishConfig::MutableInstanceSpecific::set_android_efi_loader(
+host/libs/config/cuttlefish_config_instance.cpp:366:    const std::string& android_efi_loader) {
+host/libs/config/cuttlefish_config_instance.cpp:367:  (*Dictionary())[kAndroidEfiLoader] = android_efi_loader;
+host/libs/config/cuttlefish_config_instance.cpp:1674:  const bool android_efi_loader_flow_used = !android_efi_loader().empty();
+host/libs/config/cuttlefish_config_instance.cpp:1689:  if (android_efi_loader_flow_used) {
+host/libs/config/data_image.cpp:328:      auto android_efi_loader =
+host/libs/config/data_image.cpp:330:      android_efi_loader.EfiLoaderPath(instance.android_efi_loader())
+host/libs/config/data_image.cpp:332:      return android_efi_loader.Build();
+host/libs/config/fetcher_config.cpp:58:  } else if (source == "android_efi_loader_build") {
+host/libs/config/fetcher_config.cpp:59:    return FileSource::ANDROID_EFI_LOADER_BUILD;
+host/libs/config/fetcher_config.cpp:82:  } else if (source == FileSource::ANDROID_EFI_LOADER_BUILD) {
+host/libs/config/fetcher_config.cpp:83:    return "android_efi_loader_build";
+host/libs/config/fetcher_config.h:40:  ANDROID_EFI_LOADER_BUILD,
+shared/BoardConfig.mk:529:BOARD_ANDROID_ESPIMAGE_PARTITION_SIZE := 16777216
+shared/BoardConfig.mk:530:BOARD_ANDROID_ESPIMAGE_FILE_SYSTEM_TYPE := vfat:16
+shared/device.mk:664:PRODUCT_BUILD_ANDROID_ESP_IMAGE := true
+shared/device.mk:666:    gbl_efi_esp \
+shared/device.mk:667:    gbl_efi_esp_prebuilt_info
+# exit: 0

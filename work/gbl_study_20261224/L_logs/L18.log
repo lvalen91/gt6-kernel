@@ -1,0 +1,89 @@
+# id: L18
+# host: macpro
+# utc: 2026-12-24T23:16:36Z
+# command: mkdir -p ~/gbl_study/qemu_a && cd ~/gbl_study/qemu_a && rm -rf esp && mkdir -p esp/EFI/BOOT && cp ~/gbl_study/src/out/gbl_efi/gbl_aarch64_dev.efi esp/EFI/BOOT/bootaa64.efi && sha256sum esp/EFI/BOOT/bootaa64.efi /usr/share/AAVMF/AAVMF_CODE.fd && cp /usr/share/AAVMF/AAVMF_VARS.fd ./vars.fd && timeout 90 qemu-system-aarch64 -nographic -machine virt -m 1G -cpu cortex-a57 -drive if=pflash,format=raw,readonly=on,file=/usr/share/AAVMF/AAVMF_CODE.fd -drive if=pflash,format=raw,file=./vars.fd -drive format=raw,file=fat:rw:./esp -serial mon:stdio -nic none < /dev/null 2>&1 | tr -d '\033' | sed 's/\[[0-9;]*[A-Za-z]//g' | tail -80; echo "qemu_rc=${PIPESTATUS[0]}"
+# ----
+9009fc4afcf2ad0cf1402d734f682faaf47467d70a9effc884f8ad36d23fd5bd  esp/EFI/BOOT/bootaa64.efi
+82765e441c9a5ebeda1e8c7811b8245c5a56f56997755de7130455f28332e417  /usr/share/AAVMF/AAVMF_CODE.fd
+[84.1138] Optional protocol not found: GblEfiDebugProtocol
+Resetting...
+UEFI firmware (version edk2-20261117-3.fc45 built at 00:00:00 on Nov 30 2026)
+PeiDelayedDispatchOnEndOfPei Count of dispatch cycles is 0
+Resource Descriptor HOB overlap: 0 (type 0x0, 0000000040000000-000000007FFFFFFF) and 1 (type 0x0, 0000000047A50000-0000000047FF3FFF)
+Error: Image at 00046577000 start failed: 00000001
+Error: Image at 0004656A000 start failed: 00000001
+ArmTrngLib could not be correctly initialized.
+Error: Image at 00046560000 start failed: 00000001
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[=3hBdsDxe: loading Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x1,0x0)
+ConvertPages: failed to find range 140000000 - 140137FFF
+BdsDxe: starting Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x1,0x0)
+[84.9162] Required protocol not found: EfiRngProtocol
+[84.9177] SECURITY WARNING: Failed to generate stack canary, using fallback: NotFound
+[84.9186] **** Generic Bootloader (GBL) ****
+[84.9188] Fingerprint: dev/mainline-18/eng.USER.2026-12-24
+[84.9189] VCS info: gbl-mainline:286cbbbd61ac
+[84.9195] Image path: \EFI\BOOT\BOOTAA64.EFI
+[84.9260] Block #0 GPT sync result: No valid GPT. primary: GptError(IncorrectMagic(0)), secondary: GptError(IncorrectMagic(0)).
+[84.9285] Proceeding as Android
+[84.9290] Optional protocol not found: GblEfiBootMemoryProtocol
+[84.9385] Allocated 0x1000000 bytes for "general_load" buffer at 0x4480a000.
+[84.9395] Optional protocol not found: GblEfiBootMemoryProtocol
+[85.0309] Allocated 0x8000000 bytes for "kernel" buffer at 0x77e00000.
+[85.0315] Optional protocol not found: GblEfiBootMemoryProtocol
+[85.1006] Allocated 0x6000000 bytes for "ramdisk" buffer at 0x71dfc000.
+[85.1009] Optional protocol not found: GblEfiBootMemoryProtocol
+[85.1040] Allocated 0x400000 bytes for "fdt" buffer at 0x44409018.
+[85.1044] Try booting as Android
+[85.1050] Failed to read bootloader message from misc partition: PartitionNotFound
+[85.1053] Ignoring error and assuming normal boot mode
+[85.1055] Boot mode from BCB: Normal
+[85.1060] Required protocol not found: GblEfiBootControlProtocol
+[85.1063] Press 'f' to enter fastboot now, 'p' to enter fastboot after load.
+[87.1070] Hardware triggered boot mode override: None
+[87.1074] Required protocol not found: GblEfiBootControlProtocol
+[87.1078] Slotting is not supported and neither boot_a nor boot found. Failing.
+Fatal error! panicked at external/gbl+/efi/app/main.rs:183:21:
+GBL unexpectedly returned from main: UnificationError(NotFound)
+[87.1100] Optional protocol not found: GblEfiDebugProtocol
+Resetting...
+UEFI firmware (version edk2-20261117-3.fc45 built at 00:00:00 on Nov 30 2026)
+PeiDelayedDispatchOnEndOfPei Count of dispatch cycles is 0
+Resource Descriptor HOB overlap: 0 (type 0x0, 0000000040000000-000000007FFFFFFF) and 1 (type 0x0, 0000000047A50000-0000000047FF3FFF)
+Error: Image at 00046577000 start failed: 00000001
+Error: Image at 0004656A000 start failed: 00000001
+ArmTrngLib could not be correctly initialized.
+Error: Image at 00046560000 start failed: 00000001
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[=3hBdsDxe: loading Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x1,0x0)
+ConvertPages: failed to find range 140000000 - 140137FFF
+BdsDxe: starting Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x1,0x0)
+[87.9202] Required protocol not found: EfiRngProtocol
+[87.9218] SECURITY WARNING: Failed to generate stack canary, using fallback: NotFound
+[87.9227] **** Generic Bootloader (GBL) ****
+[87.9229] Fingerprint: dev/mainline-18/eng.USER.2026-12-24
+[87.9230] VCS info: gbl-mainline:286cbbbd61ac
+[87.9236] Image path: \EFI\BOOT\BOOTAA64.EFI
+[87.9300] Block #0 GPT sync result: No valid GPT. primary: GptError(IncorrectMagic(0)), secondary: GptError(IncorrectMagic(0)).
+[87.9325] Proceeding as Android
+[87.9330] Optional protocol not found: GblEfiBootMemoryProtocol
+[87.9428] Allocated 0x1000000 bytes for "general_load" buffer at 0x4480a000.
+[87.9437] Optional protocol not found: GblEfiBootMemoryProtocol
+[88.0342] Allocated 0x8000000 bytes for "kernel" buffer at 0x77e00000.
+[88.0348] Optional protocol not found: GblEfiBootMemoryProtocol
+[88.1029] Allocated 0x6000000 bytes for "ramdisk" buffer at 0x71dfc000.
+[88.1032] Optional protocol not found: GblEfiBootMemoryProtocol
+[88.1064] Allocated 0x400000 bytes for "fdt" buffer at 0x44409018.
+[88.1067] Try booting as Android
+[88.1073] Failed to read bootloader message from misc partition: PartitionNotFound
+[88.1076] Ignoring error and assuming normal boot mode
+[88.1078] Boot mode from BCB: Normal
+[88.1084] Required protocol not found: GblEfiBootControlProtocol
+[88.1086] Press 'f' to enter fastboot now, 'p' to enter fastboot after load.
+qemu-system-aarch64: terminating on signal 15 from pid 411168 (timeout)
+qemu_rc=124
+# exit: 0

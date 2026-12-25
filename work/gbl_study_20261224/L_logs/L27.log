@@ -1,0 +1,55 @@
+# id: L27
+# host: macpro
+# utc: 2026-12-24T23:24:39Z
+# command: cd ~/gbl_study/src/bootable/libbootloader/gbl && export BUILD_NUMBER=gt6study.20261224 && time ./bazel.sh --output_user_root=$HOME/gbl_study/bazel_root run //bootable/libbootloader:gbl_efi_dist 2>&1 | grep -E 'INFO: (Elapsed|Build)|ERROR|FAILED' ; echo "pipe_rc=${PIPESTATUS[0]}"; cd ~/gbl_study/src/out/gbl_efi && ls && sha256sum gbl_aarch64_dev.efi gbl_aarch64_prod.efi && for f in gbl_aarch64_dev.efi gbl_aarch64_prod.efi; do echo "$f user-name hits: $(grep -a -c -i "$USER" $f)  fingerprint: $(strings -a $f | grep -m2 -E 'gt6study|eng\.')"; done; mkdir -p ~/gbl_study/signed2 && K=~/gbl_study/src/external/avb/test/data/testkey_rsa4096.pem && cd ~/gbl_study/src/bootable/libbootloader/gbl && for v in dev prod; do ./bazel.sh --output_user_root=$HOME/gbl_study/bazel_root run @gbl//signtool:gblsigntool -- sign $HOME/gbl_study/src/out/gbl_efi/gbl_aarch64_$v.efi -o $HOME/gbl_study/signed2/gbl_aarch64_${v}_avbtestkey4096.efi --avbtool_args "--key $K --algorithm SHA256_RSA4096" 2>&1 | grep -E 'Authenticode|Signed image'; echo "sign_${v}_rc=${PIPESTATUS[0]}"; ./bazel.sh --output_user_root=$HOME/gbl_study/bazel_root run @gbl//signtool:gblsigntool -- verify $HOME/gbl_study/signed2/gbl_aarch64_${v}_avbtestkey4096.efi 2>&1 | grep -E 'Successfully|ERROR|rror'; echo "verify_${v}_rc=${PIPESTATUS[0]}"; done; sha256sum ~/gbl_study/signed2/*
+# ----
+INFO: Elapsed time: 43.360s, Critical Path: 42.16s
+INFO: Build completed successfully, 176 total actions
+pipe_rc=0
+
+real	0m43.899s
+user	0m0.143s
+sys	0m0.461s
+gbl_aarch64_dev_bootstub.efi
+gbl_aarch64_dev_bootstub.pdb
+gbl_aarch64_dev.efi
+gbl_aarch64_dev.pdb
+gbl_aarch64.efi
+gbl_aarch64_prod.efi
+gbl_aarch64_prod.pdb
+gbl-img-eng.USER.zip
+gbl-img-gt6study.20261224.zip
+gbl-resources-eng.USER.zip
+gbl-resources-gt6study.20261224.zip
+gbl_riscv64_dev.efi
+gbl_riscv64.efi
+gbl_riscv64_prod.efi
+gbl_x86_64_dev_bootstub.efi
+gbl_x86_64_dev_bootstub.pdb
+gbl_x86_64_dev.efi
+gbl_x86_64_dev.pdb
+gbl_x86_64.efi
+gbl_x86_64_prod.efi
+gbl_x86_64_prod.pdb
+LICENSE
+LICENSE_aarch64_prod
+LICENSE_x86_64_prod
+665da8e98a841ba0827e35bb64e5ce07e8892c27d59f306608e1b69171f7670d  gbl_aarch64_dev.efi
+39edc400a40eedb36e8c0053f8b64cd919525469e985f228ed8bfa55bb161df6  gbl_aarch64_prod.efi
+gbl_aarch64_dev.efi user-name hits: 0  fingerprint: gt6study.20261224
+gbl_aarch64_prod.efi user-name hits: 0  fingerprint: gt6study.20261224
+Authenticode digest (sha256): 63e71acefa1440490a91fea68b383e6033c0aed353df7fc7da0f964775a6b869
+Signed image written to ~/gbl_study/signed2/gbl_aarch64_dev_avbtestkey4096.efi
+sign_dev_rc=0
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in /tmp/tmpq4k8vuxw/gbl.efi
+gbl: Successfully verified sha256 hash of /tmp/tmpq4k8vuxw/gbl.efi for image of 1257472 bytes
+verify_dev_rc=0
+Authenticode digest (sha256): f8366915612028c70efd2cb932d5564aaa9e2c5ecb51c513699f0703f204cc25
+Signed image written to ~/gbl_study/signed2/gbl_aarch64_prod_avbtestkey4096.efi
+sign_prod_rc=0
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in /tmp/tmpilp5p958/gbl.efi
+gbl: Successfully verified sha256 hash of /tmp/tmpilp5p958/gbl.efi for image of 954368 bytes
+verify_prod_rc=0
+86fc7b82e70bffab72cf2ac6304f38bb930de3d3499ce6ae71e4a66c42d67eec  ~/gbl_study/signed2/gbl_aarch64_dev_avbtestkey4096.efi
+982b95cc11b1280a1cd90bc982fb70b04fcda1b2152afcc6b3b01a0ac24dac1b  ~/gbl_study/signed2/gbl_aarch64_prod_avbtestkey4096.efi
+# exit: 0

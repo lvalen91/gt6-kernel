@@ -1,0 +1,40 @@
+# id: L24
+# host: macpro
+# utc: 2026-12-24T23:22:53Z
+# command: cd ~/gbl_study/src && K=$PWD/external/avb/test/data/testkey_rsa4096.pem && P=$PWD/external/avb/test/data/testkey_rsa4096_pub.pem; (cd external/avb && git log -1 --format='external/avb %H %ci'); sha256sum $K external/avb/test/data/testkey_rsa4096_pub.pem bootable/libbootloader/gbl/signtool/testkeys/testkey_RSA4096.pem 2>&1; mkdir -p ~/gbl_study/signed && for v in dev prod; do cd ~/gbl_study/src/bootable/libbootloader/gbl && ./bazel.sh --output_user_root=$HOME/gbl_study/bazel_root run @gbl//signtool:gblsigntool -- sign $HOME/gbl_study/src/out/gbl_efi/gbl_aarch64_$v.efi -o $HOME/gbl_study/signed/gbl_aarch64_${v}_avbtestkey4096.efi --avbtool_args "--key $K --algorithm SHA256_RSA4096" 2>&1 | grep -v -E '^(INFO|Loading|Analyzing|\[|  )' | tail -6; echo "sign_${v}_rc=${PIPESTATUS[0]}"; done; cd ~/gbl_study/src/bootable/libbootloader/gbl && ./bazel.sh --output_user_root=$HOME/gbl_study/bazel_root run @gbl//signtool:gblsigntool -- verify $HOME/gbl_study/signed/gbl_aarch64_prod_avbtestkey4096.efi 2>&1 | grep -v -E '^(INFO|Loading|Analyzing|\[)' | tail -25; echo "verify_rc=${PIPESTATUS[0]}"; sha256sum ~/gbl_study/signed/*.efi; ls -l ~/gbl_study/signed
+# ----
+external/avb 0008bdd99e5fb385dfdc1d94c84e065eed271fc9 2026-12-14 19:57:07 -0800
+6a224754880a57ab9cbd308267cd157d94cf05a1c8cb851aec4090e045d24121  ~/gbl_study/src/external/avb/test/data/testkey_rsa4096.pem
+6f897d4a56162fa622458514d206894b0a577961a99d87e45398cbd19b290d67  external/avb/test/data/testkey_rsa4096_pub.pem
+08bec7a48bac033c84ee7e191450b066afd60bf4136d66eb9cd3cc92f127135a  bootable/libbootloader/gbl/signtool/testkeys/testkey_RSA4096.pem
+BUILD_REVISION=286cbbbd61ac
+Target @@gbl+//signtool:gblsigntool up-to-date:
+Erased existing AVB footer
+avbtool command: avbtool add_hash_footer --key ~/gbl_study/src/external/avb/test/data/testkey_rsa4096.pem --algorithm SHA256_RSA4096 --image /tmp/tmp77zxkauz/gbl.efi --partition_name gbl --dynamic_partition_size --prop authenticode:c3f2ac086b053995f19d9291a8ea7974672510e78b41e54cd35a85d1e8cc077a
+Authenticode digest (sha256): c3f2ac086b053995f19d9291a8ea7974672510e78b41e54cd35a85d1e8cc077a
+Signed image written to ~/gbl_study/signed/gbl_aarch64_dev_avbtestkey4096.efi
+sign_dev_rc=0
+
+Target @@gbl+//signtool:gblsigntool up-to-date:
+Erased existing AVB footer
+avbtool command: avbtool add_hash_footer --key ~/gbl_study/src/external/avb/test/data/testkey_rsa4096.pem --algorithm SHA256_RSA4096 --image /tmp/tmpk37z1ovu/gbl.efi --partition_name gbl --dynamic_partition_size --prop authenticode:017c451bb20c188cda221ef31b9053416f55addd44e49f1032d8531142e5dae1
+Authenticode digest (sha256): 017c451bb20c188cda221ef31b9053416f55addd44e49f1032d8531142e5dae1
+Signed image written to ~/gbl_study/signed/gbl_aarch64_prod_avbtestkey4096.efi
+sign_prod_rc=0
+Computing main repo mapping: 
+
+BUILD_BRANCH=gbl-mainline
+BUILD_NUMBER=eng.USER.2026-12-24
+BUILD_REVISION=286cbbbd61ac
+Target @@gbl+//signtool:gblsigntool up-to-date:
+  bazel-bin/external/gbl+/signtool/gblsigntool
+Verifying image /tmp/tmpx3v_51jk/gbl.efi using embedded public key
+vbmeta: Successfully verified footer and SHA256_RSA4096 vbmeta struct in /tmp/tmpx3v_51jk/gbl.efi
+gbl: Successfully verified sha256 hash of /tmp/tmpx3v_51jk/gbl.efi for image of 954368 bytes
+verify_rc=0
+7aa908f29bffa610a98e5cdfd468a674962e883b2c85c583046b3a32fea92c4b  ~/gbl_study/signed/gbl_aarch64_dev_avbtestkey4096.efi
+afac8e3b7b80d0e9dd68dfc6eff35b90ebd8a1f1c80b4605fb3cce1c3c284d69  ~/gbl_study/signed/gbl_aarch64_prod_avbtestkey4096.efi
+total 2296
+-rw-r--r--. 1 USER USER 1327104 Dec 24 14:22 gbl_aarch64_dev_avbtestkey4096.efi
+-rw-r--r--. 1 USER USER 1024000 Dec 24 14:23 gbl_aarch64_prod_avbtestkey4096.efi
+# exit: 0

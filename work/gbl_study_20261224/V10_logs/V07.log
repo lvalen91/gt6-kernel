@@ -1,0 +1,67 @@
+libbootloader 286cbbbd61ac57ed584eaf666c2638b8299d4456
+== efi ops avb_read_device_status
+628:    fn avb_read_device_status(&mut self) -> AvbIoResult<AvbDeviceStatus> {
+629-        self.open_avb_protocol()
+630-            .map_err(|_| AvbIoError::NotImplemented)?
+631-            .read_device_status()
+632-            .map(efi_to_gbl_avb_device_status)
+633-            .map_err(efi_error_to_avb_error)
+634-    }
+635-
+636-    fn avb_read_rollback_index(&mut self, rollback_index_location: usize) -> AvbIoResult<u64> {
+637-        match self.open_avb_protocol() {
+638-            Ok(protocol) => protocol
+639-                .read_rollback_index(rollback_index_location)
+640-                .map_err(efi_error_to_avb_error),
+== GblAvb absent handling (Unsupported/NotImplemented mapping)
+238-            .system_table()
+239-            .boot_services()
+240:            .find_first_and_open::<GblAvbProtocol>()?;
+241-        self.check_gbl_protocol_revision(&protocol)?;
+242-        Ok(protocol)
+243-    }
+244-
+245-    /// Helper for opening GblAvfProtocol.
+246-    fn open_avf_protocol(&self) -> Result<Protocol<'a, GblAvfProtocol>> {
+247-        let protocol = self
+248-            .efi_entry
+--
+1498-        };
+1499-
+1500:        mock_efi.boot_services.expect_find_first_and_open::<GblAvbProtocol>().return_const(
+1501-            match call_status {
+1502-                ProtocolCallStatus::ProtocolLookupError(err) => Err(err),
+1503-                _ => Ok(avb),
+1504-            },
+1505-        );
+1506-
+1507-        let installed = mock_efi.install();
+1508-        let mut ops = Ops::new(installed.entry(), &[], None, 0);
+--
+1572-            _ => None,
+1573-        };
+1574:        mock_efi.boot_services.expect_find_first_and_open::<GblAvbProtocol>().return_const(
+1575-            match call_status {
+1576-                ProtocolCallStatus::ProtocolLookupError(err) => Err(err),
+1577-                _ => Ok(avb),
+1578-            },
+1579-        );
+1580-
+1581-        let installed = mock_efi.install();
+1582-        let mut ops = Ops::new(installed.entry(), &[], None, 0);
+--
+1673-        avb.validate_vbmeta_public_key_result =
+1674-            Some(Ok(efi_types::GBL_EFI_AVB_KEY_VALIDATION_STATUS_VALID));
+1675:        mock_efi.boot_services.expect_find_first_and_open::<GblAvbProtocol>().return_const(Ok(avb));
+1676-
+== qcom/msm-id/board-id grep in gbl (non-test source)
+Binary file HEAD:gbl/libgbl/testdata/android/boot_v4_lz4_a.img matches
+Binary file HEAD:gbl/libgbl/testdata/android/gki_boot_gz_kernel_uncompressed matches
+Binary file HEAD:gbl/libgbl/testdata/android/gki_boot_lz4.img matches
+Binary file HEAD:gbl/libgbl/testdata/android/gki_boot_lz4_kernel matches
+Binary file HEAD:gbl/libgbl/testdata/android/gki_boot_lz4_kernel_uncompressed matches
+git_grep_rc=0
+== /memory node grep in libgbl efi libfdt libboot
+Binary file HEAD:gbl/libgbl/testdata/android/gki_boot_gz_kernel_uncompressed matches
+Binary file HEAD:gbl/libgbl/testdata/android/gki_boot_lz4_kernel_uncompressed matches
+git_grep_rc=0

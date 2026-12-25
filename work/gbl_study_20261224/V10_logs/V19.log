@@ -1,0 +1,215 @@
+libbootloader 286cbbbd61ac57ed584eaf666c2638b8299d4456
+== libmisc 40-95
+    40	    /// Stop in bootloader fastboot mode.
+    41	    BootloaderBootOnce,
+    42	    /// Boot into recovery mode using A/B slots.
+    43	    Recovery,
+    44	    /// Boot into userspace fastboot.
+    45	    Fastboot,
+    46	    /// Boot into rescue mode.
+    47	    Rescue,
+    48	}
+    49	
+    50	const ANDROID_BOOT_MODE_CMD_NORMAL: &[u8] = b"";
+    51	const ANDROID_BOOT_MODE_CMD_BOOTLOADER: &[u8] = b"bootonce-bootloader";
+    52	const ANDROID_BOOT_MODE_CMD_RECOVERY: &[u8] = b"boot-recovery";
+    53	const ANDROID_BOOT_MODE_CMD_FASTBOOT: &[u8] = b"boot-fastboot";
+    54	const ANDROID_BOOT_MODE_CMD_RESCUE: &[u8] = b"boot-rescue";
+    55	
+    56	impl TryFrom<&[u8]> for AndroidBootMode {
+    57	    type Error = Error;
+    58	
+    59	    fn try_from(bytes: &[u8]) -> Result<Self> {
+    60	        match bytes {
+    61	            ANDROID_BOOT_MODE_CMD_NORMAL => Ok(AndroidBootMode::Normal),
+    62	            ANDROID_BOOT_MODE_CMD_BOOTLOADER => Ok(AndroidBootMode::BootloaderBootOnce),
+    63	            ANDROID_BOOT_MODE_CMD_RECOVERY => Ok(AndroidBootMode::Recovery),
+    64	            ANDROID_BOOT_MODE_CMD_FASTBOOT => Ok(AndroidBootMode::Fastboot),
+    65	            ANDROID_BOOT_MODE_CMD_RESCUE => Ok(AndroidBootMode::Rescue),
+    66	            _ => Err(Error::Other(Some("Invalid BCB command"))),
+    67	        }
+    68	    }
+    69	}
+    70	
+    71	impl From<AndroidBootMode> for &'static [u8] {
+    72	    fn from(mode: AndroidBootMode) -> Self {
+    73	        match mode {
+    74	            AndroidBootMode::Normal => ANDROID_BOOT_MODE_CMD_NORMAL,
+    75	            AndroidBootMode::BootloaderBootOnce => ANDROID_BOOT_MODE_CMD_BOOTLOADER,
+    76	            AndroidBootMode::Recovery => ANDROID_BOOT_MODE_CMD_RECOVERY,
+    77	            AndroidBootMode::Fastboot => ANDROID_BOOT_MODE_CMD_FASTBOOT,
+    78	            AndroidBootMode::Rescue => ANDROID_BOOT_MODE_CMD_RESCUE,
+    79	        }
+    80	    }
+    81	}
+    82	
+    83	impl AndroidBootMode {
+    84	    /// Whether the boot mode should be handled in recovery.
+    85	    pub const fn should_enter_recovery(&self) -> bool {
+    86	        match self {
+    87	            AndroidBootMode::Recovery | AndroidBootMode::Fastboot | AndroidBootMode::Rescue => true,
+    88	            AndroidBootMode::Normal | AndroidBootMode::BootloaderBootOnce => false,
+    89	        }
+    90	    }
+    91	}
+    92	
+    93	/// BCB command field size in bytes.
+    94	const COMMAND_FIELD_SIZE: usize = 32;
+    95	
+== android_boot/mod.rs 95-135
+    95	    slot: Option<Slot>,
+    96	    is_recovery: bool,
+    97	    boot_buffer: BootBuffer<'a>,
+    98	) -> Result<(&'a [u8], &'a [u8], LoadedKernel<'a>)> {
+    99	    let BootBuffer { mut boot_items, kernel, ramdisk, fdt: fdt_load } = boot_buffer;
+   100	    let scratch = boot_items.split_unused();
+   101	
+   102	    // Get the list of device-specific partitions to verify.
+   103	    let requested_partitions: ArrayMaxSpecializedParts<_> =
+   104	        ops.avb_read_partition_attributes()?.filter(|p| p.verification.is_some()).collect();
+   105	    gbl_println!(
+   106	        ops,
+   107	        "FW requested {} extra partitions to be loaded/verified",
+   108	        requested_partitions.len()
+   109	    );
+   110	    let vbmeta_partitions: ArrayVec<SpecializedPartition, { VBMETA_PARTITIONS.len() }> =
+   111	        VBMETA_PARTITIONS
+   112	            .iter()
+   113	            .map(|name| {
+   114	                Ok(SpecializedPartition {
+   115	                    name: (*name).try_into()?,
+   116	                    verification: Some(Verification::IfExists),
+   117	                    ..Default::default()
+   118	                })
+   119	            })
+   120	            .collect::<Result<_>>()?;
+   121	
+   122	    // Holds the partitions to verify and their firmware-provided buffers. A buffer is queried when
+   123	    // libavb first accesses its partition, so verification overlaps with firmware preloading. The
+   124	    // exception is an optional partition that isn't on disk, see below.
+   125	    let mut partitions_to_verify = PartitionsToVerify::default();
+   126	    for partition in STANDARD_PARTITIONS
+   127	        .iter()
+   128	        .copied()
+   129	        .chain(requested_partitions.iter().map(LoadPartition::PlatformSpecific))
+   130	        .chain(vbmeta_partitions.iter().map(LoadPartition::PlatformSpecific))
+   131	    {
+   132	        // TODO(b/578053084): libavb lacks a required/optional partition concept: with verification
+   133	        // enabled it requires only requested partitions listed in vbmeta descriptors, whereas with
+   134	        // verification disabled it requires all requested partitions. Because of this, GBL has to
+   135	        // pre-check the existence of optional partitions before requesting them. Remove this once
+== recovery grep in libgbl/src (non-test lines)
+HEAD:gbl/efi/src/ops.rs:42:    GBL_EFI_RESET_DATA_FLAG_ONE_SHOT, GBL_EFI_RESET_DATA_GUID, GBL_EFI_RESET_DATA_RECOVERY,
+HEAD:gbl/efi/src/ops.rs:56:    GBL_EFI_ONE_SHOT_BOOT_MODE_NONE, GBL_EFI_ONE_SHOT_BOOT_MODE_RECOVERY, PARTITION_NAME_LEN_U16,
+HEAD:gbl/efi/src/ops.rs:437:const RESET_DATA_RECOVERY: [u16; 9] = ascii_to_utf16_nul(GBL_EFI_RESET_DATA_RECOVERY);
+HEAD:gbl/efi/src/ops.rs:462:            RebootMode::Recovery => &RESET_DATA_RECOVERY,
+HEAD:gbl/efi/src/ops.rs:1135:            Ok(GBL_EFI_ONE_SHOT_BOOT_MODE_RECOVERY) => Ok(Some(OneShotBootMode::Recovery)),
+HEAD:gbl/libgbl/src/android_boot/avf.rs:176:    is_recovery: bool,
+HEAD:gbl/libgbl/src/android_boot/avf.rs:195:        is_recovery: bool,
+HEAD:gbl/libgbl/src/android_boot/avf.rs:201:        Self { unlocked, is_recovery, color, verify_data, dice_scheme, boot_os_version }
+HEAD:gbl/libgbl/src/android_boot/avf.rs:565:    is_recovery: bool,
+HEAD:gbl/libgbl/src/android_boot/avf.rs:574:    let mode = match (is_recovery, unlocked) {
+HEAD:gbl/libgbl/src/android_boot/avf.rs:612:        prepare_dice_inputs(boot_info.verify_data, boot_info.unlocked, boot_info.is_recovery)?;
+HEAD:gbl/libgbl/src/android_boot/avf.rs:643:    let mode = match (verified, boot_info.is_recovery) {
+HEAD:gbl/libgbl/src/android_boot/avf.rs:1324:        for (unlocked, is_recovery, exp_mode) in [
+HEAD:gbl/libgbl/src/android_boot/avf.rs:1331:                prepare_dice_inputs(&verify_data, unlocked, is_recovery).unwrap();
+HEAD:gbl/libgbl/src/android_boot/avf.rs:1400:        is_recovery: bool,
+HEAD:gbl/libgbl/src/android_boot/avf.rs:1410:        let boot_info = BootInfo::new(unlocked, is_recovery, color, &verify_data, scheme, 0);
+HEAD:gbl/libgbl/src/android_boot/avf.rs:1451:        let recovery =
+HEAD:gbl/libgbl/src/android_boot/avf.rs:1454:            sha256_hex(&recovery),
+HEAD:gbl/libgbl/src/android_boot/avf.rs:1471:        recovery: &str,
+HEAD:gbl/libgbl/src/android_boot/avf.rs:1475:        for (unlocked, is_recovery, color, expected) in [
+HEAD:gbl/libgbl/src/android_boot/avf.rs:1478:            (false, true, Green, recovery),
+HEAD:gbl/libgbl/src/android_boot/avf.rs:1483:            assert_eq!(sha256_hex(&handover), expected, "{unlocked} {is_recovery} {color:?}");
+HEAD:gbl/libgbl/src/android_boot/load.rs:33:        VENDOR_RAMDISK_TYPE_RECOVERY,
+HEAD:gbl/libgbl/src/android_boot/load.rs:90:            BootImage::V1(v) => (v.recovery_dtbo_offset, v.recovery_dtbo_size),
+HEAD:gbl/libgbl/src/android_boot/load.rs:91:            BootImage::V2(v) => (v._base.recovery_dtbo_offset, v._base.recovery_dtbo_size),
+HEAD:gbl/libgbl/src/android_boot/load.rs:94:        let recovery_dtb_range = match off >= start {
+HEAD:gbl/libgbl/src/android_boot/load.rs:97:            _ => return Err(Error::Other(Some("Unexpected recovery_dtbo_offset"))),
+HEAD:gbl/libgbl/src/android_boot/load.rs:103:        let dtb_range = page_aligned_range(recovery_dtb_range.end, dtb_sz, page_size)?;
+HEAD:gbl/libgbl/src/android_boot/load.rs:148:    RECOVERY = VENDOR_RAMDISK_TYPE_RECOVERY,
+HEAD:gbl/libgbl/src/android_boot/load.rs:158:            VENDOR_RAMDISK_TYPE_RECOVERY => Ok(VendorBootRamdiskType::RECOVERY),
+HEAD:gbl/libgbl/src/android_boot/load.rs:356:    is_recovery: bool,
+HEAD:gbl/libgbl/src/android_boot/load.rs:385:            is_recovery,
+HEAD:gbl/libgbl/src/android_boot/load.rs:423:    is_recovery: bool,
+HEAD:gbl/libgbl/src/android_boot/load.rs:434:            if !is_recovery && matches!(e.ramdisk_type, VendorBootRamdiskType::RECOVERY) {
+HEAD:gbl/libgbl/src/android_boot/load.rs:489:    is_recovery: bool,
+HEAD:gbl/libgbl/src/android_boot/load.rs:505:    parse_vendor_ramdisks(vendor_boot, &vendor_boot_info, is_recovery, &mut images.ramdisks)?;
+HEAD:gbl/libgbl/src/android_boot/load.rs:520:        parse_vendor_ramdisks(vendor_kernel_boot, &info, is_recovery, &mut images.ramdisks)?;
+HEAD:gbl/libgbl/src/android_boot/mod.rs:96:    is_recovery: bool,
+HEAD:gbl/libgbl/src/android_boot/mod.rs:195:    let images = android_load_verified(ops, slot, unlocked, is_recovery, &verify_data)?;
+HEAD:gbl/libgbl/src/android_boot/mod.rs:211:    if !is_recovery {
+== partition name strings used for load
+HEAD:gbl/libgbl/src/android_boot/avf.rs:614:        component_name: Some(c"pvmfw"),
+HEAD:gbl/libgbl/src/android_boot/mod.rs:599:            } else if ops.partition_size("boot")?.is_some() {
+HEAD:gbl/libgbl/src/android_boot/mod.rs:1248:        let dtb_sources = ["dtb", "vendor_boot", "boot"];
+HEAD:gbl/libgbl/src/android_boot/mod.rs:1252:        if has_partition("dtbo") {
+HEAD:gbl/libgbl/src/android_boot/mod.rs:1253:            builder = builder.dtbo_idx(&[0, 1]).dtbo_source(&["dtbo", "dtbo"]);
+HEAD:gbl/libgbl/src/android_boot/mod.rs:2342:            ["boot", "init_boot", "vendor_boot", "vendor_kernel_boot"],
+HEAD:gbl/libgbl/src/android_boot/mod.rs:2459:        assert_eq!(reported_partitions, ["boot"]);
+HEAD:gbl/libgbl/src/android_boot/mod.rs:2471:            .dtb_source("boot")
+HEAD:gbl/libgbl/src/android_boot/mod.rs:2490:            .dtb_source("boot")
+HEAD:gbl/libgbl/src/android_boot/mod.rs:2510:            .dtb_source("boot")
+HEAD:gbl/libgbl/src/android_boot/mod.rs:2533:            .dtb_source("boot")
+HEAD:gbl/libgbl/src/android_boot/mod.rs:2773:            .dtb_source("boot")
+HEAD:gbl/libgbl/src/android_boot/mod.rs:2793:            .dtb_source("boot")
+HEAD:gbl/libgbl/src/android_boot/mod.rs:3058:            listener.add_transport_input(b"boot");
+HEAD:gbl/libgbl/src/android_boot/mod.rs:3202:            listener.add_transport_input(b"boot");
+HEAD:gbl/libgbl/src/android_boot/mod.rs:3267:            .dtb_source("boot")
+HEAD:gbl/libgbl/src/android_boot/mod.rs:3434:        listener.add_transport_input(b"boot");
+HEAD:gbl/libgbl/src/android_boot/mod.rs:3532:        listener.add_transport_input(b"boot");
+HEAD:gbl/libgbl/src/android_boot/mod.rs:3557:        listener.add_transport_input(b"boot");
+HEAD:gbl/libgbl/src/android_boot/mod.rs:3601:        listener.add_transport_input(b"boot");
+HEAD:gbl/libgbl/src/android_boot/mod.rs:3646:        metrics.add_io_timing_ticks("boot", 300);
+HEAD:gbl/libgbl/src/android_boot/vboot.rs:504:                    reported_partitions: Some(&["boot", "init_boot", "vendor_boot", "fw"]),
+HEAD:gbl/libgbl/src/android_boot/vboot.rs:600:                    reported_partitions: Some(&["boot", "init_boot", "vendor_boot"]),
+HEAD:gbl/libgbl/src/android_boot/vboot.rs:730:                    reported_partitions: Some(&["boot", "init_boot", "vendor_boot", "fw"]),
+HEAD:gbl/libgbl/src/android_boot/vboot.rs:785:                    reported_partitions: Some(&["boot", "init_boot", "vendor_boot", "fw"]),
+HEAD:gbl/libgbl/src/device_tree.rs:62:            DtComponentSource::Boot => write!(f, "boot"),
+HEAD:gbl/libgbl/src/device_tree.rs:63:            DtComponentSource::VendorBoot => write!(f, "vendor_boot"),
+HEAD:gbl/libgbl/src/device_tree.rs:64:            DtComponentSource::Dtb => write!(f, "dtb"),
+HEAD:gbl/libgbl/src/device_tree.rs:65:            DtComponentSource::Dtbo => write!(f, "dtbo"),
+HEAD:gbl/libgbl/src/fastboot/mod.rs:1751:        let boot_part = slotted_part("boot", slot.map(|s| s.suffix));
+HEAD:gbl/libgbl/src/android_boot/mod.rs:73:pub const STANDARD_PARTITIONS: &[LoadPartition] = &[
+HEAD:gbl/libgbl/src/android_boot/mod.rs-74-    // LINT.IfChange(always_verify_partitions)
+HEAD:gbl/libgbl/src/android_boot/mod.rs-75-    LoadPartition::Boot,
+HEAD:gbl/libgbl/src/android_boot/mod.rs-76-    LoadPartition::VendorBoot,
+HEAD:gbl/libgbl/src/android_boot/mod.rs-77-    LoadPartition::VendorKernelBoot,
+HEAD:gbl/libgbl/src/android_boot/mod.rs-78-    LoadPartition::InitBoot,
+HEAD:gbl/libgbl/src/android_boot/mod.rs-79-    LoadPartition::Dtb,
+HEAD:gbl/libgbl/src/android_boot/mod.rs-80-    LoadPartition::Dtbo,
+HEAD:gbl/libgbl/src/android_boot/mod.rs-81-    LoadPartition::Pvmfw,
+HEAD:gbl/libgbl/src/android_boot/mod.rs-82-    // LINT.ThenChange(/gbl/docs/gbl_efi_avb_protocol.md:always_verify_partitions)
+HEAD:gbl/libgbl/src/android_boot/mod.rs-83-];
+HEAD:gbl/libgbl/src/android_boot/mod.rs-84-
+HEAD:gbl/libgbl/src/android_boot/mod.rs-85-/// vbmeta partitions that libavb reads via `get_preloaded_partition()`. Adding them to the
+HEAD:gbl/libgbl/src/android_boot/mod.rs-86-/// partition list lets GBL query their firmware buffers; no hash descriptor names them, so libavb
+HEAD:gbl/libgbl/src/android_boot/mod.rs-87-/// only uses their preloaded buffers instead of loading them as verified images.
+== LoadPartition enum
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs:238:pub enum LoadPartition<'a> {
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-239-    /// boot
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-240-    Boot,
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-241-    /// vendor_boot
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-242-    VendorBoot,
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-243-    /// vendor_kernel_boot
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-244-    VendorKernelBoot,
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-245-    /// init_boot,
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-246-    InitBoot,
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-247-    /// dtb
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-248-    Dtb,
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-249-    /// dtbo
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-250-    Dtbo,
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-251-    /// pVM firmware data
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-252-    Pvmfw,
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-253-    /// Platform specific partition.
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-254-    ///
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-255-    /// It's up to the caller to ensure that `SpecializedPartition.verification` is `Some`,
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-256-    /// or else trying to use this partition later will panic.
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-257-    PlatformSpecific(&'a SpecializedPartition),
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-258-}
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-259-
+HEAD:gbl/libgbl/src/gbl_avb/mod.rs-260-impl<'a> LoadPartition<'a> {
+== recovery partition name grep ("recovery" literal) in gbl non-test
+HEAD:gbl/efi/src/ops.rs:3282:        test_reboot_reset_data(RebootMode::Recovery, false, "recovery", 0);
+HEAD:gbl/efi/src/ops.rs:3287:        test_reboot_reset_data(RebootMode::Recovery, true, "recovery", 0x01);
+git_grep_rc=0
