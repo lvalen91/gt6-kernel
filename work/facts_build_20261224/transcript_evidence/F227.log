@@ -1,0 +1,56 @@
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 368, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 369, session date 2026-12-23 (UTC)
+# note: third-party VP4R image (QR39.5).
+# Exact text copied from the transcript line(s) above; only the needed lines. Home paths are written as ~.
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 368 (tool call, 2026-12-23T18:21:03.241Z)
+$ cd /private/tmp/claude-501/s/197456757024/scratchpad; IMG=~/Downloads/torrent-uconnect/uconnect-vp4r-emmc-usa-qr39.5-sanitized/VP4R-USA-QR39.5-emmc-sanitized.img
+for p in "P2:53477376" "P3:892338176"; do n=${p%%:*}; o=${p##*:}; echo "=== $n version.txt / serial ==="; ./qnxenv/bin/python - "$IMG" "$o" <<'PY'
+import sys
+from pathlib import PurePosixPath
+from qnxmount.stream import Stream
+from qnxmount.qnx6.interface import QNX6FS
+img=sys.argv[1]; off=int(sys.argv[2])
+with Stream(img, offset=off) as st:
+    fs=QNX6FS(st)
+    sb0=fs.parser.qnx6_bootblock.superblock0.serial
+    sb1=fs.parser.qnx6_bootblock.superblock1.serial
+    print("serials sb0,sb1=",sb0,sb1,"active=",fs.active_superblock.serial)
+    for f in ['version.txt','firmwareversion.txt','securityversion.txt','MetaVersion.txt','BootMicroVersion.txt']:
+        try:
+            ino=fs.get_inode(fs.get_inode_number_from_path(PurePosixPath('/'+f)))
+            print(f, "=>", fs.read_file(ino).decode('latin1','replace').strip()[:200])
+        except Exception as e:
+            print(f,"ERR",e)
+PY
+done
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 369 (tool output, 2026-12-23T18:21:03.372Z)
+=== P2 version.txt / serial ===
+serials sb0,sb1= 1 1 active= 1
+version.txt => BUILD_VERSION=USA-ASO-8.4-QR-39.5.0-20210201-Q0H0
+firmwareversion.txt => Head Unit Version: 21.05.11
+J6 Version: 21.05.11
+FlashLoader version: 21.05.11
+RH850 Version: 21.04.01
+Cell Modem Version: 00.00.00
+Dirana Version: 06.00.05
+Receiver Version: 11.42.00
+VR Data V
+securityversion.txt => SECURITY_VERSION=17.63.00
+MetaVersion.txt => 1.0.0
+BootMicroVersion.txt => BootMicro Version: 21.04.01
+=== P3 version.txt / serial ===
+serials sb0,sb1= 1 1 active= 1
+version.txt => BUILD_VERSION=USA-ASO-8.4-QR-39.5.0-20210201-Q0H0
+firmwareversion.txt => Head Unit Version: 21.05.11
+J6 Version: 21.05.11
+FlashLoader version: 21.05.11
+RH850 Version: 21.04.01
+Cell Modem Version: 00.00.00
+Dirana Version: 06.00.05
+Receiver Version: 11.42.00
+VR Data V
+securityversion.txt => SECURITY_VERSION=17.63.00
+MetaVersion.txt => 1.0.0
+BootMicroVersion.txt => BootMicro Version: 21.04.01

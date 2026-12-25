@@ -1,0 +1,52 @@
+## C21 extra row checks
+-- F063: ov2.dts:5219-5246 gpios and cci; base_dtb0.dts:14798-14801; hw_spec PR2000 row; X_sources F063
+				gpios = <&tlmm>, <0x22 0x00>, <&tlmm>, <0x41 0x00>;
+				qcom,gpio-req-tbl-label = "CAMIF_MCLK0", "CAM_STANDBY0";
+				qcom,cci-master = <0x01>;
+	pr2000: pr2000 {
+		compatible = "zxw,pr2000";
+		pr2000-reset-gpio = <0x9d 0x73 0x01>;
+		phandle = <0x3c2>;
+58:7-bit address 0x5c (8-bit 0xb8, from AIS sensor lib)
+F063	source/captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:583-585,1644-1647,2130; re/inputs/ov2.dts:5219-5246; re/inputs/base_dtb0.dts:14800-14802; field_20261211_ais_test/07_run1.log:101,129; field_20261210_cam/capture_meta.tsv; re/hardware_spec/conflicts.tsv K34, K35; re/hardware_spe
+-- F051: base_dtb0.dts:5547 and :5562
+		qupv3_se1_i2c: i2c@4a84000 {
+			qcom,clk-freq-out = <0x186a0>;
+-- F166: dmesg.txt:1692-1697 (serial line not copied)
+[  335.190211] usb 1-1.3: new high-speed USB device number 3 using xhci-hcd
+[  335.293350] usb 1-1.3: New USB device found, idVendor=2996, idProduct=0135
+[  335.293361] usb 1-1.3: Product: Unwired Hub
+[  335.293365] usb 1-1.3: Manufacturer: Unwired Technology
+-- F191: grep -l -E "403|Forbidden" P2_logs/C02.log P2_logs/C03b.log P2_logs/C70.log
+exit 1
+5:C03b	patchwork API search lt8911 (raw)	curl -s -A Mozilla/5.0 'https://patchwork.kernel.org/api/patches/?q=lt8911&per_page=100' | head -c 1500 	0	P2_logs/C03b.log
+77:T1_candidates.tsv:77	ADDED F191	P2_chips_abl_userspace.tsv row checked; the lore 403 is now from P2_logs, not the transcript
+-- F137 buildsheet lines
+HEADER	VIN: 1C6JJTEG3LLXXXXXX
+HEADER	Vehicle Description: 2020 JEEP GLADIATOR MOJAVE 4X4
+STANDARD	BUILD TO U.S. MKT. SPECIFICATIONS
+STANDARD	JL/5403 VEHICLE FAMILY
+STANDARD	LEFT HAND DRIVE (LHD)
+STANDARD	FOUR DOOR
+-- F181/F182 project scripts
+7:usb.core.Device.reset = lambda *a, **k: None
+9:usb.core.Device.detach_kernel_driver = lambda *a, **k: None
+# on one gs_usb adapter; log all RX frames (VIN data masked). Skip short USB reads,
+# reopen the bus after USB errors, write stats every 60 s.
+    except struct.error:
+        short += 1
+-- F149 baudprobe.py:1,15,17
+# Listen-only bitrate probe on one CANable (no TX, no ACK).
+    g.start(GS_CAN_MODE_LISTEN_ONLY)
+    while time.time()-t<2.5:
+-- F183: transcript L173 command has "ifconfig ... alias 10.77.0.1 netmask 255.255.255.0 2>&1 || sudo -n ifconfig ..." (host interface name and MAC not copied); L174 counts:
+SIOCAIFADDR 2
+sudo 0
+password 0
+10.77.0.2: icmp_seq 4
+-- F151 timestamps: call 10:31:02.983Z, output 10:31:16.555Z (from F151.log headers); loop prints after $((i*2))s
+-- F119 services.tsv row 4 fields 1,4,5
+remote_adb	user root, seclabel u:r:su:s0, disabled, oneshot	ctl.start
+-- F174 report lines
+100:Conclusion: the AVB level supports custom software. The device is unlocked. Both AVB keys are public test keys. Thus, you can sign and boot custom boot, dtb
+154:| AVB signing ability | YES: public test keys |

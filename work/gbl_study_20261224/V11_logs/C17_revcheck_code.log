@@ -1,0 +1,127 @@
+######## a17 protocol.rs 336-370
+L$((1+335))	        // final metrics. Revisit if this becomes a problem in the future.
+L$((2+335))	        if let (Some(tag), Some(revision)) = (T::METRICS_TAG, interface_revision) {
+L$((3+335))	            record_protocol(tag, revision);
+L$((4+335))	        }
+L$((5+335))	        if let Some(expected) = T::CInterface::REVISION {
+L$((6+335))	            if let Some(actual) = interface_revision {
+L$((7+335))	                if actual.major != expected.major {
+L$((8+335))	                    efi_println!(
+L$((9+335))	                        efi_entry,
+L$((10+335))	                        "Opening Protocol<{}>: expected major version {}, got {}",
+L$((11+335))	                        core::any::type_name::<T>(),
+L$((12+335))	                        expected.major,
+L$((13+335))	                        actual.major
+L$((14+335))	                    );
+L$((15+335))	                } else if actual.minor < expected.minor {
+L$((16+335))	                    efi_println!(
+L$((17+335))	                        efi_entry,
+L$((18+335))	                        "Opening Protocol<{}>: expected minor version {}, got {}",
+L$((19+335))	                        core::any::type_name::<T>(),
+L$((20+335))	                        expected.minor,
+L$((21+335))	                        actual.minor
+L$((22+335))	                    );
+L$((23+335))	                }
+L$((24+335))	            } else {
+L$((25+335))	                efi_println!(
+L$((26+335))	                    efi_entry,
+L$((27+335))	                    "Opening Protocol<{}>: cannot check revision",
+L$((28+335))	                    core::any::type_name::<T>()
+L$((29+335))	                );
+L$((30+335))	            }
+L$((31+335))	        }
+L$((32+335))	
+L$((33+335))	        // SAFETY: by function safety,
+L$((34+335))	        // * `c_interface` is a valid `T::CInterface`
+L$((35+335))	        // * `c_interface` will outlive the returned `Protocol`
+######## mainline protocol.rs 348-382
+        // final metrics. Revisit if this becomes a problem in the future.
+        if let (Some(tag), Some(revision)) = (T::METRICS_TAG, interface_revision) {
+            record_protocol(tag, revision);
+        }
+        if let Some(expected) = T::CInterface::REVISION {
+            if let Some(actual) = interface_revision {
+                if actual.major != expected.major {
+                    efi_println!(
+                        efi_entry,
+                        "Opening Protocol<{}>: expected major version {}, got {}",
+                        core::any::type_name::<T>(),
+                        expected.major,
+                        actual.major
+                    );
+                } else if actual.minor < expected.minor {
+                    efi_println!(
+                        efi_entry,
+                        "Opening Protocol<{}>: expected minor version {}, got {}",
+                        core::any::type_name::<T>(),
+                        expected.minor,
+                        actual.minor
+                    );
+                }
+            } else {
+                efi_println!(
+                    efi_entry,
+                    "Opening Protocol<{}>: cannot check revision",
+                    core::any::type_name::<T>()
+                );
+            }
+        }
+
+        // SAFETY: by function safety,
+        // * `c_interface` is a valid `T::CInterface`
+        // * `c_interface` will outlive the returned `Protocol`
+######## a17 mocks/protocol.rs 236-262
+    pub type TimestampProtocol = MockTimestampProtocol;
+}
+
+/// Mock os_configuration protocol.
+pub mod gbl_efi_os_configuration {
+    use super::*;
+
+    mock! {
+        /// Mock [efi::OsConfigurationProtocol].
+        pub GblOsConfigurationProtocol {
+            /// Wraps `GBL_EFI_OS_CONFIGURATION_PROTOCOL.fixup_kernel_commandline()`
+            pub fn fixup_kernel_commandline(
+                &self,
+                commandline: &CStr,
+                fixup: &mut [u8],
+            ) -> Result<()>;
+
+            /// Wraps `GBL_EFI_OS_CONFIGURATION_PROTOCOL.fixup_bootconfig()`
+            pub fn fixup_bootconfig(
+                &self,
+                bootconfig: &[u8],
+                fixup: &mut [u8],
+            ) -> Result<usize>;
+
+            /// Wraps `GBL_EFI_OS_CONFIGURATION_PROTOCOL.select_device_trees()`
+            pub fn select_device_trees(
+                &self,
+######## a17 GblEfiOsConfigurationProtocol struct members (header)
+typedef struct GblEfiOsConfigurationProtocol {
+  uint64_t revision;
+
+  // Generates fixups for the bootconfig built by GBL.
+  EfiStatus (*fixup_bootconfig)(struct GblEfiOsConfigurationProtocol* self,
+                                /* in */ size_t bootconfig_size,
+                                /* in */ const EfiChar8* bootconfig,
+                                /* in-out */ size_t* fixup_buffer_size,
+                                /* out */ EfiChar8* fixup);
+
+  // Selects which device trees and overlays to use from those loaded by GBL.
+  EfiStatus (*select_device_trees)(
+      struct GblEfiOsConfigurationProtocol* self,
+      /* in */ size_t num_device_trees,
+      /* in-out */ GblEfiVerifiedDeviceTree* device_trees);
+
+  // Selects FIT configuration to be used.
+  EfiStatus (*select_fit_configuration)(
+      struct GblEfiOsConfigurationProtocol* self, /* in */ size_t fit_size,
+      /* in */ const uint8_t* fit, /* in */ size_t metadata_size,
+      /* in */ const uint8_t* metadata,
+      /* out */ size_t* selected_configuration_offset);
+
+} GblEfiOsConfigurationProtocol;
+
+#endif  //__GBL_OS_CONFIGURATION_PROTOCOL_H__

@@ -1,0 +1,217 @@
+diff --git a/gbl/libefi_types/include/uefi/gbl_efi_common.h b/gbl/libefi_types/include/uefi/gbl_efi_common.h
+index 73f2a6ee..51695ede 100644
+--- a/gbl/libefi_types/include/uefi/gbl_efi_common.h
++++ b/gbl/libefi_types/include/uefi/gbl_efi_common.h
+@@ -26,20 +26,30 @@
+ #ifndef __GBL_EFI_COMMON_H__
+ #define __GBL_EFI_COMMON_H__
+ 
++#include "gbl_protocol_utils.h"
+ #include "types.h"
+ 
+-// clang-format off
+-#define GBL_EFI_VENDOR_GUID                                   \
+-  EfiGuid {                                                   \
+-    .data1=0x5a6d92f3,                                        \
+-    .data2=0xa2d0,                                            \
+-    .data3=0x4083,                                            \
+-    .data4=[0x91, 0xa1, 0xa5, 0x0f, 0x6c, 0x3d, 0x98, 0x30]   \
+-  }
+-// clang-format on
++EFI_GUID(GBL_EFI_VENDOR_GUID, 0x5a6d92f3, 0xa2d0, 0x4083, 0x91, 0xa1, 0xa5,
++         0x0f, 0x6c, 0x3d, 0x98, 0x30);
+ 
+ #define GBL_EFI_OS_BOOT_TARGET_VARNAME "gbl_os_boot_fuchsia"
+ 
++// `EFI_RUNTIME_SERVICES.ResetSystem()` `ResetData` passed by GBL for non-normal
++// reboots: a NUL-terminated CHAR16 reason string, followed by
++// `GBL_EFI_RESET_DATA_GUID` and a UINT8 bitmask of `GBL_EFI_RESET_DATA_FLAG_*`.
++// See gbl/docs/efi_integration.md.
++#define GBL_EFI_RESET_DATA_BOOTLOADER "bootloader"
++#define GBL_EFI_RESET_DATA_FASTBOOT "fastboot"
++#define GBL_EFI_RESET_DATA_RECOVERY "recovery"
++
++EFI_GUID(GBL_EFI_RESET_DATA_GUID, 0xb86bef58, 0x5d90, 0x41f1, 0xb7, 0x21, 0xb3,
++         0xe3, 0xb3, 0x15, 0x05, 0xfc);
++
++// GBL failed to persist the reboot target (e.g. missing `misc`). Firmware
++// may report it once via
++// `GBL_EFI_BOOT_CONTROL_PROTOCOL.GetOneShotBootMode()` on the next boot.
++#define GBL_EFI_RESET_DATA_FLAG_ONE_SHOT 0x01
++
+ #define PARTITION_NAME_LEN_U16 36
+ 
+ #endif /* __GBL_EFI_COMMON_H__ */
+diff --git a/gbl/libefi_types/include/uefi/protocols/dt_fixup_protocol.h b/gbl/libefi_types/include/uefi/protocols/dt_fixup_protocol.h
+index 5f596675..e38a7c70 100644
+--- a/gbl/libefi_types/include/uefi/protocols/dt_fixup_protocol.h
++++ b/gbl/libefi_types/include/uefi/protocols/dt_fixup_protocol.h
+@@ -30,10 +30,14 @@
+ #ifndef __EFI_DT_FIXUP_PROTOCOL_H__
+ #define __EFI_DT_FIXUP_PROTOCOL_H__
+ 
++#include <uefi/gbl_protocol_utils.h>
+ #include <uefi/types.h>
+ 
+ static const uint64_t EFI_DT_FIXUP_PROTOCOL_REVISION = 0x00010000;
+ 
++EFI_GUID(EFI_DT_FIXUP_PROTOCOL_GUID, 0x60ed6ba9, 0xdfef, 0x4799, 0xac, 0x7b,
++         0x75, 0xe0, 0xf8, 0x33, 0x45, 0x6c);
++
+ typedef struct EfiDtFixupProtocol {
+   uint64_t revision;
+   EfiStatus (*fixup)(struct EfiDtFixupProtocol* self, /* in-out */ void* fdt,
+diff --git a/gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h b/gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h
+index 3ca04b26..2c4d4c9a 100644
+--- a/gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h
++++ b/gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h
+@@ -29,10 +29,14 @@
+ #ifndef __GBL_AVB_PROTOCOL_H__
+ #define __GBL_AVB_PROTOCOL_H__
+ 
++#include <uefi/gbl_protocol_utils.h>
+ #include <uefi/types.h>
+ 
+ static const uint64_t GBL_EFI_AVB_PROTOCOL_REVISION =
+-    GBL_PROTOCOL_REVISION(1, 0);
++    GBL_PROTOCOL_REVISION(1, 1);
++
++EFI_GUID(GBL_EFI_AVB_PROTOCOL_GUID, 0x6bc66b9a, 0xd5c9, 0x4c02, 0x9d, 0xa9,
++         0x50, 0xaf, 0x19, 0x8d, 0x91, 0x2c);
+ 
+ typedef uint64_t GblEfiAvbDeviceStatus;
+ 
+@@ -82,6 +86,16 @@ EFI_ENUM(GblEfiAvbLockType, uint8_t, GBL_EFI_AVB_LOCK_TYPE_DEVICE,
+ EFI_ENUM(GblEfiAvbLockState, uint8_t, GBL_EFI_AVB_LOCK_STATE_UNLOCKED,
+          GBL_EFI_AVB_LOCK_STATE_LOCKED);
+ 
++EFI_ENUM(GblEfiAvbConfirmationType, uint32_t,
++         GBL_EFI_AVB_CONFIRMATION_TYPE_LOCK,
++         GBL_EFI_AVB_CONFIRMATION_TYPE_UNLOCK,
++         GBL_EFI_AVB_CONFIRMATION_TYPE_LOCK_CRITICAL,
++         GBL_EFI_AVB_CONFIRMATION_TYPE_UNLOCK_CRITICAL);
++
++EFI_ENUM(GblEfiAvbConfirmationResult, uint32_t,
++         GBL_EFI_AVB_CONFIRMATION_RESULT_DECLINED = 0,
++         GBL_EFI_AVB_CONFIRMATION_RESULT_CONFIRMED);
++
+ typedef struct {
+   // On input - `base_name` buffer size
+   // On output - actual `base_name` length
+@@ -166,6 +180,12 @@ typedef struct GblEfiAvbProtocol {
+                                 /* in */ GblEfiAvbLockState state);
+ 
+   EfiStatus (*factory_data_reset)(struct GblEfiAvbProtocol* self);
++
++  // Added in revision 1.1.
++  EfiStatus (*request_user_confirmation)(
++      struct GblEfiAvbProtocol* self,
++      /* in */ GblEfiAvbConfirmationType type,
++      /* out */ GblEfiAvbConfirmationResult* result);
+ } GblEfiAvbProtocol;
+ 
+ #endif  //__GBL_AVB_PROTOCOL_H__
+diff --git a/gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h b/gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h
+index 15c4a6ab..e51547a8 100644
+--- a/gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h
++++ b/gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h
+@@ -33,6 +33,9 @@
+ static const uint64_t GBL_EFI_BOOT_CONTROL_PROTOCOL_REVISION =
+     GBL_PROTOCOL_REVISION(1, 0);
+ 
++EFI_GUID(GBL_EFI_BOOT_CONTROL_PROTOCOL_GUID, 0xd382db1b, 0x9ac2, 0x11f0, 0x84,
++         0xc7, 0x04, 0x7b, 0xcb, 0xa9, 0x60, 0x19);
++
+ EFI_ENUM(GblEfiUnbootableReason, uint8_t,
+          GBL_EFI_UNBOOTABLE_REASON_UNKNOWN_REASON,
+          GBL_EFI_UNBOOTABLE_REASON_NO_MORE_TRIES,
+diff --git a/gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h b/gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h
+index bce8530b..36aec55d 100644
+--- a/gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h
++++ b/gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h
+@@ -32,6 +32,9 @@
+ static const uint64_t GBL_EFI_BOOT_MEMORY_PROTOCOL_REVISION =
+     GBL_PROTOCOL_REVISION(1, 0);
+ 
++EFI_GUID(GBL_EFI_BOOT_MEMORY_PROTOCOL_GUID, 0x309f2874, 0xad59, 0x4fd2, 0xaf,
++         0x5e, 0xce, 0x0f, 0x4a, 0xb4, 0x01, 0xa6);
++
+ EFI_ENUM(GblEfiBootBufferType, uint32_t, GBL_EFI_BOOT_BUFFER_TYPE_GENERAL_LOAD,
+          GBL_EFI_BOOT_BUFFER_TYPE_KERNEL, GBL_EFI_BOOT_BUFFER_TYPE_RAMDISK,
+          GBL_EFI_BOOT_BUFFER_TYPE_FDT, GBL_EFI_BOOT_BUFFER_TYPE_PVMFW_DATA,
+diff --git a/gbl/libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h b/gbl/libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h
+index c46b90e6..405b8654 100644
+--- a/gbl/libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h
++++ b/gbl/libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h
+@@ -32,7 +32,10 @@
+ static const uint64_t GBL_EFI_DEBUG_PROTOCOL_REVISION =
+     GBL_PROTOCOL_REVISION(1, 0);
+ 
+-// TODO (b/446226293): add additional tags.
++EFI_GUID(GBL_EFI_DEBUG_PROTOCOL_GUID, 0x98ca3da1, 0xc1ac, 0x4402, 0x9c, 0x16,
++         0x75, 0x58, 0xd3, 0xed, 0x57, 0x05);
++
++// TODO (b/578052350): add additional tags.
+ EFI_ENUM(GblEfiDebugErrorTag, uint64_t, GBL_EFI_DEBUG_ERROR_TAG_ASSERTION_ERROR,
+          GBL_EFI_DEBUG_ERROR_TAG_PARTITION, GBL_EFI_DEBUG_ERROR_TAG_LOAD_IMAGE,
+          GBL_EFI_DEBUG_ERROR_TAG_BOOT_ERROR);
+diff --git a/gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h b/gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h
+index 668e6489..7aaa91ac 100644
+--- a/gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h
++++ b/gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h
+@@ -36,6 +36,9 @@
+ static const uint64_t GBL_EFI_FASTBOOT_PROTOCOL_REVISION =
+     GBL_PROTOCOL_REVISION(1, 0);
+ 
++EFI_GUID(GBL_EFI_FASTBOOT_PROTOCOL_GUID, 0xc67e48a0, 0x5eb8, 0x4127, 0xbe, 0x89,
++         0xdf, 0x2e, 0xd9, 0x3d, 0x8a, 0x9a);
++
+ static const size_t GBL_EFI_FASTBOOT_PARTITION_TYPE_BUF_LEN = 56;
+ 
+ // Callback function pointer passed to GblEfiFastbootProtocol.get_var_all.
+diff --git a/gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h b/gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h
+index 0cb60def..8b6b2f67 100644
+--- a/gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h
++++ b/gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h
+@@ -37,6 +37,9 @@ EFI_ENUM(GblEfiFastbootRxMode, uint32_t, GBL_EFI_FASTBOOT_RX_MODE_SINGLE_PACKET,
+ static const uint64_t GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_REVISION =
+     GBL_PROTOCOL_REVISION(1, 0);
+ 
++EFI_GUID(GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_GUID, 0xedade92c, 0x5c48, 0x440d,
++         0x84, 0x9c, 0xe2, 0xa0, 0xc7, 0xe5, 0x51, 0x43);
++
+ typedef struct GblEfiFastbootTransportProtocol {
+   uint64_t revision;
+   const EfiChar8* description;
+diff --git a/gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h b/gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h
+index 039112ef..ee6c42e4 100644
+--- a/gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h
++++ b/gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h
+@@ -70,7 +70,10 @@ typedef struct {
+ } GblEfiVerifiedDeviceTree;
+ 
+ static const uint64_t GBL_EFI_OS_CONFIGURATION_PROTOCOL_REVISION =
+-    GBL_PROTOCOL_REVISION(1, 0);
++    GBL_PROTOCOL_REVISION(1, 1);
++
++EFI_GUID(GBL_EFI_OS_CONFIGURATION_PROTOCOL_GUID, 0xdda0d135, 0xaa5b, 0x42ff,
++         0x85, 0xac, 0xe3, 0xad, 0x6e, 0xfb, 0x46, 0x19);
+ 
+ typedef struct GblEfiOsConfigurationProtocol {
+   uint64_t revision;
+@@ -95,6 +98,15 @@ typedef struct GblEfiOsConfigurationProtocol {
+       /* in */ const uint8_t* metadata,
+       /* out */ size_t* selected_configuration_offset);
+ 
++  // Generates fixups for the kernel command line built by GBL.
++  // Added in revision 1.1.
++  EfiStatus (*fixup_kernel_commandline)(
++      struct GblEfiOsConfigurationProtocol* self,
++      /* in */ size_t commandline_size,
++      /* in */ const EfiChar8* commandline,
++      /* in-out */ size_t* fixup_buffer_size,
++      /* out */ EfiChar8* fixup);
++
+ } GblEfiOsConfigurationProtocol;
+ 
+ #endif  //__GBL_OS_CONFIGURATION_PROTOCOL_H__

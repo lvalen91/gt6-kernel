@@ -1,0 +1,28 @@
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 871, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 873, session date 2026-12-23 (UTC)
+# note: third-party VP4R image (QR39.5). The scan for "CNDFS" did not finish (it went to the background).
+# note: the account name in a path is replaced by <REDACTED-OWNER> (D64 scope).
+# Exact text copied from the transcript line(s) above; only the needed lines. Home paths are written as ~.
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 871 (tool call, 2026-12-23T19:43:33.156Z)
+$ cd ~/Downloads/uconnect-extract; echo "===== 1) Subaru-style artifacts anywhere in extracted trees? ====="; grep -rlaE 'symm\.key|/etc/keys|calcNewSymmKey|cdqnx6fs|QNXCNDFS|CNDFS|Decrypting\.\.\.|LZO_E_OK|lzo1c' ifs P2_rootfs 2>/dev/null | grep -vE '\.list|\.err' | head -30
+echo; echo "===== 2) does the dump use encrypted-cluster filesystems at all? (we read all partitions as plaintext QNX6) ====="; echo "QNX6 plaintext bootblock tag '1 P6Pf|QNX v1.2b Boot Loader' was present on every partition -> not QNXCNDFS-encrypted"
+echo; echo "===== 3) any *.dat encrypted cluster files / cdqnx6fs binary on disk ====="; find ifs P2_rootfs -iname 'cdqnx6fs' -o -iname 'system.dat' -o -iname '*.cndfs' 2>/dev/null | grep -v '\.list'
+echo; echo "===== 4) raw image: literal strings from the Subaru scheme ====="; IMG=~/Downloads/torrent-uconnect/uconnect-vp4r-emmc-usa-qr39.5-sanitized/VP4R-USA-QR39.5-emmc-sanitized.img; for s in 'symm.key' '/etc/keys' 'calcNewSymmKey' 'cdqnx6fs' 'QNXCNDFS' 'CNDFS'; do printf "%-16s -> matches: " "$s"; LC_ALL=C grep -a -c -- "$s" "$IMG" 2>/dev/null | head -1; done
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 873 (tool output, 2026-12-23T19:45:33.259Z)
+===== 1) Subaru-style artifacts anywhere in extracted trees? =====
+
+===== 2) does the dump use encrypted-cluster filesystems at all? (we read all partitions as plaintext QNX6) =====
+QNX6 plaintext bootblock tag '1 P6Pf|QNX v1.2b Boot Loader' was present on every partition -> not QNXCNDFS-encrypted
+
+===== 3) any *.dat encrypted cluster files / cdqnx6fs binary on disk =====
+
+===== 4) raw image: literal strings from the Subaru scheme =====
+symm.key         -> matches: 0
+/etc/keys        -> matches: 0
+calcNewSymmKey   -> matches: 0
+cdqnx6fs         -> matches: 0
+QNXCNDFS         -> matches: 0
+CNDFS            -> matches:
+Command did not complete within its 120s timeout and was moved to the background (ID: bty1277xe). Output is being written to: /private/tmp/claude-501/-Users-<REDACTED-OWNER>-Downloads/ffe0825e-5bcd-4461-8ec2-dc6748fdb35e/tasks/bty1277xe.output. You will be notified when it completes. It is running now: do not start a second copy while it runs. To check interim output, use Read on that file path.

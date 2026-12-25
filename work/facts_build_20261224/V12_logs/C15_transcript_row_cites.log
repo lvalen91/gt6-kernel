@@ -1,0 +1,48 @@
+## C15 cited project lines for transcript rows
+-- baudprobe.py:17 and listen-only
+1:# Listen-only bitrate probe on one CANable (no TX, no ACK).
+2:import sys, time, can, usb.core
+5:from gs_usb.constants import GS_CAN_MODE_LISTEN_ONLY, CAN_ERR_FLAG, CAN_EFF_FLAG
+15:    g.start(GS_CAN_MODE_LISTEN_ONLY)
+16:    ok=err=0; ids={}; f=GsUsbFrame(); t=time.time()
+17:    while time.time()-t<2.5:
+-- keepalive.py:1-5, 65-75
+# Keep-alive: send 0x122#4402000000000000 (UNVERIFIED ignition-run lead) every 100 ms
+# on one gs_usb adapter; log all RX frames (VIN data masked). Skip short USB reads,
+# reopen the bus after USB errors, write stats every 60 s.
+# Usage: keepalive.py <serial> <bitrate> <seconds> <log>
+import struct, sys, time
+                d = mask(m.arbitration_id, bytes(m.data), vinmask)
+                rx += 1; ids[m.arbitration_id] = ids.get(m.arbitration_id, 0) + 1
+                idh = f'{m.arbitration_id:08X}' if m.is_extended_id else f'{m.arbitration_id:03X}'
+                wlog(f"{time.time() - t0:10.4f} {'E' if m.is_error_frame else '-'} {idh}#{d.hex()}")
+            m = bus.recv(0.0)
+    except struct.error:
+        short += 1
+    except (usb.core.USBError, can.CanOperationError) as e:
+        wlog(f'# usb error {time.time() - t0:.1f} {e!r}; reopen')
+        try:
+            bus.shutdown()
+-- edl_loader README.tsv
+source	bkerler/Loaders qualcomm/model_generic/QCM6125/001750e100000000_d40eee56f3194665574109a39267724ae7944134cd53cb767e293d3c40497955bc8a4519ff992b031fadc6355015ac87.bin (last commit of this path: 3c7557160c0c03df5c74e5b07e747141fcb9abc9, gh api repos/bkerler/Loaders/commits?path=..., 2026-12-23); sha256 2a2123157b81d78701a54822305749d751d789e1cd83c15cea5bf891efab30e0 (SHA256SUMS)
+match	HWID 0x001750e100000000, PK_HASH d40eee56... (origin UNKNOWN, custom_abl_study.tsv), accepted by the unit 2026-12-23. The field log names the loader "../fhloader/qcm6125_fh.bin" and gives no hash (field_20261223_edl_restore/printgpt_lun0.txt:3, 16); that it is this file is UNVERIFIED
+tool	bkerler/edl commit 2ce7cf2d8e7767e0d7f1bba9b25905a5095f85c4 (pip install into a venv; needs libusb, DYLD_LIBRARY_PATH=/opt/homebrew/lib on macOS; create logs/ in the work folder)
+entry	bridge PCB pads BOOT and M1.8V, power-cycle; the unit shows 05c6:9008
+example	edl printgpt --memory=ufs --lun=0 --loader=<this file>
+-- HANDOFF phrases
+they neutralize the usb reset and kernel-driver detach that fail on macOS -> 1
+GitHub Release assets (each file under 2 GiB, xz, split super.img), not git or LFS -> 1
+thus the front USB ports do not work -> 1
+apt-get update fails on the amd64 package source (404) -> 1
+re/hardware_spec/video_ic_pins.tsv (Confidential datasheet data) -> 1
+MEDIA_SUBDRV_AUTOSELECT off, VIDEO_PR2000=m, VIDEO_LT8918=m -> 1
+-- make_image.sh phrase
+21:# Give a stub module in a temporary folder; it raises an error if it is called.
+-- D38 note pogo
+50:pogo-type pads
+-- hw_spec FE1.1s SSOP-28
+110:FE1.1s SSOP-28
+-- J1:128
+162	AuCar USB-A = 1-1.2 RTL8153, and vehicle USB = 1-1.3.4 KING behind the Unwired hub	USB topology of 2026-12-11	[RUNTIME]	source/captures/aucar_runtime/field_20261210_125956/usb_devices.tsv:2-3 (1-1 hub, 1-1.2 0bda:8153); dmesg.txt:1692-1699 (1-1.3 Unwired Hub); field_20261211_probe_11/dump/03_dmesg_full_after.txt:1343-1346 (1-1.3.4 0951:1666 Kingston)	grep -rn "usb 1-1.3" source/captures	CONFIRMED-RAW	KING is the Kingston stick. The raw data does not name the physical ports.
+-- F034
+F034	hardware	STATE	The USB hub IC (FE1.1s) is removed. A host connects to the SoC D+/D- at the board-to-board header. EDL, ABL fastboot and adb work from the host.	VERIFIED-USER + RUNTIME	DECISIONS.md D52; field_20261223_edl_restore/results.tsv	owner 2026-12-23	2026-12-24

@@ -1,0 +1,37 @@
+candidate fact	why skipped
+Power chain 12 V -> board regulators -> MCU -> SoC module power (which part switches the module power)	no evidence: no regulator part, trace or capture; only HVAC pin 4 B(+) (owner document reading, K55 OPEN) and SC138 VBAT (DOC) have evidence; kept as UNKNOWN links in F110
+What CAN-box output PC5 (ignition flag) drives	no evidence: firmware shows only the GPIO write (D_canbox_fw.tsv line 88); no board trace
+The radio stays powered past 30 min with the 0x122 keepalive	NOT VERIFIED: field_20261222_can_wake results.tsv and AGENTS.md section 6 say it is not verified; recorded as a limit in F112
+ABL fastboot entry method (hold PM6125 RESIN / volume down at power-on)	no evidence: DECISIONS.md D51 recovery gives it as a plan; results.tsv E17 says only that the owner entered the bootloader
+CV3688 function (digital-to-CVBS encoder), pin map and register map	no datasheet found; only the maker web page and INFERENCE (hw_spec.tsv row CV3688); kept as INFERENCE inside F067 and F070
+CAN-box CV3688 timing PAL 864x625 and the rewrite of 59 pairs every 5000 ms	old-project document only for these values; D_canbox_fw.tsv confirms only the 760-pair write to 0xEA and the (200, 5000) task (lines 113, 1144)
+TJA1040 identity of the two "A1040/C" SO8 parts on YD-603	INFERENCE from the marking only (NXP marking table not fetched); used only as INFERENCE in F089 and F105
+GT6A-MV01 to YD-802 header pitch 2.54 mm	WRONG per work/audit_20261223/A_hardware_spec.tsv line 69; pitch is UNKNOWN (F106)
+YD-802 tuner module is an FM tuner	owner statement only; A_hardware_spec.tsv line 111 UNSUPPORTED; F104 gives only the PCB marking
+Speaker outputs on main connector pins 45-52 go to the Alpine amplifier	old-project document only (A_hardware_spec.tsv line 3 check4_prior); no raw evidence in GT6-Kernel
+Amplifier enable path is Canbus.apk SendXPAmpToCan (command 0x84) -> CAN 0x30F	lead only: the 0x84 -> 0x30F link is not checked in the raw CAN-box firmware (hw_spec.tsv audio row, V1_verify_hw_can.tsv line 3)
+CAN-box sleeps after 8.2 s without CAN1 frames (old text)	WRONG per D_canbox_fw.tsv line 89; the corrected condition is in F093
+All CAN-box TX frames continue 5 s after ignition off (old text)	WRONG per D_canbox_fw.tsv line 76; the corrected form is in F092
+CAN1 0x318 and 0x22D are the steering wheel buttons	names are WEB only (D_canbox_fw.tsv line 47 OVERCLAIMED); F095 gives the firmware facts only
+The PNET pair of the stock radio connector and CAN IHS on the HVAC connector are one bus	UNVERIFIED: no continuity test and no capture of both pairs (hw_spec.tsv vehicle CAN row; K52)
+CAN2 (500 kbit/s) of the CAN box is wired to CAN C	INFERENCE only; listen-only probe at 500k on the IHS pair gave 0 frames and no CAN2 capture exists (D_canbox_fw.tsv line 35); F087 keeps it as INFERENCE
+CAN frame of the stock radio for touches on the CVPM screen	UNKNOWN: public JL DBC and the ID sheet have no touch signal (hw_spec.tsv CVPM touch row)
+0x243 on the vehicle bus during a GT6 touch	NOT RUN: no bus capture during a touch; F094 gives the firmware behaviour only
+CVPM part number 68329740AE	search snippet only (hw_spec.tsv CVPM row)
+CVPM location behind the left rear seat	forum snippet only; the owner report "at the rear seat" is in F143
+XS9922B present on the board	UNKNOWN: no chip ID read, not seen in the photos, photos do not cover all areas (K50, hw_spec.tsv XS9922B row)
+LT8918 input source and LT8918 I2C address	UNKNOWN: no capture (K28); stated as UNKNOWN in F064
+DDR type LPDDR4 or LPDDR4X; CPU speed bin	UNKNOWN: no capture reads them; listed as LIMIT F135
+GNSS works on the stock unit	no raw GNSS capture (hw_spec.tsv GNSS row); listed as LIMIT F079
+The unit is the SC138 NA variant for RF bands	conflict: hw_spec.tsv row SC138NA says the variant is not proved NA, other rows name the module SC138-NA by its label; FCC bands are DOC only
+Hall sensor bu52053nvx present	HAL list from a generic config only; no hardware read (hw_spec.tsv Sensors row)
+RL78 MCU firmware content and its command map	the RL78 firmware image is not in the project (hw_spec.tsv MCU row, find exit 0, no output)
+Exact WLAN and BT part numbers	UNKNOWN: no raw capture gives them (K43); family facts are in F076, F077, F029
+External BT module part (CQ8761 build path)	UNKNOWN: only a build path string; the part is not identified
+Purpose of the 4 wires soldered into the 4-hole footprint on GT6A-MV01 and the 4-hole header on YD-603	UNKNOWN: photo only, no function evidence
+Which pads the D38 3.3 V UART probe used	UNVERIFIED: no raw record (hw_spec.tsv console UART row)
+Exact solder point of the USB tap wires (board-to-board header or the removed hub pads 15/16)	sources differ: D52 and HANDOFF.md say board-to-board header; hw_spec.tsv row USB 2.0 hub says the hub pads for pins 15/16 are the direct path; F081 names no point
+The 360 camera kit and the MCU 360 commands 0x30 / 0x44 control an external 360 unit	INFERENCE from names only; the wire is UNKNOWN (hw_spec.tsv YD-802 row)
+Destination of the unused RCA AUX of the A/C Harness	UNKNOWN (hw_spec.tsv YD-802 row)
+Front USB port wiring to the removed hub	no trace or owner test; HANDOFF.md states it as a consequence of the hub removal; F082 keeps it as INFERENCE
+Owner name, account, e-mail, home location, Wi-Fi SSID/BSSID, phone addresses, VIN characters 12-17	owner PII (AGENTS.md section 4, D64): never written

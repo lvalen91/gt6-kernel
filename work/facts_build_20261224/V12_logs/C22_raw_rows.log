@@ -1,0 +1,53 @@
+## C22 raw rows printed during the check
+-- transcript_unit_outputs.log:61-66 and :16
+cat: /sys/class/gpio/gpio124/value: No such file or directory
+### 2026-12-23T10:53:02.081Z
+$ F=$HOME/Library/Android/sdk/platform-tools/fastboot; $F devices; $F getvar current-slot 2>&1 | head -1; $F oem dmesg 2>&1 | tail -40
+1519398f	 fastboot
+current-slot: a
+FAILED (remote: 'unknown command')
+fastboot: error: Command failed
+-- results.tsv E1 E2 E4 E10 E11 E16-E21 (first 400 chars)
+E1	Direct USB tap on SoC D+/D- (hub FE1.1s removed): unit enumerated 05c6:9008 QUSB_BULK_CID:0411 (the log has no speed field)	04_usbtap_watch.log in field_20261222_can_wake
+E2	Sahara: HWID 0x001750e100000000 (MSM_ID 0x001750e1 nicobar), OEM_ID 0x0000, PK_HASH d40eee56... (origin UNKNOWN: it equals no root-cert hash of the ABL, XBL or firehose chains, re/firmware/abl_boot/custom_abl_study.tsv; it is the hash key of the public "model_generic" QCM6125 loader), serial 0x1519398f	printgpt_lun0.txt:11-14
+E4	misc (LUN0 sector 8200) read before restore: BCB command = boot-recovery. This verifies the BCB part of the D51 cause. The writer of the BCB stays an INFERENCE.	misc_pre_restore.bin
+E10	Full EDL backup (LUN 0-5 without userdata, GPT main and backup per LUN, rawprogram0-5.xml) at source/firmware/edl_backup_20261223 (git-ignored): 102 files, 9.32 GiB (10.0 GB), 4 min 27 s (2026-12-23T10:11:26Z-10:15:53Z). MANIFEST.tsv has sha256 per file.	edl_backup_20261223/MANIFEST.tsv, edl_rl.log
+E11	Compare with partbackup_20261210/MANIFEST.tsv (81 partitions): 71 same; 10 changed: recovery_a (TWRP v4 now), recovery_b (TWRP v4, prefix ae2290a2...), vbmeta_system_a, metadata, persist, privdata1, uefivarstore, modemst1, modemst2, devinfo. None missing, none new.	MANIFEST compare
+E16	Stock Android after the patch [RUNTIME 2026-12-23]: boot completed on slot _a, 4.14.190-perf; ssusb/mode = peripheral; ro.boot.veritymode = disabled; verifiedbootstate orange; sys.usb.config = diag,serial_cdev,rmnet,dpl,qdss,adb; Mac enumerates 05c6:90db 'TRINKET-IOT-IDP _SN:1519398F'; adb over the direct USB tap: device 1519398f, authorized (enumeration and adb authorization output not saved)
+E17	ABL fastboot over the direct USB tap [RUNTIME 2026-12-23]: owner entered the bootloader; Mac sees 18d1:d00d; fastboot getvar: product trinket, current-slot a, unlocked yes, secure no, slot-successful a/b yes, slot-retry-count:a 6. Raw getvar output: transcript_unit_outputs.log block 2026-12-23T10:30:49Z.	transcript_unit_outputs.log block 2026-12-23T10:30:49Z
+E18	TWRP v4 gives no USB adb: its gt6_net.rc writes ssusb mode host, and init.rc sets sys.usb.configfs 0 with no sys.usb.controller. TWRP v5 (source/software/twrp/out/twrp_gt6_fromsrc_twrp11_v5_usbdev.img, sha256 7aa19d9e71899420eaa6adc3d581293dd3c1baa03b8529ebd6c7f8a1ff34acb0, 50454528 B): only gt6_net.rc changed (on init: sys.usb.configfs 1, sys.usb.controller 4e00000.dwc3; on boot: mode periphe
+E19	TWRP v5 written to recovery_a (sda7) from TWRP v5 adb with dd; read-back sha256 7aa19d9e... = image (transcript_unit_outputs.log block 2026-12-23T10:31:31Z). recovery_b (sda8) unchanged (TWRP v4, prefix ae2290a2...).	transcript_unit_outputs.log block 2026-12-23T10:31:31Z
+E20	Owner instruction: TWRP v5 written also to recovery_b (sda8) from TWRP v5 adb with dd. Read-back sha256 7aa19d9e... for recovery_a and recovery_b (transcript_unit_outputs.log block 2026-12-23T10:31:46Z; the EDL backup ended at 10:15:53Z, before this write, and holds TWRP v4). TWRP v4 stays in source/software/twrp/out and in edl_backup_20261223/lun0/recovery_b.bin. AGENTS.md and HANDOFF.md rule
+E21	Image 2 round 3 (gt6net_recovery_a.img sha256 f09d32f4...) by 'fastboot boot' (RAM) at 10:50:54Z: fastboot reported OKAY, but ABL stayed in fastboot (fastboot devices: 1519398f after 2 min; screen: stock boot logo, no kernel text) [RUNTIME + VERIFIED-USER]. Cause (owner statement 2026-12-23, consistent with the ABL code): the DT path differs between the two routes. A header v2 recovery boot us
+-- can_wake results.tsv C3-C7 (first 300 chars; C1 serial cut)
+C2	Listen-only probe (no TX, no ACK), 2.5 s per rate: 125000, 500000, 250000, 100000, 83333 bit/s: 0 frames, 0 error frames each. 33333: no bit timing	RUNTIME	baudprobe.py (aucar_bench/scripts copy with the macOS reset and detach calls disabled); output not saved (UNVERIFIED)
+C3	TX 0x122#4402000000000000 at 125000 bit/s, every 100 ms, 20 s: tx 190, txerr 10 (the log gives the time only for the first 3: 7.6, 8.7, 9.8 s), 2 adapter error frames (2AC at 0.0126 and 0.0166 s). Other nodes start at 17.29 s: 12B#03 each about 100 ms; 30F, 273, 2D3, 2D4, 342, 302, 317, 35C, 3A0,
+C4	INFERENCE: the adapter is on the 125 kbit/s bus (CAN IHS; earlier documents call it PNET), and 0x122#4402... (or the bus activity) wakes the other nodes about 17 s after the first frame. RAW: only 3 frames of 0x122 left the adapter before 0.21 s; then no frame until 17.28 s, and 162 queued 0x122 
+C5	Owner saw LED activity during the C3 transmission	VERIFIED-USER	owner report 2026-12-22
+C6	Keep-alive 0x122 at 125000 bit/s every 100 ms from 06:57:10Z; stopped by owner instruction (SIGINT, no end line). The last logged frame is at 70.215 s (06:58:20Z, equal to the file mtime); the stop time is not recorded. First 60 s: tx 601, txerr 0, rx 1222, 15 IDs (13 node IDs and the error-frame
+C7	Keep-alive 0x122 at 125000 bit/s every 100 ms from 09:41:45Z with the USB tap: 90555 received frames, 18 IDs (040, 100 and 204 once each), 34 error frames, last frame at 4351.2 s. No frame at 117.1-450.8 s, 464.9-613.2 s and 1205.8-1312.9 s. Last stat line (4326 s): tx 37293, txerr 559	RUNTIME	03
+-- gt6min_ra raw: 01_p3_slots.txt, 08_t0_boot_slot_a.txt:1-3
+## P3 2026-12-23T05:30:23Z
+_b
+bootctl get-current-slot:
+1
+exit=0
+bootctl is-slot-bootable 0:
+exit=70
+bootctl is-slot-bootable 1:
+exit=0
+bootctl is-slot-marked-successful 0:
+exit=70
+bootctl is-slot-marked-successful 1:
+exit=0
+bootctl get-active-boot-slot:
+Error getting bootctrl v1.2 module.
+exit=70
+## T0 reboot 2026-12-23T05:33:27Z
+adb up 2026-12-23T05:34:00Z
+_a
+-- F224: LFS table header in agent-a9815b941d6b2fc12.jsonl line 18
+| Plan                          | Bandwidth | Storage |
+| ----------------------------- | --------- | ------- |
+| GitHub Free                   | 10 GiB    | 10 GiB  |
+| GitHub Pro                    

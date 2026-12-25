@@ -1,0 +1,16 @@
+source: 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2872, session date 2026-12-23 (UTC)
+source: 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2873, session date 2026-12-23 (UTC)
+# note: RAM boot of TWRP v5; raw output for field_20261223_edl_restore/results.tsv E18 ("adb output not saved").
+# Exact text copied from the transcript line(s) above; only the needed lines. Home paths are written as ~.
+
+### 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2872 (tool call, 2026-12-23T10:31:02.983Z)
+$ cd /private/tmp/claude-501/s/225859260246/scratchpad/twrpusb && F=~/Library/Android/sdk/platform-tools/fastboot; AD=~/Library/Android/sdk/platform-tools/adb; $F boot twrp_gt6_v5_usbdev.img 2>&1 | tail -3; for i in $(seq 1 60); do s=$($AD devices | grep 1519398f); [ -n "$s" ] && { echo "after $((i*2))s: $s"; break; }; sleep 2; done; ioreg -p IOUSB -l -w0 | grep -E '"USB Product Name"|"idVendor"|"idProduct"' | grep -v -E 'Hub|canable|1574|1552|24687|7504|1507'
+
+### 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2873 (tool output, 2026-12-23T10:31:16.555Z)
+Sending 'boot.img' (49272 KB)                      OKAY [  1.240s]
+Booting                                            OKAY [  0.093s]
+Finished. Total time: 1.343s
+after 14s: 1519398f	recovery
+  |         "USB Product Name" = "GT6-NA"
+  |         "idVendor" = 6353
+  |         "idProduct" = 53249

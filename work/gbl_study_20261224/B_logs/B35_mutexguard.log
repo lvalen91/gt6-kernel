@@ -1,0 +1,40 @@
+17:use crate::{
+22:use alloc::{vec, vec::Vec};
+23:use arrayvec::ArrayString;
+24:use core::{
+30:use efi_types::defs::{
+38:use liberror::{Error, Result};
+39:use spin::{Mutex, MutexGuard};
+67:pub struct BufferGuard<'a, 'b>(MutexGuard<'a, Buffer<'b>>);
+97:    /// Note that the MutexGuard of the buffer would be consumed and permanently locked, so the
+100:        take(MutexGuard::leak(self.0)).leak()
+MODULE.bazel-970-
+MODULE.bazel-971-gbl_rust_crate_repository(
+MODULE.bazel:972:    name = "spin",
+MODULE.bazel-973-    features = [
+MODULE.bazel-974-        "mutex",
+MODULE.bazel-975-        "once",
+MODULE.bazel-976-        "spin_mutex",
+MODULE.bazel-977-    ],
+MODULE.bazel-978-    path = "external/rust/android-crates-io/crates/spin",
+MODULE.bazel-979-    rustc_flags = [
+MODULE.bazel-980-        "-A",
+commit 7e129c34863dc1feee8c34e98b5abfcfd4473e7f
+Author: Ram Muthiah <rammuthiah@google.com>
+Date:   Fri May 22 11:30:59 2026 -0700
+
+    Revert "Update MutexGuard uses"
+    
+    This reverts commit 33c45e05e368cf47c9197ba010c210b3eacd38e9.
+    
+    This change was introducing a dependency on the latest rust
+    spin crate which is not present in this manifest. Let's drop
+    the change to avoid this dependency..
+    
+    Bug: 515635247
+    Test: Treehugger
+    Change-Id: I239f54241c60553d763f56b5bfe139d6b53af5d7
+
+ gbl/libefi/src/protocol/gbl_efi_boot_memory.rs | 4 +---
+ gbl/libgbl/src/fastboot/mod.rs                 | 4 +---
+ 2 files changed, 2 insertions(+), 6 deletions(-)

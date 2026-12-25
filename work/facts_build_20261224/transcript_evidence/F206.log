@@ -1,0 +1,35 @@
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 787, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 788, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 797, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 805, session date 2026-12-23 (UTC)
+# note: the image path is a third-party VP4R eMMC image (QR39.5), not the owner radio. The entropy table of the QR40.1 payloads is in transcript_evidence/F228.log.
+# Exact text copied from the transcript line(s) above; only the needed lines. Home paths are written as ~.
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 787 (tool call, 2026-12-23T18:30:41.222Z)
+$ cd /private/tmp/claude-501/s/197456757024/scratchpad; IMG=~/Downloads/torrent-uconnect/uconnect-vp4r-emmc-usa-qr39.5-sanitized/VP4R-USA-QR39.5-emmc-sanitized.img; OUT=~/Downloads/uconnect-extract/P2_rootfs; echo "=== pull security ifs ==="; ./qnxenv/bin/python extract_files.py "$IMG" 53477376 "$OUT" /vp4r_security_compressed.ifs 2>&1 | tail -3
+cd qnx-ifs; EX=target/release/examples/extract; ID=~/Downloads/uconnect-extract/ifs; mkdir -p "$ID/security"; echo "=== unpack security ifs ==="; $EX "$OUT/vp4r_security_compressed.ifs" "$ID/security" >"$ID/security.list" 2>"$ID/security.err"; tail -1 "$ID/security.err"; echo "files: $(grep -c '^file' "$ID/security.list")"
+echo; echo "=== look for key/cert material in security ifs ==="; find "$ID/security" -iname '*key*' -o -iname '*cert*' -o -iname '*.bin' -o -iname '*.cer' -o -iname '*.pem' 2>/dev/null | grep -v symlink | head -40; echo "--- any EncryptedPrivateKey / certs dir ---"; find "$ID/security" -path '*certs*' 2>/dev/null | head; grep -rla 'EncryptedPrivateKey01' "$ID/security" 2>/dev/null | head
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 788 (tool output, 2026-12-23T18:30:53.339Z)
+=== pull security ifs ===
+file vp4r_security_compressed.ifs 35771540
+done ['/vp4r_security_compressed.ifs']
+=== unpack security ifs ===
+summary: 184 files, 1 dirs, 18 symlinks
+files: 184
+
+=== look for key/cert material in security ifs ===
+~/Downloads/uconnect-extract/ifs/security/pas/bin/ps_key_handler
+--- any EncryptedPrivateKey / certs dir ---
+~/Downloads/uconnect-extract/ifs/security/pas/bin/ss_update_manager
+~/Downloads/uconnect-extract/ifs/security/pas/bin/vs_vp4_diag
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 797 (tool call, 2026-12-23T18:31:17.860Z)
+$ cd ~/Downloads/uconnect-extract/ifs/security/pas/bin; echo "===== ps_key_handler: hardware secure store / key provisioning ====="; strings -a ps_key_handler | grep -iaE 'she|hsm|secure|/dev/|otp|efuse|trustzone|tee|key_store|keystore|provision|rh850|ar7|/etc/certs|EncryptedPrivateKey|slot|nvram|secstore' | sort -u | head -40
+echo; echo "===== where does /etc/certs live? (fstab/mount config in rootfs) ====="; cd ~/Downloads/uconnect-extract; grep -rae '/etc/certs' P2_rootfs/etc 2>/dev/null | head; grep -rlae 'certs' P2_rootfs/etc/system 2>/dev/null | head
+echo; echo "===== raw image: does EncryptedPrivateKey01.bin exist as data, and any PEM/DER private keys outside zeroed regions? ====="; IMG=~/Downloads/torrent-uconnect/uconnect-vp4r-emmc-usa-qr39.5-sanitized/VP4R-USA-QR39.5-emmc-sanitized.img; LC_ALL=C grep -aboc 'BEGIN RSA PRIVATE KEY\|BEGIN PRIVATE KEY\|BEGIN EC PRIVATE KEY' "$IMG" 2>/dev/null | head; echo "(count of PEM private-key headers in whole 31GB image ^)"
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 805 (tool output, 2026-12-23T18:31:39.821Z)
+===== raw image: does EncryptedPrivateKey01.bin exist as data, and any PEM/DER private keys outside zeroed regions? =====
+0
+(count of PEM private-key headers in whole 31GB image ^)

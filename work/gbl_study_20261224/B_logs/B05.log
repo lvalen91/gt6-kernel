@@ -1,0 +1,91 @@
+== header files
+diff_rc=0
+gbl/libefi_types/include/uefi
+== diffstat headers
+ gbl/libefi_types/include/uefi/boot_service.h       |  2 +-
+ gbl/libefi_types/include/uefi/efi.h                |  2 +
+ gbl/libefi_types/include/uefi/gbl_efi_common.h     | 28 ++++++++----
+ gbl/libefi_types/include/uefi/gbl_protocol_utils.h | 47 ++++++++++++++++++++
+ .../include/uefi/protocols/block_io2_protocol.h    |  4 ++
+ .../include/uefi/protocols/block_io_protocol.h     |  3 ++
+ .../include/uefi/protocols/device_path_protocol.h  | 10 +++++
+ .../include/uefi/protocols/dt_fixup_protocol.h     |  4 ++
+ .../include/uefi/protocols/erase_block_protocol.h  |  3 ++
+ .../include/uefi/protocols/gbl_efi_avb_protocol.h  | 22 +++++++++-
+ .../include/uefi/protocols/gbl_efi_avf_protocol.h  | 14 +++++-
+ .../uefi/protocols/gbl_efi_boot_control_protocol.h |  3 ++
+ .../uefi/protocols/gbl_efi_boot_memory_protocol.h  |  3 ++
+ .../uefi/protocols/gbl_efi_debug_protocol.h        |  5 ++-
+ .../uefi/protocols/gbl_efi_fastboot_protocol.h     |  3 ++
+ .../gbl_efi_fastboot_transport_protocol.h          |  3 ++
+ .../protocols/gbl_efi_os_configuration_protocol.h  | 14 +++++-
+ .../include/uefi/protocols/hash2_protocol.h        | 16 +++++++
+ .../include/uefi/protocols/load_file2_protocol.h   | 43 +++++++++++++++++++
+ .../include/uefi/protocols/loaded_image_protocol.h |  3 ++
+ .../uefi/protocols/memory_attribute_protocol.h     | 50 ++++++++++++++++++++++
+ .../protocols/random_number_generator_protocol.h   |  7 +++
+ .../uefi/protocols/riscv_efi_boot_protocol.h       |  3 ++
+ .../uefi/protocols/simple_network_protocol.h       | 10 ++++-
+ .../uefi/protocols/simple_text_input_protocol.h    |  4 ++
+ .../uefi/protocols/simple_text_output_protocol.h   |  4 ++
+ .../include/uefi/protocols/timestamp.h             |  4 ++
+ gbl/libefi_types/include/uefi/types.h              |  1 +
+ 28 files changed, 299 insertions(+), 16 deletions(-)
+== REVISION / GUID lines on each side
+-- gbl-android17
+gbl-android17:gbl/libefi_types/include/uefi/gbl_efi_common.h:32:#define GBL_EFI_VENDOR_GUID                                   \
+gbl-android17:gbl/libefi_types/include/uefi/gbl_protocol_utils.h:32:#define GBL_PROTOCOL_REVISION(major, minor) \
+gbl-android17:gbl/libefi_types/include/uefi/protocols/block_io_protocol.h:35:static const uint64_t EFI_BLOCK_IO_PROTOCOL_REVISION =
+gbl-android17:gbl/libefi_types/include/uefi/protocols/block_io_protocol.h:36:    GBL_PROTOCOL_REVISION(2, 31);
+gbl-android17:gbl/libefi_types/include/uefi/protocols/dt_fixup_protocol.h:35:static const uint64_t EFI_DT_FIXUP_PROTOCOL_REVISION = 0x00010000;
+gbl-android17:gbl/libefi_types/include/uefi/protocols/erase_block_protocol.h:32:static const uint64_t EFI_ERASE_BLOCK_PROTOCOL_REVISION =
+gbl-android17:gbl/libefi_types/include/uefi/protocols/erase_block_protocol.h:33:    GBL_PROTOCOL_REVISION(2, 60);
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h:34:static const uint64_t GBL_EFI_AVB_PROTOCOL_REVISION =
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h:35:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h:34:static const uint64_t GBL_EFI_AVF_PROTOCOL_REVISION =
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h:35:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h:33:static const uint64_t GBL_EFI_BOOT_CONTROL_PROTOCOL_REVISION =
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h:34:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h:32:static const uint64_t GBL_EFI_BOOT_MEMORY_PROTOCOL_REVISION =
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h:33:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h:32:static const uint64_t GBL_EFI_DEBUG_PROTOCOL_REVISION =
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h:33:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h:36:static const uint64_t GBL_EFI_FASTBOOT_PROTOCOL_REVISION =
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h:37:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h:37:static const uint64_t GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_REVISION =
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h:38:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h:72:static const uint64_t GBL_EFI_OS_CONFIGURATION_PROTOCOL_REVISION =
+gbl-android17:gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h:73:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-android17:gbl/libefi_types/include/uefi/protocols/loaded_image_protocol.h:35:static const uint32_t EFI_LOADED_IMAGE_PROTOCOL_REVISION = 0x1000;
+gbl-android17:gbl/libefi_types/include/uefi/protocols/riscv_efi_boot_protocol.h:34:static const uint64_t EFI_RISCV_BOOT_PROTOCOL_REVISION =
+gbl-android17:gbl/libefi_types/include/uefi/protocols/riscv_efi_boot_protocol.h:35:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-android17:gbl/libefi_types/include/uefi/protocols/simple_network_protocol.h:45:static const uint64_t EFI_SIMPLE_NETWORK_PROTOCOL_REVISION =
+gbl-android17:gbl/libefi_types/include/uefi/protocols/simple_network_protocol.h:46:    GBL_PROTOCOL_REVISION(1, 0);
+-- gbl-mainline
+gbl-mainline:gbl/libefi_types/include/uefi/gbl_protocol_utils.h:32:#define GBL_PROTOCOL_REVISION(major, minor) \
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/block_io_protocol.h:35:static const uint64_t EFI_BLOCK_IO_PROTOCOL_REVISION =
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/block_io_protocol.h:36:    GBL_PROTOCOL_REVISION(2, 31);
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/dt_fixup_protocol.h:36:static const uint64_t EFI_DT_FIXUP_PROTOCOL_REVISION = 0x00010000;
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/erase_block_protocol.h:32:static const uint64_t EFI_ERASE_BLOCK_PROTOCOL_REVISION =
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/erase_block_protocol.h:33:    GBL_PROTOCOL_REVISION(2, 60);
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h:35:static const uint64_t GBL_EFI_AVB_PROTOCOL_REVISION =
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h:36:    GBL_PROTOCOL_REVISION(1, 1);
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h:34:static const uint64_t GBL_EFI_AVF_PROTOCOL_REVISION =
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h:35:    GBL_PROTOCOL_REVISION(1, 1);
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h:33:static const uint64_t GBL_EFI_BOOT_CONTROL_PROTOCOL_REVISION =
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h:34:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h:32:static const uint64_t GBL_EFI_BOOT_MEMORY_PROTOCOL_REVISION =
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h:33:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h:32:static const uint64_t GBL_EFI_DEBUG_PROTOCOL_REVISION =
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h:33:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h:36:static const uint64_t GBL_EFI_FASTBOOT_PROTOCOL_REVISION =
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h:37:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h:37:static const uint64_t GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_REVISION =
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h:38:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h:72:static const uint64_t GBL_EFI_OS_CONFIGURATION_PROTOCOL_REVISION =
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h:73:    GBL_PROTOCOL_REVISION(1, 1);
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/loaded_image_protocol.h:35:static const uint32_t EFI_LOADED_IMAGE_PROTOCOL_REVISION = 0x1000;
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/riscv_efi_boot_protocol.h:34:static const uint64_t EFI_RISCV_BOOT_PROTOCOL_REVISION =
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/riscv_efi_boot_protocol.h:35:    GBL_PROTOCOL_REVISION(1, 0);
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/simple_network_protocol.h:44:static const uint64_t EFI_SIMPLE_NETWORK_PROTOCOL_REVISION =
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/simple_network_protocol.h:45:    GBL_PROTOCOL_REVISION(1, 0);

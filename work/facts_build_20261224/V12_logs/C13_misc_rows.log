@@ -1,0 +1,19 @@
+## C13 VBAT
+111:4,5,6 VBAT 3.5-4.2 V
+## F137 buildsheet
+2:HEADER	VIN: 1C6JJTEG3LLXXXXXX	owner build sheet PDF (Equipment Listing, generated 2023-08-09)
+3:HEADER	Vehicle Description: 2020 JEEP GLADIATOR MOJAVE 4X4	owner build sheet PDF (Equipment Listing, generated 2023-08-09)
+161:STANDARD	JL/5403 VEHICLE FAMILY	owner build sheet PDF
+## full-VIN scan of FACTS.tsv and facts_build (17-char VIN pattern)
+FACTS.tsv:138:1C6JJTEG3LLXXXXXX
+exit 
+## F119 remote_adb
+4:remote_adb	init service	/system/bin/remote_adb.sh (sha256=64951397f27ad9e4a9bdda7a4f2fce62fbb336c1771b3ecc06bb9fb607c13ee4)	user root, seclabel u:r:su:s0, disabled, oneshot	ctl.start	Starts frpc TCP tunnel of local port 5555 (adb) to a remote host; sets sys.remote_adb.port. EventCenter reads sys.remote_adb.port and sets service.adb.tcp.port.	/system/etc/init/hw/init.rc sha256=18f492fbac38241cead48c69db201faecb0de92646c5cf369f3063c894226cb8 lines 1135-1141; script text
+## F174
+100:Both AVB keys are public test keys.
+154:AVB signing ability | YES: public test keys
+## F171
+83:All 11 images in that payload are byte-identical to the backup
+## F176
+6:172-175, 254, 255, 269, 270	LGA	USB_SS_TX0/RX0, USB_SS_TX1/RX1	USB 3 SS PHY	not used	-	DOC + RAW + INFERENCE (owner observation)	manual txt lines 2066-2103 (Table 3-7; SS pins at 2072-2093); stock DT maximum-speed "high-speed" (hw_spec.tsv USB "mode" row)	Owner 2026-12-23: the SS lanes appear not to be wired (no continuity check)
+re/hardware_spec/sc138_pin_usage.tsv	USB_SS_TX0/RX0, USB_SS_TX1/RX1	The USB 3 SS pins are LGA pads 172-175, 254, 255, 269, 270, and stock does not use them.	DOC + RAW + VERIFIED-USER	SC138 manual txt (cache/gt6/sc138_docs/ZMOSC138NA_5607053_Users_Manual.txt):2066-2093 (Table 3-7: RX1 269/254, TX1 270/255, RX0 173/175, TX0 172/174). Agrees.	sed -n 8609p base_dtb0.dts: maximum-speed = "high-speed" in the dwc3 node. Stock software does not use SS.	Figure 2.3.1: pads 172-175, 254, 255, 269, 270 are 

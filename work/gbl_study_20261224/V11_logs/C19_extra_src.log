@@ -1,0 +1,81 @@
+######## E4 dt_table versions
+== gbl-android17
+gbl-android17:gbl/libdttable/test/a.dts:1:/dts-v1/;
+gbl-android17:gbl/libdttable/test/b.dts:1:/dts-v1/;
+gbl-android17:gbl/libdttable/test/c.dts:1:/dts-v1/;
+gbl-android17:gbl/libdttable/test/d.dts:1:/dts-v1/;
+== gbl-mainline
+gbl-mainline:gbl/libdttable/src/lib.rs:22:    dt_table_entry, dt_table_entry_v1, dt_table_entry_v2, dt_table_header, DT_TABLE_MAGIC,
+gbl-mainline:gbl/libdttable/src/lib.rs:61:/// largest supported entry layout, `dt_table_entry_v2` (`custom[11]`).
+gbl-mainline:gbl/libdttable/src/lib.rs:68:/// OEM-defined fields (4 for v0, 3 for v1, up to 11 for v2).
+gbl-mainline:gbl/libdttable/src/lib.rs:130:    V0,
+gbl-mainline:gbl/libdttable/src/lib.rs:131:    V1,
+gbl-mainline:gbl/libdttable/src/lib.rs:132:    V2,
+gbl-mainline:gbl/libdttable/src/lib.rs:139:            0 => Ok(Self::V0),
+gbl-mainline:gbl/libdttable/src/lib.rs:140:            1 => Ok(Self::V1),
+gbl-mainline:gbl/libdttable/src/lib.rs:141:            2 => Ok(Self::V2),
+gbl-mainline:gbl/libdttable/src/lib.rs:150:            Self::V0 => size_of::<dt_table_entry>(),
+gbl-mainline:gbl/libdttable/src/lib.rs:151:            Self::V1 => size_of::<dt_table_entry_v1>(),
+gbl-mainline:gbl/libdttable/src/lib.rs:152:            Self::V2 => size_of::<dt_table_entry_v2>(),
+gbl-mainline:gbl/libdttable/src/lib.rs:159:    V0(Ref<&'a [u8], [dt_table_entry]>),
+gbl-mainline:gbl/libdttable/src/lib.rs:160:    V1(Ref<&'a [u8], [dt_table_entry_v1]>),
+gbl-mainline:gbl/libdttable/src/lib.rs:161:    V2(Ref<&'a [u8], [dt_table_entry_v2]>),
+4e5510ee34: Support dt_table v1 and v2 on_a17=
+is-ancestor-a17 rc=1
+######## E5 AVB default unlocked (a17 gbl_avb/ops.rs 190-235)
+file=gbl/libgbl/src/gbl_avb/ops.rs
+        let result = self.gbl_ops.avb_read_device_status();
+
+        // On dev boards default to unlocked and no dm_verity_error, which allows boot to succeed.
+        #[cfg(feature = "gbl_dev")]
+        let result = self.with_dev_fallback(
+            result,
+            Ok(AvbDeviceStatus {
+                is_unlocked: true,
+                is_unlocked_critical: true,
+                is_dm_verity_error: false,
+                is_unlockable: true,
+    ) -> IoResult<R> {
+        match result {
+            Err(IoError::NotImplemented) => {
+                gbl_println!(
+                    self.gbl_ops,
+                    "AVB {} unimplemented, defaulting to {:?}",
+                    log_name,
+                    fallback
+                );
+                fallback
+            }
+mainline_file=gbl/libgbl/src/gbl_avb/ops.rs
+gbl-mainline:gbl/libgbl/src/gbl_avb/ops.rs:224:        // On dev boards default to unlocked and no dm_verity_error, which allows boot to succeed.
+gbl-mainline:gbl/libgbl/src/gbl_avb/ops.rs:229:                is_unlocked: true,
+gbl-mainline:gbl/libgbl/src/gbl_avb/ops.rs:230:                is_unlocked_critical: true,
+gbl-mainline:gbl/libgbl/src/gbl_avb/ops.rs:232:                is_unlockable: true,
+gbl-mainline:gbl/libgbl/src/gbl_avb/ops.rs:542:        // unlocked boards.
+gbl-mainline:gbl/libgbl/src/gbl_avb/ops.rs:572:    fn read_is_device_unlocked(&mut self) -> IoResult<bool> {
+gbl-mainline:gbl/libgbl/src/gbl_avb/ops.rs:573:        self.avb_read_device_status().map(|s| s.is_unlocked)
+gbl-mainline:gbl/libgbl/src/gbl_avb/ops.rs:598:        // this as a verification error and still allow booting when unlocked.
+gbl-mainline:gbl/libgbl/src/gbl_avb/ops.rs:610:        // this as a verification error and still allow booting when unlocked.
+gbl-mainline:gbl/libgbl/src/gbl_avb/ops.rs:622:        // this as a verification error and still allow booting when unlocked.
+gbl-mainline:gbl/libgbl/src/gbl_avb/ops.rs:798:        fn read_is_device_unlocked(&mut self) -> IoResult<bool> {
+gbl-mainline:gbl/libgbl/src/gbl_avb/ops.rs:1500:    fn read_is_device_unlocked_value_obtained() {
+######## E6 enable_async_task default
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:424:            enable_async_task: false,
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:1609:                self.enable_async_task = false;
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:695:            enable_async_task: false,
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:2355:                self.state.enable_async_task = false;
+######## E7 toolchain pins
+== gbl-android17
+gbl-android17:gbl/integration/aosp_uefi-gbl-mainline/workspace.bzl:23:_CLANG_VERSION = "r584948c"
+gbl-android17:gbl/integration/aosp_uefi-gbl-mainline/workspace.bzl:43:        path = "prebuilts/rust-toolchain/linux-x86/{}".format(GBL_RUST_VERSION),
+gbl-android17:gbl/toolchain/gbl_workspace_util.bzl:54:    x86_musl_config_inc = Label("@llvm_linux_x86_64_prebuilts//:include/x86_64-unknown-linux-musl/c++/v1")
+gbl-android17:gbl/toolchain/gbl_workspace_util.bzl:145:GBL_RUST_VERSION = "1.91.1.p3"
+== gbl-mainline
+gbl-mainline:gbl/integration/aosp_uefi-gbl-mainline/workspace.bzl:43:        path = "prebuilts/rust-toolchain/linux-musl-x86/{}".format(GBL_RUST_VERSION),
+gbl-mainline:gbl/toolchain/BUILD:723:    exec_triple = "x86_64-unknown-linux-musl",
+gbl-mainline:gbl/toolchain/BUILD:730:        # The x86_64-unknown-linux-musl target defaults to static CRT (+crt-static). For proc-macros
+gbl-mainline:gbl/toolchain/BUILD:747:    rust_std = "@rust_prebuilts//:stdlib_x86_64-unknown-linux-musl",
+gbl-mainline:gbl/toolchain/BUILD:751:    target_triple = "x86_64-unknown-linux-musl",
+gbl-mainline:gbl/toolchain/BUILD:861:    exec_triple = "x86_64-unknown-linux-musl",
+gbl-mainline:gbl/toolchain/BUILD:911:    exec_triple = "x86_64-unknown-linux-musl",
+gbl-mainline:gbl/toolchain/BUILD:1016:    exec_triple = "x86_64-unknown-linux-musl",

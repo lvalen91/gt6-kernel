@@ -1,0 +1,53 @@
+id	host	command	exit code	saved output
+B01	msi + macpro	msi: ls/for-each-ref/count-objects on the libbootloader.git mirror (refs gbl*, main), ps count of running git; macpro: git ls-remote https://android.googlesource.com/platform/bootable/libbootloader | grep refs/heads/(gbl|main|android17|uefi)	0 (mirror has the refs; 1 git process still ran on msi, so the mirror was not used)	B_logs/B01.log
+B02	macpro	git init --bare ~/gbl_diff/lb.git; git fetch https://android.googlesource.com/platform/bootable/libbootloader +refs/heads/gbl-*:refs/heads/gbl-* +refs/tags/*:refs/tags/*; git for-each-ref | grep gbl	0 (first try with a bad tag refspec: 128)	B_logs/B02.log
+B03	macpro	git log -1 tips; git merge-base gbl-android17 gbl-mainline; git rev-list --count both ways (all and -- gbl); tag ancestry (android17-gbl-*); git diff --stat/--shortstat -- gbl	0	B_logs/B03.log
+B04	macpro	git log --no-merges --format=@@C...%(trailers:key=Change-Id) --name-only for A..M and M..A; git log --merges counts; git log --cherry-mark --left-right A...M; Change-Id lists	0	B_logs/B04.log, B_logs/main_only.raw, B_logs/a17_only.raw, B_logs/cherry_mark.log, B_logs/main_cid.tsv, B_logs/a17_cid.tsv
+B04p	local	python3 -I scratchpad/b/parse.py B_logs (backport match by patch-id '=' and Change-Id)	0	B_logs/parsed.json
+B05	macpro	git ls-tree + git diff --stat gbl-android17 gbl-mainline -- gbl/libefi_types/include; git grep REVISION/GUID in the protocol headers on both tips	0	B_logs/B05.log
+B06	macpro	git diff gbl-android17 gbl-mainline -- 9 GBL protocol headers (avb, os_configuration, boot_control, fastboot, fastboot_transport, dt_fixup, gbl_efi_common, boot_memory, debug)	0	B_logs/B06.log
+B07	macpro	git show <tip>:gbl/docs/efi_integration.md | grep revision/backward/ABI; git grep revision checks in gbl/libefi/src on both tips	0	B_logs/B07.log
+B08	macpro	git show <tip>:gbl/libefi/src/protocol.rs (Protocol::new revision check); mainline gbl_efi_os_configuration.rs 120-150; mainline efi_integration.md 296-330	0	B_logs/B08.log
+B09	macpro	git log -1 --format=%B for 23 candidate mainline commits (part 1)	0	B_logs/B09.log
+B10	macpro	git log -1 --format=%B for 45 candidate mainline commits (part 2, first 14 lines each)	0	B_logs/B10.log
+B11	macpro	git grep on gbl-android17: AVB default when GblAvbProtocol is absent; runtime services; snapshot/merge; libdttable version; liblp users; enable_async_task; git show 873844e14d	0 (each grep printed hits; the VAB grep in libgbl/libmisc/libfastboot gave no hit except slots/android.rs)	B_logs/B11.log
+B12	macpro + local	git grep enable_async_task on mainline; libdttable header parse on a17; git show 4e5510ee34; local: shasum + xxd -l 32 source/firmware/partbackup_20261210/dtbo_a.img	0	B_logs/B12.log
+B13	local + macpro	awk on source/firmware/edl_backup_20261223/MANIFEST.tsv: names ending _<letter> other than _a/_b (0) and misc row; git log 79368ea74a; git show 9cd5b98077; git grep BlockIo2, libelf, DT fixup order on a17	0	B_logs/B13.log
+B14	macpro	git show <tip>:gbl/libboot/src/aarch64.rs | grep flush/jump; git grep jump_linux_el2_or_lower callers	0	B_logs/B14.log
+B15	local	WebFetch https://source.android.com/docs/core/ota/virtual_ab/implement (Fastboot tooling changes, Boot control HAL)	0	B_logs/B15_web_vab.log
+B16	macpro	git grep -c snapshot-update|MergeStatus|virtual_ab|VirtualAb in libgbl/libmisc/libfastboot on both tips; mainline set_active merge check; mainline gbl_fastboot.md Virtual A/B section	a17: 1 (no hit) / mainline: 0	B_logs/B16.log
+B17	macpro	git log -i --grep=snapshot|virtual a/b|merge status A..M; git worktree add ~/gbl_diff/wt_vab gbl-android17; git cherry-pick -n fd9e756311 40b60ba7b3 836f66513a 0322563d3c	cherry-pick fd9e756311: CONFLICT (3 hunks in gbl/libmisc/src/lib.rs)	B_logs/B17.log
+B18	macpro	conflict marker count; cherry-pick --abort; git log of topic merge b367dcbe (gbl-fastbootd-deprecation)	0	B_logs/B18.log
+B19	macpro	worktree reset; git cherry-pick -n c4958a0ab8 fd9e756311 40b60ba7b3 836f66513a 0322563d3c; reset --hard (no commit)	c4958a0ab8 0, fd9e756311 0, 40b60ba7b3 1 (CONFLICT, 3 hunks in gbl/libgbl/src/fastboot/mod.rs)	B_logs/B19.log
+B20	macpro	git ls-remote https://android.googlesource.com/kernel/manifest | grep gbl|uefi; df -h; study manifest default.xml	0 (only uefi-gbl-mainline and uefi-gbl-x86-exp; no android17 manifest)	B_logs/B20.log
+B21	macpro	git show <tip>:gbl/toolchain/gbl_workspace_util.bzl and constants.scl; ls prebuilts/clang, rust-toolchain in ~/gbl_study/src; du	0	B_logs/B21.log
+B22	macpro	GBL_RUST_VERSION and _CLANG_VERSION on both tips (integration/aosp_uefi-gbl-mainline/workspace.bzl)	0 (a17: clang r584948c, Rust 1.91.1.p3 linux-x86; mainline: clang r596125, Rust 1.98.1.p1 linux-musl-x86)	B_logs/B22.log
+B23	macpro	ls prebuilts/rust-toolchain/*/ and clang-r584948c in ~/gbl_study/src; study manifest revision	0 (clang-r584948c absent; only 1.98.1.p1 and 1.99.1 Rust)	B_logs/B23.log
+B24	macpro	timeout 240 find ~ -maxdepth 7 -type d -name clang-r584948c -o -name 1.91.1.p3	1 (no match; FAILED as a search for a local copy)	B_logs/B24.log
+B25	macpro	ls ~/gt6-gki-study, ~/aosp/aaos-26q4 prebuilts/clang and prebuilts/rust	0 (aaos-26q4 has clang-r584948 and r584948b, not r584948c; no Rust linux-x86)	B_logs/B25.log
+B26	macpro	git clone --filter=blob:none --no-checkout platform/prebuilts/clang/host/linux-x86 and platform/prebuilts/rust-toolchain/linux-x86; git log --all -- clang-r584948c*, 1.91.1.p3*; sparse checkout clang-r584948c at 859711f9 and 1.91.1.p3 at a04f70c	0	B_logs/B26.log
+B27	macpro	rsync -a ~/gbl_study/src/ ~/gbl_diff/src_a17/ (without out, bazel-*, clang-r*, libbootloader, .repo); git worktree add src_a17/bootable/libbootloader gbl-android17; mv the two toolchains into src_a17/prebuilts	0	B_logs/B27.log
+B28	macpro	cd ~/gbl_diff/src_a17/bootable/libbootloader/gbl; BUILD_NUMBER=gt6b1.20261224 ./bazel.sh --output_user_root=~/gbl_diff/bazel_root run //bootable/libbootloader:gbl_efi_dist (Bazel 9.2.0, main-kernel externals)	1 (FAILED: @@protobuf+//bazel/common:proto_info.bzl not a package)	B_logs/B28_build_a17_tail.log
+B28b	macpro	same build after git cherry-pick -n a1d47612f4 (Bazel 9.2 fix, working tree only)	1 (FAILED: gbl_toolchain.bzl:134 provides NoneType; Bazel 9 has no native CcToolchainConfigInfo)	B_logs/B28b_build_a17_retry.log
+B29	macpro	git show a1d47612f4; gbl/bazel.sh and bazel.py of gbl-android17 (Bazel path prebuilts/kernel-build-tools/bazel/linux-x86_64/bazel)	0	B_logs/B29.log, B_logs/B29b_bazel_version.log
+B29c	macpro	git clone --filter=blob:none --no-checkout https://android.googlesource.com/kernel/prebuilts/build-tools; git log -- bazel/linux-x86_64; git ls-tree at 2026-07-11 and 2026-12-18 (first try with the wrong project name platform/prebuilts/kernel-build-tools: 128 not found)	0	B_logs/B29c_kbt_history.log
+B29d	macpro	sparse checkout bazel/linux-x86_64 at 922ca6cbdf1d (Bazel 8.7.0); move the 9.2.0 directory aside; reset the a17 worktree (no local changes)	0	B_logs/B29d_bazel870.log
+B28c	macpro	build with Bazel 8.7.0 (output root bazel_root870)	1 (FAILED: licence check, @@rules_rust+//ffi/rs:empty_allocator_libraries)	B_logs/B28c_build_a17_bazel870.log
+B28d	macpro	build after git cherry-pick -n ced5d650a1 (licence-check fix, working tree only)	1 (FAILED: boringssl bindings, cpace_role_t_cpace_role_initiator not found)	B_logs/B28d_build_a17_lic.log
+B32	macpro	git clone --filter=blob:none -b uefi-gbl-mainline https://android.googlesource.com/kernel/superproject; git rev-list -1 --before=2026-07-11; git ls-tree -r (gitlinks)	0 (af127ecdb534, 34 pins)	B_logs/B32_superproject_pins.log
+B33	macpro	for external/* and tools/mkbootimg: git init; git fetch --depth=1 https://android.googlesource.com/<name> <pin>; checkout (old copies moved to ~/gbl_diff/external_main_moved)	0 (ok=25 bad=0)	B_logs/B33_pin_externals.log
+B28e	macpro	build on clean gbl-android17 with pinned externals	1 (FAILED: spin MutexGuard takes 2 generic arguments, libefi/src/protocol/gbl_efi_boot_memory.rs:67)	B_logs/B28e_build_a17_pinned.log
+B34	macpro	android-crates-io at the superproject pin of 2026-05-29 (09723004)	0	B_logs/B34_crates_pin.log
+B28f	macpro	build with crates 09723004	1 (FAILED: same spin error)	B_logs/B28f_build_a17_crates0529.log
+B35	macpro	grep MutexGuard / spin crate config; git show --stat 7e129c3486 (revert: newer spin not present in the a17 manifest)	0	B_logs/B35_mutexguard.log
+B36	macpro	git ls-remote android-crates-io; fetch refs/heads/android17-release (1f5e95cd, spin 0.10.0)	0	B_logs/B36_crates_a17rel.log
+B28g	macpro	build with android17-release crates	1 (FAILED: stale Bazel repository cache, arrayvec .github)	B_logs/B28g_build_a17_crates_a17rel.log
+B28h	macpro	bazel shutdown; rm -rf out; build in a new output root	1 (FAILED: smoltcp has no MODULE_LICENSE_* in android17-release crates)	B_logs/B28h_build_a17_fresh.log
+B37	local + macpro	WebFetch gitiles +log for crates/spin and crates/smoltcp (403, FAILED); git clone --filter=blob:none --single-branch -b main-kernel android-crates-io; git log -- crates/spin/Cargo.toml, crates/smoltcp; rev-list --first-parent with merge-base --is-ancestor tests	0 (candidate d7d89f45: smoltcp 0.13.1 present, spin 0.12.0 absent)	B_logs/B37_crates_history.log
+B28i	macpro	build with crates 938edffb (parent of the spin 0.11 commit)	1 (FAILED: smoltcp not in that commit)	B_logs/B28i_build_a17_crates0515.log
+B28j	macpro	build with crates d7d89f45 (spin 0.11.0, smoltcp 0.13.1), clean gbl-android17 45b258bc, BUILD_NUMBER=gt6b1.20261224	0 (PASS, 112.8 s, 3919 actions)	B_logs/B28j_build_a17_crates0521.log
+B38	macpro	git rev-parse HEAD of each pinned project in ~/gbl_diff/src_a17	0	B_logs/B38_a17_build_pins.tsv
+B30	local	scp the 2 aarch64 EFIs to the scratchpad; shasum; python3 -I work/d66_check/scan_fuse_paths.py gbl_aarch64_dev.efi gbl_aarch64_prod.efi	0 (0 findings)	B_logs/B30_d66_a17_efi.log
+B30p	local	python3 -I scratchpad/b/pii.py on a17 and mainline aarch64 EFIs (account name from $USER, /home/, /users/, eng., /proc/self/cwd, output_user_root; ASCII and UTF-16LE); masked context of the hit	0 (1 false-positive hit per a17 EFI at a string boundary)	B_logs/B30_pii_scan.log
+B31	local	python3 -I work/d66_check/scan_fuse_paths.py L_out/gbl_aarch64_dev.efi L_out/gbl_aarch64_prod.efi (mainline 286cbbbd)	0 (0 findings)	B_logs/B31_d66_mainline_efi.log
+B1	local	python3 -I scratchpad/b/classify.py B_logs B1_branch_diff.tsv (rules on subject and files plus 46 mainline and 3 gbl-android17 manual overrides from B09-B19)	0 (422 rows)	B1_branch_diff.tsv

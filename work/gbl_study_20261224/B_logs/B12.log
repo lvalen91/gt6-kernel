@@ -1,0 +1,143 @@
+== main async default
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:695:            enable_async_task: false,
+== a17 libdttable header parse
+3:// Licensed under the Apache License, Version 2.0 (the "License");
+21:use libdttable_bindgen::{dt_table_entry, dt_table_header, DT_TABLE_MAGIC};
+32:    /// Get magic handling the bytes order
+33:    fn magic(self) -> u32 {
+34:        u32::from_be(self.0.magic)
+42:    /// Get dt_entry_size handling the bytes order
+43:    fn dt_entry_size(self) -> u32 {
+44:        u32::from_be(self.0.dt_entry_size)
+139:        if header.magic() != DT_TABLE_MAGIC {
+140:            return Err(Error::BadMagic);
+144:        let entry_size: SafeNum = header.dt_entry_size().into();
+148:        let entries_end = (entries_offset + entry_size * entries_count).try_into()?;
+247:            DtTableImage::from_bytes(&dttable[..]).is_err(),
+== 4e5510ee34 diff libdttable
+commit 4e5510ee34815d7b83134f885ca33aff1ffced7d
+Author: Dmitrii Merkurev <dimorinny@google.com>
+Date:   Mon Jun 8 22:38:29 2026 +0000
+
+    Support dt_table v1 and v2
+    
+    Bug: 521517425
+    Test: unittests
+    Change-Id: Ifa1cf24c2531a39bbd8a2c0f90840a73b9a6ee30
+    Signed-off-by: Dmitrii Merkurev <dimorinny@google.com>
+
+diff --git a/gbl/libdttable/src/lib.rs b/gbl/libdttable/src/lib.rs
+index bc3843ec..031409b2 100644
+--- a/gbl/libdttable/src/lib.rs
++++ b/gbl/libdttable/src/lib.rs
+@@ -18,7 +18,9 @@
+ #![cfg_attr(not(test), no_std)]
+ 
+ use core::mem::size_of;
+-use libdttable_bindgen::{dt_table_entry, dt_table_header, DT_TABLE_MAGIC};
++use libdttable_bindgen::{
++    dt_table_entry, dt_table_entry_v1, dt_table_entry_v2, dt_table_header, DT_TABLE_MAGIC,
++};
+ use liberror::{Error, Result};
+ use safemath::SafeNum;
+ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Ref};
+@@ -30,67 +32,170 @@ struct DtTableHeader(dt_table_header);
+ 
+ impl DtTableHeader {
+     /// Get magic handling the bytes order
+-    fn magic(self) -> u32 {
++    fn magic(&self) -> u32 {
+         u32::from_be(self.0.magic)
+     }
+ 
++    /// Get the entry layout version handling the bytes order
++    fn version(&self) -> u32 {
++        u32::from_be(self.0.version)
++    }
++
+     /// Get dt_entry_count handling the bytes order
+-    fn dt_entry_count(self) -> u32 {
++    fn dt_entry_count(&self) -> u32 {
+         u32::from_be(self.0.dt_entry_count)
+     }
+ 
+     /// Get dt_entry_size handling the bytes order
+-    fn dt_entry_size(self) -> u32 {
++    fn dt_entry_size(&self) -> u32 {
+         u32::from_be(self.0.dt_entry_size)
+     }
+ 
+     /// Get dt_entries_offset handling the bytes order
+-    fn dt_entries_offset(self) -> u32 {
++    fn dt_entries_offset(&self) -> u32 {
+         u32::from_be(self.0.dt_entries_offset)
+     }
+ }
+ 
+-/// Rust wrapper for the dt table entry
+-#[repr(transparent)]
+-#[derive(Copy, Clone, Debug, PartialEq, Immutable, FromBytes, IntoBytes, KnownLayout)]
+-struct DtTableHeaderEntry(dt_table_entry);
++/// Maximum number of `custom` metadata words an entry can carry. Defined by the
++/// largest supported entry layout, `dt_table_entry_v2` (`custom[11]`).
++pub const MAX_CUSTOM_LEN: usize = 11;
+ 
+-impl DtTableHeaderEntry {
+-    /// Get id handling the bytes order
+-    fn id(self) -> u32 {
+-        u32::from_be(self.0.id)
++/// Metadata provided by entry header.
++///
++/// This is a version-independent view of an entry: `id` and `rev` are present
++/// in every layout, while `custom` exposes the version-dependent number of
++/// OEM-defined fields (4 for v0, 3 for v1, up to 11 for v2).
++#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
++pub struct DtTableMetadata {
++    /// id field from corresponding entry header
++    pub id: u32,
++    /// rev field from corresponding entry header
++    pub rev: u32,
++    /// custom fields, zero-padded, only the first `custom_len` are meaningful
++    custom: [u32; MAX_CUSTOM_LEN],
++    /// number of meaningful entries in `custom`
++    custom_len: usize,
++}
++
++impl DtTableMetadata {
++    /// Builds metadata from host-order `id`/`rev` and host-order custom fields.
++    fn new(id: u32, rev: u32, custom: &[u32]) -> Self {
++        let mut buf = [0u32; MAX_CUSTOM_LEN];
++        buf[..custom.len()].copy_from_slice(custom);
++        Self { id, rev, custom: buf, custom_len: custom.len() }
+     }
+ 
+-    /// Get rev handling the bytes order
+-    fn rev(self) -> u32 {
+-        u32::from_be(self.0.rev)
++    /// OEM-defined custom selection fields.
++    pub fn custom(&self) -> &[u32] {
++        &self.custom[..self.custom_len]
+     }
++}
+ 
+-    /// Get custom data handling the bytes order
+-    fn custom(self) -> [u32; 4] {
+-        self.0.custom.map(u32::from_be)
++/// A version-independent, decoded view of one entry: where its dtb payload
++/// lives, plus its selection metadata.
++struct DtTableEntryView {
++    /// Big-endian-decoded offset of the dtb payload from the head of the image.
++    dtb_offset: u32,
++    /// Big-endian-decoded size of the dtb payload.
++    dtb_size: u32,
++    /// Version-independent selection metadata.
++    metadata: DtTableMetadata,
++}
++
++impl DtTableEntryView {
+== GT6 dtbo header (stock partbackup)
+dtbo_a.img
+dtbo_b.img
+77af2838165eb841bc3005da6e37c1c3b30701b81c7c8bd31e71e4e16eae3857  /Volumes/stuff/projects/GT6-Kernel/source/firmware/partbackup_20261210/dtbo_a.img
+00000000: d7b7 ab1e 0007 5186 0000 0020 0000 0020  ......Q.... ... 
+00000010: 0000 0003 0000 0020 0000 1000 0000 0000  ....... ........

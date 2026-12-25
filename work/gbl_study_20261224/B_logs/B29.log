@@ -1,0 +1,79 @@
+commit a1d47612f47c74788a74f8cae128f1988bcc27e2
+Author: David Pursell <dpursell@google.com>
+Date:   Thu Oct 8 15:42:51 2026 -0700
+
+    gbl: Fix build and test failures with Bazel 9.2.0
+    
+    Fix four compatibility issues triggered by upgrading Bazel to 9.2.0:
+    
+    1. Register host_dev_test_toolchain in gbl/toolchain/BUILD so host
+       dev_test targets transitioned to @gbl//toolchain:host_x86_64_dev can
+       resolve @bazel_tools//tools/test:default_test_toolchain_type on the
+       default host execution platform.
+    2. Pass -isystem instead of -I for builtin_includes in
+       _gbl_clang_cc_toolchain_config_impl so Clang treats musl sysroot
+       headers (such as endian.h) as system headers and does not fail on
+       -Werror,-Wbitwise-op-parentheses or -Werror,-Wshift-op-parentheses.
+    3. Enable the system_include_paths feature in
+       _gbl_clang_cc_toolchain_config_impl so Starlark cc_library in Bazel 9
+       emits -isystem instead of -I for includes attributes, preventing
+       @gbl//libc:headers from shadowing C++ standard library and musl
+       sysroot headers in host tests.
+    4. Add a stub @com_google_protobuf//bazel/common:proto_info.bzl in
+       gbl/fake_modules/protobuf required by Starlark rules_cc in Bazel 9+.
+    
+    Bug: 382503065
+    Test: ./bazel.sh build //bootable/libbootloader:gbl_efi_dist @gbl//tests
+    Test: ./bazel.sh test @gbl//tests
+    Change-Id: Ia6fed4739cccfa91962877aba3c78938dbcab5b3
+
+ gbl/fake_modules/protobuf/bazel/common/BUILD.bazel    |  1 +
+commit a1d47612f47c74788a74f8cae128f1988bcc27e2
+Author: David Pursell <dpursell@google.com>
+Date:   Thu Oct 8 15:42:51 2026 -0700
+
+    gbl: Fix build and test failures with Bazel 9.2.0
+    
+    Fix four compatibility issues triggered by upgrading Bazel to 9.2.0:
+    
+    1. Register host_dev_test_toolchain in gbl/toolchain/BUILD so host
+       dev_test targets transitioned to @gbl//toolchain:host_x86_64_dev can
+       resolve @bazel_tools//tools/test:default_test_toolchain_type on the
+       default host execution platform.
+    2. Pass -isystem instead of -I for builtin_includes in
+       _gbl_clang_cc_toolchain_config_impl so Clang treats musl sysroot
+       headers (such as endian.h) as system headers and does not fail on
+       -Werror,-Wbitwise-op-parentheses or -Werror,-Wshift-op-parentheses.
+    3. Enable the system_include_paths feature in
+       _gbl_clang_cc_toolchain_config_impl so Starlark cc_library in Bazel 9
+       emits -isystem instead of -I for includes attributes, preventing
+       @gbl//libc:headers from shadowing C++ standard library and musl
+       sysroot headers in host tests.
+    4. Add a stub @com_google_protobuf//bazel/common:proto_info.bzl in
+       gbl/fake_modules/protobuf required by Starlark rules_cc in Bazel 9+.
+    
+    Bug: 382503065
+    Test: ./bazel.sh build //bootable/libbootloader:gbl_efi_dist @gbl//tests
+    Test: ./bazel.sh test @gbl//tests
+    Change-Id: Ia6fed4739cccfa91962877aba3c78938dbcab5b3
+
+diff --git a/gbl/fake_modules/protobuf/bazel/common/BUILD.bazel b/gbl/fake_modules/protobuf/bazel/common/BUILD.bazel
+new file mode 100644
+index 00000000..f1cdefc8
+--- /dev/null
++++ b/gbl/fake_modules/protobuf/bazel/common/BUILD.bazel
+@@ -0,0 +1 @@
++# Fake BUILD.bazel for protobuf/bazel/common.
+diff --git a/gbl/fake_modules/protobuf/bazel/common/proto_info.bzl b/gbl/fake_modules/protobuf/bazel/common/proto_info.bzl
+new file mode 100644
+index 00000000..77c71b14
+--- /dev/null
++++ b/gbl/fake_modules/protobuf/bazel/common/proto_info.bzl
+@@ -0,0 +1,6 @@
++"""Fake ProtoInfo."""
++
++ProtoInfo = provider(
++    "Fake ProtoInfo.",
++    fields = [],
++)
+== a17 bazel binary

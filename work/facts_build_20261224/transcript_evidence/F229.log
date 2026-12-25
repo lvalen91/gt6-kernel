@@ -1,0 +1,23 @@
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 703, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 704, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 712, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 713, session date 2026-12-23 (UTC)
+# note: third-party VP4R image (QR39.5).
+# Exact text copied from the transcript line(s) above; only the needed lines. Home paths are written as ~.
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 703 (tool call, 2026-12-23T18:28:17.516Z)
+$ cd ~/Downloads/uconnect-extract/ifs/group1; echo "=== sizes ==="; ls -la libcapture-board-j6-no-decoder.so libcapture-soc-j6.so libcapture.so.1 libRVCVCapture.so.1 mwcapture_ResourceManager mwcaptureapplication 2>/dev/null
+echo; echo "===== ALL strings in no-decoder board lib ====="; strings -a libcapture-board-j6-no-decoder.so | head -60
+echo; echo "===== libcapture-soc-j6.so : interface/format/decoder hints ====="; strings -a libcapture-soc-j6.so | grep -iE 'bt656|bt1120|656|1120|cvbs|ntsc|pal|interlac|progress|uyvy|yuyv|yuv|rgb|vip|slice|discrete|embedded|sync|8bit|16bit|field|deser|i2c|decoder|format|/dev/' | sort -u | head -80
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 704 (tool output, 2026-12-23T18:28:17.597Z)
+%s: buffer contains out-of-sequence fields (field order:%d, %d)
+%s: buffer contains out-of-sequence fields (seqno:%d,%d)
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 712 (tool call, 2026-12-23T18:28:49.672Z)
+$ cd ~/Downloads/uconnect-extract; echo "===== system-wide: any analog decoder / deserializer / serial-video chip driver? ====="; grep -rliE 'tvp515|tvp5158|adv718|adv728|max9286|max9288|max9296|ds90ub|fpd.?link|gmsl|apix|serializer|deserializer|cvbs' ifs P2_rootfs/etc P2_rootfs/pas 2>/dev/null | head
+echo; echo "===== libRVCVCapture.so.1 : format/device/source strings ====="; strings -a ifs/group1/libRVCVCapture.so.1 | grep -iE 'vcapture|device|format|rvc|svc|cargo|dtv|rse|source|/dev/|capture|vip|width|height|deinterlace|config' | sort -u | head -50
+echo; echo "===== mwcaptureapplication : device/source enum + config ====="; strings -a ifs/group1/mwcaptureapplication | grep -iE 'video_handler|/dev/|device|format|vip|capture|rvc|svc|source|class|/etc/' | sort -u | head -50
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 713 (tool output, 2026-12-23T18:28:49.765Z)
+RVCVCapture: capture thread has not received data for 4000 ms; quit ... 

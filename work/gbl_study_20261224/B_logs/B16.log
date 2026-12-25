@@ -1,0 +1,34 @@
+== gbl-android17 snapshot / merge refs in libgbl fastboot
+grep_rc=1
+== gbl-mainline snapshot / merge refs in libgbl fastboot
+gbl-mainline:gbl/libfastboot/src/lib.rs:10
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:163
+gbl-mainline:gbl/libgbl/src/fastboot/vars.rs:2
+gbl-mainline:gbl/libgbl/src/misc.rs:23
+gbl-mainline:gbl/libgbl/src/ops.rs:1
+gbl-mainline:gbl/libmisc/src/lib.rs:82
+grep_rc=0
+== mainline set_active merge check
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:1668:        // Switching slots is unsafe during `Merging` (when COW blocks are actively overwriting the
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:1671:        // permitted during `Merging` (e.g. `fastboot flashall` runs `set_active` before canceling
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:10042:    fn test_set_active_blocked_only_when_merging() {
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:10206:            "missing console log when skipping set_active reset during Merging: {:?}",
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:10214:            "set_active on already-booted Successful slot during Merging must preserve Successful"
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:10281:        // If the merging slot (`b`) is `Retriable` with depleted tries (`2`), `set_active:b` calls
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:10328:        // blocked while `set_active:b` clears `slot-unbootable` on the merging slot (`fastboot
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:1649:    async fn set_active_slot(
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs:2304:    async fn set_active(&mut self, slot: &str, mut resp: impl InfoSender) -> CommandResult<()> {
+gbl-mainline:gbl/libgbl/src/fastboot/mod.rs-2316-    async fn snapshot_update(
+== mainline docs misc requirement
+48:- `fastboot snapshot-update cancel`
+58:`snapshot-update-status`. Common variables whose values are vendor-specific,
+264:## Virtual A/B
+266:Android devices using Virtual A/B with GBL must provide a `misc` partition large
+267:enough to hold AOSP system space (`>= 32 KiB + 64 B`) and must configure the
+268:Android Boot Control HAL (`IBootControl`) to store the snapshot merge status in
+269:[`misc_virtual_ab_message`][misc_virtual_ab_message] at `misc` + 32 KiB
+274:  `merge_status` update (so `Snapshotted` records the pre-OTA slot and `Merging`
+283:- `fastboot getvar snapshot-update-status`, `fastboot snapshot-update`, and
+284:  `fastboot snapshot-update cancel` return an error, and
+285:  `snapshot-update-status` is omitted from `fastboot getvar all`.
+286:- Implicit command guards log a warning over the console and treat no snapshot

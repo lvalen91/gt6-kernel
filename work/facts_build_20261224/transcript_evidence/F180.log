@@ -1,0 +1,78 @@
+source: 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2248, session date 2026-12-23 (UTC)
+source: 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2249, session date 2026-12-23 (UTC)
+source: 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2270, session date 2026-12-23 (UTC)
+source: 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2275, session date 2026-12-23 (UTC)
+source: 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2277, session date 2026-12-23 (UTC)
+# note: line 2270 is the owner action between the two tool outputs; ANSI colour codes are kept as the tool printed them.
+# Exact text copied from the transcript line(s) above; only the needed lines. Home paths are written as ~.
+
+### 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2248 (tool call, 2026-12-23T09:56:27.697Z)
+$ cd /private/tmp/claude-501/s/225859260246/scratchpad/edlrun && mkdir -p logs && DYLD_LIBRARY_PATH=/opt/homebrew/lib timeout 120 ../edlvenv/bin/edl printgpt --memory=ufs --lun=0 --loader=../fhloader/qcm6125_fh.bin --debugmode 2>&1 | grep -v '^$' | tail -30
+
+### 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2249 (tool output, 2026-12-23T09:58:27.772Z)
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+DeviceClass
+DeviceClass - [LIB]: [95mTimed out[0m
+
+### 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2270 (owner words, 2026-12-23T09:59:15.471Z)
+power cycling now monitor for detection of EDL
+
+### 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2275 (tool call, 2026-12-23T09:59:21.081Z)
+$ cd /private/tmp/claude-501/s/225859260246/scratchpad/edlrun && rm -f logs/log.txt
+for i in $(seq 1 600); do ioreg -p IOUSB -l -w0 | grep -q 'QUSB_BULK' && break; sleep 0.5; done
+echo "detect after $((i/2)) s: $(ioreg -p IOUSB -l -w0 | grep 'QUSB_BULK')"
+DYLD_LIBRARY_PATH=/opt/homebrew/lib timeout 150 ../edlvenv/bin/edl printgpt --memory=ufs --lun=0 --loader=../fhloader/qcm6125_fh.bin 2>&1 | grep -v '^$' | tee printgpt_lun0.txt | tail -60
+
+### 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c.jsonl line 2277 (tool output, 2026-12-23T09:59:37.018Z)
+detect after 14 s:   |   +-o QUSB_BULK_CID:0411_SN:1519398F@02110000  <class IOUSBHostDevice, id 0x10000a5f5, registered, matched, active, busy 0 (11 ms), retain 24>
+  |         "USB Product Name" = "QUSB_BULK_CID:0411_SN:1519398F"
+  |         "kUSBProductString" = "QUSB_BULK_CID:0411_SN:1519398F"
+main - Trying to connect to firehose loader ...
+firehose - INFO: Binary build date: Oct 13 2022 @ 18:19:54
+firehose - INFO: Binary build date: Oct 13 2022 @ 18:19:54 
+firehose - INFO: Chip serial num: 353974671 (0x1519398f)
+firehose - INFO: Supported Functions (14):
+firehose - INFO: program
+firehose - INFO: read
+firehose - INFO: nop
+firehose - INFO: patch
+firehose - INFO: configure
+firehose - INFO: setbootablestoragedrive
+firehose - INFO: erase
+firehose - INFO: power
+firehose - INFO: firmwarewrite
+firehose - INFO: getstorageinfo
+firehose - INFO: benchmark
+firehose - INFO: emmc
+firehose - INFO: ufs
+firehose - INFO: fixgpt
+firehose - INFO: End of supported functions 14
+firehose
+firehose - [LIB]: [33mCouldn't detect MaxPayloadSizeFromTargetinBytes[0m

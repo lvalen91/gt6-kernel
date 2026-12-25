@@ -1,0 +1,70 @@
+I3cf7193f72df2e606803dcfdb0e24ec679e6fbda on a17: 0
+I76ea9a3eb34cdde14524662c0be80997c8a63384 on a17: 0
+I994e05855d356e0d2791f1af2b91141111e7d606 on a17: 0
+I9614c0830b417ade481eada2c4d418d59b36f7bd on a17: 0
+== key diff lines
+19:+++ b/gbl/libgbl/src/fastboot/vars.rs
+24:+const SNAPSHOT_UPDATE_STATUS: &str = "snapshot-update-status";
+25:+
+33:+    SNAPSHOT_UPDATE_STATUS,
+41:+            SNAPSHOT_UPDATE_STATUS => {
+42:+                snprintf!(out, "{}", self.snapshot_merge_status().await?)
+43:+            }
+51:+        match self.snapshot_merge_status().await {
+52:+            Ok(status) => {
+53:+                send.send_var_info(SNAPSHOT_UPDATE_STATUS, [], status.into()).await?;
+54:+            }
+55:+            Err(GblFastbootError::Libgbl(Error::Unsupported)) => {}
+56:+            Err(e) => gbl_println!(self.gbl_ops, "snapshot-update-status unavailable: {e}"),
+57:+        }
+58:+
+25:+    /// Backend for `fastboot snapshot-update ...`.
+29:+    /// * `cmd`: The subcommand string after `"snapshot-update:"` (e.g. `""` or `"cancel"`).
+31:+    async fn snapshot_update(
+44:+/// Helper for handling "fastboot snapshot-update ...".
+45:+async fn snapshot_update(
+51:+    let subcmd = cmd.strip_prefix("snapshot-update").unwrap_or("");
+53:+    match fb_impl.snapshot_update(subcmd, &mut resp).await {
+66:+        "snapshot-update" => snapshot_update(cmd_str, transport, fb_impl).await,
+74:+        snapshot_update_cmd: Option<String>,
+75:+        snapshot_update_output: (Vec<String>, Option<CommandResult<()>>),
+95:+    /// Target modifies `userdata`, `metadata`, or another non-`misc` `Fdr::Yes` partition while
+142:+                    // During an unmerged Virtual A/B OTA, `userdata` holds the COW snapshot files,
+143:+                    // `metadata` holds `libsnapshot` state and COW block mappings, and `misc` holds
+146:+                    // `factory_data_reset()` and cryptographically shreds `userdata`) while leaving
+150:+                    // `userdata`, `metadata`, and `misc` are fixed Android platform requirements
+158:+                    } else if matches!(basename, "userdata" | "misc" | "metadata")
+165:+                                    MergeStatus::Snapshotted | MergeStatus::Merging
+180:+                                // `userdata`, `metadata`, and `Fdr::Yes` partitions. Wiping them
+181:+                                // destroys the COW backing files and `/metadata/ota` rollback
+256:+    /// Reads the `MiscVirtualAbMessage` from `misc` if Virtual A/B metadata is present and
+264:+    async fn read_virtual_ab_msg_if_present(
+273:+                    "Warning: unusable Virtual A/B metadata in misc ({e}); skipping Virtual A/B \
+282:+    /// Resolves the 0-based index and metadata of the currently booted slot reported by
+285:+    fn current_slot_with_index(&mut self) -> Result<Option<(u8, Slot)>, Error> {
+310:+    fn effective_merge_status(&mut self, msg: &MiscVirtualAbMessage) -> Result<MergeStatus, Error> {
+335:+    /// snapshot merge (`Snapshotted` or `Merging`).
+336:+    async fn write_cancelled_virtual_ab_msg(
+347:+    /// Cancels an in-progress Virtual A/B snapshot merge (`Snapshotted` or `Merging`) by setting
+352:+    async fn cancel_snapshot_merge(&mut self) -> CommandResult<()> {
+357:+    /// Cancels an in-progress Virtual A/B snapshot merge if Virtual A/B metadata is present and
+360:+    async fn cancel_active_snapshot_merge_if_present(&mut self) -> CommandResult<()> {
+394:+        // Switching slots is unsafe during `Merging` (when COW blocks are actively overwriting the
+397:+        // permitted during `Merging` (e.g. `fastboot flashall` runs `set_active` before canceling
+400:+        //   writes as the booted target slot when setting `MergeStatus::Merging` (remaining
+405:+        // - Skip `GblOps::set_active_slot` (which clears `Successful` with no protocol method to
+409:+            && msg.merge_status() == MergeStatus::Merging
+421:+                        slot '{}' (index {}) during Merging",
+432:+                    Merging; falling back to current slot",
+457:+                    let info = "Skipping set_active reset of current slot during snapshot merge";
+465:+        Ok(self.gbl_ops.set_active_slot(idx)?)
+476:+        // Pre-FDR wipe and the subsequent FDR destroy `userdata` and `metadata` (where Virtual A/B
+480:+        // `Snapshotted` or `Merging` status after lock or unlock.
+608:+    fn set_test_virtual_ab_msg<'a>(
+619:+    fn set_test_merge_status<'a>(ops: &mut impl GblOps<'a>, status: MergeStatus) {
+622:+        // `Merging` is written after booting into the target slot (`source_slot == current_slot`).
+690:+    fn test_snapshot_update_blocks_userdata_misc_metadata() {
+691:+        for status in [MergeStatus::Snapshotted, MergeStatus::Merging] {
+694:+            storage.add_raw_device(c"userdata", [0xaa; KiB!(4)]);
+695:+            storage.add_raw_device(c"metadata", [0u8; KiB!(4)]);
+715:+                    b"flash:userdata",

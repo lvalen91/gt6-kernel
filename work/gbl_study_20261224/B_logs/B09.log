@@ -1,0 +1,433 @@
+########## 0322563d3c
+0322563d3cf125e62784700669abef856885347b 2026-11-13 00:06:31 +0000
+gbl: fastboot: enforce Virtual A/B state guards
+
+During an unmerged Virtual A/B OTA (`Snapshotted` or `Merging`),
+`userdata` stores the COW snapshot files, `metadata` stores
+`libsnapshot` state and COW mappings, and `misc` stores
+`MiscVirtualAbMessage`. Wiping or overwriting any of these partitions
+(or any `Fdr::Yes` partition whose modification triggers a factory data
+reset) while leaving `super` untouched or half-merged destroys the COW
+state needed to mount or finish merging `super` and leaves the device
+unbootable. Conversely, modifying `super` directly replaces the dynamic
+partition container itself and invalidates any pending OTA snapshot.
+
+Enforce the corresponding Virtual A/B state guards across fastboot and
+document GBL's `misc` + 32 KiB Virtual A/B platform requirement:
+
+- Expose `source_slot` on `MiscVirtualAbMessage` in `libmisc` and treat
+  `Snapshotted` as `None` when the currently booted slot
+  (`GetCurrentSlot()`) matches `source_slot`, matching AOSP
+  `libboot_control` after slot rollback.
+- Reject `flash`, `erase`, and `stream` on `userdata`, `misc`,
+  `metadata`, and other `Fdr::Yes` partitions while in an active
+  `Snapshotted` or `Merging` state until the merge completes or is
+  explicitly canceled via `fastboot snapshot-update cancel` (canceling
+  a reverted `Snapshotted` record when those partitions are modified
+  after rollback).
+- Automatically transition an active snapshot merge in `misc` to
+  `Cancelled` in `schedule_task` when flashing, erasing, or streaming to
+  `super`, fulfilling `IBootControl::getSnapshotMergeStatus()` and
+  unblocking subsequent fastboot guards.
+########## 40b60ba7b3
+40b60ba7b3d41b5684d1b6171a1545d91c99489d 2026-11-07 20:12:30 +0000
+gbl: fastboot: support snapshot-update command
+
+Implement 'fastboot snapshot-update' (reporting current snapshot merge
+status via INFO) and 'fastboot snapshot-update cancel' (transitioning an
+active Snapshotted/Merging status in misc to Cancelled when unlocked).
+
+Bug: 505469248
+Test: tools/bazel test --config=gbl @gbl//libfastboot:all
+Test: tools/bazel test --config=gbl @gbl//libgbl:all
+Flag: EXEMPT UNSUPPORTED_LANGUAGE
+
+########## 836f66513a
+836f66513af869cb4ee3888c71aaacac29e98606 2026-11-07 20:12:30 +0000
+gbl: fastboot: add getvar snapshot-update-status
+
+Expose 'snapshot-update-status' via 'fastboot getvar' (and in 'getvar
+all' when a valid MiscVirtualAbMessage is present in misc on Android),
+reporting 'snapshotted', 'merging', or 'none'.
+
+Bug: 505469248
+Test: tools/bazel test --config=gbl @gbl//libgbl:all
+Flag: EXEMPT UNSUPPORTED_LANGUAGE
+
+########## fd9e756311
+fd9e756311098ee38f0e23c6337e81ecad3e9dca 2026-11-07 19:08:32 +0000
+gbl: libmisc: add Virtual A/B message support
+
+Define MiscVirtualAbMessage, MergeStatus, and the misc system-space
+offset and header constants matching Android's bootloader_message.h.
+
+Bug: 505469248
+Test: tools/bazel test --config=gbl @gbl//libmisc:all
+Flag: EXEMPT UNSUPPORTED_LANGUAGE
+
+########## 71869123cf
+71869123cf29a5a1eab994ad35dec273df8ab1bd 2026-11-18 20:56:46 +0000
+gbl: Soft-error missing misc BCB and pass reboot reason in ResetData
+
+Treat missing/inaccessible `misc` BCB read/write failures in
+`android_main()` and Android fastboot `reboot-*` as non-fatal warnings
+and defer boot-slot errors until after fastboot so unprovisioned factory
+devices or devices with corrupted `misc` can still enter fastboot and
+reboot.
+
+Vendor firmware often needs to know reboot/exit reasons on reset (e.g.
+for `androidboot.bootreason`), but may not want or be able to read
+`misc` directly (e.g., to avoid storage I/O in reset paths or on
+unprovisioned devices). Plumb `RebootMode` to `GblOps::reboot()` and
+pass the reboot reason in `ResetSystem()` `ResetData` as a CHAR16 string
+(`u"bootloader"`, `u"fastboot"`, `u"recovery"`) followed by
+`GBL_EFI_RESET_DATA_GUID` and a flags byte. GBL sets
+`GBL_EFI_RESET_DATA_FLAG_ONE_SHOT` only when it failed to persist the
+reboot target, telling firmware to report it once via
+`GetOneShotBootMode()`; otherwise `misc` BCB / ABR remains the source of
+truth for persistent boot-mode selection.
+
+Bug: 584809142
+Bug: 584792400
+Test: ./bazel.sh test @gbl//tests
+
+########## a4c5a3bfb0
+a4c5a3bfb0d01f08239de5e5a71399dc999f44c7 2026-11-13 22:15:52 +0000
+gbl: Only strip known device slot suffixes
+
+Unslotted partitions ending in `_[a-z]` with a non-slot suffix (such as
+`protect_f` and `protect_s`) were previously treated as slotted by
+`split_partition_suffix`, omitting them from `get_part_has_slot_table`
+and stripping their suffix in `resolve_slotted_partitions`, so the
+partition attributes (critical lock, FDR) declared for their full name
+were matched against the wrong base name.
+
+Validate `_[a-z]` suffixes against the device slots reported by
+`GblOps` (`SlotSuffixMask`) so non-slot `_[a-z]` partitions natively
+report `has-slot:<part>: no` and preserve their full name when matching
+partition attributes. Any device slot suffix (not only slot 0) now
+marks a partition as slotted, and without slotting a trailing `_[a-z]`
+is never stripped.
+
+If querying the device slots fails, exact-match resolution falls back
+to the lexical split rather than failing (explicit slotted names must
+remain flashable for recovery). Partition attributes are matched
+against both the resolved base name and the exact requested name so
+neither form can bypass a critical lock or FDR attribute.
+
+Bug: 584766140
+Test: ./bazel.sh test @gbl//tests
+
+########## c85116d731
+c85116d7316cf98bbe358367ca5feadf8e32f34d 2026-11-19 05:37:36 +0000
+libboot: Disable PAC before jumping to aarch64 kernel
+
+Clear SCTLR_ELx.{EnIA, EnIB, EnDA, EnDB} on both the EL1 and EL2 paths
+in disable_cache_mmu_and_jump() before branching to the kernel.
+
+GBL is built with -mbranch-protection=pac-ret+leaf+bti and inherits
+hardware PAC state from platform firmware. Firmware cannot safely
+disable PAC before launching GBL (without losing pac-ret protection)
+or in a UEFI callback returning to GBL (where AUTIASP becoming a NOP
+causes RET to fault on a signed x30). Clearing the four PAC enable
+bits in the non-returning handoff stub matches Linux kexec
+(INIT_SCTLR_EL1_MMU_OFF) and ensures consistent kernel entry state.
+These bits are RES0 on CPUs without FEAT_PAuth, so clearing them is
+safe unconditionally.
+
+Update gbl_launcher to enable all four PAC bits (EnIA, EnIB, EnDA,
+EnDB) and verify in QEMU test_kernel that all four are cleared at
+kernel entry.
+
+Bug: 587459966
+Test: ./bazel.sh test @gbl//tests
+Test: ./bazel.sh build //bootable/libbootloader:gbl_efi_dist
+
+########## 2b9bd13341
+2b9bd133418c352b4b525c525e04ec2cbeaa4185 2026-10-09 04:15:24 +0000
+os_config: add kernel command line fixup method
+
+Re-introduce GBL_EFI_OS_CONFIGURATION_PROTOCOL.FixupKernelCommandLine()
+and bump the protocol revision to 1.1.
+
+The method was removed in aosp/3653636 in favour of fixing up the
+kernel command line through EFI_DT_FIXUP. Both are valid options, but
+x86_64 platforms may not have a device tree, so they need a way to fix
+up the kernel command line that doesn't depend on it.
+
+Bug: 555762992
+
+########## 4e5510ee34
+4e5510ee34815d7b83134f885ca33aff1ffced7d 2026-06-09 17:17:40 +0000
+Support dt_table v1 and v2
+
+Bug: 521517425
+Test: unittests
+
+########## f5684535ec
+f5684535ecda29acd0d13f2d8c70189320df0711 2026-12-03 12:18:41 -0800
+libefi: Retry BlockIo2 safely with bounce buffers
+
+When concurrent async storage requests saturate a UEFI driver queue,
+EFI_BLOCK_IO2_PROTOCOL returns EFI_OUT_OF_RESOURCES at submission time
+and retrying from callers repeatedly created and closed EFI events.
+Passing borrowed caller buffers and stack tokens directly to firmware
+also made safe async methods unsound under early drop, unwinding, or
+Box::pin + core::mem::forget, while re-reading Media on each attempt
+risked unlocked concurrent access and silent media-ID drift.
+
+Cache EFI_BLOCK_IO_MEDIA once under TPL_CALLBACK, allocate a heap
+completion/token state and bounded aligned bounce buffer (up to 16 MiB
+chunks, halving down to a single block on allocation failure to avoid
+splitting multi-MiB block transactions while tolerating constrained
+heaps) managed via raw pointers, and reuse one EVT_NOTIFY_SIGNAL event
+across retries and chunks without assert_return. Abandoning an
+in-flight future intentionally leaks active firmware resources rather
+than freeing live DMA memory, and allocation failure below a single
+block falls back to synchronous EFI_BLOCK_IO_PROTOCOL.
+
+Bug: 583550436
+Test: ./bootable/libbootloader/gbl/bazel.sh test @gbl//tests
+Test: ./bootable/libbootloader/gbl/bazel.sh build @gbl//efi:all_platforms
+Test: ./bootable/libbootloader/gbl/bazel.sh build --platforms=@gbl//toolchain:gbl_uefi_aarch64_prod @gbl//libefi
+Test: ./bootable/libbootloader/gbl/bazel.sh build --platforms=@gbl//toolchain:gbl_uefi_aarch64_dev @gbl//libefi
+Test: ./bootable/libbootloader/gbl/bazel.sh build --platforms=@gbl//toolchain:gbl_uefi_x86_64_dev @gbl//libefi
+
+########## bff333b2d2
+bff333b2d214372e5fa5f5b9b97d84011f175c61 2026-11-11 01:55:05 +0000
+libstorage: Retry OutOfResources at BlockIo granularity
+
+Previously, Disk::{read, write, erase} wrapped the entire multi-step
+read_async/write_async/erase_async workflow in
+try_until_resources_available!, while Disk::flush did not retry
+Error::OutOfResources at all.
+
+When an unaligned read, write, or erase spans multiple BlockIo calls
+(such as body DMA + head/tail RMW on sparse RAW chunks) and a
+single-slot BlockIo2 backend returns Error::OutOfResources on a later
+sub-operation due to a concurrent task, restarting from the outer
+Disk::{read, write, erase} boundary discards already-completed block I/Os
+and can livelock two concurrent unaligned tasks in a mutual restart
+loop.
+
+Move try_until_resources_available! down to the individual
+BlockIo::{read_blocks, write_blocks, erase_blocks, flush} call sites so
+only the contended block operation yields and retries.
+
+Bug: 584465878
+Test: ./bazel.sh test @gbl//tests
+
+########## 873844e14d
+873844e14d2dc16735205d934cd1c1801592ef84 2026-09-04 03:02:03 -0700
+android_boot: Don't disable EFI runtime services
+
+GBL shouldn't be meddling with this option. Instead the firmware should
+decide if the platform can support EFI runtime services or not.
+If the platform wants to disable runtime services, it can pass the
+"efi=noruntime" option in the DT, or modify the EFI_RT_PROPERTIES_TABLE.
+
+Note: x86_64 cuttlefish can boot with EFI runtime services enabled.
+It's still unclear why arm64 cuttlefish cannot boot with runtime
+services. We should either fix arm64 cuttlefish, or update the DT of
+arm64 cuttlefish with "efi=noruntime".
+
+Bug: 557082099
+Bug: 477970734
+Test: boot test on arm64 and x86_64 cuttlefish
+
+########## d8c7546a1f
+d8c7546a1fece8e4c8aa8af52c6a210d8bae7e5c 2026-10-22 10:23:26 -0700
+gbl: Fix DMA and page table UB
+
+- GblVirtIoHal::dma_alloc() would call alloc() with a zero-sized
+  layout if pages == 0, which is undefined behavior. Panic instead,
+  since the Hal contract requires valid memory and has no error
+  return, and check pages * EFI_PAGE_SIZE for overflow.
+- dma_dealloc() now frees through vaddr, the CPU pointer returned by
+  alloc(), rather than casting paddr back to a pointer. The two are
+  equal under GBL's identity mapping, so this is a cleanup.
+- The QEMU launcher's walk_page_table() handed out &mut u64 into the
+  live translation table, which the MMU reads concurrently. Pass
+  *mut u64 and access descriptors with volatile reads and writes.
+- Remove libgbl/tests/nostd.rs, which hasn't been built since the
+  Bazel migration.
+- Document that BlockIo::read_blocks_sync() has the same
+  initialization contract as read_blocks().
+
+Bug: 574541062
+Fix: 574541996
+Test: ./bazel.sh test @gbl//tests
+
+########## 81d3a5c1fa
+81d3a5c1fad877926e68fecd00aa3bc6ae02ab6d 2026-10-22 10:23:26 -0700
+gbl: libavb, libabr: Fix out-parameter and FFI UB
+
+- libabr's C wrappers converted caller-provided out-parameters
+  (is_slot_marked_successful, out_slot, info, and flags) to &mut T
+  before writing them. They may point to uninitialized memory, which
+  must not be referenced as a T. Check for null and write through the
+  raw pointer with ptr::write(), using a new unpack_result_to_ptr()
+  helper for the result-returning wrappers.
+- The libavb sysdeps entry points (avb_free, avb_strlen, avb_memcpy,
+  avb_memcmp, avb_memset, avb_strcmp, avb_strncmp, and avb_div_by_10)
+  dereference raw pointers but were declared safe, so safe Rust could
+  call them with invalid pointers. Mark them unsafe extern "C" and
+  document their safety requirements. avb_div_by_10() now panics on
+  null instead of dereferencing it.
+
+Bug: 574541062
+Fix: 574540682
+Test: ./bazel.sh test @gbl//tests
+
+########## 9cd5b98077
+9cd5b98077c92c45c0b8c89b6a3a171fac86790c 2026-06-23 13:27:17 -0700
+GblAvbProtocol is not required for boot on dev images
+
+For dev images the GblAvbProtocol is marked as optional.
+Fix a bug that made a failable check on Avb data structures with no
+fallback.
+Clean up various calls to `unwrap`.
+
+Test: Fuchsia dev boot on NUC succeeds, new unit test passes
+Fixes: b/526640669
+
+########## 5d125418dd
+5d125418dd5638733ea3d77b83b1858de5ba2dd4 2026-06-09 16:05:15 -0700
+GBL dev build uses default Avb status if GblAvbProtocol is absent
+
+Flashing is gated by whether a device is unlocked. Device lock status
+is tracked by the GblAvbProtocol, but this is not required during
+device bringup, and device flashing should not be gated on the
+presence of the protocol for devlopment builds.
+
+Bug: b/521978099
+
+Fix: b/513618347
+
+
+########## 299a2e8a5b
+299a2e8a5bd1dcc0b52e83b5be7b404e77ce27fe 2026-11-05 21:24:55 +0000
+libgbl: Rename version-bootloader to version-gbl
+
+Some vendors rely on their own `version-bootloader` fastboot variable
+for their release flow (such as `android-info.txt` bootloader version
+requirements during flashing).
+
+Rename GBL's built-in version fastboot variable from
+`version-bootloader` to `version-gbl` so that `version-bootloader` can
+be provided by platform firmware via `GblOps::fastboot_variable` while
+GBL's own build version (`gbl.<BUILD_NUMBER>`) remains queryable via
+`version-gbl`.
+
+Bug: 454724313
+Test: ./bazel.sh test @gbl//tests
+
+########## 7cecc98f3f
+7cecc98f3ff622a45006095a2692a80e401797bc 2026-11-13 22:15:44 +0000
+gbl: Allow vendor fallback for fastboot vars
+
+Allow vendor `GblFastbootProtocol` backends (`GetVar` and `GetVarAll`)
+to provide any fastboot variables not published by GBL, including
+`has-slot` and `partition-{size,type,guid,start}` for virtual
+partitions not managed by GBL, by checking `get_var_native` before
+falling back to or emitting vendor variables.
+
+Refactor `gbl_ops` out of `GblFastbootState` so `GblFastbootState` and
+`get_var_native` remain accessible while borrowing `gbl_ops` inside
+`fastboot_visit_all_variables`.
+
+Bug: 584766140
+Test: ./bazel.sh test @gbl//tests
+
+########## da18589d5c
+da18589d5cb0df566360da24ce0a4848e238a711 2026-12-07 16:01:58 -0800
+libefi_types, docs: Require initialized fastboot buffers
+
+Fastboot and Fastboot transport protocol provider shims construct
+`&mut [u8]` over caller output and download buffers and `&mut usize`
+over `BufferSize`, `BufferRemains`, and `PartTypeLen`. Constructing
+those references over uninitialized memory is undefined behavior if a
+caller passes uninitialized storage within the same LTO or build
+boundary.
+
+Rather than switching the Rust provider traits to
+`&mut [MaybeUninit<u8>]`, document in both the GBL fastboot protocol
+specifications and the `libefi_types` provider `# Safety` /
+`// SAFETY:` contracts that callers must pass initialized, properly
+aligned, non-aliased buffers and size parameters (including
+`BufferRemains` in `GetStaged` and the full `DownloadBufferSize` in
+`CommandExec`). GBL's Rust client wrappers already satisfy these
+preconditions.
+
+Bug: 574663505
+Test: ./bootable/libbootloader/gbl/bazel.sh test @gbl//libefi_types:all
+Test: ./bootable/libbootloader/gbl/bazel.sh test @gbl//tests
+Test: ./bootable/libbootloader/gbl/bazel.sh build @gbl//efi:all_platforms
+
+########## 998183f30f
+998183f30ffef1516ebfe1a28ae8a0fedb97620d 2026-11-20 21:03:27 -0800
+libefi: Avoid poisoning BOOT_BUFFER_POOL on error
+
+`boot_buffer_op` previously reserved a `BOOT_BUFFER_POOL` slot via
+`get(name, true)` before querying `GblBootMemoryProtocol` or validating
+a non-zero fallback size. Any protocol error or `default_alloc == 0`
+miss left an empty `Buffer::None` entry registered under `name`, causing
+subsequent `gbl_get_boot_buffer` calls for that buffer type to return a
+0-byte slice instead of retrying.
+
+Defer `BOOT_BUFFER_POOL.get(name, true)` until a non-empty firmware
+buffer or fallback allocation size is confirmed, remove the test-only
+`get_protocol` `unreachable!()` stub so unit tests exercise protocol
+lookup directly, and tighten the `from_raw_parts_mut` safety proof.
+
+Bug: 583550436
+Test: ./bootable/libbootloader/gbl/bazel.sh test @gbl//libefi:libefi_test
+
+########## 60ac42cbad
+60ac42cbad75cee433a15b523fcdf5216db1729c 2026-12-03 11:41:04 -0800
+libgbl: Sync async fastboot tasks before boot
+
+`GblFastboot::boot` previously called `sync_partition_buffer` and read
+partitions synchronously without waiting for pending async tasks. When
+two concurrent background writers hold all `Disk::pool` scratch buffers
+while a boot image is staged, synchronous partition reads during `boot`
+deadlock and prior background writes may remain unflushed.
+
+Drain pending async tasks via `sync_tasks` in `GblFastboot::boot` before
+re-syncing partition caches or reading partitions, and add a regression
+test covering two concurrent writers on a 2-scratch-buffer GPT disk.
+
+Bug: 583550436
+Test: ./bootable/libbootloader/gbl/bazel.sh test @gbl//libgbl:libgbl_test
+
+########## 5922e94bdd
+5922e94bdd6fd80be899bb3a366f02fa25ba7cd5 2026-10-06 11:33:11 -0700
+gbl: Remap build working directory prefix in C and Rust toolchains
+
+Add `-ffile-prefix-map=/proc/self/cwd=.` to `cc_flags_common` and
+`-Z remap-cwd-prefix=.` to `uefi_rustc_flags` so generated debug
+information and panic strings use relative paths instead of leaking
+build environment paths.
+
+Bug: 570589748
+Test: ./bootable/libbootloader/gbl/bazel.sh test @gbl//tests
+
+########## 7cf26e6b5d
+7cf26e6b5dedd84e1eadfa4f2c08ea11384a023b 2026-10-06 15:43:30 -0700
+gbl: Enable trap-mode UBSan and harden stack protector
+
+Enable `-ftrivial-auto-var-init=zero` in `cc_flags_common` and add
+`-fno-delete-null-pointer-checks`, `-fno-strict-aliasing`, and trap-mode
+UBSan (`-fsanitize=signed-integer-overflow,shift-exponent,bounds,unreachable,null`,
+`-fsanitize-trap=all`, `-ftrap-function=gbl_ubsan_trap`) to
+`cc_flags_uefi_common`.
+
+Provide `gbl_ubsan_trap` in `libstack` and `test_kernel`, disable
+sanitizer instrumentation on `libstack`, `libelf:relocation`, and
+`aarch64` `mcount`, add `no_stack_protector` / `no_instrument_function` /
+`noinline` attributes and `system_table` null checks in `libstack`, and
+mix `entry` pointer entropy into the `gbl_dev` fallback stack canary.
+
+Bug: 570589489
+Test: ./bootable/libbootloader/gbl/bazel.sh test @gbl//tests
+

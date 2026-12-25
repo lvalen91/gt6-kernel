@@ -1,0 +1,86 @@
+==== gbl-android17 efi_integration.md compat section
+212:The majority of these custom protocols aren't required, with the intention that
+221:### GBL Custom Protocol Revisions
+223:All GBL custom protocols have an unsigned 64 bit revision as their first field.
+227:#define GBL_PROTOCOL_MAJOR_REV(x) (((x) >> 16 ) & 0xFFFF)
+228:#define GBL_PROTOCOL_MINOR_REV(x) ((x) & 0xFFFF)
+230:#define GBL_PROTOCOL_REVISION(major, minor) ((((major) & 0xFFFF) << 16) | ((minor) & 0xFFFF))
+233:The minor revision is the 2 least significant bytes, and the major revision is
+236:Note: While the revision field is 64 bits wide, only the least significant 32
+237:bits are used to define the major and minor version. The most significant 32
+240:Note: Major revisions of `0` indicate that the protocol is still in development
+241:and backwards compatibility is not guaranteed.
+243:Note: Once a protocol reaches major revision `1`, its specification is stable
+244:and all subsequent revisions remain backwards compatible. A change that breaks
+245:ABI compatibility requires a new GUID and a fresh revision sequence.
+353:GBL shall use this variable to decide the expected feature level and capability
+==== gbl-mainline efi_integration.md compat section
+301:### GBL Custom Protocol Revisions
+303:All GBL custom protocols have an unsigned 64 bit revision as their first field.
+307:#define GBL_PROTOCOL_MAJOR_REV(x) (((x) >> 16 ) & 0xFFFF)
+308:#define GBL_PROTOCOL_MINOR_REV(x) ((x) & 0xFFFF)
+310:#define GBL_PROTOCOL_REVISION(major, minor) ((((major) & 0xFFFF) << 16) | ((minor) & 0xFFFF))
+313:The minor revision is the 2 least significant bytes, and the major revision is
+316:Note: While the revision field is 64 bits wide, only the least significant 32
+317:bits are used to define the major and minor version. The most significant 32
+320:Note: Major revisions of `0` indicate that the protocol is still in development
+321:and backwards compatibility is not guaranteed.
+323:Note: Once a protocol reaches major revision `1`, its specification is stable
+324:and all subsequent revisions remain backwards compatible. A change that breaks
+325:ABI compatibility requires a new GUID and a fresh revision sequence.
+434:GBL shall use this variable to decide the expected feature level and capability
+==== revision check code a17
+gbl-android17:gbl/libefi/src/lib.rs:2834:            Some(Revision { major: 2112, minor: 1976 }),
+gbl-android17:gbl/libefi/src/lib.rs:2835:            Some(Revision { major: 2112, minor: 1976 })
+gbl-android17:gbl/libefi/src/lib.rs:2843:            Some(Revision { major: 2112, minor: 1976 }),
+gbl-android17:gbl/libefi/src/lib.rs:2844:            Some(Revision { major: 2113, minor: 1976 })
+gbl-android17:gbl/libefi/src/lib.rs:2857:            Some(Revision { major: 2112, minor: 1976 }),
+gbl-android17:gbl/libefi/src/lib.rs:2858:            Some(Revision { major: 2111, minor: 1976 })
+gbl-android17:gbl/libefi/src/lib.rs:2871:            Some(Revision { major: 2112, minor: 1976 }),
+gbl-android17:gbl/libefi/src/lib.rs:2872:            Some(Revision { major: 2112, minor: 1977 })
+gbl-android17:gbl/libefi/src/lib.rs:2880:            Some(Revision { major: 2112, minor: 1976 }),
+gbl-android17:gbl/libefi/src/lib.rs:2881:            Some(Revision { major: 2112, minor: 1975 })
+gbl-android17:gbl/libefi/src/lib.rs:2893:        versioned_protocol! {Some(Revision { major: 2112, minor: 1976 }), None};
+gbl-android17:gbl/libefi/src/protocol.rs:199:///     if p.revision() != P::REVISION {
+gbl-android17:gbl/libefi/src/protocol.rs:201:///                      P::REVISION, p.revision());
+gbl-android17:gbl/libefi/src/protocol.rs:332:        let interface_revision = unsafe { c_interface.as_ref() }.revision();
+gbl-android17:gbl/libefi/src/protocol.rs:682:                    Revision { major: 1, minor: 0 }
+==== revision check code mainline
+gbl-mainline:gbl/libefi/src/lib.rs:3477:            Some(Revision { major: 2112, minor: 1976 }),
+gbl-mainline:gbl/libefi/src/lib.rs:3478:            Some(Revision { major: 2112, minor: 1976 })
+gbl-mainline:gbl/libefi/src/lib.rs:3486:            Some(Revision { major: 2112, minor: 1976 }),
+gbl-mainline:gbl/libefi/src/lib.rs:3487:            Some(Revision { major: 2113, minor: 1976 })
+gbl-mainline:gbl/libefi/src/lib.rs:3500:            Some(Revision { major: 2112, minor: 1976 }),
+gbl-mainline:gbl/libefi/src/lib.rs:3501:            Some(Revision { major: 2111, minor: 1976 })
+gbl-mainline:gbl/libefi/src/lib.rs:3512:    fn test_versioned_protocol_newer_minor() {
+gbl-mainline:gbl/libefi/src/lib.rs:3514:            Some(Revision { major: 2112, minor: 1976 }),
+gbl-mainline:gbl/libefi/src/lib.rs:3515:            Some(Revision { major: 2112, minor: 1977 })
+gbl-mainline:gbl/libefi/src/lib.rs:3521:    fn test_versioned_protocol_minor_too_small() {
+gbl-mainline:gbl/libefi/src/lib.rs:3523:            Some(Revision { major: 2112, minor: 1976 }),
+gbl-mainline:gbl/libefi/src/lib.rs:3524:            Some(Revision { major: 2112, minor: 1975 })
+gbl-mainline:gbl/libefi/src/lib.rs:3528:                "Opening Protocol<{}>: expected minor version 1976, got 1975",
+gbl-mainline:gbl/libefi/src/lib.rs:3536:        versioned_protocol! {Some(Revision { major: 2112, minor: 1976 }), None};
+gbl-mainline:gbl/libefi/src/protocol.rs:69:    /// The minor revision of the protocol as defined by the header.
+gbl-mainline:gbl/libefi/src/protocol.rs:71:    /// If the minor version is higher than the defined constant,
+gbl-mainline:gbl/libefi/src/protocol.rs:74:    /// If the minor version is lower than expected,
+gbl-mainline:gbl/libefi/src/protocol.rs:77:    pub minor: u16,
+gbl-mainline:gbl/libefi/src/protocol.rs:83:        Self { major: ((r >> 16) & 0xFFFF) as u16, minor: (r & 0xFFFF) as u16 }
+gbl-mainline:gbl/libefi/src/protocol.rs:89:        write!(f, "{}.{}", self.major, self.minor)
+gbl-mainline:gbl/libefi/src/protocol.rs:124:/// Implement for Protocol<T> if you want to check the minor version in order to
+gbl-mainline:gbl/libefi/src/protocol.rs:202:///     if p.revision() != P::REVISION {
+gbl-mainline:gbl/libefi/src/protocol.rs:204:///                      P::REVISION, p.revision());
+gbl-mainline:gbl/libefi/src/protocol.rs:344:        let interface_revision = unsafe { c_interface.as_ref() }.revision();
+gbl-mainline:gbl/libefi/src/protocol.rs:362:                } else if actual.minor < expected.minor {
+gbl-mainline:gbl/libefi/src/protocol.rs:365:                        "Opening Protocol<{}>: expected minor version {}, got {}",
+gbl-mainline:gbl/libefi/src/protocol.rs:367:                        expected.minor,
+gbl-mainline:gbl/libefi/src/protocol.rs:368:                        actual.minor
+gbl-mainline:gbl/libefi/src/protocol.rs:744:                    Revision { major: 1, minor: 0 }
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_avb.rs:43:pub const REQUEST_USER_CONFIRMATION_REVISION: Revision = Revision { major: 1, minor: 1 };
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_avb.rs:340:        // TODO(b/573389119): `self.revision()` creates `&GblEfiAvbProtocol` (UB on rev < 1.1).
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_avb.rs:341:        if self.revision() < REQUEST_USER_CONFIRMATION_REVISION {
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_avb.rs:373:                    self.revision(),
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_avf.rs:34:const GET_DICE_SCHEME_REVISION: Revision = Revision { major: 1, minor: 1 };
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_avf.rs:100:        // TODO(b/573389119): `self.revision()` creates `&GblEfiAvfProtocol` (UB on rev < 1.1).
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_avf.rs:101:        if self.revision() < GET_DICE_SCHEME_REVISION {
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs:36:pub const FIXUP_KERNEL_COMMANDLINE_REVISION: Revision = Revision { major: 1, minor: 1 };
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs:132:        if self.revision() < FIXUP_KERNEL_COMMANDLINE_REVISION {

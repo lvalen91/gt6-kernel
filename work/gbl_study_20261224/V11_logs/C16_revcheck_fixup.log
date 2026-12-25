@@ -1,0 +1,127 @@
+######## gbl-android17 protocol.rs revision check
+gbl/libefi/src/protocol.rs:58:/// Type safe definition for protocol revision.
+gbl/libefi/src/protocol.rs:60:pub struct Revision {
+gbl/libefi/src/protocol.rs:61:    /// The major revision of the protocol as defined in the header.
+gbl/libefi/src/protocol.rs:62:    /// The major version must match EXACTLY for compatibility.
+gbl/libefi/src/protocol.rs:63:    /// If the major version is 0, the protocol is not yet stable
+gbl/libefi/src/protocol.rs:65:    pub major: u16,
+gbl/libefi/src/protocol.rs:66:    /// The minor revision of the protocol as defined by the header.
+gbl/libefi/src/protocol.rs:68:    /// If the minor version is higher than the defined constant,
+gbl/libefi/src/protocol.rs:71:    /// If the minor version is lower than expected,
+gbl/libefi/src/protocol.rs:74:    pub minor: u16,
+gbl/libefi/src/protocol.rs:77:impl Revision {
+gbl/libefi/src/protocol.rs:78:    /// Generate a revision from a raw u32.
+gbl/libefi/src/protocol.rs:80:        Self { major: ((r >> 16) & 0xFFFF) as u16, minor: (r & 0xFFFF) as u16 }
+gbl/libefi/src/protocol.rs:84:impl core::fmt::Display for Revision {
+gbl/libefi/src/protocol.rs:86:        write!(f, "{}.{}", self.major, self.minor)
+gbl/libefi/src/protocol.rs:90:impl From<u64> for Revision {
+gbl/libefi/src/protocol.rs:97:impl From<u32> for Revision {
+gbl/libefi/src/protocol.rs:105:/// for `REVISION` and `revision`.
+gbl/libefi/src/protocol.rs:109:    /// Revision of struct as defined by header file.
+gbl/libefi/src/protocol.rs:110:    const REVISION: Option<Revision> = None;
+gbl/libefi/src/protocol.rs:112:    /// Actual revision of runtime protocol.
+gbl/libefi/src/protocol.rs:113:    fn revision(&self) -> Option<Revision> {
+gbl/libefi/src/protocol.rs:121:/// Implement for Protocol<T> if you want to check the minor version in order to
+gbl/libefi/src/protocol.rs:135:///     const REVISION: Option<Revision> = Some(Revision::from_u32(EFI_MY_PROTOCOL_REVISION as u32));
+gbl/libefi/src/protocol.rs:137:///     fn revision(&self) -> Option<Revision> {
+gbl/libefi/src/protocol.rs:138:///         Some(self.revision.into())
+gbl/libefi/src/protocol.rs:143:///     const REVISION: Some(Revision::from_u32(EFI_MY_PROTOCOL_REVISION as u32));
+gbl/libefi/src/protocol.rs:145:///     fn revision(&self) -> Revision {
+gbl/libefi/src/protocol.rs:146:///         self.interface().revision.into()
+gbl/libefi/src/protocol.rs:157:    /// The revision of the struct definition as seen by GBL.
+gbl/libefi/src/protocol.rs:160:    const REVISION: Revision;
+gbl/libefi/src/protocol.rs:162:    /// Accesses the revision field of the protocol structure.
+gbl/libefi/src/protocol.rs:163:    fn revision(&self) -> Revision;
+gbl/libefi/src/protocol.rs:174:/// static const uint64_t EFI_MY_PROTOCOL_REVISION = GBL_PROTOCOL_REVISION(2, 3);
+gbl/libefi/src/protocol.rs:177:///     uint64_t revision;
+gbl/libefi/src/protocol.rs:186:/// use efi_types::{EfiMyProtocol, EFI_MY_PROTOCOL_REVISION};
+gbl/libefi/src/protocol.rs:195:/// versioned_protocol!(MyProtocol, EFI_MY_PROTOCOL_REVISION);
+gbl/libefi/src/protocol.rs:199:///     if p.revision() != P::REVISION {
+gbl/libefi/src/protocol.rs:201:///                      P::REVISION, p.revision());
+gbl/libefi/src/protocol.rs:207:    ($protocol_struct:tt, $revision:expr) => {
+######## gbl-mainline protocol.rs revision check
+gbl/libefi/src/protocol.rs:61:/// Type safe definition for protocol revision.
+gbl/libefi/src/protocol.rs:63:pub struct Revision {
+gbl/libefi/src/protocol.rs:64:    /// The major revision of the protocol as defined in the header.
+gbl/libefi/src/protocol.rs:65:    /// The major version must match EXACTLY for compatibility.
+gbl/libefi/src/protocol.rs:66:    /// If the major version is 0, the protocol is not yet stable
+gbl/libefi/src/protocol.rs:68:    pub major: u16,
+gbl/libefi/src/protocol.rs:69:    /// The minor revision of the protocol as defined by the header.
+gbl/libefi/src/protocol.rs:71:    /// If the minor version is higher than the defined constant,
+gbl/libefi/src/protocol.rs:74:    /// If the minor version is lower than expected,
+gbl/libefi/src/protocol.rs:77:    pub minor: u16,
+gbl/libefi/src/protocol.rs:80:impl Revision {
+gbl/libefi/src/protocol.rs:81:    /// Generate a revision from a raw u32.
+gbl/libefi/src/protocol.rs:83:        Self { major: ((r >> 16) & 0xFFFF) as u16, minor: (r & 0xFFFF) as u16 }
+gbl/libefi/src/protocol.rs:87:impl Display for Revision {
+gbl/libefi/src/protocol.rs:89:        write!(f, "{}.{}", self.major, self.minor)
+gbl/libefi/src/protocol.rs:93:impl From<u64> for Revision {
+gbl/libefi/src/protocol.rs:100:impl From<u32> for Revision {
+gbl/libefi/src/protocol.rs:108:/// for `REVISION` and `revision`.
+gbl/libefi/src/protocol.rs:112:    /// Revision of struct as defined by header file.
+gbl/libefi/src/protocol.rs:113:    const REVISION: Option<Revision> = None;
+gbl/libefi/src/protocol.rs:115:    /// Actual revision of runtime protocol.
+gbl/libefi/src/protocol.rs:116:    fn revision(&self) -> Option<Revision> {
+gbl/libefi/src/protocol.rs:124:/// Implement for Protocol<T> if you want to check the minor version in order to
+gbl/libefi/src/protocol.rs:138:///     const REVISION: Option<Revision> = Some(Revision::from_u32(EFI_MY_PROTOCOL_REVISION as u32));
+gbl/libefi/src/protocol.rs:140:///     fn revision(&self) -> Option<Revision> {
+gbl/libefi/src/protocol.rs:141:///         Some(self.revision.into())
+gbl/libefi/src/protocol.rs:146:///     const REVISION: Some(Revision::from_u32(EFI_MY_PROTOCOL_REVISION as u32));
+gbl/libefi/src/protocol.rs:148:///     fn revision(&self) -> Revision {
+gbl/libefi/src/protocol.rs:149:///         self.interface().revision.into()
+gbl/libefi/src/protocol.rs:160:    /// The revision of the struct definition as seen by GBL.
+gbl/libefi/src/protocol.rs:163:    const REVISION: Revision;
+gbl/libefi/src/protocol.rs:165:    /// Accesses the revision field of the protocol structure.
+gbl/libefi/src/protocol.rs:166:    fn revision(&self) -> Revision;
+gbl/libefi/src/protocol.rs:177:/// static const uint64_t EFI_MY_PROTOCOL_REVISION = GBL_PROTOCOL_REVISION(2, 3);
+gbl/libefi/src/protocol.rs:180:///     uint64_t revision;
+gbl/libefi/src/protocol.rs:189:/// use efi_types::{EfiMyProtocol, EFI_MY_PROTOCOL_REVISION};
+gbl/libefi/src/protocol.rs:198:/// versioned_protocol!(MyProtocol, EFI_MY_PROTOCOL_REVISION);
+gbl/libefi/src/protocol.rs:202:///     if p.revision() != P::REVISION {
+gbl/libefi/src/protocol.rs:204:///                      P::REVISION, p.revision());
+gbl/libefi/src/protocol.rs:210:    ($protocol_struct:tt, $revision:expr) => {
+######## a17 fixup_kernel_commandline / FixupKernelCommandLine anywhere in gbl/
+gbl-android17:gbl/libefi/mocks/protocol.rs:246:            /// Wraps `GBL_EFI_OS_CONFIGURATION_PROTOCOL.fixup_kernel_commandline()`
+gbl-android17:gbl/libefi/mocks/protocol.rs:247:            pub fn fixup_kernel_commandline(
+rc=0
+######## mainline count
+gbl-mainline:gbl/docs/gbl_efi_os_configuration_protocol.md:7
+gbl-mainline:gbl/efi/src/ops.rs:16
+gbl-mainline:gbl/libefi/mocks/protocol.rs:2
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs:21
+gbl-mainline:gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h:1
+gbl-mainline:gbl/libgbl/src/android_boot/device_tree.rs:1
+gbl-mainline:gbl/libgbl/src/ops.rs:5
+gbl-mainline:gbl/protocol_integration/src/lib.rs:3
+rc=0
+######## mainline gating
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-129-    ///
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-130-    /// Returns `Error::Unsupported` if the protocol revision predates the method.
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs:131:    pub fn fixup_kernel_commandline(&self, commandline: &CStr, fixup: &mut [u8]) -> Result<usize> {
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-132-        if self.revision() < FIXUP_KERNEL_COMMANDLINE_REVISION {
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-133-            return Err(Error::Unsupported);
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-134-        }
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-135-
+--
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-356-
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-357-    #[test]
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs:358:    fn fixup_kernel_commandline_provided() {
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-359-        const EXPECTED_COMMANDLINE: &CStr = c"a=b c";
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-360-        const EXPECTED_FIXUP: &[u8] = b"d=e";
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-361-
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-362-        /// Mock `GBL_EFI_OS_CONFIGURATION_PROTOCOL.FixupKernelCommandline` appending `d=e`.
+--
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-437-
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-438-    #[test]
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs:439:    fn fixup_kernel_commandline_error() {
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-440-        // C callback implementation to return an error.
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-441-        extern "efiapi" fn c_error(
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-442-            _: *mut GblEfiOsConfigurationProtocol,
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-443-            _: usize,
+--
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-466-
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-467-    #[test]
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs:468:    fn fixup_kernel_commandline_fixup_buffer_too_small() {
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-469-        const EXPECTED_REQUESTED_FIXUP_SIZE: usize = 256;
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-470-
+gbl-mainline:gbl/libefi/src/protocol/gbl_efi_os_configuration.rs-471-        /// Mock `GBL_EFI_OS_CONFIGURATION_PROTOCOL.FixupKernelCommandline` reporting buffer too

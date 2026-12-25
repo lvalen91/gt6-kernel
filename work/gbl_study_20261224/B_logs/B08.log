@@ -1,0 +1,176 @@
+==== gbl-android17 protocol.rs open revision check
+   320	    /// # Safety
+   321	    ///
+   322	    /// * `c_interface` must point to a valid `T::CInterface` object
+   323	    /// * `c_interface` must outlive the returned `Protocol`
+   324	    /// * ownership of `c_interface` must be passed in, and must not be used
+   325	    ///   again except through the returned `Protocol`
+   326	    pub(crate) unsafe fn new(
+   327	        device: DeviceHandle,
+   328	        c_interface: NonNull<T::CInterface>,
+   329	        efi_entry: &'a EfiEntry,
+   330	    ) -> Self {
+   331	        // Safety: By precondition, `c_interface` must point to a valid `T::CInterface`.
+   332	        let interface_revision = unsafe { c_interface.as_ref() }.revision();
+   333	
+   334	        // TODO(b/445016017): If a protocol is first opened *after* bootconfig has already been
+   335	        // finalized and metrics serialized, then the protocol version would not be recorded in the
+   336	        // final metrics. Revisit if this becomes a problem in the future.
+   337	        if let (Some(tag), Some(revision)) = (T::METRICS_TAG, interface_revision) {
+   338	            record_protocol(tag, revision);
+   339	        }
+   340	        if let Some(expected) = T::CInterface::REVISION {
+   341	            if let Some(actual) = interface_revision {
+   342	                if actual.major != expected.major {
+   343	                    efi_println!(
+   344	                        efi_entry,
+   345	                        "Opening Protocol<{}>: expected major version {}, got {}",
+   346	                        core::any::type_name::<T>(),
+   347	                        expected.major,
+   348	                        actual.major
+   349	                    );
+   350	                } else if actual.minor < expected.minor {
+   351	                    efi_println!(
+   352	                        efi_entry,
+   353	                        "Opening Protocol<{}>: expected minor version {}, got {}",
+   354	                        core::any::type_name::<T>(),
+   355	                        expected.minor,
+   356	                        actual.minor
+   357	                    );
+   358	                }
+   359	            } else {
+   360	                efi_println!(
+   361	                    efi_entry,
+   362	                    "Opening Protocol<{}>: cannot check revision",
+   363	                    core::any::type_name::<T>()
+   364	                );
+   365	            }
+   366	        }
+   367	
+   368	        // SAFETY: by function safety,
+   369	        // * `c_interface` is a valid `T::CInterface`
+   370	        // * `c_interface` will outlive the returned `Protocol`
+   371	        // * we have exclusive ownership of `c_interface`, which we transfer
+   372	        //   into `T::new_impl` without retaining a copy
+==== gbl-mainline protocol.rs open revision check
+   332	    /// # Safety
+   333	    ///
+   334	    /// * `c_interface` must point to a valid `T::CInterface` object
+   335	    /// * `c_interface` must outlive the returned `Protocol`
+   336	    /// * ownership of `c_interface` must be passed in, and must not be used
+   337	    ///   again except through the returned `Protocol`
+   338	    pub(crate) unsafe fn new(
+   339	        device: DeviceHandle,
+   340	        c_interface: NonNull<T::CInterface>,
+   341	        efi_entry: &'a EfiEntry,
+   342	    ) -> Self {
+   343	        // Safety: By precondition, `c_interface` must point to a valid `T::CInterface`.
+   344	        let interface_revision = unsafe { c_interface.as_ref() }.revision();
+   345	
+   346	        // TODO(b/445016017): If a protocol is first opened *after* bootconfig has already been
+   347	        // finalized and metrics serialized, then the protocol version would not be recorded in the
+   348	        // final metrics. Revisit if this becomes a problem in the future.
+   349	        if let (Some(tag), Some(revision)) = (T::METRICS_TAG, interface_revision) {
+   350	            record_protocol(tag, revision);
+   351	        }
+   352	        if let Some(expected) = T::CInterface::REVISION {
+   353	            if let Some(actual) = interface_revision {
+   354	                if actual.major != expected.major {
+   355	                    efi_println!(
+   356	                        efi_entry,
+   357	                        "Opening Protocol<{}>: expected major version {}, got {}",
+   358	                        core::any::type_name::<T>(),
+   359	                        expected.major,
+   360	                        actual.major
+   361	                    );
+   362	                } else if actual.minor < expected.minor {
+   363	                    efi_println!(
+   364	                        efi_entry,
+   365	                        "Opening Protocol<{}>: expected minor version {}, got {}",
+   366	                        core::any::type_name::<T>(),
+   367	                        expected.minor,
+   368	                        actual.minor
+   369	                    );
+   370	                }
+   371	            } else {
+   372	                efi_println!(
+   373	                    efi_entry,
+   374	                    "Opening Protocol<{}>: cannot check revision",
+   375	                    core::any::type_name::<T>()
+   376	                );
+   377	            }
+   378	        }
+   379	
+   380	        // SAFETY: by function safety,
+   381	        // * `c_interface` is a valid `T::CInterface`
+   382	        // * `c_interface` will outlive the returned `Protocol`
+   383	        // * we have exclusive ownership of `c_interface`, which we transfer
+   384	        //   into `T::new_impl` without retaining a copy
+==== mainline os_config fixup_kernel_commandline
+   120	                if metadata.is_empty() { null() } else { metadata.as_ptr() },
+   121	                &mut selected_configuration
+   122	            )?;
+   123	        }
+   124	
+   125	        Ok(selected_configuration)
+   126	    }
+   127	
+   128	    /// Wraps `GBL_EFI_OS_CONFIGURATION_PROTOCOL.fixup_kernel_commandline()`.
+   129	    ///
+   130	    /// Returns `Error::Unsupported` if the protocol revision predates the method.
+   131	    pub fn fixup_kernel_commandline(&self, commandline: &CStr, fixup: &mut [u8]) -> Result<usize> {
+   132	        if self.revision() < FIXUP_KERNEL_COMMANDLINE_REVISION {
+   133	            return Err(Error::Unsupported);
+   134	        }
+   135	
+   136	        let mut fixup_size = fixup.len();
+   137	        // SAFETY:
+   138	        // * `self.interface_ptr()` points to a valid object established by `Protocol::new()`.
+   139	        // * `fixup_kernel_commandline` is guaranteed to exist as the revision is checked above.
+   140	        // * `commandline` is a valid null-terminated string used only within the call.
+   141	        // * `fixup_size` is non-null usize buffer available for write, used only within the call.
+   142	        // * `fixup` is non-null buffer available for write, used only within the call.
+   143	        unsafe {
+   144	            efi_call!(
+   145	                @bufsize fixup_size,
+   146	                self.interface().fixup_kernel_commandline,
+   147	                self.interface_ptr(),
+   148	                commandline.count_bytes(),
+   149	                commandline.as_ptr() as _,
+   150	                &mut fixup_size,
+=== mainline efi_integration 296-330
+   296	GBL prod builds do require some GBL-specific protocols, but not all. Specific
+   297	protocol requirements are listed below, but the general guideline is that
+   298	security-critical protocols such as verified boot are required for prod, whereas
+   299	customization protocols such as the fastboot protocol are optional.
+   300	
+   301	### GBL Custom Protocol Revisions
+   302	
+   303	All GBL custom protocols have an unsigned 64 bit revision as their first field.
+   304	The semantics of the field are explained by the following macros:
+   305	
+   306	```c
+   307	#define GBL_PROTOCOL_MAJOR_REV(x) (((x) >> 16 ) & 0xFFFF)
+   308	#define GBL_PROTOCOL_MINOR_REV(x) ((x) & 0xFFFF)
+   309	
+   310	#define GBL_PROTOCOL_REVISION(major, minor) ((((major) & 0xFFFF) << 16) | ((minor) & 0xFFFF))
+   311	```
+   312	
+   313	The minor revision is the 2 least significant bytes, and the major revision is
+   314	the second 2 least significant bytes.
+   315	
+   316	Note: While the revision field is 64 bits wide, only the least significant 32
+   317	bits are used to define the major and minor version. The most significant 32
+   318	bits are reserved for future use.
+   319	
+   320	Note: Major revisions of `0` indicate that the protocol is still in development
+   321	and backwards compatibility is not guaranteed.
+   322	
+   323	Note: Once a protocol reaches major revision `1`, its specification is stable
+   324	and all subsequent revisions remain backwards compatible. A change that breaks
+   325	ABI compatibility requires a new GUID and a fresh revision sequence.
+   326	
+   327	### GblFastbootProtocol
+   328	
+   329	- [`GBL_EFI_FASTBOOT_PROTOCOL`](./gbl_efi_fastboot_protocol.md)
+   330	- optional: enables custom fastboot functionality.

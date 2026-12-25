@@ -1,0 +1,7 @@
+WebFetch 2026-12-24 https://source.android.com/docs/core/ota/virtual_ab/implement (section "Fastboot tooling changes"), extract returned by the fetch tool:
+- getvar snapshot-update-status: "If the state is `MERGING`, the bootloader must return `merging`." "If the state is `SNAPSHOTTED`, the bootloader must return `snapshotted`." "Otherwise, the bootloader must return `none`."
+- "`snapshot-update cancel` --- Sets the boot control HAL's merge status to `CANCELLED`." "This command is invalid when the device is locked."
+- "`snapshot-update merge` ... is only supported in fastbootd."
+- "An `erase` or `wipe` of `metadata`, `userdata`, or a partition holding the merge status for the boot control HAL" "should check the snapshot merge status." "If the status is `MERGING` or `SNAPSHOTTED`, the device should abort the operation."
+- "A `set_active` command that changes the active slot should check the snapshot merge status." "If the status is `MERGING`, the device should abort the operation."
+- Boot control HAL section: "e.g. misc partition (using libbootloader_message)" "bootloader rejects wipe when status is SNAPSHOTTED" "or MERGING"

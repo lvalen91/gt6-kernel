@@ -1,0 +1,128 @@
+######## fd9e756311
+fd9e756311098ee38f0e23c6337e81ecad3e9dca
+author=Ram Muthiah <rammuthiah@google.com> 2026-10-27 04:14:14 +0000
+committer-date=2026-11-07 19:08:32 +0000
+
+gbl: libmisc: add Virtual A/B message support
+
+Define MiscVirtualAbMessage, MergeStatus, and the misc system-space
+offset and header constants matching Android's bootloader_message.h.
+
+Bug: 505469248
+Test: tools/bazel test --config=gbl @gbl//libmisc:all
+Flag: EXEMPT UNSUPPORTED_LANGUAGE
+Change-Id: I3cf7193f72df2e606803dcfdb0e24ec679e6fbda
+
+on mainline: y on a17: n
+ gbl/libmisc/src/lib.rs | 239 ++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 237 insertions(+), 2 deletions(-)
+######## 836f66513a
+836f66513af869cb4ee3888c71aaacac29e98606
+author=Ram Muthiah <rammuthiah@google.com> 2026-10-30 23:12:11 +0000
+committer-date=2026-11-07 20:12:30 +0000
+
+gbl: fastboot: add getvar snapshot-update-status
+
+Expose 'snapshot-update-status' via 'fastboot getvar' (and in 'getvar
+all' when a valid MiscVirtualAbMessage is present in misc on Android),
+reporting 'snapshotted', 'merging', or 'none'.
+
+Bug: 505469248
+Test: tools/bazel test --config=gbl @gbl//libgbl:all
+Flag: EXEMPT UNSUPPORTED_LANGUAGE
+Change-Id: I76ea9a3eb34cdde14524662c0be80997c8a63384
+
+on mainline: y on a17: n
+ gbl/libgbl/src/fastboot/mod.rs  | 129 +++++++++++++++++++++++++++++++++++++++-
+ gbl/libgbl/src/fastboot/vars.rs |  14 +++++
+ gbl/libgbl/src/misc.rs          | 104 ++++++++++++++++++++++++++++++--
+ 3 files changed, 240 insertions(+), 7 deletions(-)
+######## 40b60ba7b3
+40b60ba7b3d41b5684d1b6171a1545d91c99489d
+author=Ram Muthiah <rammuthiah@google.com> 2026-11-02 20:45:13 +0000
+committer-date=2026-11-07 20:12:30 +0000
+
+gbl: fastboot: support snapshot-update command
+
+Implement 'fastboot snapshot-update' (reporting current snapshot merge
+status via INFO) and 'fastboot snapshot-update cancel' (transitioning an
+active Snapshotted/Merging status in misc to Cancelled when unlocked).
+
+Bug: 505469248
+Test: tools/bazel test --config=gbl @gbl//libfastboot:all
+Test: tools/bazel test --config=gbl @gbl//libgbl:all
+Flag: EXEMPT UNSUPPORTED_LANGUAGE
+Change-Id: I994e05855d356e0d2791f1af2b91141111e7d606
+
+on mainline: y on a17: n
+ gbl/libfastboot/src/lib.rs     |  90 ++++++++++++++++++++
+ gbl/libgbl/src/fastboot/mod.rs | 188 +++++++++++++++++++++++++++++++++++++++--
+ 2 files changed, 271 insertions(+), 7 deletions(-)
+######## 0322563d3c
+0322563d3cf125e62784700669abef856885347b
+author=Ram Muthiah <rammuthiah@google.com> 2026-11-02 21:36:18 +0000
+committer-date=2026-11-13 00:06:31 +0000
+
+gbl: fastboot: enforce Virtual A/B state guards
+
+During an unmerged Virtual A/B OTA (`Snapshotted` or `Merging`),
+`userdata` stores the COW snapshot files, `metadata` stores
+`libsnapshot` state and COW mappings, and `misc` stores
+`MiscVirtualAbMessage`. Wiping or overwriting any of these partitions
+(or any `Fdr::Yes` partition whose modification triggers a factory data
+reset) while leaving `super` untouched or half-merged destroys the COW
+state needed to mount or finish merging `super` and leaves the device
+unbootable. Conversely, modifying `super` directly replaces the dynamic
+partition container itself and invalidates any pending OTA snapshot.
+
+Enforce the corresponding Virtual A/B state guards across fastboot and
+document GBL's `misc` + 32 KiB Virtual A/B platform requirement:
+
+- Expose `source_slot` on `MiscVirtualAbMessage` in `libmisc` and treat
+  `Snapshotted` as `None` when the currently booted slot
+  (`GetCurrentSlot()`) matches `source_slot`, matching AOSP
+  `libboot_control` after slot rollback.
+- Reject `flash`, `erase`, and `stream` on `userdata`, `misc`,
+  `metadata`, and other `Fdr::Yes` partitions while in an active
+  `Snapshotted` or `Merging` state until the merge completes or is
+  explicitly canceled via `fastboot snapshot-update cancel` (canceling
+  a reverted `Snapshotted` record when those partitions are modified
+  after rollback).
+- Automatically transition an active snapshot merge in `misc` to
+  `Cancelled` in `schedule_task` when flashing, erasing, or streaming to
+  `super`, fulfilling `IBootControl::getSnapshotMergeStatus()` and
+  unblocking subsequent fastboot guards.
+- Best-effort cancel any active snapshot merge during `fastboot flashing
+  lock` and `unlock` pre-FDR wipes, which erase `userdata` and
+  `metadata` without going through `parse_and_get_partition_io`.
+- Reject `fastboot set_active` to any slot other than the merging slot
+  (`source_slot`) while in `Merging` state (when the old slot's base
+  extents in `super` are being overwritten in place; warning over the
+  console if `source_slot` disagrees with a bootable
+  `GetCurrentSlot()`), while keeping re-selection of the merging slot
+  permitted (emitting an `INFO` and console log without resetting slot
+  metadata when already booted and highest-priority `Successful`, e.g.
+  for `fastboot flashall`) and still permitting slot rollback in
+  `Snapshotted` state.
+- Treat missing, undersized, or uninitialized `misc` state on Android as
+  having no active snapshot merge in these implicit guards so initial
+  provisioning remains unblocked, while logging a console warning so
+  Boot Control HALs that do not persist `misc_virtual_ab_message` at
+  `misc` + 32 KiB surface during bring-up (non-Android targets remain
+  silent).
+- Document the `misc` + 32 KiB `misc_virtual_ab_message` and
+  `source_slot` platform requirements, fastboot commands/variables, and
+  state guards in `gbl_fastboot.md`.
+
+Bug: 505469248
+Test: tools/bazel test --config=gbl @gbl//libmisc:all @gbl//libgbl:all
+Test: Verified on Cuttlefish with gbl_x86_64.efi
+Flag: EXEMPT UNSUPPORTED_LANGUAGE
+Change-Id: I9614c0830b417ade481eada2c4d418d59b36f7bd
+
+on mainline: y on a17: n
+ gbl/docs/gbl_fastboot.md       |   85 ++-
+ gbl/libgbl/src/fastboot/mod.rs | 1258 ++++++++++++++++++++++++++++++++++++++--
+ gbl/libgbl/src/ops.rs          |    6 +-
+ gbl/libmisc/src/lib.rs         |   15 +-
+ 4 files changed, 1312 insertions(+), 52 deletions(-)

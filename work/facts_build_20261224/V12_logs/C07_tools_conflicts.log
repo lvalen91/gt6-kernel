@@ -1,0 +1,39 @@
+## C09 F234 F222 ENV02 X01 I03a I02*
+3:ENV02	all	KCSAN	NOT RUN	KCSAN and KASAN cannot be enabled together; lockdep (PROVE_LOCKING) was selected (logs/C001.log "KCSAN=undef")	C001
+84:I02b	image	5b: UART pin-finder: 600 lines #0..#599 and 24 banners on /dev/ttyMSM0 (mapped to ttyAMA0)	PASS	logs/H003.log lines 2-5 (from logs/I02_console.log:381 and :1073)	C027;H003
+85:I02c	image	5b: reboot(LINUX_REBOOT_CMD_RESTART) after the window	PASS	logs/I02_console.log:1074 (123.97 s) and :1077 "reboot: Restarting system"	C027
+86:I02d	image	5b: pstore read path on the next boot (pmsg and console records, tail on tty0)	PASS	logs/I02_console.log:1441, :1451-1453, :1514-1523, :1530-1531	C027
+87:I03a	image	5c K03: unit Image copied to 0x40080000 by a boot stub, x0 = DTB	PASS	logs/I03a_console.log:362 "40080000-4391ffff : Kernel code", :359 "Run /init" (simulation only; QEMU cortex-a57, not ABL)	C024
+89:X01	camss/CCI (0004-0006)	Runtime test of the CCI and camss SM6125 changes	NOT RUN	QEMU virt has no CCI or camss hardware model; only the build (logs/C003.log) ran	C003
+## F235 F-S06 F-B07 F-D01
+12:F-B07	drivers/media/i2c/Kconfig (VIDEO_PR2000, VIDEO_LT8918)	Kconfig	MEDIUM	The two symbols are in the menu 'Video decoders' with 'visible if !MEDIA_HIDE_ANCILLARY_SUBDRV'. With the arm64 defconfig (MEDIA_SUBDRV_AUTOSELECT=y, EXPERT=n), scripts/config -e VIDEO_PR2000 has no effect and olddefconfig removes the symbol. Nothing selects the two drivers. A product fragment that only sets VIDEO_PR2000=y gives an image without the driver and without an error.	RAW	logs/B05.log ... B01.log (VIDEO_PR2000=undef, VIDEO_LT8918=undef with AUTOSELECT on); logs/B05.log-B08.log (=y/=m after -d MEDIA_SUBDRV_AUTOSELECT)	B01;B02;B05;B06	In the product fragment, set '# CONFIG_MEDIA_SUBDRV_AUTOSELECT is not set' (or CONFIG_EXPERT=y) together with the driver symbols. Check the result in .config after olddefco
+21:F-S06	drivers/input/misc/zxw-io.c:155	cppcheck unusedStructMember	LOW	The member flush of struct zxw_io_frame is never used. cppcheck with the kernel include paths FAILED (preprocessorErrorDirective in include/linux/kconfig.h:42). cppcheck without include paths ran and gave only style items.	RAW	logs/S01.log (FAILED run); logs/S02.log	S01;S02	Remove the member.
+66:F-D01	arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts (chosen)	review	LOW	stdout-path points to the simple-framebuffer node. No OF earlycon matches 'simple-framebuffer' in the tree. Thus a plain 'earlycon' argument gives no early console (early_init_dt_scan_chosen_stdout returns -ENODEV), and ttyMSM0 is not the preferred console without console=. The command line of the test image was not examined (boot/ is out of scope): UNKNOWN. Owner-side check (Claude, 2026-12-14): the header cmdline (offset 64) of gt6min_recovery_a.img has console=ttyMSM0,115200n8 console=tty0 earlycon=qcom_geni,0x4a90000; image B has the two console= items without earlycon. Thus the test images are not affected. The risk stays for a later image without explicit earlycon/console.	RAW	sm6125-aucar-gt6.dts 'stdout-path
+## F236 T3.5
+## F237 V7.5
+53:V7.5	fix2 N2(1) and G041: FONT_8x16 and FONT_TER16x32 are not set after defconfig + gt6_minimal.fragment	WRONG	RAW	Correct value: both are =y. fix2_verify_logs/V07b_font_case.log: grep finds "CONFIG_FONT_8x16=y" and "CONFIG_FONT_TER16x32=y" in the .config of each run; "scripts/config -s FONT_8x16" gives undef, "scripts/config -k -s FONT_8x16" gives y. scripts/config:46 "By default, $myname will upper-case the given symbol". Thus the check looked for FONT_8X16 and FONT_TER16X32. Same values as boot/minimal_recovery_a/kernel.config:11052, :11062. The gt6_minimal.fragment result is OK=71 MISMATCH=0, not OK=69 MISMATCH=2 (fix2/logs/G041.log:100-101). The same artifact is in fix2_verify_logs/V07_cfg.log	V07b (scripts/config with and without -k; grep)	0
+CONFIG_FONT_TER16x32=y
+## F238 F239 K03 K09 K10 K30 K51
+4:K03	SoC is Snapdragon 665 (SM6125)	/Volumes/stuff/cache/gt6/edl_port_search/kamilbrk_headunits/gt6.md "Qualcomm Snapdragon 665 (SM6125), 8-core 2.0GHz, Cortex-A73" (web source)	source/captures/aucar_runtime/field_20261213_hwscan/hwscan/01_soc0.txt:6,44	chip_name=QCM_NICOBAR, machine=TRINKET-IOT; no SM6125 or Snapdragon 665 string	CONTRADICTED (SKU name; the unit is the QCM variant)
+10:K09	DDR size from the "Memory:" line, 4864672K	/Volumes/stuff/cache/gt6/kernel_re_20261213/cmd/lt8918/hardware_md_grep.txt "| DDR | kernel boot log \"Memory:\" | 4503052K/4864672K available"	source/captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:88,211; source/captures/aucar_runtime/field_20261213_hwscan/hwscan/04_memory.txt:3	4502816K/4864672K; then "mem-offline: Added memory blocks ranging from mem12 - mem17"; MemTotal 7864004 kB	CONTRADICTED as a DDR size (the line does not include the blocks that mem-offline adds) [checked by the main agent]
+11:K10	storage about 256 GB	/Volumes/stuff/cache/gt6/sister_repo_git HEAD:HEAD_UNIT.md:30 "~256 GB unit" UNVERIFIED (sister repo)	source/captures/aucar_runtime/field_20261213_hwscan/hwscan/06_ufs.txt:7	sda 240435200 sectors (CALC 123.1 GB)	CONTRADICTED for this unit
+31:K30	reverse camera uses XS9922B	/Volumes/stuff/cache/gt6/sister_repo_git HEAD:HEAD_UNIT.md:34 "External-HAL camera via **XS9922B** video decoder" UNVERIFIED (sister repo)	source/captures/aucar_runtime/field_20261211_probe_05/14_dmesg.txt:2310,2313; source/captures/aucar_runtime/getprop.txt:1248	AIS slot 2 lt8918, slot 1 pr2000; sys.xs9922.config = 0	CONTRADICTED for this unit
+52:K51	panel geometry 1920x720	UNVERIFIED (sister repo) CAR_API.md:257 "Panel geometry (1920x720)"	source/captures/aucar_runtime/field_20261213_hwscan/hwscan/17_display.txt:5; source/captures/aucar_runtime/field_20261213_hwscan/hwscan/04_memory.txt:284	"card0-DSI-1 status=connected modes=1920x1080x60x148500"; "ScreenHeight=1080"	CONTRADICTED (this unit is 1920x1080; do not use 1920x720 in the 6.18 panel or touch DT)
+## C10 F236 search
+13:T3.5 removal of .debug_line and compare of the remaining file (LLVM)	-	FAILED (tool error, no result): llvm-objcopy does not remove the section. The line logs/B06.log:40 is NOT VALID	logs/B07.log:1-6; logs/B06.log:40	B06;B07
+grep exit 
+## F238 06_ufs.txt
+1:# cmd: for d in /sys/bus/platform/drivers/ufshcd-qcom/*/; do echo "== $d"; for f in $(find $d/device_descriptor $d/string_descriptors $d/geometry_descriptor $d/health_descriptor -maxdepth 1 -type f 
+2:2026-01-22T01:37:01Z
+3:== /sys/bus/platform/drivers/ufshcd-qcom/4804000.ufshc/
+4:/sys/bus/platform/drivers/ufshcd-qcom/4804000.ufshc//health_descriptor/life_time_estimation_a=0x01
+5:/sys/bus/platform/drivers/ufshcd-qcom/4804000.ufshc//health_descriptor/life_time_estimation_b=0x01
+6:/sys/bus/platform/drivers/ufshcd-qcom/4804000.ufshc//health_descriptor/eol_info=0x01
+7:/sys/block/sda size=240435200 model=KM8V9001JM-B813  vendor=SAMSUNG  rev=0600
+8:/sys/block/sdb size=16384 model=KM8V9001JM-B813  vendor=SAMSUNG  rev=0600
+9:/sys/block/sdc size=16384 model=KM8V9001JM-B813  vendor=SAMSUNG  rev=0600
+10:/sys/block/sdd size=262144 model=KM8V9001JM-B813  vendor=SAMSUNG  rev=0600
+11:/sys/block/sde size=8388608 model=KM8V9001JM-B813  vendor=SAMSUNG  rev=0600
+12:/sys/block/sdf size=262144 model=KM8V9001JM-B813  vendor=SAMSUNG  rev=0600
+13:major minor  #blocks  name
+14:

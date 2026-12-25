@@ -1,0 +1,138 @@
+== GT6 partition names ending _<letter> other than _a/_b (MANIFEST.tsv)
+awk_rc=0 count_ab=      46
+== misc
+lun0 misc 1048576
+== 79368ea74a full
+gbl: Track raw and reserved kernel ranges in LoadedKernel
+
+Android kernel loading previously returned only the raw decompressed
+kernel slice (`..raw_size`), even though the loader reserves a larger
+in-memory footprint (`..reserved_size`) to accommodate trailing `.bss`.
+Downstream paths such as `aarch64::jump_linux_el2_or_lower` could
+therefore only cache-flush `[0..raw_size]` by VA instead of the full
+reserved region. Meanwhile, the protocol docs left unspecified whether
+memory past `Os->KernelSize` in `HandleLoadedOs()` stays reserved, left
+`GBL_EFI_BOOT_BUFFER_TYPE_KERNEL` without a runtime footprint
+requirement, and duplicated normative rules in `gbl_buffer_usage.md`.
+
+Introduce `LoadedKernel` to track both the raw image range and the full
+reserved region (`..reserved_size`), passing the full reserved slice to
+`aarch64::jump_linux_el2_or_lower` for PoC cache maintenance while
+continuing to pass the raw image slice to `HandleLoadedOs()` and other
+boot paths.
+
+Also clarify in `HandleLoadedOs()` that `Os->KernelSize` covers only the
+raw image while guaranteeing `max(KernelSize, image_size)` bytes
+starting at `Os->Kernel` are reserved for kernel use on architectures
+whose kernel header declares a runtime footprint. Move the `image_size`
+rule into `GBL_EFI_BOOT_BUFFER_TYPE_KERNEL`, and reference
+`gbl_efi_boot_memory_protocol.md` from `gbl_buffer_usage.md` for
+normative firmware contracts.
+
+Bug: 477970734
+Test: tools/bazel test --config=gbl @gbl//tests
+Test: tools/bazel build --config=gbl //bootable/libbootloader:gbl_efi_dist
+Change-Id: Ie7be17e970e1859dca7b8b832f9182faebc22a4a
+
+== 9cd5b98077 diff libgbl
+commit 9cd5b98077c92c45c0b8c89b6a3a171fac86790c
+Author: Dov Shlachter <dovs@google.com>
+Date:   Wed Jun 17 14:38:28 2026 -0700
+
+    GblAvbProtocol is not required for boot on dev images
+    
+    For dev images the GblAvbProtocol is marked as optional.
+    Fix a bug that made a failable check on Avb data structures with no
+    fallback.
+    Clean up various calls to `unwrap`.
+    
+    Test: Fuchsia dev boot on NUC succeeds, new unit test passes
+    Fixes: b/526640669
+    Change-Id: Ided64b95d4c2bfb5267375f4a799f617e3c266f1
+
+diff --git a/gbl/libgbl/src/fastboot/mod.rs b/gbl/libgbl/src/fastboot/mod.rs
+index b1dab804..aaec213e 100644
+--- a/gbl/libgbl/src/fastboot/mod.rs
++++ b/gbl/libgbl/src/fastboot/mod.rs
+@@ -1046,7 +1046,10 @@ where
+ 
+         let idx = self
+             .slots_iter()?
+-            .position(|slot| slot.is_ok() && slot.unwrap().suffix.as_char() == suffix)
++            .position(|slot| match slot {
++                Ok(slot) => slot.suffix.as_char() == suffix,
++                _ => false,
++            })
+             .ok_or("Invalid slot")?;
+         Ok(self.gbl_ops.set_active_slot(idx as _)?)
+     }
+diff --git a/gbl/libgbl/src/fuchsia_boot/load.rs b/gbl/libgbl/src/fuchsia_boot/load.rs
+index 6f1d1413..031059fa 100644
+--- a/gbl/libgbl/src/fuchsia_boot/load.rs
++++ b/gbl/libgbl/src/fuchsia_boot/load.rs
+@@ -189,13 +189,14 @@ mod test {
+             TEST_CERT_PSK_VERSION, TEST_KERNEL_RESERVED_MEMORY_SIZE, TEST_ROLLBACK_INDEX_LOCATION,
+             TEST_ROLLBACK_INDEX_VALUE, ZIRCON_A_ZBI_FILE, ZIRCON_SLOTLESS_ZBI_FILE,
+         },
+-        ops::test::FakeGblOps,
++        ops::test::{DefaultOk, FakeGblOps},
+         tests::read_test_data,
+     };
+     use abr::{
+         mark_slot_active, mark_slot_successful, mark_slot_unbootable, set_one_shot_bootloader,
+         ABR_MAX_TRIES_REMAINING,
+     };
++    use avb::IoError as AvbIoError;
+     use avb_bindgen::{AVB_CERT_PIK_VERSION_LOCATION, AVB_CERT_PSK_VERSION_LOCATION};
+     use fastboot::LockState;
+     use libtestutils::AlignedBuffer;
+@@ -752,6 +753,33 @@ mod test {
+         assert_zbi_eq!(zbi_items, &expected_zbi_items);
+     }
+ 
++    #[test]
++    #[cfg(feature = "gbl_dev")]
++    fn test_zircon_load_verify_no_avb_status() {
++        let storage = create_storage();
++        let mut ops = create_gbl_ops(&storage);
++        ops.avb_device_status = DefaultOk(Err(AvbIoError::NotImplemented));
++
++        let mut load_buffer = AlignedBuffer::new(256 * 1024, ZIRCON_KERNEL_ALIGNMENT);
++        let (zbi_items, kernel) =
++            zircon_load_verify_fixup(&mut ops, None, true, &mut load_buffer).unwrap();
++
++        let expected_kernel = read_test_data(ZIRCON_SLOTLESS_ZBI_FILE);
++
++        // Create ZBI Items without slot (mostly taken from make_expected_zbi_items_wo_avb)
++        let mut expected_zbi_items = AlignedBuffer::new(256 * 1024, ZBI_ALIGNMENT_USIZE);
++        let mut items = ZbiContainer::new(&mut expected_zbi_items[..]).unwrap();
++        items.extend(&ZbiContainer::parse(&expected_kernel[..]).unwrap()).unwrap();
++        append_cmd_line(&mut expected_zbi_items, FakeGblOps::ADDED_ZBI_COMMANDLINE_CONTENTS);
++        append_cmd_line(&mut expected_zbi_items, b"vb_prop_0=val\0");
++        append_cmd_line(&mut expected_zbi_items, b"vb_prop_1=val\0");
++        append_zbi_file(&mut expected_zbi_items, FakeGblOps::TEST_BOOTLOADER_FILE_1);
++        append_zbi_file(&mut expected_zbi_items, FakeGblOps::TEST_BOOTLOADER_FILE_2);
++
++        assert_zbi_eq!(kernel, &expected_kernel);
++        assert_zbi_eq!(zbi_items, &expected_zbi_items);
+== a17 BlockIo2 use
+gbl-android17:gbl/efi/src/efi_blocks.rs:23:        block_io::BlockIoProtocol, block_io2::BlockIo2Protocol, device_path::DevicePathProtocol,
+gbl-android17:gbl/efi/src/efi_blocks.rs:36:/// `EfiBlockDeviceIo` wraps an EFI `BlockIoProtocol` and optionally a `BlockIo2Protocol` and
+gbl-android17:gbl/efi/src/efi_blocks.rs:40:/// `write_blocks_sync`. When `BlockIo2Protocol` is provided, it will be used to implement
+gbl-android17:gbl/efi/src/efi_blocks.rs:44:    block_io2: Option<Protocol<'a, BlockIo2Protocol>>,
+gbl-android17:gbl/efi/src/efi_blocks.rs:67:        match &self.block_io2 {
+gbl-android17:gbl/efi/src/efi_blocks.rs:78:        match &self.block_io2 {
+gbl-android17:gbl/efi/src/efi_blocks.rs:108:        let res = match &self.block_io2 {
+gbl-android17:gbl/efi/src/efi_blocks.rs:123:/// Finds and returns all EFI devices supporting either EFI_BLOCK_IO or EFI_BLOCK_IO2 protocol.
+== libelf users a17
+gbl-android17:gbl/efi/BUILD:192:$(execpath @gbl//libelf:elf_static_relocation_checker) $(SRCS) $(OUTS)
+gbl-android17:gbl/efi/BUILD:202:                "@gbl//libelf:elf_static_relocation_checker",
+gbl-android17:gbl/efi/arch/riscv64/BUILD:27:    deps = ["@gbl//libelf:relocation"],
+== a17 DT fixup order
+gbl-android17:gbl/libgbl/src/android_boot/device_tree.rs:88:    ops.select_device_trees(&mut components)?;
+gbl-android17:gbl/libgbl/src/android_boot/device_tree.rs:104:pub(crate) fn fdt_build_bootargs<'a, 'b>(
+gbl-android17:gbl/libgbl/src/android_boot/mod.rs:49:    fdt_build_bootargs, fdt_propagate_random, fdt_select, PROP_BOOTARGS, PROP_INITRD_END,
+gbl-android17:gbl/libgbl/src/android_boot/mod.rs:254:    fdt_build_bootargs(
+gbl-android17:gbl/libgbl/src/android_boot/mod.rs:482:        Ok(ops.fixup_bootconfig(&bytes, out)?.map(|slice| slice.len()).unwrap_or(0))
+gbl-android17:gbl/libgbl/src/android_boot/mod.rs:1338:        assert_eq!(fdt.get_property("", c"fixup_bootconfig_calls").unwrap(), &[0]);
+gbl-android17:gbl/libgbl/src/android_boot/mod.rs:2125:            ops.test_custom_fdt_fixup = Some(TEST_FDT_FIXUP.into());

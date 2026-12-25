@@ -1,0 +1,129 @@
+== mainline full EFI_GUID for GBL protocols
+
+EFI_GUID(GBL_EFI_AVB_PROTOCOL_GUID,0x6bc66b9a,0xd5c9,0x4c02,0x9d,0xa9,0x50,0xaf,0x19,0x8d,0x91,0x2c);--
+EFI_GUID(GBL_EFI_AVF_PROTOCOL_GUID,0xe7f1c4a6,0x0a52,0x4f61,0xbd,0x98,0x9e,0x60,0xb5,0x59,0x45,0x2a);--
+EFI_GUID(GBL_EFI_BOOT_CONTROL_PROTOCOL_GUID,0xd382db1b,0x9ac2,0x11f0,0x84,0xc7,0x04,0x7b,0xcb,0xa9,0x60,0x19);--
+EFI_GUID(GBL_EFI_BOOT_MEMORY_PROTOCOL_GUID,0x309f2874,0xad59,0x4fd2,0xaf,0x5e,0xce,0x0f,0x4a,0xb4,0x01,0xa6);--
+EFI_GUID(GBL_EFI_DEBUG_PROTOCOL_GUID,0x98ca3da1,0xc1ac,0x4402,0x9c,0x16,0x75,0x58,0xd3,0xed,0x57,0x05);--
+EFI_GUID(GBL_EFI_FASTBOOT_PROTOCOL_GUID,0xc67e48a0,0x5eb8,0x4127,0xbe,0x89,0xdf,0x2e,0xd9,0x3d,0x8a,0x9a);--
+EFI_GUID(GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_GUID,0xedade92c,0x5c48,0x440d,0x84,0x9c,0xe2,0xa0,0xc7,0xe5,0x51,0x43);--
+EFI_GUID(GBL_EFI_OS_CONFIGURATION_PROTOCOL_GUID,0xdda0d135,0xaa5b,0x42ff,0x85,0xac,0xe3,0xad,0x6e,0xfb,0x46,0x19);
+== a17 GBL_EFI_*_GUID defines in headers
+
+######## diff gbl_efi_avb_protocol.h
+diff --git a/gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h b/gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h
+index 3ca04b26..2c4d4c9a 100644
+--- a/gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h
++++ b/gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h
+@@ -29,10 +29,14 @@
+ #ifndef __GBL_AVB_PROTOCOL_H__
+ #define __GBL_AVB_PROTOCOL_H__
+ 
++#include <uefi/gbl_protocol_utils.h>
+ #include <uefi/types.h>
+ 
+ static const uint64_t GBL_EFI_AVB_PROTOCOL_REVISION =
+-    GBL_PROTOCOL_REVISION(1, 0);
++    GBL_PROTOCOL_REVISION(1, 1);
++
++EFI_GUID(GBL_EFI_AVB_PROTOCOL_GUID, 0x6bc66b9a, 0xd5c9, 0x4c02, 0x9d, 0xa9,
++         0x50, 0xaf, 0x19, 0x8d, 0x91, 0x2c);
+ 
+ typedef uint64_t GblEfiAvbDeviceStatus;
+ 
+@@ -82,6 +86,16 @@ EFI_ENUM(GblEfiAvbLockType, uint8_t, GBL_EFI_AVB_LOCK_TYPE_DEVICE,
+ EFI_ENUM(GblEfiAvbLockState, uint8_t, GBL_EFI_AVB_LOCK_STATE_UNLOCKED,
+          GBL_EFI_AVB_LOCK_STATE_LOCKED);
+ 
++EFI_ENUM(GblEfiAvbConfirmationType, uint32_t,
++         GBL_EFI_AVB_CONFIRMATION_TYPE_LOCK,
++         GBL_EFI_AVB_CONFIRMATION_TYPE_UNLOCK,
++         GBL_EFI_AVB_CONFIRMATION_TYPE_LOCK_CRITICAL,
++         GBL_EFI_AVB_CONFIRMATION_TYPE_UNLOCK_CRITICAL);
++
++EFI_ENUM(GblEfiAvbConfirmationResult, uint32_t,
++         GBL_EFI_AVB_CONFIRMATION_RESULT_DECLINED = 0,
++         GBL_EFI_AVB_CONFIRMATION_RESULT_CONFIRMED);
++
+ typedef struct {
+   // On input - `base_name` buffer size
+   // On output - actual `base_name` length
+@@ -166,6 +180,12 @@ typedef struct GblEfiAvbProtocol {
+                                 /* in */ GblEfiAvbLockState state);
+ 
+   EfiStatus (*factory_data_reset)(struct GblEfiAvbProtocol* self);
++
++  // Added in revision 1.1.
++  EfiStatus (*request_user_confirmation)(
++      struct GblEfiAvbProtocol* self,
++      /* in */ GblEfiAvbConfirmationType type,
++      /* out */ GblEfiAvbConfirmationResult* result);
+ } GblEfiAvbProtocol;
+ 
+ #endif  //__GBL_AVB_PROTOCOL_H__
+######## diff gbl_efi_os_configuration_protocol.h
+diff --git a/gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h b/gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h
+index 039112ef..ee6c42e4 100644
+--- a/gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h
++++ b/gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h
+@@ -70,7 +70,10 @@ typedef struct {
+ } GblEfiVerifiedDeviceTree;
+ 
+ static const uint64_t GBL_EFI_OS_CONFIGURATION_PROTOCOL_REVISION =
+-    GBL_PROTOCOL_REVISION(1, 0);
++    GBL_PROTOCOL_REVISION(1, 1);
++
++EFI_GUID(GBL_EFI_OS_CONFIGURATION_PROTOCOL_GUID, 0xdda0d135, 0xaa5b, 0x42ff,
++         0x85, 0xac, 0xe3, 0xad, 0x6e, 0xfb, 0x46, 0x19);
+ 
+ typedef struct GblEfiOsConfigurationProtocol {
+   uint64_t revision;
+@@ -95,6 +98,15 @@ typedef struct GblEfiOsConfigurationProtocol {
+       /* in */ const uint8_t* metadata,
+       /* out */ size_t* selected_configuration_offset);
+ 
++  // Generates fixups for the kernel command line built by GBL.
++  // Added in revision 1.1.
++  EfiStatus (*fixup_kernel_commandline)(
++      struct GblEfiOsConfigurationProtocol* self,
++      /* in */ size_t commandline_size,
++      /* in */ const EfiChar8* commandline,
++      /* in-out */ size_t* fixup_buffer_size,
++      /* out */ EfiChar8* fixup);
++
+ } GblEfiOsConfigurationProtocol;
+ 
+ #endif  //__GBL_OS_CONFIGURATION_PROTOCOL_H__
+######## diff gbl_efi_avf_protocol.h
+diff --git a/gbl/libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h b/gbl/libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h
+index c7d69978..d3bc3e25 100644
+--- a/gbl/libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h
++++ b/gbl/libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h
+@@ -32,7 +32,15 @@
+ #include <uefi/types.h>
+ 
+ static const uint64_t GBL_EFI_AVF_PROTOCOL_REVISION =
+-    GBL_PROTOCOL_REVISION(1, 0);
++    GBL_PROTOCOL_REVISION(1, 1);
++
++EFI_GUID(GBL_EFI_AVF_PROTOCOL_GUID, 0xe7f1c4a6, 0x0a52, 0x4f61, 0xbd, 0x98,
++         0x9e, 0x60, 0xb5, 0x59, 0x45, 0x2a);
++
++EFI_ENUM(GblEfiAvfDiceScheme, uint32_t, GBL_EFI_AVF_DICE_SCHEME_INVALID = 0,
++         GBL_EFI_AVF_DICE_SCHEME_V1 = 1,
++         GBL_EFI_AVF_DICE_SCHEME_COMPAT_SPLIT_ROOT_VBMETA = 0x10001,
++         GBL_EFI_AVF_DICE_SCHEME_COMPAT_SPLIT_ROOT_VBMETA_PQ_DICE = 0x10002);
+ 
+ typedef struct GblEfiAvfProtocol {
+   uint64_t revision;
+@@ -46,6 +54,10 @@ typedef struct GblEfiAvfProtocol {
+       /* in-out */ size_t* public_key_size,
+       /* out */ uint8_t* public_key);
+ 
++  // Added in revision 1.1.
++  EfiStatus (*get_dice_scheme)(struct GblEfiAvfProtocol* self,
++                               /* out */ GblEfiAvfDiceScheme* scheme);
++
+ } GblEfiAvfProtocol;
+ 
+ #endif  //__GBL_AVF_PROTOCOL_H__

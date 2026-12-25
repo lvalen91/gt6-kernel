@@ -1,0 +1,134 @@
+## C04 ll_decomp.c F155/F156/F120
+   49472 work/work_abl/ll_decomp.c
+--- 311,340
+1:// ==== FUNC FUN_00001540 @ 00001540
+3:byte FUN_00001540(void)
+12:  plVar4 = FUN_00027e28();
+14:  *plVar4 = lVar5 + -0x10;
+17:  FUN_0001c1b8((undefined1 *)(lVar5 + -0xc));
+18:  if ((*(char *)(lVar5 + -0xc) == '\0') || (cVar2 = FUN_00024848(), cVar2 == '\0')) {
+24:  if (lVar1 != *(longlong *)(lVar5 + -8)) {
+26:    FUN_000100d4();
+--- 429,460
+3:  if (lVar3 == 0) {
+4:    if (local_4a0 == 1) {
+7:    else if (local_4a0 == 0x17) {
+8:      FUN_00010480(-1);
+10:    else if (local_4a0 == 2) {
+14:  uVar2 = FUN_00001b38(&local_49c);
+15:  if ((uVar2 & 0xff) != 0) {
+16:    unaff_x20 = (longlong *)((ulonglong)uVar2 & 0xff);
+17:    cVar1 = FUN_000020cc();
+18:    if ((cVar1 != '\0') && (cVar1 = FUN_00001c24(), cVar1 != '\0')) {
+19:      pcVar5 = "Failed to get Reboot reason: %r\n";
+--- 22965,22985
+2:        lVar9 = FUN_000037e4();
+3:        if (0xe < lVar9 + 1U) {
+4:          FUN_00003fbc();
+6:        lVar9 = FUN_00003a68(lVar1,"boot-recovery",lVar9);
+7:        if (lVar9 == 0) {
+10:        uVar10 = FUN_00013b38();
+11:        if ((uVar10 & 0xff) != 0) {
+12:          lVar9 = FUN_000037e4();
+13:          if (0xe < lVar9 + 1U) {
+14:            FUN_00003fbc();
+16:          lVar9 = FUN_00003a68(lVar1,"boot-fastboot",lVar9);
+17:          if (lVar9 == 0) {
+21:        FUN_00037f34();
+--- 26474,26495
+3:    if (((uVar2 >> 0x13 & 7) != 0) && (uVar14 == 0 && (uVar2 & 0x800000) == 0)) {
+4:      uVar16 = FUN_000146f8();
+5:      if ((((uVar16 & 0xff) == 0) && (cVar5 = FUN_000146e8(), cVar5 == '\0')) &&
+6:         (bVar6 = FUN_00001540(), bVar6 != 0)) {
+7:        puVar10[0xc] = puVar10[0xc];
+8:        puVar10[0xd] = puVar10[0xd] & 0xffc7ffff |
+9:                       (uint)((((ulonglong)(uVar2 >> 0x13) & 7) - 1 << 0x33) >> 0x20);
+10:        FUN_000207d0(1);
+11:        cVar5 = FUN_000020cc();
+12:        if ((cVar5 != '\0') && (cVar5 = FUN_000020f4(0x40), cVar5 != '\0')) {
+14:          FUN_00001c58(0x40,(byte *)"Active Slot %s is bootable, retry count %ld\n");
+18:        cVar5 = FUN_000020cc();
+19:        if ((cVar5 != '\0') && (cVar5 = FUN_000020f4(0x40), cVar5 != '\0')) {
+20:          FUN_00001c58(0x40,(byte *)"A/B retry count NOT decremented\n");
+## C04 addendum: full text of ll_decomp.c:311-340, 429-460, 22966-22984
+// ==== FUNC FUN_00001540 @ 00001540
+
+byte FUN_00001540(void)
+
+{
+  longlong lVar1;
+  char cVar2;
+  byte bVar3;
+  longlong *plVar4;
+  longlong lVar5;
+  
+  plVar4 = FUN_00027e28();
+  lVar5 = *plVar4;
+  *plVar4 = lVar5 + -0x10;
+  lVar1 = DAT_000540c0;
+  *(longlong *)(lVar5 + -8) = DAT_000540c0;
+  FUN_0001c1b8((undefined1 *)(lVar5 + -0xc));
+  if ((*(char *)(lVar5 + -0xc) == '\0') || (cVar2 = FUN_00024848(), cVar2 == '\0')) {
+    bVar3 = DAT_00059280 == '\0' & (DAT_0005927c ^ 1);
+  }
+  else {
+    bVar3 = 0;
+  }
+  if (lVar1 != *(longlong *)(lVar5 + -8)) {
+                    /* WARNING: Subroutine does not return */
+    FUN_000100d4();
+  }
+  *plVar4 = lVar5;
+  return bVar3;
+}
+    goto LAB_00001700;
+  }
+  if (lVar3 == 0) {
+    if (local_4a0 == 1) {
+      DAT_00059280 = 1;
+    }
+    else if (local_4a0 == 0x17) {
+      FUN_00010480(-1);
+    }
+    else if (local_4a0 == 2) {
+      DAT_0005927c = 1;
+    }
+  }
+  uVar2 = FUN_00001b38(&local_49c);
+  if ((uVar2 & 0xff) != 0) {
+    unaff_x20 = (longlong *)((ulonglong)uVar2 & 0xff);
+    cVar1 = FUN_000020cc();
+    if ((cVar1 != '\0') && (cVar1 = FUN_00001c24(), cVar1 != '\0')) {
+      pcVar5 = "Failed to get Reboot reason: %r\n";
+      goto LAB_000016fc;
+    }
+    goto LAB_00001700;
+  }
+  switch(local_49c) {
+  case 0:
+    break;
+  case 1:
+    DAT_00059280 = 1;
+    break;
+  case 2:
+    DAT_0005927c = 1;
+    break;
+        lVar9 = FUN_000037e4();
+        if (0xe < lVar9 + 1U) {
+          FUN_00003fbc();
+        }
+        lVar9 = FUN_00003a68(lVar1,"boot-recovery",lVar9);
+        if (lVar9 == 0) {
+          *param_1 = 1;
+        }
+        uVar10 = FUN_00013b38();
+        if ((uVar10 & 0xff) != 0) {
+          lVar9 = FUN_000037e4();
+          if (0xe < lVar9 + 1U) {
+            FUN_00003fbc();
+          }
+          lVar9 = FUN_00003a68(lVar1,"boot-fastboot",lVar9);
+          if (lVar9 == 0) {
+            *param_1 = 1;
+          }
+        }

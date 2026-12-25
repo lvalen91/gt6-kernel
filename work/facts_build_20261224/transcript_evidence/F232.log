@@ -1,0 +1,54 @@
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 986, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 995, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 987, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 996, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 1004, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 1006, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 1005, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 1007, session date 2026-12-23 (UTC)
+# note: WebSearch tool calls and the first lines of their results; the link lists are not copied.
+# Exact text copied from the transcript line(s) above; only the needed lines. Home paths are written as ~.
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 986 (tool call, 2026-12-23T20:05:05.748Z)
+WebSearch query: Uconnect VP4R QR40.1 decrypted dump OR key OR extracted firmware camera libcapture jacinto6
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 995 (tool output, 2026-12-23T20:05:13.295Z)
+Web search results for query: "Uconnect VP4R QR40.1 decrypted dump OR key OR extracted firmware camera libcapture jacinto6"
+
+
+I ran one search, but it didn't turn up anything on decrypted dumps, keys, or the camera/libcapture/jacinto6 internals. I also rephrased the query toward public security research, since the results would be the same kind of material for a head unit either way. What came back is mostly owner forum threads about installing the QR40.1 update.
+
+- **Update procedure:** Owners describe putting a VP4R_Update folder on a FAT32 USB stick. One forum says the Uconnect head unit must be step updated if it is below version 22.64 before jumping to 40.1, if it is not it will fail every time.
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 987 (tool call, 2026-12-23T20:05:06.903Z)
+WebSearch query: Uconnect 4C UAQ QR40.1 encrypted_app.tar.gz decrypt EFWEK EXTENDEDEFWEK ss_pasa_usb.metadata key
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 996 (tool output, 2026-12-23T20:05:13.371Z)
+Web search results for query: "Uconnect 4C UAQ QR40.1 encrypted_app.tar.gz decrypt EFWEK EXTENDEDEFWEK ss_pasa_usb.metadata key"
+
+
+The search didn't find anything specific to Uconnect 4C QR40.1 firmware, the EFWEK/EXTENDEDEFWEK keys, or `ss_pasa_usb.metadata`. Most results are generic guides to encrypting and decrypting tar archives with OpenSSL or GPG, which don't apply to a proprietary head-unit package.
+
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 1004 (tool call, 2026-12-23T20:05:18.324Z)
+WebSearch query: github OR gitlab Uconnect 4C VP4R rooted decrypted rootfs extract QNX jacinto6 camera
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 1006 (tool output, 2026-12-23T20:05:25.125Z)
+Web search results for query: "github OR gitlab Uconnect 4C VP4R rooted decrypted rootfs extract QNX jacinto6 camera"
+
+
+The search didn't turn up a public repo with a decrypted VP4R rootfs or anything on the jacinto6 camera. I dropped the "OR" operator from the query since it isn't needed.
+
+- **Encryption is the main blocker for VP4R.** A GitHub emulator project says the MY18-21 "VP4R" updates (e.g. USA-ASO-8.4-QR-40.1.0) are different: every package is AES-encrypted (encrypted_*.tar.gz, per-file IVs in ss_pasa_usb.metadata) and the key is not in the update — it lives in the head unit. The same project lists the Uconnect 4C / 8.4 MY18+ (VP4R) as its next update, still needs the AES key or a decrypted dump from a unit.
+- **Older units differ.** That project says the 17.43.01 USB update (swdl.iso) contains installer.iso, primary.iso and secondary.iso — plain, unencrypted ISO9660 images of the head unit's QNX filesystems.
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 1005 (tool call, 2026-12-23T20:05:19.423Z)
+WebSearch query: "VP4R" OR "Uconnect 4C" head unit decrypt update key reverse engineering 2023 2024 dump
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 1007 (tool output, 2026-12-23T20:05:25.734Z)
+Web search results for query: ""VP4R" OR "Uconnect 4C" head unit decrypt update key reverse engineering 2023 2024 dump"
+
+
+I ran one search. I dropped the quote marks and OR operators and searched for "VP4R Uconnect 4C head unit decrypt key reverse engineering dump." Only one result addresses VP4R directly, and it's a single hobbyist project, so treat it as anecdotal.
+
+**Most relevant:** A GitHub project for a Uconnect 8.4AN emulator says the MY18-21 "VP4R" updates (e.g. USA-ASO-8.4-QR-40.1.0) are different: every package is AES-encrypted (encrypted_*.tar.gz, per-file IVs in ss_pasa_usb.metadata) and the key is not in the update — it lives in the head unit. The project's author notes that without a key or a decrypted dump from a unit, there's no HMI to run. The page doesn't say how, or whether, anyone has obtained that key, so I found no confirmed public key or dump.

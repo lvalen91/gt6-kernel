@@ -1,0 +1,44 @@
+## C11 F038 01_soc0
+6: chip_name=QCM_NICOBAR
+9: hw_platform=IDP
+44: machine=TRINKET-IOT
+60: revision=1.0
+63: soc_id=467
+1
+## F045 dmesg 510
+[    1.229739] ufshcd-qcom 4804000.ufshc: ufshcd_print_pwr_info:[RX, TX]: gear=[3, 3], lane[1, 1], pwr[FAST MODE, FAST MODE], rate = 2
+## F051 i2c 17, dmesg 512-518, ov2 1175-1177
+/sys/bus/i2c/devices/0-0029 name=lt8911 drv=lt8911exb of=lht,lt8911 
+[    1.230448] =======client->addr===========: 41
+[    1.230466] scsi 0:0:0:49488: Well-known LUN    SAMSUNG  KM8V9001JM-B813  0600 PQ: 0 ANSI: 6
+[    1.231340] scsi 0:0:0:49456: Well-known LUN    SAMSUNG  KM8V9001JM-B813  0600 PQ: 0 ANSI: 6
+[    1.231867] =============i2c_read 0x00 : 0x17=======================
+[    1.232042] scsi 0:0:0:49476: Well-known LUN    SAMSUNG  KM8V9001JM-B813  0600 PQ: 0 ANSI: 6
+[    1.232490] =============i2c_read 0x01 : 0x05=======================
+[    1.233088] =============i2c_read 0x02 : 0xe0=======================
+				qcom,platform-reset-gpio = <&tlmm>, <0x5a 0x00>;
+				qcom,platform-bklight-en-gpio = <&tlmm>, <0x61 0x00>;
+				qcom,platform-LDO17285v-en-gpio_evk = <&tlmm>, <0x54 0x00>;
+## F063 dmesg 1644-1647, 2130; ov2 5219-5246; ais 101,129
+[   26.364900] ======init_sensor_pr2000=====
+[   26.430455] sensor_name:pr2000,id:2000,reg_addr:fc
+[   26.431109] msm_sensor_match_id: read id: 0x2000 expected id 0x2000:
+[   26.431123] pr2000 probe succeeded
+[  204.985253] pr2000 read SIGNAL_PAL
+2:				cell-index = <0x01>;
+3:				compatible = "qcom,camera";
+4:				reg = <0x01>;
+5:				qcom,csiphy-sd-index = <0x01>;
+13:				qcom,cam-vreg-name = "cam_vio", "cam_vana", "cam_vdig", "cam_clk", "cam_vaf";
+14:				qcom,cam-vreg-min-voltage = <0x1b7740 0x2ab980 0x10d880 0x00 0x2ab980>;
+15:				qcom,cam-vreg-max-voltage = <0x1b7740 0x2ab980 0x10d880 0x00 0x2ab980>;
+16:				qcom,cam-vreg-op-mode = <0x00 0x13880 0x19a28 0x00 0x186a0>;
+17:				qcom,gpio-no-mux = <0x00>;
+21:				gpios = <&tlmm>, <0x22 0x00>, <&tlmm>, <0x41 0x00>;
+22:				qcom,gpio-standby = <0x01>;
+23:				qcom,gpio-req-tbl-num = <0x00 0x01>;
+24:				qcom,gpio-req-tbl-flags = <0x01 0x00>;
+25:				qcom,gpio-req-tbl-label = "CAMIF_MCLK0", "CAM_STANDBY0";
+26:				qcom,sensor-position = <0x00>;
+signal=2 w=720 h=576 lanes=2 lane_mask=0x7 settle=0x14 dt=0x1e bufsz=831488
+    csiphy_params=02140700 0001(+18 zero bytes)

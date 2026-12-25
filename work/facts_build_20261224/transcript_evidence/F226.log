@@ -1,0 +1,29 @@
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 762, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 763, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 814, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 815, session date 2026-12-23 (UTC)
+# note: strings of a third-party VP4R image (QR39.5), not the owner radio. The tool call at line 814 is cut after its first two lines.
+# Exact text copied from the transcript line(s) above; only the needed lines. Home paths are written as ~.
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 762 (tool call, 2026-12-23T18:29:47.504Z)
+$ cd ~/Downloads/uconnect-extract/ifs/variantspecific/pas/bin; echo "=== file paths referenced ==="; strings -a ss_usb_installer | grep -aE '^/|\.pem$|\.key$|\.der$|\.crt$|\.bin$|/pas/|/eso/|/dev/|/etc/|/fs/' | sort -u | head -60; echo; echo "=== AES/key/IV/wrap literals ==="; strings -a ss_usb_installer | grep -iaE 'aes-|aes_|aes1|rsa|pkcs|unwrap|wrapped|session key|content key|cek|kek|symmetric|cipher|\bIV\b|128|256|private.*key|public.*key' | sort -u | head -50
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 763 (tool output, 2026-12-23T18:29:47.578Z)
+/etc/certs/EncryptedPrivateKey01.bin
+/etc/certs/RootCAPublicKey.cer
+publickeycert.pem
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 814 (tool call, 2026-12-23T18:32:23.801Z)
+$ cd ~/Downloads/uconnect-extract/ifs/variantspecific/pas/bin; echo "===== installer: HSM / key-handler / secure-store IPC & key source ====="; strings -a ss_usb_installer | grep -iaE 'hsm|key_handler|keyhandler|ps_key|secstore|secure_store|/dev/|channel|ConnectAttach|she_|pkcs11|/pas/.*key|EncryptedPrivateKey|passphrase|password|PEM_read|EVP_DecryptInit|AES_|d2i_|PKCS8' | sort -u | head -40
+echo; echo "===== dynamic symbols (crypto provider) ====="; strings -a ss_usb_installer | grep -aE '^(EVP_|AES_|RSA_|PEM_|d2i_|PKCS|BIO_|ERR_)' | sort -u | head -40
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 815 (tool output, 2026-12-23T18:32:23.947Z)
+/etc/certs/EncryptedPrivateKey01.bin
+B:/VP4_20210201-055259/com.pasa.vp4integ/sy_aes_ctr/src/aes_ctr.cpp
+EVP_aes_256_ctr
+EVP_DecryptInit_ex
+PEM_read_bio_RSAPrivateKey
+EVP_aes_256_ctr
+EVP_DecryptInit_ex
+PEM_read_bio_RSAPrivateKey
+RSA_private_decrypt

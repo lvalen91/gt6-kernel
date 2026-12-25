@@ -1,0 +1,49 @@
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 954, session date 2026-12-23 (UTC)
+source: ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 955, session date 2026-12-23 (UTC)
+# note: QR40.1 update package VP4R_Update.
+# Exact text copied from the transcript line(s) above; only the needed lines. Home paths are written as ~.
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 954 (tool call, 2026-12-23T20:00:33.321Z)
+$ cd ~/Downloads/ota-uconnect/VP4R_Update; echo "=== entropy of every OTA segment (8.0 = encrypted/random) ==="; for f in encrypted_*.tar.gz; do python3 -I -c "
+import sys,math,collections
+d=open('$f','rb').read(2000000)
+c=collections.Counter(d); n=len(d)
+H=-sum((v/n)*math.log2(v/n) for v in c.values())
+# is it a gzip or tar (plaintext container)?
+head=d[:4].hex()
+print('%-34s %10d B  entropy=%.3f  head=%s'%('$f', __import__('os').path.getsize('$f'), H, head))
+"; done
+echo; echo "=== every segment has an IV in the metadata? (segment count vs IV count) ==="; echo "Segments (File_Path): $(grep -c 'File_Path' ss_pasa_usb.metadata)"; echo "IV entries:            $(grep -c '<IV>' ss_pasa_usb.metadata)"; echo "Hash entries:          $(grep -c '<Hash>' ss_pasa_usb.metadata)"
+echo; echo "=== which segment carries the camera/application rootfs? ==="; grep -B2 -A1 'Application' ss_pasa_usb.metadata | head
+
+### ffe0825e-5bcd-4461-8ec2-dc6748fdb35e.jsonl line 955 (tool output, 2026-12-23T20:00:33.916Z)
+=== entropy of every OTA segment (8.0 = encrypted/random) ===
+encrypted_app.tar.gz                332921841 B  entropy=8.000  head=3411d792
+encrypted_audio_dsp.tar.gz             393322 B  entropy=8.000  head=f92c1421
+encrypted_bm_app.tar.gz                627881 B  entropy=8.000  head=e7d095ab
+encrypted_bm_boot.tar.gz                  473 B  entropy=7.573  head=3dd2b826
+encrypted_bm_flash.tar.gz              258657 B  entropy=7.999  head=dcb16058
+encrypted_cellmodem.tar.gz          139724573 B  entropy=8.000  head=9f2b4db3
+encrypted_flash.tar.gz               74667678 B  entropy=8.000  head=0e0741f2
+encrypted_header.tar.gz                   140 B  entropy=6.718  head=87ac298d
+encrypted_hmi.tar.gz                145803406 B  entropy=8.000  head=ce342b3f
+encrypted_j6installer.tar.gz         19843885 B  entropy=8.000  head=0bbbe448
+encrypted_natp.tar.gz               459115168 B  entropy=8.000  head=d3741852
+encrypted_nor.tar.gz                  3888693 B  entropy=8.000  head=72ca5fa8
+encrypted_sdars.tar.gz                1669120 B  entropy=8.000  head=8da7baf5
+
+=== every segment has an IV in the metadata? (segment count vs IV count) ===
+Segments (File_Path): 10
+IV entries:            10
+Hash entries:          10
+
+=== which segment carries the camera/application rootfs? ===
+          <Segments>
+            <Segment>
+              <Name>Application</Name>
+              <Start_Address>0</Start_Address>
+--
+    <EFWEK>C75EC57B4270DC80E1DB30C6960DB872DC9522D80C53E4B556F23F45B23436C9</EFWEK>
+    <EXTENDEDEFWEK>6FCA53FA68ACC0D9516E642821B7EB36B5D51FC44F85CC725CACE10B25CB0E47F7915143498BC25BE635800B001DE9A2CFA288764DE9CDF42AB5DDF0FB3DDC025FB3B1582E53DC26DACB15C986B23DA134D11B36B04E9447DFB90BD3497C21974DD085BC92899811A55B9293F357BA473F6E44A576695DCD833FC180699633AB5167F83892D0536642E7E56A22700066FD86AFED8FD95D225D0BE90FA76C6735A91E1CEAC10D4A8B70D56C9CFA373E30E00C244540D15DA9898DC221E795E64E75D286A99D96CE09CEE6B701452D61D4C5CC0862F314F6D4484DD2305ABC77356A274CBB45F23438135ECB18F71B6D3B2E8E7106C03E89997DA64A019D786BB1</EXTENDEDEFWEK>
+    <Application_CheckSum>5DF5B20F</Application_CheckSum>
+    <FlashLoader_CheckSum>24425850</FlashLoader_CheckSum>

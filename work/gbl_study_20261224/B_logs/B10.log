@@ -1,0 +1,566 @@
+########## 79368ea74a
+79368ea74a23b18d5f6496631209e2a2683693d1 2026-11-20 00:28:14 -0800
+gbl: Track raw and reserved kernel ranges in LoadedKernel
+Android kernel loading previously returned only the raw decompressed
+kernel slice (`..raw_size`), even though the loader reserves a larger
+in-memory footprint (`..reserved_size`) to accommodate trailing `.bss`.
+Downstream paths such as `aarch64::jump_linux_el2_or_lower` could
+therefore only cache-flush `[0..raw_size]` by VA instead of the full
+reserved region. Meanwhile, the protocol docs left unspecified whether
+memory past `Os->KernelSize` in `HandleLoadedOs()` stays reserved, left
+`GBL_EFI_BOOT_BUFFER_TYPE_KERNEL` without a runtime footprint
+requirement, and duplicated normative rules in `gbl_buffer_usage.md`.
+Introduce `LoadedKernel` to track both the raw image range and the full
+reserved region (`..reserved_size`), passing the full reserved slice to
+`aarch64::jump_linux_el2_or_lower` for PoC cache maintenance while
+########## 9a2536f216
+9a2536f216387b74da47af5d66aff248e29aedd8 2026-11-19 20:03:52 +0000
+Query partition buffers lazily during AVB
+Query GblOps::get_partition_buffer() for required and on-disk
+partitions when libavb first accesses each one, instead of before AVB
+starts, so AVB hashing overlaps firmware preloading of later
+partitions. PartitionsToVerify owns the buffers through the new
+GblOps::ReservedMemory type.
+Optional partitions not on disk, which firmware can only provide as
+preloaded buffers, are still queried up front, since GBL must know
+whether they exist. A get_partition_buffer() error other than NotFound
+on a lazy query is now logged and fails AVB with SlotVerifyError::Io,
+instead of being returned before AVB starts.
+Time spent in get_partition_buffer() waiting for a preloaded buffer is
+now recorded as the partition's I/O time (androidboot.gbl.perf.io.*).
+########## 56bfd68237
+56bfd6823726c76dafb0018db0a214cb93a02950 2026-12-15 11:26:18 -0800
+gbl: Use preloaded buffers for vbmeta partitions
+libavb asks get_preloaded_partition() for vbmeta partitions before
+reading them from disk, but GBL only queries firmware buffers for the
+partitions it asks libavb to verify, so it read vbmeta, vbmeta_system
+and vbmeta_vendor from disk even when the firmware had preloaded them.
+Add them to that list. libavb only loads requested partitions that a
+hash descriptor names, which vbmeta partitions never are, so this only
+lets it use their preloaded buffers.
+The firmware should preload the vbmeta partitions before the larger
+boot images, since GBL now waits for their buffers instead of reading
+them from disk.
+Bug: 576387694
+########## 3a3a51e681
+3a3a51e6814cca6bc71b154df758d939c32468af 2026-12-15 11:26:18 -0800
+gbl: Read AVB footers from preloaded buffers
+libavb only uses preloaded data for dedicated vbmeta partitions. It
+reads the footer and vbmeta of chained partitions, such as boot and
+init_boot, with read_from_partition(), so GBL read them from disk even
+when the firmware had already preloaded the partition. Serve these
+reads from the partition's preloaded buffer when it holds the entire
+partition. GetPartitionBuffer() only reports the buffer size, so
+document that all bytes of a preloaded buffer must be loaded.
+On an AArch64 device with the CPU at 600 MHz and background preloading,
+this reduces bootloader boot time from 1139.5 ms to 1125.5 ms (median
+of 10 boots).
+Bug: 576387694
+########## 9063b4b302
+9063b4b302368b87fa1bc604479abbd5cd55d55a 2026-12-15 21:03:28 +0000
+libgbl: Add num_disks(), get_disk(), and rescan_disks() to GblOps
+Certain vendor workflows (such as factory bring-up, USB ROM recovery,
+and UFS reprovisioning) boot into GBL Fastboot with blank or
+unprovisioned storage and dynamically install, remove, or resize block
+devices during the same Fastboot session before follow-up commands
+handled by GBL (`getvar`, `flash`, `set_active`, `continue`). Currently,
+`GblOps::disks()` returns a static `&'a [GblDisk<...>]` slice fixed for
+the lifetime of `GblOps`, preventing backends from re-discovering or
+replacing block devices at runtime while keeping disk I/O independent
+of `&self` for parallel fastboot tasks.
+This CL introduces a new dynamic storage architecture built on three
+`GblOps` methods—`num_disks()`, `get_disk()`, and `rescan_disks()`:
+- `get_disk()` returns a per-device opaque `Deref<Target = GblDisk<...>> + 'a`
+########## b6f04aadf9
+b6f04aadf921e1256244d2d7e6342a10aa30fa67 2026-10-07 17:32:31 -0700
+gbl: Pass the exact kernel size to the EFI image loader
+Boot image parsing rounds the kernel range up to a page boundary and
+hands that padded range to the consumer. On the EFI boot stub path the
+consumer is BS.LoadImage(), which authenticates the bytes it is given.
+Authenticode covers the whole image, so the padding is not ignored. A
+14,060,856 byte signed kernel is passed as 14,061,568 bytes, the hash
+does not match, and the firmware returns EFI_ACCESS_DENIED.
+Add an exact kernel range next to the page-aligned one and return it
+to the image consumers. The page-aligned range still locates the
+ramdisk and the pvmfw configuration.
+########## 7406a2dff6
+7406a2dff60f4adedb51721ea34cbffd142ba144 2026-10-07 17:32:20 -0700
+libefi: Tell the initrd size query apart from a short buffer
+InitrdLoadFile2Protocol logs "buffer too small" for the size query as
+well as for a genuinely undersized buffer, so a healthy boot prints what
+reads as a failure. It is the opposite of one: the Linux stub calls
+load_file with a null buffer first and treats any status other than
+EFI_BUFFER_TOO_SMALL as EFI_LOAD_ERROR, in efi_load_initrd_dev_path in
+drivers/firmware/efi/libstub/efi-stub-helper.c. That response is the
+contract.
+Split the two cases. The size query now reports the size it is answering
+with, and a caller that did supply a buffer still gets both numbers. The
+returned status is unchanged in both, and the tests now assert on the
+two messages so the distinction cannot regress silently.
+Bug: 477970734
+########## 4458bbfd39
+4458bbfd390437ba5943dc36e19949fe58e7eb79 2026-12-17 03:13:56 +0800
+gbl: Tighten safety contracts for EFI image execution and Android boot
+`BootServices::load_image` was previously marked `unsafe` while
+`LoadedEfiImage::start` was safe, even though UEFI `LoadImage` only
+validates and loads a PE/COFF buffer without executing it and
+`StartImage` is what transfers execution into arbitrary code in the same
+address space. In addition, `LoadedEfiImage::image_handle` was a public
+field that callers could overwrite before starting the image, and
+`efi_android_boot` was a safe function despite accepting arbitrary
+caller-supplied boot payloads and invoking `unsafe` kernel jump and
+boot-stub entry points with placeholder safety comments.
+Move the `unsafe` boundary from `BootServices::load_image` to
+`LoadedEfiImage::start` and encapsulate `LoadedEfiImage::image_handle`
+behind a read-only getter so a constructed `LoadedEfiImage` preserves a
+########## 6451458759
+64514587593ee2588d097408b11d18f6c1653983 2026-11-20 01:58:19 -0800
+libefi: Add EFI_MEMORY_ATTRIBUTE_PROTOCOL client wrapper
+Executing loaded images in-place while the UEFI MMU remains active
+requires updating page-level read-only and execute-protect attributes on
+platforms enforcing strict memory protection.
+Add optional client support for `EFI_MEMORY_ATTRIBUTE_PROTOCOL` to
+query, set, and clear page protection attributes.
+Bug: 477970734
+########## c9583ceb7a
+c9583ceb7ae00060d4e52cf3e83de256d0500190 2026-10-29 19:05:49 +0000
+libabr: Fix successful_boot check and Fuchsia GN
+Treat any non-zero `successful_boot` byte as successful to match the
+A/B/R wire format specification (`data.h` / `flow.c`), rather than
+only checking `== 1`.
+Also fix a copy-paste error string in `write_abr_metadata_custom`, and
+enable BootFS optimization plus host and target unit test targets in the
+Fuchsia `BUILD.gn`.
+Bug: 336318818
+########## 6e71c4c35d
+6e71c4c35d3f12b9aae8952c5f33418e6cec6b30 2026-10-07 13:34:05 -0700
+libgbl, libstorage, efi: Remove dead legacy slot manager subsystem
+Remove the unused legacy slot manager subsystem and associated trait
+methods and dependencies across `libgbl`, `libstorage`, and `efi`.
+########## c4958a0ab8
+c4958a0ab887e290b9c3e110a2fe0bd8d319c3f9 2026-10-07 13:34:56 -0700
+libmisc, libgbl: Remove unused memtag message support
+Remove unused misc partition memtag message APIs and associated
+dependencies across `libmisc` and `libgbl`.
+########## 7aa729c60c
+7aa729c60ca65c9ee102ff28c8957b981eb4bfce 2026-10-07 14:31:10 -0700
+gbl: Harden UEFI/ELF linker flags and AArch64 branch protection
+Pass target-appropriate hardening flags to `lld` via C/C++ toolchains
+(which `rules_rust` forwards when linking binaries): `/NXCOMPAT`,
+`/DYNAMICBASE`, and `/HIGHENTROPYVA` for UEFI PE, and `-znoexecstack`,
+`-zrelro`, `-znow`, `--as-needed`, and `--fatal-warnings` for ELF
+(exporting `_start` in `riscv64_efi_header.S` to resolve the entry
+symbol).
+Unify AArch64 branch protection to `pac-ret+leaf+bti` across C and Rust
+toolchains, adding a `bti jc` landing pad to `mcount_return_override`.
+Also fix `x86_64_uefi_debug_cc_flags` list aliasing and set
+`aarch64-unknown-uefi-debug`'s `exec_triple` to
+`x86_64-unknown-linux-musl`.
+Bug: 570589604
+########## ff6b132c59
+ff6b132c590fc08852e787b8ffca7e672c8a5177 2026-11-17 11:58:23 -0800
+libgbl: Optimize and harden fastboot streaming
+During fastboot over TCP streaming, logging every command and progress
+step over slow serial (~5 ms/command at 115200 baud), re-scanning
+downloaded data for CRC32 verification, and initializing the full
+download buffer on each stream-fill added >1 s of overhead per large
+image. Queued async stream-fill tasks and max-download-size queries also
+held pool buffers needed for concurrent downloads, and failed or smaller
+downloads could leave stale buffer data behind.
+Summarize consecutive download, stream-flash, and stream-fill commands
+via FastbootImplementation::log_command() (flushing before error logs
+and logging large downloads once on completion), compute CRC32
+concurrently during download() in 64 KiB chunks (invalidating on custom
+command_exec()), and cap fill buffer initialization to 8 MiB. Poll
+########## c4209b97c8
+c4209b97c853418fa84c4d4c6e70e9d0189291d4 2026-11-17 11:58:23 -0800
+libfastboot, libgbl, efi: Slice sync task writes
+Asynchronous fastboot tasks issue whole-buffer storage writes in one
+call. On platforms without asynchronous block I/O, multi-megabyte
+synchronous writes stall the single-threaded executor and starve
+transports that poll RX rings in software, whereas unconditional block
+driver chunking penalizes hardware-buffered transports such as USB.
+Add Transport::MAX_SYNC_WRITE_SLICE and TcpStream::MAX_SYNC_WRITE_SLICE
+(256 KiB on EfiFastbootTcpTransport), track the active transport slice
+limit via ActiveTransportGuard, and add TaskWorkload::StreamFlash. On
+synchronous storage under a slice limit, StreamFlash and Fill yield on
+scheduling and write one slice per poll_all pass, draining unchunked
+during foreground waits while leaving Flash and FlashSparse unchunked.
+Bug: 583550436
+########## 6007c55c2a
+6007c55c2a2917a2546375a4e64d914472d1bf23 2026-11-01 13:07:36 +0000
+Add support for fastboot getvar fingerprint for surfacing system
+partition fingerprint
+This will provide ability to query fingerprint for system partitions.
+Currently this can only be queried using fastbootd
+Sample usage:
+fastboot getvar fingerprint:system_a
+Bug: 535479940
+########## c96aefc5cd
+c96aefc5cdd414f8994ee5f9f6629edd712f6bbc 2026-12-14 18:55:17 +0000
+gbl: liblp: support parsing a specific A/B metadata slot
+liblp always parsed metadata slot 0. On A/B devices each boot slot has
+its own metadata slot, so booting or flashing slot B against slot 0
+would use stale partition layouts.
+Add slot-aware parsing that reads the requested slot (falling back from
+primary to backup), expose the slot offset helpers, and add a test-only
+helper crate to build synthetic super images. Existing callers keep
+reading slot 0 for now.
+Bug: 584803955
+Co-authored-by: Ram Muthiah <rammuthiah@google.com>
+########## 79bef09267
+79bef0926796f13106db0880c7b4644bea982161 2026-12-15 18:25:31 +0000
+gbl: liblp: place partitions in the second half of super on A/B devices
+On A/B devices without Virtual A/B, Android's liblp allocates space for
+_b partitions from the second half of super first, so each slot's
+partitions stay in their own half.
+Add MetadataBuilder::set_is_ab_device so callers can say whether the
+device uses A/B slots (liblp reads this from ro.boot.slot_suffix), and
+follow the same rule when growing a partition. Virtual A/B and non-A/B
+devices keep allocating from the start of super. Virtual A/B is
+detected from LP_HEADER_FLAG_VIRTUAL_AB_DEVICE in the metadata instead
+of ro.virtual_ab.enabled, and as in Android the rule only applies when
+block device 0 is named super.
+Bug: 584803955
+########## 52c0cf75d0
+52c0cf75d034524461d407f6e2059a7801fefbc1 2026-11-24 05:07:59 +0000
+Add support for gsi* commands to GBL
+This includes read/write support for misc_gsi_message struct in /misc
+Android side changes are already merged.
+Sample Outputs(from CF)
+status(installed, will boot to into DSU):
+(bootloader) BootAttempt(0)
+(bootloader) Active slot: dsu
+OKAY [  0.049s]
+Finished. Total time: 0.049s
+status(disabled, will not boot into DSU):
+(bootloader) Disabled
+(bootloader) Active slot: dsu
+OKAY [  0.045s]
+########## c2d9842e85
+c2d9842e85c8a2edecfa4c0a2193928c43e55b4f 2026-11-12 06:17:59 +0000
+Add read/write support for MiscGsiStatus
+This will be used for querying DSU status from GBL
+Bug: 535479940
+########## 7d4f35a36f
+7d4f35a36fe6d9d966e9d2f0e9893963a36de2ee 2026-11-16 22:38:37 +0000
+Build pvmfw after device tree selection
+pvmfw was built before device tree selection because, without a pvmfw
+buffer, it had to be placed in the general load buffer before the
+ramdisk and FDT. GBL therefore reserved space for the largest VMDTBO in
+the dtbo partition and, once a VMDTBO was selected, shifted the
+reference DT entry to inject it into the pvmfw configuration.
+pvmfw now always has its own buffer, so build it after device tree
+selection and write the selected VMDTBO along with the other
+configuration entries. This drops the VMDTBO space reservation and the
+injection, so the pvmfw region no longer includes unused VMDTBO space.
+Firmware now gets GetBootBuffer(PVMFW_DATA), ReadVendorDiceHandover()
+and ReadSecretKeeperPublicKey() after SelectDeviceTrees().
+Bug: 480459718
+########## 3693314c2e
+3693314c2ef7e0ef24b6a5eb9ff7699696dc6715 2026-11-20 20:12:47 -0800
+libgbl, efi: Move GblFastbootEntry to fastboot
+`GblFastbootEntry` serves both Android and Fuchsia fastboot entry flows
+(`android_main`, `zircon_main`, and `efi_gbl_fastboot_entry`), so
+keeping it under `libgbl::android_boot` coupled non-Android callers to
+the Android boot module.
+Relocate `GblFastbootEntry` into `libgbl::fastboot`, update internal and
+EFI imports directly without leaving a dead re-export in `android_boot`,
+and clean up minor doc comment typos in the moved methods.
+Bug: 583550436
+########## 5aac0bdef3
+5aac0bdef3d3c649d7b5d548832e067a61e0c514 2026-11-20 23:48:14 -0800
+efi: Raise fastboot async task queue to 16
+`efi_gbl_fastboot_entry` previously sized both the download buffer pool
+split and `VecPinFut` task capacity to `GBL_FB_N = 2`. When lightweight
+background tasks such as `stream-fill` follow a `stream-flash`, a 2-slot
+task container forces `schedule_task` to block until an earlier task
+finishes even though `Fill` defers buffer acquisition until it reaches
+the head of the FIFO queue.
+Split `GBL_FB_N` into `GBL_FB_DOWNLOAD_BUFFERS = 2` and
+`GBL_FB_MAX_ASYNC_TASKS = 16` so fastboot keeps two half-sized download
+buffers while pipelining up to 16 queued async tasks.
+Bug: 583550436
+########## 82f6039d95
+82f6039d95ac6f0c18de211266c35ed2bf8b0917 2026-12-03 13:54:28 -0800
+libstorage: Skip scratch bounce on aligned I/O
+Disk::read and Disk::write unconditionally allocated a scratch buffer
+from the disk's bounce pool even when the offset, length, and caller
+buffer already satisfied the block device's block size and alignment
+requirements. Under concurrent async flashing, aligned transfers
+contended on the scratch pool and incurred avoidable wait cycles.
+Return early on zero-length transfers and bypass self.pool allocation
+when offset, length, and buffer address are already aligned, invoking
+read_aligned_all or write_aligned_all directly. Add a unit test
+verifying aligned reads, writes, and zero-length calls succeed with an
+exhausted scratch pool.
+########## 9b7c493179
+9b7c493179ad54414f6b37f5504e1fa5f93b9313 2026-11-17 11:58:23 -0800
+libstorage, efi: Add BlockIo::is_async()
+Callers scheduling storage work alongside single-threaded I/O loops need
+to know whether a block backend executes asynchronously or blocks the
+caller until completion.
+Add BlockIo::is_async() (defaulting to false on BlockIo and BlockIoSync,
+forwarding through Deref, and exposed on Disk and MultiPartitionIo),
+report true on EfiBlockDeviceIo when EFI_BLOCK_IO2_PROTOCOL is present,
+and expose async configuration and access counters on RamBlockIo.
+Bug: 583550436
+########## 13b82571a5
+13b82571a517bd7773529d32b293a98fc6822aef 2026-12-11 17:02:24 -0800
+gbl: remove unwrap() in fastboot
+Replace every production `unwrap()` in libfastboot and libgbl's
+fastboot module:
+* Make the `send_formatted_*()` callbacks return `core::fmt::Result`
+  and propagate formatting errors as fastboot errors, so callers no
+  longer `unwrap()` each `write!()`. In practice these can't fail:
+  `Display` impls may only propagate writer errors, and fastboot
+  writes messages to a fixed buffer that truncates messages that are
+  too long instead of failing. If a sender implementation's writer
+  could fail, the current command would now fail (the host gets a FAIL
+  response) and fastboot would keep accepting commands, instead of
+  panicking.
+* When possible, return errors instead via `?`, e.g. for overflow and
+########## 5c617ab984
+5c617ab984fc009456bb5a8be78aeee61ab3bdaf 2026-12-23 11:14:43 +0800
+gbl: Hold mutable kernel slice in LoadedKernel and LoadedImageProvider
+LoadedKernel previously downgraded the writable kernel load buffer to a
+shared slice, forcing callers to cast an immutable pointer to *mut
+c_void when constructing LoadedImageProvider and preventing in-place PE
+loading from mutating the kernel buffer (such as zeroing .bss regions).
+Retain the loaded kernel buffer as an exclusive mutable slice across
+LoadedKernel and LoadedImageProvider so callers can prepare the image in
+place (e.g., zeroing .bss) and EFI_LOADED_IMAGE_PROTOCOL carries mutable
+provenance with a slice-backed span.
+Bug: 477970734
+########## f89b7b7bb2
+f89b7b7bb2cccdc6f56e6a8628b2d6f550e6f9fd 2026-12-22 17:35:24 +0800
+libefi: Add LoadedImageProvider bridge
+In-memory image execution needs to expose a synthetic
+`EFI_LOADED_IMAGE_PROTOCOL` describing the loaded kernel region and
+command-line options, which `LoadedImageProtocol` currently cannot
+provide from Rust. In addition, `Provider::to_ptr` documents its C
+interface pointer as strictly read-only even for UEFI protocols whose
+specification permits client-side field mutations.
+Implement `Identified` for `EfiLoadedImageProtocol`, add a
+`LoadedImageProvider` `BridgeToRust` backend for providing
+`LoadedImageProtocol`, and relax `Provider::to_ptr` safety requirements
+to permit spec-compliant field mutations.
+Bug: 477970734
+########## 648af8abda
+648af8abda01d1745ab5d9ed5a15cf29f174e45a 2026-10-26 22:46:22 -0700
+gbl: Borrow aligned dttable entries in place
+Decouple DtTableImageIterator's borrow lifetime of DtTableImage from the
+underlying image buffer lifetime, and borrow already 8-byte-aligned
+dttable entries directly in DtComponentsRegistry::append_from_dttable()
+instead of unconditionally copying every entry into the scratch buffer
+before device tree selection. Unaligned entries continue to fall back to
+copying into an 8-byte-aligned subslice of the scratch buffer.
+On an AArch64 device at 600 MHz with ~500 KB of DTBO entries, avoiding
+these redundant pre-selection copies reduces
+fdt_select_from_boot_partitions() from ~18.7 ms to ~5.2 ms (~13.5 ms
+saved).
+Bug: 576387694
+########## 78e19fb8ee
+78e19fb8eeb0d50acb619301c0050b6a2d31592d 2026-10-26 17:48:16 -0700
+gbl: Look up /chosen once when fixing up the FDT
+GBL's FDT fixups passed the /chosen path on every property access, and
+libfdt resolves a path by walking every node that precedes it. On a
+Pixel device tree (612 KB, 3,012 nodes, 556 root-level children)
+/chosen sits 80% of the way through, so each lookup took ~1.75 ms at
+600 MHz, and android_load_verify_fixup() plus finalize_dt() did about
+16 of them.
+Expose Fdt::find_or_add_node_mut() returning an FdtNodeMut handle that
+holds `&mut Fdt` and keep the raw `*_by_node_offset()` setters private
+so the cached node offset cannot go stale while the handle is alive.
+Use it to look /chosen up once in fdt_build_bootargs(), once after
+avf_fixup_host_dt() for the RNG seeds, initrd placeholders and bootargs
+fixup, and once in finalize_dt().
+########## 9389a448ac
+9389a448ac245ffa8d1e633d64fa5690d71da98f 2026-12-11 07:45:23 -0800
+gbl: remove unwrap() in efi
+Replace every production `unwrap()` in the efi app:
+* When possible, return errors instead via `?`
+* Remove unwraps that can't fail, e.g. using `Option::insert()`,
+  `let`-`else`, and `InfallibleCast`
+* Add `libutils::conversion::split_u64()` to split a `u64` into its
+  high and low `u32` halves without a fallible conversion, and use it
+  for the x86 boot params addresses and the QEMU semihosting fw_cfg
+  DMA address
+* Switch to `expect()` with a message for the remaining cases
+TAG=agy
+CONV=ede14f24-b28e-4207-8565-8b415e7fc5fa
+Bug: 576328309
+########## 608621c32b
+608621c32b1006058a6ef084377aedfca880fb37 2026-09-30 02:57:58 +0000
+Fix stale docs and dead code in the Android loader
+Remove docs of parameters that the load functions do not take and of an
+error that build_pvmfw_data_region does not return, and correct docs
+that use old names or describe removed fields. Remove
+LoadedImages::boot_hdr, which nothing reads.
+########## 830905549d
+830905549d445cb7c98c2b13af0f55968b6acc68 2026-09-14 08:07:15 -0700
+avf: Return VMDTBO size as 0 when FIT is found in DTBO
+Return VMDTBO size as 0 when FIT format is found in DTBO
+partition as FIT currently doesn't support VMDTBO, otherwise
+vmdtbo_entry_max_size fails with "invalid dtbo partition"
+error.
+Bug: 385690995
+########## 6c60c14dcb
+6c60c14dcb93414a67fbe9cfe64c8458bc34ed3f 2026-08-04 19:05:54 +0000
+gbl: Populate EFI info for Linux kernel boot
+This change implements the EFI handover protocol for the x86 Linux
+kernel. The kernel's boot protocol requires the `efi_info` struct
+in the boot parameters to be populated with details about the EFI
+environment.
+This commit adds the necessary logic to pass the EFI System Table
+address and the final memory map details to the kernel via this
+struct. This ensures the kernel can correctly take over from the
+bootloader in an EFI environment.
+########## c6260b9f2d
+c6260b9f2d0bad7399a56a1bd97277892f904d1a 2026-06-16 23:00:40 +0000
+Adopt PQC AVB support
+Bug: 413054304
+########## 66a77b9c0e
+66a77b9c0e87b19959e90257c4944eeb5916cd0f 2026-11-10 11:57:45 -0800
+gbl: add const_cast! safe integer conversions
+Add a `const_cast!` macro which guarantees successful conversion in
+const contexts, failing at build-time otherwise.
+The purpose is to avoid `as` conversions which could silently truncate
+or wrap values, to guarantee we're using the constants we expect.
+TAG=agy
+CONV=ede14f24-b28e-4207-8565-8b415e7fc5fa
+Bug: 576328309
+########## b2431abd08
+b2431abd08156dba76abbb83f2e7a8420a43d16e 2026-10-27 11:50:33 -0700
+gbl: Fix and add documentation
+Small documentation fixes: factual comments instead of stale TODOs, a
+detached rustdoc note, libgbl crate docs, and an Android boot flow
+overview.
+- Replace the float-formatting TODO with a factual note: b/394149272
+  (printing for third-party C code) is FIXED. Its leftover TODO asked
+  for floating-point conversions, which none of the consumers (libavb,
+  libufdt) use.
+- Detach the get_info note from get_rng_bytes docs: The '///' note about
+  get_info became part of get_rng_bytes' rustdoc. Use a plain comment
+  and keep the reference to the open b/413744208.
+- Add crate-level documentation: Replace 'TODO: b/312610098 - add
+  documentation.' with a crate summary checked against the module list:
+########## bf1d1629b7
+bf1d1629b7751aaa5a6de49f41cb8b4d7f393389 2026-12-03 11:44:24 -0800
+libgbl, efi: Carve fill buffer from download
+Wire `FastbootDownloadBuffers` and `GblFastbootEntry::run_with_buffers`
+into fastboot and EFI so background `stream-fill` tasks do not contend
+for download pool buffers or touch OS boot buffers:
+- Aligned tail `< 8 MiB`: keep as a single unsplit download buffer.
+- `8 MiB` to `< 24 MiB`: split into two equal `4 KiB`-aligned download
+  buffers (for block I/O alignment, discarding any unaligned `< 4 KiB`
+  leading prefix) without carving a separate fill buffer.
+- `>= 24 MiB`: carve an `8 MiB` `4 KiB`-aligned dedicated fill buffer
+  from the front and split the remainder into two equal `4 KiB`-aligned
+  download buffers (each `>= 8 MiB`; `252 MiB` each on the `512 MiB`
+  EFI default).
+When the dedicated fill buffer is absent or already borrowed,
+########## 030d6b7356
+030d6b73564cde97643ab918156571eae310b2cb 2026-12-03 11:43:09 -0800
+libgbl: Add FastbootDownloadBuffers partitioning module
+Extract fastboot bulk download buffer partitioning and dedicated
+`stream-fill` backing types into a standalone `fastboot/buffers.rs`
+module so buffer management is isolated from the core fastboot state
+machine and `fastboot/mod.rs` stays compact.
+Align bulk download slices up to a `4 KiB` boundary (conservative memory
+alignment for block I/O to avoid runtime data shuffling without querying
+every disk upfront) before checking split thresholds so every carved
+`FillBuffer` and split download chunk is `4 KiB`-aligned regardless of
+base allocation alignment, falling back cleanly to a single unsplit slot
+when the aligned tail is under `8 MiB`. Return `Option<Self>` from
+`FillBuffer::new` whenever a slice cannot hold at least one
+`u32`-aligned word.
+########## aa94fc3996
+aa94fc399683813ad8bde480a0415dc6127e8cbc 2026-12-10 04:56:45 +0000
+gbl: docs: Drop in fastboot via HandleLoadedOs
+Some partners request firmware-triggered fastboot boot blockers (for
+example, preserving fail-site state when HandleLoadedOs() fails on debug
+builds, or staging final device tree / kernel command line / bootconfig
+artifacts across a normal boot) where firmware needs GBL to finish
+loading, verifying, and fixing up OS images and then drop into post-load
+Fastboot instead of jumping to the kernel.
+This RFC documentation change proposes revision 1.1 of
+GBL_EFI_BOOT_CONTROL_PROTOCOL, allowing HandleLoadedOs() on unlocked
+devices to return EFI_ABORTED to abort OS handoff and drop into
+post-load Fastboot.
+Key contract points for review:
+- Gated on protocol revision 1.1+ and unlocked device state; locked
+########## 2fdcced870
+2fdcced8707029b695be84864a60080e3b2d2988 2026-10-27 11:50:33 -0700
+gbl: Remove obsolete Bazel workarounds
+Drop two build workarounds that are no longer needed.
+- Use repository_ctx.original_name directly: The _original_name()
+  fallback existed for Bazel < 8.1. The pinned Bazel is 9.2.0, so the
+  helper always returned repo_ctx.original_name.
+- Use the in-tree mkbootimg sources without a copy genrule: a034663d
+  forked bootimg.h and bootimg.rs into gbl/libbootimg/mkbootimg, so
+  copying them next to src/lib.rs is no longer needed: use the bindgen
+  output directly as the bootimg_bindgen crate root and include the fork
+  with #[path].
+Bug: 413506174
+Bug: 451913026
+########## 7aa21164dd
+7aa21164ddc5d25a40fe100a25b33596bd003eb2 2026-10-22 10:23:26 -0700
+gbl: libelf: Fix unaligned access and OOB pointers
+Fix undefined behavior in ELF relocation and the static relocation
+checker:
+- FixUpRelxTable() read and wrote relocation targets through
+  uint64_t*, which assumes 8-byte alignment and violates strict
+  aliasing. Use a 1-byte-aligned, may_alias uint64_t typedef, and
+  compute program_base + addend in uintptr_t.
+- ApplyRelRelocation() and ApplyRelaRelocation() now reject tables
+  whose address overflows when added to program_base.
+- elf_static_relocation_checker formed program header pointers before
+  bounds-checking them, which is undefined even if they are never
+  dereferenced. Check e_phoff and each header offset against the file
+  size first.
+########## 1783cd4237
+1783cd423710cc1dc3c739d2dc23be201bb20a92 2026-11-09 23:09:09 +0000
+Build Rust code with opt-level=z except hot spots
+GBL builds its Rust code, about 70% of the aarch64 .text, with
+opt-level=3. opt-level=z makes images 10-16% smaller but slows a few
+hot spots, which stay at opt-level=3:
+- compiler_builtins: memcpy/memmove/memset are not part of LTO; ~4.6 ms
+  of boot time at opt-level=z.
+- GBL's libc: libfdt/libufdt call it in hot loops; DTBO overlay apply
+  is 2.8 ms slower at opt-level=z.
+- lz4_flex, zune_inflate and libdecompress: LZ4 decompression is 2.2x
+  slower at opt-level=z on arm64, 23x on x86_64.
+Unsigned EFI  opt-level=3  this change             saved
+  aarch64         998,912      894,976   101.5 KiB (10%)
+  x86_64        1,194,496    1,003,520   186.5 KiB (16%)
+########## c69e4dcd2c
+c69e4dcd2c1e4db1ffa1830648a1f23bfde2d193 2026-12-14 18:56:52 +0000
+gbl: liblp: add MetadataBuilder and serializer
+Add an owned MetadataBuilder (using alloc, matching other GBL crates)
+and a single serializer so upcoming mutation features (resize, create,
+delete, update-super) share one validation and export path.
+The builder is created from parsed metadata and rejects what the parser
+lets through but Android's liblp refuses to write: invalid or duplicate
+names, overlapping or out-of-bounds extents, unknown extent types, and
+block devices that are slot-suffixed or too small.
+Export writes a v10.2 metadata slot. It merges adjacent extents, clears
+group flags and ZERO extent targets, checks group size limits, and
+computes the checksums. Checks shared with the parser live in
+validation.rs. LP_MAX_NAME_LEN gives the size of the LP name fields,
+and the test helper fixed_name now uses it.
+########## 0bf4e390d1
+0bf4e390d10d17282c8d7b637c8d7feaf426fa30 2026-12-03 00:39:16 +0000
+libgbl: Add inner boot-stage perf timers
+`androidboot.gbl.perf.*` currently only reports overall `boot_time`
+(starting after GPT scan and boot buffer allocation), per-partition
+`io.<partition>`, and an outer `avb` timer. That leaves three gaps for
+boot-time analysis and regression tracking:
+1. `perf.avb` includes firmware verification-result callbacks (such as
+   interactive unlocked-boot warning menus) and AVB partition I/O waits
+   with no separate breakdown to isolate verification time.
+2. There is no per-stage breakdown for the remaining Android boot steps
+   (kernel load, DT selection/overlay/fixup, ramdisk/bootconfig, AVF).
+3. `perf.boot_time` misses early GBL work before `Ops::new` (GPT scan
+   and boot buffer allocation).
+Keep `perf.avb` measuring the full outer AVB stage for consistency and

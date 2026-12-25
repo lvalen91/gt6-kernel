@@ -1,0 +1,93 @@
+== Q1 AVB protocol absent (a17)
+gbl-android17:gbl/efi/src/ops.rs:1371:                is_unlocked: true,
+gbl-android17:gbl/efi/src/ops.rs:1402:                is_unlocked: true,
+gbl-android17:gbl/libgbl/src/android_boot/mod.rs:505:                    "Slotting is not supported but boot_a exists. Defaulting to 'a' slot. \
+gbl-android17:gbl/libgbl/src/android_boot/mod.rs:512:                    "Slotting is not supported and boot_a not found, but boot exists. Defaulting to slotless. \
+gbl-android17:gbl/libgbl/src/android_boot/vboot.rs:683:                    is_unlocked: true,
+gbl-android17:gbl/libgbl/src/android_boot/vboot.rs:733:                    is_unlocked: true,
+gbl-android17:gbl/libgbl/src/android_boot/vboot.rs:769:                    is_unlocked: true,
+gbl-android17:gbl/libgbl/src/android_boot/vboot.rs:805:                    is_unlocked: true,
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:6865:            AvbDeviceStatus { is_unlocked: true, ..Default::default() },
+gbl-android17:gbl/libgbl/src/gbl_avb/ops.rs:197:                is_unlocked: true,
+gbl-android17:gbl/libgbl/src/gbl_avb/ops.rs:230:                    "AVB {} unimplemented, defaulting to {:?}",
+== Q2 runtime services (a17 vs main)
+gbl-android17:gbl/efi/src/lib.rs:79:                .runtime_services()
+gbl-android17:gbl/efi/src/ops.rs:402:        self.efi_entry.system_table().runtime_services().cold_reset()
+gbl-android17:gbl/efi/src/ops.rs:1014:        let size = self.efi_entry.system_table().runtime_services().get_variable(
+gbl-android17:gbl/efi/src/utils.rs:89:        efi_types::EFI_MEMORY_TYPE_RUNTIME_SERVICES_CODE
+gbl-android17:gbl/efi/src/utils.rs:90:        | efi_types::EFI_MEMORY_TYPE_RUNTIME_SERVICES_DATA
+-- main
+-- 873844e14d diff
+android_boot: Don't disable EFI runtime services
+
+ gbl/libgbl/src/android_boot/device_tree.rs | 10 +++-------
+ 1 file changed, 3 insertions(+), 7 deletions(-)
+commit 873844e14d2dc16735205d934cd1c1801592ef84
+Author: Yi-Yo Chiang <yochiang@google.com>
+Date:   Thu Sep 3 23:15:07 2026 +0800
+
+    android_boot: Don't disable EFI runtime services
+    
+    GBL shouldn't be meddling with this option. Instead the firmware should
+    decide if the platform can support EFI runtime services or not.
+    If the platform wants to disable runtime services, it can pass the
+    "efi=noruntime" option in the DT, or modify the EFI_RT_PROPERTIES_TABLE.
+    
+    Note: x86_64 cuttlefish can boot with EFI runtime services enabled.
+    It's still unclear why arm64 cuttlefish cannot boot with runtime
+    services. We should either fix arm64 cuttlefish, or update the DT of
+    arm64 cuttlefish with "efi=noruntime".
+    
+    Bug: 557082099
+    Bug: 477970734
+    Test: boot test on arm64 and x86_64 cuttlefish
+    Change-Id: Ic3f094ba7e1e611902bd4283ef134dfe5f530504
+
+diff --git a/gbl/libgbl/src/android_boot/device_tree.rs b/gbl/libgbl/src/android_boot/device_tree.rs
+index 5cce0f52..a2be534a 100644
+--- a/gbl/libgbl/src/android_boot/device_tree.rs
++++ b/gbl/libgbl/src/android_boot/device_tree.rs
+@@ -175,13 +175,9 @@ pub(crate) fn fdt_build_bootargs<'a, 'b>(
+ 
+     fdt_append_bootargs(ops, fdt, bootargs_to_append)?;
+ 
+-    // Disable EFI runtime services support.
+-    #[cfg(feature = "efi_boot_stub")]
+-    fdt_append_bootargs(
+-        ops,
+-        fdt,
+-        if cfg!(feature = "gbl_dev") { ["efi=noruntime,debug"] } else { ["efi=noruntime"] },
+-    )?;
++    // Show debug messages related to EFI.
++    #[cfg(all(feature = "efi_boot_stub", feature = "gbl_dev"))]
++    fdt_append_bootargs(ops, fdt, ["efi=debug"])?;
+ 
+     // Appends `/chosen/bootargs_ext` to `/chosen/bootargs` after overlays are applied:
+     // https://source.android.com/docs/core/architecture/dto/optimize#kernel
+== Q3 VAB in a17
+gbl-android17:gbl/libgbl/src/slots/android.rs:152:    const MERGE_STATUS_MASK: u16 = 0b111;
+gbl-android17:gbl/libgbl/src/slots/android.rs:153:    const MERGE_STATUS_OFFSET: u16 = 6;
+gbl-android17:gbl/libgbl/src/slots/android.rs:179:    fn merge_status(&self) -> u8 {
+gbl-android17:gbl/libgbl/src/slots/android.rs:180:        get_field(self.0, Self::MERGE_STATUS_OFFSET, Self::MERGE_STATUS_MASK)
+gbl-android17:gbl/libgbl/src/slots/android.rs:182:    fn set_merge_status(&mut self, merge_status: u8) {
+gbl-android17:gbl/libgbl/src/slots/android.rs:184:            set_field(self.0, merge_status, Self::MERGE_STATUS_OFFSET, Self::MERGE_STATUS_MASK);
+== Q4 dt_table version a17
+gbl-android17:gbl/libdttable/src/lib.rs:3:// Licensed under the Apache License, Version 2.0 (the "License");
+== Q5 liblp use a17
+gbl-android17:gbl/libgbl/BUILD:78:        "@gbl//liblp",
+gbl-android17:gbl/libgbl/src/android_boot/hasher.rs:108:/// Implements `liblp::HashOps` for `Sha256` to enable parsing super partition metadata.
+gbl-android17:gbl/libgbl/src/android_boot/hasher.rs:110:/// The `liblp` crate requires a SHA256 hasher to verify metadata checksums when parsing
+gbl-android17:gbl/libgbl/src/android_boot/hasher.rs:114:impl liblp::HashOps for Sha256 {
+gbl-android17:gbl/libgbl/src/fastboot/vars.rs:35:use liblp::LpMetadataPartition;
+gbl-android17:gbl/libgbl/src/fastboot/vars.rs:763:        let Ok(metadata) = liblp::parse(buffer, &mut hasher) else {
+== Q6 async default a17
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:363:    enable_async_task: bool,
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:424:            enable_async_task: false,
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:850:    /// If `Self::enable_async_task` is true, the method will add the task to the background task
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:862:        Ok(match self.enable_async_task {
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:1604:            "gbl-enable-async-task" => {
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:1605:                self.enable_async_task = true;
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:1609:                self.enable_async_task = false;
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:3386:        assert!(poll(&mut pin!(oem(&mut gbl_fb, "gbl-enable-async-task", &resp))).unwrap().is_ok());
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:3438:        assert!(poll(&mut pin!(oem(&mut gbl_fb, "gbl-enable-async-task", &resp))).unwrap().is_ok());
+gbl-android17:gbl/libgbl/src/fastboot/mod.rs:3467:        assert!(poll(&mut pin!(oem(&mut gbl_fb, "gbl-enable-async-task", &resp))).unwrap().is_ok());

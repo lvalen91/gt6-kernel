@@ -1,0 +1,47 @@
+== gbl-android17
+    environ = ["GBL_LLVM_PREBUILTS", "GBL_LINUX_SYSROOT"],
+)
+
+# The current rust version used by GBL. This needs to be manually updated when new version of
+# prebuilts is uploaded to https://android.googlesource.com/platform/prebuilts/rust/
+GBL_RUST_VERSION = "1.91.1.p3"
+
+def _gbl_config_impl(repo_ctx):
+    """Exports configurable value to build rules."""
+
+    img_archive_tag = repo_ctx.getenv("BUILD_NUMBER") or "eng.{}".format(repo_ctx.getenv("USER"))
+gbl-android17:gbl/integration/aosp_uefi-gbl-mainline/workspace.bzl:23:_CLANG_VERSION = "r584948c"
+21:load("@gbl//toolchain:gbl_workspace_util.bzl", "GBL_RUST_VERSION")
+23:_CLANG_VERSION = "r584948c"
+36:        name = "llvm_linux_x86_64_prebuilts",
+37:        path = "prebuilts/clang/host/linux-x86/clang-{}".format(_CLANG_VERSION),
+42:        name = "rust_prebuilts",
+43:        path = "prebuilts/rust-toolchain/linux-x86/{}".format(GBL_RUST_VERSION),
+44:        build_file = "@gbl//toolchain:BUILD.android_rust_prebuilts.bazel",
+gbl/integration/aosp_uefi-gbl-mainline/BUILD
+gbl/integration/aosp_uefi-gbl-mainline/workspace.bzl
+== gbl-mainline
+
+# The current rust version used by GBL. This needs to be manually updated when new version of
+# prebuilts is uploaded to https://android.googlesource.com/platform/prebuilts/rust/
+GBL_RUST_VERSION = "1.98.1.p1"
+
+def _gbl_config_impl(repo_ctx):
+    """Exports configurable value to build rules."""
+
+    img_archive_tag = repo_ctx.getenv("BUILD_NUMBER") or "eng.{}".format(repo_ctx.getenv("USER"))
+
+    # Query rustc LLVM version
+gbl-mainline:gbl/toolchain/constants.scl:17:CLANG_VERSION = "r596125"
+20:load("@gbl//toolchain:constants.scl", "CLANG_VERSION")
+22:load("@gbl//toolchain:gbl_workspace_util.bzl", "GBL_RUST_VERSION")
+35:        name = "llvm_linux_x86_64_prebuilts",
+36:        path = "prebuilts/clang/host/linux-x86/clang-{}".format(CLANG_VERSION),
+38:        build_file = "@gbl//toolchain:BUILD.llvm_linux_x86_64_prebuilts.bazel",
+42:        name = "rust_prebuilts",
+43:        path = "prebuilts/rust-toolchain/linux-musl-x86/{}".format(GBL_RUST_VERSION),
+44:        build_file = "@gbl//toolchain:BUILD.android_rust_prebuilts.bazel",
+gbl/integration/aosp_uefi-gbl-mainline/BUILD
+gbl/integration/aosp_uefi-gbl-mainline/workspace.bzl
+ls: cannot access '~/gbl_study/src/prebuilts/rust/linux-x86': No such file or directory
+ls: cannot access '~/gbl_study/src/prebuilts/rust': No such file or directory
