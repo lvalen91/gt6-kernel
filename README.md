@@ -41,6 +41,8 @@ The full table with the evidence for each value is in re/hardware_spec/hw_spec.t
 
 | Path | Content |
 |---|---|
+| FACTS.tsv | Register of verified facts. Each row gives the fact, its label, the raw evidence and the check that confirmed it. Start here |
+| DECISIONS.md | Owner decisions D25-D68 (D1-D24 in source/project_rules/DECISIONS.md) |
 | linux-6.18/ | Kernel patches and their source files, config fragments, binding files |
 | linux-6.18/drivers/media/i2c/generator/ | Generator for the PR2000 and LT8918 register tables (from the RE data) |
 | boot/minimal_recovery_a/ | Test image A, image build script, test procedure, risks |
