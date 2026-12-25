@@ -1,0 +1,53 @@
+## host_time: 2026-12-11 04:08:49 -0900
+## cmd: adb -s 10.77.0.2:5555 shell id -u; uname -r -v; cat /proc/uptime; date; echo camera_status=$(cat /sys/camera_status/camera_status); getprop init.svc.ais_server; dumpsys activity activities 2>/dev/null | grep -E "topResumedActivity" | head -2; echo "--- dmesg lines total: $(dmesg | wc -l)"; echo "--- dmesg pr2000-related"; dmesg | grep -n -i -E "pr2000|i2c_write_array|SIGNAL_|detected signal|cbsh" | tail -15; echo "--- dmesg tail"; dmesg | tail -25
+0
+4.14.190-perf #54 SMP PREEMPT Tue Jan 13 17:26:28 CST 2026
+2145.00 13756.39
+Fri Dec 11 04:08:48 AKST 2026
+camera_status=2
+running
+    topResumedActivity=ActivityRecord{1d4849b u0 com.szchoiceway.musicplayer/.MainActivity} t15}
+--- dmesg lines total: 4607
+--- dmesg pr2000-related
+583:[    1.490063] ==========zxw_pr2000_probe================
+1642:[   26.364900] ======init_sensor_pr2000=====
+1643:[   26.430455] sensor_name:pr2000,id:2000,reg_addr:fc
+1645:[   26.431123] pr2000 probe succeeded
+1647:[   26.570688] sensor_name:pr2000,id:2000,reg_addr:fc
+2123:[  203.391903] ========i2c_write_array=========
+2124:[  203.483307] detected signal is 2, previous signal value is 0 last signal is 0
+2125:[  203.483318] ======SIGNAL_PAL==========
+2126:[  203.515574] ========i2c_write_array=========
+2128:[  204.985253] pr2000 read SIGNAL_PAL
+2311:[  342.691331] slot 1 sensor, sensor_id:[0x2000 : 0x2000], sensor_name:[pr2000 : pr2000]
+2312:[  342.691336] slot1: sensor name: pr2000 sensor id8192 already probed
+2559:[  589.574592] init: processing action (sys.pr2000.writable=1) from (/vendor/etc/init/hw/init.target.rc:513)
+2560:[  589.575635] pr2000_store input char count: 2
+2562:[  589.576946] pr2000_store input char count: 2
+--- dmesg tail
+[ 2127.271644] msm_pcm_path_latency_ctl_get substream runtime not found
+[ 2127.945819] type=1400 audit(1796994511.559:3196): avc: denied { read } for comm="ps" name="lib" dev="sda14" ino=3522621 scontext=u:r:shell:s0 tcontext=u:object_r:system_app_data_file:s0 tclass=lnk_file permissive=1
+[ 2128.117181] type=1400 audit(1796994511.729:3197): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[ 2128.183183] type=1400 audit(1796994511.799:3198): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=23663 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[ 2128.483628] type=1400 audit(1796994512.099:3199): avc: denied { read } for comm="z-link" scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=netlink_kobject_uevent_socket permissive=1
+[ 2128.483893] type=1400 audit(1796994512.099:3200): avc: denied { read } for comm="UEventObserver" scontext=u:r:system_app:s0 tcontext=u:r:system_app:s0 tclass=netlink_kobject_uevent_socket permissive=1
+[ 2130.408232] type=1400 audit(1796994514.019:3201): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=23663 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[ 2130.574674] type=1400 audit(1796994514.189:3202): avc: denied { read } for comm="ps" name="lib" dev="sda14" ino=3522621 scontext=u:r:shell:s0 tcontext=u:object_r:system_app_data_file:s0 tclass=lnk_file permissive=1
+[ 2130.677036] binder: 7648:7648 ioctl 40046210 7feb7dcf00 returned -22
+[ 2130.753171] binder: 7652:7652 ioctl 40046210 7fc557c930 returned -22
+[ 2130.772777] type=1400 audit(1796994514.389:3203): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[ 2130.789236] type=1400 audit(1796994514.399:3204): avc: denied { read } for comm="sleep" name="lib" dev="sda14" ino=3522621 scontext=u:r:shell:s0 tcontext=u:object_r:system_app_data_file:s0 tclass=lnk_file permissive=1
+[ 2130.829964] binder: 7661:7661 ioctl 40046210 7fc23af220 returned -22
+[ 2130.990949] type=1400 audit(1796994514.609:3205): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=23663 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[ 2131.438019] logd: logdr: UID=0 GID=0 PID=7671 n tail=5000 logMask=9 pid=0 start=0ns deadline=0ns
+[ 2133.524065] type=1400 audit(1796994517.139:3206): avc: denied { read } for comm="z-link" scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=netlink_kobject_uevent_socket permissive=1
+[ 2133.524666] type=1400 audit(1796994517.139:3207): avc: denied { read } for comm="UEventObserver" scontext=u:r:system_app:s0 tcontext=u:r:system_app:s0 tclass=netlink_kobject_uevent_socket permissive=1
+[ 2135.672855] type=1400 audit(1796994519.279:3208): avc: denied { read } for comm="ps" name="lib" dev="sda14" ino=3522621 scontext=u:r:shell:s0 tcontext=u:object_r:system_app_data_file:s0 tclass=lnk_file permissive=1
+[ 2137.015661] type=1400 audit(1796994520.629:3209): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[ 2137.024163] type=1400 audit(1796994520.639:3210): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=23663 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[ 2143.043357] type=1400 audit(1796994526.659:3211): avc: denied { read } for comm="ps" name="lib" dev="sda14" ino=3522621 scontext=u:r:shell:s0 tcontext=u:object_r:system_app_data_file:s0 tclass=lnk_file permissive=1
+[ 2143.216025] type=1400 audit(1796994526.829:3212): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=23663 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[ 2143.603699] type=1400 audit(1796994527.219:3213): avc: denied { read } for comm="z-link" scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=netlink_kobject_uevent_socket permissive=1
+[ 2143.605537] type=1400 audit(1796994527.219:3214): avc: denied { read } for comm="UEventObserver" scontext=u:r:system_app:s0 tcontext=u:r:system_app:s0 tclass=netlink_kobject_uevent_socket permissive=1
+[ 2145.112329] binder: 7787:7787 ioctl 40046210 7fc98a68d0 returned -22
+## rc=0

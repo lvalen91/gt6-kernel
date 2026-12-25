@@ -1,0 +1,123 @@
+## host_time: 2026-12-11 04:00:48 -0900
+## cmd: adb -s 10.77.0.2:5555 shell ls -laR /sys/kernel/debug/camera /sys/kernel/debug/msm_isp0 /sys/kernel/debug/msm_isp1 2>&1 | head -120; echo ---regmap; ls /sys/kernel/debug/regmap 2>&1; echo ---cci-dev; ls -la /sys/devices/platform/soc/5c0c000.qcom,cci/5c0c000.qcom,cci:qcom,camera@1 /sys/devices/platform/soc/5c0c000.qcom,cci/5c0c000.qcom,cci:qcom,camera@2 2>&1; echo ---i2c; ls /sys/bus/i2c/devices /dev/i2c-* 2>&1; echo ---v4l; for n in /sys/class/video4linux/*; do echo "$(basename $n) $(cat $n/name 2>/dev/null) $(cat $n/dev 2>/dev/null)"; done; echo ---holders; for p in $(pidof ais_server); do echo "ais_server $p: $(ls -l /proc/$p/fd 2>/dev/null | grep -o "/dev/[a-z0-9_-]*" | sort -u | tr "
+" " ")"; done
+/sys/kernel/debug/camera:
+total 0
+drwxr-xr-x  2 root root 0 1969-12-31 14:00 .
+drwxr-xr-x 80 root root 0 1969-12-31 14:00 ..
+-rw-rw----  1 root root 0 1969-12-31 14:00 logsync
+
+/sys/kernel/debug/msm_isp0:
+total 0
+drwxr-xr-x  2 root root 0 1969-12-31 14:00 .
+drwxr-xr-x 80 root root 0 1969-12-31 14:00 ..
+-rw-r--r--  1 root root 0 1969-12-31 14:00 bw_req_history
+-rw-r--r--  1 root root 0 1969-12-31 14:00 stats
+-rw-r--r--  1 root root 0 1969-12-31 14:00 ub_info
+
+/sys/kernel/debug/msm_isp1:
+total 0
+drwxr-xr-x  2 root root 0 1969-12-31 14:00 .
+drwxr-xr-x 80 root root 0 1969-12-31 14:00 ..
+-rw-r--r--  1 root root 0 1969-12-31 14:00 bw_req_history
+-rw-r--r--  1 root root 0 1969-12-31 14:00 stats
+-rw-r--r--  1 root root 0 1969-12-31 14:00 ub_info
+---regmap
+0-0008
+0-0009
+1400000.qcom,gcc
+141a004.qcom,gdsc
+1445004.qcom,gdsc
+1454004.qcom,gdsc
+145403c.qcom,gdsc
+145607c.qcom,gdsc
+14560bc.qcom,gdsc
+147d060.qcom,gdsc
+1480074.qcom,gdsc
+1480084.qcom,gdsc
+1480094.qcom,gdsc
+1616c00.qcom,mdss_dp_pll
+5990000.qcom,gpupcc
+599100c.qcom,gdsc
+599106c.qcom,gdsc
+5b00000.qcom,videocc
+5b00814.qcom,gdsc
+5b00874.qcom,gdsc
+5e94400.qcom,mdss_dsi_pll
+5f00000.qcom,dispcc
+5f03000.qcom,gdsc
+soc:qcom,msm-audio-apr:qcom,q6core-audio:bolero-cdc
+spmi0-00
+spmi0-01
+wcd937x-slave.1170223-wcd937x_csr
+---cci-dev
+/sys/devices/platform/soc/5c0c000.qcom,cci/5c0c000.qcom,cci:qcom,camera@1:
+total 0
+drwxr-xr-x 3 root root    0 1969-12-31 14:18 .
+drwxr-xr-x 5 root root    0 1969-12-31 14:18 ..
+-rw-rw-rw- 1 root root 4096 2026-12-11 03:42 camera_cbsh
+lrwxrwxrwx 1 root root    0 1969-12-31 14:18 driver -> ../../../../../bus/platform/drivers/qcom,camera
+-rw-r--r-- 1 root root 4096 1969-12-31 14:18 driver_override
+-r--r--r-- 1 root root 4096 1969-12-31 14:18 modalias
+lrwxrwxrwx 1 root root    0 1969-12-31 14:18 of_node -> ../../../../../firmware/devicetree/base/soc/qcom,cci@5c0c000/qcom,camera@1
+drwxr-xr-x 2 root root    0 1969-12-31 14:18 power
+-rw-rw-r-- 1 root root 4096 2026-12-11 04:00 pr2000
+lrwxrwxrwx 1 root root    0 1969-12-31 14:18 subsystem -> ../../../../../bus/platform
+-rw-r--r-- 1 root root 4096 1969-12-31 14:18 uevent
+
+/sys/devices/platform/soc/5c0c000.qcom,cci/5c0c000.qcom,cci:qcom,camera@2:
+total 0
+drwxr-xr-x 3 root root    0 1969-12-31 14:18 .
+drwxr-xr-x 5 root root    0 1969-12-31 14:18 ..
+lrwxrwxrwx 1 root root    0 1969-12-31 14:18 driver -> ../../../../../bus/platform/drivers/qcom,camera
+-rw-r--r-- 1 root root 4096 1969-12-31 14:18 driver_override
+-r--r--r-- 1 root root 4096 1969-12-31 14:18 modalias
+lrwxrwxrwx 1 root root    0 1969-12-31 14:18 of_node -> ../../../../../firmware/devicetree/base/soc/qcom,cci@5c0c000/qcom,camera@2
+drwxr-xr-x 2 root root    0 1969-12-31 14:18 power
+lrwxrwxrwx 1 root root    0 1969-12-31 14:18 subsystem -> ../../../../../bus/platform
+-rw-r--r-- 1 root root 4096 1969-12-31 14:18 uevent
+---i2c
+/dev/i2c-0
+/dev/i2c-1
+/dev/i2c-2
+
+/sys/bus/i2c/devices:
+0-0008
+0-0009
+0-0029
+0-002b
+0-002c
+0-002d
+0-0048
+1-0014
+1-0038
+i2c-0
+i2c-1
+i2c-2
+---v4l
+v4l-subdev0 msm_cci 81:128
+v4l-subdev1 msm_csiphy 81:129
+v4l-subdev10 msm_sensor_init 81:138
+v4l-subdev11 (null) 81:139
+v4l-subdev12 (null) 81:140
+v4l-subdev13 cpp 81:141
+v4l-subdev14 vfe 81:142
+v4l-subdev15 vfe 81:143
+v4l-subdev16 msm_ispif 81:144
+v4l-subdev17 msm_buf_mngr 81:145
+v4l-subdev2 msm_csiphy 81:130
+v4l-subdev3 msm_csiphy 81:131
+v4l-subdev4 msm_csid 81:132
+v4l-subdev5 msm_csid 81:133
+v4l-subdev6 msm_csid 81:134
+v4l-subdev7 msm_csid 81:135
+v4l-subdev8 msm_camera_flash 81:136
+v4l-subdev9 msm_camera_flash 81:137
+video0 msm-config 81:0
+video1 msm_jpegdma 81:1
+video2 sde_rotator 81:2
+video32  81:32
+video33  81:33
+---holders
+ais_server 13550: /dev/null /dev/v4l-subdev1 /dev/v4l-subdev11 /dev/v4l-subdev12 /dev/v4l-subdev14 /dev/v4l-subdev15 /dev/v4l-subdev16 /dev/v4l-subdev2 /dev/v4l-subdev3 /dev/v4l-subdev4 /dev/v4l-subdev5 /dev/v4l-subdev6 
+## rc=0

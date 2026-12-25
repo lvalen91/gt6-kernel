@@ -1,0 +1,471 @@
+$ rabin2 -s -i -z /Volumes/stuff/cache/gt6/probe12_eventcenter_native/lib/arm64-v8a/libserial_port.so
+nth vaddr      bind   type lib name
+―――――――――――――――――――――――――――――――――――
+4   0x00000790 GLOBAL FUNC     open
+5   0x000007a0 GLOBAL FUNC     __cxa_finalize
+6   0x000007b0 GLOBAL FUNC     cfsetispeed
+7   0x000007c0 GLOBAL FUNC     cfmakeraw
+9   0x000007d0 GLOBAL FUNC     __stack_chk_fail
+12  0x000007e0 GLOBAL FUNC     __android_log_print
+13  0x000007f0 GLOBAL FUNC     cfsetospeed
+15  0x00000800 GLOBAL FUNC     tcgetattr
+16  0x00000810 GLOBAL FUNC     close
+21  0x00000820 GLOBAL FUNC     tcsetattr
+22  0x00000830 GLOBAL FUNC     __cxa_atexit
+nth paddr      vaddr      bind   type   size lib name                                     demangled
+―――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――
+1   0x00000840 0x00000840 LOCAL  SECT   0        .text
+2   0x00002000 0x00012000 LOCAL  SECT   0        .data
+3   ---------- 0x00012008 GLOBAL NOTYPE 0        _bss_end__
+8   0x0000087c 0x0000087c GLOBAL FUNC   1388     Java_android_serialport_SerialPort_open
+10  ---------- 0x00012008 GLOBAL NOTYPE 0        __bss_start
+11  ---------- 0x00012008 GLOBAL NOTYPE 0        __end__
+14  ---------- 0x00012008 GLOBAL NOTYPE 0        __bss_start__
+17  ---------- 0x00012008 GLOBAL NOTYPE 0        _edata
+18  ---------- 0x00012008 GLOBAL NOTYPE 0        __bss_end__
+19  0x00000de8 0x00000de8 GLOBAL FUNC   248      Java_android_serialport_SerialPort_close
+20  ---------- 0x00012008 GLOBAL NOTYPE 0        _end
+4   0x00000790 0x00000790 GLOBAL FUNC   16       imp.open
+5   0x000007a0 0x000007a0 GLOBAL FUNC   16       imp.__cxa_finalize
+6   0x000007b0 0x000007b0 GLOBAL FUNC   16       imp.cfsetispeed
+7   0x000007c0 0x000007c0 GLOBAL FUNC   16       imp.cfmakeraw
+9   0x000007d0 0x000007d0 GLOBAL FUNC   16       imp.__stack_chk_fail
+12  0x000007e0 0x000007e0 GLOBAL FUNC   16       imp.__android_log_print
+13  0x000007f0 0x000007f0 GLOBAL FUNC   16       imp.cfsetospeed
+15  0x00000800 0x00000800 GLOBAL FUNC   16       imp.tcgetattr
+16  0x00000810 0x00000810 GLOBAL FUNC   16       imp.close
+21  0x00000820 0x00000820 GLOBAL FUNC   16       imp.tcsetattr
+22  0x00000830 0x00000830 GLOBAL FUNC   16       imp.__cxa_atexit
+nth paddr      vaddr      len size section type  string
+―――――――――――――――――――――――――――――――――――――――――――――――――――――――
+0   0x00000ee0 0x00000ee0 16  17   .rodata ascii Invalid baudrate
+1   0x00000ef1 0x00000ef1 38  39   .rodata ascii Opening serial port %s with flags 0x%x
+2   0x00000f18 0x00000f18 14  15   .rodata ascii open() fd = %d
+3   0x00000f27 0x00000f27 16  17   .rodata ascii Cannot open port
+4   0x00000f38 0x00000f38 23  24   .rodata ascii Configuring serial port
+5   0x00000f50 0x00000f50 18  19   .rodata ascii tcgetattr() failed
+6   0x00000f63 0x00000f63 18  19   .rodata ascii tcsetattr() failed
+7   0x00000f76 0x00000f76 22  23   .rodata ascii java/io/FileDescriptor
+8   0x00000f8d 0x00000f8d 6   7    .rodata ascii <init>
+9   0x00000f98 0x00000f98 10  11   .rodata ascii descriptor
+10  0x00000fa9 0x00000fa9 24  25   .rodata ascii Ljava/io/FileDescriptor;
+11  0x00000fc2 0x00000fc2 14  15   .rodata ascii close(fd = %d)
+12  0x00000fd1 0x00000fd1 11  12   .rodata ascii serial_port
+
+$ r2 -q -e scr.color=0 -c 'aaa; s sym.Java_android_serialport_SerialPort_open; pdf' /Volumes/stuff/cache/gt6/probe12_eventcenter_native/lib/arm64-v8a/libserial_port.so
+WARN: ABI mismatch: Expect 174 vs 142 from '/Users/<USER>/.local/share/radare2/plugins/libcore_r2mcp.dylib'
+HINT: Relocs not applied, some references may not resolve: use -e bin.relocs.apply=true
+INFO: Analyze all flags starting with sym. and entry0 (aa)
+INFO: Analyze imports (af@@@i)
+INFO: Name local plt stubs from their got relocs (anal.plt)
+INFO: Analyze entrypoint (af@ entry0)
+INFO: Analyze symbols (af@@@s)
+INFO: Running plugin pre-analysis hooks
+INFO: Analyze all functions arguments/locals (afva@@F)
+INFO: Analyze function calls (aac)
+INFO: Analyze len bytes of instructions for references (aar)
+INFO: Finding and parsing C++ vtables (avrr)
+INFO: Analyzing methods (af @@ method.*)
+INFO: Finding function preludes (aap)
+INFO: Emulate functions to find computed references (aaef)
+INFO: Recovering local variables (afva@@@F)
+INFO: Type matching analysis for all functions (aaft)
+INFO: Propagate noreturn information (aanr)
+INFO: Use -AA or aaaa to perform additional experimental analysis
+INFO: Finding xrefs in noncode sections (e anal.in=io.maps.x; aav)
+WARN: Skipping aav because base address is zero. Use -B 0x800000 or aav0
+┌ 1388: void *sym.Java_android_serialport_SerialPort_open (JNIEnv *env, jobject thiz);
+│ `- args(x0, x2, x3, x4) vars(11:sp[0x8..0x80])
+│           0x0000087c      ff0302d1       sub sp, sp, 0x80
+│           0x00000880      f91b00f9       str x25, [var_30h]
+│           0x00000884      f85f04a9       stp x24, x23, [var_40h]
+│           0x00000888      f65705a9       stp x22, x21, [var_50h]
+│           0x0000088c      f44f06a9       stp x20, x19, [var_60h]
+│           0x00000890      fd7b07a9       stp x29, x30, [var_70h]
+│           0x00000894      fdc30191       add x29, sp, 0x70
+│           0x00000898      59d03bd5       mrs x25, tpidr_el0
+│           0x0000089c      281740f9       ldr x8, [x25, 0x28]
+│           0x000008a0      e9bf9252       mov w9, 0x95ff
+│           0x000008a4      f503042a       mov w21, w4                 ; arg4
+│           0x000008a8      f40302aa       mov x20, x2                 ; arg2
+│           0x000008ac      f30300aa       mov x19, x0                 ; env
+│           0x000008b0      7f00096b       cmp w3, w9                  ; arg3
+│           0x000008b4      e81700f9       str x8, [var_28h]
+│       ┌─< 0x000008b8      ad020054       b.le 0x90c
+│       │   0x000008bc      e8478852       mov w8, 0x423f              ; '?B'
+│       │   0x000008c0      e801a072       movk w8, 0xf, lsl 16
+│       │   0x000008c4      7f00086b       cmp w3, w8                  ; arg3
+│      ┌──< 0x000008c8      ac030054       b.gt 0x93c
+│      ││   0x000008cc      e8ff8052       mov w8, 0x7ff
+│      ││   0x000008d0      e800a072       movk w8, 7, lsl 16
+│      ││   0x000008d4      7f00086b       cmp w3, w8                  ; arg3
+│     ┌───< 0x000008d8      ac060054       b.gt 0x9ac
+│     │││   0x000008dc      e83f9852       mov w8, 0xc1ff
+│     │││   0x000008e0      2800a072       movk w8, 1, lsl 16
+│     │││   0x000008e4      7f00086b       cmp w3, w8                  ; arg3
+│    ┌────< 0x000008e8      cc0b0054       b.gt 0xa60
+│    ││││   0x000008ec      08c09252       mov w8, 0x9600
+│    ││││   0x000008f0      7f00086b       cmp w3, w8                  ; arg3
+│   ┌─────< 0x000008f4      a0120054       b.eq 0xb48
+│   │││││   0x000008f8      08209c52       mov w8, 0xe100
+│   │││││   0x000008fc      7f00086b       cmp w3, w8                  ; arg3
+│   │││││   ; DATA XREF from sym.Java_android_serialport_SerialPort_open @ 0xaf8(r)
+│  ┌──────< 0x00000900      c1140054       b.ne 0xb98
+│  ││││││   0x00000904      36008252       mov w22, 0x1001
+│ ┌───────< 0x00000908      b4000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x8b8(x)
+│ ││││││└─> 0x0000090c      7fac0471       cmp w3, 0x12b               ; arg3
+│ ││││││┌─< 0x00000910      ad030054       b.le 0x984
+│ │││││││   0x00000914      7f7c2571       cmp w3, 0x95f               ; arg3
+│ ────────< 0x00000918      2c080054       b.gt 0xa1c
+│ │││││││   0x0000091c      7fbc1271       cmp w3, 0x4af               ; arg3
+│ ────────< 0x00000920      8c0f0054       b.gt 0xb10
+│ │││││││   0x00000924      7fb00471       cmp w3, 0x12c               ; arg3
+│ ────────< 0x00000928      20140054       b.eq 0xbac
+│ │││││││   0x0000092c      7f600971       cmp w3, 0x258               ; arg3
+│ ────────< 0x00000930      41130054       b.ne 0xb98
+│ │││││││   0x00000934      f6031d32       mov w22, 8
+│ ────────< 0x00000938      a8000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x8c8(x)
+│ │││││└──> 0x0000093c      e8b38452       mov w8, 0x259f
+│ │││││ │   0x00000940      c804a072       movk w8, 0x26, lsl 16       ; '&'
+│ │││││ │   0x00000944      7f00086b       cmp w3, w8                  ; arg3
+│ │││││┌──< 0x00000948      ec040054       b.gt 0x9e4
+│ │││││││   0x0000094c      e86b9c52       mov w8, 0xe35f
+│ │││││││   0x00000950      c802a072       movk w8, 0x16, lsl 16
+│ │││││││   0x00000954      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000958      8c090054       b.gt 0xa88
+│ │││││││   0x0000095c      08488852       mov w8, 0x4240              ; '@B'
+│ │││││││   ; DATA XREF from sym.Java_android_serialport_SerialPort_open @ 0xa28(r)
+│ │││││││   0x00000960      e801a072       movk w8, 0xf, lsl 16
+│ │││││││   0x00000964      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000968      400f0054       b.eq 0xb50
+│ │││││││   0x0000096c      08809252       mov w8, 0x9400
+│ │││││││   0x00000970      2802a072       movk w8, 0x11, lsl 16
+│ │││││││   0x00000974      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000978      01110054       b.ne 0xb98
+│ │││││││   0x0000097c      36018252       mov w22, 0x1009
+│ ────────< 0x00000980      96000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x910(x)
+│ ││││││└─> 0x00000984      7fb40171       cmp w3, 0x6d                ; 'm' ; arg3
+│ ││││││┌─< 0x00000988      ed050054       b.le 0xa44
+│ │││││││   0x0000098c      7f540271       cmp w3, 0x95                ; arg3
+│ ────────< 0x00000990      0c090054       b.gt 0xab0
+│ │││││││   0x00000994      7fb80171       cmp w3, 0x6e                ; 'n' ; arg3
+│ ────────< 0x00000998      000e0054       b.eq 0xb58
+│ │││││││   0x0000099c      7f180271       cmp w3, 0x86                ; arg3
+│ ────────< 0x000009a0      c10f0054       b.ne 0xb98
+│ │││││││   0x000009a4      f6031e32       mov w22, 4
+│ ────────< 0x000009a8      8c000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x8d8(x)
+│ ││││└───> 0x000009ac      e83f9952       mov w8, 0xc9ff
+│ ││││ ││   0x000009b0      0801a072       movk w8, 8, lsl 16
+│ ││││ ││   0x000009b4      7f00086b       cmp w3, w8                  ; arg3
+│ ││││┌───< 0x000009b8      8c080054       b.gt 0xac8
+│ │││││││   0x000009bc      08008152       mov w8, sym.imp.tcgetattr   ; 0x800
+│ │││││││   0x000009c0      e800a072       movk w8, 7, lsl 16
+│ │││││││   0x000009c4      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x000009c8      c00c0054       b.eq 0xb60
+│ │││││││   0x000009cc      08249452       mov w8, 0xa120
+│ │││││││   0x000009d0      e800a072       movk w8, 7, lsl 16
+│ │││││││   0x000009d4      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x000009d8      010e0054       b.ne 0xb98
+│ │││││││   0x000009dc      b6008252       mov w22, 0x1005
+│ ────────< 0x000009e0      7e000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x948(x)
+│ │││││└──> 0x000009e4      e8fb8c52       mov w8, 0x67df
+│ │││││ │   0x000009e8      a806a072       movk w8, 0x35, lsl 16       ; '5'
+│ │││││ │   0x000009ec      7f00086b       cmp w3, w8                  ; arg3
+│ │││││┌──< 0x000009f0      cc070054       b.gt 0xae8
+│ │││││││   0x000009f4      08b48452       mov w8, 0x25a0
+│ │││││││   0x000009f8      c804a072       movk w8, 0x26, lsl 16       ; '&'
+│ │││││││   0x000009fc      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000a00      400b0054       b.eq 0xb68
+│ │││││││   0x00000a04      08d89852       mov w8, 0xc6c0
+│ │││││││   0x00000a08      a805a072       movk w8, 0x2d, lsl 16       ; '-'
+│ │││││││   0x00000a0c      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000a10      410c0054       b.ne 0xb98
+│ │││││││   0x00000a14      b6018252       mov w22, 0x100d             ; '\r\x10'
+│ ────────< 0x00000a18      70000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x918(x)
+│ ────────> 0x00000a1c      e8af8452       mov w8, 0x257f              ; '\x7f%'
+│ │││││││   0x00000a20      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000a24      2c080054       b.gt 0xb28
+│ │││││││   0x00000a28      7f802571       cmp w3, 0x960               ; arg3
+│ ────────< 0x00000a2c      400c0054       b.eq 0xbb4
+│ │││││││   0x00000a30      08588252       mov w8, 0x12c0
+│ │││││││   0x00000a34      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000a38      010b0054       b.ne 0xb98
+│ │││││││   0x00000a3c      f6071e32       mov w22, 0xc
+│ ────────< 0x00000a40      66000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x988(x)
+│ ──────└─> 0x00000a44      c30b0034       cbz w3, 0xbbc
+│ ││││││    0x00000a48      7fc80071       cmp w3, 0x32                ; '2' ; arg3
+│ ││││││┌─< 0x00000a4c      c00b0054       b.eq 0xbc4
+│ │││││││   0x00000a50      7f2c0171       cmp w3, 0x4b                ; 'K' ; arg3
+│ ────────< 0x00000a54      210a0054       b.ne 0xb98
+│ │││││││   0x00000a58      f6031f32       mov w22, 2
+│ ────────< 0x00000a5c      5f000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x8e8(x)
+│ │││└────> 0x00000a60      08409852       mov w8, 0xc200
+│ │││ │││   0x00000a64      2800a072       movk w8, 1, lsl 16
+│ │││ │││   0x00000a68      7f00086b       cmp w3, w8                  ; arg3
+│ │││┌────< 0x00000a6c      20080054       b.eq 0xb70
+│ │││││││   0x00000a70      08809052       mov w8, 0x8400
+│ │││││││   0x00000a74      6800a072       movk w8, 3, lsl 16
+│ │││││││   0x00000a78      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000a7c      e1080054       b.ne 0xb98
+│ │││││││   0x00000a80      76008252       mov w22, 0x1003
+│ ────────< 0x00000a84      55000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x958(x)
+│ ────────> 0x00000a88      086c9c52       mov w8, 0xe360
+│ │││││││   0x00000a8c      c802a072       movk w8, 0x16, lsl 16
+│ │││││││   0x00000a90      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000a94      20070054       b.eq 0xb78
+│ │││││││   0x00000a98      08909052       mov w8, 0x8480
+│ │││││││   0x00000a9c      c803a072       movk w8, 0x1e, lsl 16
+│ │││││││   0x00000aa0      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000aa4      a1070054       b.ne 0xb98
+│ │││││││   0x00000aa8      76018252       mov w22, 0x100b             ; '\v\x10'
+│ ────────< 0x00000aac      4b000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x990(x)
+│ ────────> 0x00000ab0      7f580271       cmp w3, 0x96                ; arg3
+│ ────────< 0x00000ab4      60060054       b.eq 0xb80
+│ │││││││   0x00000ab8      7f200371       cmp w3, 0xc8                ; arg3
+│ ────────< 0x00000abc      e1060054       b.ne 0xb98
+│ │││││││   0x00000ac0      f6071f32       mov w22, 6
+│ ────────< 0x00000ac4      45000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x9b8(x)
+│ ││││└───> 0x00000ac8      08409952       mov w8, 0xca00
+│ ││││ ││   0x00000acc      0801a072       movk w8, 8, lsl 16
+│ ││││ ││   0x00000ad0      7f00086b       cmp w3, w8                  ; arg3
+│ ││││┌───< 0x00000ad4      a0050054       b.eq 0xb88
+│ │││││││   0x00000ad8      7f844371       cmp w3, 0xe1, lsl 12        ; arg3
+│ ────────< 0x00000adc      e1050054       b.ne 0xb98
+│ │││││││   0x00000ae0      f6008252       mov w22, 0x1007
+│ ────────< 0x00000ae4      3d000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x9f0(x)
+│ │││││└──> 0x00000ae8      08fc8c52       mov w8, 0x67e0
+│ │││││ │   0x00000aec      a806a072       movk w8, 0x35, lsl 16       ; '5'
+│ │││││ │   0x00000af0      7f00086b       cmp w3, w8                  ; arg3
+│ │││││┌──< 0x00000af4      e0040054       b.eq 0xb90
+│ │││││││   0x00000af8      08208152       mov w8, 0x900
+│ │││││││   0x00000afc      a807a072       movk w8, 0x3d, lsl 16       ; '='
+│ │││││││   0x00000b00      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000b04      a1040054       b.ne 0xb98
+│ │││││││   0x00000b08      f6018252       mov w22, 0x100f             ; '\x0f\x10'
+│ ────────< 0x00000b0c      33000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x920(x)
+│ ────────> 0x00000b10      7fc01271       cmp w3, 0x4b0               ; arg3
+│ ────────< 0x00000b14      c0050054       b.eq 0xbcc
+│ │││││││   0x00000b18      7f201c71       cmp w3, 0x708               ; arg3
+│ ────────< 0x00000b1c      e1030054       b.ne 0xb98
+│ │││││││   0x00000b20      56018052       mov w22, 0xa
+│ ────────< 0x00000b24      2d000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xa24(x)
+│ ────────> 0x00000b28      08b08452       mov w8, 0x2580
+│ │││││││   0x00000b2c      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000b30      20050054       b.eq 0xbd4
+│ │││││││   0x00000b34      08608952       mov w8, 0x4b00
+│ │││││││   0x00000b38      7f00086b       cmp w3, w8                  ; arg3
+│ ────────< 0x00000b3c      e1020054       b.ne 0xb98
+│ │││││││   0x00000b40      f60b1f32       mov w22, 0xe
+│ ────────< 0x00000b44      25000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x8f4(x)
+│ ││└─────> 0x00000b48      f60f0032       mov w22, 0xf
+│ ││┌─────< 0x00000b4c      23000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x968(x)
+│ ────────> 0x00000b50      16018252       mov w22, 0x1008
+│ ────────< 0x00000b54      21000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x998(x)
+│ ────────> 0x00000b58      f6070032       mov w22, 3
+│ ────────< 0x00000b5c      1f000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x9c8(x)
+│ ────────> 0x00000b60      96008252       mov w22, 0x1004
+│ ────────< 0x00000b64      1d000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xa00(x)
+│ ────────> 0x00000b68      96018252       mov w22, 0x100c             ; '\f\x10'
+│ ────────< 0x00000b6c      1b000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xa6c(x)
+│ │││└────> 0x00000b70      56008252       mov w22, 0x1002
+│ │││┌────< 0x00000b74      19000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xa94(x)
+│ ────────> 0x00000b78      56018252       mov w22, 0x100a             ; '\n\x10'
+│ ────────< 0x00000b7c      17000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xab4(x)
+│ ────────> 0x00000b80      b6008052       mov w22, 5
+│ ────────< 0x00000b84      15000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xad4(x)
+│ ││││└───> 0x00000b88      d6008252       mov w22, 0x1006
+│ ││││┌───< 0x00000b8c      13000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xaf4(x)
+│ │││││└──> 0x00000b90      d6018252       mov w22, 0x100e             ; '\x0e\x10'
+│ │││││┌──< 0x00000b94      11000014       b 0xbd8
+│ │││││││   ; XREFS: CODE 0x00000900  CODE 0x00000930  CODE 0x00000978  
+│ │││││││   ; XREFS: CODE 0x000009a0  CODE 0x000009d8  CODE 0x00000a10  
+│ │││││││   ; XREFS: CODE 0x00000a38  CODE 0x00000a54  CODE 0x00000a7c  
+│ │││││││   ; XREFS: CODE 0x00000aa4  CODE 0x00000abc  CODE 0x00000adc  
+│ │││││││   ; XREFS: CODE 0x00000b04  CODE 0x00000b1c  CODE 0x00000b3c  
+│ ─└──────> 0x00000b98      01000090       adrp x1, 0
+│ │ │││││   0x00000b9c      02000090       adrp x2, 0
+│ │ │││││   0x00000ba0      21443f91       add x1, x1, str.serial_port ; 0xfd1 ; "serial_port"
+│ │ │││││   0x00000ba4      42803b91       add x2, x2, str.Invalid_baudrate ; 0xee0 ; "Invalid baudrate"
+│ │┌──────< 0x00000ba8      40000014       b 0xca8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0x928(x)
+│ ────────> 0x00000bac      f60b0032       mov w22, 7
+│ ────────< 0x00000bb0      0a000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xa2c(x)
+│ ────────> 0x00000bb4      76018052       mov w22, 0xb
+│ ────────< 0x00000bb8      08000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xa44(x)
+│ ────────> 0x00000bbc      f6031f2a       mov w22, wzr                ; env
+│ ────────< 0x00000bc0      06000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xa4c(x)
+│ ││││││└─> 0x00000bc4      f6030032       mov w22, 1
+│ ││││││┌─< 0x00000bc8      04000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xb14(x)
+│ ────────> 0x00000bcc      36018052       mov w22, 9
+│ ────────< 0x00000bd0      02000014       b 0xbd8
+│ │││││││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xb30(x)
+│ ────────> 0x00000bd4      b6018052       mov w22, 0xd
+│ │││││││   ; XREFS(30)
+│ └─└└└└└─> 0x00000bd8      680240f9       ldr x8, [x19]
+│  │        0x00000bdc      e2030091       mov x2, sp                  ; jboolean *isCopy
+│  │        0x00000be0      e00313aa       mov x0, x19                 ; JNIEnv *env
+│  │        0x00000be4      e10314aa       mov x1, x20                 ; jstring string
+│  │        0x00000be8      08a542f9       ldr x8, [x8, JNINativeInterface.GetStringUTFChars]
+│  │        0x00000bec      00013fd6       blr x8                      ; const char *JNINativeInterface.GetStringUTFChars(JNIEnv *env, jstring string, jboolean *isCopy)
+│  │        0x00000bf0      18000090       adrp x24, 0
+│  │        0x00000bf4      f70300aa       mov x23, x0
+│  │        0x00000bf8      b5021f32       orr w21, w21, 2
+│  │        0x00000bfc      18473f91       add x24, x24, str.serial_port ; 0xfd1 ; "serial_port"
+│  │        0x00000c00      02000090       adrp x2, 0
+│  │        0x00000c04      42c43b91       add x2, x2, str.Opening_serial_port__s_with_flags_0x_x ; 0xef1 ; "Opening serial port %s with flags 0x%x" ; const char *fmt
+│  │        0x00000c08      e0070032       mov w0, 3                   ; androidLogPriority prio
+│  │        0x00000c0c      e10318aa       mov x1, x24                 ; const char *tag
+│  │        0x00000c10      e30317aa       mov x3, x23
+│  │        0x00000c14      e403152a       mov w4, w21
+│  │        0x00000c18      f2feff97       bl sym.imp.__android_log_print ; int android_log_print(androidLogPriority prio, const char *tag, const char *fmt)
+│  │        0x00000c1c      e00317aa       mov x0, x23                 ; const char *path
+│  │        0x00000c20      e103152a       mov w1, w21                 ; int oflag
+│  │        0x00000c24      dbfeff97       bl sym.imp.open             ; int open(const char *path, int oflag)
+│  │        0x00000c28      f503002a       mov w21, w0
+│  │        0x00000c2c      02000090       adrp x2, 0
+│  │        0x00000c30      42603c91       add x2, x2, str.open___fd___d ; 0xf18 ; "open() fd = %d" ; const char *fmt
+│  │        0x00000c34      e0070032       mov w0, 3                   ; androidLogPriority prio
+│  │        0x00000c38      e10318aa       mov x1, x24                 ; const char *tag
+│  │        0x00000c3c      e303152a       mov w3, w21
+│  │        0x00000c40      e8feff97       bl sym.imp.__android_log_print ; int android_log_print(androidLogPriority prio, const char *tag, const char *fmt)
+│  │        0x00000c44      680240f9       ldr x8, [x19]
+│  │        0x00000c48      e00313aa       mov x0, x19                 ; JNIEnv *env
+│  │        0x00000c4c      e10314aa       mov x1, x20                 ; jstring string
+│  │        0x00000c50      e20317aa       mov x2, x23                 ; const char *chars
+│  │        0x00000c54      08a942f9       ldr x8, [x8, JNINativeInterface.ReleaseStringUTFChars]
+│  │        0x00000c58      00013fd6       blr x8                      ; void JNINativeInterface.ReleaseStringUTFChars(JNIEnv *env, jstring string, const char *chars)
+│  │        0x00000c5c      01000090       adrp x1, 0
+│  │        0x00000c60      21443f91       add x1, x1, str.serial_port ; 0xfd1 ; "serial_port"
+│  │        0x00000c64      bf060031       cmn w21, 1
+│  │    ┌─< 0x00000c68      c0010054       b.eq 0xca0
+│  │    │   0x00000c6c      02000090       adrp x2, 0
+│  │    │   0x00000c70      42e03c91       add x2, x2, str.Configuring_serial_port ; 0xf38 ; "Configuring serial port" ; const char *fmt
+│  │    │   0x00000c74      e0070032       mov w0, 3                   ; androidLogPriority prio
+│  │    │   0x00000c78      dafeff97       bl sym.imp.__android_log_print ; int android_log_print(androidLogPriority prio, const char *tag, const char *fmt)
+│  │    │   0x00000c7c      e1030091       mov x1, sp
+│  │    │   0x00000c80      e003152a       mov w0, w21
+│  │    │   0x00000c84      dffeff97       bl sym.imp.tcgetattr
+│  │   ┌──< 0x00000c88      60010034       cbz w0, 0xcb4
+│  │   ││   0x00000c8c      01000090       adrp x1, 0
+│  │   ││   0x00000c90      02000090       adrp x2, 0
+│  │   ││   0x00000c94      21443f91       add x1, x1, str.serial_port ; 0xfd1 ; "serial_port"
+│  │   ││   0x00000c98      42403d91       add x2, x2, str.tcgetattr___failed ; 0xf50 ; "tcgetattr() failed"
+│  │  ┌───< 0x00000c9c      17000014       b 0xcf8
+│  │  │││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xc68(x)
+│  │  ││└─> 0x00000ca0      02000090       adrp x2, 0
+│  │  ││    0x00000ca4      429c3c91       add x2, x2, str.Cannot_open_port ; 0xf27 ; "Cannot open port"
+│  │  ││    ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xba8(x)
+│  └──────> 0x00000ca8      e0071f32       mov w0, 6                   ; androidLogPriority prio
+│     ││    0x00000cac      cdfeff97       bl sym.imp.__android_log_print ; int android_log_print(androidLogPriority prio, const char *tag, const char *fmt)
+│     ││┌─< 0x00000cb0      16000014       b 0xd08
+│     │││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xc88(x)
+│     │└──> 0x00000cb4      e0030091       mov x0, sp
+│     │ │   0x00000cb8      c2feff97       bl sym.imp.cfmakeraw
+│     │ │   0x00000cbc      e0030091       mov x0, sp
+│     │ │   0x00000cc0      e103162a       mov w1, w22
+│     │ │   0x00000cc4      bbfeff97       bl sym.imp.cfsetispeed
+│     │ │   0x00000cc8      e0030091       mov x0, sp
+│     │ │   0x00000ccc      e103162a       mov w1, w22
+│     │ │   0x00000cd0      c8feff97       bl sym.imp.cfsetospeed
+│     │ │   0x00000cd4      e2030091       mov x2, sp
+│     │ │   0x00000cd8      e003152a       mov w0, w21
+│     │ │   0x00000cdc      e1031f2a       mov w1, wzr
+│     │ │   0x00000ce0      d0feff97       bl sym.imp.tcsetattr
+│     │┌──< 0x00000ce4      c0020034       cbz w0, 0xd3c
+│     │││   0x00000ce8      01000090       adrp x1, 0
+│     │││   0x00000cec      02000090       adrp x2, 0
+│     │││   0x00000cf0      21443f91       add x1, x1, str.serial_port ; 0xfd1 ; "serial_port"
+│     │││   0x00000cf4      428c3d91       add x2, x2, str.tcsetattr___failed ; 0xf63 ; "tcsetattr() failed"
+│     │││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xc9c(x)
+│     └───> 0x00000cf8      e0071f32       mov w0, 6                   ; androidLogPriority prio
+│      ││   0x00000cfc      b9feff97       bl sym.imp.__android_log_print ; int android_log_print(androidLogPriority prio, const char *tag, const char *fmt)
+│      ││   0x00000d00      e003152a       mov w0, w21                 ; int fildes
+│      ││   0x00000d04      c3feff97       bl sym.imp.close            ; int close(int fildes)
+│      ││   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xcb0(x)
+│      │└─> 0x00000d08      f4031faa       mov x20, xzr
+│      │    ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xde0(x)
+│      │┌─> 0x00000d0c      281740f9       ldr x8, [x25, 0x28]
+│      │╎   0x00000d10      e91740f9       ldr x9, [var_28h]
+│      │╎   0x00000d14      1f0109eb       cmp x8, x9
+│     ┌───< 0x00000d18      61060054       b.ne 0xde4
+│     ││╎   0x00000d1c      e00314aa       mov x0, x20
+│     ││╎   0x00000d20      fd7b47a9       ldp x29, x30, [var_70h]
+│     ││╎   0x00000d24      f44f46a9       ldp x20, x19, [var_60h]
+│     ││╎   0x00000d28      f65745a9       ldp x22, x21, [var_50h]
+│     ││╎   0x00000d2c      f85f44a9       ldp x24, x23, [var_40h]
+│     ││╎   0x00000d30      f91b40f9       ldr x25, [var_30h]
+│     ││╎   0x00000d34      ff030291       add sp, sp, 0x80            ; 0x178000
+│     ││╎   0x00000d38      c0035fd6       ret
+│     ││╎   ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xce4(x)
+│     │└──> 0x00000d3c      680240f9       ldr x8, [x19]
+│     │ ╎   0x00000d40      01000090       adrp x1, 0
+│     │ ╎   0x00000d44      21d83d91       add x1, x1, str.java_io_FileDescriptor ; 0xf76 ; "java/io/FileDescriptor" ; const char *name
+│     │ ╎   0x00000d48      e00313aa       mov x0, x19                 ; JNIEnv *env
+│     │ ╎   0x00000d4c      081940f9       ldr x8, [x8, JNINativeInterface.FindClass]
+│     │ ╎   0x00000d50      00013fd6       blr x8                      ; jclass JNINativeInterface.FindClass(JNIEnv *env, const char *name)
+│     │ ╎   0x00000d54      680240f9       ldr x8, [x19]
+│     │ ╎   0x00000d58      f40300aa       mov x20, x0
+│     │ ╎   0x00000d5c      02000090       adrp x2, 0
+│     │ ╎   0x00000d60      03000090       adrp x3, 0
+│     │ ╎   0x00000d64      088540f9       ldr x8, [x8, JNINativeInterface.GetMethodID]
+│     │ ╎   0x00000d68      42343e91       add x2, x2, str._init_      ; 0xf8d ; "<init>" ; const char *name
+│     │ ╎   0x00000d6c      63503e91       add x3, x3, 0xf94           ; const char *signature
+│     │ ╎   0x00000d70      e00313aa       mov x0, x19                 ; JNIEnv *env
+│     │ ╎   0x00000d74      e10314aa       mov x1, x20                 ; jclass clazz
+│     │ ╎   0x00000d78      00013fd6       blr x8                      ; jmethodID JNINativeInterface.GetMethodID(JNIEnv *env, jclass clazz, const char *name, const char *signature)
+│     │ ╎   0x00000d7c      680240f9       ldr x8, [x19]
+│     │ ╎   0x00000d80      02000090       adrp x2, 0
+│     │ ╎   0x00000d84      03000090       adrp x3, 0
+│     │ ╎   0x00000d88      f60300aa       mov x22, x0
+│     │ ╎   0x00000d8c      087941f9       ldr x8, [x8, 0x2f0]
+│     │ ╎   0x00000d90      42603e91       add x2, x2, str.descriptor  ; 0xf98 ; "descriptor"
+│     │ ╎   0x00000d94      638c3e91       add x3, x3, 0xfa3
+│     │ ╎   0x00000d98      e00313aa       mov x0, x19
+│     │ ╎   0x00000d9c      e10314aa       mov x1, x20
+│     │ ╎   0x00000da0      00013fd6       blr x8
+│     │ ╎   0x00000da4      680240f9       ldr x8, [x19]
+│     │ ╎   0x00000da8      f70300aa       mov x23, x0
+│     │ ╎   0x00000dac      e00313aa       mov x0, x19
+│     │ ╎   0x00000db0      e10314aa       mov x1, x20
+│     │ ╎   0x00000db4      087140f9       ldr x8, [x8, 0xe0]
+│     │ ╎   0x00000db8      e20316aa       mov x2, x22
+│     │ ╎   0x00000dbc      00013fd6       blr x8
+│     │ ╎   0x00000dc0      680240f9       ldr x8, [x19]
+│     │ ╎   0x00000dc4      f40300aa       mov x20, x0
+│     │ ╎   0x00000dc8      e00313aa       mov x0, x19
+│     │ ╎   0x00000dcc      e10314aa       mov x1, x20
+│     │ ╎   0x00000dd0      08b541f9       ldr x8, [x8, 0x368]
+│     │ ╎   0x00000dd4      e20317aa       mov x2, x23
+│     │ ╎   0x00000dd8      e303152a       mov w3, w21
+│     │ ╎   0x00000ddc      00013fd6       blr x8
+│     │ └─< 0x00000de0      cbffff17       b 0xd0c
+│     │     ; CODE XREF from sym.Java_android_serialport_SerialPort_open @ 0xd18(x)
+└     └───> 0x00000de4      7bfeff97       bl sym.imp.__stack_chk_fail ; void __stack_chk_fail(void)

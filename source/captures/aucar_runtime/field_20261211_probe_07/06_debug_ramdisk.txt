@@ -1,0 +1,125 @@
+$ adb -s 10.77.0.2:5555 shell 'ls -la / ; echo ---; ls -la /debug_ramdisk /first_stage_ramdisk /system/etc/selinux /vendor/etc/selinux /odm/etc/selinux /system_ext/etc/selinux /product/etc/selinux 2>&1; echo ---; ls -la /userdebug_plat_sepolicy.cil /force_debuggable /adb_debug.prop /debug_ramdisk/adb_debug.prop /debug_ramdisk/userdebug_plat_sepolicy.cil /sepolicy /sys/fs/selinux/policy /dev/sepolicy* 2>&1; echo ---MOUNTS; cat /proc/mounts | grep -e debug -e " / " -e rootfs -e selinux; echo ---SHA; sha256sum /debug_ramdisk/* 2>&1'
+total 96
+drwxr-xr-x  27 root   root       4096 2008-12-31 15:00 .
+drwxr-xr-x  27 root   root       4096 2008-12-31 15:00 ..
+drwxr-xr-x   2 root   root       4096 2008-12-31 15:00 acct
+drwxr-xr-x  30 root   root        620 1969-12-31 14:18 apex
+lrw-r--r--   1 root   root         11 2008-12-31 15:00 bin -> /system/bin
+lrw-r--r--   1 root   root         50 2008-12-31 15:00 bugreports -> /data/user_de/0/com.android.shell/files/bugreports
+lrw-r--r--   1 root   root         11 2008-12-31 15:00 cache -> /data/cache
+drwxr-xr-x   5 root   root          0 1969-12-31 14:00 config
+lrw-r--r--   1 root   root         17 2008-12-31 15:00 d -> /sys/kernel/debug
+drwxrwxrwx  52 system system     4096 2026-12-11 02:27 data
+drwx------   6 root   system      120 1969-12-31 14:18 data_mirror
+drwxr-xr-x   2 root   root       4096 2008-12-31 15:00 debug_ramdisk
+drwxr-xr-x  26 root   root       4220 2026-12-11 02:27 dev
+lrw-r--r--   1 root   root         11 2008-12-31 15:00 etc -> /system/etc
+lrwxr-x---   1 root   shell        16 2008-12-31 15:00 init -> /system/bin/init
+-rwxr-x---   1 root   shell       463 2008-12-31 15:00 init.environ.rc
+drwxr-xr-x  11 root   root        260 1969-12-31 14:18 linkerconfig
+drwx------   2 root   root      16384 2008-12-31 15:00 lost+found
+drwxr-xr-x  13 root   root       4096 1970-02-06 20:39 metadata
+drwxr-xr-x  16 root   system      340 1969-12-31 14:18 mnt
+drwxr-xr-x   2 root   root       4096 2008-12-31 15:00 odm
+drwxr-xr-x   2 root   root       4096 2008-12-31 15:00 odm_dlkm
+drwxr-xr-x   2 root   root       4096 2008-12-31 15:00 oem
+drwxr-xr-x   2 root   root       4096 2008-12-31 15:00 postinstall
+dr-xr-xr-x 640 root   root          0 1969-12-31 14:00 proc
+drwxr-xr-x  12 root   root       4096 2008-12-31 15:00 product
+lrw-r--r--   1 root   root         21 2008-12-31 15:00 sdcard -> /storage/self/primary
+drwxr-xr-x   2 root   root       4096 2008-12-31 15:00 second_stage_resources
+drwx--x---   5 shell  everybody   120 2026-12-11 02:27 storage
+dr-xr-xr-x  20 root   root          0 1969-12-31 14:18 sys
+drwxr-xr-x  15 root   root       4096 2008-12-31 15:00 system
+drwxr-xr-x   2 root   root       4096 2008-12-31 15:00 system_dlkm
+drwxr-xr-x  11 root   root       4096 2008-12-31 15:00 system_ext
+drwxr-xr-x  16 root   shell      4096 2008-12-31 15:00 vendor
+drwxr-xr-x   2 root   root       4096 2008-12-31 15:00 vendor_dlkm
+---
+ls: /first_stage_ramdisk: No such file or directory
+ls: /odm/etc/selinux: No such file or directory
+/debug_ramdisk:
+total 8
+drwxr-xr-x  2 root root 4096 2008-12-31 15:00 .
+drwxr-xr-x 27 root root 4096 2008-12-31 15:00 ..
+
+/product/etc/selinux:
+total 88
+drwxr-xr-x 3 root root  4096 2008-12-31 15:00 .
+drwxr-xr-x 9 root root  4096 2008-12-31 15:00 ..
+drwxr-xr-x 2 root root  4096 2008-12-31 15:00 mapping
+-rw-r--r-- 1 root root   306 2008-12-31 15:00 product_file_contexts
+-rw-r--r-- 1 root root   212 2008-12-31 15:00 product_hwservice_contexts
+-rw-r--r-- 1 root root   101 2008-12-31 15:00 product_mac_permissions.xml
+-rw-r--r-- 1 root root  1800 2008-12-31 15:00 product_property_contexts
+-rw-r--r-- 1 root root   858 2008-12-31 15:00 product_seapp_contexts
+-rw-r--r-- 1 root root 50034 2008-12-31 15:00 product_sepolicy.cil
+-rw-r--r-- 1 root root    65 2008-12-31 15:00 product_sepolicy_and_mapping.sha256
+-rw-r--r-- 1 root root     0 2008-12-31 15:00 product_service_contexts
+
+/system/etc/selinux:
+total 2268
+drwxr-xr-x  3 root root    4096 2008-12-31 15:00 .
+drwxr-xr-x 16 root root    4096 2008-12-31 15:00 ..
+-rw-r--r--  1 root root    1510 2008-12-31 15:00 bug_map
+drwxr-xr-x  2 root root    4096 2008-12-31 15:00 mapping
+-rw-r--r--  1 root root   51013 2008-12-31 15:00 plat_file_contexts
+-rw-r--r--  1 root root    8750 2008-12-31 15:00 plat_hwservice_contexts
+-rw-r--r--  1 root root    1152 2008-12-31 15:00 plat_keystore2_key_contexts
+-rw-r--r--  1 root root    9914 2008-12-31 15:00 plat_mac_permissions.xml
+-rw-r--r--  1 root root   85452 2008-12-31 15:00 plat_property_contexts
+-rw-r--r--  1 root root    3167 2008-12-31 15:00 plat_seapp_contexts
+-rw-r--r--  1 root root 2095167 2008-12-31 15:00 plat_sepolicy.cil
+-rw-r--r--  1 root root      65 2008-12-31 15:00 plat_sepolicy_and_mapping.sha256
+-rw-r--r--  1 root root   31248 2008-12-31 15:00 plat_service_contexts
+
+/system_ext/etc/selinux:
+total 268
+drwxr-xr-x  3 root root   4096 2008-12-31 15:00 .
+drwxr-xr-x 15 root root   4096 2008-12-31 15:00 ..
+-rw-r--r--  1 root root      0 2008-12-31 15:00 bug_map
+drwxr-xr-x  2 root root   4096 2008-12-31 15:00 mapping
+-rw-r--r--  1 root root   2718 2008-12-31 15:00 system_ext_file_contexts
+-rw-r--r--  1 root root    209 2008-12-31 15:00 system_ext_hwservice_contexts
+-rw-r--r--  1 root root    101 2008-12-31 15:00 system_ext_mac_permissions.xml
+-rw-r--r--  1 root root   6794 2008-12-31 15:00 system_ext_property_contexts
+-rw-r--r--  1 root root   2440 2008-12-31 15:00 system_ext_seapp_contexts
+-rw-r--r--  1 root root 227733 2008-12-31 15:00 system_ext_sepolicy.cil
+-rw-r--r--  1 root root     65 2008-12-31 15:00 system_ext_sepolicy_and_mapping.sha256
+-rw-r--r--  1 root root   3744 2008-12-31 15:00 system_ext_service_contexts
+
+/vendor/etc/selinux:
+total 3084
+drwxr-xr-x  2 root shell    4096 2008-12-31 15:00 .
+drwxr-xr-x 21 root shell    8192 2008-12-31 15:00 ..
+-rw-r--r--  1 root root   939796 2008-12-31 15:00 plat_pub_versioned.cil
+-rw-r--r--  1 root root        5 2008-12-31 15:00 plat_sepolicy_vers.txt
+-rw-r--r--  1 root root  1200221 2008-12-31 15:00 precompiled_sepolicy
+-rw-r--r--  1 root root       65 2008-12-31 15:00 precompiled_sepolicy.plat_sepolicy_and_mapping.sha256
+-rw-r--r--  1 root root       65 2008-12-31 15:00 precompiled_sepolicy.product_sepolicy_and_mapping.sha256
+-rw-r--r--  1 root root       65 2008-12-31 15:00 precompiled_sepolicy.system_ext_sepolicy_and_mapping.sha256
+-rw-r--r--  1 root root     1511 2008-12-31 15:00 selinux_denial_metadata
+-rw-r--r--  1 root root    85515 2008-12-31 15:00 vendor_file_contexts
+-rw-r--r--  1 root root    11285 2008-12-31 15:00 vendor_hwservice_contexts
+-rw-r--r--  1 root root     6298 2008-12-31 15:00 vendor_mac_permissions.xml
+-rw-r--r--  1 root root    21723 2008-12-31 15:00 vendor_property_contexts
+-rw-r--r--  1 root root     4681 2008-12-31 15:00 vendor_seapp_contexts
+-rw-r--r--  1 root root   829831 2008-12-31 15:00 vendor_sepolicy.cil
+-rw-r--r--  1 root root     3937 2008-12-31 15:00 vendor_service_contexts
+-rw-r--r--  1 root root      650 2008-12-31 15:00 vndservice_contexts
+---
+ls: /userdebug_plat_sepolicy.cil: No such file or directory
+ls: /force_debuggable: No such file or directory
+ls: /adb_debug.prop: No such file or directory
+ls: /debug_ramdisk/adb_debug.prop: No such file or directory
+ls: /debug_ramdisk/userdebug_plat_sepolicy.cil: No such file or directory
+ls: /sepolicy: No such file or directory
+ls: /dev/sepolicy*: No such file or directory
+-r--r--r-- 1 root root 0 1969-12-31 14:00 /sys/fs/selinux/policy
+---MOUNTS
+selinuxfs /sys/fs/selinux selinuxfs rw,relatime 0 0
+/dev/block/dm-5 / ext4 ro,seclabel,nodev,relatime,discard 0 0
+debugfs /sys/kernel/debug debugfs rw,seclabel,relatime 0 0
+tracefs /sys/kernel/debug/tracing tracefs rw,seclabel,relatime,gid=3012 0 0
+---SHA
+sha256sum: /debug_ramdisk/*: No such file or directory

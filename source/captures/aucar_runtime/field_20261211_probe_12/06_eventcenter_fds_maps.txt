@@ -1,0 +1,11 @@
+$ adb -s 10.77.0.2:5555 shell 'p=$(pidof com.szchoiceway.eventcenter); echo pid=$p; ls -l /proc/$p/fd | grep -E "tty|zxw"; for n in $(ls -l /proc/$p/fd | grep ttyHS | sed "s/.* \([0-9]*\) -> .*/\1/"); do echo "fdinfo $n:"; cat /proc/$p/fdinfo/$n; done; grep -E "serial|\.so" /proc/$p/maps | grep -iE "serial|eventcenter" '
+pid=3695
+lrwx------ 1 system system 64 2026-12-11 02:27 89 -> /dev/ttyHS1
+lr-x------ 1 system system 64 2026-12-11 03:36 95 -> /dev/zxw_io
+fdinfo 89:
+pos:	0
+flags:	0400002
+mnt_id:	4056
+7b9a335000-7b9a355000 r--s 00000000 00:12 22519                          /dev/__properties__/properties_serial
+7b9a5b0000-7b9a5d0000 r--s 00000000 00:12 22519                          /dev/__properties__/properties_serial
+[exit 0]

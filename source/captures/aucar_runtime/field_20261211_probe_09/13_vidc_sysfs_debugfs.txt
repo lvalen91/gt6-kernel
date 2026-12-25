@@ -1,0 +1,86 @@
+# CMD: adb -s 10.77.0.2:5555 shell 'echo "== debugfs msm_vidc"; ls -la /sys/kernel/debug/msm_vidc 2>&1; for f in /sys/kernel/debug/msm_vidc/*; do [ -f $f ] && { echo "== $f"; cat $f 2>&1 | head -200; }; done; echo "== core0"; ls -la /sys/kernel/debug/msm_vidc/core0 2>&1; for f in /sys/kernel/debug/msm_vidc/core0/*; do [ -f $f ] && { echo "== $f"; cat $f 2>&1|head -200; }; done; echo "== platform drivers"; ls /sys/bus/platform/drivers | grep -iE "vidc|venus|video"; echo "== platform devices"; ls -d /sys/bus/platform/devices/*vidc* /sys/bus/platform/devices/*video* /sys/bus/platform/devices/*venus* 2>&1; echo "== modules"; cat /proc/modules | grep -iE "vidc|venus|video"; echo "== kconfig"; zcat /proc/config.gz 2>&1 | grep -iE "VIDC|VENUS|V4L2|MSM_VIDC|VIDEO_DEV"'
+# DATE: 2026-12-11T13:00:41Z
+== debugfs msm_vidc
+total 0
+drwxr-xr-x  3 root root 0 1969-12-31 14:00 .
+drwxr-xr-x 80 root root 0 1969-12-31 14:00 ..
+drwxr-xr-x  2 root root 0 2026-12-11 02:27 core0
+-rw-r--r--  1 root root 0 1969-12-31 14:00 core_clock_voting
+-rw-r--r--  1 root root 0 1969-12-31 14:00 debug_level
+-rw-r--r--  1 root root 0 1969-12-31 14:00 debug_output
+-rw-r--r--  1 root root 0 1969-12-31 14:00 disable_thermal_mitigation
+-rw-r--r--  1 root root 0 1969-12-31 14:00 disable_video_syscache
+-rw-r--r--  1 root root 0 1969-12-31 14:00 fw_coverage
+-rw-r--r--  1 root root 0 1969-12-31 14:00 fw_debug_mode
+-rw-r--r--  1 root root 0 1969-12-31 14:00 fw_level
+-rw-r--r--  1 root root 0 1969-12-31 14:00 fw_low_power_mode
+== /sys/kernel/debug/msm_vidc/core_clock_voting
+0
+== /sys/kernel/debug/msm_vidc/debug_level
+0x00001003
+== /sys/kernel/debug/msm_vidc/debug_output
+0
+== /sys/kernel/debug/msm_vidc/disable_thermal_mitigation
+N
+== /sys/kernel/debug/msm_vidc/disable_video_syscache
+N
+== /sys/kernel/debug/msm_vidc/fw_coverage
+N
+== /sys/kernel/debug/msm_vidc/fw_debug_mode
+1
+== /sys/kernel/debug/msm_vidc/fw_level
+0x00000018
+== /sys/kernel/debug/msm_vidc/fw_low_power_mode
+1
+== core0
+total 0
+drwxr-xr-x 2 root root 0 2026-12-11 02:27 .
+drwxr-xr-x 3 root root 0 1969-12-31 14:00 ..
+-r--r--r-- 1 root root 0 1969-12-31 14:00 info
+--w------- 1 root root 0 1969-12-31 14:00 trigger_ssr
+== /sys/kernel/debug/msm_vidc/core0/info
+===============================
+CORE 0: 000000001d212eb8
+===============================
+Core state: 2
+FW version : VIDEO.VE.5.4-00041-PROD-1
+base addr: 0x0
+register_base: 0x5a00000
+register_size: 2097152
+irq: 173
+completions[0]: done
+completions[1]: done
+completions[2]: done
+completions[3]: done
+completions[4]: done
+completions[5]: done
+completions[6]: done
+completions[7]: done
+== /sys/kernel/debug/msm_vidc/core0/trigger_ssr
+cat: /sys/kernel/debug/msm_vidc/core0/trigger_ssr: Invalid argument
+== platform drivers
+msm_vidc_v4l2
+video_cc-trinket
+== platform devices
+/sys/bus/platform/devices/5a00000.qcom,vidc
+/sys/bus/platform/devices/5a00000.qcom,vidc:arm9_bus_ddr
+/sys/bus/platform/devices/5a00000.qcom,vidc:bus_cnoc
+/sys/bus/platform/devices/5a00000.qcom,vidc:non_secure_cb
+/sys/bus/platform/devices/5a00000.qcom,vidc:secure_bitstream_cb
+/sys/bus/platform/devices/5a00000.qcom,vidc:secure_non_pixel_cb
+/sys/bus/platform/devices/5a00000.qcom,vidc:secure_pixel_cb
+/sys/bus/platform/devices/5a00000.qcom,vidc:venus_bus_ddr
+/sys/bus/platform/devices/5a00000.qcom,vidc:venus_bus_ddr
+/sys/bus/platform/devices/5ae0000.qcom,venus
+/sys/bus/platform/devices/5b00000.qcom,videocc
+== modules
+== kconfig
+CONFIG_VIDEO_DEV=y
+CONFIG_VIDEO_V4L2_SUBDEV_API=y
+CONFIG_VIDEO_V4L2=y
+CONFIG_V4L2_MEM2MEM_DEV=y
+# CONFIG_V4L2_LOOPBACK is not set
+CONFIG_MSM_V4L2_VIDEO_OVERLAY_DEVICE=y
+# CONFIG_MSM_VIDC_3X_V4L2 is not set
+CONFIG_MSM_VIDC_V4L2=y
+CONFIG_MSM_VIDC_GOVERNORS=y

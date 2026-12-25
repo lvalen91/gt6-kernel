@@ -1,0 +1,27 @@
+metric	raw	screencap	note
+view_location_in_screencap	-	x=0 y=230 w=1080 h=786 mirror=0 corr=0.8957	argmax vertical-highpass corr(sim, screencap luma) over y=200..259, mirror 0/1, both field orders
+corr(sim_top=even_capture_idx, screencap)	-	luma 0.9744 ; vertical-highpass -0.0075	mean over 11 field pairs; screencap taken ~10 s after raw capture
+corr(sim_top=odd_capture_idx, screencap)	-	luma 0.9897 ; vertical-highpass 0.8848	mean over 11 field pairs; screencap taken ~10 s after raw capture
+non-picture area inside populated rows	field rows 0..14 and 280..287 (VBI/blank content), cols 716..719 black	top ~30 view rows show the same non-picture lines (app crops only woven rows 0..7 and 574..575)	row/col means of raw field; see png/field720x288_f00.png
+resolution_populated	720x288 per AIS frame (rows 0..287 of declared 720x576; rows 288..575 = 0x00)	1080x786 view	raw: UYVY 8-bit, stride 1440; all 12 frames
+frame_interval_ms	19.99	-	AIS frame_info.timestamp delta mean
+scaling	1.0	x 1.5000 (720->1080), y 1.3887 (566->786) ; y vs single field (283 lines) 2.7774	app surface buffer 720x566 (logcat "fibo 111 buf->height=566")
+mean|Y[n]-Y[n+1]| adjacent lines	single field 2.120 ; weave top=even_idx 2.310 / top=odd_idx(next) 1.461 ; pairs starting odd idx: top=odd 1.451 / top=even(next) 2.292	screencap 0.893 (at 786 rows) ; screencap resized to 566 rows 1.157	lower weave value = spatially correct field order
+comb metric mean|Y[n]-(Y[n-1]+Y[n+1])/2|	single field 1.521 ; weave top=even_idx 2.238 ; weave top=odd_idx 1.115 ; app filter sim (top=f09,bottom=f10) 0.556	screencap resized 720x566: 0.443	app filter = libais_core.so copy_data2 @0x10fa60
+mean|Y| field-to-field difference	same parity (i,i+2) 0.807 ; adjacent (i,i+1) 1.550	-	adjacent > same parity => consecutive AIS frames are alternating interlace fields (spatial half-line offset)
+variance of Laplacian (Y, 3x3)	field: 142.29 ; weave: 73.48 ; app-filter sim: 33.04 ; app-filter sim resized to view: 6.37	screencap view: 9.04 ; screencap resized to 720x566 grid: 18.24	active window only; screencap luma = 0.299R+0.587G+0.114B; level scale differs (see levels)
+horizontal 2nd-difference energy (Y)	field: 15.77 ; app-filter sim 720x566: 13.86 ; sim resized 1080: 2.36	screencap 1080x786: 3.29 ; resized 720x566: 6.83	-
+vertical 2nd-difference energy (Y)	field: 104.33 ; weave 566: 42.46 ; app-filter sim 566: 12.58 ; sim resized 786: 2.99	screencap 786: 4.16 ; resized 566: 8.08	-
+median 10-90% horizontal edge width, strongest Y edges	1.82 px of 720 (n=200)	3.24 px of 1080 = 2.16 px of 720 (n=200)	edges with |step|>=40 codes
+horizontal Y spectrum: highest f at >= -40 dB re low-freq peak	0.328 cycles/px of 720 ; hf floor -44.8 dB ; energy fraction f>=0.25: 0.00657	0.184 cycles/px of 1080 = 0.276 cycles/px of 720 ; hf floor -56.0 dB	row-averaged |FFT|, Hann window
+chroma sample grid	360x288 per field (4:2:2 UYVY)	360x283 per displayed frame (NV21 4:2:0: mean of 2 adjacent woven lines = 2 fields)	libais_camera.so uyvy_to_nv12 @0x103a34
+median 10-90% horizontal chroma edge width	U 5.39 / V 2.75 chroma samples of 360 (n=200/163) = 10.78 / 5.49 px of 720	Cb 8.41 / Cr 6.63 px of 1080 (n=11/200) = 5.61 / 4.42 px of 720	edges with |step|>=20 codes
+horizontal chroma spectrum: highest f at >= -40 dB	U 0.431 / V 0.500 cycles per chroma sample (360/line)	-	-
+temporal noise sd, same-parity fields (i,i+2)/sqrt2, region rows 60..139 cols 200..519	Y 1.46 ; U 0.66 ; V 0.56 codes	not measured (single matched screencap)	includes any scene motion
+spatial noise estimate (robust sd of horizontal 2nd diff /sqrt6, flattest quartile of 16x16 blocks)	field Y 0.13 ; app-filter sim Y 0.11	screencap luma 0.10	-
+8-px blockiness ratio (col-boundary |dY| / other)	field 0.963	screencap 0.935	1.0 = no 8-px block structure
+Y levels min/p0.1/p1/p50/p99/p99.9/max	102/110/126/216/240/240/240	88/102/126/232/255/255/255	raw: field rows 16..277 cols 8..703, all fields; screencap: same window
+fraction Y>=235 / Y>=250 / Y<=16	0.1004 / 0.0000 / 0.0000	luma>=250: 0.1025 ; any channel==255: 0.7050 ; luma<=16: 0.0000	-
+raw Y histogram top codes (code:count)	228:11138 229:21549 230:11144 231:10145 232:15493 233:6834 234:5626 235:7428 236:2721 237:2627 238:2326 239:4369 240:200121	-	all fields
+U / V min..max (mean)	U 67..151 (139.9) ; V 110..212 (127.7)	-	-
+linear fit screencap_luma = a*Y_raw + b (Y_raw<225)	-	a=1.1718 b=-20.27	limited->full expansion would be a=1.164 b=-18.6; identity a=1 b=0

@@ -1,0 +1,13 @@
+# host_utc: 2026-12-11T13:22:14Z
+# cmd: adb -s 10.77.0.2:5555 shell 'for x in sdb:934:1109 sdc:934:1109 sdd:320:32443 sde:241827:806744 sdf:1600:31163; do l=${x%%:*}; r=${x#*:}; s=${r%%:*}; c=${r#*:}; echo "$l skip4k=$s count4k=$c $(dd if=/dev/block/$l bs=4096 skip=$s count=$c 2>/dev/null | sha256sum)"; done; echo "userdata_bytes=$(blockdev --getsize64 /dev/block/sda14)"'
+sdb skip4k=934 count4k=1109 93a574b5b186aa2fbee316b3717a0eb3f2a7848065827020177047ae2e90edb1  -
+sdc skip4k=934 count4k=1109 93a574b5b186aa2fbee316b3717a0eb3f2a7848065827020177047ae2e90edb1  -
+sdd skip4k=320 count4k=32443 eed43b2b93f31cd51553375fd08f437d6fd434db127ab1208d6060747d50baa8  -
+sde skip4k=241827 count4k=806744 5053c883d7edc02a611ee7b0c9bcffbce94aef16069071fd231e5cea5d237fd4  -
+sdf skip4k=1600 count4k=31163 6801c8af6e64a2e16e36ec6658d49dcb414d5adc96eda4e914c9deb7deddd086  -
+userdata_bytes=114099564544
+# exit: 0
+zeros count4k=1109 93a574b5b186aa2fbee316b3717a0eb3f2a7848065827020177047ae2e90edb1  -
+zeros count4k=32443 eed43b2b93f31cd51553375fd08f437d6fd434db127ab1208d6060747d50baa8  -
+zeros count4k=806744 5053c883d7edc02a611ee7b0c9bcffbce94aef16069071fd231e5cea5d237fd4  -
+zeros count4k=31163 6801c8af6e64a2e16e36ec6658d49dcb414d5adc96eda4e914c9deb7deddd086  -

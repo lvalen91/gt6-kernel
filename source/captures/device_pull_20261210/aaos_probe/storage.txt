@@ -1,0 +1,67 @@
+## getprop storage
+[init.svc.storaged]: [running]
+[init.svc.vendor.rmt_storage]: [running]
+[init.svc_debug_pid.storaged]: [1146]
+[init.svc_debug_pid.vendor.rmt_storage]: [857]
+[persist.device_config.storage_native_boot.charging_required]: [true]
+[persist.device_config.storage_native_boot.dirty_reclaim_rate]: [0.5]
+[persist.device_config.storage_native_boot.fuse_enabled]: [1]
+[persist.device_config.storage_native_boot.lifetime_threshold]: [70]
+[persist.device_config.storage_native_boot.low_battery_level]: [20.0]
+[persist.device_config.storage_native_boot.min_gc_sleeptime]: [10000]
+[persist.device_config.storage_native_boot.min_segments_threshold]: [512]
+[persist.device_config.storage_native_boot.segment_reclaim_weight]: [1.0]
+[persist.device_config.storage_native_boot.smart_idle_maint_enabled]: [false]
+[persist.device_config.storage_native_boot.smart_idle_maint_period]: [60]
+[persist.device_config.storage_native_boot.take_over_get_content]: [false]
+[persist.device_config.storage_native_boot.target_dirty_ratio]: [80]
+[persist.device_config.storage_native_boot.transcode_compat_stale]: []
+[ro.boot.boot_devices]: [soc/4804000.ufshc]
+[ro.boot.bootdevice]: [4804000.ufshc]
+[ro.boottime.storaged]: [14938099420]
+[ro.boottime.vendor.rmt_storage]: [11521827703]
+## /sys/block/sd*
+sda type=0 vendor=SAMSUNG  model=KM8V9001JM-B813  rev=0600 size_512=240435200 path=/sys/devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:0/block/sda
+sdb type=0 vendor=SAMSUNG  model=KM8V9001JM-B813  rev=0600 size_512=16384 path=/sys/devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:1/block/sdb
+sdc type=0 vendor=SAMSUNG  model=KM8V9001JM-B813  rev=0600 size_512=16384 path=/sys/devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:2/block/sdc
+sdd type=0 vendor=SAMSUNG  model=KM8V9001JM-B813  rev=0600 size_512=262144 path=/sys/devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:3/block/sdd
+sde type=0 vendor=SAMSUNG  model=KM8V9001JM-B813  rev=0600 size_512=8388608 path=/sys/devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:4/block/sde
+sdf type=0 vendor=SAMSUNG  model=KM8V9001JM-B813  rev=0600 size_512=262144 path=/sys/devices/platform/soc/4804000.ufshc/host0/target0:0:0/0:0:0:5/block/sdf
+## ls -l /dev/block/bootdevice /dev/block/platform/soc
+lrwxrwxrwx 1 root root 37 1969-12-31 23:29 /dev/block/bootdevice -> /dev/block/platform/soc/4804000.ufshc
+total 0
+drwxr-xr-x 3 root root 1820 1969-12-31 23:28 4804000.ufshc
+## ufshc sysfs
+clkgate_delay_ms_perf
+clkgate_delay_ms_pwr_save
+clkgate_enable
+clkscale_enable
+devfreq
+driver
+driver_override
+health_descriptor
+hibern8_on_idle_delay_ms
+hibern8_on_idle_enable
+host0
+latency_hist
+max_bus_bw
+modalias
+of_node
+power
+rpm_lvl
+spm_lvl
+subsystem
+uevent
+lrwxrwxrwx 1 root root 0 1969-12-31 23:28 /sys/devices/platform/soc/4804000.ufshc/driver -> ../../../../bus/platform/drivers/ufshcd-qcom
+## ufs descriptors
+/sys/devices/platform/soc/4804000.ufshc/string_descriptors/*=cat: /sys/devices/platform/soc/4804000.ufshc/string_descriptors/*: No such file or directory
+/sys/devices/platform/soc/4804000.ufshc/device_descriptor/specification_version=cat: /sys/devices/platform/soc/4804000.ufshc/device_descriptor/specification_version: No such file or directory
+## mmc hosts
+mmc0
+## dmesg ufs
+[    1.103240] ufshcd-qcom 4804000.ufshc: ufshcd_populate_vreg: Unable to find vccq-supply regulator, assuming enabled
+[    1.103261] ufshcd-qcom 4804000.ufshc: no vccq2-voltage-level property.
+[    1.107152] ufshcd-qcom 4804000.ufshc: ufs_qcom_parse_reg_info: Unable to find qcom,vccq-parent-supply regulator, assuming enabled
+[    1.109690] scsi host0: ufshcd
+[    1.143344] ufshcd-qcom 4804000.ufshc: ufshcd_print_pwr_info:[RX, TX]: gear=[1, 1], lane[1, 1], pwr[SLOWAUTO_MODE, SLOWAUTO_MODE], rate = 0
+[    1.333355] ufshcd-qcom 4804000.ufshc: ufshcd_print_pwr_info:[RX, TX]: gear=[3, 3], lane[1, 1], pwr[FAST MODE, FAST MODE], rate = 2

@@ -1,0 +1,114 @@
+$ adb -s 10.77.0.2:5555 shell 'getprop | grep -i -E "mfi|zlink.*(chip|reg|bar|hw|activ)|zj.control"; echo ---; ls -laR /data/data/com.zjinnova.zlink/files 2>&1 | head -60; echo ---; ls -l /data/local/tmp/ | head -30; echo ---; ls -l /system/bin/z-link /system/bin/zlink5.sh; cat /system/bin/zlink5.sh'
+[persist.zj.mfi.id]: [25EF962717D64DDEE45FB2CBF6CE01D0]
+[persist.zlink.mfi.readmode]: [1]
+---
+/data/data/com.zjinnova.zlink/files:
+total 28
+drwxrwx--x 4 system system 4096 2026-12-10 14:07 .
+drwxr-x--x 6 system system 4096 2026-12-11 02:27 ..
+drwx------ 2 system system 4096 2026-05-21 21:11 mmkv
+drwx------ 4 system system 4096 2026-12-10 23:32 prodexdir
+-rw------- 1 system system   24 2026-12-10 14:07 profileInstalled
+-rw------- 1 system system    8 2026-05-21 21:12 profileinstaller_profileWrittenFor_lastUpdateTime.dat
+
+/data/data/com.zjinnova.zlink/files/mmkv:
+total 16
+drwx------ 2 system system 4096 2026-05-21 21:11 .
+drwxrwx--x 4 system system 4096 2026-12-10 14:07 ..
+-rwx------ 1 system system 4096 2026-12-11 04:01 ZlinkAppStore
+-rwx------ 1 system system 4096 2026-12-11 04:01 ZlinkAppStore.crc
+
+/data/data/com.zjinnova.zlink/files/prodexdir:
+total 13756
+drwx------ 4 system system    4096 2026-12-10 23:32 .
+drwxrwx--x 4 system system    4096 2026-12-10 14:07 ..
+-rw------- 1 system system       0 2026-05-21 21:11 .updateIV.dat_0
+-rw------- 1 system system       0 2026-05-21 21:11 .updateIV.dat_1
+-r--r--r-- 1 system system 7965304 2026-12-10 23:32 00O000ll111l_0.dex
+-r--r--r-- 1 system system 1732336 2026-12-10 23:32 00O000ll111l_1.dex
+-rw------- 1 system system 4358252 2026-12-10 23:32 0OO00l111l1l
+-rw------- 1 system system       0 2026-12-10 23:32 0OO00l111l1l.lock
+-rw------- 1 system system     168 2026-12-10 23:32 o0oooOO0ooOo.dat
+drwx------ 3 system system    4096 2026-12-10 23:32 oat
+drwx------ 2 system system    4096 2026-12-10 23:32 odexdir
+-rw------- 1 system system      35 2026-12-10 23:32 tosversion
+
+/data/data/com.zjinnova.zlink/files/prodexdir/oat:
+total 12
+drwx------ 3 system system 4096 2026-12-10 23:32 .
+drwx------ 4 system system 4096 2026-12-10 23:32 ..
+drwx------ 2 system system 4096 2026-12-10 23:32 arm
+
+/data/data/com.zjinnova.zlink/files/prodexdir/oat/arm:
+total 8
+drwx------ 2 system system 4096 2026-12-10 23:32 .
+drwx------ 3 system system 4096 2026-12-10 23:32 ..
+
+/data/data/com.zjinnova.zlink/files/prodexdir/odexdir:
+total 8
+drwx------ 2 system system 4096 2026-12-10 23:32 .
+drwx------ 4 system system 4096 2026-12-10 23:32 ..
+---
+total 312024
+drwx------  2 root  root       4096 2025-03-26 16:59 Keychains
+-rw-rw-r--  1 root  root     337147 2026-12-10 15:08 c.png
+-rw-rw-rw-  1 root  root        256 2026-12-10 16:02 carset_app.tgz
+drwxrwxrwx  3 shell shell      4096 2026-12-10 13:01 dalvik-cache
+-rw-rw-rw-  1 root  root       1153 2026-12-10 16:00 grab_settings.sh
+-rw-rw-rw-  1 root  root        783 2026-12-10 15:40 gt6_partbackup.sh
+-rwxr-xr-x  1 root  root     142208 2026-12-10 13:28 libzbt-main-64.so
+-rwxr-xr-x  1 root  root     120648 2026-12-10 13:28 libzbt-main.so
+-rw-rw-rw-  1 root  root  100663296 2026-12-10 15:28 recovery_b.bak
+-rw-rw-rw-  1 root  root  100663296 2026-12-11 02:44 recovery_b_pre_twrpv2.img
+drwxrwxrwx 12 root  root       4096 2026-12-10 16:00 settings_state
+-rw-rw-rw-  1 root  root      26843 2026-12-10 16:00 settings_state.tgz
+-rw-rw-rw-  1 root  root   67112960 2026-12-10 15:21 twrp_cand.img
+-rw-rw-rw-  1 shell shell  50401280 2026-12-11 00:10 twrp_gt6_fromsrc_twrp11_v2.img
+---
+-rwxr-xr-x 1 root shell 6940 2008-12-31 15:00 /system/bin/z-link
+-rwxr-xr-x 1 root shell  956 2008-12-31 15:00 /system/bin/zlink5.sh
+#!/system/bin/sh
+sleep 10
+
+EXE_PATH=/system/bin/
+PLATFORM=zhuoxw
+#############################################
+
+process_mdnsd="z-mdnsd"
+process_link="z-link"
+
+check_process_exist(){
+  pid=`ps -ef|grep -v grep|grep -v "zlink5.sh"|grep $1` 
+
+        if test -z "$pid"; then
+            echo "no $1  this process"
+   return 2
+        else
+   #echo "$pid $1 process is exist"
+   return 1
+        fi
+}
+
+echo "86364000">/proc/sys/net/core/rmem_max
+echo '1' > /config/usb_gadget/g1/configs/b.1/MaxPower
+
+mkdir /config/usb_gadget/g1/functions/iap.gs0
+mkdir /config/usb_gadget/g1/functions/ncm.gs1
+
+while true;do
+ export LD_LIBRARY_PATH=/data/data/com.zjinnova.zlink/lib
+
+ #check_process_exist $process_mdnsd
+ #if [ $? == 2 ]; then
+    #    echo "$process_mdnsd start"
+    #    $EXE_PATH/z-mdnsd&
+    #fi
+ check_process_exist $process_link
+ if [ $? == 2 ]; then
+        echo "$process_link start"
+        $EXE_PATH/z-link -c $PLATFORM -ll&
+    fi
+
+    sleep 1
+done
+[exit=0]

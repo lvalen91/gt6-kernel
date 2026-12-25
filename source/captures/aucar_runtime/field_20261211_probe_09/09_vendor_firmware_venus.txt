@@ -1,0 +1,24 @@
+# CMD: adb -s 10.77.0.2:5555 shell 'for d in /vendor/firmware /vendor/firmware_mnt/image /lib/firmware /firmware/image; do echo "== $d"; ls -la $d 2>&1 | grep -iE "venus|vpu|vidc|No such"; done; echo "== find"; find /vendor /odm /system /product /system_ext /firmware \( -iname "*venus*" -o -iname "*vpu*" \) 2>/dev/null | while read f; do ls -la "$f"; done; echo "== mounts"; grep -iE "firmware|modem|bt_firmware" /proc/mounts'
+# DATE: 2026-12-11T13:00:35Z
+== /vendor/firmware
+== /vendor/firmware_mnt/image
+-r--r----- 1 system system      212 2024-07-23 10:08 venus.b00
+-r--r----- 1 system system     6808 2024-07-23 10:08 venus.b01
+-r--r----- 1 system system   873572 2024-07-23 10:08 venus.b02
+-r--r----- 1 system system    33792 2024-07-23 10:08 venus.b03
+-r--r----- 1 system system       32 2024-07-23 10:08 venus.b04
+-r--r----- 1 system system     7020 2024-07-23 10:08 venus.mdt
+== /lib/firmware
+ls: /lib/firmware: No such file or directory
+== /firmware/image
+ls: /firmware/image: No such file or directory
+== find
+-r--r----- 1 system system 212 2024-07-23 10:08 /vendor/firmware_mnt/image/venus.b00
+-r--r----- 1 system system 6808 2024-07-23 10:08 /vendor/firmware_mnt/image/venus.b01
+-r--r----- 1 system system 873572 2024-07-23 10:08 /vendor/firmware_mnt/image/venus.b02
+-r--r----- 1 system system 33792 2024-07-23 10:08 /vendor/firmware_mnt/image/venus.b03
+-r--r----- 1 system system 32 2024-07-23 10:08 /vendor/firmware_mnt/image/venus.b04
+-r--r----- 1 system system 7020 2024-07-23 10:08 /vendor/firmware_mnt/image/venus.mdt
+== mounts
+/dev/block/bootdevice/by-name/modem_b /vendor/firmware_mnt vfat ro,context=u:object_r:firmware_file:s0,relatime,uid=1000,gid=1000,fmask=0337,dmask=0227,codepage=437,iocharset=iso8859-1,shortname=lower,errors=remount-ro 0 0
+/dev/block/bootdevice/by-name/bluetooth_b /vendor/bt_firmware vfat ro,context=u:object_r:bt_firmware_file:s0,relatime,uid=1002,gid=3002,fmask=0337,dmask=0227,codepage=437,iocharset=iso8859-1,shortname=lower,errors=remount-ro 0 0

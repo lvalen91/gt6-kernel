@@ -1,0 +1,13 @@
+$ adb -s 10.77.0.2:5555 shell 'ps -AZ | grep -i -E "zlink|z-link|find_mfi|mfi|lylink|rcp|blink"; echo ---; getprop | grep -E "init.svc.*(zlink|find_mfi|blink|rcp|lyLink)"'
+u:r:kernel:s0                  root             7     2       0      0 rescuer_thread      0 I [mm_percpu_wq]
+u:r:kernel:s0                  root           266     2       0      0 msleep              0 D [led_blink_threa]
+u:r:su:s0                      root          1071     1   49800  22060 do_wait             0 S blink
+u:r:su:s0                      root          1187  1071   68556   6648 futex_wait_queue_me 0 S blink
+u:r:system_app:s0              system        3964   604 1943112 120480 SyS_epoll_wait      0 S com.zjinnova.zlink
+u:r:shell:s0                   root         19950  3951   71304  12256 compat_SyS_nanosleep 0 S z-link
+---
+[init.svc.blink_cq]: [running]
+[init.svc.zlink5]: [running]
+[init.svc_debug_pid.blink_cq]: [1071]
+[init.svc_debug_pid.zlink5]: [3951]
+[exit=0]

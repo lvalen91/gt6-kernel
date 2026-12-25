@@ -1,0 +1,8 @@
+command	exit_code	output_file	sha256
+adb shell echo mode=$(cat /sys/devices/platform/soc/4e00000.ssusb/mode); ls -l /sys/devices/platform/soc/4e00000.ssusb/mode; for p in sys.usb_debug sys.usb_debug_gpio sys.usb.config sys.usb.state sys.zxw_box; do echo "$p=[$(getprop $p)]"; done; echo gpio124=$(cat /sys/class/gpio/gpio124/value 2>&1)	0	state_before.txt	916f90f0af072a4cf1501fa9212d1653a4f21a0af6f9db36ba8c70ee41f704af
+system_profiler SPUSBHostDataType (baseline, Mac)	0	usb_baseline.txt	a0b8cc3b983b01555f16b1d08dc1a01c1cc0345c73b529ebb71ba6e928c424af
+adb shell setprop sys.usb_debug 1	0	probe_log.txt	126b7406bc62a3ab3e08ffe4d9f5f7abc67a5e5c043b901c704d857c95864246
+adb shell echo mode=$(cat /sys/devices/platform/soc/4e00000.ssusb/mode); ls -l /sys/devices/platform/soc/4e00000.ssusb/mode; for p in sys.usb_debug sys.usb_debug_gpio sys.usb.config sys.usb.state sys.zxw_box; do echo "$p=[$(getprop $p)]"; done; echo gpio124=$(cat /sys/class/gpio/gpio124/value 2>&1)	0	state_peripheral.txt	21d3ef1c80e135838ffd8cb9e37a0f575bd9c9fc9ea4d9cf6eaea4494ba705cd
+adb shell dmesg 2>&1 | grep -i -E 'set_usb_hub_switch|dwc3|msm-usb|ssusb|Permission' | tail -n 40	0	dmesg_hub_switch.txt	1c440bb35debb46d13dc3d16e8a7838e432cce42218cd75eb105057e83415a8a
+adb shell echo mode=$(cat /sys/devices/platform/soc/4e00000.ssusb/mode); ls -l /sys/devices/platform/soc/4e00000.ssusb/mode; for p in sys.usb_debug sys.usb_debug_gpio sys.usb.config sys.usb.state sys.zxw_box; do echo "$p=[$(getprop $p)]"; done; echo gpio124=$(cat /sys/class/gpio/gpio124/value 2>&1)	0	state_after.txt	e2157eb9d20862f1a0a0146e114934c0c780110fcfa164ffa311436668385666
+revert: setprop sys.usb_debug 0 / echo host > mode; final mode=host	0	probe_log.txt	d2737c8e20bf2ff4c10a4134bae36d8decd39bb87035d13b0a03e361bc4ae6e0

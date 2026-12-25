@@ -1,0 +1,30 @@
+# host_utc: 2026-12-11T13:21:41Z
+# cmd: adb -s 10.77.0.2:5555 shell 'ls -d /mnt/media_rw/*/ 2>&1; for d in /mnt/media_rw/*/gt6_partbackup_20261210; do echo "== $d"; ls $d | wc -l; ls -l $d/MANIFEST.tsv $d/super.img 2>&1; done; ls -l /data/local/tmp/gt6_partbackup.sh; cat /data/local/tmp/gt6_partbackup.sh'
+/mnt/media_rw/usb_storage/
+== /mnt/media_rw/*/gt6_partbackup_20261210
+ls: /mnt/media_rw/*/gt6_partbackup_20261210: No such file or directory
+0
+ls: /mnt/media_rw/*/gt6_partbackup_20261210/MANIFEST.tsv: No such file or directory
+ls: /mnt/media_rw/*/gt6_partbackup_20261210/super.img: No such file or directory
+-rw-rw-rw- 1 root root 783 2026-12-10 15:40 /data/local/tmp/gt6_partbackup.sh
+#!/system/bin/sh
+OUT=/mnt/media_rw/usb_storage/gt6_partbackup_20261210
+mkdir -p "$OUT"
+MAN="$OUT/MANIFEST.tsv"; LOG="$OUT/backup.log"
+: > "$MAN"; : > "$LOG"
+printf "partition\tblockdev\tbytes\tsha256\n" >> "$MAN"
+echo "start $(date)" >> "$LOG"
+cd /dev/block/bootdevice/by-name || exit 1
+for p in *; do
+  [ "$p" = userdata ] && { echo "skip userdata" >> "$LOG"; continue; }
+  dev=$(readlink -f "$p"); [ -b "$dev" ] || continue
+  bytes=$(blockdev --getsize64 "$dev" 2>/dev/null)
+  echo "$(date +%H:%M:%S) dd $p ($bytes) -> $OUT/$p.img" >> "$LOG"
+  dd if="$dev" of="$OUT/$p.img" bs=1M 2>>"$LOG"
+  sum=$(sha256sum "$OUT/$p.img" | cut -d' ' -f1)
+  printf "%s\t%s\t%s\t%s\n" "$p" "$(basename $dev)" "$bytes" "$sum" >> "$MAN"
+done
+sync
+echo "DONE $(date)" >> "$LOG"
+du -sh "$OUT" >> "$LOG"
+# exit: 0

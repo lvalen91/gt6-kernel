@@ -1,0 +1,352 @@
+# Excerpts (sed -n) of /Volumes/stuff/projects/GT6_capture_20261209/firmware_ref/update13-2/extract/product/decompiled/EventCenter/EventService.java and EventUtils.java; sha256:
+5c60bb679bf507e8d453761eeef596625a7f62dc7a329082bd2d905d6b953635  /Volumes/stuff/projects/GT6_capture_20261209/firmware_ref/update13-2/extract/product/decompiled/EventCenter/EventService.java
+53076f229a2fb231d28ad14f247117a814b3e5c92bcd9ef8ef6e2b30832897bb  /Volumes/stuff/projects/GT6_capture_20261209/firmware_ref/update13-2/extract/product/decompiled/EventCenter/EventUtils.java
+d93614247c4a1f8e0a559ca42db3b95989e112e39abe51dfb815b49efbcf2f41  /Volumes/stuff/projects/GT6_capture_20261209/firmware_ref/update13-2/extract/product/decompiled/EventCenter/serialport/SerialPort.java
+=== EventService.java:3767,3799
+3767: public void sendCHWYMcuVersionData(byte b) {
+3768: byte[] bArr = {EventUtils.MCU_KEY_SYS_WINCE, 1, b};
+3769: SendThread sendThread = this.mSendThread;
+3770: if (sendThread != null) {
+3771: sendThread.notifyToSend(bArr);
+3772: }
+3773: }
+3774:
+3775: public void sendStartStopKey() {
+3776: byte[] bArr = {EventUtils.MCU_KEY_SYS_WINCE, 2, 1};
+3777: SendThread sendThread = this.mSendThread;
+3778: if (sendThread != null) {
+3779: sendThread.notifyToSend(bArr);
+3780: }
+3781: }
+3782:
+3783: private void sendCarDefaultHostVol(int i) {
+3784: byte[] bArr = {EventUtils.MCU_KEY_SYS_WINCE, 5, (byte) i};
+3785: SendThread sendThread = this.mSendThread;
+3786: if (sendThread != null) {
+3787: sendThread.notifyToSend(bArr);
+3788: }
+3789: }
+3790:
+3791: private void sendAccDelayTime() {
+3792: int recordInteger = this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_ACC_DELAY, 0);
+3793: byte[] bArr = {73, 23, (byte) (recordInteger / 60), (byte) (recordInteger % 60)};
+3794: SendThread sendThread = this.mSendThread;
+3795: if (sendThread != null) {
+3796: sendThread.notifyToSend(bArr);
+3797: }
+3798: }
+3799:
+=== EventService.java:4394,4412
+4394: InitTouchKey();
+4395: loadTouchConfig();
+4396: try {
+4397: Thread.sleep(50L);
+4398: } catch (InterruptedException e2) {
+4399: e2.printStackTrace();
+4400: }
+4401: sendMode(EventUtils.eSrcMode.SRC_POWERON, false);
+4402: sendMode(EventUtils.eSrcMode.SRC_MCU_VERSION, false);
+4403: sendSystemKey(14);
+4404: sendSetup((byte) 0, (byte) (!this.mSysProviderOpt.getRecordBoolean(SysProviderOpt.SYS_RDS_ONOFF_KEY, false) ? 1 : 0));
+4405: sendSetup((byte) 1, (byte) (this.mSysProviderOpt.getRecordInteger(SysProviderOpt.KEY_RADIO_ZONE_SETTINGS, 0) & 255));
+4406: sendFactorySet();
+4407: sendVolumeFader();
+4408: sendEQMode(this.mEQMode);
+4409: sendSleepTime(this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_SLEEP_TIME, 0));
+4410: sendBacklight();
+4411: SendDspSndSet();
+4412: sendVolumeGain();
+=== EventService.java:4526,4545
+4526: public void sendMode(EventUtils.eSrcMode esrcmode, boolean z) {
+4527: byte[] bArr = new byte[2];
+4528: this.mCurrSendMode = esrcmode;
+4529: if (this.mSysProviderOpt.getRecordBoolean(SysProviderOpt.SYS_CARAUTO_RADIO_RUNNING, false) && esrcmode.getIntValue() == EventUtils.eSrcMode.SRC_CARPLAY.getIntValue()) {
+4530: return;
+4531: }
+4532: Log.i(TAG, "sendMode + " + esrcmode.getIntValue());
+4533: if (esrcmode.getIntValue() <= EventUtils.eSrcMode.SRC_AUX.getIntValue() && (this.mCustomerType != 53 || !EventUtils.getTopPackageName(this).startsWith("com.linkswell.sxmradio"))) {
+4534: kill3rdAPK();
+4535: }
+4536: bArr[0] = 1;
+4537: bArr[1] = esrcmode.getValue();
+4538: SendThread sendThread = this.mSendThread;
+4539: if (sendThread != null) {
+4540: if (z) {
+4541: sendThread.sendDataWaitAck(bArr);
+4542: } else {
+4543: sendThread.notifyToSend(bArr);
+4544: }
+4545: }
+=== EventService.java:4819,4833
+4819: if (i == 12 || i == 0 || i == 1) {
+4820: if (this.mSysProviderOpt.getRecordBoolean(SysProviderOpt.SYS_ORIGINAL_WITH_AMP, false) && this.mCustomerType == 58) {
+4821: setHostCarKey(i);
+4822: return;
+4823: } else if (this.mConfig.getCarSoundType() != 0) {
+4824: setHostCarKey(i);
+4825: return;
+4826: }
+4827: }
+4828: byte[] bArr = {8, (byte) (i & 255)};
+4829: SendThread sendThread = this.mSendThread;
+4830: if (sendThread != null) {
+4831: sendThread.notifyToSend(bArr);
+4832: }
+4833: }
+=== EventService.java:4856,4863
+4856: this.mEQMode = i;
+4857: byte[] bArr = {9, (byte) (i & 255)};
+4858: SendThread sendThread = this.mSendThread;
+4859: if (sendThread != null) {
+4860: sendThread.notifyToSend(bArr);
+4861: }
+4862: }
+4863:
+=== EventService.java:6758,6765
+6758: public void sendSetup(byte b, byte b2) {
+6759: Log.i(TAG, "sendSetup bySetupVal = " + ((int) b2));
+6760: byte[] bArr = {5, b, b2};
+6761: SendThread sendThread = this.mSendThread;
+6762: if (sendThread != null) {
+6763: sendThread.notifyToSend(bArr);
+6764: }
+6765: }
+=== EventService.java:10840,10857
+10840: }
+10841: }
+10842:
+10843: public void sendSleepTime(int i) {
+10844: int i2;
+10845: if (i == 1) {
+10846: i2 = 960;
+10847: } else if (i != 2) {
+10848: i2 = i != 3 ? 480 : EventUtils.CARTYPE_BENZ_R350;
+10849: } else {
+10850: i2 = 1440;
+10851: }
+10852: byte[] bArr = {73, 5, (byte) ((i2 >> 8) & 255), (byte) (i2 & 255)};
+10853: SendThread sendThread = this.mSendThread;
+10854: if (sendThread != null) {
+10855: sendThread.notifyToSend(bArr);
+10856: }
+10857: }
+=== EventService.java:11006,11012
+11006: public void sendGPSVol(int i) {
+11007: byte[] bArr = {38, (byte) (i & 255)};
+11008: SendThread sendThread = this.mSendThread;
+11009: if (sendThread != null) {
+11010: sendThread.notifyToSend(bArr);
+11011: }
+11012: DebugLog.i(TAG, "sendGPSVol " + i);
+=== EventService.java:11115,11141
+11115: public void sendBacklight(byte b, byte b2, boolean z) {
+11116: byte[] bArr = {46, b, b2, (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SET_BACK_LIGHT_FINE_LOW_KEY, 80), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SET_BACK_LIGHT_FINE_HI_KEY, 200), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SET_BACK_LIGHT_PWM_FREQ_KEY, 0)};
+11117: SendThread sendThread = this.mSendThread;
+11118: if (sendThread != null) {
+11119: sendThread.notifyToSend(bArr);
+11120: }
+11121: if (z) {
+11122: return;
+11123: }
+11124: onAppNotifySysChangeBrightness(b & EventUtils.CAR_AIR_KEY_NONE, b2 & EventUtils.CAR_AIR_KEY_NONE);
+11125: }
+11126:
+11127: public void sendBacklight() {
+11128: sendBacklight((byte) this.mSysProviderOpt.getRecordInteger("Set_Day_Light", 18), (byte) this.mSysProviderOpt.getRecordInteger("Set_Night_Light", 8));
+11129: }
+11130:
+11131: public void sendBacklight(byte b, byte b2) {
+11132: sendBacklight(b, b2, false);
+11133: }
+11134:
+11135: void sendVolumeGain() {
+11136: byte[] bArr = {73, 8, (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_RADIO_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_MUSIC_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_MOVIE_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_BT_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_BT_MUSIC_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_TV_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_DVD_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_AUX_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_CAR_USB_VOLUME_GAIN, 20), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_OTHER_VOLUME_GAIN, 20)};
+11137: SendThread sendThread = this.mSendThread;
+11138: if (sendThread != null) {
+11139: sendThread.notifyToSend(bArr);
+11140: }
+11141: }
+=== EventService.java:11385,11415
+11385: public void sendFactorySet() {
+11386: sendSetup((byte) 2, (byte) (!this.mKeyBeepEnable ? 1 : 0));
+11387: sendFactoryMcuSet();
+11388: sendAccDelayTime();
+11389: sendMcuBaudRate();
+11390: sendCarDefaultHostVol(Integer.valueOf(this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SET_CarAmplifier_HostDefaultVolume_KEY, 30)).intValue());
+11391: sendGPSVol(this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SET_NavSoundVolume_KEY, 10));
+11392: }
+11393:
+11394: public void sendMcuBaudRate() {
+11395: int recordInteger = this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_MCU_COM_BAUDRATE_KEY, 0);
+11396: byte[] bArr = {69, (byte) (recordInteger & 255), (byte) ((recordInteger >> 8) & 255)};
+11397: SendThread sendThread = this.mSendThread;
+11398: if (sendThread != null) {
+11399: sendThread.notifyToSend(bArr);
+11400: }
+11401: DebugLog.i(TAG, "sendMcuBaudRate: " + EventUtils.bytesToHexString(bArr));
+11402: }
+11403:
+11404: public void sendVolumeFader() {
+11405: Log.d(TAG, "sendVolumeFader " + ((int) bArr[1]));
+11406: Log.d(TAG, "sendVolumeFader data[2] " + ((int) bArr[2]));
+11407: byte[] bArr = {16, (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_VOLUME_FADER, 0), (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_SUOLUODE_SCREEN_PARAMETER, 0), 0, (byte) this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_HAMAN_SETTING, 0), 0, 0, 0, 0, 0, 0};
+11408: SendThread sendThread = this.mSendThread;
+11409: if (sendThread != null) {
+11410: sendThread.notifyToSend(bArr);
+11411: }
+11412: }
+11413:
+11414: public void sendFactoryMcuSet() {
+11415: int iBIT_ON;
+=== EventService.java:11450,11452
+11450: byte[] bArr = new byte[11];
+11451: bArr[0] = 15;
+11452: int recordInteger = this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SYS_LOGO_TYPE_KEY, 0);
+=== EventService.java:11675,11688
+11675: bArr[1] = (byte) i4;
+11676: bArr[2] = (byte) (recordInteger3 & 255);
+11677: bArr[3] = (byte) (i3 & 255);
+11678: bArr[4] = (byte) (b4 & EventUtils.CAR_AIR_KEY_NONE);
+11679: bArr[5] = (byte) (b24 & EventUtils.CAR_AIR_KEY_NONE);
+11680: bArr[6] = (byte) (b16 & EventUtils.CAR_AIR_KEY_NONE);
+11681: bArr[7] = (byte) screenResolution;
+11682: bArr[8] = b21;
+11683: bArr[9] = (byte) i5;
+11684: bArr[10] = (byte) (iBIT_OFF22 & 255);
+11685: SendThread sendThread = this.mSendThread;
+11686: if (sendThread != null) {
+11687: sendThread.notifyToSend(bArr);
+11688: }
+=== EventService.java:11716,11731
+11716: public void SendDspSndSet() {
+11717: String[] sNDFreqArray;
+11718: if (this.mSysProviderOpt.getRecordBoolean(SysProviderOpt.SYS_DSP_SND_SET, false)) {
+11719: byte[] bArr = new byte[32];
+11720: if (this.mSysProviderOpt.getRecordInteger(SysProviderOpt.SET_EQMODE_KEY, 0) == 0) {
+11721: sNDFreqArray = getUSERSNDFreqArray();
+11722: } else {
+11723: sNDFreqArray = getSNDFreqArray();
+11724: }
+11725: for (int i = 0; i < 32; i++) {
+11726: bArr[i] = Byte.parseByte(sNDFreqArray[i]);
+11727: }
+11728: sendSndFreqArray(bArr);
+11729: }
+11730: }
+11731:
+=== EventService.java:12092,12118
+12092: public void sendData(byte[] bArr) {
+12093: if (bArr == null || bArr.length == 0) {
+12094: return;
+12095: }
+12096: if ((bArr[0] == 13 || bArr[0] == 48) && !EventService.this.isAirDataAllowed) {
+12097: return;
+12098: }
+12099: if (bArr[0] == 13 && (EventService.this.mCanCarType == 1470 || EventService.this.mCanCarType == 1460 || EventService.this.mCanCarType == 3460 || EventService.this.mCanCarType == 3470)) {
+12100: byte[] bArr2 = new byte[bArr.length - 1];
+12101: bArr2[0] = 48;
+12102: System.arraycopy(bArr, 2, bArr2, 1, bArr.length - 2);
+12103: bArr = bArr2;
+12104: }
+12105: byte[] bArr3 = new byte[bArr.length + 5];
+12106: bArr3[0] = 13;
+12107: bArr3[1] = 10;
+12108: bArr3[2] = (byte) ((bArr.length + 1) & 255);
+12109: byte b = bArr3[2];
+12110: for (int i = 0; i < bArr.length; i++) {
+12111: int i2 = i + 3;
+12112: bArr3[i2] = bArr[i];
+12113: b = (byte) (b + bArr3[i2]);
+12114: }
+12115: bArr3[bArr.length + 3] = (byte) (~b);
+12116: bArr3[bArr.length + 4] = 0;
+12117: Log.i(EventService.TAG, "SRX sendData =" + EventUtils.bytesToHexString(bArr3));
+12118: try {
+=== EventUtils.java:1738-1742
+        SRC_MCU_VERSION(80),
+        SRC_TW8823_VERSION(81),
+        SRC_NULL(99),
+        SRC_POWERON(100),
+        SRC_POWEROFF(101),
+=== EventUtils.java:1205,1341
+    public static final byte MCU_KEY_BND = 14;
+    public static final byte MCU_KEY_SYS_WINCE = 79;
+=== serialport/SerialPort.java
+     1	package android.serialport;
+     2	
+     3	import android.util.Log;
+     4	import java.io.File;
+     5	import java.io.FileDescriptor;
+     6	import java.io.FileInputStream;
+     7	import java.io.FileOutputStream;
+     8	import java.io.IOException;
+     9	import java.io.InputStream;
+    10	import java.io.OutputStream;
+    11	
+    12	/* JADX INFO: loaded from: classes.dex */
+    13	public class SerialPort {
+    14	    private static final String DEFAULT_SU_PATH = "/system/bin/su";
+    15	    private static final String TAG = "SerialPort";
+    16	    private static String sSuPath = "/system/bin/su";
+    17	    private FileDescriptor mFd;
+    18	    private FileInputStream mFileInputStream;
+    19	    private FileOutputStream mFileOutputStream;
+    20	
+    21	    private static native FileDescriptor open(String str, int i, int i2);
+    22	
+    23	    public native void close();
+    24	
+    25	    public static void setSuPath(String str) {
+    26	        if (str == null) {
+    27	            return;
+    28	        }
+    29	        sSuPath = str;
+    30	    }
+    31	
+    32	    public SerialPort(File file, int i, int i2) throws IOException, SecurityException {
+    33	        if (!file.canRead() || !file.canWrite()) {
+    34	            try {
+    35	                Process processExec = Runtime.getRuntime().exec(sSuPath);
+    36	                processExec.getOutputStream().write(("chmod 666 " + file.getAbsolutePath() + "\nexit\n").getBytes());
+    37	                if (processExec.waitFor() != 0 || !file.canRead() || !file.canWrite()) {
+    38	                    throw new SecurityException();
+    39	                }
+    40	            } catch (Exception e) {
+    41	                e.printStackTrace();
+    42	                throw new SecurityException();
+    43	            }
+    44	        }
+    45	        FileDescriptor fileDescriptorOpen = open(file.getAbsolutePath(), i, i2);
+    46	        this.mFd = fileDescriptorOpen;
+    47	        if (fileDescriptorOpen == null) {
+    48	            Log.e(TAG, "native open returns null");
+    49	            throw new IOException();
+    50	        }
+    51	        this.mFileInputStream = new FileInputStream(this.mFd);
+    52	        this.mFileOutputStream = new FileOutputStream(this.mFd);
+    53	    }
+    54	
+    55	    public SerialPort(String str, int i, int i2) throws SecurityException, IOException {
+    56	        this(new File(str), i, i2);
+    57	    }
+    58	
+    59	    public SerialPort(File file, int i) throws SecurityException, IOException {
+    60	        this(file, i, 0);
+    61	    }
+    62	
+    63	    public SerialPort(String str, int i) throws SecurityException, IOException {
+    64	        this(new File(str), i, 0);
+    65	    }
+    66	
+    67	    public InputStream getInputStream() {
+    68	        return this.mFileInputStream;
+    69	    }
+    70	
+    71	    public OutputStream getOutputStream() {
+    72	        return this.mFileOutputStream;
+    73	    }
+    74	
+    75	    static {
+    76	        System.loadLibrary("serial_port");
+    77	    }
+    78	}

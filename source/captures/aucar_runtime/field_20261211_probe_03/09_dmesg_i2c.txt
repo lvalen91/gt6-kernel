@@ -1,0 +1,34 @@
+$ adb -s 10.77.0.2:5555 shell 'dmesg | grep -i -E "mfi|find_i2c|4a84000|4a88000" | grep -v -i -E "location|weather" | head -20; echo "--- count of i2c_geni 4a84000 error -107 lines:"; dmesg | grep -c "i2c_geni 4a84000.i2c: i2c error :-107"; echo "--- first/last:"; dmesg | grep "i2c_geni 4a84000.i2c: i2c error" | head -3; dmesg | grep "i2c_geni 4a84000.i2c: i2c error" | tail -3; echo "--- distinct error codes:"; dmesg | grep -o "i2c_geni [0-9a-f]*.i2c: i2c error :-[0-9]*" | sort | uniq -c'
+[    1.920185] input: TouchScreenZXW as /devices/platform/soc/4a88000.i2c/i2c-1/1-0014/input/input2
+[ 1592.960237] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.011639] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.082526] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.172815] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.253821] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.325071] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.397400] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.462016] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.527742] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.594784] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.684320] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.762393] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.843991] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.918110] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.989958] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1594.067948] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1594.137142] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1594.204540] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1594.277644] i2c_geni 4a84000.i2c: i2c error :-107
+--- count of i2c_geni 4a84000 error -107 lines:
+80
+--- first/last:
+[ 1592.960237] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.011639] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1593.082526] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1597.812333] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1597.868034] i2c_geni 4a84000.i2c: i2c error :-107
+[ 1597.940012] i2c_geni 4a84000.i2c: i2c error :-107
+--- distinct error codes:
+     80 i2c_geni 4a84000.i2c: i2c error :-107
+      7 i2c_geni 4a88000.i2c: i2c error :-107
+[exit=0]

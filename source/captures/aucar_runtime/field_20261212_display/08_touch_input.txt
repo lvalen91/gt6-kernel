@@ -1,0 +1,93 @@
+# host_utc: 2026-12-13T02:40:35Z
+# cmd: adb shell 'getevent -lp 2>&1 | head -150; echo ===; cat /proc/bus/input/devices'
+add device 1: /dev/input/event4
+  name:     "trinket-idp-snd-card Button Jack"
+  events:
+    KEY (0001): KEY_VOLUMEDOWN        KEY_VOLUMEUP          KEY_MEDIA             BTN_4                
+                BTN_5                 KEY_VOICECOMMAND     
+  input props:
+    <none>
+add device 2: /dev/input/event3
+  name:     "trinket-idp-snd-card Headset Jack"
+  events:
+    SW  (0005): SW_HEADPHONE_INSERT   SW_MICROPHONE_INSERT  SW_LINEOUT_INSERT     SW_JACK_PHYSICAL_INS    
+                SW_MACHINE_COVER      0011                  0012                  0013                 
+  input props:
+    <none>
+add device 3: /dev/input/event1
+  name:     "gpio-keys"
+  events:
+    KEY (0001): KEY_VOLUMEUP         
+  input props:
+    <none>
+add device 4: /dev/input/event2
+  name:     "TouchScreenZXW"
+  events:
+    ABS (0003): ABS_MT_SLOT           : value 0, min 0, max 15, fuzz 0, flat 0, resolution 0
+                ABS_MT_TOUCH_MAJOR    : value 0, min 0, max 255, fuzz 0, flat 0, resolution 0
+                ABS_MT_WIDTH_MAJOR    : value 0, min 0, max 255, fuzz 0, flat 0, resolution 0
+                ABS_MT_ORIENTATION    : value 0, min 0, max 1, fuzz 0, flat 0, resolution 0
+                ABS_MT_POSITION_X     : value 0, min 0, max 1080, fuzz 0, flat 0, resolution 0
+                ABS_MT_POSITION_Y     : value 0, min 0, max 1920, fuzz 0, flat 0, resolution 0
+                ABS_MT_TRACKING_ID    : value 0, min 0, max 255, fuzz 0, flat 0, resolution 0
+  input props:
+    INPUT_PROP_DIRECT
+add device 5: /dev/input/event0
+  name:     "qpnp_pon"
+  events:
+    KEY (0001): KEY_VOLUMEDOWN        KEY_POWER            
+  input props:
+    <none>
+===
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="qpnp_pon"
+P: Phys=qpnp_pon/input0
+S: Sysfs=/devices/platform/soc/1c40000.qcom,spmi/spmi-0/spmi0-00/1c40000.qcom,spmi:qcom,pm6125@0:qcom,power-on@800/input/input0
+U: Uniq=
+H: Handlers=event0 cpufreq 
+B: PROP=0
+B: EV=3
+B: KEY=14000000000000 0
+
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="gpio-keys"
+P: Phys=gpio-keys/input0
+S: Sysfs=/devices/platform/soc/soc:gpio_keys/input/input1
+U: Uniq=
+H: Handlers=event1 cpufreq 
+B: PROP=0
+B: EV=3
+B: KEY=8000000000000 0
+
+I: Bus=0018 Vendor=dead Product=beef Version=28bb
+N: Name="TouchScreenZXW"
+P: Phys=input/ts
+S: Sysfs=/devices/platform/soc/4a88000.i2c/i2c-1/1-0014/input/input2
+U: Uniq=
+H: Handlers=kgsl event2 cpufreq 
+B: PROP=2
+B: EV=b
+B: KEY=0
+B: ABS=275800000000000
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="trinket-idp-snd-card Headset Jack"
+P: Phys=ALSA
+S: Sysfs=/devices/platform/soc/soc:qcom,msm-audio-apr/soc:qcom,msm-audio-apr:qcom,q6core-audio/soc:qcom,msm-audio-apr:qcom,q6core-audio:sound/sound/card0/input3
+U: Uniq=
+H: Handlers=event3 
+B: PROP=0
+B: EV=21
+B: SW=f00d4
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="trinket-idp-snd-card Button Jack"
+P: Phys=ALSA
+S: Sysfs=/devices/platform/soc/soc:qcom,msm-audio-apr/soc:qcom,msm-audio-apr:qcom,q6core-audio/soc:qcom,msm-audio-apr:qcom,q6core-audio:sound/sound/card0/input4
+U: Uniq=
+H: Handlers=event4 cpufreq 
+B: PROP=0
+B: EV=3
+B: KEY=40 0 0 0 0 30 400000000 0 c000000000000 0
+
+# exit: 0

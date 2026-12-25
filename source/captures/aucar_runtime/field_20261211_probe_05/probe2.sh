@@ -1,0 +1,12 @@
+#!/bin/bash
+# read-only capture part 2, item 05
+O="$(cd "$(dirname "$0")" && pwd)"
+cap(){ f=$1; shift; { echo "# cmd: adb -s 10.77.0.2:5555 shell '$1'"; echo "# host_time: $(date -u +%Y-%m-%dT%H:%M:%SZ)"; adb -s 10.77.0.2:5555 shell "$1" 2>&1; } > "$O/$f"; echo "$f $(wc -l < "$O/$f")"; }
+cap 20_blink_fds.txt 'for p in 1071 1187 721 2374 4113 3964; do echo "== pid $p comm=$(cat /proc/$p/comm) exe=$(readlink /proc/$p/exe)"; ls -l /proc/$p/fd 2>&1; done'
+cap 21_pts_owners.txt 'ls -l /dev/pts/; for p in /proc/[0-9]*; do l=$(ls -l $p/fd 2>/dev/null | grep -E "/dev/pts/|/dev/ptmx|/dev/snd/"); if [ -n "$l" ]; then echo "== pid ${p#/proc/} comm=$(cat $p/comm) exe=$(readlink $p/exe)"; echo "$l"; fi; done'
+cap 22_blink_maps_libs.txt 'for p in 1071 1187; do echo "== pid $p"; grep -o -E "/[^ ]+\.so" /proc/$p/maps | sort -u; done; echo "== threads 1187"; for t in /proc/1187/task/*; do echo "${t##*/} $(cat $t/comm)"; done'
+cap 23_bt_hal_power.txt 'echo "== rfkill0"; for f in name type state soft hard; do echo "$f=$(cat /sys/class/rfkill/rfkill0/$f)"; done; echo "== bt_wcn3990 platform"; ls -l /sys/devices/platform/soc/soc:bt_wcn3990/ 2>&1; ls /sys/bus/platform/drivers/bt_power 2>&1; echo "== slim"; ls /sys/bus/slimbus/devices/ 2>&1; echo "== hal pid 721 status"; grep -E "Name|State|Threads" /proc/721/status; echo "== hal threads"; for t in /proc/721/task/*; do echo "${t##*/} $(cat $t/comm)"; done; echo "== uart irq counts"; grep -E "CPU|msm_serial_geni|ttyHS|4c90000|4a80000|4c80000| 72:| 73:| 74:" /proc/interrupts'
+cap 24_hwdep_snd.txt 'ls -l /dev/snd/ | head -150; echo == pcm_open_state; for d in /proc/asound/card0/pcm*; do for s in $d/sub*/status; do st=$(cat $s 2>/dev/null | head -1); [ "$st" != "closed" ] && echo "$s: $st"; done; done; echo == pcm_ids; for n in 5 9 10 11 12 34 37; do for dir in p c; do f=/proc/asound/card0/pcm${n}${dir}/info; [ -f $f ] && { echo "-- $f"; cat $f | grep -E "^id|^name|^stream"; }; done; done'
+cap 25_bt_data_files.txt 'ls -lR /data/misc/bluedroid /data/misc/bluetooth /data/vendor/bluetooth 2>&1 | head -80; echo == blink files; ls -l /data/misc/blink* /data/blink* /data/local/blink* /data/misc/zlink* 2>&1; find /data -maxdepth 3 -iname "*blink*" 2>/dev/null; find /data -maxdepth 4 -iname "bt_config*" 2>/dev/null'
+cap 26_dumpsys_btsuite.txt 'dumpsys activity services com.szchoiceway.btsuite | head -120; echo == pkg; dumpsys package com.szchoiceway.btsuite | grep -E "versionName|versionCode|userId|codePath|enabled=" '
+cap 27_uptime_end.txt 'uptime; date'

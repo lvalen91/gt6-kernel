@@ -1,0 +1,7 @@
+# owner-authorized 2026-12-11: /sys/pr2000/pr2000 writes v1 (user_setting_signal=1, NTSC), later v8, revert v0; dumps via 's'
+# each step: A 'cat /proc/uptime; dumpsys activity activities | grep -m1 topResumedActivity; cat /sys/camera_status/camera_status'; write; sleep 3; dmesg tail; 's' dump
+# step 11 note: printf split into two 1-byte writes: 'v' (count 1, no-op) then '1' (default case: write addr 00 data 10). Retry with echo (single write 'v1
+').
+# owner observation v1 (NTSC forced, 2026-12-11 ~04:18-04:20 AKST): image black and white, similarly washed out
+# owner observation v8 (PAL60 forced, 2026-12-11 ~04:20 AKST): same as original, washed out but colored
+# owner observation (2026-12-11, after side-by-side 34_*.png): PAL60 crops and stretches the PAL auto image

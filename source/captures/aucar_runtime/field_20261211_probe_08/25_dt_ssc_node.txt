@@ -1,0 +1,39 @@
+# cmd: adb -s 10.77.0.2:5555 shell 'for n in /sys/firmware/devicetree/base/soc/qcom,msm-ssc-sensors /sys/firmware/devicetree/base/soc/qcom,msm-adsprpc-mem /sys/firmware/devicetree/base/soc/qcom,msm_fastrpc; do echo "## $n"; ls $n 2>&1; for p in compatible status qcom,firmware-name; do [ -f $n/$p ] && echo "$p=$(cat $n/$p | tr "\0" " ")"; done; done; find /sys/firmware/devicetree/base -maxdepth 4 -iname "*hall*" -o -maxdepth 4 -iname "*ssc*" 2>/dev/null'
+# host_utc: 2026-12-11T13:00:55Z
+## /sys/firmware/devicetree/base/soc/qcom,msm-ssc-sensors
+compatible
+name
+phandle
+status
+compatible=qcom,msm-ssc-sensors 
+status=ok 
+## /sys/firmware/devicetree/base/soc/qcom,msm-adsprpc-mem
+compatible
+memory-region
+name
+restrict-access
+compatible=qcom,msm-adsprpc-mem-region 
+## /sys/firmware/devicetree/base/soc/qcom,msm_fastrpc
+compatible
+name
+qcom,adsp-remoteheap-vmid
+qcom,fastrpc-adsp-audio-pdr
+qcom,fastrpc-adsp-sensors-pdr
+qcom,msm_fastrpc_compute_cb1
+qcom,msm_fastrpc_compute_cb10
+qcom,msm_fastrpc_compute_cb2
+qcom,msm_fastrpc_compute_cb3
+qcom,msm_fastrpc_compute_cb4
+qcom,msm_fastrpc_compute_cb5
+qcom,msm_fastrpc_compute_cb6
+qcom,msm_fastrpc_compute_cb9
+qcom,rpc-latency-us
+compatible=qcom,msm-fastrpc-compute 
+/sys/firmware/devicetree/base/soc/qcom,turing@b300000/qcom,ssctl-instance-id
+/sys/firmware/devicetree/base/soc/qcom,mss@6080000/qcom,ssctl-instance-id
+/sys/firmware/devicetree/base/soc/qcom,mdss_dsi_pll@5e94400/qcom,dsi-pll-ssc-mode
+/sys/firmware/devicetree/base/soc/qcom,mdss_dsi_pll@5e94400/qcom,dsi-pll-ssc-en
+/sys/firmware/devicetree/base/soc/qcom,lpass@ab00000/qcom,ssctl-instance-id
+/sys/firmware/devicetree/base/soc/qcom,msm-ssc-sensors
+/sys/firmware/devicetree/base/__symbols__/ssc_sensors
+# exit: 0

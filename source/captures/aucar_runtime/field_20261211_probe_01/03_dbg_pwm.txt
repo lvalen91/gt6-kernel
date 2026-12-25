@@ -1,0 +1,24 @@
+$ adb -s 10.77.0.2:5555 shell 'cat /sys/kernel/debug/pwm; echo "--- ls /sys/class/pwm"; ls -l /sys/class/pwm/; for c in /sys/class/pwm/pwmchip*; do echo "== $c"; ls -l $c/; cat $c/npwm; ls -l $c/device; done'
+platform/1c40000.qcom,spmi:qcom,pm6125@1:qcom,pwms@b300, 1 PWM device
+LPG 1 is requested by qcom,mdss_dsi_td4330_truly_video
+  enabled
+     clk = 19200000Hz
+     pwm_size = 9
+     prediv = 1
+     exponent = 2
+     pwm_value = 204
+  Requested period: 100000ns, best period = 106496ns
+--- ls /sys/class/pwm
+total 0
+lrwxrwxrwx 1 root root 0 2026-12-11 03:59 pwmchip0 -> ../../devices/platform/soc/1c40000.qcom,spmi/spmi-0/spmi0-01/1c40000.qcom,spmi:qcom,pm6125@1:qcom,pwms@b300/pwm/pwmchip0
+== /sys/class/pwm/pwmchip0
+total 0
+lrwxrwxrwx 1 root root    0 2026-12-11 03:59 device -> ../../../1c40000.qcom,spmi:qcom,pm6125@1:qcom,pwms@b300
+--w------- 1 root root 4096 2026-12-11 03:59 export
+-r--r--r-- 1 root root 4096 2026-12-11 03:59 npwm
+drwxr-xr-x 2 root root    0 1969-12-31 14:18 power
+lrwxrwxrwx 1 root root    0 2026-12-11 03:59 subsystem -> ../../../../../../../../../class/pwm
+-rw-r--r-- 1 root root 4096 1969-12-31 14:18 uevent
+--w------- 1 root root 4096 2026-12-11 03:59 unexport
+1
+lrwxrwxrwx 1 root root 0 2026-12-11 03:59 /sys/class/pwm/pwmchip0/device -> ../../../1c40000.qcom,spmi:qcom,pm6125@1:qcom,pwms@b300

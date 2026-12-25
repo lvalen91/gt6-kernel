@@ -1,0 +1,66 @@
+## host: 2026-12-11T13:01:18Z
+## input: /Volumes/stuff/projects/GT6_capture_20261209/firmware_ref/update13-2/extract/re_open_questions/large/vmlinux_4.14.190_update13-2.elf
+## sha256: 677aef0735e5272ab76c820cbbc4f12a3744001dd70b85644544c8e8b9901c04
+## symbols: nm <elf> | grep -iE 'gi2c_log|geni_i2c_err|fts_ts_probe|geni_i2c_xfer$'
+ffffff8008a8db30 t fts_ts_probe
+ffffff800a2c0fd8 t fts_ts_probe_entry.__key
+ffffff800a2c0fd9 t fts_ts_probe_entry.__key.29
+ffffff800a2c0fda t fts_ts_probe_entry.__key.31
+ffffff8008ab8cb8 t geni_i2c_err
+ffffff8008ab7e68 t geni_i2c_xfer
+ffffff80095e92e0 t gi2c_log
+## next symbol after gi2c_log
+ffffff80095e92e0 t gi2c_log
+ffffff80095e93e1 t __param_str_debug
+## cmd: python3 -I geni_tbl.py <elf> ffffff80095e92e0  (script text at end)
+PT_LOAD off=0x240 vaddr=0xffffff8008080000 filesz=0x1c6e518
+PT_LOAD off=0x1c6e758 vaddr=0xffffff8009f51078 filesz=0x2aa188
+PT_LOAD off=0x1f188e0 vaddr=0xffffff800a1fb200 filesz=0x0
+NACK string fileoff=0x197b1c2 vaddr=0xffffff80099faf82
+gi2c_log symbol vaddr=0xffffff80095e92e0 fileoff=0x1569520; entries decoded as {s32 err; u32 pad; u64 msg}
+  entry[0] vaddr=0xffffff80095e92e0 raw=eaffffff000000000000000000000000 err=-22 pad=0x0 msgptr=0x0 msg=None
+  entry[1] vaddr=0xffffff80095e92f0 raw=95ffffff000000000000000000000000 err=-107 pad=0x0 msgptr=0x0 msg=None
+  entry[2] vaddr=0xffffff80095e9300 raw=eaffffff000000000000000000000000 err=-22 pad=0x0 msgptr=0x0 msg=None
+  entry[3] vaddr=0xffffff80095e9310 raw=b9ffffff000000000000000000000000 err=-71 pad=0x0 msgptr=0x0 msg=None
+  entry[4] vaddr=0xffffff80095e9320 raw=f0ffffff000000000000000000000000 err=-16 pad=0x0 msgptr=0x0 msg=None
+  entry[5] vaddr=0xffffff80095e9330 raw=eaffffff000000000000000000000000 err=-22 pad=0x0 msgptr=0x0 msg=None
+  entry[6] vaddr=0xffffff80095e9340 raw=fbffffff000000000000000000000000 err=-5 pad=0x0 msgptr=0x0 msg=None
+  entry[7] vaddr=0xffffff80095e9350 raw=acffffff000000000000000000000000 err=-84 pad=0x0 msgptr=0x0 msg=None
+  entry[8] vaddr=0xffffff80095e9360 raw=92ffffff000000000000000000000000 err=-110 pad=0x0 msgptr=0x0 msg=None
+  entry[9] vaddr=0xffffff80095e9370 raw=92ffffff000000000000000000000000 err=-110 pad=0x0 msgptr=0x0 msg=None
+  entry[10] vaddr=0xffffff80095e9380 raw=003c003c3c3c3c003c3c3c3c3c3c3c3c err=1006648320 pad=0x3c3c3c msgptr=0x3c3c3c3c3c3c3c3c msg=None
+  entry[11] vaddr=0xffffff80095e9390 raw=3c3c3c3c3c3c3c3c083c3c3c3c3c3c3c err=1010580540 pad=0x3c3c3c3c msgptr=0x3c3c3c3c3c3c3c08 msg=None
+  entry[12] vaddr=0xffffff80095e93a0 raw=3c3c3c3c3c3c3c3c10183c3c3c3c3c3c err=1010580540 pad=0x3c3c3c3c msgptr=0x3c3c3c3c3c3c1810 msg=None
+  entry[13] vaddr=0xffffff80095e93b0 raw=3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c err=1010580540 pad=0x3c3c3c3c msgptr=0x3c3c3c3c3c3c3c3c msg=None
+  entry[14] vaddr=0xffffff80095e93c0 raw=3c3c3c3c3c3c3c3c3c3c3c3c203c3c3c err=1010580540 pad=0x3c3c3c3c msgptr=0x3c3c3c203c3c3c3c msg=None
+  entry[15] vaddr=0xffffff80095e93d0 raw=3c3c3c283c3c3c3c3c33000205080b0e err=675036220 pad=0x3c3c3c3c msgptr=0xe0b08050200333c msg=None
+## strings -a -t x (selected)
+197346a 3[FTS_TS/E]%s:Touch Screen Configed is NOT focal!!!
+197af99 i2c error :%d
+197b1c2 NACK: slv unresponsive, check its power/reset-ln
+## script
+import sys, struct
+d = open(sys.argv[1], 'rb').read()
+phoff = struct.unpack_from('<Q', d, 0x20)[0]; phes, phn = struct.unpack_from('<HH', d, 0x36)
+segs = []
+for i in range(phn):
+    t, fl, off, va, pa, fsz, msz, al = struct.unpack_from('<IIQQQQQQ', d, phoff + i*phes)
+    if t == 1: segs.append((off, va, fsz)); print("PT_LOAD off=%#x vaddr=%#x filesz=%#x" % (off, va, fsz))
+def o2v(o):
+    for off, va, fsz in segs:
+        if off <= o < off+fsz: return va + o - off
+def v2o(v):
+    for off, va, fsz in segs:
+        if va <= v < va+fsz: return off + v - va
+def cstr(v):
+    o = v2o(v)
+    if o is None: return None
+    return d[o:d.index(b'\0', o)].decode('latin1')
+s = d.find(b'NACK: slv unresponsive')
+print("NACK string fileoff=%#x vaddr=%#x" % (s, o2v(s)))
+base_v = int(sys.argv[2], 16); base = v2o(base_v)
+print("gi2c_log symbol vaddr=%#x fileoff=%#x; entries decoded as {s32 err; u32 pad; u64 msg}" % (base_v, base))
+for k in range(0, 16):
+    e = base + k*16
+    err, pad, ptr = struct.unpack_from('<iIQ', d, e)
+    print("  entry[%d] vaddr=%#x raw=%s err=%d pad=%#x msgptr=%#x msg=%r" % (k, base_v + k*16, d[e:e+16].hex(), err, pad, ptr, cstr(ptr)))

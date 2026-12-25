@@ -1,0 +1,48 @@
+# CMD: adb -s 10.77.0.2:5555 shell 'cat /vendor/etc/init/android.hardware.media.omx@1.0-service.rc; echo "== manifest"; sed -n 80,100p /vendor/etc/vintf/manifest.xml; echo "== lshal header"; lshal 2>&1 | grep -nE "^\| |^VINTF"; echo "== zlink native libs on unit"; pm path com.zjinnova.zlink; dumpsys package com.zjinnova.zlink | grep -E "versionName|primaryCpuAbi|codePath"'
+# DATE: 2026-12-11T13:02:04Z
+service vendor.media.omx /vendor/bin/hw/android.hardware.media.omx@1.0-service
+    class main
+    user mediacodec
+    group camera drmrpc mediadrm audio
+    ioprio rt 4
+    writepid /dev/cpuset/foreground/tasks
+== manifest
+        <interface>
+            <name>IKeymasterDevice</name>
+            <instance>default</instance>
+        </interface>
+        <fqname>@4.0::IKeymasterDevice/default</fqname>
+    </hal>
+    <hal format="hidl">
+        <name>android.hardware.media.omx</name>
+        <transport>hwbinder</transport>
+        <version>1.0</version>
+        <interface>
+            <name>IOmx</name>
+            <instance>default</instance>
+        </interface>
+        <interface>
+            <name>IOmxStore</name>
+            <instance>default</instance>
+        </interface>
+        <fqname>@1.0::IOmx/default</fqname>
+        <fqname>@1.0::IOmxStore/default</fqname>
+    </hal>
+== lshal header
+1:| All HIDL binderized services (registered with hwservicemanager)
+2:VINTF R Interface                                                                                              Thread Use Server Clients
+262:| All HIDL interfaces getService() has ever returned as a passthrough interface;
+263:| PIDs / processes shown below might be inaccurate because the process
+264:| might have relinquished the interface or might have died.
+265:| The Server / Server CMD column can be ignored.
+266:| The Clients / Clients CMD column shows all process that have ever dlopen'ed 
+267:| the library and successfully fetched the passthrough implementation.
+268:VINTF R Interface                                                                        Thread Use Server Clients
+297:| All available HIDL passthrough implementations (all -impl.so files).
+298:| These may return subclasses through their respective HIDL_FETCH_I* functions.
+299:VINTF R Interface                                                                     Thread Use Server Clients
+== zlink native libs on unit
+package:/system/priv-app/zlink5/zlink5.apk
+    codePath=/system/priv-app/zlink5
+    primaryCpuAbi=armeabi-v7a
+    versionName=5.4.95

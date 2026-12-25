@@ -1,9 +1,9 @@
 # .gitignore for GT6-Kernel
 #
 # The repository holds the rules, documents, patches, sources, RE results
-# (TSV, notes, reconstructed C), scripts and review records.
-# It does not hold raw device data, vendor firmware, extracted partitions,
-# build output, tool databases or local files.
+# (TSV, notes, reconstructed C), scripts, review records and the redacted
+# runtime captures. It does not hold partition dumps, vendor firmware,
+# extracted partitions, build output, tool databases or local files.
 # CAUTION: Run the PII check of AGENTS.md section 4 before each push.
 
 # --- Local project rules and session handoff (owner decision) ---
@@ -105,9 +105,13 @@ source/firmware/
 source/software/
 source/hardware/
 source/cache_gt6/
-# Runtime captures can hold personal data (AGENTS.md section 4).
-# Remove this line only after a PII check of source/captures/.
-source/captures/
+# Runtime captures: the personal data is redacted (decision D48,
+# work/pii_captures_20261215/redaction_log.tsv). These capture files stay local:
+# the archive with personal data, the named pipe, and the unredacted originals.
+source/captures/aucar_runtime/field_20261210_settings_state/settings_state.tgz
+source/captures/aucar_runtime/field_20261211_mainline_probe/device_tmp_other/twadbfifo
+source/captures_unredacted_20261215.tar.gz
+source/captures_unredacted_20261215b.tar.gz
 # Extracted partitions and payloads (make them again from source/).
 extracts/
 # Qualcomm signed firmware images and split segments
@@ -156,3 +160,8 @@ boot/**/Image.gz
 boot/**/initramfs.cpio
 boot/**/initramfs.cpio.gz
 *.img.gz
+source/legacy_20261209/
+source/captures_unredacted_20261223.tar.gz
+work/audit_20261223/evidence/
+source/captures_unredacted_20261223b.tar.gz
+source/captures_unredacted_*.tar.gz

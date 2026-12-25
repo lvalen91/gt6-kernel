@@ -1,0 +1,52 @@
+# cmd: adb -s 10.77.0.2:5555 shell 'echo "== rfkill0"; for f in name type state soft hard; do echo "$f=$(cat /sys/class/rfkill/rfkill0/$f)"; done; echo "== bt_wcn3990 platform"; ls -l /sys/devices/platform/soc/soc:bt_wcn3990/ 2>&1; ls /sys/bus/platform/drivers/bt_power 2>&1; echo "== slim"; ls /sys/bus/slimbus/devices/ 2>&1; echo "== hal pid 721 status"; grep -E "Name|State|Threads" /proc/721/status; echo "== hal threads"; for t in /proc/721/task/*; do echo "${t##*/} $(cat $t/comm)"; done; echo "== uart irq counts"; grep -E "CPU|msm_serial_geni|ttyHS|4c90000|4a80000|4c80000| 72:| 73:| 74:" /proc/interrupts'
+# host_time: 2026-12-11T13:02:00Z
+== rfkill0
+name=bt_power
+type=bluetooth
+state=0
+soft=1
+hard=0
+== bt_wcn3990 platform
+total 0
+lrwxrwxrwx 1 root      root      0 2026-12-11 04:00 driver -> ../../../../bus/platform/drivers/bt_power
+-rw-r--r-- 1 root      root   4096 2026-12-11 04:00 driver_override
+-rw-rw---- 1 bluetooth net_bt 4096 1969-12-31 14:18 extldo
+-r--r--r-- 1 root      root   4096 2026-12-11 04:00 modalias
+lrwxrwxrwx 1 root      root      0 2026-12-11 04:00 of_node -> ../../../../firmware/devicetree/base/soc/bt_wcn3990
+drwxr-xr-x 2 root      root      0 1969-12-31 14:18 power
+drwxr-xr-x 3 root      root      0 1969-12-31 14:18 rfkill
+lrwxrwxrwx 1 root      root      0 2026-12-11 04:00 subsystem -> ../../../../bus/platform
+-rw-r--r-- 1 root      root   4096 1969-12-31 14:18 uevent
+bind
+soc:bt_wcn3990
+uevent
+unbind
+== slim
+btfmslim_slave
+btfmslim_slave_ifd
+sb-3
+== hal pid 721 status
+Name:	bluetooth@1.0-s
+State:	S (sleeping)
+Threads:	12
+== hal threads
+2816 POSIX timer 0
+2819 POSIX timer 2
+2870 POSIX timer 3
+2871 bluetooth@1.0-s
+2966 bluetooth@1.0-s
+2967 bluetooth@1.0-s
+2968 POSIX timer 4
+2972 POSIX timer 5
+2973 POSIX timer 6
+2976 POSIX timer 7
+2977 POSIX timer 8
+721 bluetooth@1.0-s
+== uart irq counts
+           CPU0       CPU1       CPU2       CPU3       CPU4       CPU5       CPU6       CPU7       
+ 72:        505          0          0          0          0          0          0          0     GICv3 344 Level     msm_serial_geni0
+ 73:      23196          0          0          0          0          0          0          0     GICv3 340 Level     msm_serial_geni1
+ 74:       8134          0          0          0          0          0          0          0     GICv3 359 Level     msm_serial_geni2
+IPI2:         0          0          0          0          0          0          0          0       CPU stop interrupts
+IPI3:         0          0          0          0          0          0          0          0       CPU stop (for crash dump) interrupts
+IPI6:         0          0          0          0          0          0          0          0       CPU wake-up interrupts

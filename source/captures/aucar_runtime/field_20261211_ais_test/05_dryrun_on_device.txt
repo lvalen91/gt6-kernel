@@ -1,0 +1,208 @@
+ais_cap mode=DRY-RUN csi=1 vfe=0 rdi=0 nbuf=4 frames=8 out=/tmp/ais_cap.raw
+
+[1] <vfe subdev #vfe> :: open VFE subdev (kernel msm_isp_open_node powers the VFE)
+    open <vfe subdev #vfe> flags=0x802 (dry-run: not executed)
+
+[2] <vfe subdev #vfe> :: REQUEST_BUF_VER2 bufq (session=i|vfe<<4, stream=session|0x10000 native, 4 bufs)
+    ioctl VIDIOC_MSM_ISP_REQUEST_BUF_VER2 req=0xc02856dd arg[40]=00000000 00000100 04000000 00000000 00000000 01(+19 zero bytes)
+    (dry-run: not executed)
+
+[3] <vfe subdev #vfe> :: REQUEST_BUF_VER2 bufq (session=i|vfe<<4, stream=session|0x10000 native, 4 bufs)
+    ioctl VIDIOC_MSM_ISP_REQUEST_BUF_VER2 req=0xc02856dd arg[40]=01000000 01000100 04000000 00000000 00000000 01(+19 zero bytes)
+    (dry-run: not executed)
+
+[4] <vfe subdev #vfe> :: REQUEST_BUF_VER2 bufq (session=i|vfe<<4, stream=session|0x10000 native, 4 bufs)
+    ioctl VIDIOC_MSM_ISP_REQUEST_BUF_VER2 req=0xc02856dd arg[40]=02000000 02000100 04000000 00000000 00000000 01(+19 zero bytes)
+    (dry-run: not executed)
+
+[5] <vfe subdev #vfe> :: REQUEST_BUF_VER2 bufq (session=i|vfe<<4, stream=session|0x10000 native, 4 bufs)
+    ioctl VIDIOC_MSM_ISP_REQUEST_BUF_VER2 req=0xc02856dd arg[40]=03000000 03000100 04000000 00000000 00000000 01(+19 zero bytes)
+    (dry-run: not executed)
+
+[6] <vfe subdev #vfe> :: SUBSCRIBE_EVENT mask 0x1dff (bit6 = BUF_DIVERT 0x8000100, bit5 = SOF 0x8000300)
+    ioctl VIDIOC_SUBSCRIBE_EVENT req=0x4020565a arg[32]=ff1d(+30 zero bytes)
+    (dry-run: not executed)
+
+[7] <vfe subdev #vfe> :: SMMU_ATTACH {NON_SECURE_MODE=1, IOMMU_ATTACH=0}
+    ioctl VIDIOC_MSM_ISP_SMMU_ATTACH req=0xc00856cf arg[8]=01(+7 zero bytes)
+    (dry-run: not executed)
+
+[8] <ispif subdev> :: open + ISPIF_SET_VFE_INFO{num_vfe=2} + ISPIF_INIT{csid_version}
+    open <ispif subdev> flags=0x802 (dry-run: not executed)
+    ioctl VIDIOC_MSM_ISPIF_CFG req=0xc17056c0 arg[368]=0a000000 02(+363 zero bytes)
+    (dry-run: not executed)
+    ioctl VIDIOC_MSM_ISPIF_CFG req=0xc17056c0 arg[368]=02000000 04000150 (+360 zero bytes)
+    (dry-run: not executed)
+
+[9] <sensor subdev id=csi> :: open sensor subdev (id = csid core of PR2000 = csiId)
+    open <sensor subdev id=csi> flags=0x802 (dry-run: not executed)
+
+[10] <sensor subdev id=csi> :: CFG_SINIT_PROBE slave_info{name pr2000,camera_id,slave 0xb8,id reg 0xfc=0x2000,pwr GPIO_RESET hi 60ms} -> kernel msm_sensor_driver_probe + init_sensor_pr2000
+    slave_info[0xac8] head=70723230 30300000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 01000000 b8000000 00000000 01000000 fc000020 ffff(+26 zero bytes)
+    ioctl VIDIOC_MSM_SENSOR_INIT_CFG req=0xc0d856ca arg[216]=00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 000042(+5 zero bytes)
+    (dry-run: not executed)
+
+[11] <sensor subdev id=csi> :: CFG_SINIT_PROBE_DONE
+    ioctl VIDIOC_MSM_SENSOR_INIT_CFG req=0xc0d856ca arg[216]=01(+215 zero bytes)
+    (dry-run: not executed)
+
+[12] <sensor subdev id=csi> :: CFG_POWER_UP (failure tolerated: sensor may already be powered; chip-id read decides)
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=05(+183 zero bytes)
+    (dry-run: not executed)
+
+[13] <sensor subdev id=csi> :: CFG_SLAVE_READ_I2C chip id reg 0xfc (expect 0x2000)
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=01000000 00000000 a07c51ff 7f(+171 zero bytes)
+    (dry-run: not executed)
+
+[14] <sensor subdev id=csi> :: libais_pr2000 init_setting: 0xff=0x00 (x2)
+    regs: 0xff=0x0
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=03000000 00000000 107951ff 7f(+171 zero bytes)
+    (dry-run: not executed)
+    regs: 0xff=0x0
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=03000000 00000000 107951ff 7f(+171 zero bytes)
+    (dry-run: not executed)
+
+[15] /sys/pr2000/pr2000 :: read x N: kernel pr2000_show -> check_pr2000_signal (REG_INIT_ARRAY + per-standard table via CCI)
+    (dry-run: not executed)
+
+[16] /sys/camera_status/camera_status :: read signal id (libais_pr2000 read_setting 0x1d98)
+    (dry-run: assuming 2 = PAL_576I)
+signal=2 w=720 h=576 lanes=2 lane_mask=0x7 settle=0x14 dt=0x1e bufsz=831488
+
+[17] <csid subdev id=csi> :: open + CSID_INIT (cfgtype 0)
+    open <csid subdev id=csi> flags=0x802 (dry-run: not executed)
+    ioctl VIDIOC_MSM_CSID_IO_CFG req=0xc01056c5 arg[16]=(+16 zero bytes)
+    (dry-run: not executed)
+
+[18] <csiphy subdev id=csi> :: open + CSIPHY_INIT (cfgtype 0)
+    open <csiphy subdev id=csi> flags=0x802 (dry-run: not executed)
+    ioctl VIDIOC_MSM_CSIPHY_IO_CFG req=0xc01056c4 arg[16]=(+16 zero bytes)
+    (dry-run: not executed)
+
+[19] /dev/ion :: ION_IOC_ALLOC x nbuf (system heap id 25), mmap PROT_READ
+    open /dev/ion flags=0x0 (dry-run: not executed)
+    ioctl ION_IOC_ALLOC req=0xc0184900 arg[24]=00b00c00 00000000 00000002 (+12 zero bytes)
+    (dry-run: not executed)
+    ioctl ION_IOC_ALLOC req=0xc0184900 arg[24]=00b00c00 00000000 00000002 (+12 zero bytes)
+    (dry-run: not executed)
+    ioctl ION_IOC_ALLOC req=0xc0184900 arg[24]=00b00c00 00000000 00000002 (+12 zero bytes)
+    (dry-run: not executed)
+    ioctl ION_IOC_ALLOC req=0xc0184900 arg[24]=00b00c00 00000000 00000002 (+12 zero bytes)
+    (dry-run: not executed)
+
+[20] <csiphy subdev id=csi> :: CSIPHY_CFG {lane_cnt,settle_cnt,lane_mask,combo 0,csid_core,clk 0,3phase 0,data_rate 0}
+    csiphy_params=02140700 0001(+18 zero bytes)
+    ioctl VIDIOC_MSM_CSIPHY_IO_CFG req=0xc01056c4 arg[16]=01000000 00000000 a07b51ff 7f(+3 zero bytes)
+    (dry-run: not executed)
+
+[21] <csid subdev id=csi> :: CSID_CFG {lane_cnt,lane_assign 0x4320,phy_sel,lut: cid0 dt 0x1e decode 8bit}
+    csid_params=02002043 01000000 00000000 00000000 01(+15 zero bytes) vc_cfg0={cid 0,dt 0x1e,df 1}
+    ioctl VIDIOC_MSM_CSID_IO_CFG req=0xc01056c5 arg[16]=01000000 00000000 a07c51ff 7f(+3 zero bytes)
+    (dry-run: not executed)
+
+[22] <ispif subdev> :: ISPIF_CFG entry{vfe,intftype RDIn,num_cids 1,cid 0,csid}
+    ioctl VIDIOC_MSM_ISPIF_CFG req=0xc17056c0 arg[368]=03000000 01000000 00000000 01000000 01000000 00000000 00000000 00000000 01(+335 zero bytes)
+    (dry-run: not executed)
+
+[23] <ispif subdev> :: ISPIF_CFG2 (CFG_EXT, same entry, pack_cfg zero)
+    param_data_ext head=01000000 00000000 01000000 01000000 00000000 00000000 00000000 01(+11 zero bytes)
+    ioctl VIDIOC_MSM_ISPIF_CFG_EXT req=0xc01856c1 arg[24]=0b000000 00000000 980b4200 00000000 d402(+6 zero bytes)
+    (dry-run: not executed)
+
+[24] <vfe subdev #vfe> :: INPUT_CFG {rdi_cfg.cid 0, frame_based 1, input_src VFE_RAW_n, input_pix_clk}
+    ioctl VIDIOC_MSM_ISP_INPUT_CFG req=0xc0ac56c7 arg[172]=00010000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 01000000 10f76c04 
+    (dry-run: not executed)
+
+[25] <vfe subdev #vfe> :: REQUEST_STREAM {session,stream,UYVY,RDI_INTF_n,plane0 w/h/stride/scanlines,frame_base 1,init_frame_drop 3,buf_divert 1}
+    ioctl VIDIOC_MSM_ISP_REQUEST_STREAM req=0xc09056c4 arg[144]=01000000 01000100 00000000 55595659 05000000 d0020000 40020000 d0020000 40020000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 01000000 03000000 00000000 01(+19 zero bytes)
+    (dry-run: not executed)
+
+[26] <vfe subdev #vfe> :: UPDATE_STREAM {num 1, UPDATE_STREAM_ADD_BUFQ(6), stream_handle, user_stream_id}
+    head=01000000 06000000 00000000 00000000 010001(+13 zero bytes)
+    ioctl VIDIOC_MSM_ISP_UPDATE_STREAM req=0xc74c56cd arg[1868]=01000000 06000000 00000000 00000000 010001(+1849 zero bytes)
+    (dry-run: not executed)
+
+[27] <vfe subdev #vfe> :: ENQUEUE_BUF {bufq handle, idx, plane0.addr = dma-buf fd, length, num_planes 1, dirty_buf 1}
+    ioctl VIDIOC_MSM_ISP_ENQUEUE_BUF req=0xc03456c2 arg[52]=00000000 00000000 c8000000 00000000 00b00c00 00000000 00000000 00000000 00000000 00000000 00000000 01000000 01(+3 zero bytes)
+    (dry-run: not executed)
+
+[28] <vfe subdev #vfe> :: ENQUEUE_BUF {bufq handle, idx, plane0.addr = dma-buf fd, length, num_planes 1, dirty_buf 1}
+    ioctl VIDIOC_MSM_ISP_ENQUEUE_BUF req=0xc03456c2 arg[52]=00000000 01000000 c9000000 00000000 00b00c00 00000000 00000000 00000000 00000000 00000000 00000000 01000000 01(+3 zero bytes)
+    (dry-run: not executed)
+
+[29] <vfe subdev #vfe> :: ENQUEUE_BUF {bufq handle, idx, plane0.addr = dma-buf fd, length, num_planes 1, dirty_buf 1}
+    ioctl VIDIOC_MSM_ISP_ENQUEUE_BUF req=0xc03456c2 arg[52]=00000000 02000000 ca000000 00000000 00b00c00 00000000 00000000 00000000 00000000 00000000 00000000 01000000 01(+3 zero bytes)
+    (dry-run: not executed)
+
+[30] <vfe subdev #vfe> :: ENQUEUE_BUF {bufq handle, idx, plane0.addr = dma-buf fd, length, num_planes 1, dirty_buf 1}
+    ioctl VIDIOC_MSM_ISP_ENQUEUE_BUF req=0xc03456c2 arg[52]=00000000 03000000 cb000000 00000000 00b00c00 00000000 00000000 00000000 00000000 00000000 00000000 01000000 01(+3 zero bytes)
+    (dry-run: not executed)
+
+[31] <vfe subdev #vfe> :: CFG_STREAM START {num 1, handle, cmd 1}
+    ioctl VIDIOC_MSM_ISP_CFG_STREAM req=0xc02c56c5 arg[44]=01000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 01(+7 zero bytes)
+    (dry-run: not executed)
+
+[32] <ispif subdev> :: ISPIF_START_FRAME_BOUNDARY entry{vfe,intftype,num_cids 1,cid 0}
+    ioctl VIDIOC_MSM_ISPIF_CFG req=0xc17056c0 arg[368]=04000000 01000000 00000000 01000000 01(+351 zero bytes)
+    (dry-run: not executed)
+
+[33] <sensor subdev id=csi> :: libais_pr2000 start_stream: 9 regs (CFG_SLAVE_WRITE_I2C_ARRAY, slave 0xb8, 8-bit addr/data)
+    regs: 0xff=0x0 0x40=0x0 0x4e=0x4c 0x40=0x0 0x4e=0x6c 0x40=0x40 0x4e=0x4c 0x47=0x1a 0x47=0x96
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=03000000 00000000 107951ff 7f(+171 zero bytes)
+    (dry-run: not executed)
+
+[34] <vfe subdev #vfe> :: loop: ppoll(POLLPRI) + VIDIOC_DQEVENT; on 0x8000100 write buffer, re-ENQUEUE_BUF
+    (dry-run: not executed)
+
+-- teardown --
+
+[35] <ispif subdev> :: ISPIF_STOP_FRAME_BOUNDARY (on failure ais repeats with ISPIF_STOP_IMMEDIATELY)
+    ioctl VIDIOC_MSM_ISPIF_CFG req=0xc17056c0 arg[368]=06000000 01000000 00000000 01000000 01000000 00000000 00000000 00000000 01(+335 zero bytes)
+    (dry-run: not executed)
+
+[36] <vfe subdev #vfe> :: CFG_STREAM STOP {cmd 0}
+    ioctl VIDIOC_MSM_ISP_CFG_STREAM req=0xc02c56c5 arg[44]=01(+43 zero bytes)
+    (dry-run: not executed)
+
+[37] <vfe subdev #vfe> :: FLUSH_BUFQ (0xc00456e0) + RELEASE_STREAM
+    ioctl VIDIOC_MSM_ISP_FLUSH_BUFQ req=0xc00456e0 arg[4]=(+4 zero bytes)
+    (dry-run: not executed)
+    ioctl VIDIOC_MSM_ISP_RELEASE_STREAM req=0xc00456c6 arg[4]=(+4 zero bytes)
+    (dry-run: not executed)
+
+[38] <sensor subdev id=csi> :: libais_pr2000 stop_stream: 4 regs
+    regs: 0xff=0x0 0x47=0x1a 0x40=0x0 0x4e=0x7f
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=03000000 00000000 107951ff 7f(+171 zero bytes)
+    (dry-run: not executed)
+
+[39] <csid subdev id=csi> :: CSID_RELEASE (cfgtype 3)
+    ioctl VIDIOC_MSM_CSID_IO_CFG req=0xc01056c5 arg[16]=03(+15 zero bytes)
+    (dry-run: not executed)
+
+[40] <csiphy subdev id=csi> :: CSIPHY_RELEASE (cfgtype 2, lane params {0x4320, lane_mask})
+    ioctl VIDIOC_MSM_CSIPHY_IO_CFG req=0xc01056c4 arg[16]=02000000 00000000 a07b51ff 7f(+3 zero bytes)
+    (dry-run: not executed)
+
+[41] <vfe subdev #vfe> :: UNSUBSCRIBE_EVENT + RELEASE_BUF x4 + SMMU detach
+    ioctl VIDIOC_UNSUBSCRIBE_EVENT req=0x4020565b arg[32]=ff1d(+30 zero bytes)
+    (dry-run: not executed)
+    ioctl VIDIOC_MSM_ISP_RELEASE_BUF req=0xc01456c3 arg[20]=(+20 zero bytes)
+    (dry-run: not executed)
+    ioctl VIDIOC_MSM_ISP_RELEASE_BUF req=0xc01456c3 arg[20]=(+20 zero bytes)
+    (dry-run: not executed)
+    ioctl VIDIOC_MSM_ISP_RELEASE_BUF req=0xc01456c3 arg[20]=(+20 zero bytes)
+    (dry-run: not executed)
+    ioctl VIDIOC_MSM_ISP_RELEASE_BUF req=0xc01456c3 arg[20]=(+20 zero bytes)
+    (dry-run: not executed)
+    ioctl VIDIOC_MSM_ISP_SMMU_ATTACH(detach) req=0xc00856cf arg[8]=00000000 01(+3 zero bytes)
+    (dry-run: not executed)
+
+[42] <ispif subdev> :: ISPIF_RELEASE (cfg_type 8)
+    ioctl VIDIOC_MSM_ISPIF_CFG req=0xc17056c0 arg[368]=08(+367 zero bytes)
+    (dry-run: not executed)
+
+[43] <sensor subdev id=csi> :: CFG_POWER_DOWN
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=06(+183 zero bytes)
+    (dry-run: not executed)
+
+result rc=0 failed_calls=0 mode=DRY-RUN

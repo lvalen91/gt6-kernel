@@ -1,0 +1,35 @@
+command	exit_code	output_file	sha256	note
+adb shell id	0	id.txt	768c2a4106e61c6f714f1cbf00b1e231ae2294b479afd26a8d784f29ca379854	
+adb shell getenforce	0	getenforce.txt	0b9180920824e626d9e1b509989c448a54c0bcaf71bf79e3565ffc39d6214189	
+adb shell su 0 id	1	su_0_id.txt	af4defeb1e6a93104b104d4ef127ad02a84b4d01e7a88037fe73823e3468e875	
+adb shell su -c id	1	su_c_id.txt	52498832d23332452a7129a8255c4946d5980bd955b7f6623e54d43b5334e36c	
+adb shell ls -l /system/xbin/su /system/bin/su 2>&1	1	ls_su.txt	f65db3c864be3ddfb98d82fbbf03381b710a1f299c88d463bf90acc0c41f7934	
+adb exec-out tar -C /proc/device-tree -cf - .	0	devicetree.tar	3a8d168705388e604480f4ed8a83e1eeeb4930ef6756882bdd1f44605f04d69a	
+dtc -I fs -O dts devicetree_fs	0	devicetree.dts	8698bae4ff4dd17c0519d27370ed000dcdfb9fe95f0c241068f13c1eb49490a5	
+adb shell printf "dev\tidVendor\tidProduct\tproduct\tmanufacturer\tspeed\tdevpath\tbDeviceClass\n"; for d in /sys/bus/usb/devices/*; do [ -e "$d/idVendor" ] || continue; printf "%s" "${d##*/}"; for a in idVendor idProduct product manufacturer speed devpath bDeviceClass; do v=$(cat "$d/$a" 2>/dev/null); printf "\t%s" "${v:--}"; done; echo; done	0	usb_devices.tsv	0f75d37d548b7653083fc582caff8475c633e2faaf06f5015796fb6c92fc2c03	
+adb shell ls -l /sys/bus/usb/devices/	0	usb_devices_all_ls.txt	48614ec95e3096c218da5cc07933eed589637ef0585e0c3d1937660d883f3cfe	
+adb shell ls -l /sys/devices/platform/soc/4e00000.ssusb/mode; echo '--- cat'; cat /sys/devices/platform/soc/4e00000.ssusb/mode	0	ssusb_mode.txt	78281abbfc48309b357d9402559ab8d3c296f54c5ac510e882ac48945adebc87	
+adb shell for p in sys.usb_debug sys.usb_debug_gpio sys.usb.config sys.usb.state persist.sys.usb.config persist.vendor.usb.config sys.zxw_box; do echo "$p=[$(getprop $p)]"; done	0	usb_props.txt	ace9c0efaf3534e21ab2bc97cc74408000689dd60df96c451df8e6e739c3d63d	
+adb shell ls -l /sys/class/gpio/ 2>&1; for a in direction value; do echo "gpio124/$a=$(cat /sys/class/gpio/gpio124/$a 2>&1)"; done	0	gpio124.txt	bcf3161e2bc4dd3d4b2f877993e6fd143614c0b59251bd8a23ca3a93eef312ef	
+adb shell dumpsys display	0	dumpsys_display.txt	347cbdbbc91599f341f0524c917272b650284bfdea317a6d7148d450687209d9	
+adb shell dumpsys SurfaceFlinger --display-id	0	dumpsys_sf_display_id.txt	fb4b875b0b2d39a8044bbf187e410d7fdea5e8e35ee7c8942cf9f60983792525	
+adb shell cat /proc/asound/cards	0	asound_cards.txt	62984b63deea216f2d5b62adc1692cf9b550f4c15b439182c08c83f88a23e364	
+adb shell for f in /sys/class/power_supply/*/uevent; do echo "== $f"; cat "$f" 2>&1; done	1	power_supply.txt	1272693885ea8d9f8a5a6fda06a0a1ae123bb389146eed447aed03e198645847	
+adb shell ls -lZ /dev/block/by-name 2>&1; echo "--- bootdevice"; ls -lZ /dev/block/bootdevice/by-name 2>&1	0	byname_lsZ.txt	6bb8281c53638adb3c682c77eb909b701326d972ff7d99700ecb7e142a456a9f	
+adb shell ls -lZ /system/etc/init/hw/init.rc; echo '--- lines 1430-1460'; sed -n '1430,1460p' /system/etc/init/hw/init.rc; echo '--- grep ssusb|usb_debug|zxw_box'; grep -n -E 'ssusb|usb_debug|zxw_box' /system/etc/init/hw/init.rc	0	init_rc_usb.txt	c745092eb7b5f9fe1ef388921129f1c09820230fe7f56b679f9f2389dd28fe88	
+adb shell ls -lZ /vendor/etc/init/hw/init.target.rc; grep -n -E 'mode|ssusb' /vendor/etc/init/hw/init.target.rc	0	init_target_rc_mode.txt	46300c6bb50cd91f516259ee8f603d1ba777ec53322635663f2014db25643cfc	
+adb shell ip addr	0	ip_addr.txt	2d16e42ee96e67bdfe00ced3beec3b5ee3394afbc6e4bc6f3815d85549990dbd	redacted (D48); new sha256
+adb shell ip rule	0	ip_rule.txt	b7070e2eab7aa42c75177b6ce2d3bf88305c7c3c0084184f88d2b7a9f8700eac	
+adb shell ip route show table all	0	ip_route_all.txt	4d87df860915a13ebc18cc7d5c3dc4c64d495b008ade8a399350157a846efbd6	redacted (D48); new sha256
+adb shell pm list features | grep -i -E 'ethernet|usb'	0	pm_features_eth_usb.txt	5fd7f9f51ec8f7f398d1efe5a57a417859e4577c2c5aaaf96f6bd26fafa9fef9	
+adb shell cmd ethernet 2>&1 || cmd ethernet help 2>&1	0	cmd_ethernet.txt	88bc93049932882847c17d05f222b52e05248b3f8e42fb28c0434ab9fb4e423d	
+adb shell dumpsys ethernet	0	dumpsys_ethernet.txt	91ed8009ec2eac3a7af27e21f63e689b7e8afa3da4c8acd6ec37a16bb0a84ff1	
+adb shell dmesg	0	dmesg.txt	1f0be2291331dc005cfdfbeb216f87ebd4ed8866353cf69afd470409efac5547	redacted (D48); new sha256. The earlier manifest value 10a2786f... was stale before the D48 work (earlier redaction)
+adb shell logcat -d -b all -v threadtime	0	logcat_all.txt	3beb7fe3fc4d79850fa0c046d0d6d7343f52efbcc6fd90f92c204e450736aa13	redacted (D48); new sha256. The earlier manifest value d9af1407... was stale before the D48 work (earlier redaction) Redacted again 2026-12-23 (cell identity values, work/pii_captures_20261215/redact3_captures.py); new sha256.
+grep -iE 'zxw_ais_camera|qcarcam|ais_client|ais_server|CameraChannel' logcat_all.txt	0	logcat_camera.txt	66b7edb45ff0b3f38eda0cf94b03f7f7af7fd311250ef9c845337db83ae87b00	
+grep -o qcarcamId/input id tokens logcat_camera.txt | uniq -c	1	qcarcam_ids.txt	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	
+adb shell ls -l /sys/devices/platform/xs9922b/driver; ls -l /sys/devices/platform/xs9922b/	0	xs9922b_driver.txt	f23694bc0b1df5e8ac3b5c0012e899441219131e37ad2cecc0a7e3b74b4799a8	
+adb shell ls -lZ /dev/ttyHS1	0	ttyHS1_ls.txt	5878ccc407a0222b2c31426086d08c971a84c44125be3ee82ccf9dcfc667b1cf	
+adb -s [fe80::3d82:19e7:1d4c:c767%en16]:5555 root	0	adb_root.txt	627734adb4c6a61e5ccba83bacea0cf9c9c144def3ac1ce85718c37b8808dcfe	
+adb shell id	0	id_after_adb_root.txt	768c2a4106e61c6f714f1cbf00b1e231ae2294b479afd26a8d784f29ca379854	
+uiautomator dump (canbus MainActivity, wired adb)	0	ui_canbus.xml	12c2464b43962e640f23985a1f0256d6d7205e48941508a98acb870a9ac119bc	new sha256. The earlier manifest value aeb6f124... was stale before the D48 work (earlier redaction); the D48 work did not change this file

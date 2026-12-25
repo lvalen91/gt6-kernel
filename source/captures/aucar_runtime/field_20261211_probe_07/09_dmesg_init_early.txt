@@ -1,0 +1,151 @@
+$ adb -s 10.77.0.2:5555 shell 'dmesg | grep -n -e " init: " -e SELinux -e selinux -e audit: | head -150'
+104:[    0.002873] SELinux:  Initializing.
+105:[    0.002967] SELinux:  Starting in permissive mode
+325:[    0.576671] audit: initializing netlink subsys (disabled)
+326:[    0.576978] audit: type=2000 audit(0.569:1): state=initialized audit_enabled=0 res=1
+332:[    0.586531] SELinux:  Registering netfilter hooks
+817:[    1.941329] init: init first stage started!
+818:[    1.941425] init: Unable to open /lib/modules, skipping module loading.
+819:[    1.944763] init: [libfs_mgr]dt_fstab: Skip disabled entry for partition vendor
+820:[    1.944789] init: [libfs_mgr]ReadFstabFromDt(): failed to read fstab from dt
+821:[    1.944929] init: [libfs_mgr]dt_fstab: Skip disabled entry for partition vendor
+822:[    1.945989] init: Using Android DT directory /proc/device-tree/firmware/android/
+823:[    1.971112] init: [libfs_mgr]superblock s_max_mnt_count:65535,/dev/block/by-name/metadata
+824:[    1.971746] init: [libfs_mgr]check_fs(): mount(/dev/block/by-name/metadata,/metadata,ext4)=-1: No such file or directory
+825:[    1.971785] init: [libfs_mgr]Running /system/bin/e2fsck on /dev/block/sda11
+847:[    2.078938] init: 28 output lines suppressed due to ratelimiting
+848:[    2.214851] init: [libfs_mgr]dt_fstab: Skip disabled entry for partition vendor
+849:[    2.223616] init: Falling back to standard signature check. TODO implementent support for fsverity SEPolicy.
+850:[    2.223663] init: Error: Apex SEPolicy failed signature check
+851:[    2.223680] init: Loading APEX Sepolicy from /system/etc/selinux/apex/SEPolicy.zip
+852:[    2.223707] init: Failed to open package /system/etc/selinux/apex/SEPolicy.zip: No such file or directory
+853:[    2.224039] init: Using userdebug system sepolicy /debug_ramdisk/userdebug_plat_sepolicy.cil
+854:[    2.224052] init: Compiling SELinux policy
+855:[    4.875322] init: /system/bin/secilc: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+856:[    4.875351] init: /system/bin/secilc: WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+857:[    4.879128] init: Loading SELinux policy 333
+858:[    4.884837] SELinux: 32768 avtab hash slots, 70128 rules.
+859:[    4.911821] SELinux: 32768 avtab hash slots, 70128 rules.
+860:[    4.911865] SELinux:  1 users, 4 roles, 2950 types, 0 bools, 1 sens, 1024 cats
+861:[    4.911868] SELinux:  103 classes, 70128 rules
+862:[    4.915036] SELinux:  policy capability network_peer_controls=1
+863:[    4.915041] SELinux:  policy capability open_perms=1
+864:[    4.915043] SELinux:  policy capability extended_socket_class=1
+865:[    4.915045] SELinux:  policy capability always_check_network=0
+866:[    4.915046] SELinux:  policy capability cgroup_seclabel=0
+867:[    4.915048] SELinux:  policy capability nnp_nosuid_transition=1
+868:[    4.915051] SELinux:  Completing initialization.
+869:[    4.915052] SELinux:  Setting up existing superblocks.
+870:[    5.007073] audit: type=1403 audit(1108.569:2): policy loaded auid=4294967295 ses=4294967295
+871:[    5.015920] init: 5 output lines suppressed due to ratelimiting
+872:[    5.025467] init: init second stage started!
+873:[    5.060314] init: Using Android DT directory /proc/device-tree/firmware/android/
+874:[    5.069177] init: Couldn't load property file '/system_dlkm/etc/build.prop': open() failed: No such file or directory: No such file or directory
+875:[    5.070660] init: Overriding previous property 'persist.backup.ntpServer':'"0.pool.ntp.org"' with new value '0.pool.ntp.org'
+876:[    5.070716] init: Overriding previous property 'dalvik.vm.heapsize':'36m' with new value '512m'
+877:[    5.072563] init: Couldn't load property file '/vendor_dlkm/etc/build.prop': open() failed: No such file or directory: No such file or directory
+878:[    5.072883] init: Couldn't load property file '/odm_dlkm/etc/build.prop': open() failed: No such file or directory: No such file or directory
+879:[    5.073911] init: Overriding previous property 'audio.sys.noisy.broadcast.delay':'600' with new value '500'
+880:[    5.074087] init: Loading /debug_ramdisk/adb_debug.prop
+881:[    5.074323] init: ZXW Setting ro.sf.hwrotation property success : 270
+886:[    5.279621] selinux: SELinux: Loaded file_contexts
+887:[    5.279633] selinux: 
+906:[    5.470174] audit: type=1400 audit(1109.029:3): avc:  denied  { kill } for  pid=454 comm="linkerconfig" capability=5  scontext=u:r:linkerconfig:s0 tcontext=u:r:linkerconfig:s0 tclass=capability permissive=1
+907:[    5.483915] audit: type=1400 audit(1109.049:4): avc:  denied  { mounton } for  pid=1 comm="init" path="/sys/kernel/tracing" dev="tracefs" ino=1 scontext=u:r:init:s0 tcontext=u:object_r:debugfs_tracing_debug:s0 tclass=dir permissive=1
+908:[    5.541498] audit: type=1400 audit(1109.109:5): avc:  denied  { read } for  pid=452 comm="ueventd" name="/" dev="debugfs" ino=1 scontext=u:r:ueventd:s0 tcontext=u:object_r:debugfs:s0 tclass=dir permissive=1
+909:[    5.541514] audit: type=1400 audit(1109.109:6): avc:  denied  { open } for  pid=452 comm="ueventd" path="/sys/kernel/debug" dev="debugfs" ino=1 scontext=u:r:ueventd:s0 tcontext=u:object_r:debugfs:s0 tclass=dir permissive=1
+910:[    5.541650] audit: type=1400 audit(1109.109:7): avc:  denied  { getattr } for  pid=452 comm="ueventd" path="/sys/kernel/debug/show_mem_notifier" dev="debugfs" ino=11342 scontext=u:r:ueventd:s0 tcontext=u:object_r:debugfs:s0 tclass=file permissive=1
+911:[    5.541789] audit: type=1400 audit(1109.109:8): avc:  denied  { getattr } for  pid=452 comm="ueventd" path="/sys/kernel/debug/rpm_master_stats" dev="debugfs" ino=10954 scontext=u:r:ueventd:s0 tcontext=u:object_r:vendor_debugfs_rpm:s0 tclass=file permissive=1
+912:[    5.541918] audit: type=1400 audit(1109.109:9): avc:  denied  { getattr } for  pid=452 comm="ueventd" path="/sys/kernel/debug/wakeup_sources" dev="debugfs" ino=1047 scontext=u:r:ueventd:s0 tcontext=u:object_r:debugfs_wakeup_sources:s0 tclass=file permissive=1
+928:[    6.790595] logd: Loaded bug_map file: /system_ext/etc/selinux/bug_map
+929:[    6.791232] logd: Loaded bug_map file: /vendor/etc/selinux/selinux_denial_metadata
+930:[    6.791561] logd: Ignored bug_map definition in /system/etc/selinux/bug_map: 'dnsmasq netd fifo_file b/77868789', (scontext, tcontext, tclass) denial combination is already tagged with bug metadata 'b/77868789'
+931:[    6.791576] logd: Ignored bug_map definition in /system/etc/selinux/bug_map: 'dnsmasq netd unix_stream_socket b/77868789', (scontext, tcontext, tclass) denial combination is already tagged with bug metadata 'b/77868789'
+932:[    6.791588] logd: Ignored bug_map definition in /system/etc/selinux/bug_map: 'gmscore_app system_data_file dir b/146166941', (scontext, tcontext, tclass) denial combination is already tagged with bug metadata 'b/146166941'
+933:[    6.791598] logd: Ignored bug_map definition in /system/etc/selinux/bug_map: 'init app_data_file file b/77873135', (scontext, tcontext, tclass) denial combination is already tagged with bug metadata 'b/77873135'
+934:[    6.791608] logd: Ignored bug_map definition in /system/etc/selinux/bug_map: 'init cache_file blk_file b/77873135', (scontext, tcontext, tclass) denial combination is already tagged with bug metadata 'b/77873135'
+935:[    6.791617] logd: Ignored bug_map definition in /system/etc/selinux/bug_map: 'init logpersist file b/77873135', (scontext, tcontext, tclass) denial combination is already tagged with bug metadata 'b/77873135'
+937:[    6.962106] init: wait for '/dev/block/platform/soc/4804000.ufshc' took 0ms
+938:[    7.035212] init: wait for '/dev/qseecom' took 0ms
+1150:[   10.702225] init: Command 'insmod /vendor/lib/modules/qca_cld3_wlan.ko' action=boot (/vendor/etc/init/hw/init.target.rc:132) took 849ms and succeeded
+1151:[   10.702668] init: Control message: Could not find 'android.hardware.health@2.1::IHealth/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1152:[   10.707289] init: starting service 'bootanim'...
+1153:[   10.712444] init: Control message: Processed ctl.start for 'bootanim' from pid: 814 (/system/bin/surfaceflinger)
+1155:[   11.461083] init: Command 'insmod /vendor/lib/modules/qca_cld3_wlan.ko' action=boot (/vendor/etc/init/hw/init.target.rc:166) took 738ms and failed: finit_module for "/vendor/lib/modules/qca_cld3_wlan.ko" failed: File exists
+1156:[   11.462851] init: Control message: Could not find 'android.hardware.health@2.1::IHealth/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1157:[   11.462997] init: processing action (boot) from (/system/etc/init/dumpstate.rc:1)
+1158:[   11.464225] init: Control message: Could not find 'aidl/SurfaceFlinger' for ctl.interface_start from pid: 477 (/system/bin/servicemanager)
+1159:[   11.464755] init: processing action (boot) from (/system/etc/init/gsid.rc:25)
+1160:[   11.465452] init: starting service 'exec 21 (/system/bin/gsid run-startup-tasks)'...
+1394:[   15.829222] init: processing action (persist.vendor.net.doxlat=false) from (/system/etc/init/netd.rc:32)
+1410:[   16.412243] init: Control message: Could not find 'android.frameworks.sensorservice@1.0::ISensorManager/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1411:[   16.415693] init: Control message: Could not find 'android.frameworks.sensorservice@1.0::ISensorManager/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1486:[   16.780857] init: Service 'cs-early-boot' (pid 793) exited with status 0 oneshot service took 7.792000 seconds in background
+1487:[   16.780874] init: Sending signal 9 to service 'cs-early-boot' (pid 793) process group...
+1489:[   17.413760] init: Control message: Could not find 'android.frameworks.sensorservice@1.0::ISensorManager/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1490:[   17.415872] init: Control message: Could not find 'android.frameworks.sensorservice@1.0::ISensorManager/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1497:[   17.735655] init: starting service 'vendor.ims_rtp_daemon'...
+1498:[   18.290816] init: service 'idmap2d' requested start, but it is already running (flags: 4)
+1543:[   21.605919] init: Control message: Could not find 'vendor.qti.hardware.iop@2.0::IIop/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1560:[   22.055477] init: Control message: Could not find 'vendor.qti.hardware.iop@2.0::IIop/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1563:[   22.169866] init: Control message: Could not find 'vendor.qti.hardware.iop@2.0::IIop/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1567:[   22.254422] init: Control message: Could not find 'vendor.qti.hardware.iop@2.0::IIop/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1569:[   22.336314] init: Control message: Could not find 'vendor.qti.hardware.iop@2.0::IIop/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1570:[   22.343662] init: Control message: Could not find 'vendor.qti.hardware.iop@2.0::IIop/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1574:[   22.497571] init: Control message: Could not find 'vendor.qti.hardware.iop@2.0::IIop/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1576:[   22.511235] init: Control message: Could not find 'vendor.qti.hardware.iop@2.0::IIop/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1577:[   22.535700] init: Control message: Could not find 'vendor.qti.hardware.iop@2.0::IIop/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1579:[   22.564372] init: Control message: Could not find 'vendor.qti.hardware.iop@2.0::IIop/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1649:[   26.652475] init: Control message: Could not find 'vendor.qti.hardware.iop@2.0::IIop/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1651:[   26.784525] init: Service 'qcom-post-boot' (pid 3093) exited with status 0 oneshot service took 1.171000 seconds in background
+1652:[   26.784563] init: Sending signal 9 to service 'qcom-post-boot' (pid 3093) process group...
+1655:[   26.872009] init: Control message: Could not find 'vendor.qti.hardware.iop@2.0::IIop/default' for ctl.interface_start from pid: 478 (/system/bin/hwservicemanager)
+1695:[   28.376282] init: Sending signal 9 to service 'idmap2d' (pid 1086) process group...
+1697:[   28.390686] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 1238 (system_server)
+1698:[   28.391158] init: Service 'idmap2d' (pid 1086) received signal 9
+1704:[   28.518905] init: starting service 'install_apk'...
+1776:[   32.203300] init: starting service 'install_apk'...
+1777:[   32.211719] init: Control message: Processed ctl.start for 'install_apk' from pid: 3695 (com.szchoiceway.eventcenter)
+1779:[   32.295069] init: processing action (sys.hdmi_state=*) from (/vendor/etc/init/hw/init.target.rc:510)
+1784:[   32.392870] init: Service 'install_apk' (pid 4172) exited with status 0 oneshot service took 0.185000 seconds in background
+1785:[   32.392895] init: Sending signal 9 to service 'install_apk' (pid 4172) process group...
+1787:[   32.447855] init: processing action (sys.hdmi_state=*) from (/vendor/etc/init/hw/init.target.rc:510)
+1794:[   33.393270] init: starting service 'install_apk'...
+1795:[   33.403902] init: Control message: Processed ctl.start for 'install_apk' from pid: 3695 (com.szchoiceway.eventcenter)
+1797:[   33.542387] init: Service 'install_apk' (pid 4318) exited with status 0 oneshot service took 0.145000 seconds in background
+1825:[   37.871432] init: starting service 'install_apk'...
+1826:[   37.877877] init: Control message: Processed ctl.start for 'install_apk' from pid: 3695 (com.szchoiceway.eventcenter)
+1828:[   37.962666] init: Service 'install_apk' (pid 4737) exited with status 0 oneshot service took 0.087000 seconds in background
+1829:[   37.962703] init: Sending signal 9 to service 'install_apk' (pid 4737) process group...
+1831:[   38.961863] init: starting service 'install_apk'...
+1832:[   38.969618] init: Control message: Processed ctl.start for 'install_apk' from pid: 3695 (com.szchoiceway.eventcenter)
+1834:[   39.074019] init: Service 'install_apk' (pid 4755) exited with status 0 oneshot service took 0.108000 seconds in background
+1835:[   39.074049] init: Sending signal 9 to service 'install_apk' (pid 4755) process group...
+1920:[   43.380486] init: Untracked pid 5175 exited with status 0
+1921:[   43.380515] init: Untracked pid 5175 did not have an associated service entry and will not be reaped
+1923:[   43.571659] init: starting service 'install_apk'...
+1924:[   43.608907] init: Control message: Processed ctl.start for 'install_apk' from pid: 3695 (com.szchoiceway.eventcenter)
+1928:[   43.755839] init: Service 'install_apk' (pid 5203) exited with status 0 oneshot service took 0.176000 seconds in background
+1929:[   43.755866] init: Sending signal 9 to service 'install_apk' (pid 5203) process group...
+1931:[   44.181967] init: processing action (sys.hdmi_state=*) from (/vendor/etc/init/hw/init.target.rc:510)
+1934:[   44.754580] init: starting service 'install_apk'...
+1935:[   44.772033] init: Control message: Processed ctl.start for 'install_apk' from pid: 3695 (com.szchoiceway.eventcenter)
+2064:[  148.745282] init: Service 'fibo_wccd' (pid 3760) exited with status 7 oneshot service took 120.121002 seconds in background
+2065:[  148.745313] init: Sending signal 9 to service 'fibo_wccd' (pid 3760) process group...
+2212:[  294.191197] init: Sending signal 9 to service 'ais_server' (pid 3097) process group...
+2220:[  294.198373] init: Control message: Processed ctl.stop for 'ais_server' from pid: 10454 (stop ais_server)
+2221:[  294.199030] init: Service 'ais_server' (pid 3097) received signal 9 oneshot service took 268.567993 seconds in background
+2295:[  342.644850] init: starting service 'ais_server'...
+2297:[  342.651366] init: Control message: Processed ctl.start for 'ais_server' from pid: 13549 (start ais_server)
+2559:[  589.574592] init: processing action (sys.pr2000.writable=1) from (/vendor/etc/init/hw/init.target.rc:513)
+2878:[  958.179309] init: processing action (sys.hdmi_state=*) from (/vendor/etc/init/hw/init.target.rc:510)
+2882:[  958.221263] init: processing action (sys.hdmi_state=*) from (/vendor/etc/init/hw/init.target.rc:510)
+2886:[  958.359024] init: Untracked pid 5206 received signal 9
+2887:[  958.359049] init: Untracked pid 5206 did not have an associated service entry and will not be reaped
+2888:[  958.359440] init: Untracked pid 5226 received signal 9
+2889:[  958.359459] init: Untracked pid 5226 did not have an associated service entry and will not be reaped
+2893:[  959.847514] init: Untracked pid 19817 exited with status 0
+2894:[  959.847549] init: Untracked pid 19817 did not have an associated service entry and will not be reaped
+2908:[  968.723690] init: processing action (sys.hdmi_state=*) from (/vendor/etc/init/hw/init.target.rc:510)
+2913:[  968.892921] init: Untracked pid 19834 received signal 9
+2914:[  968.892950] init: Untracked pid 19834 did not have an associated service entry and will not be reaped

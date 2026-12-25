@@ -1,0 +1,254 @@
+## find /sys gt9/goodix
+/sys/bus/i2c/drivers/Goodix-TS
+/sys/firmware/devicetree/base/soc/pinctrl@400000/gt9xx_gpios
+/sys/firmware/devicetree/base/soc/i2c@4a88000/gt9xx@14
+/sys/firmware/devicetree/base/__symbols__/gt9xx_gpios
+## /proc/bus/input/devices
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="qpnp_pon"
+P: Phys=qpnp_pon/input0
+S: Sysfs=/devices/platform/soc/1c40000.qcom,spmi/spmi-0/spmi0-00/1c40000.qcom,spmi:qcom,pm6125@0:qcom,power-on@800/input/input0
+U: Uniq=
+H: Handlers=event0 cpufreq 
+B: PROP=0
+B: EV=3
+B: KEY=14000000000000 0
+
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="gpio-keys"
+P: Phys=gpio-keys/input0
+S: Sysfs=/devices/platform/soc/soc:gpio_keys/input/input1
+U: Uniq=
+H: Handlers=event1 cpufreq 
+B: PROP=0
+B: EV=3
+B: KEY=8000000000000 0
+
+I: Bus=0018 Vendor=dead Product=beef Version=28bb
+N: Name="TouchScreenZXW"
+P: Phys=input/ts
+S: Sysfs=/devices/platform/soc/4a88000.i2c/i2c-1/1-0014/input/input2
+U: Uniq=
+H: Handlers=kgsl event2 cpufreq 
+B: PROP=2
+B: EV=b
+B: KEY=0
+B: ABS=275800000000000
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="trinket-idp-snd-card Headset Jack"
+P: Phys=ALSA
+S: Sysfs=/devices/platform/soc/soc:qcom,msm-audio-apr/soc:qcom,msm-audio-apr:qcom,q6core-audio/soc:qcom,msm-audio-apr:qcom,q6core-audio:sound/sound/card0/input3
+U: Uniq=
+H: Handlers=event3 
+B: PROP=0
+B: EV=21
+B: SW=f00d4
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="trinket-idp-snd-card Button Jack"
+P: Phys=ALSA
+S: Sysfs=/devices/platform/soc/soc:qcom,msm-audio-apr/soc:qcom,msm-audio-apr:qcom,q6core-audio/soc:qcom,msm-audio-apr:qcom,q6core-audio:sound/sound/card0/input4
+U: Uniq=
+H: Handlers=event4 cpufreq 
+B: PROP=0
+B: EV=3
+B: KEY=40 0 0 0 0 30 400000000 0 c000000000000 0
+
+## i2c devices (name)
+0-0008 name=i2c-pmic driver=i2c_pmic of=qcom,i2c-pmic,
+0-0009 name=i2c-pmic driver=i2c_pmic of=qcom,i2c-pmic,
+0-0029 name=lt8911 driver=lt8911exb of=lht,lt8911,
+0-002b name=hdmi driver= of=lt6911,hdmi,
+0-002c name=gm8775 driver= of=zxw,gm8775,
+0-002d name=lt9211c driver= of=zxw,lt9211c,
+0-0048 name=lt8912b driver= of=zxw,lt8912b,
+1-0014 name=gt9xx driver=Goodix-TS of=goodix,gt9xx,
+1-0038 name=fts driver=fts_ts of=focaltech,fts,
+i2c-0 name=Geni-I2C driver= of=qcom,i2c-geni,
+i2c-1 name=Geni-I2C driver= of=qcom,i2c-geni,
+i2c-2 name=sde_dp_aux driver= of=qcom,dp-display,
+## i2c drivers touch-ish
+Goodix-TS
+Silead,GSL-TP
+dummy
+fsa4480-driver
+fts_ts
+gm8775
+i2c_pmic
+icn6202
+ir-kbd-i2c
+it6251
+lt8911exb
+lt8912b
+lt9211c
+msm_eeprom
+nq-nci
+qcom,actuator
+qcom,camera
+tabla-i2c-core
+tasha-i2c-core
+tavil-i2c-core
+tcpci
+typec_fusb302
+wcd9xxx-i2c-core
+## dmesg touch
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 1197165
+[    0.000000] Kernel command line: rcupdate.rcu_expedited=1 rcu_nocbs=0-7 console=ttyMSM0,115200n8 androidboot.hardware=qcom androidboot.console=ttyMSM0 androidboot.memcg=1 lpm_levels.sleep_disabled=1 video=vfb:640x400,bpp=32,memsize=3072000 msm_rtb.filter=0x237 service_locator.enable=1 swiotlb=1 earlycon=msm_geni_serial,0x4a90000 loop.max_part=7 cgroup.memory=nokmem,nosocket buildvariant=userdebug androidboot.verifiedbootstate=orange androidboot.keymaster=1 androidboot.vbmeta.device=PARTUUID=d1ff225c-eff0-777d-5a16-5a51d06cb437 androidboot.vbmeta.avb_version=1.0 zxw.config_addr=[zxw_Config]@lt6911_hdmi_mode=0@FrameRate=60@EDPDriveStrength=4@NDebug=1@ScreenBitDepth=0@PanelType=0@TW8836_YUV_TYPE=@ScreenHeight=1080@BootAnimation=0@isLandScreen=0@ScreenFreq=0@use_tw8836=0@ScreenChip=0@BackCarType=0@CameraConfig=0@ScreenWidth=1920@TouchType=1@use_8836_cvbs=1@ScreenOrigin=0@CameraChannel=4@ zxw.config_mipi_chip=0 ro.sf.hwrotation=270 ZXWNoDebug=1 androidboot.vbmeta.device_state=unlocked androi
+[    0.361547] Built 1 zonelists, mobility grouping on.  Total pages: 1173559
+[    0.426914] input: qpnp_pon as /devices/platform/soc/1c40000.qcom,spmi/spmi-0/spmi0-00/1c40000.qcom,spmi:qcom,pm6125@0:qcom,power-on@800/input/input0
+[    1.169695] [FTS_TS]fts_ts_init: Enter
+[    1.169742] [FTS_TS]fts_ts_init: Exit(2333)
+[    1.173180] msm-dsi-display:[is_hx_screen_touch] is_hx_screen_touch is_hx=0
+[    1.234682] msm-dsi-display:[is_hx_screen_touch] is_hx_screen_touch is_hx=0
+[    1.235849] [FTS_TS/I]fts_ts_probe:Touch Screen(I2C BUS) driver prboe...
+[    1.235861] [FTS_TS/E]fts_ts_probe_entry:Touch Screen Configed is NOT focal!!!
+[    1.235864] [FTS_TS/I]fts_ts_probe:Touch Screen(I2C BUS) driver prboe successfully
+[    1.653803] GACT probability NOT on
+[    1.775739] input: gpio-keys as /devices/platform/soc/soc:gpio_keys/input/input1
+[    1.776375] goodix_ts_probe() start
+[    1.776377] dscreen_touch_hx:0
+[    1.927808] touchscreen_width = 0,touchscreen_height=0
+[    1.940085] create proc entry gt9xx_config success
+[    1.940170] input: TouchScreenZXW as /devices/platform/soc/4a88000.i2c/i2c-1/1-0014/input/input2
+[    2.434514] init: Compiling SELinux policy
+[    5.149430] SELinux:  policy capability network_peer_controls=1
+[    5.149435] SELinux:  policy capability open_perms=1
+[    5.149437] SELinux:  policy capability extended_socket_class=1
+[    5.149439] SELinux:  policy capability always_check_network=0
+[    5.149441] SELinux:  policy capability cgroup_seclabel=0
+[    5.149442] SELinux:  policy capability nnp_nosuid_transition=1
+[    5.704543] audit: type=1400 audit(34139.249:3): avc:  denied  { kill } for  pid=491 comm="linkerconfig" capability=5  scontext=u:r:linkerconfig:s0 tcontext=u:r:linkerconfig:s0 tclass=capability permissive=1
+[   11.662147] zxw populate_snd_card_dailinks 1:
+[   11.662160] zxw populate_snd_card_dailinks 2:
+[   11.665867] zxw populate_snd_card_dailinks 1:
+[   11.665885] zxw populate_snd_card_dailinks 2:
+[   11.686527] zxw populate_snd_card_dailinks 1:
+[   11.686537] zxw populate_snd_card_dailinks 2:
+[   11.694527] zxw populate_snd_card_dailinks 1:
+[   11.694538] zxw populate_snd_card_dailinks 2:
+[   13.194617] input: trinket-idp-snd-card Headset Jack as /devices/platform/soc/soc:qcom,msm-audio-apr/soc:qcom,msm-audio-apr:qcom,q6core-audio/soc:qcom,msm-audio-apr:qcom,q6core-audio:sound/sound/card0/input3
+[   13.194903] input: trinket-idp-snd-card Button Jack as /devices/platform/soc/soc:qcom,msm-audio-apr/soc:qcom,msm-audio-apr:qcom,q6core-audio/soc:qcom,msm-audio-apr:qcom,q6core-audio:sound/sound/card0/input4
+[   19.347522] [kworke][0x200d1616][00:01:20.700436] wlan: [253:I:SPECTRAL] null_get_capability: 1715: SPECTRAL : get_capability not registered\x0a
+[   19.347536] [kworke][0x200d197d][00:01:20.700481] wlan: [253:I:SPECTRAL] null_get_capability: 1715: SPECTRAL : get_capability not registered\x0a
+[   19.347548] [kworke][0x200d1a68][00:01:20.700493] wlan: [253:I:SPECTRAL] null_get_capability: 1715: SPECTRAL : get_capability not registered\x0a
+[   21.368851] type=1400 audit(1796947282.709:30): avc: denied { read } for comm="InputReader" name="virtualkeys.TouchScreenZXW" dev="sysfs" ino=43277 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[   21.369908] type=1400 audit(1796947282.709:31): avc: denied { open } for comm="InputReader" path="/sys/board_properties/virtualkeys.TouchScreenZXW" dev="sysfs" ino=43277 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[   21.370015] type=1400 audit(1796947282.709:32): avc: denied { getattr } for comm="InputReader" path="/sys/board_properties/virtualkeys.TouchScreenZXW" dev="sysfs" ino=43277 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[   22.769802] capability: warning: `wpa_supplicant' uses 32-bit capabilities (legacy support in use)
+[   27.707003] echo touch_type = 53,count = 1
+[   33.196636] echo touch_config = 54,count = 1
+[   44.490424] type=1400 audit(1796947305.516:177): avc: denied { sys_module } for comm="z-mdnsd" capability=16 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[   44.943656] type=1400 audit(1796947305.966:179): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[   53.818232] type=1400 audit(1796947314.836:192): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[   56.409981] type=1400 audit(1796947317.426:203): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[   58.823515] type=1400 audit(1796947319.846:208): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[   61.401115] type=1400 audit(1796947322.426:214): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[   62.538381] type=1400 audit(1796947323.556:215): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[   63.918819] type=1400 audit(1796947324.936:226): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[   67.668506] type=1400 audit(1796947328.686:228): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[   80.121198] type=1400 audit(1796947341.146:245): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[   84.226439] type=1400 audit(1796947345.246:249): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[   89.206588] type=1400 audit(1796947350.226:253): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[   97.989992] type=1400 audit(1796947359.006:261): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  101.907823] type=1400 audit(1796947362.926:265): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  105.847204] type=1400 audit(1796947366.866:269): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  109.626655] type=1400 audit(1796947370.646:274): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  113.540995] type=1400 audit(1796947374.566:279): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  118.795095] type=1400 audit(1796947379.816:283): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  122.555342] type=1400 audit(1796947383.576:286): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  125.099786] type=1400 audit(1796947386.116:291): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  139.291651] type=1400 audit(1796947400.316:305): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  144.292328] type=1400 audit(1796947405.316:310): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  147.952641] type=1400 audit(1796947408.976:313): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  151.810237] type=1400 audit(1796947412.826:317): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  161.965609] type=1400 audit(1796947422.976:325): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  165.708926] type=1400 audit(1796947426.726:330): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  170.895353] type=1400 audit(1796947431.916:335): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  174.708829] type=1400 audit(1796947435.726:339): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  179.597189] type=1400 audit(1796947440.616:345): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  184.708046] type=1400 audit(1796947445.726:350): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  189.847933] type=1400 audit(1796947450.866:355): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  208.005442] type=1400 audit(1796947469.026:370): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  213.112832] type=1400 audit(1796947474.136:375): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  223.171868] type=1400 audit(1796947484.196:385): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  226.849707] type=1400 audit(1796947487.866:390): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  229.284733] type=1400 audit(1796947490.306:396): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  239.363199] type=1400 audit(1796947500.386:405): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  244.460654] type=1400 audit(1796947505.476:409): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  249.409691] type=1400 audit(1796947510.426:412): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  254.399580] type=1400 audit(1796947515.416:417): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  273.264185] type=1400 audit(1796947534.286:434): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  275.806006] type=1400 audit(1796947536.826:438): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  278.382249] type=1400 audit(1796947539.406:443): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  280.952182] type=1400 audit(1796947541.976:450): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  289.758435] type=1400 audit(1796947550.776:462): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  296.081952] type=1400 audit(1796947557.106:469): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  299.964279] type=1400 audit(1796947560.976:473): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  305.024849] type=1400 audit(1796947566.046:478): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  318.259909] type=1400 audit(1796947579.276:498): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  320.607727] type=1400 audit(1796947581.626:505): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  323.007578] type=1400 audit(1796947584.026:510): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  326.788219] type=1400 audit(1796947587.806:514): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  333.046717] type=1400 audit(1796947594.066:522): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  347.877686] type=1400 audit(1796947608.896:537): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  354.156315] type=1400 audit(1796947615.176:551): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  360.335891] type=1400 audit(1796947621.356:575): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  367.975352] type=1400 audit(1796947628.996:584): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  377.009496] type=1400 audit(1796947638.026:591): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  388.358816] type=1400 audit(1796947649.376:601): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  395.890819] type=1400 audit(1796947656.916:611): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  404.840895] type=1400 audit(1796947665.866:617): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  411.227791] type=1400 audit(1796947672.246:626): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  416.148340] type=1400 audit(1796947677.166:631): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  421.044821] type=1400 audit(1796947682.066:636): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  422.355800] type=1400 audit(1796947683.376:640): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  437.494264] type=1400 audit(1796947698.516:653): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  447.325573] type=1400 audit(1796947708.346:664): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  451.108869] type=1400 audit(1796947712.126:668): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  457.252769] type=1400 audit(1796947718.276:673): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  462.017165] type=1400 audit(1796947723.036:679): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  471.445708] type=1400 audit(1796947732.466:710): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  472.559587] type=1400 audit(1796947733.576:714): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  477.460533] type=1400 audit(1796947738.476:727): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  482.619860] type=1400 audit(1796947743.636:732): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+[  500.046650] type=1400 audit(1796947761.066:742): avc: denied { sys_ptrace } for comm="ps" capability=19 scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=capability permissive=1
+## getevent -lp
+add device 1: /dev/input/event4
+  name:     "trinket-idp-snd-card Button Jack"
+  events:
+    KEY (0001): KEY_VOLUMEDOWN        KEY_VOLUMEUP          KEY_MEDIA             BTN_4                
+                BTN_5                 KEY_VOICECOMMAND     
+  input props:
+    <none>
+add device 2: /dev/input/event3
+  name:     "trinket-idp-snd-card Headset Jack"
+  events:
+    SW  (0005): SW_HEADPHONE_INSERT   SW_MICROPHONE_INSERT  SW_LINEOUT_INSERT     SW_JACK_PHYSICAL_INS    
+                SW_MACHINE_COVER      0011                  0012                  0013                 
+  input props:
+    <none>
+add device 3: /dev/input/event2
+  name:     "TouchScreenZXW"
+  events:
+    ABS (0003): ABS_MT_SLOT           : value 0, min 0, max 15, fuzz 0, flat 0, resolution 0
+                ABS_MT_TOUCH_MAJOR    : value 0, min 0, max 255, fuzz 0, flat 0, resolution 0
+                ABS_MT_WIDTH_MAJOR    : value 0, min 0, max 255, fuzz 0, flat 0, resolution 0
+                ABS_MT_ORIENTATION    : value 0, min 0, max 1, fuzz 0, flat 0, resolution 0
+                ABS_MT_POSITION_X     : value 0, min 0, max 1080, fuzz 0, flat 0, resolution 0
+                ABS_MT_POSITION_Y     : value 0, min 0, max 1920, fuzz 0, flat 0, resolution 0
+                ABS_MT_TRACKING_ID    : value 0, min 0, max 255, fuzz 0, flat 0, resolution 0
+  input props:
+    INPUT_PROP_DIRECT
+add device 4: /dev/input/event1
+  name:     "gpio-keys"
+  events:
+    KEY (0001): KEY_VOLUMEUP         
+  input props:
+    <none>
+add device 5: /dev/input/event0
+  name:     "qpnp_pon"
+  events:
+    KEY (0001): KEY_VOLUMEDOWN        KEY_POWER            
+  input props:
+    <none>

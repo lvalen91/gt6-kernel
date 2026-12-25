@@ -1,0 +1,17 @@
+# host_utc: 2026-12-13T09:33:57Z
+# cmd: adb shell 'g(){ i2cset -f -y 1 0x14 $1 $2 b >/dev/null 2>&1 && i2cget -f -y 1 0x14 2>&1; }; echo "rc of pointer-set test:"; for a in "0x81 0x40" "0x81 0x41" "0x81 0x42" "0x81 0x43" "0x81 0x44" "0x81 0x45" "0x80 0x47"; do set -- $a; echo "0x${1#0x}${2#0x} = $(g $1 $2)"; done; dmesg | tail -6'
+rc of pointer-set test:
+0x8140 = i2cget: Need 3 arguments (see "i2cget --help")
+0x8141 = i2cget: Need 3 arguments (see "i2cget --help")
+0x8142 = i2cget: Need 3 arguments (see "i2cget --help")
+0x8143 = i2cget: Need 3 arguments (see "i2cget --help")
+0x8144 = i2cget: Need 3 arguments (see "i2cget --help")
+0x8145 = i2cget: Need 3 arguments (see "i2cget --help")
+0x8047 = i2cget: Need 3 arguments (see "i2cget --help")
+[  957.302547] i2c_geni 4a88000.i2c: i2c error :-107
+[  957.323113] i2c_geni 4a88000.i2c: i2c error :-107
+[  957.344200] i2c_geni 4a88000.i2c: i2c error :-107
+[  957.365149] i2c_geni 4a88000.i2c: i2c error :-107
+[  957.386329] i2c_geni 4a88000.i2c: i2c error :-107
+[  957.701146] type=1400 audit(1769045386.009:918): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22736 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+# exit: 0

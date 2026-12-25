@@ -1,0 +1,3 @@
+$ adb -s 10.77.0.2:5555 shell 'ls -l /proc/*/fd 2>/dev/null | grep -E "i2c" ; echo ---pids; for p in /proc/[0-9]*; do if ls -l $p/fd 2>/dev/null | grep -q "/dev/i2c"; then echo "$p cmdline=$(tr "\000" " " < $p/cmdline) :: $(ls -l $p/fd 2>/dev/null | grep /dev/i2c)"; fi; done'
+---pids
+[exit=0]

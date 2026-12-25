@@ -1,0 +1,265 @@
+ls: /vendor/lib64/hw/camera*: No such file or directory
+-rw-r--r-- 1 root root 1232040 2008-12-31 15:00 /vendor/lib/hw/camera.trinket.so
+===CAMXOVERRIDE===
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  Copyright (c) 2020 Qualcomm Technologies, Inc.
+  All Rights Reserved.
+  Confidential and Proprietary - Qualcomm Technologies, Inc.
+ -->
+
+<!-- THIS IS A SAMPLE CAMERA CONFIG XML TO ILLUSTRATE HOW IT CAN BE USED -->
+
+<!--
+                             SA6155 SAMPLE
+=========================================================================== */
+/*              CSI     lanes    I2C Port    Sensors
+ * max9288_0     0        4     /dev/cci0    1
+*/
+-->
+
+<CameraConfig version="0x301">
+    <board name="QCM6125" boardType="CAMERA_HW_BOARD_QCM6125" dump= "1">
+        <i2cDevs>
+            <i2cDev name="cci0">
+                <properties i2ctype = "CAMERA_I2C_TYPE_CCI" device_id = "0" port_id = "0"/>
+                <sda_pin gpio = "37" function = "1"/>
+                <scl_pin gpio = "38" function = "1"/>
+            </i2cDev>
+            <i2cDev name="cci1">
+                <properties i2ctype = "CAMERA_I2C_TYPE_CCI" device_id = "0" port_id = "1"/>
+                <sda_pin gpio = "39" function = "1"/>
+                <scl_pin gpio = "40" function = "1"/>
+            </i2cDev>
+        </i2cDevs>
+
+        <inputDevs>
+            <inputDev devId = "0">
+                <properties>
+                    <config subdevId = "1"  type="0" numSensors="1"/>
+                    <sensor link="0" type="1" width="800" height="480" />
+                </properties>
+                <driverInfo devCategory = "CAMERA_DEVICE_CATEGORY_SENSOR" libName="ais_lt8918" openFcn="CameraSensorDevice_Open_lt8918"/>
+                <i2cPort i2ctype = "CAMERA_I2C_TYPE_CCI" device_id = "0" port_id = "0" />
+                <csiInfo csiId = "2" numLanes = "2" laneAssign = "0x20" />
+            </inputDev>
+			
+            <inputDev devId = "1">
+                <properties>
+                    <config subdevId = "0"  type="0" numSensors="1"/>
+                    <sensor link="0" type="1" width="1280" height="720" />
+                </properties>
+                <driverInfo devCategory = "CAMERA_DEVICE_CATEGORY_SENSOR" libName="ais_pr2000" openFcn="CameraSensorDevice_Open_pr2000"/>
+                <i2cPort i2ctype = "CAMERA_I2C_TYPE_CCI" device_id = "0" port_id = "1" />
+                <csiInfo csiId = "1" numLanes = "4" laneAssign = "0x4320" />
+            </inputDev>
+        </inputDevs>
+    </board>
+
+    <inputMapping>
+        <inputMap qcarcamId = "0">
+            <inputSrc devId = "0" srcId = "0"/>
+        </inputMap>
+		
+        <inputMap qcarcamId = "1">
+            <inputSrc devId = "1" srcId = "0"/>
+        </inputMap>
+    </inputMapping>
+</CameraConfig>
+
+
+<!--
+  Copyright (c) 2016-2020 Qualcomm Technologies, Inc.
+  All Rights Reserved.
+  Confidential and Proprietary - Qualcomm Technologies, Inc.
+-->
+<!--
+CameraModuleConfig :
+    This node must be added for each module prosent in the device.
+    It contain all information about the module present.
+    The number of nodes of CameraModuleConfig indicate number of modules
+    to be probed on the device.
+    Maximum number of CameraModuleConfig nodes is 10
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*CameraId :
+    Camera Id is the Slot number in which the mode is plugged.
+    Valid values are 0, 1, 2 and 3.
+*SensorName :
+    Name of the sensor present on the module.
+    The sensor library name should be of the form libmmcamera_<SensorName>.so
+ActuatorName :
+    Name of the actuator on this module.
+    The actuator library name should be of the form libactuator_<ActuatorName>.so.
+    If there is no actuator remove the <ActuatorName> node.
+EepromName :
+    Name of the eeprom on this module.
+    Eeprom lib name should be of the form libmmcamera_<EepromName>_eeprom.so
+    If there is no eeprom remove the <EepromName> node.
+FlashName :
+    Name of the flash on this module.
+    The flash library name should be of the form libflash_<FlashName>.so.
+    If there is no flash remove the <FlashName> node.
+ChromatixName :
+    Name of the tuning xml file.
+    Tuning file contains the list of chromatix library names.
+    If there is no tuning xml file remove the <ChromatixName> node.
+Position :
+    Position of the sensor module. Valid values are:
+    BACK, FRONT and BACK_AUX
+MountAngle :
+    Angle at which the sensor is mounted. Valid values are 0, 90, 180, 270 and 360.
+    To use default mountangle mentioned in kernel use 360.
+
+CsiInfo : This node contains information about the receiver configuration.
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*CSIDCore :
+    CSID core to receive the data. Valid values are 0, 1, 2 and 3.
+*LaneMask :
+    Mask to mention which lane is enabled.
+    LaneMask[0] for DL0.
+    LaneMask[1] for CLK.
+    LaneMask[2] for DL1.
+    LaneMask[3] for DL2.
+    LaneMask[4] for DL3
+*LaneAssign :
+    Number which describes the lane mapping between sensor and PHY.
+    LaneAssign[0:3] is sensor lane number connected to data lane 0 of PHY on MSM
+    LaneAssign[4:7] is sensor lane number connected to data lane 2 of PHY on MSM
+    LaneAssign[8:11] is sensor lane number connected to data lane 3 of PHY on MSM
+    LaneAssign[12:15] is sensor lane number connected to data lane 4 of PHY on MSM
+
+    NOTE : Lane 1 is reserved for the clock lane.
+        Wiring and setting it to a data lane is prohibited.
+ComboMode :
+    Flag to enable combo mode.
+    This flag is enabled if multiple sensors are using same CSI-PHY receiver
+
+LensInfo : Information of the lens present in the module.
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+*FocalLength :
+    FocalLength of the lens in micometers.
+    Distance between the center of curvature to the focal point.
+*FNumber :
+    FNumber of the lens.
+*TotalFocusDistance : The total distance in meters the lens could focus.
+*HorizontalViewAngle : HorizontalViewAngle in degrees
+*VerticalViewAngle : VerticalViewAngle in degrees
+*MinFocusDistance : Minimum distance in meters the lens could focus.
+
+*VARIABLES MARKED WITH ASTRICK (*) ARE MANDATORY.
+
+
+-->
+
+<CameraConfigurationRoot>
+ 
+ <CameraModuleConfig>
+    <CameraId>0</CameraId>
+    <SensorName>ov5675</SensorName>
+    <!-- <ChromatixName>ov5675_ss808_d5v15b_chromatix</ChromatixName> -->
+    <ModesSupported>1</ModesSupported>
+    <Position>BACK</Position>
+    <MountAngle>0</MountAngle>
+    <!-- <CSIInfo>
+      <CSIDCore>1</CSIDCore>
+      <LaneMask>0x7</LaneMask>
+      <LaneAssign>0x0020</LaneAssign>
+      <ComboMode>0</ComboMode>
+    </CSIInfo> -->
+    <CSIInfo>
+      <CSIDCore>1</CSIDCore>
+      <LaneMask>0x1F</LaneMask>
+      <LaneAssign>0x4320</LaneAssign>
+      <ComboMode>0</ComboMode>
+    </CSIInfo>
+    <LensInfo>
+      <FocalLength>6.0</FocalLength>
+      <FNumber>2.6</FNumber>
+      <TotalFocusDistance>0.15</TotalFocusDistance>
+      <HorizontalViewAngle>38.8</HorizontalViewAngle>
+      <VerticalViewAngle>29.5</VerticalViewAngle>
+      <MinFocusDistance>0.15</MinFocusDistance>
+      <MaxRollDegree>1.0</MaxRollDegree>
+      <MaxPitchDegree>1.0</MaxPitchDegree>
+      <MaxYawDegree>1.0</MaxYawDegree>
+    </LensInfo>
+  </CameraModuleConfig>
+  
+  <!-- <CameraModuleConfig>
+    <CameraId>1</CameraId>
+    <SensorName>lt8918</SensorName>
+    <ModesSupported>1</ModesSupported>
+    <Position>BACK</Position>
+    <MountAngle>0</MountAngle>
+    <CSIInfo>
+      <CSIDCore>0</CSIDCore>
+      <LaneMask>0x7</LaneMask>
+      <LaneAssign>0x0020</LaneAssign>
+      <ComboMode>0</ComboMode>
+    </CSIInfo>
+===
+ais_camera_config.xml
+camera_config.xml
+camera_config_qcm6125_lt8918_pr2000.xml
+camera_config_qcm6125_xs9922b_pr2000.xml
+cameraconfig.txt
+csidtg_camera.xml
+csidtg_chromatix.xml
+gc2355_ss808_chromatix.xml
+gc5035_chromatix.xml
+imx214_chromatix.xml
+imx230_chromatix.xml
+imx230_qc2002_chromatix.xml
+imx230_qc2002_with_gyro_chromatix.xml
+imx258_bear_chromatix.xml
+imx258_chromatix.xml
+imx258_lc898217xc_chromatix.xml
+imx258_mono_bear_chromatix.xml
+imx258_mono_chromatix.xml
+imx298_chromatix.xml
+imx298_gt24c64_chromatix.xml
+imx318_chromatix.xml
+imx334_chromatix.xml
+imx362_chromatix.xml
+imx362_chromatix_bear.xml
+imx362_gt24c64a_chromatix.xml
+imx376_chromatix.xml
+imx378_chromatix.xml
+imx519_chromatix.xml
+ov12a10_bear_chromatix.xml
+ov12a10_chromatix.xml
+ov13850_chromatix.xml
+ov13850_q13v06k_chromatix.xml
+ov13855_chromatix.xml
+ov13880_chromatix.xml
+ov2281_chromatix.xml
+ov2680_chromatix.xml
+ov4688_chromatix.xml
+ov5670_chromatix.xml
+ov5670_f5670bq_chromatix.xml
+ov5675_ss808_d5v15b_chromatix.xml
+ov5695_chromatix.xml
+ov7251_chromatix.xml
+ov8856_bear_chromatix.xml
+ov8856_chromatix.xml
+ov8858_chromatix.xml
+ov8865_chromatix.xml
+s5k2l7_8953_chromatix.xml
+s5k2l7_chromatix.xml
+s5k2l7sx_chromatix.xml
+s5k3l8_chromatix.xml
+s5k3l8_f3l8yam_chromatix.xml
+s5k3l8_mono_chromatix.xml
+s5k3m2xm_chromatix.xml
+s5k3m2xm_chromatix_bear.xml
+s5k3m2xx_chromatix.xml
+s5k3m3sm_chromatix.xml
+s5k3p3sm_chromatix.xml
+s5k3p8sp_chromatix.xml
+s5k5e9yu05_mono_chromatix.xml
+shdr-gpu-pass-fusion-and-tm-fast.cl
+shdr-gpu-pass-fusion-and-tm.cl

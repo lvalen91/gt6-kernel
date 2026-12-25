@@ -1,0 +1,66 @@
+# Raw tool output, copied verbatim from the session transcript 87fe5745-b4c3-440c-bdf7-ed2a77bfaa8c (2026-12-22/23).
+# Owner instruction 2026-12-23: save these outputs in the project. The home path is written as $HOME. No other change.
+# Each block: the tool-call time (UTC), the command, then its output.
+
+### 2026-12-23T10:26:34.824Z
+$ A(){ $HOME/Library/Android/sdk/platform-tools/adb -s 1519398f "$@"; }; A shell 'cat /sys/devices/platform/soc/4e00000.ssusb/mode; getprop ro.boot.slot_suffix; getprop ro.boot.veritymode; getprop ro.boot.verifiedbootstate; getprop sys.usb.config; getprop sys.usb.state; getprop sys.usb_debug; getprop sys.boot_completed; uname -r; cat /sys/class/gpio/gpio124/value 2>&1; grep -c peripheral /vendor/etc/init/hw/init.target.rc; mount | grep " /vendor "'
+peripheral
+_a
+disabled
+orange
+diag,serial_cdev,rmnet,dpl,qdss,adb
+diag,serial_cdev,rmnet,dpl,qdss,adb
+
+1
+4.14.190-perf
+cat: /sys/class/gpio/gpio124/value: No such file or directory
+4
+/dev/block/dm-3 on /vendor type ext4 (ro,seclabel,relatime,discard)
+
+### 2026-12-23T10:30:49.311Z
+$ $HOME/Library/Android/sdk/platform-tools/fastboot devices; ioreg -p IOUSB -l -w0 | grep -E '"USB Product Name"|"idVendor"|"idProduct"' | grep -v -E 'Hub|canable|1574|1552|24687|7504|1507'; F=$HOME/Library/Android/sdk/platform-tools/fastboot; for v in product current-slot unlocked secure is-userspace slot-successful:a slot-successful:b slot-retry-count:a; do $F getvar $v 2>&1 | head -1; done
+1519398f	 fastboot
+  |         "idProduct" = 53261
+  |         "USB Product Name" = "Android"
+  |         "idVendor" = 6353
+product: trinket
+current-slot: a
+unlocked: yes
+secure: no
+is-userspace: no
+slot-successful:a: yes
+slot-successful:b: yes
+slot-retry-count:a: 6
+
+### 2026-12-23T10:31:31.148Z
+$ set -e; S=/private/tmp/claude-501/s/225859260246/scratchpad/twrpusb; P=/Volumes/stuff/projects/GT6-Kernel/source/software/twrp; cp $S/twrp_gt6_v5_usbdev.img $P/out/twrp_gt6_fromsrc_twrp11_v5_usbdev.img; cp $S/gt6_net.rc.new $P/device/aucar/gt6/recovery/root/system/etc/init/gt6_net.rc
+A(){ $HOME/Library/Android/sdk/platform-tools/adb -s 1519398f "$@"; }
+A push $P/out/twrp_gt6_fromsrc_twrp11_v5_usbdev.img /tmp/v5.img | tail -1
+A shell 'sha256sum /tmp/v5.img; dd if=/tmp/v5.img of=/dev/block/sda7 bs=1048576 conv=fsync 2>&1 | tail -1; sync; head -c 50454528 /dev/block/sda7 | sha256sum; head -c 50499584 /dev/block/sdb1 >/dev/null 2>&1; readlink /dev/block/bootdevice/by-name/recovery_b'
+/Volumes/stuff/projects/GT6-Kernel/source/software/twrp/out/twrp_gt6_fromsrc_twrp11_v5_usbdev.img: 1 file pushed, 0 skipped. 40.7 MB/s (50454528 bytes in 1.181s)
+7aa19d9e71899420eaa6adc3d581293dd3c1baa03b8529ebd6c7f8a1ff34acb0  /tmp/v5.img
+50454528 bytes (48 M) copied, 0.381202 s, 126 M/s
+7aa19d9e71899420eaa6adc3d581293dd3c1baa03b8529ebd6c7f8a1ff34acb0  -
+/dev/block/sda8
+
+### 2026-12-23T10:31:46.657Z
+$ A(){ $HOME/Library/Android/sdk/platform-tools/adb -s 1519398f "$@"; }; A shell 'readlink /dev/block/bootdevice/by-name/recovery_b; dd if=/tmp/v5.img of=/dev/block/sda8 bs=1048576 conv=fsync 2>&1 | tail -1; sync; echo -n "recovery_b "; head -c 50454528 /dev/block/sda8 | sha256sum; echo -n "recovery_a "; head -c 50454528 /dev/block/sda7 | sha256sum'
+/dev/block/sda8
+50454528 bytes (48 M) copied, 0.311427 s, 155 M/s
+recovery_b 7aa19d9e71899420eaa6adc3d581293dd3c1baa03b8529ebd6c7f8a1ff34acb0  -
+recovery_a 7aa19d9e71899420eaa6adc3d581293dd3c1baa03b8529ebd6c7f8a1ff34acb0  -
+
+### 2026-12-23T10:50:52.508Z
+$ sed -i '' 's/or write TWRP v4 back/or write TWRP v5 back/' /Volumes/stuff/projects/GT6-Kernel/boot/net_thermal_recovery_a/test_procedure.tsv; F=$HOME/Library/Android/sdk/platform-tools/fastboot; $F devices; $F boot /Volumes/stuff/projects/GT6-Kernel/boot/net_thermal_recovery_a/gt6net_recovery_a.img 2>&1 | tail -3; date -u +%T
+1519398f	 fastboot
+Sending 'boot.img' (70252 KB)                      OKAY [  1.768s]
+Booting                                            OKAY [  0.096s]
+Finished. Total time: 1.871s
+10:50:54
+
+### 2026-12-23T10:53:02.081Z
+$ F=$HOME/Library/Android/sdk/platform-tools/fastboot; $F devices; $F getvar current-slot 2>&1 | head -1; $F oem dmesg 2>&1 | tail -40
+1519398f	 fastboot
+current-slot: a
+FAILED (remote: 'unknown command')
+fastboot: error: Command failed

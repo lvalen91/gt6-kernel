@@ -1,0 +1,10 @@
+# cmd: ls -l /dev/tty* | grep -vE "tty[0-9]+$"; for t in /sys/class/tty/tty*; do [ -e $t/device ] && echo "$t drv=$(basename $(readlink $t/device/driver) 2>/dev/null) dev=$(readlink -f $t/device)"; done
+2026-01-22T01:37:04Z
+crw-rw-rw-    1 0        0           5,   0 Jan  1  1970 /dev/tty
+crw-rw----    1 1002     3002      238,   0 Jan 22 01:14 /dev/ttyHS0
+crw-rw-rw-    1 1000     1000      238,   1 Jan 22 01:37 /dev/ttyHS1
+crw-rw----    1 1002     1002      238,   2 Jan 22 01:36 /dev/ttyHS2
+/sys/class/tty/ttyHS0 drv=msm_geni_serial dev=/sys/devices/platform/soc/4c90000.qcom,qup_uart
+/sys/class/tty/ttyHS1 drv=msm_geni_serial dev=/sys/devices/platform/soc/4c80000.qcom,qup_uart
+/sys/class/tty/ttyHS2 drv=msm_geni_serial dev=/sys/devices/platform/soc/4a80000.uart
+# exit: 0

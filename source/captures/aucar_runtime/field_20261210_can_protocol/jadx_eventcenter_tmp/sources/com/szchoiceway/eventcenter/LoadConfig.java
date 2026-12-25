@@ -1,0 +1,767 @@
+package com.szchoiceway.eventcenter;
+
+import android.content.Context;
+import android.util.Xml;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import org.xmlpull.v1.XmlPullParser;
+import org.xmlpull.v1.XmlPullParserException;
+
+/* JADX INFO: loaded from: classes.dex */
+public class LoadConfig {
+    private static String ACTIVITY_TAG = "activity";
+    private static String AIR_TAG = "air";
+    private static String APPLIST_TAG = "applist";
+    private static String AUX_TAG = "aux";
+    private static String BT_TAG = "bt";
+    private static String CAMERA_360_TAG = "camera_360";
+    private static String CAMERA_REAR_TAG = "camera_rear";
+    private static String CAMERA_TAG = "cam";
+    private static String CARBTMUSIC_TAG = "CarBTMusic";
+    private static String CARBT_TAG = "CarBluetooth";
+    private static String CARINFORR_TAG = "carInfor";
+    private static String CARRADIO_TAG = "CarRadio";
+    private static String CARSOUND_TAG = "carsound";
+    private static String CARTYPE_TAG = "carType";
+    private static String CAR_ORIGINAL_SOUND_TAG = "carOriginalSound";
+    private static String CAR_SERVICE_TAG = "carAirService";
+    private static String CONFIG_FILE_PATH = "/mnt/privdata1/config.xml";
+    public static String CONFIG_FILE_PATH2 = "/data/local/config.xml";
+    private static String CONSOLE_ACTIVITY_TAG = "carConsoleActivity";
+    private static String CONSOLE_TAG = "console";
+    private static String CUSTOMERTYPE_MENU_TAG = "Customermenu";
+    private static String DVD_TAG = "dvd";
+    private static String DVR_TAG = "dvr";
+    private static String EXPLORER_TAG = "explorer";
+    private static String FILEMANAGER_TAG = "filemanager";
+    private static String MENU_TAG = "menu";
+    private static String MOVIE_TAG = "movie";
+    private static String MUSIC_TAG = "music";
+    private static String NAVIBAR_TAG = "navibar";
+    public static final int NAVI_BAR_TYPE_BIDIRECTIONAL = 1;
+    public static final int NAVI_BAR_TYPE_NO_AIR = 0;
+    public static final int NAVI_BAR_TYPE_UNIDIRECTIONAL = 2;
+    private static String NAVI_TAG = "navi";
+    private static String PHONELINK_TAG = "phone";
+    private static String PICTURE_TAG = "picture";
+    private static String RADIO_TAG = "radio";
+    private static String SETTING_TAG = "setting";
+    private static final String TAG = "LoadConfig";
+    private static String TPMS_TAG = "tpms";
+    private static String TV_TAG = "tv";
+    private Context mContext;
+    private SysProviderOpt mProvider;
+    private boolean isMenuAirAvailable = false;
+    private boolean isMenuConsoleAvailable = false;
+    private boolean isRadioAvailable = true;
+    private int mNaviBarType = 0;
+    private boolean isNaviAvailable = true;
+    private boolean isMusicAvailable = true;
+    private boolean isBluetoothAvailable = true;
+    private boolean isMovieAvailable = true;
+    private boolean isAuxAvailable = true;
+    private boolean isExplorerAvailable = true;
+    private boolean isPhoneAppAvailable = true;
+    private boolean isSettingAvailable = true;
+    private boolean isApplistAvailable = true;
+    private boolean isDVRAvailable = true;
+    private boolean isDVDAvailable = true;
+    private boolean isCarCamAvailable = true;
+    private boolean isFileManagerAvailable = true;
+    private boolean isTVAvailable = false;
+    private boolean isPicAvailable = false;
+    private boolean is360CamAvailable = false;
+    private boolean isRearCamAvailable = false;
+    private boolean isTPMSAvailable = false;
+    private int mCarSoundType = 0;
+    private boolean isCarRadioAvailable = false;
+    private boolean isBTAvailable = false;
+    private boolean isBTMusicAvailable = false;
+    private String mCanService = "com.szchoiceway.canbus.RiChan.RichanCanService";
+    private String mConsoleActivity = "com.szchoiceway.canbus.FengTian.CamryAirActivity";
+    private String mConsolePackage = EventUtils.CRUZE_OLD_CONSOLE_PACKAGE_NAME;
+
+    public LoadConfig(Context context, SysProviderOpt sysProviderOpt) {
+        this.mContext = context;
+        this.mProvider = sysProviderOpt;
+    }
+
+    private XmlPullParser getXMLPullPaeser(int i) {
+        return i != 1 ? this.mContext.getResources().getXml(R.xml.config) : this.mContext.getResources().getXml(R.xml.config_ocar);
+    }
+
+    private void parseCarServiceTag(XmlPullParser xmlPullParser, int i) throws XmlPullParserException, IOException {
+        String strNextText;
+        String strNextText2;
+        int eventType = xmlPullParser.getEventType();
+        boolean z = false;
+        while (true) {
+            if (eventType == 2) {
+                if (AIR_TAG.equals(xmlPullParser.getName())) {
+                    if (xmlPullParser.getAttributeCount() > 0) {
+                        if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i && (strNextText2 = xmlPullParser.nextText()) != null && !strNextText2.equals("") && !strNextText2.equals("")) {
+                            this.mCanService = strNextText2;
+                            z = true;
+                        }
+                    } else if (!z && (strNextText = xmlPullParser.nextText()) != null && !strNextText.equals("")) {
+                        this.mCanService = strNextText;
+                    }
+                }
+            } else if (eventType == 3 && xmlPullParser.getName().equals(CAR_SERVICE_TAG)) {
+                return;
+            }
+            eventType = xmlPullParser.next();
+        }
+    }
+
+    private void parseConsoleActivityTag(XmlPullParser xmlPullParser, int i) throws XmlPullParserException, IOException {
+        String strNextText;
+        String strNextText2;
+        int eventType = xmlPullParser.getEventType();
+        if (xmlPullParser.getAttributeCount() > 0) {
+            this.mConsolePackage = xmlPullParser.getAttributeValue(0);
+        }
+        boolean z = false;
+        while (true) {
+            if (eventType == 2) {
+                if (ACTIVITY_TAG.equals(xmlPullParser.getName())) {
+                    if (xmlPullParser.getAttributeCount() > 0) {
+                        if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i && (strNextText2 = xmlPullParser.nextText()) != null && !strNextText2.equals("")) {
+                            this.mConsoleActivity = strNextText2;
+                            z = true;
+                        }
+                    } else if (!z && (strNextText = xmlPullParser.nextText()) != null && !strNextText.equals("")) {
+                        this.mConsoleActivity = strNextText;
+                    }
+                }
+            } else if (eventType == 3 && xmlPullParser.getName().equals(CONSOLE_ACTIVITY_TAG)) {
+                return;
+            }
+            eventType = xmlPullParser.next();
+        }
+    }
+
+    private void parseCustomerTypeTag(XmlPullParser xmlPullParser, int i) throws XmlPullParserException, IOException {
+        int eventType = xmlPullParser.getEventType();
+        while (true) {
+            if (eventType == 2) {
+                if (CONSOLE_TAG.equals(xmlPullParser.getName()) && xmlPullParser.getAttributeCount() > 0 && Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i) {
+                    String strNextText = xmlPullParser.nextText();
+                    if (strNextText == null || strNextText.equals("0")) {
+                        this.isMenuConsoleAvailable = false;
+                    } else {
+                        this.isMenuConsoleAvailable = true;
+                    }
+                }
+            } else if (eventType == 3 && xmlPullParser.getName().equals(CUSTOMERTYPE_MENU_TAG)) {
+                return;
+            }
+            eventType = xmlPullParser.next();
+        }
+    }
+
+    private void parseMenuTag(XmlPullParser xmlPullParser, int i, int i2) throws XmlPullParserException, IOException {
+        String strNextText;
+        String strNextText2;
+        String strNextText3;
+        String strNextText4;
+        int eventType = xmlPullParser.getEventType();
+        while (true) {
+            if (eventType == 2) {
+                String name = xmlPullParser.getName();
+                if (AIR_TAG.equals(name)) {
+                    if (xmlPullParser.getAttributeCount() <= 0) {
+                        String strNextText5 = xmlPullParser.nextText();
+                        if (strNextText5 != null && !strNextText5.equals("")) {
+                            this.isMenuAirAvailable = Integer.parseInt(strNextText5) == 1;
+                        }
+                    } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i && (strNextText4 = xmlPullParser.nextText()) != null && !strNextText4.equals("")) {
+                        this.isMenuAirAvailable = Integer.parseInt(strNextText4) == 1;
+                    }
+                } else if (RADIO_TAG.equals(name)) {
+                    if (xmlPullParser.getAttributeCount() <= 0) {
+                        String strNextText6 = xmlPullParser.nextText();
+                        if (strNextText6 != null && !strNextText6.equals("")) {
+                            this.isRadioAvailable = Integer.parseInt(strNextText6) == 1;
+                        }
+                    } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i) {
+                        xmlPullParser.next();
+                        if (!RADIO_TAG.equals(xmlPullParser.getName())) {
+                            String text = xmlPullParser.getText();
+                            if (text != null && !text.equals("")) {
+                                this.isRadioAvailable = Integer.parseInt(text) == 1;
+                            }
+                        } else if (xmlPullParser.getAttributeCount() <= 0) {
+                            String strNextText7 = xmlPullParser.nextText();
+                            if (strNextText7 != null && !strNextText7.equals("")) {
+                                this.isRadioAvailable = Integer.parseInt(strNextText7) == 1;
+                            }
+                        } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i2 && (strNextText3 = xmlPullParser.nextText()) != null && !strNextText3.equals("")) {
+                            this.isRadioAvailable = Integer.parseInt(strNextText3) == 1;
+                        }
+                    } else {
+                        xmlPullParser.next();
+                        xmlPullParser.getName();
+                    }
+                } else if (CONSOLE_TAG.equals(name)) {
+                    if (xmlPullParser.getAttributeCount() <= 0) {
+                        String strNextText8 = xmlPullParser.nextText();
+                        if (strNextText8 != null && !strNextText8.equals("")) {
+                            this.isMenuConsoleAvailable = Integer.parseInt(strNextText8) == 1;
+                        }
+                    } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i) {
+                        xmlPullParser.next();
+                        if (!CONSOLE_TAG.equals(xmlPullParser.getName())) {
+                            String text2 = xmlPullParser.getText();
+                            if (text2 != null && !text2.equals("")) {
+                                this.isMenuConsoleAvailable = Integer.parseInt(text2) == 1;
+                            }
+                        } else if (xmlPullParser.getAttributeCount() <= 0) {
+                            String strNextText9 = xmlPullParser.nextText();
+                            if (strNextText9 != null && !strNextText9.equals("")) {
+                                this.isMenuConsoleAvailable = Integer.parseInt(strNextText9) == 1;
+                            }
+                        } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i2 && (strNextText2 = xmlPullParser.nextText()) != null && !strNextText2.equals("")) {
+                            this.isMenuConsoleAvailable = Integer.parseInt(strNextText2) == 1;
+                        }
+                    } else {
+                        xmlPullParser.next();
+                        xmlPullParser.getName();
+                    }
+                } else if (NAVI_TAG.equals(name)) {
+                    String strNextText10 = xmlPullParser.nextText();
+                    if (strNextText10 == null || strNextText10.equals("0")) {
+                        this.isNaviAvailable = false;
+                    } else {
+                        this.isNaviAvailable = true;
+                    }
+                } else if (MUSIC_TAG.equals(name)) {
+                    String strNextText11 = xmlPullParser.nextText();
+                    if (strNextText11 == null || strNextText11.equals("0")) {
+                        this.isMusicAvailable = false;
+                    } else {
+                        this.isMusicAvailable = true;
+                    }
+                } else if (BT_TAG.equals(name)) {
+                    String strNextText12 = xmlPullParser.nextText();
+                    if (strNextText12 == null || strNextText12.equals("0")) {
+                        this.isBluetoothAvailable = false;
+                    } else {
+                        this.isBluetoothAvailable = true;
+                    }
+                } else if (MOVIE_TAG.equals(name)) {
+                    String strNextText13 = xmlPullParser.nextText();
+                    if (strNextText13 == null || strNextText13.equals("0")) {
+                        this.isMovieAvailable = false;
+                    } else {
+                        this.isMovieAvailable = true;
+                    }
+                } else if (AUX_TAG.equals(name)) {
+                    String strNextText14 = xmlPullParser.nextText();
+                    if (strNextText14 == null || strNextText14.equals("0")) {
+                        this.isAuxAvailable = false;
+                    } else {
+                        this.isAuxAvailable = true;
+                    }
+                } else if (EXPLORER_TAG.equals(name)) {
+                    String strNextText15 = xmlPullParser.nextText();
+                    if (strNextText15 == null || strNextText15.equals("0")) {
+                        this.isExplorerAvailable = false;
+                    } else {
+                        this.isExplorerAvailable = true;
+                    }
+                } else if (PHONELINK_TAG.equals(name)) {
+                    String strNextText16 = xmlPullParser.nextText();
+                    if (strNextText16 == null || strNextText16.equals("0")) {
+                        this.isPhoneAppAvailable = false;
+                    } else {
+                        this.isPhoneAppAvailable = true;
+                    }
+                } else if (SETTING_TAG.equals(name)) {
+                    String strNextText17 = xmlPullParser.nextText();
+                    if (strNextText17 == null || strNextText17.equals("0")) {
+                        this.isSettingAvailable = false;
+                    } else {
+                        this.isSettingAvailable = true;
+                    }
+                } else if (APPLIST_TAG.equals(name)) {
+                    String strNextText18 = xmlPullParser.nextText();
+                    if (strNextText18 == null || strNextText18.equals("0")) {
+                        this.isApplistAvailable = false;
+                    } else {
+                        this.isApplistAvailable = true;
+                    }
+                } else if (DVR_TAG.equals(name)) {
+                    String strNextText19 = xmlPullParser.nextText();
+                    if (strNextText19 == null || strNextText19.equals("0")) {
+                        this.isDVRAvailable = false;
+                    } else {
+                        this.isDVRAvailable = true;
+                    }
+                } else if (DVD_TAG.equals(name)) {
+                    String strNextText20 = xmlPullParser.nextText();
+                    if (strNextText20 == null || strNextText20.equals("0")) {
+                        this.isDVDAvailable = false;
+                    } else {
+                        this.isDVDAvailable = true;
+                    }
+                } else if (CAMERA_TAG.equals(name)) {
+                    String strNextText21 = xmlPullParser.nextText();
+                    if (strNextText21 == null || strNextText21.equals("0")) {
+                        this.isCarCamAvailable = false;
+                    } else {
+                        this.isCarCamAvailable = true;
+                    }
+                } else if (FILEMANAGER_TAG.equals(name)) {
+                    String strNextText22 = xmlPullParser.nextText();
+                    if (strNextText22 == null || strNextText22.equals("0")) {
+                        this.isFileManagerAvailable = false;
+                    } else {
+                        this.isFileManagerAvailable = true;
+                    }
+                } else if (TV_TAG.equals(name)) {
+                    String strNextText23 = xmlPullParser.nextText();
+                    if (strNextText23 == null || strNextText23.equals("0")) {
+                        this.isTVAvailable = false;
+                    } else {
+                        this.isTVAvailable = true;
+                    }
+                } else if (PICTURE_TAG.equals(name)) {
+                    String strNextText24 = xmlPullParser.nextText();
+                    if (strNextText24 == null || strNextText24.equals("0")) {
+                        this.isPicAvailable = false;
+                    } else {
+                        this.isPicAvailable = true;
+                    }
+                } else if (TPMS_TAG.equals(name)) {
+                    String strNextText25 = xmlPullParser.nextText();
+                    if (strNextText25 == null || strNextText25.equals("0")) {
+                        this.isTPMSAvailable = false;
+                    } else {
+                        this.isTPMSAvailable = true;
+                    }
+                } else if (CAMERA_360_TAG.equals(name)) {
+                    if (xmlPullParser.getAttributeCount() <= 0) {
+                        String strNextText26 = xmlPullParser.nextText();
+                        if (strNextText26 == null || strNextText26.equals("")) {
+                            this.is360CamAvailable = false;
+                        } else {
+                            this.is360CamAvailable = Integer.parseInt(strNextText26) == 1;
+                        }
+                    } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i) {
+                        xmlPullParser.next();
+                        if (!CAMERA_360_TAG.equals(xmlPullParser.getName())) {
+                            String text3 = xmlPullParser.getText();
+                            if (text3 != null && !text3.equals("")) {
+                                this.is360CamAvailable = Integer.parseInt(text3) == 1;
+                            }
+                        } else if (xmlPullParser.getAttributeCount() <= 0) {
+                            String strNextText27 = xmlPullParser.nextText();
+                            if (strNextText27 != null && !strNextText27.equals("")) {
+                                this.is360CamAvailable = Integer.parseInt(strNextText27) == 1;
+                            }
+                        } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i2 && (strNextText = xmlPullParser.nextText()) != null && !strNextText.equals("")) {
+                            this.is360CamAvailable = Integer.parseInt(strNextText) == 1;
+                        }
+                    } else {
+                        xmlPullParser.next();
+                        xmlPullParser.getName();
+                    }
+                } else if (CAMERA_REAR_TAG.equals(name)) {
+                    String strNextText28 = xmlPullParser.nextText();
+                    if (strNextText28 == null || strNextText28.equals("0")) {
+                        this.isRearCamAvailable = false;
+                    } else {
+                        this.isRearCamAvailable = true;
+                    }
+                }
+            } else if (eventType == 3 && xmlPullParser.getName().equals(MENU_TAG)) {
+                return;
+            }
+            eventType = xmlPullParser.next();
+        }
+    }
+
+    private void parseNavibarTag(XmlPullParser xmlPullParser, int i, int i2) throws XmlPullParserException, IOException {
+        String strNextText;
+        int eventType = xmlPullParser.getEventType();
+        while (true) {
+            if (eventType == 2) {
+                if (AIR_TAG.equals(xmlPullParser.getName())) {
+                    if (xmlPullParser.getAttributeCount() <= 0) {
+                        String strNextText2 = xmlPullParser.nextText();
+                        if (strNextText2 != null && !strNextText2.equals("")) {
+                            this.mNaviBarType = Integer.parseInt(strNextText2);
+                        }
+                    } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i) {
+                        xmlPullParser.next();
+                        if (!AIR_TAG.equals(xmlPullParser.getName())) {
+                            String text = xmlPullParser.getText();
+                            if (text != null && !text.equals("")) {
+                                this.mNaviBarType = Integer.parseInt(text);
+                            }
+                        } else if (xmlPullParser.getAttributeCount() <= 0) {
+                            String strNextText3 = xmlPullParser.nextText();
+                            if (strNextText3 != null && !strNextText3.equals("")) {
+                                this.mNaviBarType = Integer.parseInt(strNextText3);
+                            }
+                        } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i2 && (strNextText = xmlPullParser.nextText()) != null && !strNextText.equals("")) {
+                            this.mNaviBarType = Integer.parseInt(strNextText);
+                        }
+                    } else {
+                        xmlPullParser.next();
+                        xmlPullParser.getName();
+                    }
+                }
+            } else if (eventType == 3 && xmlPullParser.getName().equals(NAVIBAR_TAG)) {
+                return;
+            }
+            eventType = xmlPullParser.next();
+        }
+    }
+
+    private void parseOriginalCarSoundTag(XmlPullParser xmlPullParser, int i, int i2) throws XmlPullParserException, IOException {
+        String strNextText;
+        String strNextText2;
+        String strNextText3;
+        String strNextText4;
+        int eventType = xmlPullParser.getEventType();
+        while (true) {
+            if (eventType == 2) {
+                String name = xmlPullParser.getName();
+                if (CARSOUND_TAG.equals(name)) {
+                    if (xmlPullParser.getAttributeCount() <= 0) {
+                        String strNextText5 = xmlPullParser.nextText();
+                        if (strNextText5 == null || strNextText5.equals("")) {
+                            this.mCarSoundType = 0;
+                        } else {
+                            this.mCarSoundType = Integer.parseInt(strNextText5);
+                        }
+                    } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i) {
+                        xmlPullParser.next();
+                        if (!CARSOUND_TAG.equals(xmlPullParser.getName())) {
+                            String text = xmlPullParser.getText();
+                            if (text != null && !text.equals("")) {
+                                this.mCarSoundType = Integer.parseInt(text);
+                            }
+                        } else if (xmlPullParser.getAttributeCount() <= 0) {
+                            String strNextText6 = xmlPullParser.nextText();
+                            if (strNextText6 != null && !strNextText6.equals("")) {
+                                this.mCarSoundType = Integer.parseInt(strNextText6);
+                            }
+                        } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i2 && (strNextText4 = xmlPullParser.nextText()) != null && !strNextText4.equals("")) {
+                            this.mCarSoundType = Integer.parseInt(strNextText4);
+                        }
+                    } else {
+                        xmlPullParser.next();
+                        xmlPullParser.getName();
+                    }
+                } else if (CARRADIO_TAG.equals(name)) {
+                    if (xmlPullParser.getAttributeCount() <= 0) {
+                        String strNextText7 = xmlPullParser.nextText();
+                        if (strNextText7 != null && !strNextText7.equals("")) {
+                            this.isCarRadioAvailable = Integer.parseInt(strNextText7) == 1;
+                        }
+                    } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i) {
+                        xmlPullParser.next();
+                        if (!CARRADIO_TAG.equals(xmlPullParser.getName())) {
+                            String text2 = xmlPullParser.getText();
+                            if (text2 != null && !text2.equals("")) {
+                                this.isCarRadioAvailable = Integer.parseInt(text2) == 1;
+                            }
+                        } else if (xmlPullParser.getAttributeCount() <= 0) {
+                            String strNextText8 = xmlPullParser.nextText();
+                            if (strNextText8 != null && !strNextText8.equals("")) {
+                                this.isCarRadioAvailable = Integer.parseInt(strNextText8) == 1;
+                            }
+                        } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i2 && (strNextText3 = xmlPullParser.nextText()) != null && !strNextText3.equals("")) {
+                            this.isCarRadioAvailable = Integer.parseInt(strNextText3) == 1;
+                        }
+                    } else {
+                        xmlPullParser.next();
+                        xmlPullParser.getName();
+                    }
+                } else if (CARBT_TAG.equals(name)) {
+                    if (xmlPullParser.getAttributeCount() <= 0) {
+                        String strNextText9 = xmlPullParser.nextText();
+                        if (strNextText9 != null && !strNextText9.equals("")) {
+                            this.isBTAvailable = Integer.parseInt(strNextText9) == 1;
+                        }
+                    } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i) {
+                        xmlPullParser.next();
+                        if (!CARBT_TAG.equals(xmlPullParser.getName())) {
+                            String text3 = xmlPullParser.getText();
+                            if (text3 != null && !text3.equals("")) {
+                                this.isBTAvailable = Integer.parseInt(text3) == 1;
+                            }
+                        } else if (xmlPullParser.getAttributeCount() <= 0) {
+                            String strNextText10 = xmlPullParser.nextText();
+                            if (strNextText10 != null && !strNextText10.equals("")) {
+                                this.isBTAvailable = Integer.parseInt(strNextText10) == 1;
+                            }
+                        } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i2 && (strNextText2 = xmlPullParser.nextText()) != null && !strNextText2.equals("")) {
+                            this.isBTAvailable = Integer.parseInt(strNextText2) == 1;
+                        }
+                    } else {
+                        xmlPullParser.next();
+                        xmlPullParser.getName();
+                    }
+                } else if (CARBTMUSIC_TAG.equals(name)) {
+                    if (xmlPullParser.getAttributeCount() <= 0) {
+                        String strNextText11 = xmlPullParser.nextText();
+                        if (strNextText11 != null && !strNextText11.equals("")) {
+                            this.isBTMusicAvailable = Integer.parseInt(strNextText11) == 1;
+                        }
+                    } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i) {
+                        xmlPullParser.next();
+                        if (!CARBTMUSIC_TAG.equals(xmlPullParser.getName())) {
+                            String text4 = xmlPullParser.getText();
+                            if (text4 != null && !text4.equals("")) {
+                                this.isBTMusicAvailable = Integer.parseInt(text4) == 1;
+                            }
+                        } else if (xmlPullParser.getAttributeCount() <= 0) {
+                            String strNextText12 = xmlPullParser.nextText();
+                            if (strNextText12 != null && !strNextText12.equals("")) {
+                                this.isBTMusicAvailable = Integer.parseInt(strNextText12) == 1;
+                            }
+                        } else if (Integer.parseInt(xmlPullParser.getAttributeValue(0)) == i2 && (strNextText = xmlPullParser.nextText()) != null && !strNextText.equals("")) {
+                            this.isBTMusicAvailable = Integer.parseInt(strNextText) == 1;
+                        }
+                    } else {
+                        xmlPullParser.next();
+                        xmlPullParser.getName();
+                    }
+                }
+            } else if (eventType == 3 && xmlPullParser.getName().equals(CAR_ORIGINAL_SOUND_TAG)) {
+                return;
+            }
+            eventType = xmlPullParser.next();
+        }
+    }
+
+    public String getCanService() {
+        return this.mCanService;
+    }
+
+    public int getCarSoundType() {
+        return this.mCarSoundType;
+    }
+
+    public String getConsoleActivity() {
+        return this.mConsoleActivity;
+    }
+
+    public String getConsolePackage() {
+        return this.mConsolePackage;
+    }
+
+    public int getNaviBarType() {
+        return this.mNaviBarType;
+    }
+
+    public boolean is360CamAvailable() {
+        return this.is360CamAvailable;
+    }
+
+    public boolean isApplistAvailable() {
+        return this.isApplistAvailable;
+    }
+
+    public boolean isAuxAvailable() {
+        return this.isAuxAvailable;
+    }
+
+    public boolean isBTAvailable() {
+        return this.isBTAvailable;
+    }
+
+    public boolean isBTMusicAvailable() {
+        return this.isBTMusicAvailable;
+    }
+
+    public boolean isBluetoothAvailable() {
+        return this.isBluetoothAvailable;
+    }
+
+    public boolean isCarCamAvailable() {
+        return this.isCarCamAvailable;
+    }
+
+    public boolean isCarRadioAvailable() {
+        return this.isCarRadioAvailable;
+    }
+
+    public boolean isDVDAvailable() {
+        return this.isDVDAvailable;
+    }
+
+    public boolean isDVRAvailable() {
+        return this.isDVRAvailable;
+    }
+
+    public boolean isExplorerAvailable() {
+        return this.isExplorerAvailable;
+    }
+
+    public boolean isFileManagerAvailable() {
+        return this.isFileManagerAvailable;
+    }
+
+    public boolean isMenuAirAvailable() {
+        return this.isMenuAirAvailable;
+    }
+
+    public boolean isMenuConsoleAvailable() {
+        return this.isMenuConsoleAvailable;
+    }
+
+    public boolean isMovieAvailable() {
+        return this.isMovieAvailable;
+    }
+
+    public boolean isMusicAvailable() {
+        return this.isMusicAvailable;
+    }
+
+    public boolean isNaviAvailable() {
+        return this.isNaviAvailable;
+    }
+
+    public boolean isPhoneAppAvailable() {
+        return this.isPhoneAppAvailable;
+    }
+
+    public boolean isPicAvailable() {
+        return this.isPicAvailable;
+    }
+
+    public boolean isRadioAvailable() {
+        return this.isRadioAvailable;
+    }
+
+    public boolean isRearCamAvailable() {
+        return this.isRearCamAvailable;
+    }
+
+    public boolean isSettingAvailable() {
+        return this.isSettingAvailable;
+    }
+
+    public boolean isTPMSAvailable() {
+        return this.isTPMSAvailable;
+    }
+
+    public boolean isTVAvailable() {
+        return this.isTVAvailable;
+    }
+
+    /* JADX WARN: Code duplicated, block: B:35:0x006c A[Catch: IOException -> 0x0070, TRY_ENTER, TRY_LEAVE, TryCatch #3 {IOException -> 0x0070, blocks: (B:23:0x0059, B:35:0x006c), top: B:51:0x0015 }] */
+    /* JADX WARN: Multi-variable type inference failed */
+    /* JADX WARN: Type inference failed for: r1v2 */
+    /* JADX WARN: Type inference failed for: r1v22 */
+    /* JADX WARN: Type inference failed for: r1v26 */
+    /* JADX WARN: Type inference failed for: r1v27 */
+    /* JADX WARN: Type inference failed for: r1v28 */
+    /* JADX WARN: Type inference failed for: r1v29 */
+    /* JADX WARN: Type inference failed for: r1v3 */
+    /* JADX WARN: Type inference failed for: r1v4 */
+    /* JADX WARN: Type inference failed for: r1v5, types: [java.io.FileInputStream] */
+    /* JADX WARN: Type inference failed for: r1v6 */
+    /* JADX WARN: Type inference failed for: r1v8 */
+    /* JADX WARN: Type inference failed for: r4v0, types: [com.szchoiceway.eventcenter.LoadConfig] */
+    /* JADX WARN: Unsupported multi-entry loop pattern (BACK_EDGE: B:38:0x0071 -> B:46:0x0074). Please report as a decompilation issue!!! */
+    public void loadConfig(int i, int i2, int i3, int i4) throws Throwable {
+        File file = new File(CONFIG_FILE_PATH);
+        if (!file.exists()) {
+            file = new File(CONFIG_FILE_PATH2);
+        }
+        ?? r1 = 0;
+        FileInputStream fileInputStream = null;
+        r1 = 0;
+        try {
+            try {
+                try {
+                    if (file.exists()) {
+                        FileInputStream fileInputStream2 = new FileInputStream(file);
+                        try {
+                            XmlPullParser xmlPullParserNewPullParser = Xml.newPullParser();
+                            xmlPullParserNewPullParser.setInput(fileInputStream2, "UTF-8");
+                            int eventType = xmlPullParserNewPullParser.getEventType();
+                            while (eventType != 1) {
+                                if (2 == eventType) {
+                                    if (CARTYPE_TAG.equals(xmlPullParserNewPullParser.getName()) && xmlPullParserNewPullParser.getAttributeCount() > 0 && (eventType = Integer.parseInt(xmlPullParserNewPullParser.getAttributeValue(0))) == i) {
+                                        parseCarInfo(xmlPullParserNewPullParser, i2, i3, i4);
+                                        break;
+                                    }
+                                }
+                                eventType = xmlPullParserNewPullParser.next();
+                            }
+                            fileInputStream2.close();
+                            r1 = eventType;
+                        } catch (Exception e) {
+                            e = e;
+                            fileInputStream = fileInputStream2;
+                            e.printStackTrace();
+                            r1 = fileInputStream;
+                            if (fileInputStream != null) {
+                                fileInputStream.close();
+                                r1 = fileInputStream;
+                            }
+                        } catch (Throwable th) {
+                            th = th;
+                            r1 = fileInputStream2;
+                            if (r1 != 0) {
+                                try {
+                                    r1.close();
+                                } catch (IOException e2) {
+                                    e2.printStackTrace();
+                                }
+                            }
+                            throw th;
+                        }
+                    }
+                    return;
+                } catch (Throwable th2) {
+                    th = th2;
+                }
+            } catch (Exception e3) {
+                e = e3;
+            }
+            e.printStackTrace();
+            r1 = fileInputStream;
+            if (fileInputStream != null) {
+                fileInputStream.close();
+                r1 = fileInputStream;
+            }
+        } catch (IOException e4) {
+            e4.printStackTrace();
+            r1 = r1;
+        }
+    }
+
+    void parseCarInfo(XmlPullParser xmlPullParser, int i, int i2, int i3) throws XmlPullParserException, IOException {
+        int eventType = xmlPullParser.getEventType();
+        while (true) {
+            if (eventType == 2) {
+                String name = xmlPullParser.getName();
+                if (MENU_TAG.equals(name)) {
+                    parseMenuTag(xmlPullParser, i, i3);
+                } else if (NAVIBAR_TAG.equals(name)) {
+                    parseNavibarTag(xmlPullParser, i, i3);
+                } else if (CAR_SERVICE_TAG.equals(name)) {
+                    parseCarServiceTag(xmlPullParser, i);
+                } else if (CONSOLE_ACTIVITY_TAG.equals(name)) {
+                    parseConsoleActivityTag(xmlPullParser, i);
+                } else if (CAR_ORIGINAL_SOUND_TAG.equals(name)) {
+                    parseOriginalCarSoundTag(xmlPullParser, i, i3);
+                } else if (CUSTOMERTYPE_MENU_TAG.equals(name)) {
+                    parseCustomerTypeTag(xmlPullParser, i2);
+                }
+            } else if (eventType == 3 && xmlPullParser.getName().equals(CARTYPE_TAG)) {
+                return;
+            }
+            eventType = xmlPullParser.next();
+        }
+    }
+}

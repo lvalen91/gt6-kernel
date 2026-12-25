@@ -1,0 +1,183 @@
+# static, host only. tools: python3 capstone 5.0.7, strings, shasum, cmp
+$ shasum -a 256
+a59fe6450303666156d60097bd9418dea58e0db4fcee8ad0a7482193a928c0d9  /Volumes/stuff/projects/GT6_capture_20261209/build_out/update13_EAU_v4/init_patched
+cf76b66a0d063047a3b4b7cebd05d2bee6500d47b0b1c778f58d17365b616c3e  /Volumes/stuff/projects/GT6_capture_20261209/firmware_ref/update13-2/fs/system/system/bin/init
+ec30ea683e96021115748112521ac096ecc63428981ceb60c658bf4f334e9997  /Volumes/stuff/projects/GT6_capture_20261209/firmware_ref/update13-2/boot_unpacked/ramdisk_fs/init
+$ cmp -l init_patched stock_init (1-based decimal offset, octal bytes)
+1154578   0  65
+1154579 200 122
+1154580 122  71
+$ strings -a -t x init_patched | grep (enforcement strings)
+aa61 security_getenforce
+ac86 security_setenforce
+1a6e4 system/core/init/selinux.cpp
+1b098 Loading SELinux policy 333
+1df23 /sys/fs/selinux/checkreqprot
+2076a Permissive SELinux boot, forcing sys.init.perf_lsm_hooks to 1.
+2286b  is_enforcing : 
+2287c security_setenforce(
+22891 Unable to write to /sys/fs/selinux/checkreqprot: 
+$ byte search (offset, -1 = absent)
+build_out/init_patched {'androidboot.selinux': -1, '\x00permissive\x00': -1, 'security_setenforce': 44166, 'security_getenforce': 43617, 'selinux/enforce': -1, 'ALLOW_PERMISSIVE': -1}
+system/init {'androidboot.selinux': -1, '\x00permissive\x00': -1, 'security_setenforce': 44166, 'security_getenforce': 43617, 'selinux/enforce': -1, 'ALLOW_PERMISSIVE': -1}
+boot_unpacked/init {'androidboot.selinux': -1, '\x00permissive\x00': -1, 'security_setenforce': -1, 'security_getenforce': -1, 'selinux/enforce': -1, 'ALLOW_PERMISSIVE': -1}
+string @0x23277 len 0x17: b'ZXW kernel_enforcing : '
+string @0x2286b len 0x10: b' is_enforcing : '
+string @0x2287c len 0x14: b'security_setenforce('
+string @0x151ab len 0x5: b'false'
+string @0x213fe len 0x8: b') failed'
+string @0x1b098 len 0x1a: b'Loading SELinux policy 333'
+string @0x1a6e4 len 0x1c: b'system/core/init/selinux.cpp'
+$ p07_scan.py init_patched (adrp+add string refs, bl to PLT security_getenforce 0x1f6198 / security_load_policy 0x1f6318 / security_setenforce 0x1f6330)
+LOAD va=0x0 off=0x0 filesz=0xae254 flags=4
+LOAD va=0xaf000 off=0xaf000 filesz=0x147f90 flags=5
+LOAD va=0x1f7000 off=0x1f7000 filesz=0x4bd8 flags=6
+LOAD va=0x1fcbd8 off=0x1fbbd8 filesz=0x1c0 flags=6
+bl 0x1f6198 at 0x12f39c
+bl 0x1f6198 at 0x132498
+ref 0x2076a at 0x132758 (adrp 0x132750)
+bl 0x1f6318 at 0x135a94
+bl 0x1f6198 at 0x135af4
+bl 0x1f6330 at 0x135b18
+ref 0x1df23 at 0x135b4c (adrp 0x135b44)
+ref 0x1b098 at 0x135e4c (adrp 0x135e44)
+ref 0x23277 at 0x135ea0 (adrp 0x135e98)
+ref 0x2286b at 0x135eb8 (adrp 0x135eb0)
+ref 0x22891 at 0x135fe0 (adrp 0x135fd8)
+ref 0x2287c at 0x1362a0 (adrp 0x136298)
+$ r2 -q -c 'ii~security_' init_patched
+395 0x001f6198 GLOBAL FUNC     security_getenforce
+411 0x001f6318 GLOBAL FUNC     security_load_policy
+412 0x001f6330 GLOBAL FUNC     security_setenforce
+$ disasm init_patched 0x135a94..0x135b30
+0x135a94: 21 02 03 94  bl #0x1f6318
+0x135a98: a0 00 f8 36  tbz w0, #0x1f, #0x135aac
+0x135a9c: c0 00 80 52  mov w0, #6
+0x135aa0: e1 03 1f aa  mov x1, xzr
+0x135aa4: 6b f9 02 94  bl #0x1f4050
+0x135aa8: c0 36 00 37  tbnz w0, #0, #0x136180
+0x135aac: a0 03 5b f8  ldur x0, [x29, #-0x50]
+0x135ab0: e0 00 00 b4  cbz x0, #0x135acc
+0x135ab4: 9d 17 00 94  bl #0x13b928
+0x135ab8: a1 03 5b f8  ldur x1, [x29, #-0x50]
+0x135abc: bf 03 1b f8  stur xzr, [x29, #-0x50]
+0x135ac0: 61 00 00 b4  cbz x1, #0x135acc
+0x135ac4: a0 43 01 d1  sub x0, x29, #0x50
+0x135ac8: 44 11 00 94  bl #0x139fd8
+0x135acc: 20 f7 ff d0  adrp x0, #0x1b000
+0x135ad0: 81 00 80 52  mov w1, #4
+0x135ad4: 00 74 01 91  add x0, x0, #0x5d
+0x135ad8: 52 fc 02 94  bl #0x1f4c20
+0x135adc: 1f 04 00 31  cmn w0, #1
+0x135ae0: a1 00 00 54  b.ne #0x135af4
+0x135ae4: c0 00 80 52  mov w0, #6
+0x135ae8: e1 03 1f aa  mov x1, xzr
+0x135aec: 59 f9 02 94  bl #0x1f4050
+0x135af0: 20 37 00 37  tbnz w0, #0, #0x1361d4
+0x135af4: a9 01 03 94  bl #0x1f6198
+0x135af8: f5 03 00 2a  mov w21, w0
+0x135afc: 80 00 80 52  mov w0, #4
+0x135b00: e1 03 1f aa  mov x1, xzr
+0x135b04: 53 f9 02 94  bl #0x1f4050
+0x135b08: e0 1a 00 37  tbnz w0, #0, #0x135e64
+0x135b0c: bf 06 00 71  cmp w21, #1
+0x135b10: 01 01 00 54  b.ne #0x135b30
+0x135b14: e0 03 1f 2a  mov w0, wzr
+0x135b18: 06 02 03 94  bl #0x1f6330
+0x135b1c: a0 00 00 34  cbz w0, #0x135b30
+0x135b20: c0 00 80 52  mov w0, #6
+0x135b24: e1 03 1f aa  mov x1, xzr
+0x135b28: 4a f9 02 94  bl #0x1f4050
+0x135b2c: 00 3a 00 37  tbnz w0, #0, #0x13626c
+$ disasm init_patched 0x135e64..0x135ee0 (log, selinux.cpp line 0x2d1)
+0x135e64: 21 f7 ff b0  adrp x1, #0x1a000
+0x135e68: e0 c3 06 91  add x0, sp, #0x1b0
+0x135e6c: 21 90 1b 91  add x1, x1, #0x6e4
+0x135e70: 22 5a 80 52  mov w2, #0x2d1
+0x135e74: 83 00 80 52  mov w3, #4
+0x135e78: e4 03 1f aa  mov x4, xzr
+0x135e7c: 05 00 80 12  mov w5, #-1
+0x135e80: 93 02 40 b9  ldr w19, [x20]
+0x135e84: bf 06 00 71  cmp w21, #1
+0x135e88: f6 17 9f 1a  cset w22, eq
+0x135e8c: a7 f8 02 94  bl #0x1f4128
+0x135e90: e0 c3 06 91  add x0, sp, #0x1b0
+0x135e94: ab f8 02 94  bl #0x1f4140
+0x135e98: 61 f7 ff d0  adrp x1, #0x23000
+0x135e9c: e2 02 80 52  mov w2, #0x17
+0x135ea0: 21 dc 09 91  add x1, x1, #0x277
+0x135ea4: c6 f8 fd 97  bl #0xb41bc
+0x135ea8: e1 03 16 2a  mov w1, w22
+0x135eac: e7 fe 02 94  bl #0x1f5a48
+0x135eb0: 61 f7 ff b0  adrp x1, #0x22000
+0x135eb4: 02 02 80 52  mov w2, #0x10
+0x135eb8: 21 ac 21 91  add x1, x1, #0x86b
+0x135ebc: c0 f8 fd 97  bl #0xb41bc
+0x135ec0: e1 03 1f 2a  mov w1, wzr
+0x135ec4: e1 fe 02 94  bl #0x1f5a48
+0x135ec8: e0 c3 06 91  add x0, sp, #0x1b0
+0x135ecc: a9 f8 02 94  bl #0x1f4170
+0x135ed0: 93 02 00 b9  str w19, [x20]
+0x135ed4: bf 06 00 71  cmp w21, #1
+0x135ed8: e0 e1 ff 54  b.eq #0x135b14
+0x135edc: 15 ff ff 17  b #0x135b30
+$ disasm init_patched 0x13626c..0x1362d8 (setenforce failure log, selinux.cpp line 0x2d4)
+0x13626c: 95 02 40 b9  ldr w21, [x20]
+0x136270: 21 f7 ff 90  adrp x1, #0x1a000
+0x136274: 21 90 1b 91  add x1, x1, #0x6e4
+0x136278: e0 c3 06 91  add x0, sp, #0x1b0
+0x13627c: 82 5a 80 52  mov w2, #0x2d4
+0x136280: c3 00 80 52  mov w3, #6
+0x136284: e4 03 1f aa  mov x4, xzr
+0x136288: e5 03 15 2a  mov w5, w21
+0x13628c: a7 f7 02 94  bl #0x1f4128
+0x136290: e0 c3 06 91  add x0, sp, #0x1b0
+0x136294: ab f7 02 94  bl #0x1f4140
+0x136298: 61 f7 ff 90  adrp x1, #0x22000
+0x13629c: 82 02 80 52  mov w2, #0x14
+0x1362a0: 21 f0 21 91  add x1, x1, #0x87c
+0x1362a4: c6 f7 fd 97  bl #0xb41bc
+0x1362a8: e1 f6 ff f0  adrp x1, #0x15000
+0x1362ac: a2 00 80 52  mov w2, #5
+0x1362b0: 21 ac 06 91  add x1, x1, #0x1ab
+0x1362b4: c2 f7 fd 97  bl #0xb41bc
+0x1362b8: 41 f7 ff f0  adrp x1, #0x21000
+0x1362bc: 02 01 80 52  mov w2, #8
+0x1362c0: 21 f8 0f 91  add x1, x1, #0x3fe
+0x1362c4: be f7 fd 97  bl #0xb41bc
+0x1362c8: e0 c3 06 91  add x0, sp, #0x1b0
+0x1362cc: a9 f7 02 94  bl #0x1f4170
+0x1362d0: 95 02 00 b9  str w21, [x20]
+0x1362d4: 17 fe ff 17  b #0x135b30
+$ disasm init_patched 0x12f38c..0x12f3b0 ; 0x132488..0x1324b0 (other security_getenforce callers)
+0x12f38c: 54 d0 3b d5  mrs x20, tpidr_el0
+0x12f390: 88 16 40 f9  ldr x8, [x20, #0x28]
+0x12f394: a8 83 1f f8  stur x8, [x29, #-8]
+0x12f398: bf c3 1d b8  stur wzr, [x29, #-0x24]
+0x12f39c: 7f 1b 03 94  bl #0x1f6198
+0x12f3a0: 00 02 00 35  cbnz w0, #0x12f3e0
+0x12f3a4: 40 00 80 52  mov w0, #2
+0x12f3a8: e1 03 1f aa  mov x1, xzr
+0x12f3ac: 29 13 03 94  bl #0x1f4050
+0x132488: 56 d0 3b d5  mrs x22, tpidr_el0
+0x13248c: f3 03 08 aa  mov x19, x8
+0x132490: c9 16 40 f9  ldr x9, [x22, #0x28]
+0x132494: a9 83 1f f8  stur x9, [x29, #-8]
+0x132498: 40 0f 03 94  bl #0x1f6198
+0x13249c: 40 08 00 34  cbz w0, #0x1325a4
+0x1324a0: 88 f7 ff b0  adrp x8, #0x23000
+0x1324a4: 29 00 80 52  mov w9, #1
+0x1324a8: 00 e4 00 6f  movi v0.2d, #0000000000000000
+0x1324ac: e1 83 00 91  add x1, sp, #0x20
+$ boot.img header cmdline (bootx.txt:10-11)
+cmdline console=ttyMSM0,115200n8 androidboot.hardware=qcom androidboot.console=ttyMSM0 androidboot.memcg=1 lpm_levels.sleep_disabled=1 video=vfb:640x400,bpp=32,memsize=3072000 msm_rtb.filter=0x237 service_locator.enable=1 swiotlb=1 earlycon=msm_geni_serial,0x4a90000 loop.max_part=7 cgroup.memory=nokmem,nosocket buildvariant=userdebug
+extra_cmdline 
+$ gzip -dc aaos_probe/config.gz | grep -n SECURITY_SELINUX
+5789:CONFIG_SECURITY_SELINUX=y
+5790:# CONFIG_SECURITY_SELINUX_BOOTPARAM is not set
+5791:# CONFIG_SECURITY_SELINUX_DISABLE is not set
+5792:CONFIG_SECURITY_SELINUX_DEVELOP=y
+5793:CONFIG_SECURITY_SELINUX_AVC_STATS=y
+5794:CONFIG_SECURITY_SELINUX_CHECKREQPROT_VALUE=0
+5795:CONFIG_SECURITY_SELINUX_SIDTAB_HASH_BITS=9
+5809:CONFIG_DEFAULT_SECURITY_SELINUX=y

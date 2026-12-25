@@ -1,0 +1,47 @@
+-rw-r--r-- 1 root root u:object_r:system_file:s0  61195 2008-12-31 15:00 /system/etc/init/hw/init.rc
+--- lines 1430-1460
+    write /sys/class/gpio/gpio124/value 1
+
+on property:sys.usb_debug_gpio=1
+    write /sys/class/gpio/export 124
+    write /sys/class/gpio/gpio124/direction out
+    write /sys/class/gpio/gpio124/value 0
+
+
+on property:sys.usb_debug=0
+    setprop sys.usb_debug_gpio 0
+    write /sys/devices/platform/soc/4e00000.ssusb/mode host
+
+on property:sys.usb_debug=1
+    setprop sys.usb_debug_gpio 1
+    write /sys/devices/platform/soc/4e00000.ssusb/mode peripheral
+
+on property:sys.boot_completed=1
+    start bootcomplete_zxw
+    symlink /storage/external_sd /storage/extSdCard
+
+
+on property:ro.debuggable=1
+    # Give writes to anyone for the trace folder on debug builds.
+    # The folder is used to store method traces.
+    chmod 0773 /data/misc/trace
+    # Give reads to anyone for the window trace folder on debug builds.
+    chmod 0775 /data/misc/wmtrace
+    # Give reads to anyone for the accessibility trace folder on debug builds.
+    chmod 0775 /data/misc/a11ytrace
+
+on init && property:ro.debuggable=1
+--- grep ssusb|usb_debug|zxw_box
+18:    chmod 0777 /sys/devices/platform/soc/4e00000.ssusb/mode
+19:#    write /sys/devices/platform/soc/4e00000.ssusb/mode host
+1416:on property:sys.zxw_box=0
+1418:    setprop sys.usb_debug 0
+1422:on property:sys.zxw_box=1
+1427:on property:sys.usb_debug_gpio=0
+1432:on property:sys.usb_debug_gpio=1
+1438:on property:sys.usb_debug=0
+1439:    setprop sys.usb_debug_gpio 0
+1440:    write /sys/devices/platform/soc/4e00000.ssusb/mode host
+1442:on property:sys.usb_debug=1
+1443:    setprop sys.usb_debug_gpio 1
+1444:    write /sys/devices/platform/soc/4e00000.ssusb/mode peripheral

@@ -1,0 +1,192 @@
+
+int usage(const char* me) {
+    LOG(ERROR)
+        << me << ": check VINTF metadata." << std::endl
+        << "    Modes:" << std::endl
+        << "        --dump-file-list: Dump a list of directories / files on device" << std::endl
+        << "                that is required to be used by --check-compat." << std::endl
+        << "        -c, --check-compat: check compatibility for files under the root" << std::endl
+        << "                directory specified by --root-dir." << std::endl
+        << "        --check-one: check consistency of VINTF metadata for a single partition."
+        << std::endl
+        << std::endl
+        << "    Options:" << std::endl
+        << "        --rootdir=<dir>: specify root directory for all metadata. Same as " << std::endl
+        << "                --dirmap /:<dir>" << std::endl
+        << "        -D, --property <key>=<value>: specify sysprops." << std::endl
+        << "        --dirmap </system:/dir/to/system> [--dirmap </vendor:/dir/to/vendor>[...]]"
+        << std::endl
+        << "                Map partitions to directories. Cannot be specified with --rootdir."
+        << "        --kernel <version:path/to/config>" << std::endl
+        << "                Use the given kernel version and config to check. If" << std::endl
+        << "                unspecified, kernel requirements are skipped." << std::endl
+        << "                The first half, version, can be just x.y.z, or a file " << std::endl
+        << "                containing the full kernel release string x.y.z-something." << std::endl
+        << "        --help: show this message." << std::endl
+        << std::endl
+        << "    Example:" << std::endl
+        << "        # Get the list of required files." << std::endl
+        << "        " << me << " --dump-file-list > /tmp/files.txt" << std::endl
+        << "        # Pull from ADB, or use your own command to extract files from images"
+        << std::endl
+        << "        ROOTDIR=/tmp/device/" << std::endl
+        << "        cat /tmp/files.txt | xargs -I{} bash -c \"mkdir -p $ROOTDIR`dirname {}` && adb "
+           "pull {} $ROOTDIR{}\""
+        << std::endl
+        << "        # Check compatibility." << std::endl
+        << "        " << me << " --check-compat --rootdir=$ROOTDIR \\" << std::endl
+        << "            --property ro.product.first_api_level=`adb shell getprop "
+           "ro.product.first_api_level` \\"
+        << std::endl
+        << "            --property ro.boot.product.hardware.sku=`adb shell getprop "
+           "ro.boot.product.hardware.sku`";
+    return EX_USAGE;
+}
+
+Linux x86_64
+-rwxr-xr-x. 1 <USER> <USER> 6300856 Dec  9 16:48 out/host/linux-x86/bin/checkvintf
+all_modules.txt android-info.txt boot.img build_fingerprint-aosp_cf_x86_64_auto.txt build_system_fingerprint-aosp_cf_x86_64_auto.txt build_thumbprint-aosp_cf_x86_64_auto.txt cuttlefish_example_custom.img debug_ramdisk dtb.img fastboot-info.txt init_boot.img installed-files-cuttlefish_example_custom.json installed-files-cuttlefish_example_custom.txt installed-files.json installed-files-odm_dlkm.json installed-files-odm_dlkm.txt installed-files-odm.json installed-files-odm.txt installed-files-product.json installed-files-product.txt installed-files-ramdisk.json installed-files-ramdisk.txt installed-files-recovery.json installed-files-recovery.txt installed-files-system_dlkm.json installed-files-system_dlkm.txt installed-files-system_ext.json installed-files-system_ext.txt installed-files-system-other.json installed-files-system-other.txt installed-files.txt installed-files-userdata.json installed-files-userdata.txt installed-files-vendor_dlkm.json installed-files-vendor_dlkm.txt installed-files-vendor.json installed-files-vendor-ramdisk.json installed-files-vendor-ramdisk.txt installed-files-vendor.txt installed-files-vvmtruststore.json installed-files-vvmtruststore.txt kernel module-info.json obj odm odm_dlkm odm_dlkm.img odm.img product product.img product_packages.txt ramdisk ramdisk.img required_images root super_empty.img super.img symbols system system_dlkm system_dlkm.img system_ext system_ext.img system.img system_other system_other.img userdata.img vbmeta.img vbmeta_system_dlkm.img vbmeta_system.img vbmeta_vendor_dlkm.img vendor vendor-bootconfig.img vendor_boot-debug.img vendor_boot.img vendor_dlkm vendor_dlkm.img vendor.img vendor_ramdisk vendor_ramdisk.img vvmtruststore.img 
+##### baseline without --kernel
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+COMPATIBLE
+[rc=0]
+
+$ checkvintf --check-compat <dirmaps> --kernel 6.18.39-android17-0-g58e1a36bc54c-ab14000000:kernel/configs/c/android-6.18/android-base.config
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system/etc/vintf/compatibility_matrix.7.xml': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system/etc/vintf/compatibility_matrix.202504.xml': OK
+[INFO] List 'out/target/product/vsoc_x86_64_only/system_ext/etc/vintf/': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system_ext/etc/vintf/manifest.xml': OK
+[INFO] List 'out/target/product/vsoc_x86_64_only/product/etc/vintf/': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/compatibility_matrix.xml': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/manifest.xml': OK
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+COMPATIBLE
+[rc=0]
+
+$ checkvintf --check-compat <dirmaps> --kernel 6.18.39:kernel/configs/c/android-6.18/android-base.config
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system/etc/vintf/compatibility_matrix.7.xml': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system/etc/vintf/compatibility_matrix.202504.xml': OK
+[INFO] List 'out/target/product/vsoc_x86_64_only/system_ext/etc/vintf/': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system_ext/etc/vintf/manifest.xml': OK
+[INFO] List 'out/target/product/vsoc_x86_64_only/product/etc/vintf/': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/compatibility_matrix.xml': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/manifest.xml': OK
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+COMPATIBLE
+[rc=0]
+
+$ checkvintf --check-compat <dirmaps> --kernel 6.12.58-android16-5-g0123456789ab-ab14000000:kernel/configs/b/android-6.12/android-base.config
+[INFO] List 'out/target/product/vsoc_x86_64_only/product/etc/vintf/': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/compatibility_matrix.xml': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/manifest.xml': OK
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[31mERROR: files are incompatible: Runtime info and framework compatibility matrix are incompatible: No compatible kernel requirement found (kernel FCM version = 202504).
+For kernel requirements at matrix level 202504, Kernel config errors:
+    Missing config CONFIG_OF
+: Success[0m
+INCOMPATIBLE
+[rc=65]
+
+$ checkvintf --check-compat <dirmaps> --kernel 6.12.58:kernel/configs/b/android-6.12/android-base.config
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system_ext/etc/vintf/manifest.xml': OK
+[INFO] List 'out/target/product/vsoc_x86_64_only/product/etc/vintf/': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/compatibility_matrix.xml': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/manifest.xml': OK
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[31mERROR: files are incompatible: Runtime info and framework compatibility matrix are incompatible: No kernel entry found for kernel version 6.12 at kernel FCM version 202604. The following kernel requirements are checked:
+  Minimum LTS: 6.18.0, kernel FCM version: 202604
+  Minimum LTS: 6.18.0, kernel FCM version: 202704: Success[0m
+INCOMPATIBLE
+[rc=65]
+
+$ checkvintf --check-compat <dirmaps> --kernel 7.3.8:kernel/configs/b/android-6.12/android-base.config
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system_ext/etc/vintf/manifest.xml': OK
+[INFO] List 'out/target/product/vsoc_x86_64_only/product/etc/vintf/': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/compatibility_matrix.xml': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/manifest.xml': OK
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[31mERROR: files are incompatible: Runtime info and framework compatibility matrix are incompatible: No kernel entry found for kernel version 7.3 at kernel FCM version 202604. The following kernel requirements are checked:
+  Minimum LTS: 6.18.0, kernel FCM version: 202604
+  Minimum LTS: 6.18.0, kernel FCM version: 202704: Success[0m
+INCOMPATIBLE
+[rc=65]
+
+$ checkvintf --check-compat <dirmaps> --kernel 7.3.8-mainline:kernel/configs/b/android-6.12/android-base.config
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system/etc/vintf/compatibility_matrix.7.xml': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system/etc/vintf/compatibility_matrix.202504.xml': OK
+[INFO] List 'out/target/product/vsoc_x86_64_only/system_ext/etc/vintf/': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system_ext/etc/vintf/manifest.xml': OK
+[INFO] List 'out/target/product/vsoc_x86_64_only/product/etc/vintf/': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/compatibility_matrix.xml': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/manifest.xml': OK
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+COMPATIBLE
+[rc=0]
+
+$ checkvintf --check-compat <dirmaps> --kernel 4.14.190:kernel/configs/b/android-6.12/android-base.config
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system_ext/etc/vintf/manifest.xml': OK
+[INFO] List 'out/target/product/vsoc_x86_64_only/product/etc/vintf/': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/compatibility_matrix.xml': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/manifest.xml': OK
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[31mERROR: files are incompatible: Runtime info and framework compatibility matrix are incompatible: No kernel entry found for kernel version 4.14 at kernel FCM version 202604. The following kernel requirements are checked:
+  Minimum LTS: 6.18.0, kernel FCM version: 202604
+  Minimum LTS: 6.18.0, kernel FCM version: 202704: Success[0m
+INCOMPATIBLE
+[rc=65]
+
+$ checkvintf --check-compat <dirmaps> --kernel 4.14.190-perf:kernel/configs/b/android-6.12/android-base.config
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/system_ext/etc/vintf/manifest.xml': OK
+[INFO] List 'out/target/product/vsoc_x86_64_only/product/etc/vintf/': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/compatibility_matrix.xml': OK
+[INFO] Fetch 'out/target/product/vsoc_x86_64_only/product/etc/vintf/manifest.xml': OK
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[INFO] Sysprop apex.all.ready is missing, default to ''
+[INFO] Get modified time 'out/target/product/vsoc_x86_64_only/apex/apex-info-list.xml': NAME_NOT_FOUND
+[31mERROR: files are incompatible: Runtime info and framework compatibility matrix are incompatible: No kernel entry found for kernel version 4.14 at kernel FCM version 202604. The following kernel requirements are checked:
+  Minimum LTS: 6.18.0, kernel FCM version: 202604
+  Minimum LTS: 6.18.0, kernel FCM version: 202704: Success[0m
+INCOMPATIBLE
+[rc=65]

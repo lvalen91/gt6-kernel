@@ -1,0 +1,45 @@
+# CMD: adb -s 10.77.0.2:5555 shell date -u; uptime; for f in /proc/asound/card*/pcm*/sub*/status; do s=$(cat $f); [ "$s" != "closed" ] && { echo "== OPEN $f"; echo "$s"; echo "-- hw_params"; cat ${f%status}hw_params; echo "-- sw_params"; cat ${f%status}sw_params; echo "-- info"; cat ${f%status}info; }; done; echo open_scan_done
+# HOST_UTC: 2026-12-11T13:07:23Z
+Fri Dec 11 13:07:22 UTC 2026
+ 04:07:22 up 34 min,  0 users,  load average: 3.89, 4.12, 3.16
+== OPEN /proc/asound/card0/pcm0p/sub0/status
+state: RUNNING
+owner_pid   : 3124
+trigger_time: 2012.790255168
+tstamp      : 2059.049442859
+delay       : 3840
+avail       : 0
+avail_max   : 1920
+-----
+hw_ptr      : 2221440
+appl_ptr    : 2225280
+-- hw_params
+access: RW_INTERLEAVED
+format: S16_LE
+subformat: STD
+channels: 2
+rate: 48000 (48000/1)
+period_size: 1920
+buffer_size: 3840
+-- sw_params
+tstamp_mode: ENABLE
+period_step: 1
+avail_min: 1
+start_threshold: 480
+stop_threshold: 2147483647
+silence_threshold: 0
+silence_size: 0
+boundary: 2013265920
+-- info
+card: 0
+device: 0
+subdevice: 0
+stream: PLAYBACK
+id: MultiMedia1 (*)
+name: 
+subname: subdevice #0
+class: 0
+subclass: 0
+subdevices_count: 1
+subdevices_avail: 0
+open_scan_done

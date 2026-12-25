@@ -1,0 +1,18 @@
+# cmd: adb -s 10.77.0.2:5555 shell 'ls -l /dev/pts/; for p in /proc/[0-9]*; do l=$(ls -l $p/fd 2>/dev/null | grep -E "/dev/pts/|/dev/ptmx|/dev/snd/"); if [ -n "$l" ]; then echo "== pid ${p#/proc/} comm=$(cat $p/comm) exe=$(readlink $p/exe)"; echo "$l"; fi; done'
+# host_time: 2026-12-11T13:01:39Z
+total 0
+crw-rw-rw- 1 root root 136,   0 2026-12-11 04:01 0
+c--------- 1 root root   5,   2 1969-12-31 14:18 ptmx
+== pid 1071 comm=blink exe=/system/bin/blink
+lrwx------ 1 root root 64 1969-12-31 14:18 4 -> /dev/ptmx
+== pid 1187 comm=blink exe=/system/bin/blink
+lrwx------ 1 root root 64 2026-12-11 03:35 4 -> /dev/ptmx
+== pid 4113 comm=oiceway.btsuite exe=/system/bin/app_process64
+lrwx------ 1 system system 64 2026-12-11 03:36 85 -> /dev/pts/0
+lrwx------ 1 system system 64 2026-12-11 03:36 86 -> /dev/pts/0
+== pid 715 comm=audio.service exe=/vendor/bin/hw/android.hardware.audio.service
+lrwx------ 1 audioserver audio 64 1969-12-31 14:18 10 -> /dev/snd/controlC0
+l-wx------ 1 audioserver audio 64 2026-12-11 02:27 42 -> /dev/snd/hwC0D1000
+lrwx------ 1 audioserver audio 64 1969-12-31 14:18 7 -> /dev/snd/controlC0
+lrwx------ 1 audioserver audio 64 1969-12-31 14:18 8 -> /dev/snd/controlC0
+lrwx------ 1 audioserver audio 64 1969-12-31 14:18 9 -> /dev/snd/controlC0

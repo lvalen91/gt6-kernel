@@ -1,0 +1,27 @@
+# recovery.fstab - AuCar GT6-NA (fs_mgr format: <device> <mount_point> <fs_type> <mount_options> <fs_mgr_flags>)
+# Installed as /system/etc/recovery.fstab. Read by:
+#  - TWRP (partitionmanager.cpp Process_Fstab; fstab v2 lines, supplemented by /etc/twrp.flags)
+#  - fs_mgr ReadDefaultFstab() (system/core/fs_mgr/fs_mgr_fstab.cpp: /etc/recovery.fstab when
+#    /system/bin/recovery exists): bootloader_message (BCB in /misc) and the prebuilt
+#    libboot_control_qti.so (boot HAL). Both need fs_mgr format and a /misc entry.
+# /dev/block/bootdevice is created by gt6_bootctl.rc (on fs).
+
+# Logical partitions in super (system, system_ext, product, vendor; no odm/dlkm)
+system                                     /system_root    ext4    ro,barrier=1,discard      wait,slotselect,logical
+system_ext                                 /system_ext     ext4    ro,barrier=1,discard      wait,slotselect,logical
+product                                    /product        ext4    ro,barrier=1,discard      wait,slotselect,logical
+vendor                                     /vendor         ext4    ro,barrier=1,discard      wait,slotselect,logical
+
+# Userdata: ext4, unencrypted (stock fstab.default: no fileencryption/forceencrypt/encryptable flag)
+/dev/block/bootdevice/by-name/userdata     /data           ext4    noatime,nosuid,nodev      wait,check,formattable,quota
+/dev/block/bootdevice/by-name/metadata     /metadata       ext4    noatime,nosuid,nodev      wait,check,formattable
+
+/dev/block/bootdevice/by-name/boot         /boot           emmc    defaults                  slotselect
+/dev/block/bootdevice/by-name/recovery     /recovery       emmc    defaults                  slotselect
+/dev/block/bootdevice/by-name/misc         /misc           emmc    defaults                  defaults
+
+# Removable USB mass storage on the xHCI host (same sysfs root as stock fstab.default
+# "/devices/platform/soc/*.ssusb/*.dwc3/xhci-hcd.0.auto*"). TWRP matches block uevents /
+# coldboot by the prefix before '*' (partitionmanager.cpp Handle_Uevent/Coldboot), so the
+# sdX letter is not fixed. UFS LUNs (sda..sdf) are under 4804000.ufshc and do not match.
+/devices/platform/soc/4e00000.ssusb/4e00000.dwc3/xhci-hcd.0.auto*   /usb_otg   auto   defaults   voldmanaged=usbotg:auto

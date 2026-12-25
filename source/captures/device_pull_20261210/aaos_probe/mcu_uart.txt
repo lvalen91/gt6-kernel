@@ -1,0 +1,102 @@
+## grep rc for ttyHS/canbus/eventcenter/mcu
+/vendor/etc/init/hw/init.qcom.rc:129:    chown bluetooth net_bt /dev/ttyHS0
+/vendor/etc/init/hw/init.qcom.rc:132:    chmod 0660 /dev/ttyHS0
+/vendor/etc/init/hw/init.qcom.rc:136:    chmod 0660 /dev/ttyHS2
+/vendor/etc/init/hw/init.qcom.rc:137:    chown bluetooth bluetooth /dev/ttyHS2
+/system/etc/init/hw/init.rc:16:    chmod 0666 /dev/ttyHS1
+/system/etc/init/hw/init.rc:1390:service blink_cq /system/bin/blink /dev/ttyHS2 921600
+## ls -l /dev/ttyHS* /dev/ttyMSM* /dev/ttyGS*
+ls: /dev/ttyMSM*: No such file or directory
+ls: /dev/ttyGS*: No such file or directory
+crw-rw---- 1 bluetooth net_bt    u:object_r:hci_attach_dev:s0  238,   0 2026-12-10 15:13 /dev/ttyHS0
+crw-rw-rw- 1 system    system    u:object_r:device:s0          238,   1 2026-12-10 15:14 /dev/ttyHS1
+crw-rw---- 1 bluetooth bluetooth u:object_r:device:s0          238,   2 2026-12-10 15:14 /dev/ttyHS2
+## /sys/class/tty HS -> device
+ttyHS0 -> /sys/devices/platform/soc/4c90000.qcom,qup_uart
+ttyHS1 -> /sys/devices/platform/soc/4c80000.qcom,qup_uart
+ttyHS2 -> /sys/devices/platform/soc/4a80000.uart
+ttyMSM* -> 
+## open holders of ttyHS (ls -l /proc/*/fd)
+/dev/ttyHS2 pid=1291 comm=blink cmdline=/system/bin/blink /dev/ttyHS2 921600
+/dev/ttyHS1 pid=3693 comm=way.eventcenter cmdline=com.szchoiceway.eventcenter                                                                       
+/dev/ttyHS0 pid=762 comm=bluetooth@1.0-s cmdline=/vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti
+## dmesg geni serial
+[    0.000000] Kernel command line: rcupdate.rcu_expedited=1 rcu_nocbs=0-7 console=ttyMSM0,115200n8 androidboot.hardware=qcom androidboot.console=ttyMSM0 androidboot.memcg=1 lpm_levels.sleep_disabled=1 video=vfb:640x400,bpp=32,memsize=3072000 msm_rtb.filter=0x237 service_locator.enable=1 swiotlb=1 earlycon=msm_geni_serial,0x4a90000 loop.max_part=7 cgroup.memory=nokmem,nosocket buildvariant=userdebug androidboot.verifiedbootstate=orange androidboot.keymaster=1 androidboot.vbmeta.device=PARTUUID=d1ff225c-eff0-777d-5a16-5a51d06cb437 androidboot.vbmeta.avb_version=1.0 zxw.config_addr=[zxw_Config]@lt6911_hdmi_mode=0@FrameRate=60@EDPDriveStrength=4@NDebug=1@ScreenBitDepth=0@PanelType=0@TW8836_YUV_TYPE=@ScreenHeight=1080@BootAnimation=0@isLandScreen=0@ScreenFreq=0@use_tw8836=0@ScreenChip=0@BackCarType=0@CameraConfig=0@ScreenWidth=1920@TouchType=1@use_8836_cvbs=1@ScreenOrigin=0@CameraChannel=4@ zxw.config_mipi_chip=0 ro.sf.hwrotation=270 ZXWNoDebug=1 androidboot.vbmeta.device_state=unlocked androi
+[    0.637830] ==================msm_geni_serial_init zxw_no_debug : 1====================
+[    0.638144] msm_geni_serial 4c90000.qcom,qup_uart: Disable autosuspend 0
+[    0.638966] msm_geni_serial 4c90000.qcom,qup_uart: Wakeup byte 0xfd
+[    0.639210] msm_geni_serial 4c90000.qcom,qup_uart: Serial port0 added.FifoSize 64 is_console0
+[    0.641153] 4c90000.qcom,qup_uart: ttyHS0 at MMIO 0x4c90000 (irq = 72, base_baud = 0) is a MSM
+[    0.641471] msm_geni_serial 4c80000.qcom,qup_uart: Disable autosuspend 1
+[    0.641577] msm_geni_serial 4c80000.qcom,qup_uart: Wakeup byte 0xfd
+[    0.641666] msm_geni_serial 4c80000.qcom,qup_uart: Serial port1 added.FifoSize 64 is_console0
+[    0.642541] 4c80000.qcom,qup_uart: ttyHS1 at MMIO 0x4c80000 (irq = 73, base_baud = 0) is a MSM
+[    0.642772] msm_geni_serial 4a80000.uart: Disable autosuspend 1
+[    0.643453] msm_geni_serial 4a80000.uart: Wakeup byte 0xfd
+[    0.643637] msm_geni_serial 4a80000.uart: Serial port2 added.FifoSize 64 is_console0
+[    0.644608] 4a80000.uart: ttyHS2 at MMIO 0x4a80000 (irq = 74, base_baud = 0) is a MSM
+[    0.645358] msm_geni_serial_init: Driver initialized
+[   36.229711] type=1400 audit(1796947297.569:119): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   36.910317] type=1400 audit(1796947297.926:123): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   43.492322] type=1400 audit(1796947304.516:150): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   50.279996] type=1400 audit(1796947311.296:189): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   53.951999] type=1400 audit(1796947314.976:193): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   56.892091] type=1400 audit(1796947317.916:204): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   58.947939] type=1400 audit(1796947319.966:209): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   60.404237] type=1400 audit(1796947321.426:210): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   61.386014] type=1400 audit(1796947322.406:213): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   62.645483] type=1400 audit(1796947323.666:216): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   68.296626] type=1400 audit(1796947329.316:231): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   70.271801] type=1400 audit(1796947331.296:234): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   78.086470] type=1400 audit(1796947339.106:241): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   81.544041] type=1400 audit(1796947342.566:246): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+[   85.428263] type=1400 audit(1796947346.446:250): avc: denied { getattr } for comm="Thread-8" path="/dev/ttyHS1" dev="tmpfs" ino=22551 scontext=u:r:system_app:s0 tcontext=u:object_r:device:s0 tclass=chr_file permissive=1
+## can net ifaces
+bond0
+bonding_masters
+dummy0
+eth0
+imq0
+imq1
+imq10
+imq11
+imq12
+imq13
+imq14
+imq15
+imq2
+imq3
+imq4
+imq5
+imq6
+imq7
+imq8
+imq9
+ip6_vti0
+ip6tnl0
+ip_vti0
+lo
+p2p0
+r_rmnet_data0
+r_rmnet_data1
+r_rmnet_data2
+r_rmnet_data3
+r_rmnet_data4
+r_rmnet_data5
+r_rmnet_data6
+r_rmnet_data7
+r_rmnet_data8
+rmnet_data0
+rmnet_data1
+rmnet_data10
+rmnet_data2
+rmnet_data3
+rmnet_data4
+rmnet_data5
+rmnet_data6
+rmnet_data7
+rmnet_data8
+rmnet_data9
+rmnet_ipa0
+sit0
+wlan0

@@ -1,0 +1,7 @@
+# host -> adb -s 10.77.0.2:5555 shell "<cmd>"; 2026-12-11, owner: camera view open
+01_before.txt: id -u; cat /proc/uptime; date; cat /sys/camera_status/camera_status; dumpsys activity activities | grep -m2 -E "topResumedActivity|mResumedActivity"
+02_write_s.txt: cat /proc/uptime; printf s > /sys/pr2000/pr2000; echo write_rc=$?; cat /proc/uptime
+03_dmesg_full_after.txt: dmesg   (host sleep 2 s before)
+04_after.txt: cat /proc/uptime; cat /sys/camera_status/camera_status; dumpsys activity activities | grep -m2 -E "topResumedActivity|mResumedActivity"
+05/06: host awk extract of pr2000_read_btye/page markers from 03 (uptime 2305-2400 s) and from ../dump/03_dmesg_full_after.txt (2154-2160 s)
+07: host python diff of 06 vs 05 by read index

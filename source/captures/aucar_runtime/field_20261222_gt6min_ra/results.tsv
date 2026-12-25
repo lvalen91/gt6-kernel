@@ -1,0 +1,13 @@
+step	result	label	evidence
+P3	PASS. Slot _b current and successful. Slot _a not bootable (rc 70) after the 2026-12-13 test. bootctl get-active-boot-slot: "Error getting bootctrl v1.2 module."	RUNTIME	01_p3_slots.txt
+P4	PASS. recovery_b first 50499584 bytes = ae2290a2... (TWRP v4). recovery_a held a Linux 7.3.8-dirty test image (sha256 d2bff005...); full backup in source/firmware/recovery_a_pre_gt6min_20261222/recovery_a.img (sha256 equal)	RUNTIME	02_p4_recovery_hashes.txt; 04_recovery_a_pre_identity.txt
+P5	PASS. misc blocks 0 and 1: zero bytes	RUNTIME	03_p5_misc_bcb.txt
+P6	PASS. vbmeta_system_a afcf394f... -> af97610e... (= vbmeta_system_b)	RUNTIME	05_p6_precheck.txt; 06_p6_vbmeta_system_write.txt
+T0	PASS. set-active-boot-slot 0 cleared the unbootable flag; Android started on _a about 33 s after the reboot; verity enforcing; update_verifier marked slot _a successful. adbd on slot _a starts without root; adb root works	RUNTIME	07_t0_set_slot_a.txt; 08_t0_boot_slot_a.txt
+T1-T2	PASS. Image A pushed (9b9f6fab...), written to recovery_a only; read-back equal; recovery_b unchanged	RUNTIME	09_t1_push.txt; 10_t2_write_recovery_a.txt
+T3	PASS. adb reboot recovery at 05:36:49Z (slot _a active, both slots successful)	RUNTIME	11_t3_reboot_recovery.txt
+T4	PASS. 6.18 kernel text on fbcon over the splash buffer; "init is running" banner; "Restart in NNN s" countdown; restart at the end of the window	VERIFIED-USER	owner reports 2026-12-22
+T4 link	The host Ethernet link stayed up during the 6.18 run and dropped at each restart (05:40:56Z, 05:42:21Z). INFERENCE: the hub and the RTL8153 adapter kept power with no Linux GPIO action	RUNTIME + INFERENCE	12_t4_link_watch.txt
+T5	NOT RUN (no record of the pstore lines at the second start)	-	-
+T6	NOT RUN	-	-
+T7	FAILED. Each restart started recovery_a again (recovery loop), not Android _a. risks.tsv K05 was wrong	VERIFIED-USER + RUNTIME	owner report "C. Countdown reaches zero and restarts back into"; 12_t4_link_watch.txt (no ping for 360 s)

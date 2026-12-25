@@ -1,0 +1,256 @@
+ais_cap mode=RUN csi=1 vfe=0 rdi=0 nbuf=4 frames=16 out=/data/local/tmp/ais_cap.raw
+media enumeration (with GET_SUBDEV_ID)
+  entity video0 type=0x10001 dev=81:0
+  entity v4l-subdev0 type=0x10f0a dev=81:128
+  entity v4l-subdev1 type=0x10f00 dev=81:129
+  /dev/v4l-subdev1 type=0x10f00 subdev_id=0
+  entity v4l-subdev2 type=0x10f00 dev=81:130
+  /dev/v4l-subdev2 type=0x10f00 subdev_id=1
+  entity v4l-subdev3 type=0x10f00 dev=81:131
+  /dev/v4l-subdev3 type=0x10f00 subdev_id=2
+  entity v4l-subdev4 type=0x10f0d dev=81:132
+  /dev/v4l-subdev4 type=0x10f0d subdev_id=0
+  entity v4l-subdev5 type=0x10f0d dev=81:133
+  /dev/v4l-subdev5 type=0x10f0d subdev_id=1
+  entity v4l-subdev6 type=0x10f0d dev=81:134
+  /dev/v4l-subdev6 type=0x10f0d subdev_id=2
+  entity v4l-subdev7 type=0x10f0d dev=81:135
+  /dev/v4l-subdev7 type=0x10f0d subdev_id=3
+  entity v4l-subdev8 type=0x10f10 dev=81:136
+  entity v4l-subdev9 type=0x10f10 dev=81:137
+  entity v4l-subdev10 type=0x10f0e dev=81:138
+  entity v4l-subdev11 type=0x10f06 dev=81:139
+  /dev/v4l-subdev11 type=0x10f06 subdev_id=1
+  entity v4l-subdev12 type=0x10f06 dev=81:140
+  /dev/v4l-subdev12 type=0x10f06 subdev_id=2
+  entity v4l-subdev13 type=0x10f09 dev=81:141
+  entity v4l-subdev14 type=0x10f03 dev=81:142
+  entity v4l-subdev15 type=0x10f03 dev=81:143
+  entity v4l-subdev16 type=0x10f02 dev=81:144
+  entity v4l-subdev17 type=0x10f01 dev=81:145
+
+[1] /dev/v4l-subdev14 :: open VFE subdev (kernel msm_isp_open_node powers the VFE)
+    open /dev/v4l-subdev14 flags=0x802 fd=3
+
+[2] /dev/v4l-subdev14 :: REQUEST_BUF_VER2 bufq (session=i|vfe<<4, stream=session|0x10000 native, 4 bufs)
+    ioctl VIDIOC_MSM_ISP_REQUEST_BUF_VER2 req=0xc02856dd arg[40]=00000000 00000100 04000000 00000000 00000000 01(+19 zero bytes)
+    rc=0
+    handle=0x1000000
+
+[3] /dev/v4l-subdev14 :: REQUEST_BUF_VER2 bufq (session=i|vfe<<4, stream=session|0x10000 native, 4 bufs)
+    ioctl VIDIOC_MSM_ISP_REQUEST_BUF_VER2 req=0xc02856dd arg[40]=01000000 01000100 04000000 00000000 00000000 01(+19 zero bytes)
+    rc=0
+    handle=0x1000101
+
+[4] /dev/v4l-subdev14 :: REQUEST_BUF_VER2 bufq (session=i|vfe<<4, stream=session|0x10000 native, 4 bufs)
+    ioctl VIDIOC_MSM_ISP_REQUEST_BUF_VER2 req=0xc02856dd arg[40]=02000000 02000100 04000000 00000000 00000000 01(+19 zero bytes)
+    rc=0
+    handle=0x1000202
+
+[5] /dev/v4l-subdev14 :: REQUEST_BUF_VER2 bufq (session=i|vfe<<4, stream=session|0x10000 native, 4 bufs)
+    ioctl VIDIOC_MSM_ISP_REQUEST_BUF_VER2 req=0xc02856dd arg[40]=03000000 03000100 04000000 00000000 00000000 01(+19 zero bytes)
+    rc=0
+    handle=0x1000303
+
+[6] /dev/v4l-subdev14 :: SUBSCRIBE_EVENT mask 0x1dff (bit6 = BUF_DIVERT 0x8000100, bit5 = SOF 0x8000300)
+    ioctl VIDIOC_SUBSCRIBE_EVENT req=0x4020565a arg[32]=ff1d(+30 zero bytes)
+    rc=0
+
+[7] /dev/v4l-subdev14 :: SMMU_ATTACH {NON_SECURE_MODE=1, IOMMU_ATTACH=0}
+    ioctl VIDIOC_MSM_ISP_SMMU_ATTACH req=0xc00856cf arg[8]=01(+7 zero bytes)
+    rc=0
+
+[8] /dev/v4l-subdev16 :: open + ISPIF_SET_VFE_INFO{num_vfe=2} + ISPIF_INIT{csid_version}
+    open /dev/v4l-subdev16 flags=0x802 fd=4
+    ioctl VIDIOC_MSM_ISPIF_CFG req=0xc17056c0 arg[368]=0a000000 02(+363 zero bytes)
+    rc=0
+    ioctl VIDIOC_MSM_ISPIF_CFG req=0xc17056c0 arg[368]=02000000 04000150 (+360 zero bytes)
+    rc=0
+
+[9] /dev/v4l-subdev11 :: open sensor subdev (id = csid core of PR2000 = csiId)
+    open /dev/v4l-subdev11 flags=0x802 fd=5
+
+[10] /dev/v4l-subdev11 :: CFG_POWER_UP (failure tolerated: sensor may already be powered; chip-id read decides)
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=05(+183 zero bytes)
+    rc=-14
+    POWER_UP failed; continuing without POWER_DOWN at teardown
+
+[11] /dev/v4l-subdev11 :: CFG_SLAVE_READ_I2C chip id reg 0xfc (expect 0x2000)
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=01000000 00000000 40d88df6 7f(+171 zero bytes)
+    rc=0
+    id=0x2000
+
+[12] /dev/v4l-subdev11 :: libais_pr2000 init_setting: 0xff=0x00 (x2)
+    regs: 0xff=0x0
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=03000000 00000000 b0d48df6 7f(+171 zero bytes)
+    rc=0
+    regs: 0xff=0x0
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=03000000 00000000 b0d48df6 7f(+171 zero bytes)
+    rc=0
+
+[13] /sys/pr2000/pr2000 :: read x N: kernel pr2000_show -> check_pr2000_signal (REG_INIT_ARRAY + per-standard table via CCI)
+    pr2000=2
+    pr2000=2
+    pr2000=2
+    pr2000=2
+    pr2000=2
+    pr2000=2
+
+[14] /sys/camera_status/camera_status :: read signal id (libais_pr2000 read_setting 0x1d98)
+    camera_status=2
+signal=2 w=720 h=576 lanes=2 lane_mask=0x7 settle=0x14 dt=0x1e bufsz=831488
+
+[15] /dev/v4l-subdev5 :: open + CSID_INIT (cfgtype 0)
+    open /dev/v4l-subdev5 flags=0x802 fd=6
+    ioctl VIDIOC_MSM_CSID_IO_CFG req=0xc01056c5 arg[16]=(+16 zero bytes)
+    rc=50
+
+[16] /dev/v4l-subdev2 :: open + CSIPHY_INIT (cfgtype 0)
+    open /dev/v4l-subdev2 flags=0x802 fd=7
+    ioctl VIDIOC_MSM_CSIPHY_IO_CFG req=0xc01056c4 arg[16]=(+16 zero bytes)
+    rc=0
+
+[17] /dev/ion :: ION_IOC_ALLOC x nbuf (system heap id 25), mmap PROT_READ
+    open /dev/ion flags=0x0 fd=8
+    ioctl ION_IOC_ALLOC req=0xc0184900 arg[24]=00b00c00 00000000 00000002 (+12 zero bytes)
+    rc=0
+    fd=9 map=0x7ccf394000
+    ioctl ION_IOC_ALLOC req=0xc0184900 arg[24]=00b00c00 00000000 00000002 (+12 zero bytes)
+    rc=0
+    fd=10 map=0x7ccf2c9000
+    ioctl ION_IOC_ALLOC req=0xc0184900 arg[24]=00b00c00 00000000 00000002 (+12 zero bytes)
+    rc=0
+    fd=11 map=0x7ccf1fe000
+    ioctl ION_IOC_ALLOC req=0xc0184900 arg[24]=00b00c00 00000000 00000002 (+12 zero bytes)
+    rc=0
+    fd=12 map=0x7ccf133000
+
+[18] /dev/v4l-subdev2 :: CSIPHY_CFG {lane_cnt,settle_cnt,lane_mask,combo 0,csid_core,clk 0,3phase 0,data_rate 0}
+    csiphy_params=02140700 0001(+18 zero bytes)
+    ioctl VIDIOC_MSM_CSIPHY_IO_CFG req=0xc01056c4 arg[16]=01000000 00000000 40d78df6 7f(+3 zero bytes)
+    rc=0
+
+[19] /dev/v4l-subdev5 :: CSID_CFG {lane_cnt,lane_assign 0x4320,phy_sel,lut: cid0 dt 0x1e decode 8bit}
+    csid_params=02002043 01000000 00000000 00000000 01(+15 zero bytes) vc_cfg0={cid 0,dt 0x1e,df 1}
+    ioctl VIDIOC_MSM_CSID_IO_CFG req=0xc01056c5 arg[16]=01000000 00000000 40d88df6 7f(+3 zero bytes)
+    rc=0
+
+[20] /dev/v4l-subdev16 :: ISPIF_CFG entry{vfe,intftype RDIn,num_cids 1,cid 0,csid}
+    ioctl VIDIOC_MSM_ISPIF_CFG req=0xc17056c0 arg[368]=03000000 01000000 00000000 01000000 01000000 00000000 00000000 00000000 01(+335 zero bytes)
+    rc=0
+
+[21] /dev/v4l-subdev16 :: ISPIF_CFG2 (CFG_EXT, same entry, pack_cfg zero)
+    param_data_ext head=01000000 00000000 01000000 01000000 00000000 00000000 00000000 01(+11 zero bytes)
+    ioctl VIDIOC_MSM_ISPIF_CFG_EXT req=0xc01856c1 arg[24]=0b000000 00000000 980b4200 00000000 d402(+6 zero bytes)
+    rc=0
+
+[22] /dev/v4l-subdev14 :: INPUT_CFG {rdi_cfg.cid 0, frame_based 1, input_src VFE_RAW_n, input_pix_clk}
+    ioctl VIDIOC_MSM_ISP_INPUT_CFG req=0xc0ac56c7 arg[172]=00010000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 01000000 10f76c04 
+    rc=0
+
+[23] /dev/v4l-subdev14 :: REQUEST_STREAM {session,stream,UYVY,RDI_INTF_n,plane0 w/h/stride/scanlines,frame_base 1,init_frame_drop 3,buf_divert 1}
+    ioctl VIDIOC_MSM_ISP_REQUEST_STREAM req=0xc09056c4 arg[144]=01000000 01000100 00000000 55595659 05000000 d0020000 40020000 d0020000 40020000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 01000000 03000000 00000000 01(+19 zero bytes)
+    rc=0
+    axi_stream_handle=0x205
+
+[24] /dev/v4l-subdev14 :: UPDATE_STREAM {num 1, UPDATE_STREAM_ADD_BUFQ(6), stream_handle, user_stream_id}
+    head=01000000 06000000 05020000 00000000 010001(+13 zero bytes)
+    ioctl VIDIOC_MSM_ISP_UPDATE_STREAM req=0xc74c56cd arg[1868]=01000000 06000000 05020000 00000000 010001(+1849 zero bytes)
+    rc=0
+
+[25] /dev/v4l-subdev14 :: ENQUEUE_BUF {bufq handle, idx, plane0.addr = dma-buf fd, length, num_planes 1, dirty_buf 1}
+    ioctl VIDIOC_MSM_ISP_ENQUEUE_BUF req=0xc03456c2 arg[52]=01010001 00000000 09000000 00000000 00b00c00 00000000 00000000 00000000 00000000 00000000 00000000 01000000 01(+3 zero bytes)
+    rc=0
+
+[26] /dev/v4l-subdev14 :: ENQUEUE_BUF {bufq handle, idx, plane0.addr = dma-buf fd, length, num_planes 1, dirty_buf 1}
+    ioctl VIDIOC_MSM_ISP_ENQUEUE_BUF req=0xc03456c2 arg[52]=01010001 01000000 0a000000 00000000 00b00c00 00000000 00000000 00000000 00000000 00000000 00000000 01000000 01(+3 zero bytes)
+    rc=0
+
+[27] /dev/v4l-subdev14 :: ENQUEUE_BUF {bufq handle, idx, plane0.addr = dma-buf fd, length, num_planes 1, dirty_buf 1}
+    ioctl VIDIOC_MSM_ISP_ENQUEUE_BUF req=0xc03456c2 arg[52]=01010001 02000000 0b000000 00000000 00b00c00 00000000 00000000 00000000 00000000 00000000 00000000 01000000 01(+3 zero bytes)
+    rc=0
+
+[28] /dev/v4l-subdev14 :: ENQUEUE_BUF {bufq handle, idx, plane0.addr = dma-buf fd, length, num_planes 1, dirty_buf 1}
+    ioctl VIDIOC_MSM_ISP_ENQUEUE_BUF req=0xc03456c2 arg[52]=01010001 03000000 0c000000 00000000 00b00c00 00000000 00000000 00000000 00000000 00000000 00000000 01000000 01(+3 zero bytes)
+    rc=0
+
+[29] /dev/v4l-subdev14 :: CFG_STREAM START {num 1, handle, cmd 1}
+    ioctl VIDIOC_MSM_ISP_CFG_STREAM req=0xc02c56c5 arg[44]=01000000 05020000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 01(+7 zero bytes)
+    rc=0
+
+[30] /dev/v4l-subdev16 :: ISPIF_START_FRAME_BOUNDARY entry{vfe,intftype,num_cids 1,cid 0}
+    ioctl VIDIOC_MSM_ISPIF_CFG req=0xc17056c0 arg[368]=04000000 01000000 00000000 01000000 01(+351 zero bytes)
+    rc=0
+
+[31] /dev/v4l-subdev11 :: libais_pr2000 start_stream: 9 regs (CFG_SLAVE_WRITE_I2C_ARRAY, slave 0xb8, 8-bit addr/data)
+    regs: 0xff=0x0 0x40=0x0 0x4e=0x4c 0x40=0x0 0x4e=0x6c 0x40=0x40 0x4e=0x4c 0x47=0x1a 0x47=0x96
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=03000000 00000000 b0d48df6 7f(+171 zero bytes)
+    rc=0
+
+[32] /dev/v4l-subdev14 :: loop: ppoll(POLLPRI) + VIDIOC_DQEVENT; on 0x8000100 write buffer, re-ENQUEUE_BUF
+    frame 0 evt=0x8000100 frame_id=4 buf_idx=0 stream=0x10001 mono=0.0
+    frame 1 evt=0x8000100 frame_id=5 buf_idx=1 stream=0x10001 mono=0.0
+    frame 2 evt=0x8000100 frame_id=6 buf_idx=2 stream=0x10001 mono=0.0
+    frame 3 evt=0x8000100 frame_id=7 buf_idx=3 stream=0x10001 mono=0.0
+    frame 4 evt=0x8000100 frame_id=8 buf_idx=0 stream=0x10001 mono=0.0
+    frame 5 evt=0x8000100 frame_id=9 buf_idx=1 stream=0x10001 mono=0.0
+    frame 6 evt=0x8000100 frame_id=10 buf_idx=2 stream=0x10001 mono=0.0
+    frame 7 evt=0x8000100 frame_id=11 buf_idx=3 stream=0x10001 mono=0.0
+    frame 8 evt=0x8000100 frame_id=12 buf_idx=0 stream=0x10001 mono=0.0
+    frame 9 evt=0x8000100 frame_id=13 buf_idx=1 stream=0x10001 mono=0.0
+    frame 10 evt=0x8000100 frame_id=14 buf_idx=2 stream=0x10001 mono=0.0
+    frame 11 evt=0x8000100 frame_id=15 buf_idx=3 stream=0x10001 mono=0.0
+    frame 12 evt=0x8000100 frame_id=16 buf_idx=0 stream=0x10001 mono=0.0
+    frame 13 evt=0x8000100 frame_id=17 buf_idx=1 stream=0x10001 mono=0.0
+    frame 14 evt=0x8000100 frame_id=18 buf_idx=2 stream=0x10001 mono=0.0
+    frame 15 evt=0x8000100 frame_id=19 buf_idx=3 stream=0x10001 mono=0.0
+    captured=16 bytes_per_frame=829440
+
+-- teardown --
+
+[33] /dev/v4l-subdev16 :: ISPIF_STOP_FRAME_BOUNDARY (on failure ais repeats with ISPIF_STOP_IMMEDIATELY)
+    ioctl VIDIOC_MSM_ISPIF_CFG req=0xc17056c0 arg[368]=06000000 01000000 00000000 01000000 01000000 00000000 00000000 00000000 01(+335 zero bytes)
+    rc=0
+
+[34] /dev/v4l-subdev14 :: CFG_STREAM STOP {cmd 0}
+    ioctl VIDIOC_MSM_ISP_CFG_STREAM req=0xc02c56c5 arg[44]=01000000 0502(+38 zero bytes)
+    rc=0
+
+[35] /dev/v4l-subdev14 :: FLUSH_BUFQ (0xc00456e0) + RELEASE_STREAM
+    ioctl VIDIOC_MSM_ISP_FLUSH_BUFQ req=0xc00456e0 arg[4]=01010001 
+    rc=0
+    ioctl VIDIOC_MSM_ISP_RELEASE_STREAM req=0xc00456c6 arg[4]=0502(+2 zero bytes)
+    rc=0
+
+[36] /dev/v4l-subdev11 :: libais_pr2000 stop_stream: 4 regs
+    regs: 0xff=0x0 0x47=0x1a 0x40=0x0 0x4e=0x7f
+    ioctl VIDIOC_MSM_SENSOR_CFG req=0xc0b856c1 arg[184]=03000000 00000000 b0d48df6 7f(+171 zero bytes)
+    rc=0
+
+[37] /dev/v4l-subdev5 :: CSID_RELEASE (cfgtype 3)
+    ioctl VIDIOC_MSM_CSID_IO_CFG req=0xc01056c5 arg[16]=03(+15 zero bytes)
+    rc=0
+
+[38] /dev/v4l-subdev2 :: CSIPHY_RELEASE (cfgtype 2, lane params {0x4320, lane_mask})
+    ioctl VIDIOC_MSM_CSIPHY_IO_CFG req=0xc01056c4 arg[16]=02000000 00000000 40d78df6 7f(+3 zero bytes)
+    rc=0
+
+[39] /dev/v4l-subdev14 :: UNSUBSCRIBE_EVENT + RELEASE_BUF x4 + SMMU detach
+    ioctl VIDIOC_UNSUBSCRIBE_EVENT req=0x4020565b arg[32]=ff1d(+30 zero bytes)
+    rc=0
+    ioctl VIDIOC_MSM_ISP_RELEASE_BUF req=0xc01456c3 arg[20]=00000000 00000000 00000000 00000001 (+4 zero bytes)
+    rc=0
+    ioctl VIDIOC_MSM_ISP_RELEASE_BUF req=0xc01456c3 arg[20]=00000000 00000000 00000000 01010001 (+4 zero bytes)
+    rc=0
+    ioctl VIDIOC_MSM_ISP_RELEASE_BUF req=0xc01456c3 arg[20]=00000000 00000000 00000000 02020001 (+4 zero bytes)
+    rc=0
+    ioctl VIDIOC_MSM_ISP_RELEASE_BUF req=0xc01456c3 arg[20]=00000000 00000000 00000000 03030001 (+4 zero bytes)
+    rc=0
+    ioctl VIDIOC_MSM_ISP_SMMU_ATTACH(detach) req=0xc00856cf arg[8]=00000000 01(+3 zero bytes)
+    rc=0
+
+[40] /dev/v4l-subdev16 :: ISPIF_RELEASE (cfg_type 8)
+    ioctl VIDIOC_MSM_ISPIF_CFG req=0xc17056c0 arg[368]=08(+367 zero bytes)
+    rc=0
+
+result rc=0 failed_calls=0 mode=RUN

@@ -1,0 +1,66 @@
+# cmd (host): avbtool info_image --image /Volumes/stuff/projects/GT6_capture_20261209/re_hw_support/extracted/img/system_a.img
+Footer version:           1.0
+Image size:               1144471552 bytes
+Original image size:      1126326272 bytes
+VBMeta offset:            1144180736
+VBMeta size:              512 bytes
+--
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     0 bytes
+Auxiliary Block:          256 bytes
+Algorithm:                NONE
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.4.0'
+Descriptors:
+    Hashtree descriptor:
+      Version of dm-verity:  1
+      Image Size:            1126326272 bytes
+      Tree Offset:           1126326272
+      Tree Size:             8876032 bytes
+      Data Block Size:       4096 bytes
+      Hash Block Size:       4096 bytes
+      FEC num roots:         2
+      FEC offset:            1135202304
+      FEC size:              8978432 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        system
+      Salt:                  d7d6d04156de11a62608c66502fd3b8c035e61b87e6b118071b224373ae3c75d
+      Root Digest:           3c26221a3954046a8cacaf25ad3a91de5a0e09989214d9231016aca9048ce5da
+      Flags:                 0
+# cmd (host): avbtool verify_image --image /Volumes/stuff/projects/GT6_capture_20261209/re_hw_support/extracted/img/system_a.img
+Verifying image /Volumes/stuff/projects/GT6_capture_20261209/re_hw_support/extracted/img/system_a.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /Volumes/stuff/projects/GT6_capture_20261209/re_hw_support/extracted/img/system_a.img
+Traceback (most recent call last):
+  File "/Users/<USER>/.local/android-boot-tools/avbtool.py", line 5052, in <module>
+    tool.run(sys.argv)
+    ~~~~~~~~^^^^^^^^^^
+  File "/Users/<USER>/.local/android-boot-tools/avbtool.py", line 4834, in run
+    args.func(args)
+    ~~~~~~~~~^^^^^^
+  File "/Users/<USER>/.local/android-boot-tools/avbtool.py", line 4988, in verify_image
+    self.avb.verify_image(args.image.name, args.key,
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          args.expected_chain_partition,
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          args.follow_chain_partitions,
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          args.accept_zeroed_hashtree)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<USER>/.local/android-boot-tools/avbtool.py", line 2603, in verify_image
+    elif not desc.verify(image_dir, image_ext, expected_chain_partitions_map,
+             ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         image, accept_zeroed_hashtree):
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<USER>/.local/android-boot-tools/avbtool.py", line 1531, in verify
+    image = ImageHandler(image_filename, read_only=True)
+  File "/Users/<USER>/.local/android-boot-tools/avbtool.py", line 772, in __init__
+    self._read_header()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/Users/<USER>/.local/android-boot-tools/avbtool.py", line 787, in _read_header
+    self._image = open(self.filename, 'rb')
+                  ~~~~^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/stuff/projects/GT6_capture_20261209/re_hw_support/extracted/img/system.img'
+# exit: 1

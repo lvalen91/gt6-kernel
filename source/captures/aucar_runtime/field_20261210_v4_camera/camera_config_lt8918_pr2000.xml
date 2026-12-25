@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  Copyright (c) 2020 Qualcomm Technologies, Inc.
+  All Rights Reserved.
+  Confidential and Proprietary - Qualcomm Technologies, Inc.
+ -->
+
+<!-- THIS IS A SAMPLE CAMERA CONFIG XML TO ILLUSTRATE HOW IT CAN BE USED -->
+
+<!--
+                             SA6155 SAMPLE
+=========================================================================== */
+/*              CSI     lanes    I2C Port    Sensors
+ * max9288_0     0        4     /dev/cci0    1
+*/
+-->
+
+<CameraConfig version="0x301">
+    <board name="QCM6125" boardType="CAMERA_HW_BOARD_QCM6125" dump= "1">
+        <i2cDevs>
+            <i2cDev name="cci0">
+                <properties i2ctype = "CAMERA_I2C_TYPE_CCI" device_id = "0" port_id = "0"/>
+                <sda_pin gpio = "37" function = "1"/>
+                <scl_pin gpio = "38" function = "1"/>
+            </i2cDev>
+            <i2cDev name="cci1">
+                <properties i2ctype = "CAMERA_I2C_TYPE_CCI" device_id = "0" port_id = "1"/>
+                <sda_pin gpio = "39" function = "1"/>
+                <scl_pin gpio = "40" function = "1"/>
+            </i2cDev>
+        </i2cDevs>
+
+        <inputDevs>
+            <inputDev devId = "0">
+                <properties>
+                    <config subdevId = "1"  type="0" numSensors="1"/>
+                    <sensor link="0" type="1" width="800" height="480" />
+                </properties>
+                <driverInfo devCategory = "CAMERA_DEVICE_CATEGORY_SENSOR" libName="ais_lt8918" openFcn="CameraSensorDevice_Open_lt8918"/>
+                <i2cPort i2ctype = "CAMERA_I2C_TYPE_CCI" device_id = "0" port_id = "0" />
+                <csiInfo csiId = "2" numLanes = "2" laneAssign = "0x20" />
+            </inputDev>
+			
+            <inputDev devId = "1">
+                <properties>
+                    <config subdevId = "0"  type="0" numSensors="1"/>
+                    <sensor link="0" type="1" width="1280" height="720" />
+                </properties>
+                <driverInfo devCategory = "CAMERA_DEVICE_CATEGORY_SENSOR" libName="ais_pr2000" openFcn="CameraSensorDevice_Open_pr2000"/>
+                <i2cPort i2ctype = "CAMERA_I2C_TYPE_CCI" device_id = "0" port_id = "1" />
+                <csiInfo csiId = "1" numLanes = "4" laneAssign = "0x4320" />
+            </inputDev>
+        </inputDevs>
+    </board>
+
+    <inputMapping>
+        <inputMap qcarcamId = "0">
+            <inputSrc devId = "0" srcId = "0"/>
+        </inputMap>
+		
+        <inputMap qcarcamId = "1">
+            <inputSrc devId = "1" srcId = "0"/>
+        </inputMap>
+    </inputMapping>
+</CameraConfig>

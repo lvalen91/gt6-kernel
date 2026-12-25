@@ -1,0 +1,25 @@
+$ adb -s 10.77.0.2:5555 shell 'which i2cget i2cdetect i2cdump i2ctransfer; ls -l /dev/i2c-*; ls -lZ /system/bin/find_mfi /system/bin/find_mfi.sh; cat /system/bin/find_mfi.sh; sha256sum /system/bin/find_mfi /system/bin/find_mfi.sh'
+/system/bin/i2cget
+/system/bin/i2cdetect
+/system/bin/i2cdump
+crw------- 1 root root 89,   0 1969-12-31 14:18 /dev/i2c-0
+crw------- 1 root root 89,   1 1969-12-31 14:18 /dev/i2c-1
+crw------- 1 root root 89,   2 1969-12-31 14:18 /dev/i2c-2
+-rwxr-xr-x 1 root shell u:object_r:system_file:s0  11600 2008-12-31 15:00 /system/bin/find_mfi
+-rwxr-xr-x 1 root shell u:object_r:system_file:s0    249 2008-12-31 15:00 /system/bin/find_mfi.sh
+#!/system/bin/sh
+/system/bin/find_mfi
+ret=$?
+echo $ret
+if [ $ret -eq 0 ];then
+        /system/bin/setprop sys.find_mfi true
+        echo "find i2c sucesss!"
+else
+        /system/bin/setprop sys.find_mfi false
+        echo "find i2c failed!!!!"
+fi
+
+
+6ac7f8d55444000bf7aac8ed643fb1b5edad70d383626e5298aafad1507cabe9  /system/bin/find_mfi
+3bb76f2cf3091d8b96ec42c25599bd9340b5db929cb41e102b4dafd4999b0a76  /system/bin/find_mfi.sh
+[exit=0]
