@@ -1,0 +1,15 @@
+# V14 verification commands. Firmware/installer/datasheet unchanged (read-only). No decryption, no key recovery, no device action.
+cmd_id	purpose	command	output
+V1	disassemble the three init writer functions (loop bounds, device byte, table pointer)	r2 -q -a arm -b 16 -m 0x08001000 -c "s 0x08003898;af;pdf; s 0x080039c4;af;pdf; s 0x08003974;af;pdf" dec.bin	V14_logs/v14_writers_init_disasm.txt
+V2	disassemble the two periodic functions (FUN_080034a8 BC, FUN_08003584 refresh)	r2 -q -a arm -b 16 -m 0x08001000 -c "pd 60 @ 0x080034a8; pd 20 @ 0x08003584" dec.bin	V14_logs/v14_periodic_disasm.txt
+V3	independent re-derivation: own unicorn scatter-load, direct table decode and periodic-function capture	venv/bin/python -I v14_emu.py	V14_logs/v14_emu_derive.txt (EA 760, DE 18, BA 12; refresh 59/4 pages; BC modes 0-6)
+V4	count E1_pairs.tsv page distribution per 0xF0 page and the 0xF0 page-select rows	awk -F'\t' per-page on E1_pairs.tsv (incl and excl reg==0xF0)	V14_verify.tsv V2 cell
+V5	(covered by V3) periodic BC and refresh capture by own emulation	venv/bin/python -I v14_emu.py	V14_logs/v14_emu_derive.txt
+V6	full pair compare of own decode vs E1_pairs.tsv (EA/DE/BA)	venv/bin/python -I v14_cmp.py	V14_logs/v14_pair_compare.txt (0 mismatches; 30 sampled EA idx OK)
+V7	datasheet register map and IDx address table check	pdftotext -layout ds90ub914a-q1.pdf ; grep SER ID/SER Alias/Slave ID[0]/Slave Alias[0]/0x6F/0xDE	V14_logs/v14_ds914_regmap.txt
+V8	disassemble the VP4R installer decryptor, AES setup, field reader; read strings and crypto PLT imports	r2 -q -e bin.cache=true -e anal.arch=arm -c "pd @ 0x0807729a; pd @ 0x08072a60; pd @ 0x080684b4; ps @ strings; ii~crypto" ss_usb_installer	V14_logs/v14_vp4r_disasm.txt
+V9	read hw_spec rows 73,78,82,86,113,126,127	sed -n of re/hardware_spec/hw_spec.tsv	report
+V10	read FACTS F029,F070,F240-F244 and DECISIONS D55 basis update	grep / sed -n of FACTS.tsv, DECISIONS.md	report
+V11	read X_conflicts C01,C10,C11,C14	grep of work/facts_build_20261224/X_conflicts.tsv	report
+V12	PII scan: IMEI keyword, 15-digit tokens, S/N presence	grep -niE imei ; grep -oE "[0-9]{15,}" ; grep -l SJYJQ00QU	report (no IMEI; S/N present, permitted)
+V13	confirm sha256 of the firmware, the installer and the datasheet	shasum -a 256 <three files>	V14_logs/v14_sha256.txt

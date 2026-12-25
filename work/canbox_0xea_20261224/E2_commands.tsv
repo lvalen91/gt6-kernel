@@ -1,0 +1,8 @@
+cmd_id	purpose	command	output
+E1	emulate scatter-load and the write tasks; capture live I2C transactions	venv/bin/python -I scripts/emu_tables.py	E_logs/emu_transactions.txt
+E2	generate the pair table from the captured transactions	venv/bin/python -I scripts/gen_e1.py	E1_pairs.tsv
+E3	disassemble the writer functions FUN_08003898, FUN_080039c4, FUN_08003974, FUN_080034a8, FUN_08003584	r2 -q -a arm -b 16 -m 0x08001000 -c "e scr.color=0; s <fn>; af; pdf" dec.bin	E_logs/writers_disasm.txt
+E4	find callers of the I2C write helper 0x08004478	r2 -q -a arm -b 16 -m 0x08001000 -c "aae; axt @ 0x08004478" dec.bin	report
+E5	locate the static table LMAs in the flash image and measure the verbatim match extent	venv/bin/python -I (IMG.find of RAM table bytes)	E_logs/table_lma.txt
+E6	confirm the sha256 of the decoded firmware	shasum -a 256 source/firmware/canbox_20261223/simplecanupdate_decoded_0x08001000.bin	1f7b8570994d57569e5dd496578a9c1e04c9006ad10b080620aebb1205f8fa2e
+E7	read the DS90UB914A-Q1 register map (SER ID 0x06, SER Alias 0x07, Slave ID[0] 0x08, Slave Alias[0] 0x10; IDx I2C address range 0x60-0x6F)	pdftotext -layout source/hardware/datasheets/DS90UB914A-Q1/ds90ub914a-q1.pdf	report

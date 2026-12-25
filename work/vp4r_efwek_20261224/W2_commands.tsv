@@ -1,0 +1,5 @@
+cmd_id	purpose	command	output
+W1	list crypto imports, the binary type and the EFWEK strings	r2 -q -c "ii~RSA_,PEM_,EVP_,BIO_" ss_usb_installer ; file ss_usb_installer ; shasum -a 256 ss_usb_installer	W_logs/crypto_imports.txt, W_logs/binary_identity.txt, W_logs/efwek_strings.txt
+W2	find the load base and verify the string vaddr mapping (paddr + 0x08048000)	r2 -q -c "iSS; ps @ 0x0809f65c" ss_usb_installer	report (LOAD0 paddr 0 -> vaddr 0x08048000)
+W3	analyze and disassemble the decryptor and the manifest field readers; list xrefs to the crypto imports	r2 -q -i W_logs/r2_vp4r.cmds ss_usb_installer	W_logs/r2_decrypt_and_readers.txt
+W4	analyze and disassemble the AES-256-CTR setup function and search for the decryptor caller	r2 -q -i W_logs/r2_aes.cmds ss_usb_installer	W_logs/r2_aes_ctr.txt

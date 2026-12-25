@@ -1,0 +1,86 @@
+=== decryptor 0x0807729a ===
+            0x0807729a      7944           add r1, pc
+            0x0807729c      3368           ldr r3, [r6]
+            0x0807729e      4593           str r3, [sp, 0x114]
+            0x080772a0      fff7eafe       bl 0x8077078
+            0x080772a4      0798           ldr r0, [sp, 0x1c]
+            0x080772a6      4ff0ff31       mov.w r1, -1
+            0x080772aa      def728ea       blx sym.imp.BIO_new_mem_buf
+            0x080772ae      0028           cmp r0, 0
+        ┌─< 0x080772b0      28d0           beq 0x8077304
+        │   0x080772b2      0021           movs r1, 0
+        │   0x080772b4      0290           str r0, [sp, 8]
+        │   0x080772b6      0a46           mov r2, r1
+        │   0x080772b8      0b46           mov r3, r1
+        │   0x080772ba      def7fceb       blx sym.imp.PEM_read_bio_RSAPrivateKey
+        │   0x080772be      0446           mov r4, r0
+        │   0x080772c0      0028           cmp r0, 0
+       ┌──< 0x080772c2      00f08d80       beq.w 0x80773e0
+       ││   0x080772c6      0123           movs r3, 1
+       ││   0x080772c8      4ff48070       mov.w r0, 0x100
+       ││   0x080772cc      0093           str r3, [sp]
+       ││   0x080772ce      4146           mov r1, r8
+       ││   0x080772d0      3a46           mov r2, r7
+       ││   0x080772d2      2346           mov r3, r4
+       ││   0x080772d4      def74ceb       blx sym.imp.RSA_private_decrypt
+       ││   0x080772d8      071e           subs r7, r0, 0
+      ┌───< 0x080772da      5bdb           blt 0x8077394
+      │││   0x080772dc      202f           cmp r7, 0x20
+     ┌────< 0x080772de      2ed1           bne 0x807733e
+     ││││   0x080772e0      2046           mov r0, r4
+     ││││   0x080772e2      def7fcec       blx sym.imp.RSA_free
+     ││││   0x080772e6      0298           ldr r0, [sp, 8]
+    ┌─────< 0x080772e8      08b1           cbz r0, 0x80772ee
+    │││││   0x080772ea      def72cea       blx sym.imp.BIO_free
+    └─────> 0x080772ee      0898           ldr r0, [sp, 0x20]
+    ┌─────< 0x080772f0      08b1           cbz r0, 0x80772f6
+    │││││   0x080772f2      faf781fe       bl 0x8071ff8
+    └─────> 0x080772f6      459a           ldr r2, [sp, 0x114]
+     ││││   0x080772f8      3368           ldr r3, [r6]
+     ││││   0x080772fa      9a42           cmp r2, r3
+    ┌─────< 0x080772fc      1dd1           bne 0x807733a
+=== aes setup 0x08072a60 ===
+            0x08072a60      9046           mov r8, r2
+            0x08072a62      2658           ldr r6, [r4, r0]
+            0x08072a64      3068           ldr r0, [r6]
+            0x08072a66      1190           str r0, [sp, 0x44]
+            0x08072a68      e2f706ef       blx sym.imp.EVP_CIPHER_CTX_new
+            0x08072a6c      0446           mov r4, r0
+        ┌─< 0x08072a6e      d8b1           cbz r0, 0x8072aa8
+        │   0x08072a70      2860           str r0, [r5]
+        │   0x08072a72      e3f7eae9       blx sym.imp.EVP_aes_256_ctr
+        │   0x08072a76      0146           mov r1, r0
+        │   0x08072a78      cdf80080       str.w r8, [sp]
+        │   0x08072a7c      2046           mov r0, r4
+        │   0x08072a7e      0022           movs r2, 0
+        │   0x08072a80      3b46           mov r3, r7
+        │   0x08072a82      e3f758e9       blx sym.imp.EVP_DecryptInit_ex
+        │   0x08072a86      431e           subs r3, r0, 1
+        │   0x08072a88      1749           ldr r1, [0x08072ae8]        ; [0x8072ae8:4]=0x2bfa2
+        │   0x08072a8a      5842           rsbs r0, r3, 0
+=== field reader 0x080684b4 ===
+            0x080684b4      2de9f041       push.w {r4, r5, r6, r7, r8, lr}
+            0x080684b8      8046           mov r8, r0
+            0x080684ba      174e           ldr r6, [0x08068518]        ; [0x8068518:4]=0x115266
+            0x080684bc      88b0           sub sp, 0x20
+            0x080684be      1748           ldr r0, [0x0806851c]        ; [0x806851c:4]=0x3f0
+            0x080684c0      08ac           add r4, sp, 0x20
+            0x080684c2      7e44           add r6, pc
+            0x080684c4      0023           movs r3, 0
+            0x080684c6      0f46           mov r7, r1
+            0x080684c8      1549           ldr r1, [0x08068520]        ; [0x8068520:4]=0x35162
+            0x080684ca      3558           ldr r5, [r6, r0]
+            0x080684cc      0d22           movs r2, 0xd
+            0x080684ce      04f81c3d       strb r3, [r4, -0x1c]!
+            0x080684d2      7944           add r1, pc
+=== strings ===
+/etc/certs/EncryptedPrivateKey01.bin
+void pas::sy::decryptEFWEK_HiddenPair(const uint8_t (&)[256], std::uint8_t (&)[32])
+could not decrypt efwek
+EXTENDEDEFWEK
+=== crypto PLT imports ===
+140 0x08055e48 GLOBAL FUNC       EVP_aes_256_ctr
+142 0x08055d34 GLOBAL FUNC       EVP_DecryptInit_ex
+257 0x08055970 GLOBAL FUNC       RSA_private_decrypt
+291 0x08055ab4 GLOBAL FUNC       PEM_read_bio_RSAPrivateKey
+729 0x080556fc GLOBAL FUNC       BIO_new_mem_buf

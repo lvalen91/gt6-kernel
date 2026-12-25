@@ -1,0 +1,25 @@
+===== AES fn containing EVP_aes_256_ctr/EVP_DecryptInit_ex =====
+┌ 54: fcn.08072a72 (int32_t arg_0h, int32_t arg_44h);
+│ `- args(sp[0x0..0x44])
+│           0x08072a72      e3f7eae9       blx sym.imp.EVP_aes_256_ctr
+│           0x08072a76      0146           mov r1, r0
+│           0x08072a78      cdf80080       str.w r8, [sp]
+│           0x08072a7c      2046           mov r0, r4
+│           0x08072a7e      0022           movs r2, 0
+│           0x08072a80      3b46           mov r3, r7
+│           0x08072a82      e3f758e9       blx sym.imp.EVP_DecryptInit_ex
+│           0x08072a86      431e           subs r3, r0, 1
+│           0x08072a88      1749           ldr r1, [0x08072ae8]        ; [0x8072ae8:4]=0x2bfa2
+│           0x08072a8a      5842           rsbs r0, r3, 0
+│           0x08072a8c      5841           adcs r0, r3
+│           0x08072a8e      7944           add r1, pc
+│           0x08072a90      0cf060f9       bl fcn.0807ed54
+│           0x08072a94      119a           ldr r2, [arg_44h]
+│           0x08072a96      2846           mov r0, r5
+│           0x08072a98      3368           ldr r3, [r6]
+│           0x08072a9a      9a42           cmp r2, r3
+│       ┌─< 0x08072a9c      02d1           bne 0x8072aa4
+│       │   0x08072a9e      12b0           add sp, 0x48
+│       │   0x08072aa0      bde8f081       pop.w {r4, r5, r6, r7, r8, pc}
+└       └─> 0x08072aa4      e3f7a6e8       blx sym.imp.__stack_chk_fail ; void __stack_chk_fail(void)
+===== search refs to decryptEFWEK entry (thumb 0x0807729b and 0x0807729a) =====

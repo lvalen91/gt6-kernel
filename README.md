@@ -42,7 +42,7 @@ The full table with the evidence for each value is in re/hardware_spec/hw_spec.t
 | Path | Content |
 |---|---|
 | FACTS.tsv | Register of verified facts. Each row gives the fact, its label, the raw evidence and the check that confirmed it. Start here |
-| DECISIONS.md | Owner decisions D25-D68 (D1-D24 in source/project_rules/DECISIONS.md) |
+| DECISIONS.md | Owner decisions D25-D69 (D1-D24 in source/project_rules/DECISIONS.md) |
 | linux-6.18/ | Kernel patches and their source files, config fragments, binding files |
 | linux-6.18/drivers/media/i2c/generator/ | Generator for the PR2000 and LT8918 register tables (from the RE data) |
 | boot/minimal_recovery_a/ | Test image A, image build script, test procedure, risks |
@@ -127,7 +127,7 @@ NOTE (2026-12-23): The owner removed the USB hub IC and connected the SoC USB li
 - Documents use ASD-STE100 (Simplified Technical English) for prose only, never for code, pseudo-code or data that a program reads.
 - Each claim in a document has evidence: a file:line, a command with its saved output, or a URL.
 - Earlier AI documents are leads only. Only raw data (binaries, raw logs and captures, photos, datasheets, owner statements) confirms a claim.
-- DECISIONS.md gives the owner decisions D25-D68. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
+- DECISIONS.md gives the owner decisions D25-D69. Decisions D1-D24 are in source/project_rules/DECISIONS.md.
 - The working rules for agents and the session handoff (AGENTS.md, CLAUDE.md, HANDOFF.md) are local files. They are not in the repository.
 
 ## Licence
