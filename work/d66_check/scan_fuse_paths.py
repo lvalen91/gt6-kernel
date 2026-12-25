@@ -56,7 +56,7 @@ def scan_smc_words(label, data, smc, findings):
         if w in smc:
             findings.append((label, "smc-id", "0x%x" % off, smc[w], "aligned SMC ID word"))
 MIN_STR = 4
-MAX_BYTES = 512 * 1024 * 1024
+MAX_BYTES = 4 * 1024 * 1024 * 1024   # a larger file FAILS the check (D66)
 
 
 def load_patterns():
@@ -224,7 +224,8 @@ def scan_symbols(path, sig, findings):
 def scan_file(path, sig, rules, findings):
     try:
         if os.path.getsize(path) > MAX_BYTES:
-            findings.append((path, "size", "-", "NOT RUN", "file larger than limit"))
+            # A file that the check cannot scan must not pass (D66).
+            findings.append((path, "size", "-", "FAILED", "file larger than the scan limit"))
             return
         with open(path, "rb") as f:
             data = f.read()
@@ -261,7 +262,8 @@ def main(argv):
     print("file\tcheck\toffset\tmatch\tcontext")
     for row in findings:
         print("\t".join(str(c).replace("\t", " ") for c in row))
-    bad = [r for r in findings if r[3] != "NOT RUN"]
+    # Fail closed (D66): a check that did not run counts as a finding.
+    bad = findings
     print("# scanned %d files, %d findings" % (nfiles, len(bad)), file=sys.stderr)
     return 1 if bad else 0
 
