@@ -1,0 +1,286 @@
+# id: A63
+# host: msi
+# date: 2026-12-28T09:22:19Z
+# cmd: G=/mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/google/libbootloader.git; P=286cbbbd61ac; git -C $G show $P:gbl/docs/gbl_efi_fastboot_transport_protocol.md | sed -n 1,220p; git -C $G show $P:gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h | sed -n 28,57p; git -C $G grep -n -i "watchdog" $P -- gbl | cut -c1-200 | head -30
+# ----
+# GBL EFI Fastboot Transport Protocol
+
+This document describes the GBL Fastboot Transport protocol. The protocol
+defines interfaces that can be used by EFI applications to implement Fastboot
+device side logic.
+
+|                |            |
+| -------------- | ---------- |
+| **Status**     | Stable     |
+| **Created**    | 2024-3-21  |
+| **Stabilized** | 2026-05-22 |
+
+## GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL
+
+### Summary
+
+This protocol defines interfaces that abstracts platform Fastboot transport
+implementation such as USB/TCP or other custom channels.
+
+### GUID
+
+```c
+// {edade92c-5c48-440d-849c-e2a0c7e55143}
+#define GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_GUID           \
+  {                                                  \
+    0xedade92c, 0x5c48, 0x440d, {                    \
+      0x84, 0x9c, 0xe2, 0xa0, 0xc7, 0xe5, 0x51, 0x43 \
+    }                                                \
+  }
+```
+
+### Revision Number
+
+```c
+#define GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_REVISION GBL_PROTOCOL_REVISION(1, 0)
+```
+
+See [GBL Custom Protocol Revisions][custom_protocol_revisions] for details about
+protocol revisions.
+
+### Protocol Interface Structure
+
+```c
+typedef struct _GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL {
+  UINT64                                     Revision;
+  CONST CHAR8                                *Description;
+  GBL_EFI_FASTBOOT_TRANSPORT_INTERFACE_START Start;
+  GBL_EFI_FASTBOOT_TRANSPORT_INTERFACE_STOP  Stop;
+  GBL_EFI_FASTBOOT_TRANSPORT_RECEIVE         Receive;
+  GBL_EFI_FASTBOOT_TRANSPORT_SEND            Send;
+  GBL_EFI_FASTBOOT_TRANSPORT_FLUSH           Flush;
+} GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL;
+```
+
+### Parameters
+
+#### Revision
+
+The revision to which the GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL adheres. All
+future revisions must be backwards compatible. If a future version is not
+backwards compatible, a different GUID must be used.
+
+#### Description
+
+A static null-terminated ASCII string that describes the transport.
+
+#### Start
+
+Starts the transport for Fastboot traffic. See
+[`GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL.Start()`][start].
+
+#### Stop
+
+Stops the transport. See [`GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL.Stop()`][stop].
+
+#### Receive
+
+Receives data from the transport if available. See
+[`GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL.Receive()`][receive].
+
+#### Send
+
+Sends data to the transport. See
+[`GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL.Send()`][send].
+
+#### Flush
+
+Flushes and waits for all pending sends to complete. See
+[`GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL.Flush()`][flush].
+
+## GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL.Start()
+
+### Summary
+
+Start the transport channel.
+
+### Prototype
+
+```c
+typedef
+EFI_STATUS
+(EFIAPI *GBL_EFI_FASTBOOT_TRANSPORT_INTERFACE_START)(
+  IN GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL *Self
+  );
+```
+
+### Parameters
+
+#### Self
+
+A pointer to the [`GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL`][protocol] instance.
+
+### Description
+
+The function is responsible for allocating necessary resources and setting up
+the transport channel.
+
+### Status Codes Returned
+
+| Return Code           | Semantics                              |
+| :-------------------- | :------------------------------------- |
+| `EFI_SUCCESS`         | Transport is started successfully.     |
+| `EFI_ALREADY_STARTED` | The transport is already started.      |
+| `EFI_DEVICE_ERROR`    | The physical device reported an error. |
+
+## GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL.Stop()
+
+### Summary
+
+Stops the transport interface.
+
+### Prototype
+
+```c
+typedef
+EFI_STATUS
+(EFIAPI *GBL_EFI_FASTBOOT_TRANSPORT_INTERFACE_STOP)(
+  IN GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL *Self
+  );
+```
+
+### Parameters
+
+#### Self
+
+A pointer to the [`GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL`][protocol] instance.
+
+### Description
+
+The function should abort pending transfers, deallocate resources and stop the
+transport channel.
+
+### Status Codes Returned
+
+| Return Code        | Semantics                              |
+| :----------------- | :------------------------------------- |
+| `EFI_SUCCESS`      | Transport is stopped successfully.     |
+| `EFI_NOT_STARTED`  | The transport is not started.          |
+| `EFI_DEVICE_ERROR` | The physical device reported an error. |
+
+## GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL.Receive()
+
+### Summary
+
+Receives data from the transport channel
+
+### Prototype
+
+```c
+typedef
+EFI_STATUS
+(EFIAPI *GBL_EFI_FASTBOOT_TRANSPORT_RECEIVE)(
+  IN GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL *Self,
+  IN OUT UINTN                           *BufferSize,
+  OUT VOID                               *Buffer,
+  IN GBL_EFI_FASTBOOT_RX_MODE            Mode
+  );
+```
+
+### Parameters
+
+#### Self
+
+A pointer to the [`GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL`][protocol] instance.
+
+#### BufferSize
+
+On entry, the value may represent size of `Buffer` or total requested data size.
+See description below for more details. On exit, it is set to the size in bytes
+of the data that was received.
+
+#### Buffer
+
+A pointer to the data buffer to receive data. The caller must initialize at
+least `*BufferSize` bytes of `Buffer` (for example, zero-initialized) before
+calling `Receive()`.
+
+#### Mode
+
+Indicates whether to receive a single packet of any size or multiple packets
+until a fixed number of bytes.
+
+### Description
+
+`Receive()` should poll and, if available, receive available data into the
+provided buffer.
+
+If `Mode` is set to `SINGLE_PACKET`. Implementation should return on any
+fastboot packet received. If provided buffer is not enough to read the received
+data, implementation should return `EFI_BUFFER_TOO_SMALL` and `BufferSize`
+should be set to the required buffer size.
+
+If `Mode` is set to `FIXED_LENGTH`, caller should set `BufferSize` to the total
+amount data expected to be received from the transport. Partial receive is
+allowed. Implementation does not need to block until buffer is fully filled.
+Caller should be prepared to call this API again with updated size for remaining
+data.
+
+`Buffer` is caller allocated and managed. Implementation should store the
+received data in internal buffer first and then copy to `Buffer`. To improve
+
+#ifndef __GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_H__
+#define __GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_H__
+
+#include <uefi/types.h>
+
+EFI_ENUM(GblEfiFastbootRxMode, uint32_t, GBL_EFI_FASTBOOT_RX_MODE_SINGLE_PACKET,
+         GBL_EFI_FASTBOOT_RX_MODE_FIXED_LENGTH);
+
+static const uint64_t GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_REVISION =
+    GBL_PROTOCOL_REVISION(1, 0);
+
+EFI_GUID(GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_GUID, 0xedade92c, 0x5c48, 0x440d,
+         0x84, 0x9c, 0xe2, 0xa0, 0xc7, 0xe5, 0x51, 0x43);
+
+typedef struct GblEfiFastbootTransportProtocol {
+  uint64_t revision;
+  const EfiChar8* description;
+  EfiStatus (*start)(struct GblEfiFastbootTransportProtocol* self);
+  EfiStatus (*stop)(struct GblEfiFastbootTransportProtocol* self);
+  EfiStatus (*receive)(struct GblEfiFastbootTransportProtocol* self,
+                       /* in-out */ size_t* buffer_size, /* out */ void* buffer,
+                       /* in */ GblEfiFastbootRxMode mode);
+  EfiStatus (*send)(struct GblEfiFastbootTransportProtocol* self,
+                    /* in-out */ size_t* buffer_size,
+                    /* in */ const void* buffer);
+  EfiStatus (*flush)(struct GblEfiFastbootTransportProtocol* self);
+} GblEfiFastbootTransportProtocol;
+
+#endif  //__GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_H__
+286cbbbd61ac:gbl/efi/src/fastboot.rs:31:    EfiEntry, WatchdogTimerCode,
+286cbbbd61ac:gbl/efi/src/fastboot.rs:44:const FASTBOOT_WATCHDOG_TIMER_CODE: WatchdogTimerCode = WatchdogTimerCode::new(0x10000);
+286cbbbd61ac:gbl/efi/src/fastboot.rs:422:            .set_watchdog_timer(Duration::ZERO, FASTBOOT_WATCHDOG_TIMER_CODE)
+286cbbbd61ac:gbl/efi/src/fastboot.rs:423:            .inspect(|_| efi_println!(entry, "Watchdog successfully reset for fastboot."))
+286cbbbd61ac:gbl/efi/src/fastboot.rs:424:            .inspect_err(|e| efi_println!(entry, "Failed to reset watchdog. {:?}.", e));
+286cbbbd61ac:gbl/libefi/src/lib.rs:428:/// Watchdog timer code wrapper to be passed to `EFI_BOOT_SERVICE.SetWatchdogTimer()`.
+286cbbbd61ac:gbl/libefi/src/lib.rs:431:/// https://uefi.org/specs/UEFI/2.9_A/07_Services_Boot_Services.html#efi-boot-services-setwatchdogtimer
+286cbbbd61ac:gbl/libefi/src/lib.rs:433:pub struct WatchdogTimerCode(u64);
+286cbbbd61ac:gbl/libefi/src/lib.rs:435:impl WatchdogTimerCode {
+286cbbbd61ac:gbl/libefi/src/lib.rs:439:    /// Create new WatchdogTimerCode with respect to system reserved codes.
+286cbbbd61ac:gbl/libefi/src/lib.rs:441:        assert!(code >= Self::MIN, "Reserved UEFI watchdog code is used");
+286cbbbd61ac:gbl/libefi/src/lib.rs:935:    /// Wrapper of `EFI_BOOT_SERVICE.SetWatchdogTimer()`.
+286cbbbd61ac:gbl/libefi/src/lib.rs:936:    pub fn set_watchdog_timer(&self, timeout: Duration, code: WatchdogTimerCode) -> Result<()> {
+286cbbbd61ac:gbl/libefi/src/lib.rs:938:        // `watchdog_data` is allowed to be a null pointer if `data_size` is 0.
+286cbbbd61ac:gbl/libefi/src/lib.rs:941:                self.boot_services.set_watchdog_timer,
+286cbbbd61ac:gbl/libefi/src/lib.rs:944:                // Watchdog data is optional.
+286cbbbd61ac:gbl/libefi/src/lib.rs:1943:        pub set_watchdog_timer_trace: SetWatchdogTimerTrace,
+286cbbbd61ac:gbl/libefi/src/lib.rs:2430:    /// EFI_BOOT_SERVICE.SetWatchdogTimer.
+286cbbbd61ac:gbl/libefi/src/lib.rs:2432:    pub struct SetWatchdogTimerTrace {
+286cbbbd61ac:gbl/libefi/src/lib.rs:2439:    /// Mock of the `EFI_BOOT_SERVICE.SetWatchdogTimer` C API in test environment.
+286cbbbd61ac:gbl/libefi/src/lib.rs:2440:    extern "efiapi" fn set_watchdog_timer(
+286cbbbd61ac:gbl/libefi/src/lib.rs:2442:        watchdog_code: u64,
+286cbbbd61ac:gbl/libefi/src/lib.rs:2444:        _watchdog_data: *mut u16,
+286cbbbd61ac:gbl/libefi/src/lib.rs:2447:            let trace = &mut traces.borrow_mut().set_watchdog_timer_trace;
+286cbbbd61ac:gbl/libefi/src/lib.rs:2448:            trace.inputs.push_back((timeout, watchdog_code));
+286cbbbd61ac:gbl/libefi/src/lib.rs:2554:            set_watchdog_timer: Some(set_watchdog_timer),
+286cbbbd61ac:gbl/libefi/src/lib.rs:3196:    fn test_set_watchdog_timer() {
+286cbbbd61ac:gbl/libefi/src/lib.rs:3197:        const FIRST_CALL_CODE: WatchdogTimerCode = WatchdogTimerCode::new(0x10000);
+286cbbbd61ac:gbl/libefi/src/lib.rs:3198:        const SECOND_CALL_CODE: WatchdogTimerCode = WatchdogTimerCode::new(0x10001);
+286cbbbd61ac:gbl/libefi/src/lib.rs:3205:                traces.set_watchdog_timer_trace.outputs.push_back(EFI_STATUS_SUCCESS);
+# rc: 0

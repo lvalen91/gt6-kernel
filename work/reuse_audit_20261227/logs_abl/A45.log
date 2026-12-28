@@ -1,0 +1,109 @@
+# id: A45
+# host: msi
+# date: 2026-12-28T09:15:21Z
+# cmd: M=/mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/community/u-boot.git; git -C $M grep -n -i -A3 -E "60ed6ba9|e617d64c|DT_FIXUP_PROTOCOL_GUID" main -- include/efi_api.h | head; git -C ~/gt6_work/reuse_audit/guboot grep -n -i -A2 -E "DT_FIXUP_PROTOCOL_GUID" origin/u-boot-mainline -- include | head; echo "## upstream U-Boot main: any gbl name"; git -C $M ls-tree -r --name-only main | grep -i gbl; echo "rc=$?"; git -C $M grep -l -i "gbl_efi" main; echo "rc=$?"; git -C $M grep -l -i "gbl_efi" next; echo "rc=$?"; git -C $M ls-tree -r --name-only main | grep -i -E "chid|efi_selector|fastboot|android_ab|abootimg" | head -40; ls ~/prior_art ~/prior_art_v5 2>/dev/null | head -80
+# ----
+main:include/efi_api.h:478:#define EFI_DT_FIXUP_PROTOCOL_GUID \
+main:include/efi_api.h:479:	EFI_GUID(0xe617d64c, 0xfe08, 0x46da, 0xf4, 0xdc, \
+main:include/efi_api.h-480-		 0xbb, 0xd5, 0x87, 0x0c, 0x73, 0x00)
+main:include/efi_api.h-481-
+main:include/efi_api.h-482-#define EFI_DT_FIXUP_PROTOCOL2_GUID \
+main:include/efi_api.h:483:	EFI_GUID(0x60ed6ba9, 0xdfef, 0x4799, 0xac, 0x7b, \
+main:include/efi_api.h-484-		 0x75, 0xe0, 0xf8, 0x33, 0x45, 0x6c)
+main:include/efi_api.h-485-
+main:include/efi_api.h-486-#define EFI_TCG2_PROTOCOL_GUID \
+origin/u-boot-mainline:include/efi_api.h:460:#define EFI_DT_FIXUP_PROTOCOL_GUID \
+origin/u-boot-mainline:include/efi_api.h-461-	EFI_GUID(0x60ed6ba9, 0xdfef, 0x4799, 0xac, 0x7b, \
+origin/u-boot-mainline:include/efi_api.h-462-		 0x75, 0xe0, 0xf8, 0x33, 0x45, 0x6c)
+## upstream U-Boot main: any gbl name
+rc=1
+rc=1
+next:include/efi_gbl/avb.h
+next:include/efi_gbl/avf.h
+next:include/efi_gbl/boot_control.h
+next:include/efi_gbl/boot_memory.h
+next:include/efi_gbl/common.h
+next:include/efi_gbl/debug.h
+next:include/efi_gbl/fastboot.h
+next:include/efi_gbl/fastboot_transport.h
+next:include/efi_gbl/os_configuration.h
+rc=0
+boot/android_ab.c
+cmd/abootimg.c
+cmd/fastboot.c
+configs/khadas-vim3_android_ab_defconfig
+configs/khadas-vim3l_android_ab_defconfig
+doc/android/fastboot-protocol.rst
+doc/android/fastboot.rst
+drivers/fastboot/Kconfig
+drivers/fastboot/Makefile
+drivers/fastboot/fb_block.c
+drivers/fastboot/fb_command.c
+drivers/fastboot/fb_common.c
+drivers/fastboot/fb_getvar.c
+drivers/fastboot/fb_mmc.c
+drivers/fastboot/fb_nand.c
+drivers/fastboot/fb_spi_flash.c
+drivers/fastboot/fb_usb.c
+drivers/usb/gadget/f_fastboot.c
+include/android_ab.h
+include/fastboot-internal.h
+include/fastboot.h
+include/net/fastboot_tcp.h
+include/net/fastboot_udp.h
+net/fastboot_tcp.c
+net/fastboot_udp.c
+test/dm/fastboot.c
+test/py/tests/test_android/test_abootimg.py
+~/prior_art:
+clo
+clo_abl
+clo_abl.sh
+clo_abl_full.sh
+clone_next.log
+clone_pma.log
+dragonboard
+fetch_msm-4.14
+fetch_msm-4.19
+fetch_sm61x5.log
+fetch_sm61x5_1.log
+fetch_sm61x5_2.log
+fetch_sm61x5_3.log
+fetch_sm61x5_b.log
+gbl
+gd_cfg
+gd_dev
+lore
+lore_msm
+los
+next
+out
+pmaports
+r_restore
+scripts
+somainline_heads.txt
+
+~/prior_art_v5:
+abl
+abl_nicobar_tags.txt
+audio
+devtrinket
+dragonboard
+firstin.sh
+framarchy
+gfx
+kpm
+manifest
+mesa
+msm414
+msm515
+msm515_r71.git
+nerves
+next.git
+qcm6125_07500.xml
+secmsm
+sm61x5.git
+uboot
+video
+xpressreal
+# rc: 0

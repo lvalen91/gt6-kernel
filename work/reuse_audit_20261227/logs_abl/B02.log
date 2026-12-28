@@ -1,0 +1,558 @@
+# id: B02
+# host: macpro
+# date: 2026-12-28T09:09:22Z
+# cmd: cd ~/gt6_work/thin_abl/src/abl-edk2/QcomModulePkg/Application/ThinAbl; cat -n ThinAbl.c; cat -n EspLoader.c; cat -n FastbootUsb.c; cat -n Misc.c
+# ----
+     1	/** @file
+     2	  GT6 thin ABL: entry point.
+     3	
+     4	  XBL starts this application by the name LinuxLoader (FACTS F005). The
+     5	  boot flow is:
+     6	    1. Read the GPT of each disk (UFS LUN).
+     7	    2. Read the board facts (XBL chip and platform info, or GT6 values).
+     8	    3. Choose the A/B slot and decrement its retry count (normal boot).
+     9	    4. Install the protocols that GBL needs and that XBL does not have.
+    10	    5. Load GBL from android_esp_<slot> and start it.
+    11	  If GBL cannot be started, the slot is marked unbootable and the other
+    12	  slot is used if it is bootable (D54 order: slot _a keeps the stock ABL).
+    13	
+    14	  The thin ABL contains no fuse logic, no secure boot check and no
+    15	  signature check (D66, D68).
+    16	
+    17	  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+    18	  SPDX-License-Identifier: BSD-2-Clause-Patent
+    19	**/
+    20	
+    21	#include "ThinAbl.h"
+    22	
+    23	#include <Guid/GlobalVariable.h>
+    24	#include <Protocol/Rng.h>
+    25	#include <Protocol/GblEfiAvb.h>
+    26	#include <Protocol/GblEfiOsConfiguration.h>
+    27	
+    28	//
+    29	// Value of ro.board.api_level of the AAOS 26Q4 reference build
+    30	// (~/aosp/aaos-26q4 out/target/product/vsoc_x86_64_only/vendor/build.prop).
+    31	// GBL puts it in bootconfig as androidboot.gbl.fw.api_level.
+    32	//
+    33	#define TA_FW_API_LEVEL  "202704"
+    34	
+    35	#define TA_LOG_BUFFER_SIZE  512
+    36	
+    37	//
+    38	// Stack protector support for -fstack-protector-all (QcomModulePkg.dsc).
+    39	// The value changes once, in StackGuardSetup().
+    40	//
+    41	UINTN  __stack_chk_guard = 0xc0c0c0c0;
+    42	
+    43	VOID
+    44	__stack_chk_fail (
+    45	  VOID
+    46	  )
+    47	{
+    48	  volatile UINT32  Loop;
+    49	
+    50	  Loop = 1;
+    51	  DEBUG ((EFI_D_ERROR, "thin ABL: stack corruption detected, halting\n"));
+    52	  while (Loop) {
+    53	  }
+    54	}
+    55	
+    56	VOID
+    57	EFIAPI
+    58	ThinAblLog (
+    59	  IN CONST CHAR8  *Format,
+    60	  ...
+    61	  )
+    62	{
+    63	  CHAR8    Buffer[TA_LOG_BUFFER_SIZE];
+    64	  CHAR8    Out[TA_LOG_BUFFER_SIZE * 2];
+    65	  VA_LIST  Marker;
+    66	  UINTN    In;
+    67	  UINTN    Pos;
+    68	
+    69	  VA_START (Marker, Format);
+    70	  AsciiVSPrint (Buffer, sizeof (Buffer), Format, Marker);
+    71	  VA_END (Marker);
+    72	
+    73	  //
+    74	  // The UEFI console needs CR LF.
+    75	  //
+    76	  Pos = AsciiSPrint (Out, sizeof (Out), "[thin-abl] ");
+    77	  for (In = 0; Buffer[In] != '\0' && Pos + 2 < sizeof (Out); In++) {
+    78	    if (Buffer[In] == '\n') {
+    79	      Out[Pos++] = '\r';
+    80	    }
+    81	
+    82	    Out[Pos++] = Buffer[In];
+    83	  }
+    84	
+    85	  Out[Pos] = '\0';
+    86	  AsciiPrint ("%a", Out);
+    87	  DEBUG ((EFI_D_ERROR, "%a", Out));
+    88	}
+    89	
+    90	/**
+    91	  Set a random stack canary from EFI_RNG_PROTOCOL (XBL RngDxe, FACTS F011).
+    92	  This function and its callers up to the entry point must not return
+    93	  through a protected frame after the change; ThinAblEntry never returns.
+    94	**/
+    95	STATIC
+    96	__attribute__ ((no_stack_protector))
+    97	VOID
+    98	StackGuardSetup (
+    99	  VOID
+   100	  )
+   101	{
+   102	  EFI_RNG_PROTOCOL  *Rng;
+   103	  UINTN             Value;
+   104	
+   105	  if (EFI_ERROR (gBS->LocateProtocol (&gEfiRngProtocolGuid, NULL, (VOID **)&Rng))) {
+   106	    return;
+   107	  }
+   108	
+   109	  if (EFI_ERROR (Rng->GetRNG (Rng, &gEfiRngAlgorithmRaw, sizeof (Value),
+   110	                   (UINT8 *)&Value)) &&
+   111	      EFI_ERROR (Rng->GetRNG (Rng, NULL, sizeof (Value), (UINT8 *)&Value)))
+   112	  {
+   113	    return;
+   114	  }
+   115	
+   116	  __stack_chk_guard = Value;
+   117	}
+   118	
+   119	STATIC
+   120	VOID
+   121	SetFwApiLevel (
+   122	  VOID
+   123	  )
+   124	{
+   125	  EFI_STATUS  Status;
+   126	
+   127	  //
+   128	  // Volatile boot-service variable: no write to the UEFI variable store.
+   129	  //
+   130	  Status = gRT->SetVariable (
+   131	                  L"gbl_fw_api_level",
+   132	                  &gGblEfiVendorGuid,
+   133	                  EFI_VARIABLE_BOOTSERVICE_ACCESS,
+   134	                  sizeof (TA_FW_API_LEVEL) - 1,
+   135	                  TA_FW_API_LEVEL
+   136	                  );
+   137	  TA_LOG ("gbl_fw_api_level = %a: %r\n", TA_FW_API_LEVEL, Status);
+   138	}
+   139	
+   140	STATIC
+   141	VOID
+   142	InstallGblProtocols (
+   143	  VOID
+   144	  )
+   145	{
+   146	  TA_LOG ("install GblEfiBootControl rev 0x%x: %r\n",
+   147	    GBL_EFI_BOOT_CONTROL_PROTOCOL_REVISION, BootControlInstall ());
+   148	  TA_LOG ("install GblEfiAvb rev 0x%x: %r\n",
+   149	    GBL_EFI_AVB_PROTOCOL_REVISION, AvbInstall ());
+   150	  TA_LOG ("install GblEfiOsConfiguration rev 0x%x: %r\n",
+   151	    GBL_EFI_OS_CONFIGURATION_PROTOCOL_REVISION, OsConfigInstall ());
+   152	  TA_LOG ("install EfiDtFixup: %r\n", DtFixupInstall ());
+   153	  FastbootUsbInstall ();
+   154	  SetFwApiLevel ();
+   155	}
+   156	
+   157	/**
+   158	  Stop with a message. The thin ABL does not reset in a loop; EDL stays the
+   159	  recovery path (D54 risk).
+   160	**/
+   161	STATIC
+   162	VOID
+   163	Halt (
+   164	  IN CONST CHAR8  *Reason
+   165	  )
+   166	{
+   167	  for ( ; ;) {
+   168	    TA_LOG ("STOPPED: %a\n", Reason);
+   169	    gBS->Stall (10 * 1000 * 1000);
+   170	  }
+   171	}
+   172	
+   173	__attribute__ ((no_stack_protector))
+   174	EFI_STATUS
+   175	EFIAPI
+   176	ThinAblEntry (
+   177	  IN EFI_HANDLE        ImageHandle,
+   178	  IN EFI_SYSTEM_TABLE  *SystemTable
+   179	  )
+   180	{
+   181	  UINT8       Slot;
+   182	  BOOLEAN     Special;
+   183	  EFI_STATUS  Status;
+   184	
+   185	  StackGuardSetup ();
+   186	  TA_LOG ("%a: start (GBL protocols of gbl-mainline 286cbbbd61ac)\n",
+   187	    THIN_ABL_VERSION_STRING);
+   188	
+   189	  Status = GptScanDisks ();
+   190	  if (EFI_ERROR (Status)) {
+   191	    Halt ("no GPT partition found");
+   192	  }
+   193	
+   194	  BoardInit ();
+   195	
+   196	  Slot = 0;
+   197	  if (!EFI_ERROR (SlotInit ())) {
+   198	    Special = MiscIsSpecialBootMode ();
+   199	    Status  = SlotFindBootable (!Special, &Slot);
+   200	    if (EFI_ERROR (Status)) {
+   201	      Halt ("no bootable slot");
+   202	    }
+   203	  }
+   204	
+   205	  TA_LOG ("boot slot: _%c\n", SlotSuffixChar (Slot));
+   206	  InstallGblProtocols ();
+   207	
+   208	  Status = EspStartGbl (Slot);
+   209	  TA_LOG ("GBL start failed on slot _%c: %r\n", SlotSuffixChar (Slot), Status);
+   210	
+   211	  //
+   212	  // CLO LoadImageAndAuth error path: mark the slot unbootable and use the
+   213	  // other slot if it is bootable (this resets the system).
+   214	  //
+   215	  if (SlotIsMultiSlot ()) {
+   216	    SlotHandleUnbootable ();
+   217	  }
+   218	
+   219	  Halt ("GBL could not be started");
+   220	  return EFI_LOAD_ERROR;
+   221	}
+     1	/** @file
+     2	  GT6 thin ABL: load GBL from android_esp_<slot> and start it.
+     3	
+     4	  The path \EFI\BOOT\BOOTAA64.EFI is the default removable-media boot path
+     5	  of UEFI for AArch64; the GBL README QEMU steps use it. The XBL Fat driver
+     6	  gives the file system (FACTS F011). The thin ABL makes no signature check
+     7	  of GBL (D66, D68).
+     8	
+     9	  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+    10	  SPDX-License-Identifier: BSD-2-Clause-Patent
+    11	**/
+    12	
+    13	#include "ThinAbl.h"
+    14	
+    15	#include <Guid/FileInfo.h>
+    16	#include <Protocol/LoadedImage.h>
+    17	#include <Protocol/SimpleFileSystem.h>
+    18	
+    19	#define GBL_FILE_PATH  L"\\EFI\\BOOT\\BOOTAA64.EFI"
+    20	
+    21	//
+    22	// GBL aarch64 EFI files are about 1 MB to 1.4 MB (L_out/SHA256SUMS.tsv).
+    23	//
+    24	#define GBL_MAX_FILE_SIZE  (32 * SIZE_1MB)
+    25	
+    26	STATIC
+    27	EFI_STATUS
+    28	ReadGblFile (
+    29	  IN  EFI_HANDLE  PartHandle,
+    30	  OUT VOID        **Buffer,
+    31	  OUT UINTN       *Size
+    32	  )
+    33	{
+    34	  EFI_SIMPLE_FILE_SYSTEM_PROTOCOL  *Fs;
+    35	  EFI_FILE_PROTOCOL                *Root;
+    36	  EFI_FILE_PROTOCOL                *File;
+    37	  EFI_FILE_INFO                    *Info;
+    38	  UINTN                            InfoSize;
+    39	  UINTN                            ReadSize;
+    40	  VOID                             *Data;
+    41	  EFI_STATUS                       Status;
+    42	
+    43	  //
+    44	  // Make sure that the Fat driver has bound to the partition.
+    45	  //
+    46	  gBS->ConnectController (PartHandle, NULL, NULL, TRUE);
+    47	
+    48	  Status = gBS->HandleProtocol (PartHandle, &gEfiSimpleFileSystemProtocolGuid,
+    49	                  (VOID **)&Fs);
+    50	  if (EFI_ERROR (Status)) {
+    51	    TA_LOG ("ESP: no file system: %r\n", Status);
+    52	    return Status;
+    53	  }
+    54	
+    55	  Status = Fs->OpenVolume (Fs, &Root);
+    56	  if (EFI_ERROR (Status)) {
+    57	    TA_LOG ("ESP: OpenVolume: %r\n", Status);
+    58	    return Status;
+    59	  }
+    60	
+    61	  Status = Root->Open (Root, &File, GBL_FILE_PATH, EFI_FILE_MODE_READ, 0);
+    62	  Root->Close (Root);
+    63	  if (EFI_ERROR (Status)) {
+    64	    TA_LOG ("ESP: open %s: %r\n", GBL_FILE_PATH, Status);
+    65	    return Status;
+    66	  }
+    67	
+    68	  InfoSize = SIZE_OF_EFI_FILE_INFO + 256;
+    69	  Info     = AllocateZeroPool (InfoSize);
+    70	  if (Info == NULL) {
+    71	    File->Close (File);
+    72	    return EFI_OUT_OF_RESOURCES;
+    73	  }
+    74	
+    75	  Status = File->GetInfo (File, &gEfiFileInfoGuid, &InfoSize, Info);
+    76	  if (EFI_ERROR (Status) || (Info->FileSize == 0) ||
+    77	      (Info->FileSize > GBL_MAX_FILE_SIZE))
+    78	  {
+    79	    TA_LOG ("ESP: file info: %r, size %lu\n", Status,
+    80	      EFI_ERROR (Status) ? 0 : Info->FileSize);
+    81	    FreePool (Info);
+    82	    File->Close (File);
+    83	    return EFI_ERROR (Status) ? Status : EFI_BAD_BUFFER_SIZE;
+    84	  }
+    85	
+    86	  ReadSize = (UINTN)Info->FileSize;
+    87	  FreePool (Info);
+    88	  Data = AllocatePool (ReadSize);
+    89	  if (Data == NULL) {
+    90	    File->Close (File);
+    91	    return EFI_OUT_OF_RESOURCES;
+    92	  }
+    93	
+    94	  Status = File->Read (File, &ReadSize, Data);
+    95	  File->Close (File);
+    96	  if (EFI_ERROR (Status)) {
+    97	    FreePool (Data);
+    98	    TA_LOG ("ESP: read: %r\n", Status);
+    99	    return Status;
+   100	  }
+   101	
+   102	  *Buffer = Data;
+   103	  *Size   = ReadSize;
+   104	  return EFI_SUCCESS;
+   105	}
+   106	
+   107	/**
+   108	  Load GBL from android_esp_<slot> and start it. If GBL boots the kernel,
+   109	  this function does not return.
+   110	**/
+   111	EFI_STATUS
+   112	EspStartGbl (
+   113	  IN UINT8  SlotIndex
+   114	  )
+   115	{
+   116	  CHAR8                     Name[TA_PART_NAME_CHARS + 1];
+   117	  TA_PART                   *Esp;
+   118	  EFI_HANDLE                PartHandle;
+   119	  EFI_HANDLE                GblHandle;
+   120	  EFI_DEVICE_PATH_PROTOCOL  *FilePath;
+   121	  VOID                      *Buffer;
+   122	  UINTN                     Size;
+   123	  UINTN                     ExitDataSize;
+   124	  CHAR16                    *ExitData;
+   125	  EFI_STATUS                Status;
+   126	
+   127	  if (SlotIsMultiSlot ()) {
+   128	    AsciiSPrint (Name, sizeof (Name), "android_esp_%c", SlotSuffixChar (SlotIndex));
+   129	  } else {
+   130	    AsciiStrCpyS (Name, sizeof (Name), "android_esp");
+   131	  }
+   132	
+   133	  Esp = GptFindPartition (Name);
+   134	  if (Esp == NULL) {
+   135	    TA_LOG ("ESP: partition %a not found\n", Name);
+   136	    return EFI_NOT_FOUND;
+   137	  }
+   138	
+   139	  Status = GptFindPartitionHandle (Esp, &PartHandle);
+   140	  if (EFI_ERROR (Status)) {
+   141	    TA_LOG ("ESP: no BlockIo handle for %a: %r\n", Name, Status);
+   142	    return Status;
+   143	  }
+   144	
+   145	  Status = ReadGblFile (PartHandle, &Buffer, &Size);
+   146	  if (EFI_ERROR (Status)) {
+   147	    return Status;
+   148	  }
+   149	
+   150	  TA_LOG ("ESP: %a%s: %u bytes\n", Name, GBL_FILE_PATH, (UINT32)Size);
+   151	  FilePath = FileDevicePath (PartHandle, GBL_FILE_PATH);
+   152	  Status   = gBS->LoadImage (FALSE, gImageHandle, FilePath, Buffer, Size,
+   153	                     &GblHandle);
+   154	  FreePool (Buffer);
+   155	  if (FilePath != NULL) {
+   156	    FreePool (FilePath);
+   157	  }
+   158	
+   159	  if (EFI_ERROR (Status)) {
+   160	    TA_LOG ("GBL: LoadImage: %r\n", Status);
+   161	    return Status;
+   162	  }
+   163	
+   164	  TA_LOG ("GBL: StartImage\n");
+   165	  ExitDataSize = 0;
+   166	  ExitData     = NULL;
+   167	  Status       = gBS->StartImage (GblHandle, &ExitDataSize, &ExitData);
+   168	  TA_LOG ("GBL: returned: %r\n", Status);
+   169	  if (ExitData != NULL) {
+   170	    FreePool (ExitData);
+   171	  }
+   172	
+   173	  return EFI_ERROR (Status) ? Status : EFI_LOAD_ERROR;
+   174	}
+     1	/** @file
+     2	  GT6 thin ABL: GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL over USB (STUB).
+     3	
+     4	  Interface: gbl-mainline 286cbbbd61ac
+     5	  gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h.
+     6	
+     7	  Version 1 does not install this protocol, so GBL has no fastboot
+     8	  transport on the unit. The planned implementation uses the XBL
+     9	  UsbfnIo protocol (UsbfnDwc3Dxe, FACTS F011) with the descriptors of CLO
+    10	  QcomModulePkg/Library/FastbootLib/UsbDescriptors.c.
+    11	
+    12	  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+    13	  SPDX-License-Identifier: BSD-2-Clause-Patent
+    14	**/
+    15	
+    16	#include "ThinAbl.h"
+    17	
+    18	#include <Protocol/GblEfiFastbootTransport.h>
+    19	
+    20	STATIC
+    21	EFI_STATUS
+    22	EFIAPI
+    23	UsbStart (
+    24	  IN GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL  *This
+    25	  )
+    26	{
+    27	  return EFI_UNSUPPORTED;
+    28	}
+    29	
+    30	STATIC
+    31	EFI_STATUS
+    32	EFIAPI
+    33	UsbStop (
+    34	  IN GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL  *This
+    35	  )
+    36	{
+    37	  return EFI_UNSUPPORTED;
+    38	}
+    39	
+    40	STATIC
+    41	EFI_STATUS
+    42	EFIAPI
+    43	UsbReceive (
+    44	  IN     GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL  *This,
+    45	  IN OUT UINTN                                *BufferSize,
+    46	  OUT    VOID                                 *Buffer,
+    47	  IN     UINT32                               Mode
+    48	  )
+    49	{
+    50	  return EFI_UNSUPPORTED;
+    51	}
+    52	
+    53	STATIC
+    54	EFI_STATUS
+    55	EFIAPI
+    56	UsbSend (
+    57	  IN     GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL  *This,
+    58	  IN OUT UINTN                                *BufferSize,
+    59	  IN     CONST VOID                           *Buffer
+    60	  )
+    61	{
+    62	  return EFI_UNSUPPORTED;
+    63	}
+    64	
+    65	STATIC
+    66	EFI_STATUS
+    67	EFIAPI
+    68	UsbFlush (
+    69	  IN GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL  *This
+    70	  )
+    71	{
+    72	  return EFI_UNSUPPORTED;
+    73	}
+    74	
+    75	STATIC GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL  mUsbTransport = {
+    76	  GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_REVISION,
+    77	  "GT6 USB (not implemented)",
+    78	  UsbStart,
+    79	  UsbStop,
+    80	  UsbReceive,
+    81	  UsbSend,
+    82	  UsbFlush
+    83	};
+    84	
+    85	EFI_STATUS
+    86	FastbootUsbInstall (
+    87	  VOID
+    88	  )
+    89	{
+    90	  //
+    91	  // STUB: the transport is not installed in version 1.
+    92	  //
+    93	  TA_LOG ("fastboot USB transport: not implemented in version 1 (%a)\n",
+    94	    mUsbTransport.Description);
+    95	  return EFI_UNSUPPORTED;
+    96	}
+     1	/** @file
+     2	  GT6 thin ABL: read-only check of the misc bootloader message.
+     3	
+     4	  The stock ABL does not decrement the A/B retry count for a recovery or a
+     5	  fastboot boot (FACTS F155, F156). GBL reads the misc bootloader message
+     6	  itself, so the thin ABL only reads the command field to make the same
+     7	  retry decision. The thin ABL never writes misc.
+     8	
+     9	  Layout: AOSP bootable/recovery bootloader_message.h, struct
+    10	  bootloader_message (command[32] at offset 0). The stock ABL uses offset
+    11	  0 on this unit (FACTS F188).
+    12	
+    13	  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+    14	  SPDX-License-Identifier: BSD-2-Clause-Patent
+    15	**/
+    16	
+    17	#include "ThinAbl.h"
+    18	
+    19	#define BCB_COMMAND_SIZE  32
+    20	
+    21	STATIC CONST CHAR8  *mSpecialCommands[] = {
+    22	  "boot-recovery",
+    23	  "boot-fastboot",
+    24	  "bootonce-bootloader",
+    25	};
+    26	
+    27	BOOLEAN
+    28	MiscIsSpecialBootMode (
+    29	  VOID
+    30	  )
+    31	{
+    32	  TA_PART     *Misc;
+    33	  CHAR8       Command[BCB_COMMAND_SIZE + 1];
+    34	  UINTN       Index;
+    35	  EFI_STATUS  Status;
+    36	
+    37	  Misc = GptFindPartition ("misc");
+    38	  if (Misc == NULL) {
+    39	    TA_LOG ("misc: no partition\n");
+    40	    return FALSE;
+    41	  }
+    42	
+    43	  ZeroMem (Command, sizeof (Command));
+    44	  Status = GptReadPartition (Misc, 0, BCB_COMMAND_SIZE, Command);
+    45	  if (EFI_ERROR (Status)) {
+    46	    TA_LOG ("misc: read: %r\n", Status);
+    47	    return FALSE;
+    48	  }
+    49	
+    50	  for (Index = 0; Index < ARRAY_SIZE (mSpecialCommands); Index++) {
+    51	    if (AsciiStrnCmp (Command, mSpecialCommands[Index],
+    52	          AsciiStrLen (mSpecialCommands[Index])) == 0)
+    53	    {
+    54	      TA_LOG ("misc: command \"%a\"\n", mSpecialCommands[Index]);
+    55	      return TRUE;
+    56	    }
+    57	  }
+    58	
+    59	  TA_LOG ("misc: no recovery or fastboot command\n");
+    60	  return FALSE;
+    61	}
+# rc: 0

@@ -1,0 +1,23 @@
+# id: A59
+# host: msi
+# date: 2026-12-28T09:21:43Z
+# cmd: cd ~/gt6_work/reuse_audit; for u in https://github.com/nxp-imx/uboot-imx.git https://github.com/nxp-imx-android/uboot-imx.git https://github.com/nxp-imx-android/android-imx_imx-gbl.git; do n=$(echo $u | sed "s#https://github.com/##;s#/#_#g;s#.git##"); GIT_TERMINAL_PROMPT=0 timeout 40 git ls-remote --heads $u > nxp_$n.heads 2> nxp_$n.err; echo "$u rc=$? heads=$(wc -l < nxp_$n.heads)"; cut -c1-12,41- nxp_$n.heads | tail -12; done; timeout 25 curl -s "https://api.github.com/search/repositories?q=org:nxp-imx-android+boot+in:name&per_page=30" | python3 -I -c "import json,sys; d=json.load(sys.stdin); print(d.get(\"total_count\"), d.get(\"message\")); [print(r[\"full_name\"],r[\"pushed_at\"][:10],r[\"default_branch\"]) for r in d.get(\"items\",[])]"
+# ----
+https://github.com/nxp-imx/uboot-imx.git rc=0 heads=87
+43bff39513ae	refs/heads/nxp/imx_v2016.03_4.1.33_7ulp_beta
+a2fea67d3eb3	refs/heads/nxp/imx_v2017.03_4.9.11_1.0.0_ga
+e6ea6be624ce	refs/heads/nxp/maddev-imx-android-r10.3
+b7aa2122693d	refs/heads/nxp/maddev-imx-android-r13.2
+8c6b5d077995	refs/heads/nxp/master
+f6c6584b7d4e	refs/heads/nxp/scm-imx_v2016.03_4.1.15_2.0.0_ga
+9f8cf76be256	refs/heads/u-boot/master
+ee5f24909f0b	refs/heads/u-boot/next
+cd5b2b9941d5	refs/heads/u-boot/origin
+f20393c5e787	refs/heads/u-boot/u-boot-2009.11.y
+e8ae0fa5edd1	refs/heads/u-boot/u-boot-2013.01.y
+f3363c060497	refs/heads/u-boot/u-boot-2016.09.y
+https://github.com/nxp-imx-android/uboot-imx.git rc=128 heads=0
+https://github.com/nxp-imx-android/android-imx_imx-gbl.git rc=0 heads=0
+1 None
+nxp-imx-android/aosp_platform_bootable_recovery 2026-12-18 aosp/android10-c2f2-release
+# rc: 0

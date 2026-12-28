@@ -1,0 +1,55 @@
+# id: A36
+# host: msi
+# date: 2026-12-28T09:13:18Z
+# cmd: cd ~/gt6_work/reuse_audit; G=$(ls -d /mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/google/libbootloader.git); echo "## pinned"; git -C $G log -1 --format="%H %cs %s" 286cbbbd61ac; echo "## Qualcomm-authored commits in AOSP history of the pin"; git -C $G log 286cbbbd61ac --no-merges --format="%h %cs %an %s" | grep -i -E "Mehta|Chalicheemala|qualcomm|quic" ; echo "rc=$?"; echo "## slots remaining tries, by subject"; git -C $G log 286cbbbd61ac --no-merges --format="%h %cs %an %s" | grep -i -E "remaining tries|slots:"; echo "## which CLO branches hold the Qualcomm commits"; for c in 83090554 d17fed42 7ab83ebb b7d6d548 b408e720; do echo "$c: $(git -C clo_lbl.git branch -a --contains $c | tr -d " *" | head -4 | tr "\n" " ")"; done; git -C clo_lbl.git show --stat --format="%H%n%an%n%b" 7ab83ebb | head -40
+# ----
+## pinned
+286cbbbd61ac57ed584eaf666c2638b8299d4456 2026-12-23 gbl: Enforce single-call ReadVendorDiceHandover semantics
+## Qualcomm-authored commits in AOSP history of the pin
+830905549 2026-09-14 Naina Mehta avf: Return VMDTBO size as 0 when FIT is found in DTBO
+7ab83ebb8 2026-08-11 Unnathi Chalicheemala gbl: slots: Preserve remaining tries in Bootability::Successful
+b7d6d5487 2026-06-26 Naina Mehta android_boot: Add support for FIT based device tree selection
+b408e720b 2026-02-17 Naina Mehta libfit: Add library for handling FIT image
+a48566893 2025-09-25 Naina Mehta gbl: Add support for select_fit_configuration
+6eb1f40bc 2025-09-11 Naina Mehta gbl: Add documentation for FIT image support
+9c9bde873 2025-02-11 Unnathi Chalicheemala android_boot: Increase load_buffer size to 256 MB
+rc=0
+## slots remaining tries, by subject
+7ab83ebb8 2026-08-11 Unnathi Chalicheemala gbl: slots: Preserve remaining tries in Bootability::Successful
+fe7e0b698 2025-09-16 Yi-Yo Chiang libgbl: Refactor load::SlotSuffix & slots::Suffix
+c146f735f 2024-07-22 Dov Shlachter All slots::Manager getter methods return Result
+6de8170db 2024-07-01 Dov Shlachter Provide a slots::Manager over GBL AB slots protocol
+2375d28cf 2024-06-05 Dov Shlachter slots::Manager.mark_boot_attempt takes no parameter
+310c69ccb 2024-02-05 Dov Shlachter Add CStr conversion to gbl::Slots::Suffix
+## which CLO branches hold the Qualcomm commits
+83090554: la/aosp-new/gbl-mainline la/aosp-new/gbl-x86-exp 
+d17fed42: la/aosp-new/gbl-android17 
+7ab83ebb: la/aosp-new/gbl-mainline la/aosp-new/gbl-x86-exp 
+b7d6d548: la/aosp-new/gbl-mainline la/aosp-new/gbl-x86-exp 
+b408e720: aosp-new/gbl-mainline la/aosp-new/gbl-android17 la/aosp-new/gbl-mainline la/aosp-new/gbl-x86-exp 
+7ab83ebb8175ff5464ec79eea95fff732ca7775f
+Unnathi Chalicheemala
+Change Bootability::Successful from a unit variant to
+Bootability::Successful(Tries) so the remaining retry count is
+retained when a slot is marked as successfully booted.
+
+Previously the tries value was discarded on the successful path in
+both the Android (BootloaderControl) and Fuchsia (AbrData) slot
+backends, and the EFI boot control protocol conversion also dropped
+it. As a result, fastboot's slot-retry-count variable always reported
+0 for successful slots.
+
+Bug: 542372136
+Change-Id: If9330d72891d499d8249421e86a480ede640ca8d
+
+
+ gbl/libefi/src/protocol/gbl_efi_boot_control.rs |  2 +-
+ gbl/libgbl/src/android_boot/vboot.rs            |  2 +-
+ gbl/libgbl/src/fastboot/mod.rs                  |  2 +-
+ gbl/libgbl/src/fastboot/vars.rs                 |  4 ++--
+ gbl/libgbl/src/ops.rs                           |  2 +-
+ gbl/libgbl/src/slots.rs                         |  5 +++--
+ gbl/libgbl/src/slots/android.rs                 |  6 +++---
+ gbl/libgbl/src/slots/fuchsia.rs                 | 11 +++++++----
+ 8 files changed, 19 insertions(+), 15 deletions(-)
+# rc: 0

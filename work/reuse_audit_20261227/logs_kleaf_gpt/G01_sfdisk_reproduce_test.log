@@ -1,0 +1,119 @@
+# test: sfdisk writes the D67 GPT from a dump of the reference images; image files only
+#!/bin/bash
+# Test: can sfdisk alone write the D67 GPT images? Image files only.
+set -eu
+cd /mnt/ram/gt6_kleaf/gpt
+rm -rf t; mkdir t
+for spec in 0:30054400 4:1048576; do
+  l=${spec%%:*}; n=${spec##*:}
+  truncate -s $((n*4096)) t/ref$l.img t/new$l.img
+  dd if=images/lun${l}_gpt_primary.bin of=t/ref$l.img bs=4096 conv=notrunc status=none
+  dd if=images/lun${l}_gpt_backup.bin of=t/ref$l.img bs=4096 seek=$((n-5)) conv=notrunc status=none
+  sfdisk --sector-size 4096 --dump t/ref$l.img > t/lun$l.sfdisk
+  set +e
+  sfdisk --sector-size 4096 --no-reread --no-tell-kernel t/new$l.img < t/lun$l.sfdisk > t/make$l.log 2>&1; echo "LUN$l sfdisk rc=$?"
+  sfdisk --sector-size 4096 --verify t/new$l.img; echo "LUN$l verify rc=$?"
+  set -e
+  dd if=t/new$l.img of=t/new${l}_head.bin bs=4096 count=6 status=none
+  dd if=t/new$l.img of=t/new${l}_tail.bin bs=4096 skip=$((n-5)) status=none
+  cmp images/lun${l}_gpt_primary.bin t/new${l}_head.bin && echo "LUN$l primary byte-equal" || true
+  cmp images/lun${l}_gpt_backup.bin t/new${l}_tail.bin && echo "LUN$l backup byte-equal" || true
+  cmp -l images/lun${l}_gpt_primary.bin t/new${l}_head.bin | awk "{o=\$1-1; s=int(o/4096); c[s]++} END{for(k in c) print \"  primary sector\",k,\"differing bytes\",c[k]}"
+  cmp -l images/lun${l}_gpt_backup.bin t/new${l}_tail.bin | awk "{o=\$1-1; s=int(o/4096); c[s]++} END{for(k in c) print \"  backup sector\",k,\"differing bytes\",c[k]}"
+  xxd -s 4096 -l 92 images/lun${l}_gpt_primary.bin; xxd -s 4096 -l 92 t/new${l}_head.bin
+  xxd -s 16384 -l 92 images/lun${l}_gpt_backup.bin; xxd -s 16384 -l 92 t/new${l}_tail.bin
+done
+head -8 t/lun4.sfdisk; tail -3 t/lun4.sfdisk; tail -5 t/make4.log
+# output
+LUN0 sfdisk rc=0
+t/new0.img:
+No errors detected.
+Header version: 1.0
+Using 20 out of 32 partitions.
+A total of 408 free sectors is available in 2 segments (the largest is 992 KiB).
+LUN0 verify rc=0
+images/lun0_gpt_primary.bin t/new0_head.bin differ: byte 449, line 1
+images/lun0_gpt_backup.bin t/new0_tail.bin differ: byte 1, line 1
+  primary sector 0 differing bytes 4
+  backup sector 0 differing bytes 959
+  backup sector 3 differing bytes 959
+  backup sector 4 differing bytes 5
+00001000: 4546 4920 5041 5254 0000 0100 5c00 0000  EFI PART....\...
+00001010: c64d 3580 0000 0000 0100 0000 0000 0000  .M5.............
+00001020: ff97 ca01 0000 0000 0600 0000 0000 0000  ................
+00001030: fa97 ca01 0000 0000 fcf8 a4a0 d24d 1869  .............M.i
+00001040: 0aaf dac3 7c69 5c63 0200 0000 0000 0000  ....|i\c........
+00001050: 2000 0000 8000 0000 db4d 0846             ........M.F
+00001000: 4546 4920 5041 5254 0000 0100 5c00 0000  EFI PART....\...
+00001010: c64d 3580 0000 0000 0100 0000 0000 0000  .M5.............
+00001020: ff97 ca01 0000 0000 0600 0000 0000 0000  ................
+00001030: fa97 ca01 0000 0000 fcf8 a4a0 d24d 1869  .............M.i
+00001040: 0aaf dac3 7c69 5c63 0200 0000 0000 0000  ....|i\c........
+00001050: 2000 0000 8000 0000 db4d 0846             ........M.F
+00004000: 4546 4920 5041 5254 0000 0100 5c00 0000  EFI PART....\...
+00004010: 8de8 e1f5 0000 0000 ff97 ca01 0000 0000  ................
+00004020: 0100 0000 0000 0000 0600 0000 0000 0000  ................
+00004030: fa97 ca01 0000 0000 fcf8 a4a0 d24d 1869  .............M.i
+00004040: 0aaf dac3 7c69 5c63 fb97 ca01 0000 0000  ....|i\c........
+00004050: 2000 0000 8000 0000 db4d 0846             ........M.F
+00004000: 4546 4920 5041 5254 0000 0100 5c00 0000  EFI PART....\...
+00004010: 9238 6bde 0000 0000 ff97 ca01 0000 0000  .8k.............
+00004020: 0100 0000 0000 0000 0600 0000 0000 0000  ................
+00004030: fa97 ca01 0000 0000 fcf8 a4a0 d24d 1869  .............M.i
+00004040: 0aaf dac3 7c69 5c63 fe97 ca01 0000 0000  ....|i\c........
+00004050: 2000 0000 8000 0000 db4d 0846             ........M.F
+LUN4 sfdisk rc=0
+t/new4.img:
+No errors detected.
+Header version: 1.0
+Using 60 out of 64 partitions.
+A total of 733016 free sectors is available in 2 segments (the largest is 2.8 GiB).
+LUN4 verify rc=0
+images/lun4_gpt_primary.bin t/new4_head.bin differ: byte 449, line 1
+images/lun4_gpt_backup.bin t/new4_tail.bin differ: byte 1, line 1
+  primary sector 0 differing bytes 3
+  backup sector 0 differing bytes 1485
+  backup sector 1 differing bytes 1335
+  backup sector 2 differing bytes 1485
+  backup sector 3 differing bytes 1335
+  backup sector 4 differing bytes 5
+00001000: 4546 4920 5041 5254 0000 0100 5c00 0000  EFI PART....\...
+00001010: b3f2 dca1 0000 0000 0100 0000 0000 0000  ................
+00001020: ffff 0f00 0000 0000 0600 0000 0000 0000  ................
+00001030: faff 0f00 0000 0000 509c d63b 764e 5c61  ........P..;vN\a
+00001040: 6ad0 cb63 09b7 8525 0200 0000 0000 0000  j..c...%........
+00001050: 4000 0000 8000 0000 0103 f961            @..........a
+00001000: 4546 4920 5041 5254 0000 0100 5c00 0000  EFI PART....\...
+00001010: b3f2 dca1 0000 0000 0100 0000 0000 0000  ................
+00001020: ffff 0f00 0000 0000 0600 0000 0000 0000  ................
+00001030: faff 0f00 0000 0000 509c d63b 764e 5c61  ........P..;vN\a
+00001040: 6ad0 cb63 09b7 8525 0200 0000 0000 0000  j..c...%........
+00001050: 4000 0000 8000 0000 0103 f961            @..........a
+00004000: 4546 4920 5041 5254 0000 0100 5c00 0000  EFI PART....\...
+00004010: e54c 7e71 0000 0000 ffff 0f00 0000 0000  .L~q............
+00004020: 0100 0000 0000 0000 0600 0000 0000 0000  ................
+00004030: faff 0f00 0000 0000 509c d63b 764e 5c61  ........P..;vN\a
+00004040: 6ad0 cb63 09b7 8525 fbff 0f00 0000 0000  j..c...%........
+00004050: 4000 0000 8000 0000 0103 f961            @..........a
+00004000: 4546 4920 5041 5254 0000 0100 5c00 0000  EFI PART....\...
+00004010: 30d1 5df5 0000 0000 ffff 0f00 0000 0000  0.].............
+00004020: 0100 0000 0000 0000 0600 0000 0000 0000  ................
+00004030: faff 0f00 0000 0000 509c d63b 764e 5c61  ........P..;vN\a
+00004040: 6ad0 cb63 09b7 8525 fdff 0f00 0000 0000  j..c...%........
+00004050: 4000 0000 8000 0000 0103 f961            @..........a
+label: gpt
+label-id: 3BD69C50-4E76-615C-6AD0-CB6309B78525
+device: t/ref4.img
+unit: sectors
+first-lba: 6
+last-lba: 1048570
+table-length: 64
+sector-size: 4096
+t/ref4.img59 : start=      307456, size=        4096, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, uuid=EED2C673-54C1-55E6-B82B-85530016E9B7, name="init_boot_a"
+t/ref4.img60 : start=      311552, size=        4096, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, uuid=7B594C1F-5085-5137-B85C-5F4821E9B54C, name="init_boot_b"
+t/ref4.img61 : start=      315648, size=      732923, type=00000000-0000-0000-0000-000000000000, uuid=020842BC-513B-2B21-F844-849BC4DCDF19, name="last_parti", attrs="GUID:60"
+t/new4.img59 307456  311551    4096   16M Linux filesystem
+t/new4.img60 311552  315647    4096   16M Linux filesystem
+t/new4.img61 315648 1048570  732923  2.8G unknown
+
+The partition table has been altered.

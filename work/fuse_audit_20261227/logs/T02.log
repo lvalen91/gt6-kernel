@@ -1,0 +1,128 @@
+drivers/mmc/core/block.c:242:	if (card->ext_csd.boot_ro_lock & EXT_CSD_BOOT_WP_B_PERM_WP_EN)
+drivers/mmc/core/block.c:244:	else if (card->ext_csd.boot_ro_lock & EXT_CSD_BOOT_WP_B_PWR_WP_EN)
+drivers/mmc/core/block.c:278:	req_to_mmc_queue_req(req)->drv_op = MMC_DRV_OP_BOOT_WP;
+drivers/mmc/core/block.c:352:	    md->queue.card->ext_csd.boot_ro_lockable) {
+drivers/mmc/core/block.c:354:		if (!(md->queue.card->ext_csd.boot_ro_lock &
+drivers/mmc/core/block.c:355:				EXT_CSD_BOOT_WP_B_PWR_WP_DIS))
+drivers/mmc/core/block.c:438:	if (idata->buf_bytes > MMC_IOC_MAX_BYTES) {
+drivers/mmc/core/block.c:571:	if ((MMC_EXTRACT_INDEX_FROM_ARG(cmd.arg) == EXT_CSD_SANITIZE_START) &&
+drivers/mmc/core/block.c:737:	if (num_of_cmds > MMC_IOC_MAX_CMDS)
+drivers/mmc/core/block.c:815:	case MMC_IOC_CMD:
+drivers/mmc/core/block.c:827:	case MMC_IOC_MULTI_CMD:
+drivers/mmc/core/block.c:938:		ret = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/block.c:1147:	case MMC_DRV_OP_BOOT_WP:
+drivers/mmc/core/block.c:1148:		ret = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL, EXT_CSD_BOOT_WP,
+drivers/mmc/core/block.c:1149:				 card->ext_csd.boot_ro_lock |
+drivers/mmc/core/block.c:1150:				 EXT_CSD_BOOT_WP_B_PWR_WP_EN,
+drivers/mmc/core/block.c:1156:			card->ext_csd.boot_ro_lock |=
+drivers/mmc/core/block.c:1157:				EXT_CSD_BOOT_WP_B_PWR_WP_EN;
+drivers/mmc/core/block.c:1199:			err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/block.c:1259:		err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/block.c:1279:			err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/block.c:1326:	if (!(card->ext_csd.rel_param & EXT_CSD_WR_REL_PARAM_EN)) {
+drivers/mmc/core/block.c:2597:	    ((card->ext_csd.rel_param & EXT_CSD_WR_REL_PARAM_EN) ||
+drivers/mmc/core/block.c:2729:	case MMC_IOC_CMD:
+drivers/mmc/core/block.c:2734:	case MMC_IOC_MULTI_CMD:
+drivers/mmc/core/mmc.c:349:			if (!ext_csd[EXT_CSD_GP_SIZE_MULT + idx * 3] &&
+drivers/mmc/core/mmc.c:350:			    !ext_csd[EXT_CSD_GP_SIZE_MULT + idx * 3 + 1] &&
+drivers/mmc/core/mmc.c:351:			    !ext_csd[EXT_CSD_GP_SIZE_MULT + idx * 3 + 2])
+drivers/mmc/core/mmc.c:359:				(ext_csd[EXT_CSD_GP_SIZE_MULT + idx * 3 + 2]
+drivers/mmc/core/mmc.c:361:				(ext_csd[EXT_CSD_GP_SIZE_MULT + idx * 3 + 1]
+drivers/mmc/core/mmc.c:363:				ext_csd[EXT_CSD_GP_SIZE_MULT + idx * 3];
+drivers/mmc/core/mmc.c:451:			ext_csd[EXT_CSD_ERASE_GROUP_DEF];
+drivers/mmc/core/mmc.c:487:		if (ext_csd[EXT_CSD_PARTITION_SETTING_COMPLETED] &
+drivers/mmc/core/mmc.c:488:		    EXT_CSD_PART_SETTING_COMPLETED)
+drivers/mmc/core/mmc.c:511:		card->ext_csd.boot_ro_lock = ext_csd[EXT_CSD_BOOT_WP];
+drivers/mmc/core/mmc.c:512:		card->ext_csd.boot_ro_lockable = true;
+drivers/mmc/core/mmc.c:575:		card->ext_csd.rel_param = ext_csd[EXT_CSD_WR_REL_PARAM];
+drivers/mmc/core/mmc.c:576:		card->ext_csd.rst_n_function = ext_csd[EXT_CSD_RST_N_FUNCTION];
+drivers/mmc/core/mmc.c:581:		card->ext_csd.raw_rpmb_size_mult = ext_csd[EXT_CSD_RPMB_MULT];
+drivers/mmc/core/mmc.c:582:		if (ext_csd[EXT_CSD_RPMB_MULT] && mmc_host_can_cmd23(card->host)) {
+drivers/mmc/core/mmc.c:583:			mmc_part_add(card, ext_csd[EXT_CSD_RPMB_MULT] << 17,
+drivers/mmc/core/mmc.c:646:			!(ext_csd[EXT_CSD_FW_CONFIG] & 0x1);
+drivers/mmc/core/mmc.c:673:					 EXT_CSD_WR_REL_PARAM_EN_RPMB_REL_WR);
+drivers/mmc/core/mmc.c:918:			pwrclass_val = (bus_width <= EXT_CSD_BUS_WIDTH_8) ?
+drivers/mmc/core/mmc.c:936:			pwrclass_val = (bus_width <= EXT_CSD_BUS_WIDTH_8) ?
+drivers/mmc/core/mmc.c:950:	if (bus_width & (EXT_CSD_BUS_WIDTH_8 | EXT_CSD_DDR_BUS_WIDTH_8))
+drivers/mmc/core/mmc.c:959:		err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:989:			EXT_CSD_BUS_WIDTH_8 :  EXT_CSD_BUS_WIDTH_4;
+drivers/mmc/core/mmc.c:1025:		EXT_CSD_BUS_WIDTH_8,
+drivers/mmc/core/mmc.c:1026:		EXT_CSD_BUS_WIDTH_4,
+drivers/mmc/core/mmc.c:1027:		EXT_CSD_BUS_WIDTH_1,
+drivers/mmc/core/mmc.c:1058:		err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1059:				 EXT_CSD_BUS_WIDTH,
+drivers/mmc/core/mmc.c:1097:	err = __mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1127:	err = __mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1128:			   EXT_CSD_BUS_WIDTH,
+drivers/mmc/core/mmc.c:1197:	err = __mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1226:	err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1227:			 EXT_CSD_BUS_WIDTH,
+drivers/mmc/core/mmc.c:1239:	err = __mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1294:	err = __mmc_switch(card, EXT_CSD_CMD_SET_NORMAL, EXT_CSD_HS_TIMING,
+drivers/mmc/core/mmc.c:1310:	err = __mmc_switch(card, EXT_CSD_CMD_SET_NORMAL, EXT_CSD_BUS_WIDTH,
+drivers/mmc/core/mmc.c:1311:			   EXT_CSD_BUS_WIDTH_8, card->ext_csd.generic_cmd6_time,
+drivers/mmc/core/mmc.c:1325:	err = __mmc_switch(card, EXT_CSD_CMD_SET_NORMAL, EXT_CSD_HS_TIMING,
+drivers/mmc/core/mmc.c:1405:	err = __mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1427:	val = EXT_CSD_DDR_BUS_WIDTH_8 | EXT_CSD_BUS_WIDTH_STROBE;
+drivers/mmc/core/mmc.c:1428:	err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1429:			 EXT_CSD_BUS_WIDTH,
+drivers/mmc/core/mmc.c:1443:	err = __mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1508:		err = __mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1764:		err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1765:				 EXT_CSD_ERASE_GROUP_DEF, 1,
+drivers/mmc/core/mmc.c:1795:		err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL, EXT_CSD_PART_CONFIG,
+drivers/mmc/core/mmc.c:1806:		err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1872:		err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:1897:		err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:2060:	err = __mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:2125:		err = mmc_switch(host->card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc.c:2305:	return ((rst_n_function & EXT_CSD_RST_N_EN_MASK) == EXT_CSD_RST_N_ENABLED);
+drivers/mmc/core/mmc_ops.c:603:int __mmc_switch(struct mmc_card *card, u8 set, u8 index, u8 value,
+drivers/mmc/core/mmc_ops.c:668:int mmc_switch(struct mmc_card *card, u8 set, u8 index, u8 value,
+drivers/mmc/core/mmc_ops.c:671:	return __mmc_switch(card, set, index, value, timeout_ms, 0,
+drivers/mmc/core/mmc_ops.c:999:	err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL,
+drivers/mmc/core/mmc_ops.c:1024:	err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL, EXT_CSD_CMDQ_MODE_EN,
+drivers/mmc/core/mmc_ops.c:1061:	err = __mmc_switch(card, EXT_CSD_CMD_SET_NORMAL, EXT_CSD_SANITIZE_START,
+drivers/mmc/core/mmc_ops.h:50:int __mmc_switch(struct mmc_card *card, u8 set, u8 index, u8 value,
+drivers/mmc/core/mmc_ops.h:53:int mmc_switch(struct mmc_card *card, u8 set, u8 index, u8 value,
+drivers/mmc/core/queue.h:52: * @MMC_DRV_OP_BOOT_WP: write protect boot partitions
+drivers/mmc/core/queue.h:59:	MMC_DRV_OP_BOOT_WP,
+include/linux/mmc/card.h:86:	unsigned int		boot_ro_lock;		/* ro lock support */
+include/linux/mmc/card.h:87:	bool			boot_ro_lockable;
+include/linux/mmc/mmc.h:65:#define MMC_PROGRAM_CID          26   /* adtc                    R1  */
+include/linux/mmc/mmc.h:66:#define MMC_PROGRAM_CSD          27   /* adtc                    R1  */
+include/linux/mmc/mmc.h:69:#define MMC_SET_WRITE_PROT       28   /* ac   [31:0] data addr   R1b */
+include/linux/mmc/mmc.h:83:#define MMC_LOCK_UNLOCK          42   /* adtc                    R1b */
+include/linux/mmc/mmc.h:263:#define EXT_CSD_GP_SIZE_MULT		143	/* R/W */
+include/linux/mmc/mmc.h:264:#define EXT_CSD_PARTITION_SETTING_COMPLETED 155	/* R/W */
+include/linux/mmc/mmc.h:268:#define EXT_CSD_RST_N_FUNCTION		162	/* R/W */
+include/linux/mmc/mmc.h:271:#define EXT_CSD_SANITIZE_START		165     /* W */
+include/linux/mmc/mmc.h:272:#define EXT_CSD_WR_REL_PARAM		166	/* RO */
+include/linux/mmc/mmc.h:273:#define EXT_CSD_RPMB_MULT		168	/* RO */
+include/linux/mmc/mmc.h:274:#define EXT_CSD_FW_CONFIG		169	/* R/W */
+include/linux/mmc/mmc.h:275:#define EXT_CSD_BOOT_WP			173	/* R/W */
+include/linux/mmc/mmc.h:276:#define EXT_CSD_ERASE_GROUP_DEF		175	/* R/W */
+include/linux/mmc/mmc.h:279:#define EXT_CSD_BUS_WIDTH		183	/* R/W */
+include/linux/mmc/mmc.h:329:#define EXT_CSD_WR_REL_PARAM_EN		(1<<2)
+include/linux/mmc/mmc.h:330:#define EXT_CSD_WR_REL_PARAM_EN_RPMB_REL_WR	(1<<4)
+include/linux/mmc/mmc.h:332:#define EXT_CSD_BOOT_WP_B_PWR_WP_DIS	(0x40)
+include/linux/mmc/mmc.h:333:#define EXT_CSD_BOOT_WP_B_PERM_WP_DIS	(0x10)
+include/linux/mmc/mmc.h:334:#define EXT_CSD_BOOT_WP_B_PERM_WP_EN	(0x04)
+include/linux/mmc/mmc.h:335:#define EXT_CSD_BOOT_WP_B_PWR_WP_EN	(0x01)
+include/linux/mmc/mmc.h:342:#define EXT_CSD_PART_SETTING_COMPLETED	(0x1)
+include/linux/mmc/mmc.h:370:#define EXT_CSD_BUS_WIDTH_1	0	/* Card is in 1 bit mode */
+include/linux/mmc/mmc.h:371:#define EXT_CSD_BUS_WIDTH_4	1	/* Card is in 4 bit mode */
+include/linux/mmc/mmc.h:372:#define EXT_CSD_BUS_WIDTH_8	2	/* Card is in 8 bit mode */
+include/linux/mmc/mmc.h:375:#define EXT_CSD_BUS_WIDTH_STROBE BIT(7)	/* Enhanced strobe mode */
+include/linux/mmc/mmc.h:388:#define EXT_CSD_RST_N_EN_MASK	0x3
+include/linux/mmc/mmc.h:389:#define EXT_CSD_RST_N_ENABLED	1	/* RST_n is enabled on card */
+include/uapi/linux/mmc/ioctl.h:2:#ifndef LINUX_MMC_IOCTL_H
+include/uapi/linux/mmc/ioctl.h:3:#define LINUX_MMC_IOCTL_H
+include/uapi/linux/mmc/ioctl.h:56: *	MMC_IOC_MAX_CMDS.
+include/uapi/linux/mmc/ioctl.h:64:#define MMC_IOC_CMD _IOWR(MMC_BLOCK_MAJOR, 0, struct mmc_ioc_cmd)
+include/uapi/linux/mmc/ioctl.h:66: * MMC_IOC_MULTI_CMD: Used to send an array of MMC commands described by
+include/uapi/linux/mmc/ioctl.h:70:#define MMC_IOC_MULTI_CMD _IOWR(MMC_BLOCK_MAJOR, 1, struct mmc_ioc_multi_cmd)
+include/uapi/linux/mmc/ioctl.h:73: * to the mmc bus device, an upper data transfer limit of MMC_IOC_MAX_BYTES
+include/uapi/linux/mmc/ioctl.h:77:#define MMC_IOC_MAX_BYTES  (512L * 1024)
+include/uapi/linux/mmc/ioctl.h:78:#define MMC_IOC_MAX_CMDS    255
+include/uapi/linux/mmc/ioctl.h:79:#endif /* LINUX_MMC_IOCTL_H */

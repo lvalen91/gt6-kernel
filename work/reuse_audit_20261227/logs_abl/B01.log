@@ -1,0 +1,750 @@
+# id: B01
+# host: macpro
+# date: 2026-12-28T09:09:19Z
+# cmd: cd ~/gt6_work/thin_abl/src/abl-edk2; git rev-parse HEAD; git status --short; git diff --stat; (cd ../abl-edk2-clean; echo "clean: $(git rev-parse HEAD)"; git status --short | head; git diff --stat | tail -3); wc -l QcomModulePkg/Application/ThinAbl/* QcomModulePkg/Include/Protocol/{DtFixup,GblEfiAvb,GblEfiBootControl,GblEfiFastbootTransport,GblEfiOsConfiguration}.h; cd QcomModulePkg/Application/ThinAbl; for f in *.c *.h *.inf; do echo "=== $f"; sed -n 1,45p $f; done; echo "=== functions"; grep -n -E "^[A-Za-z].*\(|^[A-Z][A-Za-z0-9]+ \(" *.c | grep -v ";" | head -150
+# ----
+d109c3f6cadc2aadbc922ee500bbe7210e4daf2f
+ M QcomModulePkg/QcomModulePkg.dec
+ M QcomModulePkg/QcomModulePkg.dsc
+ M QcomModulePkg/QcomModulePkg.fdf
+?? QcomModulePkg/Application/ThinAbl/
+?? QcomModulePkg/Include/Protocol/DtFixup.h
+?? QcomModulePkg/Include/Protocol/GblEfiAvb.h
+?? QcomModulePkg/Include/Protocol/GblEfiBootControl.h
+?? QcomModulePkg/Include/Protocol/GblEfiFastbootTransport.h
+?? QcomModulePkg/Include/Protocol/GblEfiOsConfiguration.h
+?? QcomModulePkg/Tools/elf_tools.pyc
+ QcomModulePkg/QcomModulePkg.dec | 12 ++++++++++++
+ QcomModulePkg/QcomModulePkg.dsc | 14 +++++---------
+ QcomModulePkg/QcomModulePkg.fdf |  2 +-
+ 3 files changed, 18 insertions(+), 10 deletions(-)
+clean: d109c3f6cadc2aadbc922ee500bbe7210e4daf2f
+   384 QcomModulePkg/Application/ThinAbl/Avb.c
+   393 QcomModulePkg/Application/ThinAbl/Board.c
+   223 QcomModulePkg/Application/ThinAbl/BootControl.c
+   354 QcomModulePkg/Application/ThinAbl/DtFixup.c
+   174 QcomModulePkg/Application/ThinAbl/EspLoader.c
+    96 QcomModulePkg/Application/ThinAbl/FastbootUsb.c
+   850 QcomModulePkg/Application/ThinAbl/Gpt.c
+    61 QcomModulePkg/Application/ThinAbl/Misc.c
+   601 QcomModulePkg/Application/ThinAbl/OsConfig.c
+   642 QcomModulePkg/Application/ThinAbl/SlotAb.c
+   221 QcomModulePkg/Application/ThinAbl/ThinAbl.c
+   297 QcomModulePkg/Application/ThinAbl/ThinAbl.h
+    79 QcomModulePkg/Application/ThinAbl/ThinAbl.inf
+    45 QcomModulePkg/Include/Protocol/DtFixup.h
+   217 QcomModulePkg/Include/Protocol/GblEfiAvb.h
+   116 QcomModulePkg/Include/Protocol/GblEfiBootControl.h
+    81 QcomModulePkg/Include/Protocol/GblEfiFastbootTransport.h
+   113 QcomModulePkg/Include/Protocol/GblEfiOsConfiguration.h
+  4947 total
+=== Avb.c
+/** @file
+  GT6 thin ABL: GBL_EFI_AVB_PROTOCOL (revision 1.1).
+
+  Interface: gbl-mainline 286cbbbd61ac
+  gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h.
+  Semantics: gbl/docs/gbl_efi_avb_protocol.md.
+
+  Device policy (DECISIONS.md D66, D67, D68):
+   - The device is always unlocked: GBL boots in the orange state.
+   - No key is provisioned: ValidateVbmetaPublicKey reports INVALID. On an
+     unlocked device this does not stop the boot.
+   - No rollback index store: ReadRollbackIndex returns 0, WriteRollbackIndex
+     stores nothing.
+   - No call to keymaster, QSEECom or any secure-world service.
+   - No lock state change, no factory data reset.
+
+  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#include "ThinAbl.h"
+
+#include <Protocol/GblEfiAvb.h>
+
+//
+// Persistent values live in RAM for one boot only (no store, see above).
+//
+#define TA_PV_MAX         8
+#define TA_PV_NAME_MAX    64
+#define TA_PV_VALUE_MAX   64
+
+typedef struct {
+  BOOLEAN    Used;
+  CHAR8      Name[TA_PV_NAME_MAX];
+  UINTN      Size;
+  UINT8      Value[TA_PV_VALUE_MAX];
+} TA_PERSISTENT_VALUE;
+
+STATIC TA_PERSISTENT_VALUE  mValues[TA_PV_MAX];
+
+STATIC
+TA_PERSISTENT_VALUE *
+FindValue (
+  IN CONST CHAR8  *Name
+  )
+=== Board.c
+/* Copyright (c) 2015-2018, 2020-2021, The Linux Foundation. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are
+ * met:
+ * * Redistributions of source code must retain the above copyright
+ *  notice, this list of conditions and the following disclaimer.
+ *  * Redistributions in binary form must reproduce the above
+ * copyright notice, this list of conditions and the following
+ * disclaimer in the documentation and/or other materials provided
+ *  with the distribution.
+ *   * Neither the name of The Linux Foundation nor the names of its
+ * contributors may be used to endorse or promote products derived
+ * from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+ * ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+ * BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+ * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+ * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
+
+/*
+ * GT6 thin ABL: board facts and RAM ranges.
+ *
+ * Port of GetChipInfo, GetPlatformInfo, BoardDdrType and GetRamPartitions
+ * of CLO edk2 LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0 (d109c3f)
+ * QcomModulePkg/Library/BootLib/Board.c. Only read calls of the XBL chip
+ * info, platform info and RAM partition protocols are used.
+ *
+ * Without these protocols (QEMU AAVMF) the board facts are the GT6 values
+ * from re/firmware/abl_boot/dtb_selection.tsv (chip id 0x1d3, platform type
+ * 0x22, subtype 0), and the RAM ranges come from the UEFI memory map.
+ */
+
+#include "ThinAbl.h"
+
+#include <Protocol/EFIChipInfo.h>
+#include <Protocol/EFIPlatformInfo.h>
+=== BootControl.c
+/** @file
+  GT6 thin ABL: GBL_EFI_BOOT_CONTROL_PROTOCOL.
+
+  Interface: gbl-mainline 286cbbbd61ac
+  gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h
+  (revision 1.0). Semantics: gbl/docs/gbl_efi_boot_control_protocol.md and
+  gbl/docs/gbl_ab_boot_flow.md. The slot metadata is the Qualcomm GPT
+  attribute format of SlotAb.c. The thin ABL decrements the retry count
+  before it starts GBL, as gbl_ab_boot_flow.md requires.
+
+  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#include "ThinAbl.h"
+
+STATIC
+EFI_STATUS
+EFIAPI
+BcGetSlotCount (
+  IN  GBL_EFI_BOOT_CONTROL_PROTOCOL  *This,
+  OUT UINT8                          *SlotCount
+  )
+{
+  if ((This == NULL) || (SlotCount == NULL)) {
+    return EFI_INVALID_PARAMETER;
+  }
+
+  *SlotCount = SlotIsMultiSlot () ? TA_SLOT_COUNT : 1;
+  return EFI_SUCCESS;
+}
+
+STATIC
+EFI_STATUS
+EFIAPI
+BcGetSlotInfo (
+  IN  GBL_EFI_BOOT_CONTROL_PROTOCOL  *This,
+  IN  UINT8                          Index,
+  OUT GBL_EFI_SLOT_INFO              *Info
+  )
+{
+  if ((This == NULL) || (Info == NULL)) {
+    return EFI_INVALID_PARAMETER;
+  }
+
+=== DtFixup.c
+/* Copyright (c) 2015-2021, The Linux Foundation. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are
+ * met:
+ * * Redistributions of source code must retain the above copyright
+ *  notice, this list of conditions and the following disclaimer.
+ *  * Redistributions in binary form must reproduce the above
+ * copyright notice, this list of conditions and the following
+ * disclaimer in the documentation and/or other materials provided
+ *  with the distribution.
+ *   * Neither the name of The Linux Foundation nor the names of its
+ * contributors may be used to endorse or promote products derived
+ * from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+ * ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+ * BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+ * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+ * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
+
+/*
+ * GT6 thin ABL: EFI_DT_FIXUP_PROTOCOL.
+ *
+ * Interface: gbl-mainline 286cbbbd61ac
+ * gbl/libefi_types/include/uefi/protocols/dt_fixup_protocol.h (GBL calls
+ * Fixup (This, Fdt, BufferSize) after it has set /chosen bootargs, initrd
+ * and the random seeds, libgbl/src/android_boot/mod.rs:329-345).
+ *
+ * The /memory part is a port of QueryMemoryCellSize, AddMemMap and
+ * dev_tree_add_mem_info(V64) of CLO edk2 LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0
+ * (d109c3f) QcomModulePkg/Library/BootLib/UpdateDeviceTree.c. The RAM ranges
+ * come from the XBL RAM partition protocol (as the stock ABL) or, on QEMU,
+ * from the UEFI memory map (Board.c).
+ *
+ * Changes from the CLO code:
+ *  - A missing /memory node is created (CLO stops the boot).
+ *  - If the root #address-cells/#size-cells are missing or not equal, the
+=== EspLoader.c
+/** @file
+  GT6 thin ABL: load GBL from android_esp_<slot> and start it.
+
+  The path \EFI\BOOT\BOOTAA64.EFI is the default removable-media boot path
+  of UEFI for AArch64; the GBL README QEMU steps use it. The XBL Fat driver
+  gives the file system (FACTS F011). The thin ABL makes no signature check
+  of GBL (D66, D68).
+
+  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#include "ThinAbl.h"
+
+#include <Guid/FileInfo.h>
+#include <Protocol/LoadedImage.h>
+#include <Protocol/SimpleFileSystem.h>
+
+#define GBL_FILE_PATH  L"\\EFI\\BOOT\\BOOTAA64.EFI"
+
+//
+// GBL aarch64 EFI files are about 1 MB to 1.4 MB (L_out/SHA256SUMS.tsv).
+//
+#define GBL_MAX_FILE_SIZE  (32 * SIZE_1MB)
+
+STATIC
+EFI_STATUS
+ReadGblFile (
+  IN  EFI_HANDLE  PartHandle,
+  OUT VOID        **Buffer,
+  OUT UINTN       *Size
+  )
+{
+  EFI_SIMPLE_FILE_SYSTEM_PROTOCOL  *Fs;
+  EFI_FILE_PROTOCOL                *Root;
+  EFI_FILE_PROTOCOL                *File;
+  EFI_FILE_INFO                    *Info;
+  UINTN                            InfoSize;
+  UINTN                            ReadSize;
+  VOID                             *Data;
+  EFI_STATUS                       Status;
+
+  //
+  // Make sure that the Fat driver has bound to the partition.
+  //
+=== FastbootUsb.c
+/** @file
+  GT6 thin ABL: GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL over USB (STUB).
+
+  Interface: gbl-mainline 286cbbbd61ac
+  gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h.
+
+  Version 1 does not install this protocol, so GBL has no fastboot
+  transport on the unit. The planned implementation uses the XBL
+  UsbfnIo protocol (UsbfnDwc3Dxe, FACTS F011) with the descriptors of CLO
+  QcomModulePkg/Library/FastbootLib/UsbDescriptors.c.
+
+  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#include "ThinAbl.h"
+
+#include <Protocol/GblEfiFastbootTransport.h>
+
+STATIC
+EFI_STATUS
+EFIAPI
+UsbStart (
+  IN GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL  *This
+  )
+{
+  return EFI_UNSUPPORTED;
+}
+
+STATIC
+EFI_STATUS
+EFIAPI
+UsbStop (
+  IN GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL  *This
+  )
+{
+  return EFI_UNSUPPORTED;
+}
+
+STATIC
+EFI_STATUS
+EFIAPI
+UsbReceive (
+  IN     GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL  *This,
+  IN OUT UINTN                                *BufferSize,
+=== Gpt.c
+/** @file
+  GT6 thin ABL: GPT scan, partition lookup and GPT attribute writes.
+
+  The thin ABL reads the GPT of each whole-disk BlockIo device (each UFS LUN
+  on the unit, each virtio disk in QEMU) itself. Thus it does not depend on
+  the Qualcomm partition records, and the same code runs on XBL and on
+  QEMU AAVMF.
+
+  The thin ABL never repairs a GPT. It writes a GPT only to change the A/B
+  slot attributes and slot type GUIDs, and only if the primary and the
+  backup GPT of that disk are valid.
+
+  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#include "ThinAbl.h"
+
+STATIC TA_DISK  mDisks[TA_MAX_DISKS];
+STATIC UINT32   mDiskCount;
+STATIC TA_PART  mParts[TA_MAX_PARTITIONS];
+STATIC UINTN    mPartCount;
+
+STATIC
+VOID *
+AllocIo (
+  IN UINTN  Size
+  )
+{
+  VOID  *Buffer;
+
+  //
+  // Page allocations meet the IoAlign value of the UFS and virtio drivers.
+  //
+  Buffer = AllocatePages (EFI_SIZE_TO_PAGES (Size));
+  if (Buffer != NULL) {
+    ZeroMem (Buffer, EFI_PAGES_TO_SIZE (EFI_SIZE_TO_PAGES (Size)));
+  }
+
+  return Buffer;
+}
+
+STATIC
+VOID
+FreeIo (
+=== Misc.c
+/** @file
+  GT6 thin ABL: read-only check of the misc bootloader message.
+
+  The stock ABL does not decrement the A/B retry count for a recovery or a
+  fastboot boot (FACTS F155, F156). GBL reads the misc bootloader message
+  itself, so the thin ABL only reads the command field to make the same
+  retry decision. The thin ABL never writes misc.
+
+  Layout: AOSP bootable/recovery bootloader_message.h, struct
+  bootloader_message (command[32] at offset 0). The stock ABL uses offset
+  0 on this unit (FACTS F188).
+
+  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#include "ThinAbl.h"
+
+#define BCB_COMMAND_SIZE  32
+
+STATIC CONST CHAR8  *mSpecialCommands[] = {
+  "boot-recovery",
+  "boot-fastboot",
+  "bootonce-bootloader",
+};
+
+BOOLEAN
+MiscIsSpecialBootMode (
+  VOID
+  )
+{
+  TA_PART     *Misc;
+  CHAR8       Command[BCB_COMMAND_SIZE + 1];
+  UINTN       Index;
+  EFI_STATUS  Status;
+
+  Misc = GptFindPartition ("misc");
+  if (Misc == NULL) {
+    TA_LOG ("misc: no partition\n");
+    return FALSE;
+  }
+
+  ZeroMem (Command, sizeof (Command));
+  Status = GptReadPartition (Misc, 0, BCB_COMMAND_SIZE, Command);
+  if (EFI_ERROR (Status)) {
+=== OsConfig.c
+/* Copyright (c) 2012-2021, The Linux Foundation. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are
+ * met:
+ * * Redistributions of source code must retain the above copyright
+ *  notice, this list of conditions and the following disclaimer.
+ *  * Redistributions in binary form must reproduce the above
+ * copyright notice, this list of conditions and the following
+ * disclaimer in the documentation and/or other materials provided
+ *  with the distribution.
+ *   * Neither the name of The Linux Foundation nor the names of its
+ * contributors may be used to endorse or promote products derived
+ * from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+ * ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+ * BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+ * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+ * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
+
+/*
+ * GT6 thin ABL: GBL_EFI_OS_CONFIGURATION_PROTOCOL (revision 1.1).
+ *
+ * Interface: gbl-mainline 286cbbbd61ac
+ * gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h.
+ * Semantics: gbl/docs/gbl_efi_os_configuration_protocol.md.
+ *
+ * SelectDeviceTrees is a port of the Qualcomm DTB match of CLO edk2
+ * LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0 (d109c3f)
+ * QcomModulePkg/Library/BootLib/LocateDeviceTree.c: GetPlatformMatchDtb,
+ * GetBoardMatchDtb and ReadDtbFindMatch. A base device tree needs the
+ * SOC_MATCH bit (as GetSocDtb), an overlay needs the VARIANT_MATCH bit (as
+ * GetBoardDtb). The qcom,pmic-id match is not ported: version 1 ignores
+ * qcom,pmic-id (the GT6 DTBs have none, dtb_selection.tsv).
+ */
+
+#include "ThinAbl.h"
+=== SlotAb.c
+/*
+ * Copyright (c) 2015-2020, The Linux Foundation. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *     * Redistributions of source code must retain the above copyright
+ *       notice, this list of conditions and the following disclaimer.
+ *     * Redistributions in binary form must reproduce the above copyright
+ *       notice, this list of conditions and the following disclaimer in the
+ *       documentation and/or other materials provided with the distribution.
+ *     * Neither the name of The Linux Foundation nor
+ *       the names of its contributors may be used to endorse or promote
+ *       products derived from this software without specific prior written
+ *       permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NON-INFRINGEMENT ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+ * OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+ * OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+ * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ */
+
+/*
+ * GT6 thin ABL: A/B slot metadata in the Qualcomm GPT attribute format.
+ *
+ * Port of the slot functions of CLO edk2 LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0
+ * (d109c3f) QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+ * (GetActiveSlot, SetActiveSlot, SwitchPtnSlots, MarkPtnActive,
+ * HandleActiveSlotUnbootable, ValidateSlotGuids, FindBootableSlot) and of
+ * UfsGetSetBootLun in Board.c. The stock ABL on slot _a, the XBL and the
+ * QTI boot control HAL use the same format, so the slots stay consistent
+ * when the unit changes between the stock ABL and the thin ABL.
+ *
+ * Changes from the CLO code:
+ *  - The partition table comes from Gpt.c (own GPT reader).
+ *  - Only names that end in _a or _b are slot partitions. CLO matches any
+ *    name that contains "_a" or "_b".
+ *  - All GPT changes of one operation go to the disk in one GptFlush().
+=== ThinAbl.c
+/** @file
+  GT6 thin ABL: entry point.
+
+  XBL starts this application by the name LinuxLoader (FACTS F005). The
+  boot flow is:
+    1. Read the GPT of each disk (UFS LUN).
+    2. Read the board facts (XBL chip and platform info, or GT6 values).
+    3. Choose the A/B slot and decrement its retry count (normal boot).
+    4. Install the protocols that GBL needs and that XBL does not have.
+    5. Load GBL from android_esp_<slot> and start it.
+  If GBL cannot be started, the slot is marked unbootable and the other
+  slot is used if it is bootable (D54 order: slot _a keeps the stock ABL).
+
+  The thin ABL contains no fuse logic, no secure boot check and no
+  signature check (D66, D68).
+
+  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#include "ThinAbl.h"
+
+#include <Guid/GlobalVariable.h>
+#include <Protocol/Rng.h>
+#include <Protocol/GblEfiAvb.h>
+#include <Protocol/GblEfiOsConfiguration.h>
+
+//
+// Value of ro.board.api_level of the AAOS 26Q4 reference build
+// (~/aosp/aaos-26q4 out/target/product/vsoc_x86_64_only/vendor/build.prop).
+// GBL puts it in bootconfig as androidboot.gbl.fw.api_level.
+//
+#define TA_FW_API_LEVEL  "202704"
+
+#define TA_LOG_BUFFER_SIZE  512
+
+//
+// Stack protector support for -fstack-protector-all (QcomModulePkg.dsc).
+// The value changes once, in StackGuardSetup().
+//
+UINTN  __stack_chk_guard = 0xc0c0c0c0;
+
+VOID
+__stack_chk_fail (
+  VOID
+=== ThinAbl.h
+/** @file
+  GT6 thin ABL: common declarations.
+
+  The thin ABL is the UEFI application that XBL starts as "LinuxLoader".
+  It selects the A/B slot, installs the protocols that GBL needs and that
+  the XBL UEFI does not have, then loads GBL from android_esp_<slot>.
+
+  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#ifndef THIN_ABL_H_
+#define THIN_ABL_H_
+
+#include <Uefi.h>
+#include <Uefi/UefiGpt.h>
+#include <Library/BaseLib.h>
+#include <Library/BaseMemoryLib.h>
+#include <Library/DebugLib.h>
+#include <Library/DevicePathLib.h>
+#include <Library/MemoryAllocationLib.h>
+#include <Library/PrintLib.h>
+#include <Library/UefiBootServicesTableLib.h>
+#include <Library/UefiLib.h>
+#include <Library/UefiRuntimeServicesTableLib.h>
+#include <Protocol/BlockIo.h>
+#include <Protocol/DevicePath.h>
+
+#include <Protocol/GblEfiBootControl.h>
+
+#define THIN_ABL_VERSION_STRING  "gt6-thin-abl 1"
+
+#ifndef ARRAY_SIZE
+#define ARRAY_SIZE(Array)  (sizeof (Array) / sizeof ((Array)[0]))
+#endif
+
+//
+// Log to the console and to the UEFI debug log. There is no UART on the
+// unit, so the console (if XBL connects one) is the only visible output.
+//
+VOID
+EFIAPI
+ThinAblLog (
+  IN CONST CHAR8  *Format,
+  ...
+=== ThinAbl.inf
+## @file
+#  GT6 thin ABL: loads GBL from android_esp_<slot> and gives it the
+#  protocols that the XBL UEFI does not have.
+#
+#  BASE_NAME and FILE_GUID are the ones of the stock LinuxLoader: XBL starts
+#  the application with the UI name "LinuxLoader" (FACTS F005), FFS GUID
+#  f536d559-459f-48fa-8bbc-43b554ecae8d (work/work_abl/C01_extract.log).
+#
+#  Copyright (c) 2026, GT6 Port Maintainer.<BR>
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+	INF_VERSION                    = 0x00010006
+	BASE_NAME                      = LinuxLoader
+	FILE_GUID                      = f536d559-459f-48fa-8bbc-43b554ecae8d
+	MODULE_TYPE                    = UEFI_APPLICATION
+	VERSION_STRING                 = 1.0
+	ENTRY_POINT                    = ThinAblEntry
+
+[Sources]
+	ThinAbl.h
+	ThinAbl.c
+	Gpt.c
+	SlotAb.c
+	Board.c
+	Misc.c
+	BootControl.c
+	Avb.c
+	OsConfig.c
+	DtFixup.c
+	FastbootUsb.c
+	EspLoader.c
+
+[Packages]
+	ArmPkg/ArmPkg.dec
+	MdePkg/MdePkg.dec
+	EmbeddedPkg/EmbeddedPkg.dec
+	MdeModulePkg/MdeModulePkg.dec
+	QcomModulePkg/QcomModulePkg.dec
+
+[LibraryClasses]
+	UefiApplicationEntryPoint
+	UefiLib
+	UefiBootServicesTableLib
+=== functions
+Avb.c:43:FindValue (
+Avb.c:61:AvbReadPartitionAttributes (
+Avb.c:81:AvbReadDeviceStatus (
+Avb.c:99:AvbValidateVbmetaPublicKey (
+Avb.c:125:AvbReadRollbackIndex (
+Avb.c:142:AvbWriteRollbackIndex (
+Avb.c:163:AvbReadPersistentValue (
+Avb.c:194:AvbWritePersistentValue (
+Avb.c:243:ColorName (
+Avb.c:265:AvbHandleVerificationResult (
+Avb.c:297:AvbWriteLockState (
+Avb.c:325:AvbFactoryDataReset (
+Avb.c:336:AvbRequestUserConfirmation (
+Avb.c:371:AvbInstall (
+Board.c:68:ReadChipInfo (
+Board.c:113:ReadPlatformInfo (
+Board.c:143:ReadRamPartitions (
+Board.c:195:IsUsableRam (
+Board.c:222:ReadUefiMemoryMap (
+Board.c:288:BoardGetMemoryRanges (
+Board.c:313:DdrType (
+Board.c:346:BoardInit (
+Board.c:388:BoardGetInfo (
+BootControl.c:20:BcGetSlotCount (
+BootControl.c:36:BcGetSlotInfo (
+BootControl.c:52:BcGetCurrentSlot (
+BootControl.c:67:BcSetActiveSlot (
+BootControl.c:91:BcGetOneShotBootMode (
+BootControl.c:120:BootconfigLogSummary (
+BootControl.c:172:BcHandleLoadedOs (
+BootControl.c:210:BootControlInstall (
+DtFixup.c:68:QueryMemoryCellSize (
+DtFixup.c:102:FindOrAddNode (
+DtFixup.c:122:FindMemoryNode (
+DtFixup.c:149:UpdateMemoryNode (
+DtFixup.c:225:DtFixup (
+DtFixup.c:283:DtLogSummary (
+DtFixup.c:341:DtFixupInstall (
+EspLoader.c:28:ReadGblFile (
+EspLoader.c:112:EspStartGbl (
+FastbootUsb.c:23:UsbStart (
+FastbootUsb.c:33:UsbStop (
+FastbootUsb.c:43:UsbReceive (
+FastbootUsb.c:56:UsbSend (
+FastbootUsb.c:68:UsbFlush (
+FastbootUsb.c:86:FastbootUsbInstall (
+Gpt.c:26:AllocIo (
+Gpt.c:45:FreeIo (
+Gpt.c:57:GuidIsZero (
+Gpt.c:76:Crc32 (
+Gpt.c:93:HeaderIsValid (
+Gpt.c:148:ReadGptCopy (
+Gpt.c:223:NameToAscii (
+Gpt.c:239:ReadEntries (
+Gpt.c:248:ReadHeader (
+Gpt.c:257:ScanOneDisk (
+Gpt.c:363:ConnectAllControllers (
+Gpt.c:385:ScanAllDisks (
+Gpt.c:438:GptScanDisks (
+Gpt.c:454:GptPartitionCount (
+Gpt.c:462:GptPartitionAt (
+Gpt.c:470:GptFindPartition (
+Gpt.c:486:GptDisk (
+Gpt.c:494:GptEntry (
+Gpt.c:508:EntryCopies (
+Gpt.c:533:GptSetAttributes (
+Gpt.c:558:GptSetTypeGuid (
+Gpt.c:586:UpdateCrcs (
+Gpt.c:599:WriteCopy (
+Gpt.c:637:GptFlush (
+Gpt.c:681:DevicePathHasPrefix (
+Gpt.c:704:LastHardDriveNode (
+Gpt.c:734:GptFindPartitionHandle (
+Gpt.c:808:GptReadPartition (
+Misc.c:28:MiscIsSpecialBootMode (
+OsConfig.c:163:BoardTargetId (
+OsConfig.c:178:GetPlatformMatchDtb (
+OsConfig.c:221:GetBoardMatchDtb (
+OsConfig.c:285:ReadDtbFindMatch (
+OsConfig.c:365:DtModel (
+OsConfig.c:378:OsSelectDeviceTrees (
+OsConfig.c:477:AppendItem (
+OsConfig.c:497:OsFixupBootConfig (
+OsConfig.c:542:OsSelectFitConfiguration (
+OsConfig.c:557:OsFixupKernelCommandLine (
+OsConfig.c:588:OsConfigInstall (
+SlotAb.c:77:SlotSuffixChar (
+SlotAb.c:86:Attr (
+SlotAb.c:95:SetAttr (
+SlotAb.c:108:HasSlotSuffix (
+SlotAb.c:126:SlotInit (
+SlotAb.c:138:SlotIsMultiSlot (
+SlotAb.c:146:SlotCurrent (
+SlotAb.c:155:LogSlot (
+SlotAb.c:183:GetActiveSlot (
+SlotAb.c:235:MarkPtnActive (
+SlotAb.c:262:SwapSlotTypeGuids (
+SlotAb.c:307:FindUfsCardInfo (
+SlotAb.c:360:SyncUfsBootLun (
+SlotAb.c:399:SlotSetActive (
+SlotAb.c:464:SlotHandleUnbootable (
+SlotAb.c:525:ValidateSlotGuids (
+SlotAb.c:557:SlotFindBootable (
+SlotAb.c:615:SlotGetInfo (
+ThinAbl.c:58:ThinAblLog (
+ThinAbl.c:98:StackGuardSetup (
+ThinAbl.c:121:SetFwApiLevel (
+ThinAbl.c:142:InstallGblProtocols (
+ThinAbl.c:163:Halt (
+ThinAbl.c:176:ThinAblEntry (
+# rc: 0

@@ -1,0 +1,31 @@
+== w1/a6xx_gpu.o.log: lines with warning or error: 0
+  CC      scripts/mod/empty.o
+  CC      scripts/mod/devicetable-offsets.s
+  HOSTCC  scripts/mod/modpost.o
+  HOSTCC  scripts/mod/sumversion.o
+  HOSTCC  scripts/mod/symsearch.o
+  HOSTCC  scripts/mod/file2alias.o
+  CC      kernel/bounds.s
+  CC      arch/arm64/kernel/asm-offsets.s
+  CC      kernel/sched/rq-offsets.s
+  CC      arch/arm64/kernel/vdso/vgettimeofday.o
+  CC      arch/arm64/kernel/vdso/vgetrandom.o
+  CC [M]  drivers/gpu/drm/msm/adreno/a6xx_gpu.o
+== w1/qcom_scm.o.log: lines with warning or error: 0
+  CC [M]  drivers/firmware/qcom/qcom_scm.o
+== w1/wcd937x-sdw.o.log: lines with warning or error: 0
+  CC [M]  sound/soc/codecs/wcd937x-sdw.o
+== w1/debugfs.o.log: lines with warning or error: 0
+  CC [M]  drivers/soundwire/debugfs.o
+#!/bin/bash
+# W=1 -Werror build of the files that patches F0001-F0004 change (D72 gate)
+set -uo pipefail
+S=~/gt6_work/kleaf/ws/common; O=/mnt/ram/gt6_kleaf/w1; rm -rf $O; mkdir -p $O
+export PATH=$(ls -d ~/gt6_work/kleaf/ws/prebuilts/clang/host/linux-x86/clang-r596125/bin):$PATH
+cp ~/gt6_work/kleaf/ws/bazel-bin/devices/aucar/gt6/gt6_aarch64_config/out_dir/.config $O/.config; chmod u+w $O/.config
+M="make -C $S O=$O ARCH=arm64 LLVM=1 LLVM_IAS=1 -j16"
+$M olddefconfig prepare > $O/prep.log 2>&1; echo "prepare rc=$?"
+rm -f $O/x; for f in drivers/gpu/drm/msm/adreno/a6xx_gpu.o drivers/firmware/qcom/qcom_scm.o sound/soc/codecs/wcd937x-sdw.o drivers/soundwire/debugfs.o; do
+  $M W=1 KCFLAGS=-Werror $f > $O/$(basename $f).log 2>&1; echo "$f rc=$?"; grep -iE "warning|error:" $O/$(basename $f).log | head -5
+done
+clang --version | head -1

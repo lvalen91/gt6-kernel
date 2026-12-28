@@ -1,0 +1,43 @@
+# id: A34
+# host: msi
+# date: 2026-12-28T09:13:01Z
+# cmd: cd ~/gt6_work/reuse_audit/clo_lbl.git; echo "## author domains, all refs"; git log --all --format="%ae" | sed "s/.*@//" | sort | uniq -c | sort -rn | head -20; echo "## qualcomm/quic/codeaurora/linaro authors (non-merge)"; git log --all --no-merges --format="%h %cs %an <%ae> %s" | grep -i -E "quicinc|qualcomm|codeaurora|linaro|lnxbuild" | head -40; echo "rc grep=$?"; echo "## 29c9eeb3f240"; git log -1 --format="%H %cs %an %s" 29c9eeb3f240; git log --no-merges -5 --format="%h %cs %an %s" 29c9eeb3f240; for c in 29c9eeb3f240 418454dab76d b8c945e55a2e 8660217f2a01 27d7503e523b f5c2adc7dbe6 ccf35bfd5163; do echo "$c $(git log -1 --format=%cs $c) gbl files=$(git ls-tree -r --name-only $c | grep -c ^gbl/) last-real=$(git log --no-merges -1 --format="%h %cs %s" $c | cut -c1-90)"; done; git branch -a --contains 29c9eeb3f240 2>/dev/null | wc -l
+# ----
+## author domains, all refs
+   4699 google.com
+    460 system.gserviceaccount.com
+     53 localhost
+     16 intel.com
+      7 quicinc.com
+      5 nxp.com
+      4 qti.qualcomm.com
+      3 gmail.com
+      2 xiaomi.corp-partner.google.com
+      1 linaro.org
+## qualcomm/quic/codeaurora/linaro authors (non-merge)
+83090554 2026-09-14 Naina Mehta <nainmeht@qti.qualcomm.com> avf: Return VMDTBO size as 0 when FIT is found in DTBO
+d17fed42 2026-08-12 Unnathi Chalicheemala <uchalich@qti.qualcomm.com> gbl: slots: Preserve remaining tries in Bootability::Successful
+7ab83ebb 2026-08-11 Unnathi Chalicheemala <uchalich@qti.qualcomm.com> gbl: slots: Preserve remaining tries in Bootability::Successful
+b7d6d548 2026-06-26 Naina Mehta <nainmeht@qti.qualcomm.com> android_boot: Add support for FIT based device tree selection
+b408e720 2026-02-17 Naina Mehta <quic_nainmeht@quicinc.com> libfit: Add library for handling FIT image
+a4856689 2025-09-25 Naina Mehta <quic_nainmeht@quicinc.com> gbl: Add support for select_fit_configuration
+6eb1f40b 2025-09-11 Naina Mehta <quic_nainmeht@quicinc.com> gbl: Add documentation for FIT image support
+b89e9be3 2025-03-09 Sam Protsenko <semen.protsenko@linaro.org> gbl: Fix cross-device renaming in rewrite_rust_project_path.py
+9c9bde87 2025-02-11 Unnathi Chalicheemala <quic_uchalich@quicinc.com> android_boot: Increase load_buffer size to 256 MB
+rc grep=0
+## 29c9eeb3f240
+29c9eeb3f240246e17894d41d2abf35f2aea475c 2026-07-09 Android Build Coastguard Worker Snap for 15818675 from 699721d9a6bade4de53edc9bb8a268ce2887f53e to android16-6.12-keystone-qcom-release
+6fd70e50 2026-03-26 Dmitrii Merkurev Revert "Dynamically search for the AVB footer"
+a5f672b6 2025-07-16 Dmitrii Merkurev Sync Android.bp with internal main
+cac411ce 2025-07-16 Dmitrii Merkurev Dynamically search for the AVB footer
+68782ad5 2025-07-16 Dmitrii Merkurev Formats signtool with autopep8
+113177f5 2025-06-24 Yecheng Zhao Rework Fastboot usb protocol
+29c9eeb3f240 2026-07-09 gbl files=574 last-real=6fd70e50 2026-03-26 Revert "Dynamically search for the AVB footer"
+418454dab76d 2026-08-04 gbl files=574 last-real=6fd70e50 2026-03-26 Revert "Dynamically search for the AVB footer"
+b8c945e55a2e 2025-07-17 gbl files=14 last-real=b8c945e5 2025-07-17 gblsigntool: Import from aosp/gbl-mainline
+8660217f2a01 2025-10-07 gbl files=14 last-real=b8c945e5 2025-07-17 gblsigntool: Import from aosp/gbl-mainline
+27d7503e523b 2025-07-27 gbl files=14 last-real=b8c945e5 2025-07-17 gblsigntool: Import from aosp/gbl-mainline
+f5c2adc7dbe6 2025-07-17 gbl files=14 last-real=b8c945e5 2025-07-17 gblsigntool: Import from aosp/gbl-mainline
+ccf35bfd5163 2023-01-09 gbl files=0 last-real=ccf35bfd 2023-01-09 TEST_MAPPING: add vts bootconfig test to kernel-presubmit
+15
+# rc: 0

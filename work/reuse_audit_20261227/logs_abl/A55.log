@@ -1,0 +1,447 @@
+# id: A55
+# host: msi
+# date: 2026-12-28T09:20:45Z
+# cmd: cd ~/gt6_work/reuse_audit/fastboot.efi; cat -n src/main.rs; sed -n 120,291p src/proto/usb_device.rs | grep -n -i -A8 "GUID\|struct EfiUsbDeviceProtocol"
+# ----
+     1	// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+     2	// SPDX-License-Identifier: BSD-3-Clause
+     3	
+     4	#![no_main]
+     5	#![no_std]
+     6	
+     7	extern crate alloc;
+     8	
+     9	use alloc::{format, slice};
+    10	use core::ffi::c_void;
+    11	use core::mem::{size_of, MaybeUninit};
+    12	use core::ptr::{self, NonNull};
+    13	use log::info;
+    14	use uefi::boot::{EventType, MemoryType, ScopedProtocol, Tpl};
+    15	use uefi::data_types::Event;
+    16	use uefi::proto::device_path::build::{self, DevicePathBuilder};
+    17	use uefi::proto::device_path::{end, hardware};
+    18	use uefi::runtime::ResetType;
+    19	use uefi::{guid, prelude::*, CStr16, CString16, Error, Guid, Result};
+    20	
+    21	use memcardinfo::MemCardInfo;
+    22	
+    23	mod abootimg;
+    24	use abootimg::{handle_bootimg_v0, handle_bootimg_v2, is_bootimg_v0, is_bootimg_v2};
+    25	
+    26	mod initrd;
+    27	mod memcardinfo;
+    28	
+    29	mod peimage;
+    30	use peimage::{handle_peimage, is_peimage};
+    31	
+    32	mod proto;
+    33	
+    34	mod usb_device;
+    35	
+    36	use usb_device::EfiUsbDevice;
+    37	
+    38	const QCOM_INIT_USB_CONTROLLER_GUID: Guid = guid!("1c0cffce-fc8d-4e44-8c78-9c9e5b530d36");
+    39	const EFI_RT_PROPERTIES_TABLE: Guid = guid!("eb66918a-7eef-402a-842e-931d21c38ae9");
+    40	const EFI_FDT_TABLE: Guid = guid!("b1b621d5-f19c-41a5-830b-d9152c69aae0");
+    41	const LINUX_EFI_INITRD_MEDIA_GUID: Guid = guid!("5568e427-68fc-4f3d-ac74-ca555231cc68");
+    42	
+    43	trait UefiResultContext<T> {
+    44	    fn with_context(self, msg: &'static str) -> Result<T, &'static str>;
+    45	}
+    46	
+    47	impl<T> UefiResultContext<T> for Result<T, ()> {
+    48	    fn with_context(self, msg: &'static str) -> Result<T, &'static str> {
+    49	        self.map_err(|e| uefi::Error::new(e.status(), msg))
+    50	    }
+    51	}
+    52	
+    53	extern "efiapi" fn dummy_callback(_: Event, _: Option<NonNull<c_void>>) {}
+    54	
+    55	fn signal_usb_controller_init() -> Result {
+    56	    let event = unsafe {
+    57	        boot::create_event_ex(
+    58	            EventType::NOTIFY_SIGNAL,
+    59	            Tpl::CALLBACK,
+    60	            Some(dummy_callback),
+    61	            None,
+    62	            Some(NonNull::from(&QCOM_INIT_USB_CONTROLLER_GUID)),
+    63	        )?
+    64	    };
+    65	    boot::signal_event(&event)?;
+    66	    boot::close_event(event)?;
+    67	
+    68	    Ok(())
+    69	}
+    70	
+    71	fn fastboot_open(serial_number: &CStr16) -> Result<ScopedProtocol<EfiUsbDevice>> {
+    72	    let handle = boot::get_handle_for_protocol::<EfiUsbDevice>()?;
+    73	    let usb_device = boot::open_protocol_exclusive::<EfiUsbDevice>(handle)?;
+    74	
+    75	    usb_device.start_ex(serial_number)?;
+    76	
+    77	    Ok(usb_device)
+    78	}
+    79	
+    80	fn fastboot_respond(usb_device: &ScopedProtocol<EfiUsbDevice>, response: &str) -> Result {
+    81	    let buf = usb_device
+    82	        .allocate_transfer_buffer(64)
+    83	        .expect("failed to allocate command buffer");
+    84	
+    85	    let mut payload = response.as_bytes().to_vec();
+    86	    let payload_len = payload.len().min(64);
+    87	    payload.push(0);
+    88	
+    89	    unsafe {
+    90	        ptr::copy_nonoverlapping(payload.as_ptr(), buf, payload_len);
+    91	    }
+    92	
+    93	    usb_device
+    94	        .send(usb_device::ENDPOINT_IN, payload_len, buf)
+    95	        .expect("failed to send response");
+    96	
+    97	    Ok(())
+    98	}
+    99	
+   100	fn handle_download(usb_device: &ScopedProtocol<EfiUsbDevice>, size: usize) -> Result<&[u8]> {
+   101	    let mut download_remains = size;
+   102	
+   103	    let target = boot::allocate_pool(MemoryType::BOOT_SERVICES_DATA, size).unwrap();
+   104	    let target_slice = unsafe { slice::from_raw_parts_mut(target.as_ptr(), size) };
+   105	    let mut offset = 0;
+   106	
+   107	    let receive_buffer_size = size.min(16 * 1024 * 1024);
+   108	
+   109	    let receive_buffer = usb_device
+   110	        .allocate_transfer_buffer(16 * 1024 * 1024)
+   111	        .expect("failed to allocate command buffer");
+   112	
+   113	    fastboot_respond(usb_device, &format!("DATA{size:08x}"))?;
+   114	
+   115	    usb_device
+   116	        .send(
+   117	            usb_device::ENDPOINT_OUT,
+   118	            receive_buffer_size,
+   119	            receive_buffer,
+   120	        )
+   121	        .expect("failed to queue command buffer");
+   122	
+   123	    loop {
+   124	        let event = usb_device.handle_event().expect("handle_event failed");
+   125	
+   126	        match event {
+   127	            usb_device::EfiUsbDeviceEvent::NoEvent => continue,
+   128	            usb_device::EfiUsbDeviceEvent::Connected => todo!(),
+   129	            usb_device::EfiUsbDeviceEvent::Disconnected => break,
+   130	            usb_device::EfiUsbDeviceEvent::OutData(data) => {
+   131	                let dest_slice = &mut target_slice[offset..offset + data.len()];
+   132	                dest_slice.copy_from_slice(data);
+   133	
+   134	                download_remains -= data.len();
+   135	                offset += data.len();
+   136	
+   137	                if offset == target_slice.len() {
+   138	                    break;
+   139	                }
+   140	
+   141	                let next_chunk = download_remains.min(receive_buffer_size);
+   142	                usb_device
+   143	                    .send(usb_device::ENDPOINT_OUT, next_chunk, receive_buffer)
+   144	                    .expect("failed to queue command buffer");
+   145	            }
+   146	        }
+   147	    }
+   148	
+   149	    usb_device.free_transfer_buffer(receive_buffer)?;
+   150	
+   151	    if offset == target_slice.len() {
+   152	        fastboot_respond(usb_device, "OKAY")?;
+   153	    }
+   154	
+   155	    Ok(target_slice)
+   156	}
+   157	
+   158	struct FastbootBuffer {
+   159	    ptr: NonNull<u8>,
+   160	    len: usize,
+   161	    offset: usize,
+   162	}
+   163	
+   164	impl FastbootBuffer {
+   165	    fn alloc(memory_type: MemoryType, size: usize) -> Result<Self> {
+   166	        let ptr = boot::allocate_pool(memory_type, size).unwrap();
+   167	
+   168	        Ok(FastbootBuffer {
+   169	            ptr,
+   170	            len: size,
+   171	            offset: 0,
+   172	        })
+   173	    }
+   174	
+   175	    fn len(&self) -> usize {
+   176	        self.len
+   177	    }
+   178	
+   179	    fn write(&mut self, data: &[u8]) -> Result {
+   180	        if self.offset + data.len() > self.len {
+   181	            return Err(Error::new(Status::OUT_OF_RESOURCES, ()));
+   182	        }
+   183	
+   184	        unsafe {
+   185	            ptr::copy_nonoverlapping(
+   186	                data.as_ptr(),
+   187	                self.ptr.add(self.offset).as_ptr(),
+   188	                data.len(),
+   189	            )
+   190	        };
+   191	
+   192	        self.offset += data.len();
+   193	
+   194	        Ok(())
+   195	    }
+   196	
+   197	    fn install_configuration_table(&self, guid: &'static Guid) -> Result {
+   198	        unsafe { boot::install_configuration_table(guid, self.ptr.as_ptr().cast())? };
+   199	        Ok(())
+   200	    }
+   201	
+   202	    fn load_image(&self) -> Result<Handle> {
+   203	        let start_address = self.ptr.as_ptr() as u64;
+   204	        let end_address = start_address
+   205	            .checked_add(self.len as u64)
+   206	            .and_then(|end| end.checked_sub(1))
+   207	            .ok_or(Error::new(Status::INVALID_PARAMETER, ()))?;
+   208	        let mut path_buf =
+   209	            [MaybeUninit::uninit(); size_of::<hardware::MemoryMapped>() + size_of::<end::Entire>()];
+   210	        let path = DevicePathBuilder::with_buf(&mut path_buf)
+   211	            .push(&build::hardware::MemoryMapped {
+   212	                memory_type: MemoryType::LOADER_DATA,
+   213	                start_address,
+   214	                end_address,
+   215	            })
+   216	            .map_err(|_| Error::new(Status::OUT_OF_RESOURCES, ()))?
+   217	            .finalize()
+   218	            .map_err(|_| Error::new(Status::OUT_OF_RESOURCES, ()))?;
+   219	
+   220	        let source = boot::LoadImageSource::FromBuffer {
+   221	            buffer: unsafe { slice::from_raw_parts(self.ptr.as_ref(), self.len) },
+   222	            file_path: Some(path),
+   223	        };
+   224	        let handle = boot::load_image(boot::image_handle(), source)?;
+   225	
+   226	        Ok(handle)
+   227	    }
+   228	
+   229	    fn as_slice(&self) -> &[u8] {
+   230	        unsafe { slice::from_raw_parts(self.ptr.as_ref(), self.len) }
+   231	    }
+   232	
+   233	    fn as_mut_slice(&mut self) -> &mut [u8] {
+   234	        unsafe { slice::from_raw_parts_mut(self.ptr.as_ptr(), self.len) }
+   235	    }
+   236	}
+   237	
+   238	#[repr(C)]
+   239	struct EfiRtPropertiesTable {
+   240	    version: u16,
+   241	    length: u16,
+   242	    runtime_services_supported: u32,
+   243	}
+   244	
+   245	fn create_empty_rt_properties_table() -> Result<FastbootBuffer> {
+   246	    let table = EfiRtPropertiesTable {
+   247	        version: 1,
+   248	        length: 8,
+   249	        runtime_services_supported: 0,
+   250	    };
+   251	
+   252	    let slice = unsafe {
+   253	        slice::from_raw_parts(
+   254	            (&raw const table).cast(),
+   255	            core::mem::size_of::<EfiRtPropertiesTable>(),
+   256	        )
+   257	    };
+   258	
+   259	    let mut buf = FastbootBuffer::alloc(
+   260	        MemoryType::RUNTIME_SERVICES_DATA,
+   261	        core::mem::size_of::<EfiRtPropertiesTable>(),
+   262	    )?;
+   263	    buf.write(slice)?;
+   264	
+   265	    Ok(buf)
+   266	}
+   267	
+   268	fn handle_boot(usb_device: &ScopedProtocol<EfiUsbDevice>, payload: &[u8]) -> Result {
+   269	    let (handle, _initrd) = if is_peimage(payload) {
+   270	        (handle_peimage(payload)?, None)
+   271	    } else if is_bootimg_v0(payload) {
+   272	        let result = handle_bootimg_v0(payload);
+   273	        if let Err(err) = result {
+   274	            fastboot_respond(usb_device, &format!("FAILfailed: {}", err.data()))?;
+   275	            return Ok(());
+   276	        }
+   277	        (result.unwrap(), None)
+   278	    } else if is_bootimg_v2(payload) {
+   279	        let result = handle_bootimg_v2(payload);
+   280	        if let Err(err) = result {
+   281	            fastboot_respond(usb_device, &format!("FAILfailed: {}", err.data()))?;
+   282	            return Ok(());
+   283	        }
+   284	        result.unwrap()
+   285	    } else {
+   286	        fastboot_respond(usb_device, "FAIL")?;
+   287	        return Err(uefi::Error::new(Status::INVALID_PARAMETER, ()));
+   288	    };
+   289	
+   290	    create_empty_rt_properties_table()?.install_configuration_table(&EFI_RT_PROPERTIES_TABLE)?;
+   291	
+   292	    fastboot_respond(usb_device, "OKAY")?;
+   293	    boot::start_image(handle)?;
+   294	
+   295	    Ok(())
+   296	}
+   297	
+   298	fn handle_getvar(usb_device: &ScopedProtocol<EfiUsbDevice>, variable: &str) -> Result {
+   299	    let response = match variable {
+   300	        "version" => Some("0.4"),
+   301	        "version-bootloader" => Some(env!("BUILD_VERSION")),
+   302	        _ => None,
+   303	    };
+   304	
+   305	    let response = match response {
+   306	        Some(response) => format!("OKAY{response}"),
+   307	        None => format!("FAILunknown variable: {variable}"),
+   308	    };
+   309	
+   310	    fastboot_respond(usb_device, &response).expect("Failed to send response");
+   311	
+   312	    Ok(())
+   313	}
+   314	
+   315	fn generate_serial_number() -> Result<CString16> {
+   316	    let handle = boot::get_handle_for_protocol::<MemCardInfo>()?;
+   317	    let memcardinfo = boot::open_protocol_exclusive::<MemCardInfo>(handle)?;
+   318	    let cardinfo = memcardinfo.get_card_info()?;
+   319	
+   320	    let serial = if cardinfo.card_type[0..3] == [b'U', b'F', b'S'] {
+   321	        let serial_number_len = cardinfo.serial_number_len as usize;
+   322	        boot::calculate_crc32(&cardinfo.serial_number[..serial_number_len])?
+   323	    } else {
+   324	        u32::from_le_bytes(cardinfo.serial_number[0..4].try_into().unwrap())
+   325	    };
+   326	
+   327	    let mut buf = [0; 9];
+   328	    let serial = format!("{serial:08x}");
+   329	    let serial = CStr16::from_str_with_buf(&serial, &mut buf).unwrap();
+   330	
+   331	    Ok(serial.into())
+   332	}
+   333	
+   334	#[entry]
+   335	fn main() -> Status {
+   336	    uefi::helpers::init().unwrap();
+   337	
+   338	    let version = env!("BUILD_VERSION");
+   339	    info!("fastboot.efi {}", version);
+   340	
+   341	    let serial_number =
+   342	        generate_serial_number().unwrap_or(CString16::try_from("deadcafe").unwrap());
+   343	
+   344	    signal_usb_controller_init().expect("failed to signal usb controller initialization");
+   345	
+   346	    let usb_device = fastboot_open(&serial_number).expect("unable to open USB device");
+   347	
+   348	    let command_buffer = usb_device
+   349	        .allocate_transfer_buffer(1024 * 1024)
+   350	        .expect("failed to allocate command buffer");
+   351	
+   352	    let mut loaded_data: Option<&[u8]> = None;
+   353	
+   354	    'message_loop: loop {
+   355	        let event = usb_device.handle_event().expect("handle_event failed");
+   356	
+   357	        match event {
+   358	            usb_device::EfiUsbDeviceEvent::NoEvent => {}
+   359	            usb_device::EfiUsbDeviceEvent::Connected => {
+   360	                usb_device
+   361	                    .send(usb_device::ENDPOINT_OUT, 1024 * 1024, command_buffer)
+   362	                    .expect("failed to queue command buffer");
+   363	            }
+   364	            usb_device::EfiUsbDeviceEvent::OutData(data) => {
+   365	                let request = core::str::from_utf8(data).unwrap();
+   366	
+   367	                if request.starts_with("download:") {
+   368	                    let parts = request.split(':').nth(1).unwrap();
+   369	                    let size = usize::from_str_radix(parts, 16).unwrap();
+   370	
+   371	                    loaded_data = Some(handle_download(&usb_device, size).unwrap());
+   372	                } else if request == "boot" {
+   373	                    if let Some(payload) = loaded_data {
+   374	                        handle_boot(&usb_device, payload).expect("Failed to handle boot command");
+   375	                    } else {
+   376	                        fastboot_respond(&usb_device, "FAILdownload something first")
+   377	                            .expect("Failed to send response");
+   378	                    };
+   379	                } else if request == "reboot" {
+   380	                    let _ = fastboot_respond(&usb_device, "OKAY");
+   381	
+   382	                    let reset_data = cstr16!("RESET_PARAM");
+   383	                    runtime::reset(
+   384	                        ResetType::COLD,
+   385	                        Status::SUCCESS,
+   386	                        Some(reset_data.as_bytes()),
+   387	                    );
+   388	                } else if request == "continue" {
+   389	                    let _ = fastboot_respond(&usb_device, "OKAY");
+   390	
+   391	                    break 'message_loop;
+   392	                } else if request.starts_with("getvar") {
+   393	                    let Some(variable) = request.split(':').nth(1) else {
+   394	                        fastboot_respond(&usb_device, "FAILinvalid getvar")
+   395	                            .expect("Failed to send response");
+   396	                        continue;
+   397	                    };
+   398	
+   399	                    handle_getvar(&usb_device, variable).expect("Failed to handle getvar command");
+   400	                } else {
+   401	                    fastboot_respond(&usb_device, "FAILunknown command")
+   402	                        .expect("Failed to send response");
+   403	                }
+   404	
+   405	                usb_device
+   406	                    .send(usb_device::ENDPOINT_OUT, 1024 * 1024, command_buffer)
+   407	                    .expect("failed to queue command buffer");
+   408	            }
+   409	            _ => info!("{:#?}", event),
+   410	        };
+   411	    }
+   412	
+   413	    usb_device.stop().expect("Failed to stop USB");
+   414	    usb_device
+   415	        .free_transfer_buffer(command_buffer)
+   416	        .expect("Failed to free transfer buffer");
+   417	
+   418	    Status::SUCCESS
+   419	}
+85:    pub(crate) guid: Guid,
+86-    pub(crate) version: u64,
+87-    pub(crate) size: u64,
+88-    pub(crate) context: *const u8,
+89-}
+90-
+91-#[derive(Clone, Copy)]
+92-#[repr(C)]
+93-pub(crate) union UsbDeviceEventData {
+--
+143:pub(crate) struct EfiUsbDeviceProtocol {
+144-    pub(crate) revision: u64,
+145-
+146-    pub(crate) start: unsafe extern "efiapi" fn(
+147-        device_descriptor: *const UsbDeviceDescriptor,
+148-        descriptors: *const *const ConfigDescriptorTree,
+149-        qualifier_descriptor: *const UsbDeviceQualifierDescriptor,
+150-        binary_object_store: *const BinaryObjectStore,
+151-        string_descriptor_count: u8,
+--
+171:    pub const GUID: Guid = guid!("d9d9ce48-44b8-4f49-8e3e-2a3b927dc6c1");
+172-}
+# rc: 0

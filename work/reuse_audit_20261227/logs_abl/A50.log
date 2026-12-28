@@ -1,0 +1,48 @@
+# id: A50
+# host: msi
+# date: 2026-12-28T09:20:05Z
+# cmd: cd ~/gt6_work/reuse_audit; for q in uefi edk2 abl gbl boot firmware bootloader; do for p in 1 2; do timeout 25 curl -s "https://api.github.com/orgs/qualcomm/repos?per_page=100&page=$p" > gh_q_$p.json; done; break; done; python3 -I - <<EOF
+import json
+for org in (1,2):
+    try: d=json.load(open("gh_q_%d.json"%org))
+    except Exception as e: print("ERR",e); continue
+    if isinstance(d,dict): print(d.get("message")); continue
+    print("page",org,"repos",len(d))
+    for r in d:
+        s=(r["name"]+" "+(r["description"] or "")).lower()
+        if any(k in s for k in ("uefi","edk2","abl","gbl","bootloader","boot","firmware","fastboot","xbl")): print(r["full_name"],"|",r["description"],"|",r["pushed_at"])
+EOF
+for org in qualcomm-linux quic; do timeout 25 curl -s "https://api.github.com/search/repositories?q=org:$org+edk2+OR+uefi+OR+gbl+OR+abl+in:name&per_page=50" | python3 -I -c "import json,sys; d=json.load(sys.stdin); print(\"$org\", d.get(\"total_count\"), d.get(\"message\")); [print(r[\"full_name\"],\"|\",r[\"description\"],\"|\",r[\"pushed_at\"]) for r in d.get(\"items\",[])]"; done
+# ----
+page 1 repos 100
+qualcomm/qdl | Command-line tool for flashing firmware on Qualcomm-based devices via USB Emergency Download (EDL) mode | 2026-12-21T10:40:29Z
+qualcomm/sshash | Library and tools for hashing sensitive strings in ELF libraries and executables | 2026-03-09T19:56:45Z
+qualcomm/cloud-ai-sdk | Qualcomm Cloud AI SDK (Platform and Apps) enable high performance deep learning inference on Qualcomm Cloud AI platforms delivering high throughput and low latency across Computer Vision, Object Detection, Natural Language Processing and Generative AI models. | 2026-11-10T18:14:56Z
+qualcomm/riscv-unified-db | Machine-readable database of the RISC-V specification, and tools to generate various views | 2026-10-14T17:42:40Z
+qualcomm/host-signing-tool | Python based tool to sign EFI & DTB images for UEFI secure boot enable LE targets. This can also combine multiple DTB files. This tool works on Linux host machine. | 2025-12-17T09:51:29Z
+qualcomm/cbsp-boot-utilities | None | 2026-12-23T05:49:07Z
+qualcomm/abl2esp | None | 2026-01-05T19:42:23Z
+qualcomm/fastboot.efi | None | 2026-11-24T09:57:39Z
+qualcomm/qcom-test-automation-controller | Perform power off, power on, EDL, UEFI and more on Qualcomm devices remotely using debug board | 2026-12-23T06:54:22Z
+qualcomm/qcom-reusable-workflows | Qualcomm reusable workflows | 2026-12-22T19:35:15Z
+page 2 repos 77
+qualcomm/edk2 | EDK II | 2026-11-07T02:19:19Z
+qualcomm/edk2-platforms | EDK II sample platform branches and tags | 2026-12-15T17:50:14Z
+qualcomm/edk2-redfish-client | Utilizes the EFI protocols provided by EDK2 Redfish Foundation to communicate with the Redfish service for creating, consuming, and updating the Redfish properties which are managed by firmware. | 2025-10-14T02:21:27Z
+qualcomm/edk2-test | Test infrastructure and test cases for EDK II based firmware | 2025-09-30T19:03:47Z
+qualcomm/ripple | The LLVM Project is a collection of modular and reusable compiler and toolchain technologies. | 2026-12-14T15:13:30Z
+qualcomm/qcom-usb-kernel-drivers | Qualcomm kernel drivers provide logical representations of Qualcomm chipset-enabled mobile devices over USB connections. This repository includes source code, build scripts, and documentation for a set of device drivers designed for Qualcomm hardware platforms. The drivers support both Windows and Linux environments. | 2026-12-18T06:50:20Z
+qualcomm/qcom-usb-userspace-drivers | Qualcomm Userspace drivers provides logical representations of Qualcomm chipset-enabled mobile devices over USB connection. The drivers support Windows & Linux environments | 2026-11-18T18:55:33Z
+qualcomm/qcom-embedded-power-measurement | Enables power measurement features that are available through debug board with PSOC chipset   | 2026-12-26T14:46:25Z
+qualcomm/cpp-aarch64-build-agent-skill | An agent skill to help users enable build configuration on windows on arm64. | 2026-07-28T04:10:00Z
+qualcomm/libqcperf | libqcperf is a lightweight, open‑source library for profiling system performance metrics. It enables flexible trace collection across diverse metrics, easy extension via new use cases or open‑source APIs, and a scalable foundation for large‑scale profiling across platforms. Intended for public release on github.com/qualcomm. | 2026-10-28T08:45:08Z
+qualcomm/EasyWoS | EasyWoS is An end‑to‑end agentic solution for scalable, efficient, high‑quality code porting and performance optimization on Windows on Snapdragon. | 2026-12-17T06:57:19Z
+qualcomm/rtss-can | Provides source and binaries for enabling CAN HW present in RTSS present on Qualcomm SoC | 2026-12-23T06:06:12Z
+qualcomm/quickboot | Qualcomm early boot optimizations for display, camera, and audio subsystems | 2026-08-20T03:57:11Z
+qualcomm/edk2-qualcomm-extra | Dependencies for Qualcomm Platforms on edk2-platforms repository | 2026-12-16T04:21:22Z
+qualcomm/universal-test-automation-helper | The Universal Test Automation Helper (UTAH) is a comprehensive solution designed to enable streamlined and efficient test automation across multiple game engines and frameworks. It provides a common, unified approach to test automation, simplifying the process of creating, executing, and reporting automated tests. | 2026-12-10T09:59:22Z
+qualcomm-linux 2 None
+qualcomm-linux/edk2 | Qualcomm upstream staging repo for edk2 | 2026-06-29T18:05:39Z
+qualcomm-linux/edk2-platforms | Qualcomm upstream staging repo for edk2-platforms | 2026-06-26T21:46:03Z
+quic 0 None
+# rc: 0

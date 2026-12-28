@@ -1,0 +1,630 @@
+# id: A52
+# host: msi
+# date: 2026-12-28T09:20:24Z
+# cmd: cd ~/gt6_work/reuse_audit/fastboot.efi; cat -n src/usb_device.rs; cat -n src/proto/usb_device.rs | sed -n 1,120p; sed -n 1,73p README.md; head -5 LICENSE.txt; cat Cargo.toml
+# ----
+     1	// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+     2	// SPDX-License-Identifier: BSD-3-Clause
+     3	
+     4	use alloc::boxed::Box;
+     5	use core::ptr::{self, slice_from_raw_parts};
+     6	use uefi::{proto::unsafe_protocol, CStr16, Result, StatusExt};
+     7	
+     8	use crate::proto::usb_device::*;
+     9	
+    10	pub const ENDPOINT_IN: u8 = 0x81;
+    11	pub const ENDPOINT_OUT: u8 = 0x1;
+    12	
+    13	#[derive(Debug)]
+    14	#[repr(transparent)]
+    15	#[unsafe_protocol(EfiUsbDeviceProtocol::GUID)]
+    16	pub struct EfiUsbDevice(EfiUsbDeviceProtocol);
+    17	
+    18	const DEVICE_DESCRIPTOR: UsbDeviceDescriptor = UsbDeviceDescriptor {
+    19	    bLength: USB_DEVICE_DESCRIPTOR_LEN,
+    20	    bDescriptorType: USB_DEVICE_DESCRIPTOR_TYPE,
+    21	    bcdUSB: 0x210,
+    22	    bDeviceClass: 0,
+    23	    bDeviceSubClass: 0,
+    24	    bDeviceProtocol: 0,
+    25	    bMaxPacketSize0: 64,
+    26	    idVendor: 0x18d1,
+    27	    idProduct: 0xd00d,
+    28	    bcdDevice: 0x100,
+    29	    iManufacturer: 1,
+    30	    iProduct: 2,
+    31	    iSerialNumber: 3,
+    32	    bNumConfigurations: 1,
+    33	};
+    34	
+    35	const SUPERSPEED_DEVICE_DESCRIPTOR: UsbDeviceDescriptor = UsbDeviceDescriptor {
+    36	    bLength: USB_DEVICE_DESCRIPTOR_LEN,
+    37	    bDescriptorType: USB_DEVICE_DESCRIPTOR_TYPE,
+    38	    bcdUSB: 0x300,
+    39	    bDeviceClass: 0,
+    40	    bDeviceSubClass: 0,
+    41	    bDeviceProtocol: 0,
+    42	    bMaxPacketSize0: 9,
+    43	    idVendor: 0x18d1,
+    44	    idProduct: 0xd00d,
+    45	    bcdDevice: 0x100,
+    46	    iManufacturer: 1,
+    47	    iProduct: 2,
+    48	    iSerialNumber: 3,
+    49	    bNumConfigurations: 1,
+    50	};
+    51	
+    52	const DEVICE_QUALIFIER: UsbDeviceQualifierDescriptor = UsbDeviceQualifierDescriptor {
+    53	    bLength: USB_DEVICE_QUALIFIER_DESCRIPTOR_LEN,
+    54	    bDescriptorType: USB_DEVICE_QUALIFIER_DESCRIPTOR_TYPE,
+    55	    bcdUSB: 0x200,
+    56	    bDeviceClass: 0xff,
+    57	    bDeviceSubClass: 0xff,
+    58	    bDeviceProtocol: 0xff,
+    59	    bMaxPacketSize0: 64,
+    60	    bNumConfigurations: 1,
+    61	    bReserved: 0,
+    62	};
+    63	
+    64	const CONFIG_DESCRIPTOR_TREE: ConfigDescriptorTree = ConfigDescriptorTree {
+    65	    config_descriptor: UsbConfigDescriptor {
+    66	        bLength: USB_CONFIG_DESCRIPTOR_LEN,
+    67	        bDescriptorType: USB_CONFIG_DESCRIPTOR_TYPE,
+    68	        wTotalLength: (USB_CONFIG_DESCRIPTOR_LEN
+    69	            + USB_INTERFACE_DESCRIPTOR_LEN
+    70	            + USB_ENDPOINT_DESCRIPTOR_LEN
+    71	            + USB_ENDPOINT_DESCRIPTOR_LEN) as u16,
+    72	        bNumInterfaces: 1,
+    73	        bConfigurationValue: 1,
+    74	        iConfiguration: 0,
+    75	        bmAttributes: 0x80,
+    76	        bMaxPower: 0x50,
+    77	    },
+    78	    interface_descriptor: UsbInterfaceDescriptor {
+    79	        bLength: USB_INTERFACE_DESCRIPTOR_LEN,
+    80	        bDescriptorType: USB_INTERFACE_DESCRIPTOR_TYPE,
+    81	        bInterfaceNumber: 0,
+    82	        bAlternateSetting: 0,
+    83	        bNumEndpoints: 2,
+    84	        bInterfaceClass: 0xff,
+    85	        bInterfaceSubClass: 0x42,
+    86	        bInterfaceProtocol: 0x03,
+    87	        iInterface: 4,
+    88	    },
+    89	    endpoint0_descriptor: UsbEndpointDescriptor {
+    90	        bLength: USB_ENDPOINT_DESCRIPTOR_LEN,
+    91	        bDescriptorType: USB_ENDPOINT_DESCRIPTOR_TYPE,
+    92	        bEndpointAddress: ENDPOINT_IN,
+    93	        bmAttributes: USB_ENDPOINT_TYPE_BULK,
+    94	        wMaxPacketSize: 512,
+    95	        bInterval: 0,
+    96	    },
+    97	    endpoint1_descriptor: UsbEndpointDescriptor {
+    98	        bLength: USB_ENDPOINT_DESCRIPTOR_LEN,
+    99	        bDescriptorType: USB_ENDPOINT_DESCRIPTOR_TYPE,
+   100	        bEndpointAddress: ENDPOINT_OUT,
+   101	        bmAttributes: USB_ENDPOINT_TYPE_BULK,
+   102	        wMaxPacketSize: 512,
+   103	        bInterval: 1,
+   104	    },
+   105	};
+   106	
+   107	const CONFIG_DESCRIPTOR_TREES: [*const ConfigDescriptorTree; 1] = [&CONFIG_DESCRIPTOR_TREE];
+   108	
+   109	const SUPERSPEED_CONFIG_DESCRIPTOR_TREE: SuperSpeedConfigDescriptorTree =
+   110	    SuperSpeedConfigDescriptorTree {
+   111	        config_descriptor: UsbConfigDescriptor {
+   112	            bLength: USB_CONFIG_DESCRIPTOR_LEN,
+   113	            bDescriptorType: USB_CONFIG_DESCRIPTOR_TYPE,
+   114	            wTotalLength: (USB_CONFIG_DESCRIPTOR_LEN
+   115	                + USB_INTERFACE_DESCRIPTOR_LEN
+   116	                + USB_ENDPOINT_DESCRIPTOR_LEN
+   117	                + USB_SUPER_SPEED_COMPANION_DESCRIPTOR_LEN
+   118	                + USB_ENDPOINT_DESCRIPTOR_LEN
+   119	                + USB_SUPER_SPEED_COMPANION_DESCRIPTOR_LEN) as u16,
+   120	            bNumInterfaces: 1,
+   121	            bConfigurationValue: 1,
+   122	            iConfiguration: 0,
+   123	            bmAttributes: 0x80,
+   124	            bMaxPower: 0x10,
+   125	        },
+   126	        interface_descriptor: UsbInterfaceDescriptor {
+   127	            bLength: USB_INTERFACE_DESCRIPTOR_LEN,
+   128	            bDescriptorType: USB_INTERFACE_DESCRIPTOR_TYPE,
+   129	            bInterfaceNumber: 0,
+   130	            bAlternateSetting: 0,
+   131	            bNumEndpoints: 2,
+   132	            bInterfaceClass: 0xff,
+   133	            bInterfaceSubClass: 0x42,
+   134	            bInterfaceProtocol: 0x03,
+   135	            iInterface: 4,
+   136	        },
+   137	        endpoint0_descriptor: UsbEndpointDescriptor {
+   138	            bLength: USB_ENDPOINT_DESCRIPTOR_LEN,
+   139	            bDescriptorType: USB_ENDPOINT_DESCRIPTOR_TYPE,
+   140	            bEndpointAddress: ENDPOINT_IN,
+   141	            bmAttributes: USB_ENDPOINT_TYPE_BULK,
+   142	            wMaxPacketSize: 1024,
+   143	            bInterval: 0,
+   144	        },
+   145	        superspeed_ednpoint0_compaion_descriptor: UsbSuperSpeedCompanionDescriptor {
+   146	            bLength: USB_SUPER_SPEED_COMPANION_DESCRIPTOR_LEN,
+   147	            bDescriptorType: USB_SUPER_SPEED_COMPANION_DESCRIPTOR_TYPE,
+   148	            bMaxBurst: 4,
+   149	            bmAttributes: 0,
+   150	            wBytesPerInterval: 0,
+   151	        },
+   152	        endpoint1_descriptor: UsbEndpointDescriptor {
+   153	            bLength: USB_ENDPOINT_DESCRIPTOR_LEN,
+   154	            bDescriptorType: USB_ENDPOINT_DESCRIPTOR_TYPE,
+   155	            bEndpointAddress: ENDPOINT_OUT,
+   156	            bmAttributes: USB_ENDPOINT_TYPE_BULK,
+   157	            wMaxPacketSize: 1024,
+   158	            bInterval: 0,
+   159	        },
+   160	        superspeed_ednpoint1_compaion_descriptor: UsbSuperSpeedCompanionDescriptor {
+   161	            bLength: USB_SUPER_SPEED_COMPANION_DESCRIPTOR_LEN,
+   162	            bDescriptorType: USB_SUPER_SPEED_COMPANION_DESCRIPTOR_TYPE,
+   163	            bMaxBurst: 4,
+   164	            bmAttributes: 0,
+   165	            wBytesPerInterval: 0,
+   166	        },
+   167	    };
+   168	
+   169	const SUPERSPEED_CONFIG_DESCRIPTOR_TREES: [*const SuperSpeedConfigDescriptorTree; 1] =
+   170	    [&SUPERSPEED_CONFIG_DESCRIPTOR_TREE];
+   171	
+   172	const BINARY_OBJECT_STORE: BinaryObjectStore = BinaryObjectStore {
+   173	    descriptor: UsbBinaryObjectStoreDescriptor {
+   174	        bLength: USB_BINARY_OBJECT_STORE_DESCRIPTOR_LEN,
+   175	        bDescriptorType: USB_BINARY_OBJECT_STORE_DESCRIPTOR_TYPE,
+   176	        wTotalLength: (USB_BINARY_OBJECT_STORE_DESCRIPTOR_LEN
+   177	            + USB_DEVICE_CAPABLITY_USB20_EXTENSION_DESCRIPTOR_LEN
+   178	            + USB_DEVICE_CAPABLITY_SUPER_SPEED_DESCRIPTOR_LEN
+   179	            + USB_DEVICE_CAPABLITY_SUPER_SPEED_PLUS_DESCRIPTOR_LEN) as u16,
+   180	        bNumDeviceCaps: 3,
+   181	    },
+   182	    usb_20_descriptor: UsbDeviceCapablityUsb20ExtensionDescriptor {
+   183	        bLength: USB_DEVICE_CAPABLITY_USB20_EXTENSION_DESCRIPTOR_LEN,
+   184	        bDescriptorType: USB_DEVICE_CAPABLITY_DESCRIPTOR_TYPE,
+   185	        bDevCapabilityType: USB_DEVICE_CAPABLITY_USB20_EXTENSION_DESCRIPTOR_CAPABILITY_TYPE,
+   186	        bmAttributes: 0x6,
+   187	    },
+   188	    superspeed_capablity_descriptor: UsbDeviceCapablitySuperSpeedDescriptor {
+   189	        bLength: USB_DEVICE_CAPABLITY_SUPER_SPEED_DESCRIPTOR_LEN,
+   190	        bDescriptorType: USB_DEVICE_CAPABLITY_DESCRIPTOR_TYPE,
+   191	        bDevCapabilityType: USB_DEVICE_CAPABLITY_SUPER_SPEED_DESCRIPTOR_CAPABILTY_TYPE,
+   192	        bmAttributes: 0,
+   193	        wSpeedsSupported: 0xe,
+   194	        bFunctionalitySupport: ENDPOINT_OUT,
+   195	        bU1DevExitLat: 0x07,
+   196	        wU2DevExitLat: 0x65,
+   197	    },
+   198	    superspeed_plus_capability_descriptor: UsbDeviceCapablitySuperSpeedPlusDescriptor {
+   199	        bLength: USB_DEVICE_CAPABLITY_SUPER_SPEED_PLUS_DESCRIPTOR_LEN,
+   200	        bDescriptorType: USB_DEVICE_CAPABLITY_DESCRIPTOR_TYPE,
+   201	        bDevCapabilityType: USB_DEVICE_CAPABLITY_SUPER_SPEED_PLUS_DESCRIPTOR_CAPABILITY_TYPE,
+   202	        bReserved: 0,
+   203	        bmAttributes: 0x1,
+   204	        wFunctionalitySupport: 0x1100,
+   205	        wReserved: 0,
+   206	        bmSublinkSpeedAttr: [0xa4030, 0xa40b0],
+   207	    },
+   208	};
+   209	
+   210	const USB_DESC_TYPE_STRING: u8 = 3;
+   211	
+   212	const STR0_DESCRIPTOR: [u8; 4] = [4, USB_DESC_TYPE_STRING, 0x09, 0x04];
+   213	
+   214	const STR_MANUFACTURER_DESCRIPTOR: [u8; 14] = [
+   215	    14,
+   216	    USB_DESC_TYPE_STRING,
+   217	    b'G',
+   218	    0,
+   219	    b'o',
+   220	    0,
+   221	    b'o',
+   222	    0,
+   223	    b'g',
+   224	    0,
+   225	    b'l',
+   226	    0,
+   227	    b'e',
+   228	    0,
+   229	];
+   230	
+   231	const STR_INTERFACE_DESCRIPTOR: [u8; 18] = [
+   232	    18,
+   233	    USB_DESC_TYPE_STRING,
+   234	    b'f',
+   235	    0,
+   236	    b'a',
+   237	    0,
+   238	    b's',
+   239	    0,
+   240	    b't',
+   241	    0,
+   242	    b'b',
+   243	    0,
+   244	    b'o',
+   245	    0,
+   246	    b'o',
+   247	    0,
+   248	    b't',
+   249	    0,
+   250	];
+   251	
+   252	const PRODUCT_DESCRIPTOR: [u8; 16] = [
+   253	    16,
+   254	    USB_DESC_TYPE_STRING,
+   255	    b'A',
+   256	    0,
+   257	    b'n',
+   258	    0,
+   259	    b'd',
+   260	    0,
+   261	    b'r',
+   262	    0,
+   263	    b'o',
+   264	    0,
+   265	    b'i',
+   266	    0,
+   267	    b'd',
+   268	    0,
+   269	];
+   270	
+   271	#[derive(Debug)]
+   272	pub enum EfiUsbDeviceEvent {
+   273	    NoEvent,
+   274	    Connected,
+   275	    Disconnected,
+   276	    OutData(&'static [u8]),
+   277	}
+   278	
+   279	#[allow(dead_code)]
+   280	impl EfiUsbDevice {
+   281	    fn build_string_descriptors(serial_number: &CStr16) -> [*const u8; 5] {
+   282	        let serial_number = serial_number.as_bytes();
+   283	        let length = serial_number.len();
+   284	
+   285	        let mut serial_descriptor = [0u8; 32];
+   286	        serial_descriptor[0] = length as u8;
+   287	        serial_descriptor[1] = USB_DESC_TYPE_STRING;
+   288	        serial_descriptor[2..2 + length].copy_from_slice(serial_number);
+   289	
+   290	        let serial_descriptor = Box::new(serial_descriptor);
+   291	
+   292	        [
+   293	            STR0_DESCRIPTOR.as_ptr(),
+   294	            STR_MANUFACTURER_DESCRIPTOR.as_ptr(),
+   295	            PRODUCT_DESCRIPTOR.as_ptr(),
+   296	            Box::into_raw(serial_descriptor) as *const u8,
+   297	            STR_INTERFACE_DESCRIPTOR.as_ptr(),
+   298	        ]
+   299	    }
+   300	
+   301	    pub fn start(&self, serial_number: &CStr16) -> Result {
+   302	        let string_descriptors = Self::build_string_descriptors(serial_number);
+   303	
+   304	        unsafe {
+   305	            (self.0.start)(
+   306	                &DEVICE_DESCRIPTOR,
+   307	                CONFIG_DESCRIPTOR_TREES.as_ptr(),
+   308	                &DEVICE_QUALIFIER,
+   309	                &BINARY_OBJECT_STORE,
+   310	                5,
+   311	                string_descriptors.as_ptr(),
+   312	            )
+   313	        }
+   314	        .to_result()
+   315	    }
+   316	
+   317	    pub fn send(&self, endpoint: u8, size: usize, buf: *mut u8) -> Result {
+   318	        unsafe { (self.0.send)(endpoint, size as u64, buf) }.to_result()
+   319	    }
+   320	
+   321	    pub fn handle_event(&self) -> Result<EfiUsbDeviceEvent> {
+   322	        let mut event: UsbDeviceEvent = UsbDeviceEvent::NoEvent;
+   323	        let mut event_size: u64 = 0;
+   324	        let mut event_data: UsbDeviceEventData = UsbDeviceEventData {
+   325	            state: UsbDeviceState::Disconnected,
+   326	        };
+   327	
+   328	        unsafe { (self.0.handle_event)(&mut event, &mut event_size, &mut event_data) }
+   329	            .to_result()?;
+   330	
+   331	        match event {
+   332	            UsbDeviceEvent::NoEvent => Ok(EfiUsbDeviceEvent::NoEvent),
+   333	            UsbDeviceEvent::DeviceStateChange => {
+   334	                let state = unsafe { event_data.state };
+   335	                match state {
+   336	                    UsbDeviceState::Connected => Ok(EfiUsbDeviceEvent::Connected),
+   337	                    UsbDeviceState::Disconnected => Ok(EfiUsbDeviceEvent::Disconnected),
+   338	                }
+   339	            }
+   340	            UsbDeviceEvent::TransferNotification => {
+   341	                let transfer_outcome = unsafe { event_data.transfer_outcome };
+   342	                match (transfer_outcome.endpoint_index, transfer_outcome.status) {
+   343	                    (ENDPOINT_OUT, UsbDeviceTransferStatus::Active) => {
+   344	                        Ok(EfiUsbDeviceEvent::NoEvent)
+   345	                    }
+   346	                    (ENDPOINT_OUT, UsbDeviceTransferStatus::CompleteOK) => {
+   347	                        let data = slice_from_raw_parts(
+   348	                            transfer_outcome.data,
+   349	                            transfer_outcome.bytes_completed as usize,
+   350	                        );
+   351	                        let test = unsafe { data.as_ref() }.unwrap();
+   352	                        Ok(EfiUsbDeviceEvent::OutData(test))
+   353	                    }
+   354	                    (ENDPOINT_OUT, UsbDeviceTransferStatus::Cancelled) => {
+   355	                        Ok(EfiUsbDeviceEvent::NoEvent)
+   356	                    }
+   357	                    (ENDPOINT_OUT, UsbDeviceTransferStatus::CompleteError) => {
+   358	                        Ok(EfiUsbDeviceEvent::NoEvent)
+   359	                    }
+   360	                    (ENDPOINT_IN, UsbDeviceTransferStatus::Active) => {
+   361	                        Ok(EfiUsbDeviceEvent::NoEvent)
+   362	                    }
+   363	                    (ENDPOINT_IN, UsbDeviceTransferStatus::CompleteOK) => {
+   364	                        Ok(EfiUsbDeviceEvent::NoEvent)
+   365	                    }
+   366	                    (ENDPOINT_IN, UsbDeviceTransferStatus::Cancelled) => {
+   367	                        Ok(EfiUsbDeviceEvent::NoEvent)
+   368	                    }
+   369	                    (ENDPOINT_IN, UsbDeviceTransferStatus::CompleteError) => {
+   370	                        Ok(EfiUsbDeviceEvent::NoEvent)
+   371	                    }
+   372	                    _ => Ok(EfiUsbDeviceEvent::NoEvent),
+   373	                }
+   374	            }
+   375	            UsbDeviceEvent::OemEvent => Ok(EfiUsbDeviceEvent::NoEvent),
+   376	        }
+   377	    }
+   378	
+   379	    pub fn allocate_transfer_buffer(&self, size: usize) -> Result<*mut u8> {
+   380	        let mut ptr = ptr::null_mut();
+   381	        unsafe { (self.0.allocate_transfer_buffer)(size as u64, &mut ptr) }
+   382	            .to_result_with_val(|| ptr)
+   383	    }
+   384	
+   385	    pub fn free_transfer_buffer(&self, ptr: *mut u8) -> Result {
+   386	        unsafe { (self.0.free_transfer_buffer)(ptr) }.to_result()
+   387	    }
+   388	
+   389	    pub fn set_endpoint_stall_state(&self, state: bool) -> Result {
+   390	        unsafe { (self.0.set_endpoint_stall_state)(0, state) }.to_result()
+   391	    }
+   392	
+   393	    pub fn stop(&self) -> Result {
+   394	        unsafe { (self.0.stop)() }.to_result()
+   395	    }
+   396	
+   397	    pub fn start_ex(&self, serial_number: &CStr16) -> Result {
+   398	        let string_descriptors = Self::build_string_descriptors(serial_number);
+   399	
+   400	        let device_descriptor_set = UsbDeviceDescriptorSet {
+   401	            device_descriptor: &DEVICE_DESCRIPTOR,
+   402	            config_descriptor_trees: CONFIG_DESCRIPTOR_TREES.as_ptr(),
+   403	            superspeed_device_descriptor: &SUPERSPEED_DEVICE_DESCRIPTOR,
+   404	            superspeed_config_descriptor_trees: SUPERSPEED_CONFIG_DESCRIPTOR_TREES.as_ptr(),
+   405	            device_qualifier_descriptor: &DEVICE_QUALIFIER,
+   406	            binary_object_store: &BINARY_OBJECT_STORE,
+   407	            string_descriptor_count: 5,
+   408	            string_descriptors: string_descriptors.as_ptr(),
+   409	        };
+   410	
+   411	        unsafe { (self.0.start_ex)(&device_descriptor_set) }.to_result()
+   412	    }
+   413	}
+     1	// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+     2	// SPDX-License-Identifier: BSD-3-Clause
+     3	
+     4	use uefi::{guid, Guid, Status};
+     5	
+     6	#[allow(non_snake_case)]
+     7	#[derive(Clone, Copy, Debug)]
+     8	#[repr(C, packed)]
+     9	pub(crate) struct UsbDeviceDescriptor {
+    10	    pub(crate) bLength: u8,
+    11	    pub(crate) bDescriptorType: u8,
+    12	    pub(crate) bcdUSB: u16,
+    13	    pub(crate) bDeviceClass: u8,
+    14	    pub(crate) bDeviceSubClass: u8,
+    15	    pub(crate) bDeviceProtocol: u8,
+    16	    pub(crate) bMaxPacketSize0: u8,
+    17	    pub(crate) idVendor: u16,
+    18	    pub(crate) idProduct: u16,
+    19	    pub(crate) bcdDevice: u16,
+    20	    pub(crate) iManufacturer: u8,
+    21	    pub(crate) iProduct: u8,
+    22	    pub(crate) iSerialNumber: u8,
+    23	    pub(crate) bNumConfigurations: u8,
+    24	}
+    25	pub(crate) const USB_DEVICE_DESCRIPTOR_LEN: u8 = 18;
+    26	pub(crate) const USB_DEVICE_DESCRIPTOR_TYPE: u8 = 1;
+    27	
+    28	#[allow(non_snake_case)]
+    29	#[derive(Clone, Copy, Debug)]
+    30	#[repr(C, packed)]
+    31	pub(crate) struct UsbDeviceQualifierDescriptor {
+    32	    pub(crate) bLength: u8,
+    33	    pub(crate) bDescriptorType: u8,
+    34	    pub(crate) bcdUSB: u16,
+    35	    pub(crate) bDeviceClass: u8,
+    36	    pub(crate) bDeviceSubClass: u8,
+    37	    pub(crate) bDeviceProtocol: u8,
+    38	    pub(crate) bMaxPacketSize0: u8,
+    39	    pub(crate) bNumConfigurations: u8,
+    40	    pub(crate) bReserved: u8,
+    41	}
+    42	pub(crate) const USB_DEVICE_QUALIFIER_DESCRIPTOR_LEN: u8 = 10;
+    43	pub(crate) const USB_DEVICE_QUALIFIER_DESCRIPTOR_TYPE: u8 = 0x6;
+    44	
+    45	#[allow(non_snake_case)]
+    46	#[derive(Clone, Copy, Debug)]
+    47	#[repr(C, packed)]
+    48	pub(crate) struct UsbConfigDescriptor {
+    49	    pub(crate) bLength: u8,
+    50	    pub(crate) bDescriptorType: u8,
+    51	    pub(crate) wTotalLength: u16,
+    52	    pub(crate) bNumInterfaces: u8,
+    53	    pub(crate) bConfigurationValue: u8,
+    54	    pub(crate) iConfiguration: u8,
+    55	    pub(crate) bmAttributes: u8,
+    56	    pub(crate) bMaxPower: u8,
+    57	}
+    58	pub(crate) const USB_CONFIG_DESCRIPTOR_LEN: u8 = 9;
+    59	pub(crate) const USB_CONFIG_DESCRIPTOR_TYPE: u8 = 2;
+    60	
+    61	#[allow(non_snake_case)]
+    62	#[derive(Clone, Copy, Debug)]
+    63	#[repr(C, packed)]
+    64	pub(crate) struct UsbInterfaceDescriptor {
+    65	    pub(crate) bLength: u8,
+    66	    pub(crate) bDescriptorType: u8,
+    67	    pub(crate) bInterfaceNumber: u8,
+    68	    pub(crate) bAlternateSetting: u8,
+    69	    pub(crate) bNumEndpoints: u8,
+    70	    pub(crate) bInterfaceClass: u8,
+    71	    pub(crate) bInterfaceSubClass: u8,
+    72	    pub(crate) bInterfaceProtocol: u8,
+    73	    pub(crate) iInterface: u8,
+    74	}
+    75	pub(crate) const USB_INTERFACE_DESCRIPTOR_LEN: u8 = 9;
+    76	pub(crate) const USB_INTERFACE_DESCRIPTOR_TYPE: u8 = 4;
+    77	
+    78	#[allow(non_snake_case)]
+    79	#[derive(Clone, Copy, Debug)]
+    80	#[repr(C, packed)]
+    81	pub(crate) struct UsbEndpointDescriptor {
+    82	    pub(crate) bLength: u8,
+    83	    pub(crate) bDescriptorType: u8,
+    84	    pub(crate) bEndpointAddress: u8,
+    85	    pub(crate) bmAttributes: u8,
+    86	    pub(crate) wMaxPacketSize: u16,
+    87	    pub(crate) bInterval: u8,
+    88	}
+    89	pub(crate) const USB_ENDPOINT_DESCRIPTOR_LEN: u8 = 7;
+    90	pub(crate) const USB_ENDPOINT_DESCRIPTOR_TYPE: u8 = 5;
+    91	pub(crate) const USB_ENDPOINT_TYPE_BULK: u8 = 2;
+    92	
+    93	#[allow(non_snake_case)]
+    94	#[derive(Clone, Copy, Debug)]
+    95	#[repr(C, packed)]
+    96	pub(crate) struct UsbSuperSpeedCompanionDescriptor {
+    97	    pub(crate) bLength: u8,
+    98	    pub(crate) bDescriptorType: u8,
+    99	    pub(crate) bMaxBurst: u8,
+   100	    pub(crate) bmAttributes: u8,
+   101	    pub(crate) wBytesPerInterval: u16,
+   102	}
+   103	pub(crate) const USB_SUPER_SPEED_COMPANION_DESCRIPTOR_LEN: u8 = 6;
+   104	pub(crate) const USB_SUPER_SPEED_COMPANION_DESCRIPTOR_TYPE: u8 = 0x30;
+   105	
+   106	#[allow(non_snake_case)]
+   107	#[derive(Clone, Copy, Debug)]
+   108	#[repr(C, packed)]
+   109	pub(crate) struct UsbBinaryObjectStoreDescriptor {
+   110	    pub(crate) bLength: u8,
+   111	    pub(crate) bDescriptorType: u8,
+   112	    pub(crate) wTotalLength: u16,
+   113	    pub(crate) bNumDeviceCaps: u8,
+   114	}
+   115	pub(crate) const USB_BINARY_OBJECT_STORE_DESCRIPTOR_LEN: u8 = 5;
+   116	pub(crate) const USB_BINARY_OBJECT_STORE_DESCRIPTOR_TYPE: u8 = 0xf;
+   117	
+   118	pub(crate) const USB_DEVICE_CAPABLITY_DESCRIPTOR_TYPE: u8 = 0x10;
+   119	
+   120	#[allow(non_snake_case)]
+# Fastboot EFI application
+
+*fastboot.efi* is an implementation of a subset of the fastboot protocol as a
+standalone EFI application, for the purpose of enabling workflows using
+*fastboot boot* for e.g. rapid kernel development in environments that doesn't
+already provide fastboot support. It also has a more optimistic memory
+allocation policy, allowing for booting large images.
+
+*fastboot.efi* supports booting abootimg v2 and PE32+ (EFI) images.
+
+Supported fastboot commands are **boot**, **continue**, and **reboot**.
+
+## Building
+
+Use *rustup* to install the aarch64-unknown-uefi target. Then build using:
+
+```
+cargo build --target aarch64-unknown-uefi
+```
+
+## Deploying
+
+The resulting *fastboot.efi* can be loaded by normal means of loading EFI
+applications, such as chainloading from systemd-boot/grub or placed as
+*\EFI\boot\bootaa64.efi*.
+
+### Generating disk image
+
+To further simplify bootstrapping processes of a device for development
+purposes, *fastboot.efi* can be packaged in an EFI System Partition (esp),
+wrapped by a GPT header using the included repart.d configuration and the
+following command:
+
+```
+systemd-repart fastboot-nvme-disk.img --empty=create --size=64M --definitions=repart.d --root=$PWD
+```
+or:
+```
+systemd-repart fastboot-ufs-disk.img --empty=create --size=512M --sector-size=4096 --definitions=repart.d --root=$PWD
+```
+
+These files can be written straight to a NVMe or UFS device, starting at sector
+0, using e.g. **qdl**, e.g.:
+
+
+```
+qdl prog_firehose_ddr.elf --storage ufs write 0 fastboot-ufs-disk.img
+```
+
+Upon booting the device will automatically enter fastboot mode.
+
+## *fastboot boot* an UKI (or other EFI application)
+
+The standard *fastboot* host tool, will upon invoking *fastboot boot* wrap the
+provided non-abootimg file in an abootimg format before downloading and booting
+it on the device.
+
+By using a "non-standard" *fastboot* host tool, that downloads the file
+provided as is, *fastboot.efi* allows booting arbitrary EFI applications, such
+as Unified Kernel Images (UKI).
+
+## Contribute
+
+With the goal of providing a convenient development environment for upstream
+work, please do contribute to both implementation and documentation by opening
+a Pull Request. Issues can be used to track issues with the implementation,
+documentation, and device-specific issues.
+
+See [CONTRIBUTING](CONTRIBUTING.md) for more information.
+
+## License
+
+Licensed under [BSD 3-Clause Clear License](LICENSE.txt).
+Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted (subject to the limitations in the
+disclaimer below) provided that the following conditions are met:
+[package]
+name = "fastboot"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+ffi = "0.1.1"
+log = "0.4"
+miniz_oxide = "0.8.9"
+uefi = { version = "0.35", features = ["alloc", "global_allocator", "logger", "panic_handler"] }
+uefi-raw = "0.11.0"
+uguid = "2.2.0"
+# rc: 0

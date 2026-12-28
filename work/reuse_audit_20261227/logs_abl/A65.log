@@ -1,0 +1,47 @@
+# id: A65
+# host: msi
+# date: 2026-12-28T09:23:32Z
+# cmd: cd ~/gt6_work/reuse_audit/tips; for g in gh_*.git; do for b in $(git -C $g for-each-ref --format="%(refname:short)" refs/heads); do echo "== $g $b $(git -C $g rev-parse --short=12 $b) gbl names without ConfigBlock/WorkingBlock: $(git -C $g ls-tree -r --name-only $b | grep -v -i -E "WorkingBlock|ConfigBlock" | grep -c -i -E "gbl|DtFixup|BootControl")"; git -C $g ls-tree -r --name-only $b | grep -v -i -E "WorkingBlock|ConfigBlock" | grep -i -E "gbl|DtFixup|BootControl" | head -12; done; done; cd ../fastboot.efi; echo "## fastboot.efi forbidden or storage words, count per file"; grep -c -i -E "fuse|scm|qseecom|rpmb|BlockIO|block_io|write_blocks" src/*.rs src/proto/*.rs; cd ../abl2esp; grep -c -i -E "fuse|scm|qseecom|rpmb|block_io|write_blocks" src/*.rs; cd ../lk; grep -c -i -E "fuse|scm_|qseecom|rpmb" lib/uefi/uefi_platform.cpp; cd ../guboot; for f in lib/efi_driver/gbl_efi_avb_protocol.c lib/efi_driver/gbl_efi_boot_control_protocol.c lib/efi_driver/gbl_efi_os_configuration_protocol.c; do echo "$f $(git show origin/u-boot-mainline:$f | grep -c -i -E "fuse|scm_|qseecom|rpmb")"; done; cd ../tips/nxp_uboot.git; for f in lib/efi_driver/efi_gbl_avb_protocol.c lib/efi_driver/efi_gbl_fastboot_transport_protocol.c lib/efi_driver/efi_gbl_fastboot_protocol.c lib/efi_driver/efi_gbl_boot_control_protocol.c lib/efi_driver/efi_gbl_os_configuration_protocol.c; do echo "$f lines: $(git show newest:$f | grep -n -i -E "fuse|scm_|rpmb" | cut -d: -f1 | tr "\n" " ")"; done
+# ----
+== gh_qualcomm-linux_edk2-platforms.git njjetha 99773b0f1edc gbl names without ConfigBlock/WorkingBlock: 0
+== gh_qualcomm-linux_edk2-platforms.git qcom-next d74888dc0645 gbl names without ConfigBlock/WorkingBlock: 0
+== gh_qualcomm-linux_edk2.git qcom-next 9b931ae81fcc gbl names without ConfigBlock/WorkingBlock: 0
+== gh_qualcomm_edk2-platforms.git add_chip_plat f40af8f2b265 gbl names without ConfigBlock/WorkingBlock: 0
+== gh_qualcomm_edk2-platforms.git add_dt_on_cp_info 27d720f955a7 gbl names without ConfigBlock/WorkingBlock: 0
+== gh_qualcomm_edk2-platforms.git dt_fwk_pkg 196f22823b40 gbl names without ConfigBlock/WorkingBlock: 0
+== gh_qualcomm_edk2-platforms.git dt_support 7bb3eabb07ac gbl names without ConfigBlock/WorkingBlock: 0
+== gh_qualcomm_edk2-platforms.git master 6d464976b8eb gbl names without ConfigBlock/WorkingBlock: 0
+== gh_qualcomm_edk2-platforms.git minplat_qcomglymuropenboardpkg c6225ff2c31b gbl names without ConfigBlock/WorkingBlock: 0
+== gh_qualcomm_edk2-platforms.git minplat_qcomplatformpkg e3f280887175 gbl names without ConfigBlock/WorkingBlock: 0
+== gh_qualcomm_edk2.git master b9d8871d3432 gbl names without ConfigBlock/WorkingBlock: 9
+EmbeddedPkg/Include/Protocol/GblEfiAvb.h
+EmbeddedPkg/Include/Protocol/GblEfiAvf.h
+EmbeddedPkg/Include/Protocol/GblEfiBootControl.h
+EmbeddedPkg/Include/Protocol/GblEfiBootMemory.h
+EmbeddedPkg/Include/Protocol/GblEfiDebug.h
+EmbeddedPkg/Include/Protocol/GblEfiFastboot.h
+EmbeddedPkg/Include/Protocol/GblEfiFastbootTransport.h
+EmbeddedPkg/Include/Protocol/GblEfiOsConfiguration.h
+MdePkg/Include/Protocol/DtFixup.h
+== gh_qualcomm_edk2.git qualcomm-staging b8df7d9c8e1e gbl names without ConfigBlock/WorkingBlock: 0
+## fastboot.efi forbidden or storage words, count per file
+src/abootimg.rs:0
+src/initrd.rs:0
+src/main.rs:0
+src/memcardinfo.rs:0
+src/peimage.rs:0
+src/usb_device.rs:0
+src/proto/memcardinfo.rs:1
+src/proto/mod.rs:0
+src/proto/usb_device.rs:0
+0
+0
+lib/efi_driver/gbl_efi_avb_protocol.c 0
+lib/efi_driver/gbl_efi_boot_control_protocol.c 0
+lib/efi_driver/gbl_efi_os_configuration_protocol.c 0
+lib/efi_driver/efi_gbl_avb_protocol.c lines: 19 92 99 100 137 138 169 170 211 218 219 
+lib/efi_driver/efi_gbl_fastboot_transport_protocol.c lines: 
+lib/efi_driver/efi_gbl_fastboot_protocol.c lines: 
+lib/efi_driver/efi_gbl_boot_control_protocol.c lines: 
+lib/efi_driver/efi_gbl_os_configuration_protocol.c lines: 
+# rc: 0

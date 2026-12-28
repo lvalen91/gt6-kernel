@@ -1,0 +1,47 @@
+drivers/bluetooth/btqca.c:287:static bool qca_get_alt_nvm_file(char *filename, size_t max_size)
+drivers/bluetooth/btqca.c:292:	/* nvm file name has an extension, replace with .bin */
+drivers/bluetooth/btqca.c:298:		/* If nvm file is already the default one, return false to skip the retry. */
+drivers/bluetooth/btqca.c:319:	struct tlv_type_nvm *tlv_nvm;
+drivers/bluetooth/btqca.c:320:	uint8_t nvm_baud_rate = config->user_baud_rate;
+drivers/bluetooth/btqca.c:380:	case TLV_TYPE_NVM:
+drivers/bluetooth/btqca.c:390:		/* Some NVM files have more than one set of tags, only parse
+drivers/bluetooth/btqca.c:416:		while (idx < length - sizeof(struct tlv_type_nvm)) {
+drivers/bluetooth/btqca.c:417:			tlv_nvm = (struct tlv_type_nvm *)(data + idx);
+drivers/bluetooth/btqca.c:419:			tag_id = le16_to_cpu(tlv_nvm->tag_id);
+drivers/bluetooth/btqca.c:420:			tag_len = le16_to_cpu(tlv_nvm->tag_len);
+drivers/bluetooth/btqca.c:422:			if (length < idx + sizeof(struct tlv_type_nvm) + tag_len)
+drivers/bluetooth/btqca.c:425:			/* Update NVM tags as needed */
+drivers/bluetooth/btqca.c:431:				memcpy(&config->bdaddr, tlv_nvm->data, sizeof(bdaddr_t));
+drivers/bluetooth/btqca.c:443:				tlv_nvm->data[0] |= 0x80;
+drivers/bluetooth/btqca.c:447:					tlv_nvm->data[1] = nvm_baud_rate;
+drivers/bluetooth/btqca.c:449:					tlv_nvm->data[2] = nvm_baud_rate;
+drivers/bluetooth/btqca.c:460:				tlv_nvm->data[0] |= 0x01;
+drivers/bluetooth/btqca.c:465:			idx += sizeof(struct tlv_type_nvm) + tag_len;
+drivers/bluetooth/btqca.c:604:		else if (config->type == TLV_TYPE_NVM &&
+drivers/bluetooth/btqca.c:605:			 qca_get_alt_nvm_file(config->fwname, sizeof(config->fwname))) {
+drivers/bluetooth/btqca.c:699:	cmd[0] = EDL_NVM_ACCESS_SET_REQ_CMD;
+drivers/bluetooth/btqca.c:703:	skb = __hci_cmd_sync_ev(hdev, EDL_NVM_ACCESS_OPCODE, sizeof(cmd), cmd,
+drivers/bluetooth/btqca.c:749:static void qca_get_nvm_name_by_board(char *fwname, size_t max_size,
+drivers/bluetooth/btqca.c:871:	/* Give the controller some time to get ready to receive the NVM */
+drivers/bluetooth/btqca.c:877:	/* Download NVM configuration */
+drivers/bluetooth/btqca.c:878:	config.type = TLV_TYPE_NVM;
+drivers/bluetooth/btqca.c:885:			qca_get_nvm_name_by_board(config.fwname, sizeof(config.fwname),
+drivers/bluetooth/btqca.c:913:			qca_get_nvm_name_by_board(config.fwname,
+drivers/bluetooth/btqca.c:927:			qca_get_nvm_name_by_board(config.fwname, sizeof(config.fwname),
+drivers/bluetooth/btqca.c:931:			qca_get_nvm_name_by_board(config.fwname, sizeof(config.fwname),
+drivers/bluetooth/btqca.c:936:				 "qca/nvm_%08x.bin", soc_ver);
+drivers/bluetooth/btqca.c:942:		bt_dev_err(hdev, "QCA Failed to download NVM (%d)", err);
+drivers/bluetooth/btqca.h:9:#define EDL_NVM_ACCESS_OPCODE		0xFC0B
+drivers/bluetooth/btqca.h:16:#define EDL_NVM_ACCESS_SET_REQ_CMD	0x01
+drivers/bluetooth/btqca.h:28:#define EDL_NVM_ACCESS_CODE_EVT		0x0B
+drivers/bluetooth/btqca.h:90:	TLV_TYPE_NVM,
+drivers/bluetooth/btqca.h:134:struct tlv_type_nvm {
+drivers/bluetooth/btqcomsmd.c:117:	/* Devices do not have persistent storage for BD address. Retrieve
+drivers/bluetooth/hci_qca.c:1669:	if (!hci_test_quirk(hu->hdev, HCI_QUIRK_NON_PERSISTENT_SETUP)) {
+drivers/bluetooth/hci_qca.c:1679:		/* Wait for the controller to load the rampatch and NVM. */
+drivers/bluetooth/hci_qca.c:2022:	/* Setup patch / NVM configurations */
+drivers/bluetooth/hci_qca.c:2035:		/* No patch/nvm-config found, run with original fw/config */
+drivers/bluetooth/hci_qca.c:2041:		 * patch/nvm-config is found, so run with original fw/config.
+drivers/bluetooth/hci_qca.c:2528:		hci_set_quirk(hdev, HCI_QUIRK_NON_PERSISTENT_SETUP);
+drivers/bluetooth/hci_qca.c:2584:		 * if HCI_QUIRK_NON_PERSISTENT_SETUP is set, it means that
+drivers/bluetooth/hci_qca.c:2591:		if (hci_test_quirk(hdev, HCI_QUIRK_NON_PERSISTENT_SETUP) ||

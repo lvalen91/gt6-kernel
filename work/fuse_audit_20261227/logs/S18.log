@@ -1,0 +1,35 @@
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:218:	if (adreno_gpu->info->family >= ADRENO_7XX_GEN1) {
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:469:	get_stats_counter(ring, REG_A7XX_RBBM_PERFCTR_CP(0),
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:519:	get_stats_counter(ring, REG_A7XX_RBBM_PERFCTR_CP(0),
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:639:		gpu_write(gpu, REG_A7XX_RBBM_CLOCK_CNTL_GLOBAL, 1);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:640:		gpu_write(gpu, REG_A7XX_RBBM_CGC_GLOBAL_LOAD_CMD, state ? 1 : 0);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:643:			gpu_write(gpu, REG_A7XX_RBBM_CGC_P2S_TRIG_CMD, 1);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:645:			if (gpu_poll_timeout(gpu, REG_A7XX_RBBM_CGC_P2S_STATUS, val,
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:646:					     val & A7XX_RBBM_CGC_P2S_STATUS_TXDONE, 1, 10)) {
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:651:			gpu_write(gpu, REG_A7XX_RBBM_CLOCK_CNTL_GLOBAL, 0);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:817:		gpu_write(gpu, REG_A7XX_GRAS_NC_MODE_CNTL,
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1144:#define A7XX_INT_MASK (A6XX_RBBM_INT_0_MASK_CP_AHB_ERROR | \
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1159:#define A7XX_APRIV_MASK (A6XX_CP_APRIV_CNTL_ICACHE | \
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1164:#define A7XX_BR_APRIVMASK (A7XX_APRIV_MASK | \
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1397:				  A7XX_BR_APRIVMASK);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1398:			gpu_write(gpu, REG_A7XX_CP_BV_APRIV_CNTL,
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1399:				  A7XX_APRIV_MASK);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1400:			gpu_write(gpu, REG_A7XX_CP_LPAC_APRIV_CNTL,
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1401:				  A7XX_APRIV_MASK);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1420:		  adreno_is_a7xx(adreno_gpu) ? A7XX_INT_MASK : A6XX_INT_MASK);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1451:		gpu_write64(gpu, REG_A7XX_CP_BV_RB_RPTR_ADDR,
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1839:	status = gpu_read(gpu, REG_A7XX_RBBM_SW_FUSE_INT_STATUS);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1840:	gpu_write(gpu, REG_A7XX_RBBM_SW_FUSE_INT_MASK, 0);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1848:	if (status & (A7XX_CX_MISC_SW_FUSE_VALUE_RAYTRACING |
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1849:		      A7XX_CX_MISC_SW_FUSE_VALUE_LPAC)) {
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2076:static int a7xx_cx_mem_init(struct a6xx_gpu *a6xx_gpu)
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2095:			a6xx_llc_write(a6xx_gpu, REG_A7XX_CX_MISC_SW_FUSE_VALUE,
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2096:				A7XX_CX_MISC_SW_FUSE_VALUE_RAYTRACING |
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2097:				A7XX_CX_MISC_SW_FUSE_VALUE_FASTBLEND |
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2098:				A7XX_CX_MISC_SW_FUSE_VALUE_LPAC);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2114:					 REG_A7XX_CX_MISC_SW_FUSE_VALUE);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2116:			!!(fuse_val & A7XX_CX_MISC_SW_FUSE_VALUE_RAYTRACING);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2666:	is_a7xx = config->info->family == ADRENO_7XX_GEN1 ||
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2667:		  config->info->family == ADRENO_7XX_GEN2 ||
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2668:		  config->info->family == ADRENO_7XX_GEN3;
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2711:		ret = a7xx_cx_mem_init(a6xx_gpu);

@@ -1,0 +1,139 @@
+# id: A27
+# host: msi
+# date: 2026-12-28T09:08:39Z
+# cmd: cd ~/gt6_work/reuse_audit/guboot; git fetch -q --filter=blob:none origin u-boot-mainline:refs/remotes/origin/u-boot-mainline u-boot-android17:refs/remotes/origin/u-boot-android17; echo fetch rc=$?; for b in u-boot-mainline u-boot-android17; do echo "## $b $(git log -1 --format="%H %ci" origin/$b)"; git ls-tree -r --name-only origin/$b | grep -i -E "gbl|dt_fixup" | while read f; do echo "$(git show origin/$b:$f | wc -l) $f | $(git show origin/$b:$f | grep -m1 SPDX)"; done; git log --format="%h %cs %an | %s" -i --grep=gbl origin/$b | head -40; done
+# ----
+fetch rc=0
+## u-boot-mainline a70dfaae6494c582843c0b44dc0f9776a2486f33 2026-12-11 18:25:32 -0800
+169 arch/riscv/lib/fdt_fixup.c | // SPDX-License-Identifier: GPL-2.0+
+24 arch/sandbox/lib/fdt_fixup.c | // SPDX-License-Identifier: GPL-2.0+
+19 include/efi_dt_fixup.h | /* SPDX-License-Identifier: GPL-2.0+ */
+13 include/efi_dt_fixup_cf.h | // SPDX-License-Identifier: BSD-2-Clause
+154 include/gbl_efi_avb_protocol.h | /* SPDX-License-Identifier: BSD-2-Clause
+31 include/gbl_efi_avf_protocol.h | /* SPDX-License-Identifier: BSD-2-Clause
+81 include/gbl_efi_boot_control_protocol.h | /* SPDX-License-Identifier: BSD-2-Clause
+51 include/gbl_efi_boot_memory_protocol.h | /* SPDX-License-Identifier: BSD-2-Clause
+91 include/gbl_efi_fastboot_protocol.h | /* SPDX-License-Identifier: BSD-2-Clause
+44 include/gbl_efi_fastboot_transport.h | /* SPDX-License-Identifier: BSD-2-Clause
+12 include/gbl_efi_fastboot_transport_dummy.h | /* SPDX-License-Identifier: BSD-2-Clause
+12 include/gbl_efi_fastboot_transport_interactive_serial.h | /* SPDX-License-Identifier: BSD-2-Clause
+75 include/gbl_efi_os_configuration.h | /* SPDX-License-Identifier: BSD-2-Clause
+389 lib/efi_driver/efi_dt_fixup_cf.c | // SPDX-License-Identifier: BSD-2-Clause
+251 lib/efi_driver/gbl_efi_avb_protocol.c | /* SPDX-License-Identifier: BSD-2-Clause
+150 lib/efi_driver/gbl_efi_avf_protocol_mock.c | /* SPDX-License-Identifier: BSD-2-Clause
+408 lib/efi_driver/gbl_efi_boot_control_protocol.c | // SPDX-License-Identifier: BSD-2-Clause
+145 lib/efi_driver/gbl_efi_boot_memory_protocol.c | // SPDX-License-Identifier: BSD-2-Clause
+167 lib/efi_driver/gbl_efi_fastboot_protocol.c | /* SPDX-License-Identifier: BSD-2-Clause
+37 lib/efi_driver/gbl_efi_fastboot_transport_protocol.c | /* SPDX-License-Identifier: BSD-2-Clause
+165 lib/efi_driver/gbl_efi_fastboot_transport_protocol_dummy.c | /* SPDX-License-Identifier: BSD-2-Clause
+227 lib/efi_driver/gbl_efi_fastboot_transport_protocol_interactive_serial.c | /* SPDX-License-Identifier: BSD-2-Clause
+162 lib/efi_driver/gbl_efi_os_configuration_protocol.c | /* SPDX-License-Identifier: BSD-2-Clause
+192 lib/efi_loader/efi_dt_fixup.c | // SPDX-License-Identifier: GPL-2.0+
+184 lib/efi_selftest/efi_selftest_gbl_boot_control_protocol.c | // SPDX-License-Identifier: BSD-2-Clause
+101 lib/efi_selftest/efi_selftest_gbl_fastboot_protocol.c | /* SPDX-License-Identifier: BSD-2-Clause
+127 lib/efi_selftest/efi_selftest_gbl_fastboot_transport_protocol.c | /* SPDX-License-Identifier: BSD-2-Clause
+d93bcc7b22 2026-12-11 Dmitrii Merkurev | efi_driver: implement GBL_EFI_AVB_PROTOCOL rev 1.1
+018af0996b 2026-11-10 Dmitrii Merkurev | efi_driver: fix GBL protocol conformance issues
+1d556a8489 2026-11-10 Dmitrii Merkurev | efi_driver: use fixed-width types in GBL protocol interfaces
+a40f40aa89 2026-10-28 Yi-Yo Chiang | efi_loader: Relocate systab pointers in efi_set_virtual_address_map()
+33e4a5b7ba 2026-10-28 Dmitrii Merkurev | efi_driver: increase GBL kernel boot buffer to 128 MiB
+b2091d950e 2026-10-21 android-test-infra-autosubmit@system.gserviceaccount.com | Merge "efi_driver: implement GBL_EFI_BOOT_MEMORY_PROTOCOL" into u-boot-mainline
+2b977908cf 2026-10-22 Dmitrii Merkurev | efi_driver: implement GBL_EFI_BOOT_MEMORY_PROTOCOL
+ab74f226c9 2026-09-28 Dmitrii Merkurev | x86: e820: report RAM above ram_top in the EFI memory map
+76d87268e9 2026-08-27 Dmitrii Merkurev | gbl_efi_avf_protocol: provide valid DICE chain in mock handover
+9d63f7b17f 2026-08-17 Dmitrii Merkurev | Merge changes I79b9a49f,I0408616b into u-boot-mainline
+c04119151b 2026-08-17 Dmitrii Merkurev | gbl_efi_os_config: fix Kconfig guard, devnum, and NULL check
+dfc02520c3 2026-08-17 Dmitrii Merkurev | gbl_efi_os_config: fix bootconfig overread and AVB leaks
+b533e1e37c 2026-07-22 android-test-infra-autosubmit@system.gserviceaccount.com | Merge "Add mock GBL_EFI_AVF_PROTOCOL implementation" into u-boot-mainline
+0dc0899c96 2026-07-22 Dmitrii Merkurev | Add mock GBL_EFI_AVF_PROTOCOL implementation
+9264583c29 2026-07-01 Dmitrii Merkurev | dt_fixup: re-encode /reserved-memory to the firmware cell width
+d29940fd15 2026-06-03 android-test-infra-autosubmit@system.gserviceaccount.com | Merge "efi_driver: Stub persistent values for GBL" into u-boot-mainline
+e044fc3306 2026-06-02 Daniel | efi_driver: Stub persistent values for GBL
+0dd5454301 2026-05-28 Dmitrii Merkurev | Bump GBL protocols into 1.0
+a029ed998b 2026-05-27 Dmitrii Merkurev | Migrate QEMU/CF to 64 bit configuration
+6e215ba029 2026-04-27 Daniel Zheng | efi_driver: Add bug IDs to TODOs
+0c5e472bbf 2026-04-24 Dmitrii Merkurev | Merge "efi_driver: gbl_efi_avb_protocol: Implement basic functionality and mocks" into u-boot-mainline
+13db262597 2026-04-22 Daniel Zheng | efi_driver: gbl_efi_avb_protocol: Implement basic functionality and mocks
+eea2483592 2026-04-20 Yi-Yo Chiang | Report GBL Firmware API Level via UEFI variable
+12a9d63c84 2026-04-09 Dmitrii Merkurev | gbl: minor fixes in boot_control gbl_efi_loaded_os signature
+3fe9647575 2026-03-27 Dmitrii Merkurev | gbl: enables CF implementation of DT_FIXUP protocol
+1569c7ac7b 2026-03-26 Dmitrii Merkurev | dt_fixup: introduce DT_FIXUP to merge UEFI DT into GBL DT
+b32f79132f 2026-03-18 Daniel Zheng | u-boot: remove deprecated methods
+f8eccc437d 2026-03-10 Dmitrii Merkurev | gbl: fix null pointer access in serial fastboot transports
+65b44946f6 2026-02-23 Daniel Zheng | u-boot: update protocol naming
+0d228ff7b0 2026-02-19 Dmitrii Merkurev | Re-enables virtio-rng
+b12b495c71 2026-01-14 Dmitrii Merkurev | Merge "gbl: follows UEFI size/data arguments ordering" into u-boot-mainline
+5b831dd4d6 2026-01-14 Dmitrii Merkurev | gbl: follows UEFI size/data arguments ordering
+6c252e255d 2025-11-19 Sergii Parubochyi | Update EFI GBL Fastboot protocol
+994ff0d813 2025-11-18 Sergii Parubochyi | Add main loop to EFI GBL Fastboot Transport protocol implementations
+72c6b28ccb 2025-11-14 Sergii Parubochyi | Add EFI GBL Fastboot Transport protocol implementations
+b562eee25d 2025-11-13 Sergii Parubochyi | Remove EFI GBL Image Loading protocol.
+7b79f5b573 2025-06-25 Yecheng Zhao | Disable GblEfiFastbootProtocol until finalized
+eef154eff4 2025-06-06 Dmitrii Merkurev | Adjust os_config and image_loading GBL protocols
+18f9799550 2025-04-24 Dmitrii Merkurev | Disable GBL AB protocol until it finalized
+c8fc3d1d8c 2025-03-10 Dov Shlachter | Add GBL Fastboot customization protocol
+## u-boot-android17 adffd291a17b6c017e73fc6075b91044834f4a26 2026-05-18 19:16:27 -0700
+169 arch/riscv/lib/fdt_fixup.c | // SPDX-License-Identifier: GPL-2.0+
+24 arch/sandbox/lib/fdt_fixup.c | // SPDX-License-Identifier: GPL-2.0+
+35 include/efi_dt_fixup.h | /* SPDX-License-Identifier: GPL-2.0+ */
+8 include/efi_dt_fixup_cf.h | // SPDX-License-Identifier: BSD-2-Clause
+136 include/gbl_efi_avb_protocol.h | /* SPDX-License-Identifier: BSD-2-Clause
+79 include/gbl_efi_boot_control_protocol.h | /* SPDX-License-Identifier: BSD-2-Clause
+90 include/gbl_efi_fastboot_protocol.h | /* SPDX-License-Identifier: BSD-2-Clause
+41 include/gbl_efi_fastboot_transport.h | /* SPDX-License-Identifier: BSD-2-Clause
+12 include/gbl_efi_fastboot_transport_dummy.h | /* SPDX-License-Identifier: BSD-2-Clause
+12 include/gbl_efi_fastboot_transport_interactive_serial.h | /* SPDX-License-Identifier: BSD-2-Clause
+74 include/gbl_efi_os_configuration.h | /* SPDX-License-Identifier: BSD-2-Clause
+223 lib/efi_driver/efi_dt_fixup_cf.c | // SPDX-License-Identifier: BSD-2-Clause
+220 lib/efi_driver/gbl_efi_avb_protocol.c | /* SPDX-License-Identifier: BSD-2-Clause
+394 lib/efi_driver/gbl_efi_boot_control_protocol.c | // SPDX-License-Identifier: BSD-2-Clause
+159 lib/efi_driver/gbl_efi_fastboot_protocol.c | /* SPDX-License-Identifier: BSD-2-Clause
+37 lib/efi_driver/gbl_efi_fastboot_transport_protocol.c | /* SPDX-License-Identifier: BSD-2-Clause
+165 lib/efi_driver/gbl_efi_fastboot_transport_protocol_dummy.c | /* SPDX-License-Identifier: BSD-2-Clause
+206 lib/efi_driver/gbl_efi_fastboot_transport_protocol_interactive_serial.c | /* SPDX-License-Identifier: BSD-2-Clause
+135 lib/efi_driver/gbl_efi_os_configuration_protocol.c | /* SPDX-License-Identifier: BSD-2-Clause
+205 lib/efi_loader/efi_dt_fixup.c | // SPDX-License-Identifier: GPL-2.0+
+184 lib/efi_selftest/efi_selftest_gbl_boot_control_protocol.c | // SPDX-License-Identifier: BSD-2-Clause
+101 lib/efi_selftest/efi_selftest_gbl_fastboot_protocol.c | /* SPDX-License-Identifier: BSD-2-Clause
+128 lib/efi_selftest/efi_selftest_gbl_fastboot_transport_protocol.c | /* SPDX-License-Identifier: BSD-2-Clause
+6e215ba029 2026-04-27 Daniel Zheng | efi_driver: Add bug IDs to TODOs
+0c5e472bbf 2026-04-24 Dmitrii Merkurev | Merge "efi_driver: gbl_efi_avb_protocol: Implement basic functionality and mocks" into u-boot-mainline
+13db262597 2026-04-22 Daniel Zheng | efi_driver: gbl_efi_avb_protocol: Implement basic functionality and mocks
+eea2483592 2026-04-20 Yi-Yo Chiang | Report GBL Firmware API Level via UEFI variable
+12a9d63c84 2026-04-09 Dmitrii Merkurev | gbl: minor fixes in boot_control gbl_efi_loaded_os signature
+3fe9647575 2026-03-27 Dmitrii Merkurev | gbl: enables CF implementation of DT_FIXUP protocol
+1569c7ac7b 2026-03-26 Dmitrii Merkurev | dt_fixup: introduce DT_FIXUP to merge UEFI DT into GBL DT
+b32f79132f 2026-03-18 Daniel Zheng | u-boot: remove deprecated methods
+f8eccc437d 2026-03-10 Dmitrii Merkurev | gbl: fix null pointer access in serial fastboot transports
+65b44946f6 2026-02-23 Daniel Zheng | u-boot: update protocol naming
+0d228ff7b0 2026-02-19 Dmitrii Merkurev | Re-enables virtio-rng
+b12b495c71 2026-01-14 Dmitrii Merkurev | Merge "gbl: follows UEFI size/data arguments ordering" into u-boot-mainline
+5b831dd4d6 2026-01-14 Dmitrii Merkurev | gbl: follows UEFI size/data arguments ordering
+6c252e255d 2025-11-19 Sergii Parubochyi | Update EFI GBL Fastboot protocol
+994ff0d813 2025-11-18 Sergii Parubochyi | Add main loop to EFI GBL Fastboot Transport protocol implementations
+72c6b28ccb 2025-11-14 Sergii Parubochyi | Add EFI GBL Fastboot Transport protocol implementations
+b562eee25d 2025-11-13 Sergii Parubochyi | Remove EFI GBL Image Loading protocol.
+7b79f5b573 2025-06-25 Yecheng Zhao | Disable GblEfiFastbootProtocol until finalized
+eef154eff4 2025-06-06 Dmitrii Merkurev | Adjust os_config and image_loading GBL protocols
+18f9799550 2025-04-24 Dmitrii Merkurev | Disable GBL AB protocol until it finalized
+c8fc3d1d8c 2025-03-10 Dov Shlachter | Add GBL Fastboot customization protocol
+67e23f7c07 2024-10-29 Dmitrii Merkurev | Merge "Introduce gbl os configuration protocol" into main
+e2c6f1b9d7 2024-10-29 Dmitrii Merkurev | Introduce gbl os configuration protocol
+d0e23a1e06 2024-10-15 Dmitrii Merkurev | Disable DT_FIXUP_PROTOCOL for Cuttlefish
+cbd67e7681 2024-09-25 Dmitrii Merkurev | Avoid pre-initialization for GBL AB protocol
+6ac7677181 2024-08-21 Sergii Parubochyi | Add alignment for UEFI GBL Image Buffer protocol
+f45ba02c71 2024-08-06 Dov Shlachter | Implement UEFI protocol for GBL AB slot metadata
+7503263688 2024-08-02 Sergii Parubochyi | Add UEFI GBL Image Buffer protocol implementation for CF
+7386a9ca90 2024-03-18 Yecheng Zhao | Fix EFI net issues
+fcd7c6a851 2023-10-10 Yecheng Zhao | Setup bazel dependencies for building GBL UEFI
+9787da0d32 2023-08-04 Tom Rini | Merge branch '2023-08-04-toradex-platform-updates'
+0bcfda1b51 2023-08-04 Marcel Ziswiler | toradex: tdx-cfg-block: add verdin am62 skus
+611b94bf69 2023-07-11 Emanuele Ghidoli | toradex: tdx-cfg-block: add 0070 verdin i.mx 8m plus quad sku
+a2da29a4e2 2022-07-25 Philippe Schenker | toradex: tdx-cfg-block: add 0068 i.mx 8m mini sku
+eaf6ea6a1d 2022-06-06 Tom Rini | Migrate CUSTOM_SYS_INIT_SP_ADDR to Kconfig using system-constants.h
+be131adb8d 2022-06-06 Tom Rini | stih410-b2260: Switch to using GENERATED_GBL_DATA_SIZE
+4c97c8cd42 2022-06-06 Tom Rini | powerpc: Switch to using CONFIG_SYS_INIT_SP_OFFSET from CONFIG_SYS_GBL_DATA_OFFSET
+931bad1c72 2022-06-06 Tom Rini | mpc85xx: Switch to setting the initial stack pointer more clearly
+06ddcfc95a 2022-06-06 Tom Rini | m68k: Stop using CONFIG_SYS_GBL_DATA_OFFSET
+68eed5bb1c 2022-06-06 Tom Rini | arm: Stop using CONFIG_SYS_GBL_DATA_OFFSET
+# rc: 0

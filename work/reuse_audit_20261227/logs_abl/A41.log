@@ -1,0 +1,370 @@
+# id: A41
+# host: msi
+# date: 2026-12-28T09:14:13Z
+# cmd: M=/mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/clo/abl-edk2.git; F=QcomModulePkg/Library/BootLib/PartitionTableUpdate.c; for c in 16c94f9c81 12ea579275 920faf5504 3a31aba8f0 4fe5b6ec81 3862dfa93e; do echo "######## $c"; git -C $M show --format="%H %cs %an%n%B" $c -- $F | cut -c1-160 | head -120; done
+# ----
+######## 16c94f9c81
+16c94f9c8126f8ea3c7d8053b7107164258ae6d4 2022-06-21 Mukesh Ojha
+QcomModulePkg: Fix Slot Switch issue observed during OTA
+
+When we run OTA update and active slot is switched from
+_a to _b, active flag of vendor_boot_a is still active
+due to an incorrect check perform inside MarkPtnActive.
+
+MarkPtnActive() specfically uses strstr to search '_b' in
+partition name however e.g '_b' could be a part of the
+partition name itself e.g vendor'_b'oot_a even though
+it is _a slot of the partition.
+
+Fix this by introducing proper check in place.
+
+Change-Id: I242a13a46f27a925d15864ab752bd9ce430179b9
+
+
+diff --git a/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c b/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+index 23c4f91ee3..e645320d22 100755
+--- a/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
++++ b/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+@@ -495,16 +495,37 @@ Exit:
+   }
+ }
+ 
++STATIC BOOLEAN IsSubStrPresentAtLast (
++  IN      CONST CHAR16              *String,
++  IN      CONST CHAR16              *SearchString
++  )
++{
++  UINT32 SrcLen = StrLen (String);
++  UINT32 SearchStrLen = StrLen (SearchString);
++
++  if (SrcLen < SearchStrLen) {
++    return FALSE;
++  }
++
++  if (!StrnCmp (String + SrcLen - SearchStrLen, SearchString, SearchStrLen)) {
++    return TRUE;
++  } else {
++    return FALSE;
++  }
++}
++
+ STATIC VOID
+ MarkPtnActive (CHAR16 *ActiveSlot)
+ {
+   UINT32 i;
+   for (i = 0; i < PartitionCount; i++) {
+     /* Mark all the slots with current ActiveSlot as active */
+-    if (StrStr (PtnEntries[i].PartEntry.PartitionName, ActiveSlot))
++    if (IsSubStrPresentAtLast (PtnEntries[i].PartEntry.PartitionName,
++         ActiveSlot)) {
+       PtnEntries[i].PartEntry.Attributes |= PART_ATT_ACTIVE_VAL;
+-    else
++    } else {
+       PtnEntries[i].PartEntry.Attributes &= ~PART_ATT_ACTIVE_VAL;
++    }
+   }
+ 
+   /* Update the partition table */
+######## 12ea579275
+12ea5792759c760c30960a774210440396d662e4 2025-03-13 Lijuan Gao
+QcomModulePkg: Bootlib: Add partition name length check when switching slots
+
+When switching slots, if only a certain length of the partition name is
+matched, it can cause slot switching errors. For example, the partition
+information of xbl_a might be incorrectly switched to xbl_ac_config,
+causing the device to fail to boot. Therefore, a check for the length
+of the partition name has been added.
+
+Change-Id: I9ee9f833e01c4fd615a83463b8e63141f48d052c
+
+
+diff --git a/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c b/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+index 8c467dfe2e..c10f998ce5 100644
+--- a/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
++++ b/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+@@ -30,7 +30,7 @@
+ /*
+  * Changes from Qualcomm Innovation Center are provided under the following license:
+  *
+- * Copyright (c) 2022-2024 Qualcomm Innovation Center, Inc. All rights reserved.
++ * Copyright (c) 2022-2025 Qualcomm Innovation Center, Inc. All rights reserved.
+  *
+  *  Redistribution and use in source and binary forms, with or without
+  *  modification, are permitted (subject to the limitations in the
+@@ -621,6 +621,7 @@ SwitchPtnSlots (CONST CHAR16 *SetActive)
+   struct BootPartsLinkedList *TempNode = NULL;
+   EFI_STATUS Status;
+   CHAR8 BootDeviceType[BOOT_DEV_NAME_SIZE_MAX];
++  UINT32 PtnLen = 0;
+ 
+   /* Create the partition name string for active and non active slots*/
+   if (!StrnCmp (SetActive, (CONST CHAR16 *)L"_a",
+@@ -654,10 +655,13 @@ SwitchPtnSlots (CONST CHAR16 *SetActive)
+     /* Find the pointer to partition table entry for active and non-active
+      * slots*/
+     for (i = 0; i < PartitionCount; i++) {
+-      if (!StrnCmp (PtnEntries[i].PartEntry.PartitionName, CurSlot,
++      PtnLen = StrLen (PtnEntries[i].PartEntry.PartitionName);
++      if ((PtnLen == StrLen (CurSlot)) &&
++           !StrnCmp (PtnEntries[i].PartEntry.PartitionName, CurSlot,
+                     StrLen (CurSlot))) {
+         PtnCurrent = &PtnEntries[i];
+-      } else if (!StrnCmp (PtnEntries[i].PartEntry.PartitionName, NewSlot,
++      } else if ((PtnLen == StrLen (NewSlot)) &&
++                 !StrnCmp (PtnEntries[i].PartEntry.PartitionName, NewSlot,
+                            StrLen (NewSlot))) {
+         PtnNew = &PtnEntries[i];
+       }
+######## 920faf5504
+920faf5504d333a9b962a6bb6c5c80440bc78915 2022-05-20 Ashish Bhimanpalliwar
+QcomModulePkg: call FlushBlocks() API after writing to partitions
+
+Ensure that storage cache is flushed after writing to a partition and
+updating the partition atttributes.
+
+Change-Id: Ie1de9d03a52f1e243a21c8e106d129054886c97a
+
+
+diff --git a/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c b/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+index c7bb83de65..23c4f91ee3 100755
+--- a/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
++++ b/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+@@ -477,6 +477,13 @@ VOID UpdatePartitionAttributes (UINT32 UpdateType)
+         goto Exit;
+       }
+     }
++
++    Status = BlockIo->FlushBlocks (BlockIo);
++    if (EFI_ERROR (Status)) {
++      DEBUG ((EFI_D_ERROR, "Error flushing blocks primary GPT header: %r\n",
++              Status));
++      goto Exit;
++    }
+     FreePool (GptHdrPtr);
+     GptHdrPtr = NULL;
+   }
+@@ -1161,6 +1168,15 @@ WriteGpt (INT32 Lun, UINT32 Sz, UINT8 *Gpt)
+             Status));
+     return FAILURE;
+   }
++
++  Status = BlockIo->FlushBlocks (BlockIo);
++  if (EFI_ERROR (Status)) {
++    DEBUG ((EFI_D_ERROR,
++            "Error flushing partition entries array for Secondary Table: %x\n",
++            Status));
++    return FAILURE;
++  }
++
+   FlashingGpt = 0;
+   gBS->SetMem ((VOID *)Gpt, Sz, 0x0);
+ 
+######## 3a31aba8f0
+3a31aba8f0e95ecc56a153e6506cb2d442c9662d 2020-11-18 Lijuan Gao
+QcomModulePkg: Fix the OOB error when updating GPT partition
+
+OOB maybe occur when updating GPT partition if the image size is
+too small.
+
+1. PrimaryGptHdr = (Gpt + BlkSz).
+2. SecondaryGptHdr = Offset + BlkSz + PrimaryGptHdr.
+
+Change-Id: Id1624ba23a5d5ea7159378760071579af645535a
+
+
+diff --git a/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c b/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+index 2bd789a6e4..679df07c04 100644
+--- a/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
++++ b/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+@@ -991,7 +991,15 @@ WriteGpt (INT32 Lun, UINT32 Sz, UINT8 *Gpt)
+   DeviceDensity = (BlockIo->Media->LastBlock + 1) * BlockIo->Media->BlockSize;
+   BlkSz = BlockIo->Media->BlockSize;
+ 
+-  /* Verity that passed block has valid GPT primary header */
++  /* Verity that passed block has valid GPT primary header
++     * Sz is from mNumDataBytes and it will check at CmdDownload
++     * if it is mNumDataBytes > MaxDownLoadSize it will fail early and
++     * will not cause any oob
++     */
++  if (Sz <= BlkSz * 2) {
++    DEBUG ((EFI_D_ERROR, "Gpt Image size is invalid!\n"));
++    return FAILURE;
++  }
+   PrimaryGptHdr = (Gpt + BlkSz);
+   Ret = ParseGptHeader (&GptHeader, PrimaryGptHdr, DeviceDensity, BlkSz);
+   if (Ret) {
+@@ -1007,6 +1015,10 @@ WriteGpt (INT32 Lun, UINT32 Sz, UINT8 *Gpt)
+   /* Back up partition is stored in the reverse order with back GPT, followed by
+    * part entries, find the offset to back up GPT */
+   Offset = (2 * PartEntryArrSz);
++  if (Sz < (Offset + (BlkSz * 3))) {
++    DEBUG ((EFI_D_ERROR, "Gpt Image size is invalid!!\n"));
++    return FAILURE;
++  }
+   SecondaryGptHdr = Offset + BlkSz + PrimaryGptHdr;
+   ParseSecondaryGpt = TRUE;
+ 
+@@ -1081,7 +1093,7 @@ WriteGpt (INT32 Lun, UINT32 Sz, UINT8 *Gpt)
+     return FAILURE;
+   }
+   FlashingGpt = 0;
+-  gBS->SetMem ((VOID *)PrimaryGptHdr, Sz, 0x0);
++  gBS->SetMem ((VOID *)Gpt, Sz, 0x0);
+ 
+   DEBUG ((EFI_D_ERROR, "Updated Partition Table Successfully\n"));
+   return SUCCESS;
+######## 4fe5b6ec81
+4fe5b6ec818712f2627a652c4b71b4a8b0b55274 2025-04-01 Unnathi Chalicheemala
+QcomModulePkg: Correct Endlba for last partition entry
+
+EndLba of the last partition in each LUN was being overwritten
+incorrectly with the LastUsableLba of each LUN during PatchGpt().
+
+For instance, before PatchGpt-
+Name:[xbl_ac_config_a] StartLba: 1360 EndLba:1391
+
+After PacthGpt-
+Name:[xbl_ac_config_a] StartLba: 1360 EndLba:5110
+
+Fix that and differentiate EndLba calculation for LUN0.
+
+Change-Id: I13cfda2a4f319ff2c5e4696c72f9eba7f196ecf6
+Signed-off-by: Unnathi Chalicheemala <quic_uchalich@quicinc.com>
+
+
+diff --git a/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c b/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+index c10f998ce5..d3263d4794 100644
+--- a/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
++++ b/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+@@ -996,7 +996,7 @@ ParseGptHeader (struct GptHeaderData *GptHeader,
+ }
+ 
+ STATIC UINT32
+-PatchGpt (UINT8 *Gpt,
++PatchGpt (INT32 Lun, UINT8 *Gpt,
+           UINT64 DeviceDensity,
+           UINT32 PartEntryArrSz,
+           struct GptHeaderData *GptHeader,
+@@ -1046,8 +1046,13 @@ PatchGpt (UINT8 *Gpt,
+       (PrimaryGptHeader + BlkSz + TotalPart * PARTITION_ENTRY_SIZE);
+   }
+ 
+-  LastPartOffset =
++  if (!Lun) {
++    LastPartOffset =
+       (TotalPart - 1) * PARTITION_ENTRY_SIZE + PARTITION_ENTRY_LAST_LBA;
++  } else {
++    LastPartOffset =
++      TotalPart * PARTITION_ENTRY_SIZE + PARTITION_ENTRY_LAST_LBA;
++  }
+ 
+   PUT_LONG_LONG (PrimaryGptHeader + BlkSz + LastPartOffset,
+                  (UINT64) (NumSectors - (PtnEntryBlks + 1)));
+@@ -1164,7 +1169,7 @@ WriteGpt (INT32 Lun, UINT32 Sz, UINT8 *Gpt)
+     return Ret;
+   }
+ 
+-  Ret = PatchGpt (Gpt, DeviceDensity, PartEntryArrSz, &GptHeader, BlkSz);
++  Ret = PatchGpt (Lun, Gpt, DeviceDensity, PartEntryArrSz, &GptHeader, BlkSz);
+   if (Ret) {
+     DEBUG ((EFI_D_ERROR, "Failed to patch GPT\n"));
+     return Ret;
+######## 3862dfa93e
+3862dfa93ea70443a33a15e5a8ddeca47b7ccf5d 2022-12-22 Xubao Jiang
+edk2: update GetActiveSlot to check UFS boot LUN
+
+Add atomic AB support.
+
+Change-Id: I0bc94439dc892d3f2634d5d8b7e03b0eaec79db2
+
+
+diff --git a/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c b/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+index cf627854f3..13f0728b7c 100755
+--- a/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
++++ b/QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2015-2020, The Linux Foundation. All rights reserved.
++ * Copyright (c) 2015-2021, The Linux Foundation. All rights reserved.
+  *
+  * Redistribution and use in source and binary forms, with or without
+  * modification, are permitted provided that the following conditions are met:
+@@ -87,6 +87,8 @@ STATIC struct PartitionEntry PtnEntriesBak[MAX_NUM_PARTITIONS];
+ STATIC struct BootPartsLinkedList *HeadNode;
+ STATIC EFI_STATUS
+ GetActiveSlot (Slot *ActiveSlot);
++STATIC EFI_STATUS
++GetAtomicABActiveSlot (Slot *ActiveSlot);
+ 
+ Slot GetCurrentSlotSuffix (VOID)
+ {
+@@ -1330,6 +1332,57 @@ IsSuffixEmpty (Slot *CheckSlot)
+   return FALSE;
+ }
+ 
++STATIC EFI_STATUS
++GetAtomicABActiveSlot (Slot *ActiveSlot)
++{
++  EFI_STATUS Status = EFI_SUCCESS;
++  CHAR8 BootDeviceType[BOOT_DEV_NAME_SIZE_MAX];
++  UINT32 UfsBootLun = 0;
++  Slot Slots[] = {{L"_a"}, {L"_b"}};
++
++  GetRootDeviceType (BootDeviceType, BOOT_DEV_NAME_SIZE_MAX);
++  if (!AsciiStrnCmp (BootDeviceType, "UFS", AsciiStrLen ("UFS"))) {
++    GUARD (UfsGetSetBootLun (&UfsBootLun, TRUE));
++    if (UfsBootLun == 0x1) {
++      GUARD (StrnCpyS (ActiveSlot->Suffix, ARRAY_SIZE (ActiveSlot->Suffix),
++                       Slots[0].Suffix,
++                       StrLen (Slots[0].Suffix)));
++      DEBUG ((EFI_D_INFO, "GetACtiveSlot: ufs device boot lun is %x, "
++                          " select active slot %s\n",
++                          UfsBootLun, ActiveSlot->Suffix));
++    } else if (UfsBootLun == 0x2) {
++      GUARD (StrnCpyS (ActiveSlot->Suffix, ARRAY_SIZE (ActiveSlot->Suffix),
++                       Slots[1].Suffix,
++                       StrLen (Slots[1].Suffix)));
++      DEBUG ((EFI_D_INFO, "GetACtiveSlot: ufs device boot lun is %x, "
++                          " select active slot %s\n",
++                          UfsBootLun, ActiveSlot->Suffix));
++    } else {
++      DEBUG ((EFI_D_ERROR, "Boot lun: %x invalid\n", UfsBootLun));
++      return EFI_DEVICE_ERROR;
++    }
++    return EFI_SUCCESS;
++  }
++
++  else {
++    return EFI_UNSUPPORTED;
++  }
++}
++
++#if ENABLE_LV_ATOMIC_AB
++STATIC BOOLEAN
++AtomicABEnabled (VOID)
++{
++  return TRUE;
++}
++#else
++STATIC BOOLEAN
++AtomicABEnabled (VOID)
++{
++  return FALSE;
++}
++#endif
++
+ STATIC EFI_STATUS
+ GetActiveSlot (Slot *ActiveSlot)
+ {
+@@ -1369,6 +1422,10 @@ GetActiveSlot (Slot *ActiveSlot)
+   DEBUG ((EFI_D_VERBOSE, "GetActiveSlot: found active slot %s, priority %d\n",
+           ActiveSlot->Suffix, Priority));
+ 
++  if (AtomicABEnabled ()) {
++    return GetAtomicABActiveSlot (ActiveSlot);
++  }
++
+   if (IsSuffixEmpty (ActiveSlot) == TRUE) {
+     /* Check for first boot and set default slot */
+     /* For First boot all A/B attributes for the slot would be 0 */
+# rc: 0

@@ -1,0 +1,807 @@
+# id: B06
+# host: macpro
+# date: 2026-12-28T09:09:38Z
+# cmd: cd ~/gt6_work/thin_abl/src/abl-edk2/QcomModulePkg; cat -n Application/ThinAbl/Gpt.c | sed -n 50,850p
+# ----
+    50	  if (Buffer != NULL) {
+    51	    FreePages (Buffer, EFI_SIZE_TO_PAGES (Size));
+    52	  }
+    53	}
+    54	
+    55	STATIC
+    56	BOOLEAN
+    57	GuidIsZero (
+    58	  IN CONST EFI_GUID  *Guid
+    59	  )
+    60	{
+    61	  CONST UINT8  *Bytes;
+    62	  UINTN        Index;
+    63	
+    64	  Bytes = (CONST UINT8 *)Guid;
+    65	  for (Index = 0; Index < sizeof (EFI_GUID); Index++) {
+    66	    if (Bytes[Index] != 0) {
+    67	      return FALSE;
+    68	    }
+    69	  }
+    70	
+    71	  return TRUE;
+    72	}
+    73	
+    74	STATIC
+    75	UINT32
+    76	Crc32 (
+    77	  IN VOID   *Data,
+    78	  IN UINTN  Size
+    79	  )
+    80	{
+    81	  UINT32  Crc;
+    82	
+    83	  Crc = 0;
+    84	  if (EFI_ERROR (gBS->CalculateCrc32 (Data, Size, &Crc))) {
+    85	    return 0;
+    86	  }
+    87	
+    88	  return Crc;
+    89	}
+    90	
+    91	STATIC
+    92	BOOLEAN
+    93	HeaderIsValid (
+    94	  IN EFI_PARTITION_TABLE_HEADER  *Hdr,
+    95	  IN EFI_LBA                     MyLba,
+    96	  IN UINT32                      BlockSize,
+    97	  IN EFI_LBA                     LastBlock
+    98	  )
+    99	{
+   100	  UINT32  Saved;
+   101	  UINT32  Crc;
+   102	
+   103	  if (Hdr->Header.Signature != EFI_PTAB_HEADER_ID) {
+   104	    return FALSE;
+   105	  }
+   106	
+   107	  if ((Hdr->Header.HeaderSize < sizeof (EFI_PARTITION_TABLE_HEADER)) ||
+   108	      (Hdr->Header.HeaderSize > BlockSize))
+   109	  {
+   110	    return FALSE;
+   111	  }
+   112	
+   113	  Saved             = Hdr->Header.CRC32;
+   114	  Hdr->Header.CRC32 = 0;
+   115	  Crc               = Crc32 (Hdr, Hdr->Header.HeaderSize);
+   116	  Hdr->Header.CRC32 = Saved;
+   117	  if (Crc != Saved) {
+   118	    return FALSE;
+   119	  }
+   120	
+   121	  if (Hdr->MyLBA != MyLba) {
+   122	    return FALSE;
+   123	  }
+   124	
+   125	  if ((Hdr->NumberOfPartitionEntries == 0) ||
+   126	      (Hdr->NumberOfPartitionEntries > TA_MAX_GPT_ENTRIES) ||
+   127	      (Hdr->SizeOfPartitionEntry < sizeof (EFI_PARTITION_ENTRY)) ||
+   128	      ((Hdr->SizeOfPartitionEntry % 8) != 0))
+   129	  {
+   130	    return FALSE;
+   131	  }
+   132	
+   133	  if ((Hdr->PartitionEntryLBA < 2) || (Hdr->PartitionEntryLBA > LastBlock)) {
+   134	    return FALSE;
+   135	  }
+   136	
+   137	  return TRUE;
+   138	}
+   139	
+   140	/**
+   141	  Read one GPT header block and its entry array.
+   142	
+   143	  @retval EFI_SUCCESS  The header and the entries are valid. *HdrBlock and
+   144	                       *Entries hold copies.
+   145	**/
+   146	STATIC
+   147	EFI_STATUS
+   148	ReadGptCopy (
+   149	  IN  TA_DISK  *Disk,
+   150	  IN  EFI_LBA  HeaderLba,
+   151	  OUT UINT8    **HdrBlock,
+   152	  OUT UINT8    **Entries,
+   153	  OUT UINTN    *EntriesBytes,
+   154	  OUT UINTN    *EntriesBlocks
+   155	  )
+   156	{
+   157	  EFI_BLOCK_IO_PROTOCOL       *BlockIo;
+   158	  EFI_PARTITION_TABLE_HEADER  *Hdr;
+   159	  UINT8                       *Block;
+   160	  UINT8                       *Array;
+   161	  UINTN                       Bytes;
+   162	  UINTN                       Blocks;
+   163	  EFI_STATUS                  Status;
+   164	
+   165	  BlockIo = Disk->BlockIo;
+   166	  Block   = AllocIo (Disk->BlockSize);
+   167	  if (Block == NULL) {
+   168	    return EFI_OUT_OF_RESOURCES;
+   169	  }
+   170	
+   171	  Status = BlockIo->ReadBlocks (
+   172	                      BlockIo,
+   173	                      BlockIo->Media->MediaId,
+   174	                      HeaderLba,
+   175	                      Disk->BlockSize,
+   176	                      Block
+   177	                      );
+   178	  if (EFI_ERROR (Status)) {
+   179	    FreeIo (Block, Disk->BlockSize);
+   180	    return Status;
+   181	  }
+   182	
+   183	  Hdr = (EFI_PARTITION_TABLE_HEADER *)Block;
+   184	  if (!HeaderIsValid (Hdr, HeaderLba, Disk->BlockSize,
+   185	        BlockIo->Media->LastBlock))
+   186	  {
+   187	    FreeIo (Block, Disk->BlockSize);
+   188	    return EFI_VOLUME_CORRUPTED;
+   189	  }
+   190	
+   191	  Bytes  = (UINTN)Hdr->NumberOfPartitionEntries * Hdr->SizeOfPartitionEntry;
+   192	  Blocks = (Bytes + Disk->BlockSize - 1) / Disk->BlockSize;
+   193	  Array  = AllocIo (Blocks * Disk->BlockSize);
+   194	  if (Array == NULL) {
+   195	    FreeIo (Block, Disk->BlockSize);
+   196	    return EFI_OUT_OF_RESOURCES;
+   197	  }
+   198	
+   199	  Status = BlockIo->ReadBlocks (
+   200	                      BlockIo,
+   201	                      BlockIo->Media->MediaId,
+   202	                      Hdr->PartitionEntryLBA,
+   203	                      Blocks * Disk->BlockSize,
+   204	                      Array
+   205	                      );
+   206	  if (EFI_ERROR (Status) ||
+   207	      (Crc32 (Array, Bytes) != Hdr->PartitionEntryArrayCRC32))
+   208	  {
+   209	    FreeIo (Array, Blocks * Disk->BlockSize);
+   210	    FreeIo (Block, Disk->BlockSize);
+   211	    return EFI_ERROR (Status) ? Status : EFI_CRC_ERROR;
+   212	  }
+   213	
+   214	  *HdrBlock      = Block;
+   215	  *Entries       = Array;
+   216	  *EntriesBytes  = Bytes;
+   217	  *EntriesBlocks = Blocks;
+   218	  return EFI_SUCCESS;
+   219	}
+   220	
+   221	STATIC
+   222	VOID
+   223	NameToAscii (
+   224	  IN  CONST CHAR16  *Name,
+   225	  OUT CHAR8         *Ascii
+   226	  )
+   227	{
+   228	  UINTN  Index;
+   229	
+   230	  for (Index = 0; Index < TA_PART_NAME_CHARS && Name[Index] != 0; Index++) {
+   231	    Ascii[Index] = (Name[Index] < 0x80) ? (CHAR8)Name[Index] : '?';
+   232	  }
+   233	
+   234	  Ascii[Index] = '\0';
+   235	}
+   236	
+   237	STATIC
+   238	UINT8 *
+   239	ReadEntries (
+   240	  IN TA_DISK  *Disk
+   241	  )
+   242	{
+   243	  return Disk->PrimaryValid ? Disk->PrimaryEntries : Disk->BackupEntries;
+   244	}
+   245	
+   246	STATIC
+   247	EFI_PARTITION_TABLE_HEADER *
+   248	ReadHeader (
+   249	  IN TA_DISK  *Disk
+   250	  )
+   251	{
+   252	  return Disk->PrimaryValid ? Disk->Primary : Disk->Backup;
+   253	}
+   254	
+   255	STATIC
+   256	VOID
+   257	ScanOneDisk (
+   258	  IN EFI_HANDLE             Handle,
+   259	  IN EFI_BLOCK_IO_PROTOCOL  *BlockIo
+   260	  )
+   261	{
+   262	  TA_DISK                     *Disk;
+   263	  EFI_PARTITION_TABLE_HEADER  *Hdr;
+   264	  EFI_PARTITION_ENTRY         *Entry;
+   265	  UINT8                       *Block;
+   266	  UINT8                       *Entries;
+   267	  UINTN                       Bytes;
+   268	  UINTN                       Blocks;
+   269	  EFI_LBA                     BackupLba;
+   270	  UINT32                      Index;
+   271	  EFI_STATUS                  Status;
+   272	
+   273	  if (mDiskCount >= TA_MAX_DISKS) {
+   274	    return;
+   275	  }
+   276	
+   277	  Disk = &mDisks[mDiskCount];
+   278	  ZeroMem (Disk, sizeof (*Disk));
+   279	  Disk->Handle     = Handle;
+   280	  Disk->BlockIo    = BlockIo;
+   281	  Disk->DevicePath = DevicePathFromHandle (Handle);
+   282	  Disk->BlockSize  = BlockIo->Media->BlockSize;
+   283	
+   284	  if ((Disk->BlockSize < 512) || ((Disk->BlockSize & (Disk->BlockSize - 1)) != 0)) {
+   285	    return;
+   286	  }
+   287	
+   288	  Status = ReadGptCopy (Disk, PRIMARY_PART_HEADER_LBA, &Block, &Entries,
+   289	             &Bytes, &Blocks);
+   290	  if (!EFI_ERROR (Status)) {
+   291	    Disk->PrimaryValid   = TRUE;
+   292	    Disk->Primary        = (EFI_PARTITION_TABLE_HEADER *)Block;
+   293	    Disk->PrimaryEntries = Entries;
+   294	    Disk->EntriesBytes   = Bytes;
+   295	    Disk->EntriesBlocks  = Blocks;
+   296	    BackupLba            = Disk->Primary->AlternateLBA;
+   297	  } else {
+   298	    BackupLba = BlockIo->Media->LastBlock;
+   299	  }
+   300	
+   301	  Status = ReadGptCopy (Disk, BackupLba, &Block, &Entries, &Bytes, &Blocks);
+   302	  if (!EFI_ERROR (Status)) {
+   303	    Disk->BackupValid   = TRUE;
+   304	    Disk->Backup        = (EFI_PARTITION_TABLE_HEADER *)Block;
+   305	    Disk->BackupEntries = Entries;
+   306	    if (!Disk->PrimaryValid) {
+   307	      Disk->EntriesBytes  = Bytes;
+   308	      Disk->EntriesBlocks = Blocks;
+   309	    }
+   310	  }
+   311	
+   312	  if (!Disk->PrimaryValid && !Disk->BackupValid) {
+   313	    //
+   314	    // Not a GPT disk (for example the QEMU vvfat disk). Keep it out of
+   315	    // the table.
+   316	    //
+   317	    return;
+   318	  }
+   319	
+   320	  Disk->HasGpt   = TRUE;
+   321	  Disk->Writable = Disk->PrimaryValid && Disk->BackupValid &&
+   322	                   (Disk->Primary->NumberOfPartitionEntries ==
+   323	                    Disk->Backup->NumberOfPartitionEntries) &&
+   324	                   (Disk->Primary->SizeOfPartitionEntry ==
+   325	                    Disk->Backup->SizeOfPartitionEntry);
+   326	
+   327	  Hdr = ReadHeader (Disk);
+   328	  for (Index = 0; Index < Hdr->NumberOfPartitionEntries; Index++) {
+   329	    Entry = (EFI_PARTITION_ENTRY *)(ReadEntries (Disk) +
+   330	                                    (UINTN)Index * Hdr->SizeOfPartitionEntry);
+   331	    if (GuidIsZero (&Entry->PartitionTypeGUID)) {
+   332	      continue;
+   333	    }
+   334	
+   335	    if (mPartCount >= TA_MAX_PARTITIONS) {
+   336	      break;
+   337	    }
+   338	
+   339	    mParts[mPartCount].Disk  = mDiskCount;
+   340	    mParts[mPartCount].Index = Index;
+   341	    NameToAscii (Entry->PartitionName, mParts[mPartCount].Name);
+   342	    mPartCount++;
+   343	  }
+   344	
+   345	  TA_LOG (
+   346	    "disk %u: block %u, last LBA 0x%lx, GPT primary %a backup %a, %a\n",
+   347	    mDiskCount,
+   348	    Disk->BlockSize,
+   349	    BlockIo->Media->LastBlock,
+   350	    Disk->PrimaryValid ? "ok" : "BAD",
+   351	    Disk->BackupValid ? "ok" : "BAD",
+   352	    Disk->Writable ? "writable" : "read-only"
+   353	    );
+   354	  mDiskCount++;
+   355	}
+   356	
+   357	/**
+   358	  Connect all controllers recursively. The QEMU AAVMF boot manager connects
+   359	  only the boot device, so the other virtio disks have no BlockIo yet.
+   360	**/
+   361	STATIC
+   362	VOID
+   363	ConnectAllControllers (
+   364	  VOID
+   365	  )
+   366	{
+   367	  EFI_HANDLE  *Handles;
+   368	  UINTN       Count;
+   369	  UINTN       Index;
+   370	
+   371	  if (EFI_ERROR (gBS->LocateHandleBuffer (AllHandles, NULL, NULL, &Count, &Handles))) {
+   372	    return;
+   373	  }
+   374	
+   375	  for (Index = 0; Index < Count; Index++) {
+   376	    gBS->ConnectController (Handles[Index], NULL, NULL, TRUE);
+   377	  }
+   378	
+   379	  FreePool (Handles);
+   380	  TA_LOG ("connected %u handles\n", (UINT32)Count);
+   381	}
+   382	
+   383	STATIC
+   384	EFI_STATUS
+   385	ScanAllDisks (
+   386	  VOID
+   387	  )
+   388	{
+   389	  EFI_HANDLE             *Handles;
+   390	  UINTN                  Count;
+   391	  UINTN                  Index;
+   392	  EFI_BLOCK_IO_PROTOCOL  *BlockIo;
+   393	  EFI_STATUS             Status;
+   394	
+   395	  mDiskCount = 0;
+   396	  mPartCount = 0;
+   397	
+   398	  Status = gBS->LocateHandleBuffer (
+   399	                  ByProtocol,
+   400	                  &gEfiBlockIoProtocolGuid,
+   401	                  NULL,
+   402	                  &Count,
+   403	                  &Handles
+   404	                  );
+   405	  if (EFI_ERROR (Status)) {
+   406	    return Status;
+   407	  }
+   408	
+   409	  for (Index = 0; Index < Count; Index++) {
+   410	    Status = gBS->HandleProtocol (
+   411	                    Handles[Index],
+   412	                    &gEfiBlockIoProtocolGuid,
+   413	                    (VOID **)&BlockIo
+   414	                    );
+   415	    if (EFI_ERROR (Status) || (BlockIo->Media == NULL)) {
+   416	      continue;
+   417	    }
+   418	
+   419	    if (BlockIo->Media->LogicalPartition || !BlockIo->Media->MediaPresent) {
+   420	      continue;
+   421	    }
+   422	
+   423	    ScanOneDisk (Handles[Index], BlockIo);
+   424	  }
+   425	
+   426	  FreePool (Handles);
+   427	  TA_LOG ("GPT scan: %u disks, %u partitions\n", mDiskCount, mPartCount);
+   428	  return (mPartCount > 0) ? EFI_SUCCESS : EFI_NOT_FOUND;
+   429	}
+   430	
+   431	/**
+   432	  Scan every whole-disk BlockIo device for a GPT and build the partition
+   433	  table. A disk without a valid GPT is skipped. If no GPT disk is found
+   434	  (QEMU), connect all controllers and scan again. On XBL the stock ABL finds
+   435	  the UFS LUNs without a connect, thus the first scan is enough there.
+   436	**/
+   437	EFI_STATUS
+   438	GptScanDisks (
+   439	  VOID
+   440	  )
+   441	{
+   442	  EFI_STATUS  Status;
+   443	
+   444	  Status = ScanAllDisks ();
+   445	  if (!EFI_ERROR (Status)) {
+   446	    return Status;
+   447	  }
+   448	
+   449	  ConnectAllControllers ();
+   450	  return ScanAllDisks ();
+   451	}
+   452	
+   453	UINTN
+   454	GptPartitionCount (
+   455	  VOID
+   456	  )
+   457	{
+   458	  return mPartCount;
+   459	}
+   460	
+   461	TA_PART *
+   462	GptPartitionAt (
+   463	  IN UINTN  Index
+   464	  )
+   465	{
+   466	  return (Index < mPartCount) ? &mParts[Index] : NULL;
+   467	}
+   468	
+   469	TA_PART *
+   470	GptFindPartition (
+   471	  IN CONST CHAR8  *Name
+   472	  )
+   473	{
+   474	  UINTN  Index;
+   475	
+   476	  for (Index = 0; Index < mPartCount; Index++) {
+   477	    if (AsciiStrCmp (mParts[Index].Name, Name) == 0) {
+   478	      return &mParts[Index];
+   479	    }
+   480	  }
+   481	
+   482	  return NULL;
+   483	}
+   484	
+   485	TA_DISK *
+   486	GptDisk (
+   487	  IN UINT32  Index
+   488	  )
+   489	{
+   490	  return (Index < mDiskCount) ? &mDisks[Index] : NULL;
+   491	}
+   492	
+   493	EFI_PARTITION_ENTRY *
+   494	GptEntry (
+   495	  IN TA_PART  *Part
+   496	  )
+   497	{
+   498	  TA_DISK  *Disk;
+   499	
+   500	  Disk = &mDisks[Part->Disk];
+   501	  return (EFI_PARTITION_ENTRY *)(ReadEntries (Disk) +
+   502	                                 (UINTN)Part->Index *
+   503	                                 ReadHeader (Disk)->SizeOfPartitionEntry);
+   504	}
+   505	
+   506	STATIC
+   507	EFI_STATUS
+   508	EntryCopies (
+   509	  IN  TA_PART              *Part,
+   510	  OUT EFI_PARTITION_ENTRY  **Primary,
+   511	  OUT EFI_PARTITION_ENTRY  **Backup
+   512	  )
+   513	{
+   514	  TA_DISK  *Disk;
+   515	
+   516	  Disk = &mDisks[Part->Disk];
+   517	  if (!Disk->Writable) {
+   518	    return EFI_WRITE_PROTECTED;
+   519	  }
+   520	
+   521	  *Primary = (EFI_PARTITION_ENTRY *)(Disk->PrimaryEntries + (UINTN)Part->Index *
+   522	                                     Disk->Primary->SizeOfPartitionEntry);
+   523	  *Backup = (EFI_PARTITION_ENTRY *)(Disk->BackupEntries + (UINTN)Part->Index *
+   524	                                    Disk->Backup->SizeOfPartitionEntry);
+   525	  return EFI_SUCCESS;
+   526	}
+   527	
+   528	/**
+   529	  Change the attributes of a partition in both GPT copies in memory.
+   530	  GptFlush() writes the change.
+   531	**/
+   532	EFI_STATUS
+   533	GptSetAttributes (
+   534	  IN TA_PART  *Part,
+   535	  IN UINT64   Attributes
+   536	  )
+   537	{
+   538	  EFI_PARTITION_ENTRY  *Primary;
+   539	  EFI_PARTITION_ENTRY  *Backup;
+   540	  EFI_STATUS           Status;
+   541	
+   542	  Status = EntryCopies (Part, &Primary, &Backup);
+   543	  if (EFI_ERROR (Status)) {
+   544	    return Status;
+   545	  }
+   546	
+   547	  if ((Primary->Attributes == Attributes) && (Backup->Attributes == Attributes)) {
+   548	    return EFI_SUCCESS;
+   549	  }
+   550	
+   551	  Primary->Attributes      = Attributes;
+   552	  Backup->Attributes       = Attributes;
+   553	  mDisks[Part->Disk].Dirty = TRUE;
+   554	  return EFI_SUCCESS;
+   555	}
+   556	
+   557	EFI_STATUS
+   558	GptSetTypeGuid (
+   559	  IN TA_PART         *Part,
+   560	  IN CONST EFI_GUID  *TypeGuid
+   561	  )
+   562	{
+   563	  EFI_PARTITION_ENTRY  *Primary;
+   564	  EFI_PARTITION_ENTRY  *Backup;
+   565	  EFI_STATUS           Status;
+   566	
+   567	  Status = EntryCopies (Part, &Primary, &Backup);
+   568	  if (EFI_ERROR (Status)) {
+   569	    return Status;
+   570	  }
+   571	
+   572	  if (CompareGuid (&Primary->PartitionTypeGUID, TypeGuid) &&
+   573	      CompareGuid (&Backup->PartitionTypeGUID, TypeGuid))
+   574	  {
+   575	    return EFI_SUCCESS;
+   576	  }
+   577	
+   578	  CopyGuid (&Primary->PartitionTypeGUID, TypeGuid);
+   579	  CopyGuid (&Backup->PartitionTypeGUID, TypeGuid);
+   580	  mDisks[Part->Disk].Dirty = TRUE;
+   581	  return EFI_SUCCESS;
+   582	}
+   583	
+   584	STATIC
+   585	VOID
+   586	UpdateCrcs (
+   587	  IN EFI_PARTITION_TABLE_HEADER  *Hdr,
+   588	  IN UINT8                       *Entries,
+   589	  IN UINTN                       EntriesBytes
+   590	  )
+   591	{
+   592	  Hdr->PartitionEntryArrayCRC32 = Crc32 (Entries, EntriesBytes);
+   593	  Hdr->Header.CRC32             = 0;
+   594	  Hdr->Header.CRC32             = Crc32 (Hdr, Hdr->Header.HeaderSize);
+   595	}
+   596	
+   597	STATIC
+   598	EFI_STATUS
+   599	WriteCopy (
+   600	  IN TA_DISK                     *Disk,
+   601	  IN EFI_PARTITION_TABLE_HEADER  *Hdr,
+   602	  IN UINT8                       *Entries
+   603	  )
+   604	{
+   605	  EFI_BLOCK_IO_PROTOCOL  *BlockIo;
+   606	  EFI_STATUS             Status;
+   607	
+   608	  BlockIo = Disk->BlockIo;
+   609	  //
+   610	  // Entries first, header last: if the write stops between the two, this
+   611	  // copy has a CRC mismatch and the other copy stays valid.
+   612	  //
+   613	  Status = BlockIo->WriteBlocks (
+   614	                      BlockIo,
+   615	                      BlockIo->Media->MediaId,
+   616	                      Hdr->PartitionEntryLBA,
+   617	                      Disk->EntriesBlocks * Disk->BlockSize,
+   618	                      Entries
+   619	                      );
+   620	  if (EFI_ERROR (Status)) {
+   621	    return Status;
+   622	  }
+   623	
+   624	  return BlockIo->WriteBlocks (
+   625	                    BlockIo,
+   626	                    BlockIo->Media->MediaId,
+   627	                    Hdr->MyLBA,
+   628	                    Disk->BlockSize,
+   629	                    Hdr
+   630	                    );
+   631	}
+   632	
+   633	/**
+   634	  Write each changed GPT: the backup copy first, then the primary copy.
+   635	**/
+   636	EFI_STATUS
+   637	GptFlush (
+   638	  VOID
+   639	  )
+   640	{
+   641	  TA_DISK     *Disk;
+   642	  UINT32      Index;
+   643	  EFI_STATUS  Status;
+   644	  EFI_STATUS  Result;
+   645	
+   646	  Result = EFI_SUCCESS;
+   647	  for (Index = 0; Index < mDiskCount; Index++) {
+   648	    Disk = &mDisks[Index];
+   649	    if (!Disk->Dirty) {
+   650	      continue;
+   651	    }
+   652	
+   653	    UpdateCrcs (Disk->Backup, Disk->BackupEntries, Disk->EntriesBytes);
+   654	    UpdateCrcs (Disk->Primary, Disk->PrimaryEntries, Disk->EntriesBytes);
+   655	
+   656	    Status = WriteCopy (Disk, Disk->Backup, Disk->BackupEntries);
+   657	    if (!EFI_ERROR (Status)) {
+   658	      Status = WriteCopy (Disk, Disk->Primary, Disk->PrimaryEntries);
+   659	    }
+   660	
+   661	    if (!EFI_ERROR (Status)) {
+   662	      Status = Disk->BlockIo->FlushBlocks (Disk->BlockIo);
+   663	    }
+   664	
+   665	    TA_LOG ("GPT write: disk %u: %r\n", Index, Status);
+   666	    if (EFI_ERROR (Status)) {
+   667	      Result = Status;
+   668	    } else {
+   669	      Disk->Dirty = FALSE;
+   670	    }
+   671	  }
+   672	
+   673	  return Result;
+   674	}
+   675	
+   676	/**
+   677	  TRUE if Path starts with the nodes of Prefix (Prefix without its end node).
+   678	**/
+   679	STATIC
+   680	BOOLEAN
+   681	DevicePathHasPrefix (
+   682	  IN EFI_DEVICE_PATH_PROTOCOL  *Path,
+   683	  IN EFI_DEVICE_PATH_PROTOCOL  *Prefix
+   684	  )
+   685	{
+   686	  UINTN  PrefixSize;
+   687	  UINTN  PathSize;
+   688	
+   689	  if ((Path == NULL) || (Prefix == NULL)) {
+   690	    return FALSE;
+   691	  }
+   692	
+   693	  PrefixSize = GetDevicePathSize (Prefix) - END_DEVICE_PATH_LENGTH;
+   694	  PathSize   = GetDevicePathSize (Path);
+   695	  if (PathSize < PrefixSize) {
+   696	    return FALSE;
+   697	  }
+   698	
+   699	  return CompareMem (Path, Prefix, PrefixSize) == 0;
+   700	}
+   701	
+   702	STATIC
+   703	HARDDRIVE_DEVICE_PATH *
+   704	LastHardDriveNode (
+   705	  IN EFI_DEVICE_PATH_PROTOCOL  *Path
+   706	  )
+   707	{
+   708	  HARDDRIVE_DEVICE_PATH  *Found;
+   709	
+   710	  Found = NULL;
+   711	  while ((Path != NULL) && !IsDevicePathEnd (Path)) {
+   712	    if ((DevicePathType (Path) == MEDIA_DEVICE_PATH) &&
+   713	        (DevicePathSubType (Path) == MEDIA_HARDDRIVE_DP) &&
+   714	        (DevicePathNodeLength (Path) >= sizeof (HARDDRIVE_DEVICE_PATH)))
+   715	    {
+   716	      Found = (HARDDRIVE_DEVICE_PATH *)Path;
+   717	    }
+   718	
+   719	    Path = NextDevicePathNode (Path);
+   720	  }
+   721	
+   722	  return Found;
+   723	}
+   724	
+   725	/**
+   726	  Find the BlockIo handle of a partition.
+   727	
+   728	  On XBL the Qualcomm PartitionDxe adds a partition record (the GPT entry)
+   729	  to each partition handle; the stock ABL uses it. On QEMU the edk2
+   730	  PartitionDxe adds a hard drive device path node with the unique
+   731	  partition GUID. Both are accepted.
+   732	**/
+   733	EFI_STATUS
+   734	GptFindPartitionHandle (
+   735	  IN  TA_PART     *Part,
+   736	  OUT EFI_HANDLE  *Handle
+   737	  )
+   738	{
+   739	  EFI_PARTITION_ENTRY       *Entry;
+   740	  EFI_PARTITION_ENTRY       *Record;
+   741	  EFI_HANDLE                *Handles;
+   742	  EFI_BLOCK_IO_PROTOCOL     *BlockIo;
+   743	  EFI_DEVICE_PATH_PROTOCOL  *Path;
+   744	  HARDDRIVE_DEVICE_PATH     *Hd;
+   745	  UINTN                     Count;
+   746	  UINTN                     Index;
+   747	  EFI_STATUS                Status;
+   748	
+   749	  Entry  = GptEntry (Part);
+   750	  Status = gBS->LocateHandleBuffer (
+   751	                  ByProtocol,
+   752	                  &gEfiBlockIoProtocolGuid,
+   753	                  NULL,
+   754	                  &Count,
+   755	                  &Handles
+   756	                  );
+   757	  if (EFI_ERROR (Status)) {
+   758	    return Status;
+   759	  }
+   760	
+   761	  Status = EFI_NOT_FOUND;
+   762	  for (Index = 0; Index < Count; Index++) {
+   763	    if (EFI_ERROR (gBS->HandleProtocol (Handles[Index], &gEfiBlockIoProtocolGuid,
+   764	                     (VOID **)&BlockIo)) ||
+   765	        !BlockIo->Media->LogicalPartition)
+   766	    {
+   767	      continue;
+   768	    }
+   769	
+   770	    if (!EFI_ERROR (gBS->HandleProtocol (Handles[Index], &gEfiPartitionRecordGuid,
+   771	                      (VOID **)&Record)))
+   772	    {
+   773	      if (CompareGuid (&Record->UniquePartitionGUID, &Entry->UniquePartitionGUID) &&
+   774	          (StrnCmp (Record->PartitionName, Entry->PartitionName,
+   775	             TA_PART_NAME_CHARS) == 0))
+   776	      {
+   777	        *Handle = Handles[Index];
+   778	        Status  = EFI_SUCCESS;
+   779	        break;
+   780	      }
+   781	
+   782	      continue;
+   783	    }
+   784	
+   785	    Path = DevicePathFromHandle (Handles[Index]);
+   786	    Hd   = LastHardDriveNode (Path);
+   787	    if ((Hd == NULL) || (Hd->SignatureType != SIGNATURE_TYPE_GUID)) {
+   788	      continue;
+   789	    }
+   790	
+   791	    if (CompareGuid ((EFI_GUID *)Hd->Signature, &Entry->UniquePartitionGUID) &&
+   792	        DevicePathHasPrefix (Path, mDisks[Part->Disk].DevicePath))
+   793	    {
+   794	      *Handle = Handles[Index];
+   795	      Status  = EFI_SUCCESS;
+   796	      break;
+   797	    }
+   798	  }
+   799	
+   800	  FreePool (Handles);
+   801	  return Status;
+   802	}
+   803	
+   804	/**
+   805	  Read bytes from a partition through the BlockIo of its disk.
+   806	**/
+   807	EFI_STATUS
+   808	GptReadPartition (
+   809	  IN  TA_PART  *Part,
+   810	  IN  UINT64   Offset,
+   811	  IN  UINTN    Size,
+   812	  OUT VOID     *Buffer
+   813	  )
+   814	{
+   815	  TA_DISK                *Disk;
+   816	  EFI_PARTITION_ENTRY    *Entry;
+   817	  EFI_BLOCK_IO_PROTOCOL  *BlockIo;
+   818	  UINT64                 FirstBlock;
+   819	  UINT64                 PartBytes;
+   820	  UINTN                  Skip;
+   821	  UINTN                  Blocks;
+   822	  UINT8                  *Tmp;
+   823	  EFI_STATUS             Status;
+   824	
+   825	  Disk      = &mDisks[Part->Disk];
+   826	  Entry     = GptEntry (Part);
+   827	  BlockIo   = Disk->BlockIo;
+   828	  PartBytes = MultU64x32 (Entry->EndingLBA - Entry->StartingLBA + 1,
+   829	                Disk->BlockSize);
+   830	  if ((Size == 0) || (Offset >= PartBytes) || (Size > PartBytes - Offset)) {
+   831	    return EFI_INVALID_PARAMETER;
+   832	  }
+   833	
+   834	  FirstBlock = Entry->StartingLBA + DivU64x32 (Offset, Disk->BlockSize);
+   835	  Skip       = (UINTN)(Offset % Disk->BlockSize);
+   836	  Blocks     = (Skip + Size + Disk->BlockSize - 1) / Disk->BlockSize;
+   837	  Tmp        = AllocIo (Blocks * Disk->BlockSize);
+   838	  if (Tmp == NULL) {
+   839	    return EFI_OUT_OF_RESOURCES;
+   840	  }
+   841	
+   842	  Status = BlockIo->ReadBlocks (BlockIo, BlockIo->Media->MediaId, FirstBlock,
+   843	                      Blocks * Disk->BlockSize, Tmp);
+   844	  if (!EFI_ERROR (Status)) {
+   845	    CopyMem (Buffer, Tmp + Skip, Size);
+   846	  }
+   847	
+   848	  FreeIo (Tmp, Blocks * Disk->BlockSize);
+   849	  return Status;
+   850	}
+# rc: 0

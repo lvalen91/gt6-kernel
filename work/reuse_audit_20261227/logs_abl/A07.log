@@ -1,0 +1,511 @@
+# id: A07
+# host: msi
+# date: 2026-12-28T08:56:07Z
+# cmd: G="git --git-dir=/mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/clo/abl-edk2.git"; for c in d93f155a55 6259d5e46b 38faa37196 d7d33f2775 c01bf804d7 5710de597f 9e818a2d96 aee37f1222 f08125d827 0dea70014b 1e440910ca a9c4d4df96 dfaa76349d; do echo "=================== $c"; $G show --stat --format="%H%n%an <%ae> author %ad commit %cd%n%B" --date=iso $c; echo "-- heads containing:"; $G for-each-ref --contains $c --format="%(refname:short)" refs/heads | grep -v dependabot | head -40; done
+# ----
+=================== d93f155a55
+d93f155a555e153d5cedd2beef107623210eaa4e
+Dmitrii Merkurev <dimorinny@google.com> author 2025-03-28 00:29:45 +0000 commit 2025-03-31 11:19:02 -0700
+Add minimal set of UEFI protocols for booting with GBL
+
+Implemented protocols:
+
+1. GblAvbProtocol – Handles delegation of device-specific
+   operations.
+2. GblOsConfigurationProtocol – Selects device tree
+   components and applies fixups to the kernel command
+   line and bootconfig.
+3. DtFixupProtocol – Performs final fixups on the DT.
+
+These implementations are intentionally simplified and
+not production-ready. They are meant to serve as reference
+or demonstration examples only.
+
+Known limitations:
+
+1. Device tree selection indices are hardcoded in the
+   GblOsConfigurationProtocol implementation.
+2. Persistent value support for GblAvbProtocol is not implemented.
+3. There may be other unaddressed limitations or edge cases.
+
+Use with caution.
+
+Change-Id: Ie621975ef2c3725bb9cc325509ba9d4f30014e1b
+Signed-off-by: Dmitrii Merkurev <dimorinny@google.com>
+(cherry picked from commit 174e4193217056c1a07d236dea32841f06fe39d4)
+
+
+ QcomModulePkg/Include/Library/DtFixupProtocol.h    |  18 ++
+ QcomModulePkg/Include/Library/GblAvbProtocol.h     |  18 ++
+ .../Include/Library/GblOsConfigurationProtocol.h   |  18 ++
+ .../avb => Include/Library}/KeymasterClient.h      |   0
+ QcomModulePkg/Include/Library/UpdateCmdLine.h      |   7 +
+ QcomModulePkg/Include/Library/VerifiedBoot.h       |  20 +-
+ QcomModulePkg/Include/Protocol/EFIDtFixup.h        |  86 +++++++
+ QcomModulePkg/Include/Protocol/EFIGblAvbProtocol.h | 188 +++++++++++++++
+ .../Protocol/EFIGblOsConfigurationProtocol.h       | 243 +++++++++++++++++++
+ QcomModulePkg/Library/FastbootLib/FastbootLib.inf  |   1 +
+ QcomModulePkg/Library/avb/AvbPopulateBccParams.h   |   2 +-
+ QcomModulePkg/Library/avb/KeymasterClient.c        |   2 +-
+ QcomModulePkg/Library/avb/VerifiedBoot.c           |   8 +-
+ QcomModulePkg/Library/gbl/DtFixupProtocol.c        | 247 +++++++++++++++++++
+ QcomModulePkg/Library/gbl/GblAvbProtocol.c         | 268 +++++++++++++++++++++
+ QcomModulePkg/Library/gbl/GblLib.inf               |  68 ++++++
+ .../Library/gbl/GblOsConfigurationProtocol.c       | 238 ++++++++++++++++++
+ QcomModulePkg/QcomModulePkg.dec                    |   6 +
+ QcomModulePkg/QcomModulePkg.dsc                    |   1 +
+ 19 files changed, 1431 insertions(+), 8 deletions(-)
+-- heads containing:
+uefi.lnx.6.0.c5
+uefi.lnx.6.0.c6
+uefi.lnx.6.0.c8
+uefi.lnx.6.0.r14-rel
+uefi.lnx.6.0.r2-rel
+uefi.lnx.6.0.r21-rel
+uefi.lnx.6.0.r23-rel
+uefi.lnx.6.0.r25-rel
+uefi.lnx.6.0.r26-rel
+uefi.lnx.6.0.r30-rel
+uefi.lnx.6.0.r31-rel
+uefi.lnx.6.0.r32-rel
+uefi.lnx.6.0.r34-rel
+uefi.lnx.6.0.r35-rel
+uefi.lnx.6.0.r41-rel
+uefi.lnx.6.0.r42-rel
+uefi.lnx.6.0.r46-rel
+uefi.lnx.6.0.r49-rel
+uefi.lnx.6.0.r50-rel
+uefi.lnx.6.0.r51-rel
+uefi.lnx.6.0.r6-rel
+=================== 6259d5e46b
+6259d5e46bfa3d23797ad39274a4486c8b40f290
+Unnathi Chalicheemala <quic_uchalich@quicinc.com> author 2024-11-14 20:29:53 -0800 commit 2025-04-15 17:23:56 -0700
+QcomModulePkg: LinuxLoader: Chainload GBL app from ABL if present
+
+If efisp partition contains GBL app and is not empty, boot to
+kernel with GBL. Else, continue boot with ABL as we do today.
+
+Change-Id: I36b6719445c5b6d200d9b6398452ab744142c559
+
+
+ .../Application/LinuxLoader/LinuxLoader.c          | 92 ++++++++++++++++++++++
+ 1 file changed, 92 insertions(+)
+-- heads containing:
+uefi.lnx.6.0.c5
+uefi.lnx.6.0.c6
+uefi.lnx.6.0.c8
+uefi.lnx.6.0.r14-rel
+uefi.lnx.6.0.r2-rel
+uefi.lnx.6.0.r21-rel
+uefi.lnx.6.0.r23-rel
+uefi.lnx.6.0.r25-rel
+uefi.lnx.6.0.r26-rel
+uefi.lnx.6.0.r30-rel
+uefi.lnx.6.0.r31-rel
+uefi.lnx.6.0.r32-rel
+uefi.lnx.6.0.r34-rel
+uefi.lnx.6.0.r35-rel
+uefi.lnx.6.0.r41-rel
+uefi.lnx.6.0.r42-rel
+uefi.lnx.6.0.r46-rel
+uefi.lnx.6.0.r49-rel
+uefi.lnx.6.0.r50-rel
+uefi.lnx.6.0.r51-rel
+uefi.lnx.6.0.r6-rel
+=================== 38faa37196
+38faa3719645460d700adb94f2b7e7307479839f
+Unnathi Chalicheemala <quic_uchalich@quicinc.com> author 2025-03-28 14:47:25 -0700 commit 2025-04-20 14:54:26 -0700
+QcomModulePkg: Export some functions in LocateDeviceTree
+
+Export some functions to be used by GBL OS config protocol.
+
+Change-Id: I47f924576a08082c935808a0b3f484241ecfd762
+
+
+ QcomModulePkg/Include/Library/LocateDeviceTree.h | 14 +++++++++++++-
+ QcomModulePkg/Library/BootLib/LocateDeviceTree.c | 10 +++++-----
+ 2 files changed, 18 insertions(+), 6 deletions(-)
+-- heads containing:
+uefi.lnx.6.0.c5
+uefi.lnx.6.0.c6
+uefi.lnx.6.0.c8
+uefi.lnx.6.0.r14-rel
+uefi.lnx.6.0.r2-rel
+uefi.lnx.6.0.r21-rel
+uefi.lnx.6.0.r23-rel
+uefi.lnx.6.0.r25-rel
+uefi.lnx.6.0.r26-rel
+uefi.lnx.6.0.r30-rel
+uefi.lnx.6.0.r31-rel
+uefi.lnx.6.0.r32-rel
+uefi.lnx.6.0.r34-rel
+uefi.lnx.6.0.r35-rel
+uefi.lnx.6.0.r41-rel
+uefi.lnx.6.0.r42-rel
+uefi.lnx.6.0.r46-rel
+uefi.lnx.6.0.r49-rel
+uefi.lnx.6.0.r50-rel
+uefi.lnx.6.0.r51-rel
+uefi.lnx.6.0.r6-rel
+=================== d7d33f2775
+d7d33f2775c31bfd8102907ce9e6c6fdb6924f36
+Unnathi Chalicheemala <quic_uchalich@quicinc.com> author 2025-04-21 09:57:05 -0700 commit 2025-04-21 10:06:47 -0700
+QcomModulePkg: Update GBL OS Configuration protocol
+
+Update OS config protocol's metadata structure to include
+type along wth source fields to differentiate between DTBs and
+DTBOs as in case of a FIT image both DTBs and DTBOs are present
+in the same binary.
+
+Change-Id: I5f255d24a694098e329b3c2b94636b985f14448b
+
+
+ .../Include/Protocol/EFIGblOsConfigurationProtocol.h    | 17 ++++++++++++-----
+ QcomModulePkg/Library/gbl/GblOsConfigurationProtocol.c  |  7 ++++---
+ 2 files changed, 16 insertions(+), 8 deletions(-)
+-- heads containing:
+uefi.lnx.6.0.c5
+uefi.lnx.6.0.c6
+uefi.lnx.6.0.c8
+uefi.lnx.6.0.r14-rel
+uefi.lnx.6.0.r2-rel
+uefi.lnx.6.0.r21-rel
+uefi.lnx.6.0.r23-rel
+uefi.lnx.6.0.r25-rel
+uefi.lnx.6.0.r26-rel
+uefi.lnx.6.0.r30-rel
+uefi.lnx.6.0.r31-rel
+uefi.lnx.6.0.r32-rel
+uefi.lnx.6.0.r34-rel
+uefi.lnx.6.0.r35-rel
+uefi.lnx.6.0.r41-rel
+uefi.lnx.6.0.r42-rel
+uefi.lnx.6.0.r46-rel
+uefi.lnx.6.0.r49-rel
+uefi.lnx.6.0.r50-rel
+uefi.lnx.6.0.r51-rel
+uefi.lnx.6.0.r6-rel
+=================== c01bf804d7
+c01bf804d76b26f827f0df1a1b65fb39294c415e
+Unnathi Chalicheemala <quic_uchalich@quicinc.com> author 2025-03-20 15:20:29 -0700 commit 2025-04-24 15:42:44 -0700
+QcomModulePkg: gbl: Add DT selection logic
+
+Add DT selection logic to GblOsConfigurationProtocol.
+
+Change-Id: Idf27e37d07cc75e6a79754051080ae2ba2525a1f
+
+
+ .../Library/gbl/GblOsConfigurationProtocol.c       | 83 +++++++++++++++-------
+ 1 file changed, 59 insertions(+), 24 deletions(-)
+-- heads containing:
+uefi.lnx.6.0.c5
+uefi.lnx.6.0.c6
+uefi.lnx.6.0.c8
+uefi.lnx.6.0.r14-rel
+uefi.lnx.6.0.r2-rel
+uefi.lnx.6.0.r21-rel
+uefi.lnx.6.0.r23-rel
+uefi.lnx.6.0.r25-rel
+uefi.lnx.6.0.r26-rel
+uefi.lnx.6.0.r30-rel
+uefi.lnx.6.0.r31-rel
+uefi.lnx.6.0.r32-rel
+uefi.lnx.6.0.r34-rel
+uefi.lnx.6.0.r35-rel
+uefi.lnx.6.0.r41-rel
+uefi.lnx.6.0.r42-rel
+uefi.lnx.6.0.r46-rel
+uefi.lnx.6.0.r49-rel
+uefi.lnx.6.0.r50-rel
+uefi.lnx.6.0.r51-rel
+uefi.lnx.6.0.r6-rel
+=================== 5710de597f
+5710de597fb9245b506bfdd80da1e9373d713806
+Unnathi Chalicheemala <quic_uchalich@quicinc.com> author 2025-07-09 10:48:03 -0700 commit 2025-07-16 17:11:18 -0700
+QcomModulePkg: Remove GBL related protocols from ABL
+
+Remove GBL related protocols from ABL as they have been
+added in UEFI.
+
+Change-Id: Ied19717d71176856580411f94a44a87b88c0a21c
+Signed-off-by: Unnathi Chalicheemala <quic_uchalich@quicinc.com>
+
+
+ QcomModulePkg/Application/LinuxLoader/LinuxLoader.c | 5 -----
+ 1 file changed, 5 deletions(-)
+-- heads containing:
+uefi.lnx.6.0.c5
+uefi.lnx.6.0.c6
+uefi.lnx.6.0.c8
+uefi.lnx.6.0.r14-rel
+uefi.lnx.6.0.r2-rel
+uefi.lnx.6.0.r21-rel
+uefi.lnx.6.0.r23-rel
+uefi.lnx.6.0.r25-rel
+uefi.lnx.6.0.r26-rel
+uefi.lnx.6.0.r30-rel
+uefi.lnx.6.0.r31-rel
+uefi.lnx.6.0.r32-rel
+uefi.lnx.6.0.r34-rel
+uefi.lnx.6.0.r35-rel
+uefi.lnx.6.0.r41-rel
+uefi.lnx.6.0.r42-rel
+uefi.lnx.6.0.r46-rel
+uefi.lnx.6.0.r49-rel
+uefi.lnx.6.0.r50-rel
+uefi.lnx.6.0.r51-rel
+uefi.lnx.6.0.r6-rel
+=================== 9e818a2d96
+9e818a2d9668bf903766d859e710ed548eafd6fe
+Unnathi Chalicheemala <quic_uchalich@quicinc.com> author 2025-07-09 10:48:03 -0700 commit 2025-07-23 00:08:13 -0700
+QcomModulePkg: Remove GBL related protocols from ABL
+
+Remove GBL related protocols from ABL as they have been
+added in UEFI.
+
+Change-Id: I9ae95e1841646220e03d35428d2472dabb2aa54d
+Signed-off-by: Unnathi Chalicheemala <quic_uchalich@quicinc.com>
+Signed-off-by: Vivekanand Tryambake <vtryamba@qti.qualcomm.com>
+
+
+ QcomModulePkg/Application/LinuxLoader/LinuxLoader.c | 5 -----
+ 1 file changed, 5 deletions(-)
+-- heads containing:
+uefi.lnx.6.0.r2-rel
+=================== aee37f1222
+aee37f12222018396dbcf415cfe77dd6a390de7f
+Bruce Levy <blevy@qti.qualcomm.com> author 2025-08-04 18:36:27 -0700 commit 2025-08-04 18:37:10 -0700
+Revert "QcomModulePkg: Remove GBL related protocols from ABL"
+
+This reverts commit 9e818a2d9668bf903766d859e710ed548eafd6fe.
+
+Change-Id: Iee379adb0b022b897b7e74e79aff79db83988c74
+Signed-off-by: Bruce Levy <blevy@qti.qualcomm.com>
+
+
+ QcomModulePkg/Application/LinuxLoader/LinuxLoader.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+-- heads containing:
+uefi.lnx.6.0.r2-rel
+=================== f08125d827
+f08125d8276c21d93a997bd031938454f71ab7b5
+Unnathi Chalicheemala <quic_uchalich@quicinc.com> author 2025-10-20 13:36:20 -0700 commit 2026-01-22 14:27:38 +0530
+QcomModulePkg: Drop GBL related changes
+
+All GBL changes are now part of OSS UEFI.
+
+This reverts commit d93f155a555e153d5cedd2beef107623210eaa4e,
+commit 6259d5e46bfa3d23797ad39274a4486c8b40f290,
+commit 38faa3719645460d700adb94f2b7e7307479839f.
+
+Change-Id: I017163d8fb421737ad96e78d926b9b91761f3803
+
+
+ .../Application/LinuxLoader/LinuxLoader.c          |  87 -------
+ QcomModulePkg/Include/Library/DtFixupProtocol.h    |  18 --
+ QcomModulePkg/Include/Library/GblAvbProtocol.h     |  18 --
+ .../Include/Library/GblOsConfigurationProtocol.h   |  18 --
+ QcomModulePkg/Include/Library/KeymasterClient.h    |   4 +-
+ QcomModulePkg/Include/Library/LocateDeviceTree.h   |  49 +---
+ QcomModulePkg/Include/Library/UpdateCmdLine.h      |   7 -
+ QcomModulePkg/Include/Library/VerifiedBoot.h       |  17 +-
+ QcomModulePkg/Include/Protocol/EFIDtFixup.h        |  86 -------
+ QcomModulePkg/Include/Protocol/EFIGblAvbProtocol.h | 188 --------------
+ .../Protocol/EFIGblOsConfigurationProtocol.h       | 250 -------------------
+ QcomModulePkg/Library/BootLib/LocateDeviceTree.c   |  45 +---
+ QcomModulePkg/Library/FastbootLib/FastbootLib.inf  |  38 +--
+ QcomModulePkg/Library/avb/AvbPopulateBccParams.h   |   4 +-
+ QcomModulePkg/Library/avb/VerifiedBoot.c           |   6 +-
+ QcomModulePkg/Library/gbl/DtFixupProtocol.c        | 247 -------------------
+ QcomModulePkg/Library/gbl/GblAvbProtocol.c         | 268 --------------------
+ QcomModulePkg/Library/gbl/GblLib.inf               |  68 -----
+ .../Library/gbl/GblOsConfigurationProtocol.c       | 274 ---------------------
+ QcomModulePkg/QcomModulePkg.dec                    |   8 -
+ QcomModulePkg/QcomModulePkg.dsc                    |   9 +-
+ 21 files changed, 32 insertions(+), 1677 deletions(-)
+-- heads containing:
+uefi.lnx.6.0.c5
+uefi.lnx.6.0.c6
+uefi.lnx.6.0.c8
+uefi.lnx.6.0.r14-rel
+uefi.lnx.6.0.r2-rel
+uefi.lnx.6.0.r21-rel
+uefi.lnx.6.0.r23-rel
+uefi.lnx.6.0.r25-rel
+uefi.lnx.6.0.r26-rel
+uefi.lnx.6.0.r30-rel
+uefi.lnx.6.0.r32-rel
+uefi.lnx.6.0.r34-rel
+uefi.lnx.6.0.r35-rel
+uefi.lnx.6.0.r41-rel
+uefi.lnx.6.0.r42-rel
+uefi.lnx.6.0.r46-rel
+uefi.lnx.6.0.r49-rel
+uefi.lnx.6.0.r50-rel
+uefi.lnx.6.0.r51-rel
+uefi.lnx.6.0.r6-rel
+=================== 0dea70014b
+0dea70014ba5e8c482b192ea54b3e4b237a13191
+Niranjan Reddy Dumbala <dnreddy@qti.qualcomm.com> author 2026-02-18 20:48:35 +0530 commit 2026-02-18 20:48:35 +0530
+QcomModulePkg: Drop GBL related changes.
+
+All GBL changes are now part of OSS UEFI.
+
+This reverts commit d93f155a555e153d5cedd2beef107623210eaa4e,
+commit 6259d5e46bfa3d23797ad39274a4486c8b40f290,
+commit 38faa3719645460d700adb94f2b7e7307479839f.
+
+Change-Id: I017163d8fb421737ad96e78d926b9b91761f3803
+
+
+ .../Application/LinuxLoader/LinuxLoader.c          |  87 -------
+ QcomModulePkg/Include/Library/DtFixupProtocol.h    |  18 --
+ QcomModulePkg/Include/Library/GblAvbProtocol.h     |  18 --
+ .../Include/Library/GblOsConfigurationProtocol.h   |  18 --
+ QcomModulePkg/Include/Library/KeymasterClient.h    |   4 +-
+ QcomModulePkg/Include/Library/LocateDeviceTree.h   |  49 +---
+ QcomModulePkg/Include/Library/UpdateCmdLine.h      |   7 -
+ QcomModulePkg/Include/Library/VerifiedBoot.h       |  17 +-
+ QcomModulePkg/Include/Protocol/EFIDtFixup.h        |  86 -------
+ QcomModulePkg/Include/Protocol/EFIGblAvbProtocol.h | 188 --------------
+ .../Protocol/EFIGblOsConfigurationProtocol.h       | 250 -------------------
+ QcomModulePkg/Library/BootLib/LocateDeviceTree.c   |  45 +---
+ QcomModulePkg/Library/FastbootLib/FastbootLib.inf  |  38 +--
+ QcomModulePkg/Library/avb/AvbPopulateBccParams.h   |   4 +-
+ QcomModulePkg/Library/avb/VerifiedBoot.c           |   6 +-
+ QcomModulePkg/Library/gbl/DtFixupProtocol.c        | 247 -------------------
+ QcomModulePkg/Library/gbl/GblAvbProtocol.c         | 268 --------------------
+ QcomModulePkg/Library/gbl/GblLib.inf               |  68 -----
+ .../Library/gbl/GblOsConfigurationProtocol.c       | 274 ---------------------
+ QcomModulePkg/QcomModulePkg.dec                    |   8 -
+ QcomModulePkg/QcomModulePkg.dsc                    |   9 +-
+ 21 files changed, 32 insertions(+), 1677 deletions(-)
+-- heads containing:
+uefi.lnx.6.0.r26-rel
+=================== 1e440910ca
+1e440910cafe110555087215090f5ad4469facff
+Unnathi Chalicheemala <quic_uchalich@quicinc.com> author 2025-10-20 13:36:20 -0700 commit 2026-02-19 10:11:38 -0800
+QcomModulePkg: Drop GBL related changes
+
+All GBL changes are now part of OSS UEFI.
+
+This reverts commit d93f155a555e153d5cedd2beef107623210eaa4e,
+commit 6259d5e46bfa3d23797ad39274a4486c8b40f290,
+commit 38faa3719645460d700adb94f2b7e7307479839f.
+
+Change-Id: I017163d8fb421737ad96e78d926b9b91761f3803
+(cherry picked from commit f08125d8276c21d93a997bd031938454f71ab7b5)
+
+
+ .../Application/LinuxLoader/LinuxLoader.c          |  87 -------
+ QcomModulePkg/Include/Library/DtFixupProtocol.h    |  18 --
+ QcomModulePkg/Include/Library/GblAvbProtocol.h     |  18 --
+ .../Include/Library/GblOsConfigurationProtocol.h   |  18 --
+ QcomModulePkg/Include/Library/KeymasterClient.h    |   4 +-
+ QcomModulePkg/Include/Library/LocateDeviceTree.h   |  49 +---
+ QcomModulePkg/Include/Library/UpdateCmdLine.h      |   7 -
+ QcomModulePkg/Include/Library/VerifiedBoot.h       |  17 +-
+ QcomModulePkg/Include/Protocol/EFIDtFixup.h        |  86 -------
+ QcomModulePkg/Include/Protocol/EFIGblAvbProtocol.h | 188 --------------
+ .../Protocol/EFIGblOsConfigurationProtocol.h       | 250 -------------------
+ QcomModulePkg/Library/BootLib/LocateDeviceTree.c   |  45 +---
+ QcomModulePkg/Library/FastbootLib/FastbootLib.inf  |  38 +--
+ QcomModulePkg/Library/avb/AvbPopulateBccParams.h   |   4 +-
+ QcomModulePkg/Library/avb/VerifiedBoot.c           |   6 +-
+ QcomModulePkg/Library/gbl/DtFixupProtocol.c        | 247 -------------------
+ QcomModulePkg/Library/gbl/GblAvbProtocol.c         | 268 --------------------
+ QcomModulePkg/Library/gbl/GblLib.inf               |  68 -----
+ .../Library/gbl/GblOsConfigurationProtocol.c       | 274 ---------------------
+ QcomModulePkg/QcomModulePkg.dec                    |   8 -
+ QcomModulePkg/QcomModulePkg.dsc                    |   9 +-
+ 21 files changed, 32 insertions(+), 1677 deletions(-)
+-- heads containing:
+uefi.lnx.6.0.r21-rel
+=================== a9c4d4df96
+a9c4d4df96c95308771ba9b21528325446d87448
+Unnathi Chalicheemala <quic_uchalich@quicinc.com> author 2025-10-20 13:36:20 -0700 commit 2026-02-25 04:33:31 -0800
+QcomModulePkg: Drop GBL related changes
+
+All GBL changes are now part of OSS UEFI.
+
+This reverts commit d93f155a555e153d5cedd2beef107623210eaa4e,
+commit 6259d5e46bfa3d23797ad39274a4486c8b40f290,
+commit 38faa3719645460d700adb94f2b7e7307479839f.
+
+Change-Id: I017163d8fb421737ad96e78d926b9b91761f3803
+(cherry picked from commit f08125d8276c21d93a997bd031938454f71ab7b5)
+
+
+ .../Application/LinuxLoader/LinuxLoader.c          |  87 -------
+ QcomModulePkg/Include/Library/DtFixupProtocol.h    |  18 --
+ QcomModulePkg/Include/Library/GblAvbProtocol.h     |  18 --
+ .../Include/Library/GblOsConfigurationProtocol.h   |  18 --
+ QcomModulePkg/Include/Library/KeymasterClient.h    |   4 +-
+ QcomModulePkg/Include/Library/LocateDeviceTree.h   |  49 +---
+ QcomModulePkg/Include/Library/UpdateCmdLine.h      |   7 -
+ QcomModulePkg/Include/Library/VerifiedBoot.h       |  17 +-
+ QcomModulePkg/Include/Protocol/EFIDtFixup.h        |  86 -------
+ QcomModulePkg/Include/Protocol/EFIGblAvbProtocol.h | 188 --------------
+ .../Protocol/EFIGblOsConfigurationProtocol.h       | 250 -------------------
+ QcomModulePkg/Library/BootLib/LocateDeviceTree.c   |  45 +---
+ QcomModulePkg/Library/FastbootLib/FastbootLib.inf  |  38 +--
+ QcomModulePkg/Library/avb/AvbPopulateBccParams.h   |   4 +-
+ QcomModulePkg/Library/avb/VerifiedBoot.c           |   6 +-
+ QcomModulePkg/Library/gbl/DtFixupProtocol.c        | 247 -------------------
+ QcomModulePkg/Library/gbl/GblAvbProtocol.c         | 268 --------------------
+ QcomModulePkg/Library/gbl/GblLib.inf               |  68 -----
+ .../Library/gbl/GblOsConfigurationProtocol.c       | 274 ---------------------
+ QcomModulePkg/QcomModulePkg.dec                    |   8 -
+ QcomModulePkg/QcomModulePkg.dsc                    |   9 +-
+ 21 files changed, 32 insertions(+), 1677 deletions(-)
+-- heads containing:
+uefi.lnx.6.0.r23-rel
+=================== dfaa76349d
+dfaa76349d4aedf19ff3e5b44e2ae4cbd12ce0d2
+Dmitrii Merkurev <dimorinny@google.com> author 2026-05-28 19:33:41 +0000 commit 2026-06-12 09:38:53 +0000
+EmbeddedPkg: Introduce GBL protocols
+
+GBL (Generic Bootloader) is Google's UEFI-based bootloader for Android.
+It runs as an EFI application and delegates board- and platform-specific
+operations to the underlying firmware through GBL-defined EFI protocols.
+
+This patch adds only the header definitions (GUIDs, revisions and
+interfaces) for those protocols, covering Android Verified Boot, AVF,
+A/B boot-control, boot-memory, debug, Fastboot (and its transport) and
+OS configuration.
+
+For details, see:
+https://cs.android.com/android/kernel/superproject/+/common-android-mainline:bootable/libbootloader/gbl/README.md
+
+Co-authored-by: David Pursell <dpursell@google.com>
+Co-authored-by: Dov Shlachter <dovs@google.com>
+Co-authored-by: Jakob Vukalović <jakobvukalovic@google.com>
+Co-authored-by: Kelvin Zhang <zhangkelvin@google.com>
+Co-authored-by: Ram Muthiah <rammuthiah@google.com>
+Co-authored-by: Sergii Parubochyi <sergiip@google.com>
+Co-authored-by: Yecheng Zhao <zyecheng@google.com>
+Co-authored-by: Yi-Yo Chiang <yochiang@google.com>
+Signed-off-by: Dmitrii Merkurev <dimorinny@google.com>
+
+
+ EmbeddedPkg/EmbeddedPkg.dec                        |   8 +
+ EmbeddedPkg/Include/Protocol/GblEfiAvb.h           | 187 +++++++++++++++++++++
+ EmbeddedPkg/Include/Protocol/GblEfiAvf.h           |  51 ++++++
+ EmbeddedPkg/Include/Protocol/GblEfiBootControl.h   | 113 +++++++++++++
+ EmbeddedPkg/Include/Protocol/GblEfiBootMemory.h    |  74 ++++++++
+ EmbeddedPkg/Include/Protocol/GblEfiDebug.h         |  48 ++++++
+ EmbeddedPkg/Include/Protocol/GblEfiFastboot.h      | 121 +++++++++++++
+ .../Include/Protocol/GblEfiFastbootTransport.h     |  78 +++++++++
+ .../Include/Protocol/GblEfiOsConfiguration.h       |  93 ++++++++++
+ 9 files changed, 773 insertions(+)
+-- heads containing:
+github/master
+github/mergify/configuration-deprecated-update
+github/revert-13583-patina/zeropage
+github/security-advisory/cve-2026-92258/advisory
+github/split_cryptopkg_archs_across_jobs
+tianocore/master
+tianocore/mergify/configuration-deprecated-update
+tianocore/security-advisory/cve-2026-92258/advisory
+tianocore/split_cryptopkg_archs_across_jobs
+# rc: 0

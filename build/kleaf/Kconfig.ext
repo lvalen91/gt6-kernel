@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# GT6-CAR device options of the Kleaf device kernel_build gt6_aarch64.
+# The kernel Kconfig sources this file through KCONFIG_EXT_PREFIX.
+#
+# The GT6 out-of-tree drivers are DDK modules of this package. Each option
+# below has the dependencies of one of these drivers: the same "depends on"
+# and "select" lines as its Kconfig entry in patches 0001-0003, and the
+# conditions of the menu that holds that entry. An option selects only the
+# in-tree helpers, so that gt6_aarch64 builds them as modules. An option
+# does not build the driver itself.
+
+config GT6_DDK_DRM_LONTIUM_LT8911EXB
+	tristate "Helpers for the GT6 DDK module lontium-lt8911exb"
+	depends on DRM && DRM_BRIDGE && OF
+	select DRM_DISPLAY_DP_AUX_BUS
+	select DRM_DISPLAY_DP_HELPER
+	select DRM_DISPLAY_HELPER
+	select DRM_KMS_HELPER
+	select DRM_MIPI_DSI
+	select DRM_PANEL_BRIDGE
+	select REGMAP_I2C
+	help
+	  Select the in-tree helpers for the DDK module lontium-lt8911exb,
+	  the LT8911EXB MIPI DSI to eDP bridge of the GT6-CAR head unit.
+	  Say M for the GT6-CAR head unit.
+
+config GT6_DDK_INPUT_ZXW_IO
+	tristate "Dependencies of the GT6 DDK module zxw-io"
+	depends on INPUT && INPUT_MISC
+	depends on OF && GPIOLIB_LEGACY && OF_GPIO
+	depends on ARCH_QCOM || COMPILE_TEST
+	help
+	  Check the dependencies of the DDK module zxw-io, the board helper
+	  of the GT6-CAR head unit. The module needs no in-tree helper.
+	  Say M for the GT6-CAR head unit.
+
+config GT6_DDK_VIDEO_PR2000
+	tristate "Helpers for the GT6 DDK module pr2000"
+	depends on VIDEO_DEV && PM && I2C
+	depends on GPIOLIB
+	select MEDIA_CONTROLLER
+	select VIDEO_V4L2_SUBDEV_API
+	select V4L2_FWNODE
+	select V4L2_CCI_I2C
+	help
+	  Select the in-tree helpers for the DDK module pr2000, the Techpoint
+	  PR2000 AHD/CVBS video decoder of the GT6-CAR head unit.
+	  Say M for the GT6-CAR head unit.
+
+config GT6_DDK_VIDEO_LT8918
+	tristate "Helpers for the GT6 DDK module lt8918"
+	depends on VIDEO_DEV && PM && I2C
+	depends on GPIOLIB
+	select MEDIA_CONTROLLER
+	select VIDEO_V4L2_SUBDEV_API
+	select V4L2_FWNODE
+	select V4L2_CCI_I2C
+	help
+	  Select the in-tree helpers for the DDK module lt8918, the Lontium
+	  LT8918 BT601 to MIPI CSI-2 bridge of the GT6-CAR head unit.
+	  Say M for the GT6-CAR head unit.

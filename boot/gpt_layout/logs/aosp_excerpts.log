@@ -1,0 +1,132 @@
+## A01 system/fs/fs_mgr (liblp partition_opener: alignment = BLKIOMIN, alignment_offset = BLKALIGNOFF)
+82b935c429852ae74506089ce83c32ccaa2ad57f
+70:     unique_fd fd = GetControlFileOrOpen(block_device.c_str(), O_RDONLY);
+71:     if (fd < 0) {
+72:         PERROR << __PRETTY_FUNCTION__ << "open '" << block_device << "' failed";
+73:         return false;
+74:     }
+75:     if (!GetDescriptorSize(fd, &device_info->size)) {
+76:         return false;
+77:     }
+78:     if (ioctl(fd, BLKIOMIN, &device_info->alignment) < 0) {
+79:         PERROR << __PRETTY_FUNCTION__ << "BLKIOMIN failed on " << block_device;
+80:         return false;
+81:     }
+82: 
+83:     int alignment_offset;
+84:     if (ioctl(fd, BLKALIGNOFF, &alignment_offset) < 0) {
+85:         PERROR << __PRETTY_FUNCTION__ << "BLKALIGNOFF failed on " << block_device;
+86:         return false;
+87:     }
+88:     // The kernel can return -1 here when misaligned devices are stacked (i.e.
+89:     // device-mapper).
+90:     if (alignment_offset == -1) {
+91:         alignment_offset = 0;
+92:     }
+93: 
+94:     int logical_block_size;
+95:     if (ioctl(fd, BLKSSZGET, &logical_block_size) < 0) {
+96:         PERROR << __PRETTY_FUNCTION__ << "BLKSSZGET failed on " << block_device;
+97:         return false;
+98:     }
+99: 
+100:     device_info->alignment_offset = static_cast<uint32_t>(alignment_offset);
+101:     device_info->logical_block_size = static_cast<uint32_t>(logical_block_size);
+## A02 liblp builder.cpp New() ignores UpdateBlockDeviceInfo result; size check
+197: std::unique_ptr<MetadataBuilder> MetadataBuilder::New(const LpMetadata& metadata,
+198:                                                       const IPartitionOpener* opener) {
+199:     std::unique_ptr<MetadataBuilder> builder(new MetadataBuilder());
+200:     if (!builder->Init(metadata)) {
+201:         return nullptr;
+202:     }
+203:     if (opener) {
+204:         for (size_t i = 0; i < builder->block_devices_.size(); i++) {
+205:             std::string partition_name = builder->GetBlockDevicePartitionName(i);
+206:             BlockDeviceInfo device_info;
+207:             if (opener->GetInfo(partition_name, &device_info)) {
+208:                 builder->UpdateBlockDeviceInfo(i, device_info);
+209:             }
+210:         }
+211:     }
+212:     return builder;
+1028: bool MetadataBuilder::UpdateBlockDeviceInfo(size_t index, const BlockDeviceInfo& device_info) {
+1029:     CHECK(index < block_devices_.size());
+1030: 
+1031:     LpMetadataBlockDevice& block_device = block_devices_[index];
+1032:     if (device_info.size != block_device.size) {
+1033:         LERROR << "Device size does not match (got " << device_info.size << ", expected "
+1034:                << block_device.size << ")";
+1035:         return false;
+1036:     }
+## A03 fs_mgr.cpp: formattable and wiped -> format
+1704:         auto formattable_entry =
+1705:                 LocateFormattableEntry(fstab->data() + top_idx, fstab->data() + fstab->size());
+1706:         // Mounting failed, understand why and retry.
+1707:         wiped = partition_wiped(current_entry.blk_device.c_str());
+1708:         if (mount_errno != EBUSY && mount_errno != EACCES &&
+1709:             current_entry.fs_mgr_flags.formattable && (wiped || encryption_interrupted)) {
+1710:             // current_entry and attempted_entry point at the same partition, but sometimes
+1711:             // at two different lines in the fstab.  Use current_entry for formatting
+1712:             // as that is the preferred one.
+1713:             if (wiped)
+## A04 system/core libcutils partition_utils.cpp partition_wiped (first 4096 bytes all 0x00 or all 0xff)
+f27a8b52f9bf2b6c185c244ea0d7373df6ecfd8a
+42:int partition_wiped(const char* source) {
+43-    uint8_t buf[4096];
+44-    int fd, ret;
+45-
+46-    if ((fd = open(source, O_RDONLY)) < 0) {
+47-        return 0;
+48-    }
+49-
+50-    ret = read(fd, buf, sizeof(buf));
+51-    close(fd);
+52-
+53-    if (ret != sizeof(buf)) {
+54-        return 0;
+55-    }
+56-
+57-    /* Check for all zeros */
+58-    if (only_one_char(buf, sizeof(buf), 0)) {
+59-       return 1;
+60-    }
+61-
+62-    /* Check for all ones */
+63-    if (only_one_char(buf, sizeof(buf), 0xff)) {
+64-       return 1;
+65-    }
+66-
+67-    return 0;
+68-}
+## A05 device/google/cuttlefish image_aggregator GUIDs and android_esp
+2258630a0f683a875b0d84c387e9c4cddd69c406
+268:   static const std::uint8_t* GetPartitionGUID(MultipleImagePartition source) {
+269:     // Due to some endianness mismatch in e2fsprogs GUID vs GPT, the GUIDs are
+270:     // rearranged to make the right GUIDs appear in gdisk
+271:     switch (source.type) {
+272:       case kLinuxFilesystem: {
+273:         static constexpr std::uint8_t kLinuxFileSystemGuid[] = {
+274:             0xaf, 0x3d, 0xc6, 0xf,  0x83, 0x84, 0x72, 0x47,
+275:             0x8e, 0x79, 0x3d, 0x69, 0xd8, 0x47, 0x7d, 0xe4};
+276:         return kLinuxFileSystemGuid;
+277:       }
+278:       case kEfiSystemPartition:
+279:         static constexpr std::uint8_t kEfiSystemPartitionGuid[] = {
+280:             0x28, 0x73, 0x2a, 0xc1, 0x1f, 0xf8, 0xd2, 0x11,
+281:             0xba, 0x4b, 0x0,  0xa0, 0xc9, 0x3e, 0xc9, 0x3b};
+282:         return kEfiSystemPartitionGuid;
+283:       default:
+284:         LOG(FATAL) << "Unknown partition type: " << (int) source.type;
+285:     }
+27: enum ImagePartitionType {
+28:   kLinuxFilesystem = 0,
+29:   kEfiSystemPartition,
+533:   // for EFI application. Thus we put "android_esp" at the beginning.
+534:   partitions.insert(
+535:       partitions.begin(),
+536:       ImagePartition{
+537:           .label = "android_esp",
+538:           .image_file_path = AbsolutePath(instance.esp_image_path()),
+539:           .type = kEfiSystemPartition,
+540:           .read_only = FLAGS_use_overlay,
+541:       });

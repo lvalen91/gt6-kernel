@@ -1,0 +1,209 @@
+BUILD.bazel:794:    "drivers/nvmem/nvmem_qfprom.ko",
+arch/arm/configs/multi_v7_defconfig:1238:CONFIG_NVMEM_QCOM_QFPROM=y
+arch/arm/configs/qcom_defconfig:287:CONFIG_NVMEM_QCOM_QFPROM=y
+arch/arm64/configs/db845c_gki.fragment:51:CONFIG_NVMEM_QCOM_QFPROM=m
+arch/arm64/configs/defconfig:1689:CONFIG_NVMEM_QCOM_QFPROM=y
+arch/arm64/configs/defconfig:1690:CONFIG_NVMEM_QCOM_SEC_QFPROM=m
+drivers/cpufreq/Kconfig.arm:152:	depends on NVMEM_QCOM_QFPROM
+drivers/gpu/drm/ci/arm64.config:91:CONFIG_NVMEM_QCOM_QFPROM=y
+drivers/gpu/drm/msm/hdmi/hdmi.c:305:	hdmi->qfprom_mmio = msm_ioremap(pdev, "qfprom_physical");
+drivers/gpu/drm/msm/hdmi/hdmi.c:306:	if (IS_ERR(hdmi->qfprom_mmio)) {
+drivers/gpu/drm/msm/hdmi/hdmi.c:307:		DRM_DEV_INFO(&pdev->dev, "can't find qfprom resource\n");
+drivers/gpu/drm/msm/hdmi/hdmi.c:308:		hdmi->qfprom_mmio = NULL;
+drivers/gpu/drm/msm/hdmi/hdmi.h:49:	void __iomem *qfprom_mmio;
+drivers/gpu/drm/msm/hdmi/hdmi.h:115:static inline u32 hdmi_qfprom_read(struct hdmi *hdmi, u32 reg)
+drivers/gpu/drm/msm/hdmi/hdmi.h:117:	return readl(hdmi->qfprom_mmio + reg);
+drivers/gpu/drm/msm/hdmi/hdmi_hdcp.c:21:/* QFPROM Registers for HDMI/HDCP */
+drivers/gpu/drm/msm/hdmi/hdmi_hdcp.c:22:#define QFPROM_RAW_FEAT_CONFIG_ROW0_LSB  0x000000F8
+drivers/gpu/drm/msm/hdmi/hdmi_hdcp.c:23:#define QFPROM_RAW_FEAT_CONFIG_ROW0_MSB  0x000000FC
+drivers/gpu/drm/msm/hdmi/hdmi_hdcp.c:63:	 * store aksv from qfprom
+drivers/gpu/drm/msm/hdmi/hdmi_hdcp.c:262:	/* Fetch aksv from QFPROM, this info should be public. */
+drivers/gpu/drm/msm/hdmi/hdmi_hdcp.c:263:	hdcp_ctrl->aksv_lsb = hdmi_qfprom_read(hdmi, HDCP_KSV_LSB);
+drivers/gpu/drm/msm/hdmi/hdmi_hdcp.c:264:	hdcp_ctrl->aksv_msb = hdmi_qfprom_read(hdmi, HDCP_KSV_MSB);
+drivers/gpu/drm/msm/hdmi/hdmi_hdcp.c:269:		pr_err("%s: AKSV QFPROM doesn't have 20 1's, 20 0's\n",
+drivers/gpu/drm/msm/hdmi/hdmi_hdcp.c:271:		pr_err("%s: QFPROM AKSV chk failed (AKSV=%02x%08x)\n",
+drivers/gpu/drm/msm/hdmi/hdmi_hdcp.c:486:	 * Write AKSV read from QFPROM to the HDCP registers.
+drivers/gpu/drm/msm/hdmi/hdmi_hdcp.c:1397:	if (!hdmi->qfprom_mmio) {
+drivers/gpu/drm/msm/hdmi/hdmi_hdcp.c:1398:		pr_err("%s: HDCP is not supported without qfprom\n",
+drivers/net/wireless/ath/ath11k/pci.c:365:	val = ath11k_pcic_read32(ab, WLAON_QFPROM_PWR_CTRL_REG);
+drivers/net/wireless/ath/ath11k/pci.c:366:	val &= ~QFPROM_PWR_CTRL_VDD4BLOW_MASK;
+drivers/net/wireless/ath/ath11k/pci.c:367:	ath11k_pcic_write32(ab, WLAON_QFPROM_PWR_CTRL_REG, val);
+drivers/net/wireless/ath/ath11k/pci.h:53:#define WLAON_QFPROM_PWR_CTRL_REG		0x01f8031c
+drivers/net/wireless/ath/ath11k/pci.h:54:#define QFPROM_PWR_CTRL_VDD4BLOW_MASK		0x4
+drivers/net/wireless/ath/ath12k/hw.c:1385:		.otp_board_id_register = QCN9274_QFPROM_RAW_RFA_PDET_ROW13_LSB,
+drivers/net/wireless/ath/ath12k/hw.c:1559:		.otp_board_id_register = QCN9274_QFPROM_RAW_RFA_PDET_ROW13_LSB,
+drivers/net/wireless/ath/ath12k/pci.c:337:	val = ath12k_pci_read32(ab, WLAON_QFPROM_PWR_CTRL_REG);
+drivers/net/wireless/ath/ath12k/pci.c:338:	val &= ~QFPROM_PWR_CTRL_VDD4BLOW_MASK;
+drivers/net/wireless/ath/ath12k/pci.c:339:	ath12k_pci_write32(ab, WLAON_QFPROM_PWR_CTRL_REG, val);
+drivers/net/wireless/ath/ath12k/pci.h:55:#define WLAON_QFPROM_PWR_CTRL_REG		0x01f8031c
+drivers/net/wireless/ath/ath12k/pci.h:56:#define QFPROM_PWR_CTRL_VDD4BLOW_MASK		0x4
+drivers/net/wireless/ath/ath12k/pci.h:58:#define QCN9274_QFPROM_RAW_RFA_PDET_ROW13_LSB	0x1E20338
+drivers/nvmem/Kconfig:264:config NVMEM_QCOM_QFPROM
+drivers/nvmem/Kconfig:265:	tristate "QCOM QFPROM Support"
+drivers/nvmem/Kconfig:269:	  Say y here to enable QFPROM support. The QFPROM provides access
+drivers/nvmem/Kconfig:270:	  functions for QFPROM data to rest of the drivers via nvmem interface.
+drivers/nvmem/Kconfig:273:	  will be called nvmem_qfprom.
+drivers/nvmem/Kconfig:275:config NVMEM_QCOM_SEC_QFPROM
+drivers/nvmem/Kconfig:276:        tristate "QCOM SECURE QFPROM Support"
+drivers/nvmem/Kconfig:282:          Say y here to enable secure QFPROM support. The secure QFPROM provides access
+drivers/nvmem/Kconfig:283:          functions for QFPROM data to rest of the drivers via nvmem interface.
+drivers/nvmem/Kconfig:286:          nvmem_sec_qfprom.
+drivers/nvmem/Makefile:55:obj-$(CONFIG_NVMEM_QCOM_QFPROM)		+= nvmem_qfprom.o
+drivers/nvmem/Makefile:56:nvmem_qfprom-y				:= qfprom.o
+drivers/nvmem/Makefile:57:obj-$(CONFIG_NVMEM_QCOM_SEC_QFPROM)	+= nvmem_sec_qfprom.o
+drivers/nvmem/Makefile:58:nvmem_sec_qfprom-y			:= sec-qfprom.o
+drivers/nvmem/qfprom.c:21:#define QFPROM_BLOW_TIMER_OFFSET 0x03c
+drivers/nvmem/qfprom.c:24:#define QFPROM_FUSE_BLOW_POLL_US	100
+drivers/nvmem/qfprom.c:25:#define QFPROM_FUSE_BLOW_TIMEOUT_US	10000
+drivers/nvmem/qfprom.c:27:#define QFPROM_BLOW_STATUS_OFFSET	0x048
+drivers/nvmem/qfprom.c:28:#define QFPROM_BLOW_STATUS_BUSY		0x1
+drivers/nvmem/qfprom.c:29:#define QFPROM_BLOW_STATUS_READY	0x0
+drivers/nvmem/qfprom.c:31:#define QFPROM_ACCEL_OFFSET		0x044
+drivers/nvmem/qfprom.c:33:#define QFPROM_VERSION_OFFSET		0x0
+drivers/nvmem/qfprom.c:34:#define QFPROM_MAJOR_VERSION_SHIFT	28
+drivers/nvmem/qfprom.c:35:#define QFPROM_MAJOR_VERSION_MASK	GENMASK(31, QFPROM_MAJOR_VERSION_SHIFT)
+drivers/nvmem/qfprom.c:36:#define QFPROM_MINOR_VERSION_SHIFT	16
+drivers/nvmem/qfprom.c:37:#define QFPROM_MINOR_VERSION_MASK	GENMASK(27, QFPROM_MINOR_VERSION_SHIFT)
+drivers/nvmem/qfprom.c:44: * struct qfprom_soc_data - config that varies from SoC to SoC.
+drivers/nvmem/qfprom.c:46: * @accel_value:             Should contain qfprom accel value.
+drivers/nvmem/qfprom.c:47: * @qfprom_blow_timer_value: The timer value of qfprom when doing efuse blow.
+drivers/nvmem/qfprom.c:48: * @qfprom_blow_set_freq:    The frequency required to set when we start the
+drivers/nvmem/qfprom.c:50: * @qfprom_blow_uV:          LDO voltage to be set when doing efuse blow
+drivers/nvmem/qfprom.c:52:struct qfprom_soc_data {
+drivers/nvmem/qfprom.c:54:	u32 qfprom_blow_timer_value;
+drivers/nvmem/qfprom.c:55:	u32 qfprom_blow_set_freq;
+drivers/nvmem/qfprom.c:56:	int qfprom_blow_uV;
+drivers/nvmem/qfprom.c:60: * struct qfprom_priv - structure holding qfprom attributes
+drivers/nvmem/qfprom.c:62: * @qfpraw:       iomapped memory space for qfprom-efuse raw address space.
+drivers/nvmem/qfprom.c:63: * @qfpconf:      iomapped memory space for qfprom-efuse configuration address
+drivers/nvmem/qfprom.c:65: * @qfpcorrected: iomapped memory space for qfprom corrected address space.
+drivers/nvmem/qfprom.c:66: * @qfpsecurity:  iomapped memory space for qfprom security control space.
+drivers/nvmem/qfprom.c:67: * @dev:          qfprom device structure.
+drivers/nvmem/qfprom.c:72:struct qfprom_priv {
+drivers/nvmem/qfprom.c:80:	const struct qfprom_soc_data *soc_data;
+drivers/nvmem/qfprom.c:84: * struct qfprom_touched_values - saved values to restore after blowing
+drivers/nvmem/qfprom.c:90:struct qfprom_touched_values {
+drivers/nvmem/qfprom.c:97: * struct qfprom_soc_compatible_data - Data matched against the SoC
+drivers/nvmem/qfprom.c:103:struct qfprom_soc_compatible_data {
+drivers/nvmem/qfprom.c:108:static const struct nvmem_keepout sc7180_qfprom_keepout[] = {
+drivers/nvmem/qfprom.c:113:static const struct qfprom_soc_compatible_data sc7180_qfprom = {
+drivers/nvmem/qfprom.c:114:	.keepout = sc7180_qfprom_keepout,
+drivers/nvmem/qfprom.c:115:	.nkeepout = ARRAY_SIZE(sc7180_qfprom_keepout)
+drivers/nvmem/qfprom.c:118:static const struct nvmem_keepout sc7280_qfprom_keepout[] = {
+drivers/nvmem/qfprom.c:123:static const struct qfprom_soc_compatible_data sc7280_qfprom = {
+drivers/nvmem/qfprom.c:124:	.keepout = sc7280_qfprom_keepout,
+drivers/nvmem/qfprom.c:125:	.nkeepout = ARRAY_SIZE(sc7280_qfprom_keepout)
+drivers/nvmem/qfprom.c:129: * qfprom_disable_fuse_blowing() - Undo enabling of fuse blowing.
+drivers/nvmem/qfprom.c:139:static void qfprom_disable_fuse_blowing(const struct qfprom_priv *priv,
+drivers/nvmem/qfprom.c:140:					const struct qfprom_touched_values *old)
+drivers/nvmem/qfprom.c:144:	writel(old->timer_val, priv->qfpconf + QFPROM_BLOW_TIMER_OFFSET);
+drivers/nvmem/qfprom.c:145:	writel(old->accel_val, priv->qfpconf + QFPROM_ACCEL_OFFSET);
+drivers/nvmem/qfprom.c:173: * qfprom_enable_fuse_blowing() - Enable fuse blowing.
+drivers/nvmem/qfprom.c:184:static int qfprom_enable_fuse_blowing(const struct qfprom_priv *priv,
+drivers/nvmem/qfprom.c:185:				      struct qfprom_touched_values *old)
+drivers/nvmem/qfprom.c:188:	int qfprom_blow_uV = priv->soc_data->qfprom_blow_uV;
+drivers/nvmem/qfprom.c:197:	ret = clk_set_rate(priv->secclk, priv->soc_data->qfprom_blow_set_freq);
+drivers/nvmem/qfprom.c:208:	ret = regulator_set_voltage(priv->vcc, qfprom_blow_uV, INT_MAX);
+drivers/nvmem/qfprom.c:210:		dev_err(priv->dev, "Failed to set %duV\n", qfprom_blow_uV);
+drivers/nvmem/qfprom.c:227:	old->timer_val = readl(priv->qfpconf + QFPROM_BLOW_TIMER_OFFSET);
+drivers/nvmem/qfprom.c:228:	old->accel_val = readl(priv->qfpconf + QFPROM_ACCEL_OFFSET);
+drivers/nvmem/qfprom.c:229:	writel(priv->soc_data->qfprom_blow_timer_value,
+drivers/nvmem/qfprom.c:230:	       priv->qfpconf + QFPROM_BLOW_TIMER_OFFSET);
+drivers/nvmem/qfprom.c:232:	       priv->qfpconf + QFPROM_ACCEL_OFFSET);
+drivers/nvmem/qfprom.c:246: * qfprom_reg_write() - Write to fuses.
+drivers/nvmem/qfprom.c:256:static int qfprom_reg_write(void *context, unsigned int reg, void *_val,
+drivers/nvmem/qfprom.c:259:	struct qfprom_priv *priv = context;
+drivers/nvmem/qfprom.c:260:	struct qfprom_touched_values old;
+drivers/nvmem/qfprom.c:268:		"Writing to raw qfprom region : %#010x of size: %zu\n",
+drivers/nvmem/qfprom.c:287:	ret = qfprom_enable_fuse_blowing(priv, &old);
+drivers/nvmem/qfprom.c:292:		priv->qfpconf + QFPROM_BLOW_STATUS_OFFSET,
+drivers/nvmem/qfprom.c:293:		blow_status, blow_status == QFPROM_BLOW_STATUS_READY,
+drivers/nvmem/qfprom.c:294:		QFPROM_FUSE_BLOW_POLL_US, QFPROM_FUSE_BLOW_TIMEOUT_US);
+drivers/nvmem/qfprom.c:306:		priv->qfpconf + QFPROM_BLOW_STATUS_OFFSET,
+drivers/nvmem/qfprom.c:307:		blow_status, blow_status == QFPROM_BLOW_STATUS_READY,
+drivers/nvmem/qfprom.c:308:		QFPROM_FUSE_BLOW_POLL_US, QFPROM_FUSE_BLOW_TIMEOUT_US);
+drivers/nvmem/qfprom.c:315:	qfprom_disable_fuse_blowing(priv, &old);
+drivers/nvmem/qfprom.c:320:static int qfprom_reg_read(void *context,
+drivers/nvmem/qfprom.c:323:	struct qfprom_priv *priv = context;
+drivers/nvmem/qfprom.c:339:static void qfprom_fixup_dt_cell_info(struct nvmem_device *nvmem,
+drivers/nvmem/qfprom.c:350:static void qfprom_runtime_disable(void *data)
+drivers/nvmem/qfprom.c:355:static const struct qfprom_soc_data qfprom_7_8_data = {
+drivers/nvmem/qfprom.c:357:	.qfprom_blow_timer_value = 25,
+drivers/nvmem/qfprom.c:358:	.qfprom_blow_set_freq = 4800000,
+drivers/nvmem/qfprom.c:359:	.qfprom_blow_uV = 1800000,
+drivers/nvmem/qfprom.c:362:static const struct qfprom_soc_data qfprom_7_15_data = {
+drivers/nvmem/qfprom.c:364:	.qfprom_blow_timer_value = 24,
+drivers/nvmem/qfprom.c:365:	.qfprom_blow_set_freq = 4800000,
+drivers/nvmem/qfprom.c:366:	.qfprom_blow_uV = 1900000,
+drivers/nvmem/qfprom.c:369:static int qfprom_probe(struct platform_device *pdev)
+drivers/nvmem/qfprom.c:372:		.name = "qfprom",
+drivers/nvmem/qfprom.c:377:		.reg_read = qfprom_reg_read,
+drivers/nvmem/qfprom.c:378:		.fixup_dt_cell_info = qfprom_fixup_dt_cell_info,
+drivers/nvmem/qfprom.c:383:	const struct qfprom_soc_compatible_data *soc_data;
+drivers/nvmem/qfprom.c:384:	struct qfprom_priv *priv;
+drivers/nvmem/qfprom.c:426:		version = readl(priv->qfpsecurity + QFPROM_VERSION_OFFSET);
+drivers/nvmem/qfprom.c:427:		major_version = (version & QFPROM_MAJOR_VERSION_MASK) >>
+drivers/nvmem/qfprom.c:428:				QFPROM_MAJOR_VERSION_SHIFT;
+drivers/nvmem/qfprom.c:429:		minor_version = (version & QFPROM_MINOR_VERSION_MASK) >>
+drivers/nvmem/qfprom.c:430:				QFPROM_MINOR_VERSION_SHIFT;
+drivers/nvmem/qfprom.c:433:			priv->soc_data = &qfprom_7_8_data;
+drivers/nvmem/qfprom.c:435:			priv->soc_data = &qfprom_7_15_data;
+drivers/nvmem/qfprom.c:447:			econfig.reg_write = qfprom_reg_write;
+drivers/nvmem/qfprom.c:451:	ret = devm_add_action_or_reset(dev, qfprom_runtime_disable, dev);
+drivers/nvmem/qfprom.c:460:static const struct of_device_id qfprom_of_match[] = {
+drivers/nvmem/qfprom.c:461:	{ .compatible = "qcom,qfprom",},
+drivers/nvmem/qfprom.c:462:	{ .compatible = "qcom,sc7180-qfprom", .data = &sc7180_qfprom},
+drivers/nvmem/qfprom.c:463:	{ .compatible = "qcom,sc7280-qfprom", .data = &sc7280_qfprom},
+drivers/nvmem/qfprom.c:466:MODULE_DEVICE_TABLE(of, qfprom_of_match);
+drivers/nvmem/qfprom.c:468:static struct platform_driver qfprom_driver = {
+drivers/nvmem/qfprom.c:469:	.probe = qfprom_probe,
+drivers/nvmem/qfprom.c:471:		.name = "qcom,qfprom",
+drivers/nvmem/qfprom.c:472:		.of_match_table = qfprom_of_match,
+drivers/nvmem/qfprom.c:475:module_platform_driver(qfprom_driver);
+drivers/nvmem/qfprom.c:477:MODULE_DESCRIPTION("Qualcomm QFPROM driver");
+drivers/nvmem/sec-qfprom.c:13: * struct sec_qfprom - structure holding secure qfprom attributes
+drivers/nvmem/sec-qfprom.c:15: * @base: starting physical address for secure qfprom corrected address space.
+drivers/nvmem/sec-qfprom.c:16: * @dev: qfprom device structure.
+drivers/nvmem/sec-qfprom.c:18:struct sec_qfprom {
+drivers/nvmem/sec-qfprom.c:23:static int sec_qfprom_reg_read(void *context, unsigned int reg, void *_val, size_t bytes)
+drivers/nvmem/sec-qfprom.c:25:	struct sec_qfprom *priv = context;
+drivers/nvmem/sec-qfprom.c:46:static int sec_qfprom_probe(struct platform_device *pdev)
+drivers/nvmem/sec-qfprom.c:49:		.name = "sec-qfprom",
+drivers/nvmem/sec-qfprom.c:54:		.reg_read = sec_qfprom_reg_read,
+drivers/nvmem/sec-qfprom.c:58:	struct sec_qfprom *priv;
+drivers/nvmem/sec-qfprom.c:82:static const struct of_device_id sec_qfprom_of_match[] = {
+drivers/nvmem/sec-qfprom.c:83:	{ .compatible = "qcom,sec-qfprom" },
+drivers/nvmem/sec-qfprom.c:86:MODULE_DEVICE_TABLE(of, sec_qfprom_of_match);
+drivers/nvmem/sec-qfprom.c:88:static struct platform_driver qfprom_driver = {
+drivers/nvmem/sec-qfprom.c:89:	.probe = sec_qfprom_probe,
+drivers/nvmem/sec-qfprom.c:91:		.name = "qcom_sec_qfprom",
+drivers/nvmem/sec-qfprom.c:92:		.of_match_table = sec_qfprom_of_match,
+drivers/nvmem/sec-qfprom.c:95:module_platform_driver(qfprom_driver);
+drivers/nvmem/sec-qfprom.c:96:MODULE_DESCRIPTION("Qualcomm Secure QFPROM driver");
+drivers/pinctrl/qcom/pinctrl-ipq9574.c:769:/* Reserving GPIO59 for controlling the QFPROM LDO regulator */
+drivers/thermal/qcom/Kconfig:4:	depends on NVMEM_QCOM_QFPROM
+drivers/thermal/qcom/tsens-8960.c:184:	data = qfprom_read(priv->dev, "calib");
+drivers/thermal/qcom/tsens-8960.c:186:		data = qfprom_read(priv->dev, "calib_backup");
+drivers/thermal/qcom/tsens-v0_1.c:89:	u32 *qfprom_cdata, *qfprom_csel;
+drivers/thermal/qcom/tsens-v0_1.c:96:	qfprom_cdata = (u32 *)qfprom_read(priv->dev, "calib");
+drivers/thermal/qcom/tsens-v0_1.c:97:	if (IS_ERR(qfprom_cdata))
+drivers/thermal/qcom/tsens-v0_1.c:98:		return PTR_ERR(qfprom_cdata);
+drivers/thermal/qcom/tsens-v0_1.c:100:	qfprom_csel = (u32 *)qfprom_read(priv->dev, "calib_sel");
+drivers/thermal/qcom/tsens-v0_1.c:101:	if (IS_ERR(qfprom_csel)) {
+drivers/thermal/qcom/tsens-v0_1.c:102:		kfree(qfprom_cdata);
+drivers/thermal/qcom/tsens-v0_1.c:103:		return PTR_ERR(qfprom_csel);
+drivers/thermal/qcom/tsens-v0_1.c:108:					     qfprom_cdata, qfprom_csel);
+drivers/thermal/qcom/tsens-v0_1.c:111:	kfree(qfprom_cdata);
+drivers/thermal/qcom/tsens-v0_1.c:112:	kfree(qfprom_csel);
+drivers/thermal/qcom/tsens-v0_1.c:180:	calib = (u32 *)qfprom_read(priv->dev, "calib");
+drivers/thermal/qcom/tsens-v0_1.c:184:	bkp = (u32 *)qfprom_read(priv->dev, "calib_backup");
+drivers/thermal/qcom/tsens-v1.c:48:	u32 *qfprom_cdata;
+drivers/thermal/qcom/tsens-v1.c:55:	qfprom_cdata = (u32 *)qfprom_read(priv->dev, "calib");
+drivers/thermal/qcom/tsens-v1.c:56:	if (IS_ERR(qfprom_cdata))
+drivers/thermal/qcom/tsens-v1.c:57:		return PTR_ERR(qfprom_cdata);
+drivers/thermal/qcom/tsens-v1.c:61:					     qfprom_cdata, NULL);
+drivers/thermal/qcom/tsens-v1.c:64:	kfree(qfprom_cdata);
+drivers/thermal/qcom/tsens.c:58:char *qfprom_read(struct device *dev, const char *cname)
+drivers/thermal/qcom/tsens.c:255: * depend on calibration data read from qfprom. On others the slope
+drivers/thermal/qcom/tsens.h:628:char *qfprom_read(struct device *dev, const char *cname);
+gki/aarch64/symbols/db845c:1779:# required by nvmem_qfprom.ko

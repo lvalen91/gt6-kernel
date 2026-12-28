@@ -1,0 +1,81 @@
+drivers/ufs/core/Kconfig:11: config SCSI_UFS_BSG
+drivers/ufs/core/Kconfig:12: 	bool "Universal Flash Storage BSG device node"
+drivers/ufs/core/Kconfig:13: 	select BLK_DEV_BSGLIB
+drivers/ufs/core/Kconfig:45: config SCSI_UFS_HWMON
+drivers/ufs/core/Kconfig:46: 	bool "UFS Temperature Notification"
+drivers/ufs/core/Kconfig:47: 	depends on SCSI_UFSHCD=HWMON || HWMON=y
+block/Kconfig:48: config BLK_DEV_BSG_COMMON
+block/Kconfig:49: 	tristate
+block/Kconfig:54: config BLK_DEV_BSGLIB
+block/Kconfig:55: 	bool "Block layer SG support v4 helper lib"
+block/Kconfig:56: 	select BLK_DEV_BSG_COMMON
+block/Kconfig:185: config BLK_SED_OPAL
+block/Kconfig:186: 	bool "Logic for interfacing with Opal enabled SEDs"
+block/Kconfig:187: 	depends on KEYS
+block/Kconfig:188: 	select PSERIES_PLPKS if PPC_PSERIES
+block/Kconfig:189: 	select PSERIES_PLPKS_SED if PPC_PSERIES
+drivers/scsi/Kconfig:21: config SCSI
+drivers/scsi/Kconfig:22: 	tristate "SCSI device support"
+drivers/scsi/Kconfig:23: 	depends on BLOCK
+drivers/scsi/Kconfig:24: 	select SCSI_DMA if HAS_DMA
+drivers/scsi/Kconfig:25: 	select SG_POOL
+drivers/scsi/Kconfig:26: 	select SCSI_COMMON
+drivers/scsi/Kconfig:27: 	select BLK_DEV_BSG_COMMON if BLK_DEV_BSG
+drivers/scsi/Kconfig:82: config BLK_DEV_SD
+drivers/scsi/Kconfig:83: 	tristate "SCSI disk support"
+drivers/scsi/Kconfig:84: 	depends on SCSI
+drivers/scsi/Kconfig:103: config CHR_DEV_ST
+drivers/scsi/Kconfig:104: 	tristate "SCSI tape support"
+drivers/scsi/Kconfig:105: 	depends on SCSI
+drivers/scsi/Kconfig:116: config BLK_DEV_SR
+drivers/scsi/Kconfig:117: 	tristate "SCSI CDROM support"
+drivers/scsi/Kconfig:118: 	depends on SCSI && BLK_DEV
+drivers/scsi/Kconfig:119: 	select CDROM
+drivers/scsi/Kconfig:131: config CHR_DEV_SG
+drivers/scsi/Kconfig:132: 	tristate "SCSI generic support"
+drivers/scsi/Kconfig:133: 	depends on SCSI
+drivers/scsi/Kconfig:156: config BLK_DEV_BSG
+drivers/scsi/Kconfig:157: 	bool "/dev/bsg support (SG v4)"
+drivers/scsi/Kconfig:158: 	depends on SCSI
+drivers/scsi/Kconfig:159: 	default y
+drivers/scsi/Kconfig:168: config CHR_DEV_SCH
+drivers/scsi/Kconfig:169: 	tristate "SCSI media changer support"
+drivers/scsi/Kconfig:170: 	depends on SCSI
+drivers/scsi/Kconfig:258: config SCSI_FC_ATTRS
+drivers/scsi/Kconfig:259: 	tristate "FiberChannel Transport Attributes"
+drivers/scsi/Kconfig:260: 	depends on SCSI && NET
+drivers/scsi/Kconfig:261: 	select BLK_DEV_BSGLIB
+drivers/scsi/Kconfig:262: 	select SCSI_NETLINK
+drivers/scsi/Kconfig:268: config SCSI_ISCSI_ATTRS
+drivers/scsi/Kconfig:269: 	tristate "iSCSI Transport Attributes"
+drivers/scsi/Kconfig:270: 	depends on SCSI && NET
+drivers/scsi/Kconfig:271: 	select BLK_DEV_BSGLIB
+drivers/scsi/Kconfig:277: config SCSI_SAS_ATTRS
+drivers/scsi/Kconfig:278: 	tristate "SAS Transport Attributes"
+drivers/scsi/Kconfig:279: 	depends on SCSI
+drivers/scsi/Kconfig:280: 	select BLK_DEV_BSGLIB
+drivers/misc/Kconfig:107: config RPMB
+drivers/misc/Kconfig:108: 	tristate "RPMB partition interface"
+drivers/misc/Kconfig:109: 	depends on MMC
+drivers/tee/Kconfig:3: menuconfig TEE
+drivers/tee/Kconfig:4: 	tristate "Trusted Execution Environment support"
+drivers/tee/Kconfig:5: 	depends on HAVE_ARM_SMCCC || COMPILE_TEST || CPU_SUP_AMD
+drivers/tee/Kconfig:6: 	select CRYPTO_LIB_SHA1
+drivers/tee/Kconfig:7: 	select DMA_SHARED_BUFFER
+drivers/tee/Kconfig:8: 	select GENERIC_ALLOCATOR
+drivers/tee/optee/Kconfig:3: config OPTEE
+drivers/tee/optee/Kconfig:4: 	tristate "OP-TEE"
+drivers/tee/optee/Kconfig:5: 	depends on HAVE_ARM_SMCCC
+drivers/tee/optee/Kconfig:6: 	depends on MMU
+drivers/tee/optee/Kconfig:7: 	depends on RPMB || !RPMB
+drivers/target/Kconfig:3: menuconfig TARGET_CORE
+drivers/target/Kconfig:4: 	tristate "Generic Target Core Mod (TCM) and ConfigFS Infrastructure"
+drivers/target/Kconfig:5: 	depends on BLOCK
+drivers/target/Kconfig:6: 	select CONFIGFS_FS
+drivers/target/Kconfig:7: 	select CRC_T10DIF
+drivers/target/Kconfig:8: 	select SCSI_COMMON
+drivers/target/Kconfig:9: 	select SGL_ALLOC
+drivers/target/Kconfig:10: 	default n
+drivers/target/Kconfig:31: config TCM_PSCSI
+drivers/target/Kconfig:32: 	tristate "TCM/pSCSI Subsystem Plugin for Linux/SCSI"
+drivers/target/Kconfig:33: 	depends on SCSI

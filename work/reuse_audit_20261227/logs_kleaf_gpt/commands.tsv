@@ -1,0 +1,29 @@
+command id	command	host	exit code	log
+G01	sfdisk --dump and sfdisk on image files; cmp with the project images	macpro	0	G01_sfdisk_reproduce_test.log
+G02	sgdisk -p and sgdisk -v on the image file	macpro	see the log	G02_sgdisk_image_test.log
+G03	lpdump on the first 8 MiB of the stock super	macpro	0	G03_lpdump_stock_super.log
+G04	bench_host.py lp on the same file	project host	0	G04_bench_host_lp.log
+G05	gen_procedure.py in a copy; diff with the project files	project host	0	G05_regen_procedure.log
+G06	cross-check of procedure.tsv and rollback.tsv with target_layout.tsv	project host	0	G06_crosscheck.log
+G07	debugfs on a copy of the metadata image of the EDL backup (read only)	macpro	not recorded (output through a pipe)	G07_metadata_ota_state.log
+G08	shasum -c on the files of SHA256SUMS.tsv	project host	0	G08_sha256.log
+G09	sim_procedure.py on sparse image files	project host	0	G09_simulation.log
+G10	validate_gpt.py with edl gpt.py and new sfdisk output	project host	0	G10_validate.log
+K01	git ls-tree on the CodeLinaro mirrors	macpro	0	K01_qualcomm_ddk_setup.log
+S01_repo_init to B04	see build/kleaf/build_log.tsv	macpro	see build_log.tsv	B_times.tsv
+C01	strings vmlinux, first "Linux version" line	macpro	0	C01_banner.log
+C02	check_exports.py; llvm-symbolizer on the removed functions	macpro	3 (no FAIL; removed symbols need a review)	C02.log; C02_exports.tsv; C02_removed_by_file.log
+C03	check_built_with_ddk.py	macpro	1	C03.log; C03_built_with_ddk.tsv
+C04	check_buildtime_symbol_protection.py with the GT6 GKI list	macpro	0	C04.log
+C05	check_buildtime_symbol_protection.py with the plain GKI list (control)	macpro	1 (expected)	C05.log
+C06	diff of the two GKI .config files	macpro	1 (files differ)	C06_config_diff.log
+C07	grep of selected options	macpro	0	C07_options.log
+C08	check_imports.py (deleted later) on the same modules	macpro	0; control 1	C08_import_tool_comparison.log
+C09	sha256sum of the outputs	macpro	0	C09_sha256.log
+C10	unpack_bootimg.py on boot.img and boot-lz4.img	macpro	0	C10_boot_header.log
+C11	stg --elf on both vmlinux files; stgdiff --format small	macpro	0; stgdiff 4 (difference)	C11_stgdiff.log
+D01	llvm-nm and llvm-objdump on vmlinux and all modules	macpro	0 for each file	D01_names_disassembly.log
+D02	control objects without F0001-F0004; comparison of symbols and code size	macpro	0	D02_control_compare.log
+D03	make W=1 KCFLAGS=-Werror for 4 objects	macpro	0	D03_w1_build.log
+D04	llvm-dwarfdump of the compiled sources; word search in them	macpro	0	D04_source_words.log
+S01	scan_fuse_paths.py on vmlinux, all modules and the images	project host	1 for vmlinux; 0 for all other files	S01_d66_scan.log

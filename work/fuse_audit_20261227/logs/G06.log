@@ -1,0 +1,706 @@
+drivers/net/wireless/admtek/adm8211.c:85:static void adm8211_eeprom_register_write(struct eeprom_93cx6 *eeprom)
+drivers/net/wireless/admtek/adm8211.c:112:		.register_write	= adm8211_eeprom_register_write
+drivers/net/wireless/ath/ath10k/hw.c:762:	addr = (RTC_SOC_BASE_ADDRESS | EFUSE_OFFSET);
+drivers/net/wireless/ath/ath10k/hw.h:1165:#define EFUSE_OFFSET				0x0000032c
+drivers/net/wireless/ath/ath5k/eeprom.c:178:	AR5K_EEPROM_READ(AR5K_EEPROM_PCIE_OFFSET, val);
+drivers/net/wireless/ath/ath5k/eeprom.c:756:		pd->pd_points = AR5K_EEPROM_N_PWR_POINTS_5111;
+drivers/net/wireless/ath/ath5k/eeprom.c:759:		pd->pd_step = kcalloc(AR5K_EEPROM_N_PWR_POINTS_5111,
+drivers/net/wireless/ath/ath5k/eeprom.c:764:		pd->pd_pwr = kcalloc(AR5K_EEPROM_N_PWR_POINTS_5111,
+drivers/net/wireless/ath/ath5k/eeprom.c:811:			offset + AR5K_EEPROM_GROUP1_OFFSET);
+drivers/net/wireless/ath/ath5k/eeprom.c:815:		offset += AR5K_EEPROM_GROUP2_OFFSET;
+drivers/net/wireless/ath/ath5k/eeprom.c:824:		offset += AR5K_EEPROM_GROUP3_OFFSET;
+drivers/net/wireless/ath/ath5k/eeprom.c:837:		offset += AR5K_EEPROM_GROUP4_OFFSET;
+drivers/net/wireless/ath/ath5k/eeprom.c:1053:		offset += AR5K_EEPROM_GROUP2_OFFSET;
+drivers/net/wireless/ath/ath5k/eeprom.c:1059:			offset += AR5K_EEPROM_GROUP3_OFFSET;
+drivers/net/wireless/ath/ath5k/eeprom.c:1067:			offset += AR5K_EEPROM_GROUP4_OFFSET;
+drivers/net/wireless/ath/ath5k/eeprom.c:1069:			offset += AR5K_EEPROM_GROUP2_OFFSET;
+drivers/net/wireless/ath/ath5k/eeprom.c:1473:ath5k_eeprom_read_target_rate_pwr_info(struct ath5k_hw *ah, unsigned int mode)
+drivers/net/wireless/ath/ath5k/eeprom.c:1482:	offset = AR5K_EEPROM_TARGET_PWRSTART(ee->ee_misc1);
+drivers/net/wireless/ath/ath5k/eeprom.c:1486:		offset += AR5K_EEPROM_TARGET_PWR_OFF_11A(ee->ee_version);
+drivers/net/wireless/ath/ath5k/eeprom.c:1491:		offset += AR5K_EEPROM_TARGET_PWR_OFF_11B(ee->ee_version);
+drivers/net/wireless/ath/ath5k/eeprom.c:1496:		offset += AR5K_EEPROM_TARGET_PWR_OFF_11G(ee->ee_version);
+drivers/net/wireless/ath/ath5k/eeprom.c:1591:		err = ath5k_eeprom_read_target_rate_pwr_info(ah, mode);
+drivers/net/wireless/ath/ath5k/eeprom.c:1621:	offset = AR5K_EEPROM_GROUP8_OFFSET;
+drivers/net/wireless/ath/ath5k/eeprom.c:1623:		offset += AR5K_EEPROM_TARGET_PWRSTART(ee->ee_misc1) -
+drivers/net/wireless/ath/ath5k/eeprom.c:1624:			AR5K_EEPROM_GROUP5_OFFSET;
+drivers/net/wireless/ath/ath5k/eeprom.h:22:#define	AR5K_EEPROM_PCIE_OFFSET		0x02	/* Contains offset to PCI-E infos */
+drivers/net/wireless/ath/ath5k/eeprom.h:100:#define AR5K_EEPROM_TARGET_PWRSTART(_v)		((_v) & 0xfff)
+drivers/net/wireless/ath/ath5k/eeprom.h:142:#define AR5K_EEPROM_GROUP1_OFFSET	0x0
+drivers/net/wireless/ath/ath5k/eeprom.h:143:#define AR5K_EEPROM_GROUP2_OFFSET	0x5
+drivers/net/wireless/ath/ath5k/eeprom.h:144:#define AR5K_EEPROM_GROUP3_OFFSET	0x37
+drivers/net/wireless/ath/ath5k/eeprom.h:145:#define AR5K_EEPROM_GROUP4_OFFSET	0x46
+drivers/net/wireless/ath/ath5k/eeprom.h:146:#define AR5K_EEPROM_GROUP5_OFFSET	0x55
+drivers/net/wireless/ath/ath5k/eeprom.h:147:#define AR5K_EEPROM_GROUP6_OFFSET	0x65
+drivers/net/wireless/ath/ath5k/eeprom.h:148:#define AR5K_EEPROM_GROUP7_OFFSET	0x69
+drivers/net/wireless/ath/ath5k/eeprom.h:149:#define AR5K_EEPROM_GROUP8_OFFSET	0x6f
+drivers/net/wireless/ath/ath5k/eeprom.h:151:#define AR5K_EEPROM_TARGET_PWR_OFF_11A(_v)	AR5K_EEPROM_OFF(_v, AR5K_EEPROM_GROUPS_START(_v) + \
+drivers/net/wireless/ath/ath5k/eeprom.h:152:								AR5K_EEPROM_GROUP5_OFFSET, 0x0000)
+drivers/net/wireless/ath/ath5k/eeprom.h:153:#define AR5K_EEPROM_TARGET_PWR_OFF_11B(_v)	AR5K_EEPROM_OFF(_v, AR5K_EEPROM_GROUPS_START(_v) + \
+drivers/net/wireless/ath/ath5k/eeprom.h:154:								AR5K_EEPROM_GROUP6_OFFSET, 0x0010)
+drivers/net/wireless/ath/ath5k/eeprom.h:155:#define AR5K_EEPROM_TARGET_PWR_OFF_11G(_v)	AR5K_EEPROM_OFF(_v, AR5K_EEPROM_GROUPS_START(_v) + \
+drivers/net/wireless/ath/ath5k/eeprom.h:156:								AR5K_EEPROM_GROUP7_OFFSET, 0x0014)
+drivers/net/wireless/ath/ath5k/eeprom.h:190:#define AR5K_EEPROM_N_PWR_POINTS_5111	11
+drivers/net/wireless/ath/ath5k/eeprom.h:276:	u8 pwr[AR5K_EEPROM_N_PWR_POINTS_5111];
+drivers/net/wireless/ath/ath5k/eeprom.h:279:	u8 pcdac[AR5K_EEPROM_N_PWR_POINTS_5111];
+drivers/net/wireless/ath/ath5k/reg.h:1057: * 5211 - write AR5K_EEPROM_CMD_RESET on AR5K_EEPROM_CMD
+drivers/net/wireless/ath/ath5k/reg.h:1060: *	  write AR5K_EEPROM_CMD_WRITE on AR5K_EEPROM_CMD
+drivers/net/wireless/ath/ath5k/reg.h:1083:#define AR5K_EEPROM_CMD_WRITE	0x00000002	/* EEPROM write */
+drivers/net/wireless/ath/ath5k/reg.h:1084:#define AR5K_EEPROM_CMD_RESET	0x00000004	/* EEPROM reset */
+drivers/net/wireless/ath/ath5k/reset.c:929:		 * on turbo mode (ath5k_hw_commit_eeprom_settings
+drivers/net/wireless/ath/ath5k/reset.c:968: * ath5k_hw_commit_eeprom_settings() - Commit settings from EEPROM
+drivers/net/wireless/ath/ath5k/reset.c:976:ath5k_hw_commit_eeprom_settings(struct ath5k_hw *ah,
+drivers/net/wireless/ath/ath5k/reset.c:1301:	ath5k_hw_commit_eeprom_settings(ah, channel);
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:75:		.eepromWriteEnableGpio = 3,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:653:		.eepromWriteEnableGpio = 6,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:1232:		.eepromWriteEnableGpio = 6,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:1811:		.eepromWriteEnableGpio = 6,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:2389:		.eepromWriteEnableGpio = 6,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:3557:	PR_EEP("Write enable Gpio", pBase->eepromWriteEnableGpio);
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4323:static u8 ar9003_hw_eeprom_get_tgt_pwr(struct ath_hw *ah,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4330:	struct cal_tgt_pow_legacy *pEepromTargetPwr;
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4335:		pEepromTargetPwr = eep->calTargetPower2G;
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4339:		pEepromTargetPwr = eep->calTargetPower5G;
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4349:		targetPowerArray[i] = pEepromTargetPwr[i].tPow2x[rateIndex];
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4358:static u8 ar9003_hw_eeprom_get_ht20_tgt_pwr(struct ath_hw *ah,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4366:	struct cal_tgt_pow_ht *pEepromTargetPwr;
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4371:		pEepromTargetPwr = eep->calTargetPower2GHT20;
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4375:		pEepromTargetPwr = eep->calTargetPower5GHT20;
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4385:		targetPowerArray[i] = pEepromTargetPwr[i].tPow2x[rateIndex];
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4394:static u8 ar9003_hw_eeprom_get_ht40_tgt_pwr(struct ath_hw *ah,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4402:	struct cal_tgt_pow_ht *pEepromTargetPwr;
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4407:		pEepromTargetPwr = eep->calTargetPower2GHT40;
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4411:		pEepromTargetPwr = eep->calTargetPower5GHT40;
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4421:		targetPowerArray[i] = pEepromTargetPwr[i].tPow2x[rateIndex];
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4430:static u8 ar9003_hw_eeprom_get_cck_tgt_pwr(struct ath_hw *ah,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4437:	struct cal_tgt_pow_legacy *pEepromTargetPwr = eep->calTargetPowerCck;
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4446:		targetPowerArray[i] = pEepromTargetPwr[i].tPow2x[rateIndex];
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4597:	    ar9003_hw_eeprom_get_tgt_pwr(ah, LEGACY_TARGET_RATE_6_24, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4600:	    ar9003_hw_eeprom_get_tgt_pwr(ah, LEGACY_TARGET_RATE_36, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4603:	    ar9003_hw_eeprom_get_tgt_pwr(ah, LEGACY_TARGET_RATE_48, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4606:	    ar9003_hw_eeprom_get_tgt_pwr(ah, LEGACY_TARGET_RATE_54, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4614:	    ar9003_hw_eeprom_get_cck_tgt_pwr(ah, LEGACY_TARGET_RATE_1L_5L,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4617:	    ar9003_hw_eeprom_get_cck_tgt_pwr(ah, LEGACY_TARGET_RATE_5S, freq);
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4619:	    ar9003_hw_eeprom_get_cck_tgt_pwr(ah, LEGACY_TARGET_RATE_11L, freq);
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4621:	    ar9003_hw_eeprom_get_cck_tgt_pwr(ah, LEGACY_TARGET_RATE_11S, freq);
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4628:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_0_8_16, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4631:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_1_3_9_11_17_19,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4634:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_4, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4637:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_5, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4640:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_6, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4643:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_7, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4646:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_12, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4649:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_13, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4652:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_14, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4655:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_15, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4658:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_20, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4661:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_21, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4664:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_22, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4667:	    ar9003_hw_eeprom_get_ht20_tgt_pwr(ah, HT_TARGET_RATE_23, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4680:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_0_8_16, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4683:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_1_3_9_11_17_19,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4687:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_4, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4690:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_5, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4693:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_6, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4696:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_7, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4699:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_12, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4702:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_13, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4705:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_14, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4708:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_15, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4711:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_20, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4714:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_21, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4717:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_22, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.c:4720:	    ar9003_hw_eeprom_get_ht40_tgt_pwr(ah, HT_TARGET_RATE_23, freq,
+drivers/net/wireless/ath/ath9k/ar9003_eeprom.h:209:	u8 eepromWriteEnableGpio;
+drivers/net/wireless/ath/ath9k/eeprom.c:87:		addrdata[i] = AR5416_EEPROM_OFFSET +
+drivers/net/wireless/ath/ath9k/eeprom.c:164:	if (!ath9k_hw_nvram_read(ah, AR5416_EEPROM_MAGIC_OFFSET, &magic)) {
+drivers/net/wireless/ath/ath9k/eeprom.h:66:#define AR5416_EEPROM_MAGIC_OFFSET  0x0
+drivers/net/wireless/ath/ath9k/eeprom.h:68:#define AR5416_EEPROM_OFFSET        0x2000
+drivers/net/wireless/ath/ath9k/eeprom_9287.c:312:static void ar9287_eeprom_olpc_set_pdadcs(struct ath_hw *ah,
+drivers/net/wireless/ath/ath9k/eeprom_9287.c:422:				ar9287_eeprom_olpc_set_pdadcs(ah, txPower, i);
+drivers/net/wireless/ath/ath9k/htc_drv_init.c:523:	(void)REG_READ(ah, AR5416_EEPROM_OFFSET + (off << AR5416_EEPROM_S));
+drivers/net/wireless/ath/ath9k/pci.c:802:	common->ops->read(ah, AR5416_EEPROM_OFFSET + (off << AR5416_EEPROM_S));
+drivers/net/wireless/ath/carl9170/hw.h:521:#define AR9170_EEPROM_REG_WRITE_PROTECT		(AR9170_EEPROM_REG_BASE + 0x014)
+drivers/net/wireless/ath/carl9170/hw.h:522:#define		AR9170_EEPROM_WRITE_PROTECT_WP_STATUS	BIT(0)
+drivers/net/wireless/ath/carl9170/hw.h:523:#define		AR9170_EEPROM_WRITE_PROTECT_WP_SET	BIT(8)
+drivers/net/wireless/broadcom/brcm80211/brcmsmac/aiutils.c:85:#define CST4329_OTP_PWRDN		3
+drivers/net/wireless/broadcom/brcm80211/brcmsmac/aiutils.c:161:#define	CST4319_OTP_PWRDN		0x000000c0
+drivers/net/wireless/broadcom/brcm80211/include/chipcommon.h:22:	u32 otpprog;
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2567:static inline void eeprom_write_reg(struct ipw_priv *p, u32 data)
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2578:	eeprom_write_reg(priv, 0);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2579:	eeprom_write_reg(priv, EEPROM_BIT_CS);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2580:	eeprom_write_reg(priv, EEPROM_BIT_CS | EEPROM_BIT_SK);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2581:	eeprom_write_reg(priv, EEPROM_BIT_CS);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2587:	eeprom_write_reg(priv, EEPROM_BIT_CS);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2588:	eeprom_write_reg(priv, 0);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2589:	eeprom_write_reg(priv, EEPROM_BIT_SK);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2593:static inline void eeprom_write_bit(struct ipw_priv *p, u8 bit)
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2596:	eeprom_write_reg(p, EEPROM_BIT_CS | d);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2597:	eeprom_write_reg(p, EEPROM_BIT_CS | d | EEPROM_BIT_SK);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2606:	eeprom_write_bit(priv, 1);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2607:	eeprom_write_bit(priv, op & 2);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2608:	eeprom_write_bit(priv, op & 1);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2610:		eeprom_write_bit(priv, addr & (1 << i));
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2624:	eeprom_write_reg(priv, EEPROM_BIT_CS);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2629:		eeprom_write_reg(priv, EEPROM_BIT_CS | EEPROM_BIT_SK);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2630:		eeprom_write_reg(priv, EEPROM_BIT_CS);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:2636:	eeprom_write_reg(priv, 0);
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:10425:static int ipw_ethtool_set_eeprom(struct net_device *dev,
+drivers/net/wireless/intel/ipw2x00/ipw2200.c:10446:	.set_eeprom = ipw_ethtool_set_eeprom,
+drivers/net/wireless/intel/iwlegacy/3945-mac.c:3462:	if (il3945_txpower_set_from_eeprom(il)) {
+drivers/net/wireless/intel/iwlegacy/3945.c:2039: * il3945_txpower_set_from_eeprom - Set channel power info based on EEPROM
+drivers/net/wireless/intel/iwlegacy/3945.c:2054:il3945_txpower_set_from_eeprom(struct il_priv *il)
+drivers/net/wireless/intel/iwlegacy/3945.h:244:int il3945_txpower_set_from_eeprom(struct il_priv *il);
+drivers/net/wireless/intel/iwlegacy/4965.c:200:	calib_ver = il_eeprom_query16(il, EEPROM_4965_CALIB_VERSION_OFFSET);
+drivers/net/wireless/intel/iwlegacy/4965.c:515:	    il_eeprom_query_addr(il, EEPROM_4965_CALIB_TXPOWER_OFFSET);
+drivers/net/wireless/intel/iwlegacy/common.h:233:#define EEPROM_4965_CALIB_VERSION_OFFSET       (2*0xB6)	/* 2 bytes */
+drivers/net/wireless/intel/iwlegacy/common.h:234:#define EEPROM_4965_CALIB_TXPOWER_OFFSET       (2*0xE8)	/* 48  bytes */
+drivers/net/wireless/intel/iwlwifi/dvm/eeprom.c:260:enum iwl_eeprom_enhanced_txpwr_flags {
+drivers/net/wireless/intel/iwlwifi/dvm/eeprom.c:272: * struct iwl_eeprom_enhanced_txpwr - enhanced regulatory TX power limits
+drivers/net/wireless/intel/iwlwifi/dvm/eeprom.c:285:struct iwl_eeprom_enhanced_txpwr {
+drivers/net/wireless/intel/iwlwifi/dvm/eeprom.c:297:				     const struct iwl_eeprom_enhanced_txpwr *txp)
+drivers/net/wireless/intel/iwlwifi/dvm/eeprom.c:323:#define EEPROM_TXP_ENTRY_LEN sizeof(struct iwl_eeprom_enhanced_txpwr)
+drivers/net/wireless/intel/iwlwifi/dvm/eeprom.c:331:				const struct iwl_eeprom_enhanced_txpwr *txp,
+drivers/net/wireless/intel/iwlwifi/dvm/eeprom.c:362:	const struct iwl_eeprom_enhanced_txpwr *txp_array, *txp;
+drivers/net/wireless/intel/iwlwifi/dvm/eeprom.c:367:	BUILD_BUG_ON(sizeof(struct iwl_eeprom_enhanced_txpwr) != 8);
+drivers/net/wireless/intel/iwlwifi/dvm/eeprom.c:735:static void iwl_set_otp_access_absolute(struct iwl_trans *trans)
+drivers/net/wireless/intel/iwlwifi/dvm/eeprom.c:869:	iwl_set_otp_access_absolute(trans);
+drivers/net/wireless/marvell/mwifiex/debugfs.c:680:mwifiex_rdeeprom_write(struct file *file,
+drivers/net/wireless/mediatek/mt76/mt7603/init.c:308:	mt7603_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7603/mcu.c:236:int mt7603_mcu_set_eeprom(struct mt7603_dev *dev)
+drivers/net/wireless/mediatek/mt76/mt7603/mt7603.h:218:int mt7603_mcu_set_eeprom(struct mt7603_dev *dev);
+drivers/net/wireless/mediatek/mt76/mt7615/eeprom.h:10:#define MT7615_EEPROM_DCOC_OFFSET		MT7615_EEPROM_SIZE
+drivers/net/wireless/mediatek/mt76/mt7615/eeprom.h:14:#define MT7615_EEPROM_TXDPD_OFFSET		(MT7615_EEPROM_SIZE + \
+drivers/net/wireless/mediatek/mt76/mt7615/eeprom.h:20:#define MT7615_EEPROM_FULL_SIZE			(MT7615_EEPROM_TXDPD_OFFSET + \
+drivers/net/wireless/mediatek/mt76/mt7615/init.c:322:	mt7615_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7615/mcu.c:1747:int mt7615_mcu_set_eeprom(struct mt7615_dev *dev)
+drivers/net/wireless/mediatek/mt76/mt7615/mcu.c:2347:	memcpy(req.dcoc_data, eep + MT7615_EEPROM_DCOC_OFFSET +
+drivers/net/wireless/mediatek/mt76/mt7615/mcu.c:2468:	memcpy(&req.dpd_data, eep + MT7615_EEPROM_TXDPD_OFFSET +
+drivers/net/wireless/mediatek/mt76/mt7615/mt7615.h:489:int mt7615_mcu_set_eeprom(struct mt7615_dev *dev);
+drivers/net/wireless/mediatek/mt76/mt7915/init.c:735:	mt7915_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7915/mac.c:1381:	ret = mt7915_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7915/mcu.c:2836:static int mt7915_mcu_set_eeprom_flash(struct mt7915_dev *dev)
+drivers/net/wireless/mediatek/mt76/mt7915/mcu.c:2878:int mt7915_mcu_set_eeprom(struct mt7915_dev *dev)
+drivers/net/wireless/mediatek/mt76/mt7915/mcu.c:2886:		return mt7915_mcu_set_eeprom_flash(dev);
+drivers/net/wireless/mediatek/mt76/mt7915/mt7915.h:490:int mt7915_mcu_set_eeprom(struct mt7915_dev *dev);
+drivers/net/wireless/mediatek/mt76/mt7915/regs.h:910:#define MT_ADIE_PGA_GAIN_EFUSE_MASK	GENMASK(2, 0)
+drivers/net/wireless/mediatek/mt76/mt7915/soc.c:400:		val = FIELD_GET(MT_ADIE_PGA_GAIN_EFUSE_MASK, data);
+drivers/net/wireless/mediatek/mt76/mt7921/init.c:196:	ret = mt7921_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7921/mcu.c:922:int mt7921_mcu_set_eeprom(struct mt792x_dev *dev)
+drivers/net/wireless/mediatek/mt76/mt7921/mcu.c:936:EXPORT_SYMBOL_GPL(mt7921_mcu_set_eeprom);
+drivers/net/wireless/mediatek/mt76/mt7921/mt7921.h:202:int mt7921_mcu_set_eeprom(struct mt792x_dev *dev);
+drivers/net/wireless/mediatek/mt76/mt7921/pci_mac.c:110:	err = mt7921_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7921/sdio_mac.c:185:	err = mt7921_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7921/usb.c:127:	err = mt7921_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7925/init.c:256:	ret = mt7925_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7925/mcu.c:1482:int mt7925_mcu_set_eeprom(struct mt792x_dev *dev)
+drivers/net/wireless/mediatek/mt76/mt7925/mcu.c:1502:EXPORT_SYMBOL_GPL(mt7925_mcu_set_eeprom);
+drivers/net/wireless/mediatek/mt76/mt7925/mt7925.h:257:int mt7925_mcu_set_eeprom(struct mt792x_dev *dev);
+drivers/net/wireless/mediatek/mt76/mt7925/pci_mac.c:136:	err = mt7925_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7925/usb.c:115:	err = mt7925_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7996/init.c:772:	mt7996_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7996/init.c:1157:#define MT7976C_EFUSE_OFFSET	0x470
+drivers/net/wireless/mediatek/mt76/mt7996/init.c:1176:	ret = mt7996_mcu_get_eeprom(dev, MT7976C_EFUSE_OFFSET, buf, sizeof(buf));
+drivers/net/wireless/mediatek/mt76/mt7996/init.c:1181:	idx = MT7976C_EFUSE_OFFSET % MT7996_EEPROM_BLOCK_SIZE;
+drivers/net/wireless/mediatek/mt76/mt7996/mac.c:2362:	ret = mt7996_mcu_set_eeprom(dev);
+drivers/net/wireless/mediatek/mt76/mt7996/mcu.c:3770:static int mt7996_mcu_set_eeprom_flash(struct mt7996_dev *dev)
+drivers/net/wireless/mediatek/mt76/mt7996/mcu.c:3815:int mt7996_mcu_set_eeprom(struct mt7996_dev *dev)
+drivers/net/wireless/mediatek/mt76/mt7996/mcu.c:3825:		return mt7996_mcu_set_eeprom_flash(dev);
+drivers/net/wireless/mediatek/mt76/mt7996/mt7996.h:710:int mt7996_mcu_set_eeprom(struct mt7996_dev *dev);
+drivers/net/wireless/ralink/rt2x00/rt2400pci.c:143:static void rt2400pci_eepromregister_write(struct eeprom_93cx6 *eeprom)
+drivers/net/wireless/ralink/rt2x00/rt2400pci.c:171:		.write		= rt2x00_eeprom_write,
+drivers/net/wireless/ralink/rt2x00/rt2400pci.c:1441:	eeprom.register_write = rt2400pci_eepromregister_write;
+drivers/net/wireless/ralink/rt2x00/rt2500pci.c:143:static void rt2500pci_eepromregister_write(struct eeprom_93cx6 *eeprom)
+drivers/net/wireless/ralink/rt2x00/rt2500pci.c:171:		.write		= rt2x00_eeprom_write,
+drivers/net/wireless/ralink/rt2x00/rt2500pci.c:1567:	eeprom.register_write = rt2500pci_eepromregister_write;
+drivers/net/wireless/ralink/rt2x00/rt2500pci.c:1596:		rt2x00_eeprom_write(rt2x00dev, EEPROM_ANTENNA, word);
+drivers/net/wireless/ralink/rt2x00/rt2500pci.c:1605:		rt2x00_eeprom_write(rt2x00dev, EEPROM_NIC, word);
+drivers/net/wireless/ralink/rt2x00/rt2500pci.c:1609:	word = rt2x00_eeprom_read(rt2x00dev, EEPROM_CALIBRATE_OFFSET);
+drivers/net/wireless/ralink/rt2x00/rt2500pci.c:1611:		rt2x00_set_field16(&word, EEPROM_CALIBRATE_OFFSET_RSSI,
+drivers/net/wireless/ralink/rt2x00/rt2500pci.c:1613:		rt2x00_eeprom_write(rt2x00dev, EEPROM_CALIBRATE_OFFSET, word);
+drivers/net/wireless/ralink/rt2x00/rt2500pci.c:1693:	eeprom = rt2x00_eeprom_read(rt2x00dev, EEPROM_CALIBRATE_OFFSET);
+drivers/net/wireless/ralink/rt2x00/rt2500pci.c:1695:	    rt2x00_get_field16(eeprom, EEPROM_CALIBRATE_OFFSET_RSSI);
+drivers/net/wireless/ralink/rt2x00/rt2500pci.h:1074:#define EEPROM_CALIBRATE_OFFSET		0x3e
+drivers/net/wireless/ralink/rt2x00/rt2500pci.h:1075:#define EEPROM_CALIBRATE_OFFSET_RSSI	FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:234:		.write		= rt2x00_eeprom_write,
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1343:		rt2x00_eeprom_write(rt2x00dev, EEPROM_ANTENNA, word);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1352:		rt2x00_eeprom_write(rt2x00dev, EEPROM_NIC, word);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1356:	word = rt2x00_eeprom_read(rt2x00dev, EEPROM_CALIBRATE_OFFSET);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1358:		rt2x00_set_field16(&word, EEPROM_CALIBRATE_OFFSET_RSSI,
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1360:		rt2x00_eeprom_write(rt2x00dev, EEPROM_CALIBRATE_OFFSET, word);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1368:		rt2x00_eeprom_write(rt2x00dev, EEPROM_BBPTUNE, word);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1383:		rt2x00_eeprom_write(rt2x00dev, EEPROM_BBPTUNE_VGC, word);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1387:		rt2x00_eeprom_write(rt2x00dev, EEPROM_BBPTUNE_VGC, word);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1394:		rt2x00_eeprom_write(rt2x00dev, EEPROM_BBPTUNE_R17, word);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1402:		rt2x00_eeprom_write(rt2x00dev, EEPROM_BBPTUNE_R24, word);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1410:		rt2x00_eeprom_write(rt2x00dev, EEPROM_BBPTUNE_R25, word);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1418:		rt2x00_eeprom_write(rt2x00dev, EEPROM_BBPTUNE_R61, word);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1500:	eeprom = rt2x00_eeprom_read(rt2x00dev, EEPROM_CALIBRATE_OFFSET);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.c:1502:	    rt2x00_get_field16(eeprom, EEPROM_CALIBRATE_OFFSET_RSSI);
+drivers/net/wireless/ralink/rt2x00/rt2500usb.h:742:#define EEPROM_CALIBRATE_OFFSET		0x0036
+drivers/net/wireless/ralink/rt2x00/rt2500usb.h:743:#define EEPROM_CALIBRATE_OFFSET_RSSI	FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt2800.h:2727:#define EEPROM_FREQ_OFFSET		FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt2800.h:2773:#define EEPROM_RSSI_BG_OFFSET0		FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt2800.h:2774:#define EEPROM_RSSI_BG_OFFSET1		FIELD16(0xff00)
+drivers/net/wireless/ralink/rt2x00/rt2800.h:2779:#define EEPROM_RSSI_BG2_OFFSET2		FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt2800.h:2790:#define EEPROM_RSSI_A_OFFSET0		FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt2800.h:2791:#define EEPROM_RSSI_A_OFFSET1		FIELD16(0xff00)
+drivers/net/wireless/ralink/rt2x00/rt2800.h:2796:#define EEPROM_RSSI_A2_OFFSET2		FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:437:static void rt2800_eeprom_write(struct rt2x00_dev *rt2x00dev,
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:443:	rt2x00_eeprom_write(rt2x00dev, index, data);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:868:		offset0 = rt2x00_get_field16(eeprom, EEPROM_RSSI_BG_OFFSET0);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:869:		offset1 = rt2x00_get_field16(eeprom, EEPROM_RSSI_BG_OFFSET1);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:871:		offset2 = rt2x00_get_field16(eeprom, EEPROM_RSSI_BG2_OFFSET2);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:874:		offset0 = rt2x00_get_field16(eeprom, EEPROM_RSSI_A_OFFSET0);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:875:		offset1 = rt2x00_get_field16(eeprom, EEPROM_RSSI_A_OFFSET1);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:877:		offset2 = rt2x00_get_field16(eeprom, EEPROM_RSSI_A2_OFFSET2);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:1552:		.write		= rt2x00_eeprom_write,
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11021:		rt2800_eeprom_write(rt2x00dev, EEPROM_NIC_CONF0, word);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11030:		rt2800_eeprom_write(rt2x00dev, EEPROM_NIC_CONF0, word);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11050:		rt2800_eeprom_write(rt2x00dev, EEPROM_NIC_CONF1, word);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11056:		rt2x00_set_field16(&word, EEPROM_FREQ_OFFSET, 0);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11057:		rt2800_eeprom_write(rt2x00dev, EEPROM_FREQ, word);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11064:		rt2800_eeprom_write(rt2x00dev, EEPROM_FREQ, word);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11065:		rt2800_eeprom_write(rt2x00dev, EEPROM_LED_AG_CONF, 0x5555);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11066:		rt2800_eeprom_write(rt2x00dev, EEPROM_LED_ACT_CONF, 0x2221);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11067:		rt2800_eeprom_write(rt2x00dev, EEPROM_LED_POLARITY, 0xa9f8);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11080:	if (abs(rt2x00_get_field16(word, EEPROM_RSSI_BG_OFFSET0)) > 10)
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11081:		rt2x00_set_field16(&word, EEPROM_RSSI_BG_OFFSET0, 0);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11082:	if (abs(rt2x00_get_field16(word, EEPROM_RSSI_BG_OFFSET1)) > 10)
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11083:		rt2x00_set_field16(&word, EEPROM_RSSI_BG_OFFSET1, 0);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11084:	rt2800_eeprom_write(rt2x00dev, EEPROM_RSSI_BG, word);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11089:	if (abs(rt2x00_get_field16(word, EEPROM_RSSI_BG2_OFFSET2)) > 10)
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11090:		rt2x00_set_field16(&word, EEPROM_RSSI_BG2_OFFSET2, 0);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11098:	rt2800_eeprom_write(rt2x00dev, EEPROM_RSSI_BG2, word);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11103:	if (abs(rt2x00_get_field16(word, EEPROM_RSSI_A_OFFSET0)) > 10)
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11104:		rt2x00_set_field16(&word, EEPROM_RSSI_A_OFFSET0, 0);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11105:	if (abs(rt2x00_get_field16(word, EEPROM_RSSI_A_OFFSET1)) > 10)
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11106:		rt2x00_set_field16(&word, EEPROM_RSSI_A_OFFSET1, 0);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11107:	rt2800_eeprom_write(rt2x00dev, EEPROM_RSSI_A, word);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11110:	if (abs(rt2x00_get_field16(word, EEPROM_RSSI_A2_OFFSET2)) > 10)
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11111:		rt2x00_set_field16(&word, EEPROM_RSSI_A2_OFFSET2, 0);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11119:	rt2800_eeprom_write(rt2x00dev, EEPROM_RSSI_A2, word);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11132:		rt2800_eeprom_write(rt2x00dev, EEPROM_EXT_LNA2, word);
+drivers/net/wireless/ralink/rt2x00/rt2800lib.c:11269:	rt2x00dev->freq_offset = rt2x00_get_field16(eeprom, EEPROM_FREQ_OFFSET);
+drivers/net/wireless/ralink/rt2x00/rt2800pci.c:94:static void rt2800pci_eepromregister_write(struct eeprom_93cx6 *eeprom)
+drivers/net/wireless/ralink/rt2x00/rt2800pci.c:118:	eeprom.register_write = rt2800pci_eepromregister_write;
+drivers/net/wireless/ralink/rt2x00/rt2x00.h:1078:static inline void rt2x00_eeprom_write(struct rt2x00_dev *rt2x00dev,
+drivers/net/wireless/ralink/rt2x00/rt2x00debug.c:103:	unsigned int offset_eeprom;
+drivers/net/wireless/ralink/rt2x00/rt2x00usb.h:55:	USB_EEPROM_WRITE = 8,
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:181:static void rt61pci_eepromregister_write(struct eeprom_93cx6 *eeprom)
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:209:		.write		= rt2x00_eeprom_write,
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:760:		eeprom = rt2x00_eeprom_read(rt2x00dev, EEPROM_RSSI_OFFSET_BG);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:761:		lna_gain -= rt2x00_get_field16(eeprom, EEPROM_RSSI_OFFSET_BG_1);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:766:		eeprom = rt2x00_eeprom_read(rt2x00dev, EEPROM_RSSI_OFFSET_A);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:767:		lna_gain -= rt2x00_get_field16(eeprom, EEPROM_RSSI_OFFSET_A_1);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2311:	eeprom.register_write = rt61pci_eepromregister_write;
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2339:		rt2x00_eeprom_write(rt2x00dev, EEPROM_ANTENNA, word);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2352:		rt2x00_eeprom_write(rt2x00dev, EEPROM_NIC, word);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2360:		rt2x00_eeprom_write(rt2x00dev, EEPROM_LED, word);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2366:		rt2x00_set_field16(&word, EEPROM_FREQ_OFFSET, 0);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2368:		rt2x00_eeprom_write(rt2x00dev, EEPROM_FREQ, word);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2372:	word = rt2x00_eeprom_read(rt2x00dev, EEPROM_RSSI_OFFSET_BG);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2374:		rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_BG_1, 0);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2375:		rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_BG_2, 0);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2376:		rt2x00_eeprom_write(rt2x00dev, EEPROM_RSSI_OFFSET_BG, word);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2379:		value = rt2x00_get_field16(word, EEPROM_RSSI_OFFSET_BG_1);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2381:			rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_BG_1, 0);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2382:		value = rt2x00_get_field16(word, EEPROM_RSSI_OFFSET_BG_2);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2384:			rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_BG_2, 0);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2385:		rt2x00_eeprom_write(rt2x00dev, EEPROM_RSSI_OFFSET_BG, word);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2388:	word = rt2x00_eeprom_read(rt2x00dev, EEPROM_RSSI_OFFSET_A);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2390:		rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_A_1, 0);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2391:		rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_A_2, 0);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2392:		rt2x00_eeprom_write(rt2x00dev, EEPROM_RSSI_OFFSET_A, word);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2395:		value = rt2x00_get_field16(word, EEPROM_RSSI_OFFSET_A_1);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2397:			rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_A_1, 0);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2398:		value = rt2x00_get_field16(word, EEPROM_RSSI_OFFSET_A_2);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2400:			rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_A_2, 0);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2401:		rt2x00_eeprom_write(rt2x00dev, EEPROM_RSSI_OFFSET_A, word);
+drivers/net/wireless/ralink/rt2x00/rt61pci.c:2467:	rt2x00dev->freq_offset = rt2x00_get_field16(eeprom, EEPROM_FREQ_OFFSET);
+drivers/net/wireless/ralink/rt2x00/rt61pci.h:1219:#define EEPROM_FREQ_OFFSET		FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt61pci.h:1257:#define EEPROM_RSSI_OFFSET_BG		0x004d
+drivers/net/wireless/ralink/rt2x00/rt61pci.h:1258:#define EEPROM_RSSI_OFFSET_BG_1		FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt61pci.h:1259:#define EEPROM_RSSI_OFFSET_BG_2		FIELD16(0xff00)
+drivers/net/wireless/ralink/rt2x00/rt61pci.h:1264:#define EEPROM_RSSI_OFFSET_A		0x004e
+drivers/net/wireless/ralink/rt2x00/rt61pci.h:1265:#define EEPROM_RSSI_OFFSET_A_1		FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt61pci.h:1266:#define EEPROM_RSSI_OFFSET_A_2		FIELD16(0xff00)
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:154:		.write		= rt2x00_eeprom_write,
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:735:		eeprom = rt2x00_eeprom_read(rt2x00dev, EEPROM_RSSI_OFFSET_BG);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:736:		lna_gain -= rt2x00_get_field16(eeprom, EEPROM_RSSI_OFFSET_BG_1);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:738:		eeprom = rt2x00_eeprom_read(rt2x00dev, EEPROM_RSSI_OFFSET_A);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:739:		lna_gain -= rt2x00_get_field16(eeprom, EEPROM_RSSI_OFFSET_A_1);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1774:		rt2x00_eeprom_write(rt2x00dev, EEPROM_ANTENNA, word);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1781:		rt2x00_eeprom_write(rt2x00dev, EEPROM_NIC, word);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1797:		rt2x00_eeprom_write(rt2x00dev, EEPROM_LED, word);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1803:		rt2x00_set_field16(&word, EEPROM_FREQ_OFFSET, 0);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1805:		rt2x00_eeprom_write(rt2x00dev, EEPROM_FREQ, word);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1809:	word = rt2x00_eeprom_read(rt2x00dev, EEPROM_RSSI_OFFSET_BG);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1811:		rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_BG_1, 0);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1812:		rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_BG_2, 0);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1813:		rt2x00_eeprom_write(rt2x00dev, EEPROM_RSSI_OFFSET_BG, word);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1816:		value = rt2x00_get_field16(word, EEPROM_RSSI_OFFSET_BG_1);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1818:			rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_BG_1, 0);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1819:		value = rt2x00_get_field16(word, EEPROM_RSSI_OFFSET_BG_2);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1821:			rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_BG_2, 0);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1822:		rt2x00_eeprom_write(rt2x00dev, EEPROM_RSSI_OFFSET_BG, word);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1825:	word = rt2x00_eeprom_read(rt2x00dev, EEPROM_RSSI_OFFSET_A);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1827:		rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_A_1, 0);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1828:		rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_A_2, 0);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1829:		rt2x00_eeprom_write(rt2x00dev, EEPROM_RSSI_OFFSET_A, word);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1832:		value = rt2x00_get_field16(word, EEPROM_RSSI_OFFSET_A_1);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1834:			rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_A_1, 0);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1835:		value = rt2x00_get_field16(word, EEPROM_RSSI_OFFSET_A_2);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1837:			rt2x00_set_field16(&word, EEPROM_RSSI_OFFSET_A_2, 0);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1838:		rt2x00_eeprom_write(rt2x00dev, EEPROM_RSSI_OFFSET_A, word);
+drivers/net/wireless/ralink/rt2x00/rt73usb.c:1900:	rt2x00dev->freq_offset = rt2x00_get_field16(eeprom, EEPROM_FREQ_OFFSET);
+drivers/net/wireless/ralink/rt2x00/rt73usb.h:859:#define EEPROM_FREQ_OFFSET		FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt73usb.h:897:#define EEPROM_RSSI_OFFSET_BG		0x004d
+drivers/net/wireless/ralink/rt2x00/rt73usb.h:898:#define EEPROM_RSSI_OFFSET_BG_1		FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt73usb.h:899:#define EEPROM_RSSI_OFFSET_BG_2		FIELD16(0xff00)
+drivers/net/wireless/ralink/rt2x00/rt73usb.h:904:#define EEPROM_RSSI_OFFSET_A		0x004e
+drivers/net/wireless/ralink/rt2x00/rt73usb.h:905:#define EEPROM_RSSI_OFFSET_A_1		FIELD16(0x00ff)
+drivers/net/wireless/ralink/rt2x00/rt73usb.h:906:#define EEPROM_RSSI_OFFSET_A_2		FIELD16(0xff00)
+drivers/net/wireless/realtek/rtl818x/rtl8180/dev.c:1628:	eeprom->reg_data_in = reg & RTL818X_EEPROM_CMD_WRITE;
+drivers/net/wireless/realtek/rtl818x/rtl8180/dev.c:1634:static void rtl8180_eeprom_register_write(struct eeprom_93cx6 *eeprom)
+drivers/net/wireless/realtek/rtl818x/rtl8180/dev.c:1640:		reg |= RTL818X_EEPROM_CMD_WRITE;
+drivers/net/wireless/realtek/rtl818x/rtl8180/dev.c:1662:	eeprom.register_write = rtl8180_eeprom_register_write;
+drivers/net/wireless/realtek/rtl818x/rtl8180/dev.c:1669:			RTL818X_EEPROM_CMD_PROGRAM);
+drivers/net/wireless/realtek/rtl818x/rtl8187/dev.c:1417:	eeprom->reg_data_in = reg & RTL818X_EEPROM_CMD_WRITE;
+drivers/net/wireless/realtek/rtl818x/rtl8187/dev.c:1423:static void rtl8187_eeprom_register_write(struct eeprom_93cx6 *eeprom)
+drivers/net/wireless/realtek/rtl818x/rtl8187/dev.c:1427:	u8 reg = RTL818X_EEPROM_CMD_PROGRAM;
+drivers/net/wireless/realtek/rtl818x/rtl8187/dev.c:1430:		reg |= RTL818X_EEPROM_CMD_WRITE;
+drivers/net/wireless/realtek/rtl818x/rtl8187/dev.c:1506:	eeprom.register_write = rtl8187_eeprom_register_write;
+drivers/net/wireless/realtek/rtl818x/rtl8187/dev.c:1526:		eeprom_93cx6_read(&eeprom, RTL8187_EEPROM_TXPWR_CHAN_1 + i,
+drivers/net/wireless/realtek/rtl818x/rtl8187/dev.c:1532:		eeprom_93cx6_read(&eeprom, RTL8187_EEPROM_TXPWR_CHAN_4 + i,
+drivers/net/wireless/realtek/rtl818x/rtl8187/dev.c:1538:	eeprom_93cx6_read(&eeprom, RTL8187_EEPROM_TXPWR_BASE,
+drivers/net/wireless/realtek/rtl818x/rtl8187/dev.c:1600:					  RTL8187_EEPROM_TXPWR_CHAN_6 + i,
+drivers/net/wireless/realtek/rtl818x/rtl8187/dev.c:1606:		eeprom_93cx6_read(&eeprom, RTL8187_EEPROM_TXPWR_CHAN_6,
+drivers/net/wireless/realtek/rtl818x/rtl8187/rtl8187.h:20:#define RTL8187_EEPROM_TXPWR_BASE	0x05
+drivers/net/wireless/realtek/rtl818x/rtl8187/rtl8187.h:22:#define RTL8187_EEPROM_TXPWR_CHAN_1	0x16	/* 3 channels */
+drivers/net/wireless/realtek/rtl818x/rtl8187/rtl8187.h:23:#define RTL8187_EEPROM_TXPWR_CHAN_6	0x1B	/* 2 channels */
+drivers/net/wireless/realtek/rtl818x/rtl8187/rtl8187.h:24:#define RTL8187_EEPROM_TXPWR_CHAN_4	0x3D	/* 2 channels */
+drivers/net/wireless/realtek/rtl818x/rtl818x.h:173:#define RTL818X_EEPROM_CMD_WRITE	(1 << 1)
+drivers/net/wireless/realtek/rtl818x/rtl818x.h:178:#define RTL818X_EEPROM_CMD_PROGRAM	(2 << 6)
+drivers/net/wireless/realtek/rtl8xxxu/8710b.c:548:	rtl8xxxu_write32(priv, REG_EFUSE_INDIRECT_CTRL_8710B, EFUSE_READ_OFFSET);
+drivers/net/wireless/realtek/rtl8xxxu/regs.h:1283:#define  EFUSE_READ_OFFSET		0x85000000
+drivers/net/wireless/realtek/rtl8xxxu/regs.h:1284:#define  EFUSE_WRITE_OFFSET		0x86000000
+drivers/net/wireless/realtek/rtlwifi/btcoexist/halbtcoutsrc.c:1294:	wifionly_haldata->efuse_pg_antnum = rtl_get_hwpg_ant_num(rtlpriv);
+drivers/net/wireless/realtek/rtlwifi/btcoexist/halbtcoutsrc.c:1295:	wifionly_haldata->efuse_pg_antpath =
+drivers/net/wireless/realtek/rtlwifi/btcoexist/halbtcoutsrc.h:803:	u8		efuse_pg_antnum;
+drivers/net/wireless/realtek/rtlwifi/btcoexist/halbtcoutsrc.h:804:	u8		efuse_pg_antpath;
+drivers/net/wireless/realtek/rtlwifi/debug.h:94:#define EFUSE_PG			BIT(1)
+drivers/net/wireless/realtek/rtlwifi/efuse.c:26:static void efuse_shadow_write_1byte(struct ieee80211_hw *hw, u16 offset,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:28:static void efuse_shadow_write_2byte(struct ieee80211_hw *hw, u16 offset,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:30:static void efuse_shadow_write_4byte(struct ieee80211_hw *hw, u16 offset,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:32:static int efuse_one_byte_write(struct ieee80211_hw *hw, u16 addr,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:35:static int efuse_pg_packet_read(struct ieee80211_hw *hw, u8 offset,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:37:static int efuse_pg_packet_write(struct ieee80211_hw *hw, u8 offset,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:41:static u8 enable_efuse_data_write(struct ieee80211_hw *hw,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:114:void efuse_write_1byte(struct ieee80211_hw *hw, u16 address, u8 value)
+drivers/net/wireless/realtek/rtlwifi/efuse.c:222:	if ((_offset + _size_byte) > rtlpriv->cfg->maps[EFUSE_HWSET_MAX_SIZE]) {
+drivers/net/wireless/realtek/rtlwifi/efuse.c:230:	efuse_tbl = kzalloc(rtlpriv->cfg->maps[EFUSE_HWSET_MAX_SIZE],
+drivers/net/wireless/realtek/rtlwifi/efuse.c:408:void efuse_shadow_write(struct ieee80211_hw *hw, u8 type, u16 offset,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:412:		efuse_shadow_write_1byte(hw, offset, (u8) value);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:414:		efuse_shadow_write_2byte(hw, offset, (u16) value);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:416:		efuse_shadow_write_4byte(hw, offset, value);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:434:		       rtlpriv->cfg->maps[EFUSE_HWSET_MAX_SIZE]);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:440:	efuse_power_switch(hw, true, true);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:474:			if (!efuse_pg_packet_write(hw, (u8) offset, word_en,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:483:	efuse_power_switch(hw, true, false);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:488:	       rtlpriv->cfg->maps[EFUSE_HWSET_MAX_SIZE]);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:501:		       0xFF, rtlpriv->cfg->maps[EFUSE_HWSET_MAX_SIZE]);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:507:			rtlpriv->cfg->maps[EFUSE_HWSET_MAX_SIZE]);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:512:void efuse_force_write_vendor_id(struct ieee80211_hw *hw)
+drivers/net/wireless/realtek/rtlwifi/efuse.c:516:	efuse_power_switch(hw, true, true);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:518:	efuse_pg_packet_write(hw, 1, 0xD, tmpdata);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:520:	efuse_power_switch(hw, true, false);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:524:void efuse_re_pg_section(struct ieee80211_hw *hw, u8 section_idx)
+drivers/net/wireless/realtek/rtlwifi/efuse.c:556:static void efuse_shadow_write_1byte(struct ieee80211_hw *hw,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:564:static void efuse_shadow_write_2byte(struct ieee80211_hw *hw,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:574:static void efuse_shadow_write_4byte(struct ieee80211_hw *hw,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:623:static int efuse_one_byte_write(struct ieee80211_hw *hw, u16 addr, u8 data)
+drivers/net/wireless/realtek/rtlwifi/efuse.c:656:	efuse_power_switch(hw, false, true);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:657:	read_efuse(hw, 0, rtlpriv->cfg->maps[EFUSE_HWSET_MAX_SIZE], efuse);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:658:	efuse_power_switch(hw, false, false);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:698:static int efuse_pg_packet_read(struct ieee80211_hw *hw, u8 offset, u8 *data)
+drivers/net/wireless/realtek/rtlwifi/efuse.c:743:static void efuse_write_data_case1(struct ieee80211_hw *hw, u16 *efuse_addr,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:798:				  enable_efuse_data_write(hw,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:807:					efuse_pg_packet_write(hw, reorg_offset,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:850:	RTPRINT(rtlpriv, FEEPROM, EFUSE_PG, "efuse PG_STATE_HEADER-1\n");
+drivers/net/wireless/realtek/rtlwifi/efuse.c:853:static void efuse_write_data_case2(struct ieee80211_hw *hw, u16 *efuse_addr,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:867:	efuse_one_byte_write(hw, *efuse_addr, pg_header);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:887:		if (efuse_pg_packet_read(hw, tmp_pkt.offset, originaldata)) {
+drivers/net/wireless/realtek/rtlwifi/efuse.c:888:			badworden = enable_efuse_data_write(hw,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:897:				efuse_pg_packet_write(hw, reorg_offset,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:916:		RTPRINT(rtlpriv, FEEPROM, EFUSE_PG,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:921:static int efuse_pg_packet_write(struct ieee80211_hw *hw,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:936:		RTPRINT(rtlpriv, FEEPROM, EFUSE_PG,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:937:			"efuse_pg_packet_write error\n");
+drivers/net/wireless/realtek/rtlwifi/efuse.c:949:	RTPRINT(rtlpriv, FEEPROM, EFUSE_PG, "efuse Power ON\n");
+drivers/net/wireless/realtek/rtlwifi/efuse.c:955:			RTPRINT(rtlpriv, FEEPROM, EFUSE_PG,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:960:				efuse_write_data_case1(hw, &efuse_addr,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:968:				efuse_write_data_case2(hw, &efuse_addr,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:976:			RTPRINT(rtlpriv, FEEPROM, EFUSE_PG,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:979:			    enable_efuse_data_write(hw, efuse_addr + 1,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:1000:				RTPRINT(rtlpriv, FEEPROM, EFUSE_PG,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:1039:static u8 enable_efuse_data_write(struct ieee80211_hw *hw,
+drivers/net/wireless/realtek/rtlwifi/efuse.c:1054:		efuse_one_byte_write(hw, start_addr++, data[0]);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:1055:		efuse_one_byte_write(hw, start_addr++, data[1]);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:1065:		efuse_one_byte_write(hw, start_addr++, data[2]);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:1066:		efuse_one_byte_write(hw, start_addr++, data[3]);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:1076:		efuse_one_byte_write(hw, start_addr++, data[4]);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:1077:		efuse_one_byte_write(hw, start_addr++, data[5]);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:1087:		efuse_one_byte_write(hw, start_addr++, data[6]);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:1088:		efuse_one_byte_write(hw, start_addr++, data[7]);
+drivers/net/wireless/realtek/rtlwifi/efuse.c:1099:void efuse_power_switch(struct ieee80211_hw *hw, u8 write, u8 pwrstate)
+drivers/net/wireless/realtek/rtlwifi/efuse.c:1184:EXPORT_SYMBOL(efuse_power_switch);
+drivers/net/wireless/realtek/rtlwifi/efuse.h:7:#define EFUSE_IC_ID_OFFSET		506
+drivers/net/wireless/realtek/rtlwifi/efuse.h:39:	EFUSE_LDO_SETTING,
+drivers/net/wireless/realtek/rtlwifi/efuse.h:40:	EFUSE_CLK_SETTING,
+drivers/net/wireless/realtek/rtlwifi/efuse.h:41:	EFUSE_SDIO_SETTING,
+drivers/net/wireless/realtek/rtlwifi/efuse.h:78:void efuse_write_1byte(struct ieee80211_hw *hw, u16 address, u8 value);
+drivers/net/wireless/realtek/rtlwifi/efuse.h:83:void efuse_shadow_write(struct ieee80211_hw *hw, u8 type,
+drivers/net/wireless/realtek/rtlwifi/efuse.h:88:void efuse_force_write_vendor_id(struct ieee80211_hw *hw);
+drivers/net/wireless/realtek/rtlwifi/efuse.h:89:void efuse_re_pg_section(struct ieee80211_hw *hw, u8 section_idx);
+drivers/net/wireless/realtek/rtlwifi/efuse.h:90:void efuse_power_switch(struct ieee80211_hw *hw, u8 write, u8 pwrstate);
+drivers/net/wireless/realtek/rtlwifi/rtl8188ee/hw.c:1557:	u32 rfpath, eeaddr = EEPROM_TX_PWR_INX, group, txcnt = 0;
+drivers/net/wireless/realtek/rtlwifi/rtl8188ee/hw.c:2445:		value = hwinfo[EEPROM_RF_BT_SETTING_88E];
+drivers/net/wireless/realtek/rtlwifi/rtl8188ee/reg.h:620:#define	EEPROM_DEFAULT_HT2T_TXPWR			0x10
+drivers/net/wireless/realtek/rtlwifi/rtl8188ee/reg.h:630:#define EEPROM_DEFAULT_HT40_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8188ee/reg.h:631:#define EEPROM_DEFAULT_HT20_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8188ee/reg.h:675:#define	EEPROM_TX_PWR_INX				0x10
+drivers/net/wireless/realtek/rtlwifi/rtl8188ee/reg.h:684:#define	EEPROM_RF_BT_SETTING_88E				0xC3
+drivers/net/wireless/realtek/rtlwifi/rtl8188ee/sw.c:277:	.maps[EFUSE_HWSET_MAX_SIZE] = HWSET_MAX_SIZE,
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1430:				    eeprom_chnlarea_txpwr_cck[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1433:				    eeprom_chnlarea_txpwr_ht40_1s[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1438:				    eeprom_chnlarea_txpwr_cck[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1441:				    eeprom_chnlarea_txpwr_ht40_1s[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1465:				eeprom_chnlarea_txpwr_cck[rf_path][i]);
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1472:				eeprom_chnlarea_txpwr_ht40_1s[rf_path][i]);
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1486:			    rtlefuse->eeprom_chnlarea_txpwr_cck[rf_path][index];
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1489:			    eeprom_chnlarea_txpwr_ht40_1s[rf_path][index];
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1491:				max(rtlefuse->eeprom_chnlarea_txpwr_ht40_1s[rf_path][index] -
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1507:		    hwinfo[EEPROM_TXPWR_GROUP + i] != 0xff &&
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1508:		    hwinfo[EEPROM_TXPWR_GROUP + 3 + i] != 0xff) {
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1509:			rtlefuse->eeprom_pwrlimit_ht40[i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1510:			    hwinfo[EEPROM_TXPWR_GROUP + i];
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1511:			rtlefuse->eeprom_pwrlimit_ht20[i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1512:			    hwinfo[EEPROM_TXPWR_GROUP + 3 + i];
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1514:			rtlefuse->eeprom_pwrlimit_ht40[i] = 0;
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1515:			rtlefuse->eeprom_pwrlimit_ht20[i] = 0;
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1525:				    (rtlefuse->eeprom_pwrlimit_ht20[index]
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1528:				    (rtlefuse->eeprom_pwrlimit_ht40[index]
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1532:				    ((rtlefuse->eeprom_pwrlimit_ht20[index]
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/hw.c:1535:				    ((rtlefuse->eeprom_pwrlimit_ht40[index]
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/reg.h:529:#define	EEPROM_DEFAULT_HT2T_TXPWR		0x10
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/reg.h:538:#define EEPROM_DEFAULT_HT40_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/reg.h:539:#define EEPROM_DEFAULT_HT20_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/reg.h:586:#define EEPROM_CCK_TX_PWR_INX			0x5A
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/reg.h:587:#define EEPROM_HT40_1S_TX_PWR_INX		0x60
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/reg.h:588:#define EEPROM_HT40_2S_TX_PWR_INX_DIFF		0x66
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/reg.h:589:#define EEPROM_HT20_TX_PWR_INX_DIFF		0x69
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/reg.h:590:#define EEPROM_OFDM_TX_PWR_INX_DIFF		0x6C
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/reg.h:591:#define EEPROM_HT40_MAX_PWR_OFFSET		0x6F
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/reg.h:592:#define EEPROM_HT20_MAX_PWR_OFFSET		0x72
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/reg.h:606:#define EEPROM_PWRDIFF				0x54
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/reg.h:614:#define	EEPROM_TXPWR_GROUP			0x6F
+drivers/net/wireless/realtek/rtlwifi/rtl8192ce/sw.c:258:	.maps[EFUSE_HWSET_MAX_SIZE] = HWSET_MAX_SIZE,
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:111:				    eeprom_chnlarea_txpwr_cck[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:114:				    eeprom_chnlarea_txpwr_ht40_1s[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:119:				    eeprom_chnlarea_txpwr_cck[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:122:				    eeprom_chnlarea_txpwr_ht40_1s[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:143:				eeprom_chnlarea_txpwr_cck[rf_path][i]);
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:150:				eeprom_chnlarea_txpwr_ht40_1s[rf_path][i]);
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:162:			    rtlefuse->eeprom_chnlarea_txpwr_cck[rf_path][index];
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:165:			    eeprom_chnlarea_txpwr_ht40_1s[rf_path][index];
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:167:				max(rtlefuse->eeprom_chnlarea_txpwr_ht40_1s[rf_path][index] -
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:180:			rtlefuse->eeprom_pwrlimit_ht40[i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:181:			    hwinfo[EEPROM_TXPWR_GROUP + i];
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:182:			rtlefuse->eeprom_pwrlimit_ht20[i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:183:			    hwinfo[EEPROM_TXPWR_GROUP + 3 + i];
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:185:			rtlefuse->eeprom_pwrlimit_ht40[i] = 0;
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:186:			rtlefuse->eeprom_pwrlimit_ht20[i] = 0;
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:194:				    (rtlefuse->eeprom_pwrlimit_ht20[index]
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:197:				    (rtlefuse->eeprom_pwrlimit_ht40[index]
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:201:				    ((rtlefuse->eeprom_pwrlimit_ht20[index]
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/hw.c:204:				    ((rtlefuse->eeprom_pwrlimit_ht40[index]
+drivers/net/wireless/realtek/rtlwifi/rtl8192cu/sw.c:183:	.maps[EFUSE_HWSET_MAX_SIZE] = HWSET_MAX_SIZE,
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/hw_common.c:391:				    EEPROM_DEFAULT_HT40_PWRMAXOFFSET;
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/hw_common.c:393:				    EEPROM_DEFAULT_HT20_PWRMAXOFFSET;
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/hw_common.c:408:			eeaddr = EEPROM_CCK_TX_PWR_INX_2G + (rfpath * 3) + group;
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/hw_common.c:422:			eeaddr = EEPROM_HT40_1S_TX_PWR_INX_2G + (rfpath * 3);
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/hw_common.c:441:			val8 = efuse[EEPROM_HT40_2S_TX_PWR_INX_DIFF_2G + offset];
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/hw_common.c:449:			val8 = efuse[EEPROM_HT20_TX_PWR_INX_DIFF_2G + offset];
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/hw_common.c:457:			val8 = efuse[EEPROM_OFDM_TX_PWR_INX_DIFF_2G + offset];
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/hw_common.c:465:			val8 = efuse[EEPROM_HT40_MAX_PWR_OFFSET_2G + offset];
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/hw_common.c:471:				    EEPROM_DEFAULT_HT40_PWRMAXOFFSET;
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/hw_common.c:473:			val8 = efuse[EEPROM_HT20_MAX_PWR_OFFSET_2G + offset];
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/hw_common.c:479:				    EEPROM_DEFAULT_HT20_PWRMAXOFFSET;
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/hw_common.c:626:		is_single_mac = !(content[EEPROM_ENDPOINT_SETTING] & BIT(0));
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:575:#define EEPROM_DEFAULT_HT40_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:576:#define EEPROM_DEFAULT_HT20_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:615:#define EEPROM_ENDPOINT_SETTING			0x10
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:622:#define EEPROM_CCK_TX_PWR_INX_2G	0x61
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:623:#define EEPROM_HT40_1S_TX_PWR_INX_2G	0x67
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:624:#define EEPROM_HT40_2S_TX_PWR_INX_DIFF_2G	0x6D
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:625:#define EEPROM_HT20_TX_PWR_INX_DIFF_2G		0x70
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:626:#define EEPROM_OFDM_TX_PWR_INX_DIFF_2G		0x73
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:627:#define EEPROM_HT40_MAX_PWR_OFFSET_2G		0x76
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:628:#define EEPROM_HT20_MAX_PWR_OFFSET_2G		0x79
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:631:#define EEPROM_HT40_1S_TX_PWR_INX_5GL		0x7C
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:632:#define EEPROM_HT40_2S_TX_PWR_INX_DIFF_5GL	0x82
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:633:#define EEPROM_HT20_TX_PWR_INX_DIFF_5GL		0x85
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:634:#define EEPROM_OFDM_TX_PWR_INX_DIFF_5GL		0x88
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:635:#define EEPROM_HT40_MAX_PWR_OFFSET_5GL		0x8B
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:636:#define EEPROM_HT20_MAX_PWR_OFFSET_5GL		0x8E
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:639:#define EEPROM_HT40_1S_TX_PWR_INX_5GM		0x91
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:640:#define EEPROM_HT40_2S_TX_PWR_INX_DIFF_5GM	0x97
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:641:#define EEPROM_HT20_TX_PWR_INX_DIFF_5GM		0x9A
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:642:#define EEPROM_OFDM_TX_PWR_INX_DIFF_5GM		0x9D
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:643:#define EEPROM_HT40_MAX_PWR_OFFSET_5GM		0xA0
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:644:#define EEPROM_HT20_MAX_PWR_OFFSET_5GM		0xA3
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:647:#define EEPROM_HT40_1S_TX_PWR_INX_5GH		0xA6
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:648:#define EEPROM_HT40_2S_TX_PWR_INX_DIFF_5GH	0xAC
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:649:#define EEPROM_HT20_TX_PWR_INX_DIFF_5GH		0xAF
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:650:#define EEPROM_OFDM_TX_PWR_INX_DIFF_5GH		0xB2
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:651:#define EEPROM_HT40_MAX_PWR_OFFSET_5GH		0xB5
+drivers/net/wireless/realtek/rtlwifi/rtl8192d/reg.h:652:#define EEPROM_HT20_MAX_PWR_OFFSET_5GH		0xB8
+drivers/net/wireless/realtek/rtlwifi/rtl8192de/sw.c:268:	.maps[EFUSE_HWSET_MAX_SIZE] = HWSET_MAX_SIZE,
+drivers/net/wireless/realtek/rtlwifi/rtl8192du/sw.c:270:	.maps[EFUSE_HWSET_MAX_SIZE] = HWSET_MAX_SIZE,
+drivers/net/wireless/realtek/rtlwifi/rtl8192ee/hw.c:1788:	u32 rf, addr = EEPROM_TX_PWR_INX, group, i = 0;
+drivers/net/wireless/realtek/rtlwifi/rtl8192ee/reg.h:582:#define	EEPROM_DEFAULT_HT2T_TXPWR		0x10
+drivers/net/wireless/realtek/rtlwifi/rtl8192ee/reg.h:592:#define EEPROM_DEFAULT_HT40_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8192ee/reg.h:593:#define EEPROM_DEFAULT_HT20_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8192ee/reg.h:637:#define	EEPROM_TX_PWR_INX			0x10
+drivers/net/wireless/realtek/rtlwifi/rtl8192ee/reg.h:646:#define	EEPROM_RF_BT_SETTING_92E		0xC3
+drivers/net/wireless/realtek/rtlwifi/rtl8192ee/sw.c:268:	.maps[EFUSE_HWSET_MAX_SIZE] = HWSET_MAX_SIZE,
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/fw.h:269:	H2C_WRITE_EEPROM_CMD,
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/fw.h:271:	H2C_WRITE_EFUSE_CMD,
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1623:		efuse_id = efuse_read_1byte(hw, EFUSE_IC_ID_OFFSET);
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1712:			rtlefuse->eeprom_chnlarea_txpwr_cck[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1716:			rtlefuse->eeprom_chnlarea_txpwr_ht40_1s[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1731:				rtlefuse->eeprom_chnlarea_txpwr_cck
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1738:				rtlefuse->eeprom_chnlarea_txpwr_ht40_1s
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1765:				rtlefuse->eeprom_chnlarea_txpwr_cck
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1768:				rtlefuse->eeprom_chnlarea_txpwr_ht40_1s
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1788:			rtlefuse->eeprom_pwrgroup[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1789:				hwinfo[EEPROM_TXPWRGROUP + rf_path * 3 + i];
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1807:				(rtlefuse->eeprom_pwrgroup[rf_path][index] &
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1810:				((rtlefuse->eeprom_pwrgroup[rf_path][index] &
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1836:		tempval = hwinfo[EEPROM_TX_PWR_HT20_DIFF + index] & 0xff;
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c:1852:		tempval = hwinfo[EEPROM_TX_PWR_OFDM_DIFF + index] & 0xff;
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/reg.h:726:#define	EEPROM_TX_PWR_INDEX_RANGE		28
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/reg.h:728:#define EEPROM_TX_PWR_HT20_DIFF			0x62
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/reg.h:730:#define EEPROM_TX_PWR_OFDM_DIFF			0x65
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/reg.h:732:#define	EEPROM_TXPWRGROUP			0x67
+drivers/net/wireless/realtek/rtlwifi/rtl8192se/sw.c:306:	.maps[EFUSE_HWSET_MAX_SIZE] = HWSET_MAX_SIZE_92S,
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1396:				rtlefuse->eeprom_chnlarea_txpwr_cck[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1398:				rtlefuse->eeprom_chnlarea_txpwr_ht40_1s[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1401:				rtlefuse->eeprom_chnlarea_txpwr_cck[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1403:				rtlefuse->eeprom_chnlarea_txpwr_ht40_1s[rf_path][i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1424:				 i, rtlefuse->eeprom_chnlarea_txpwr_cck
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1431:				rtlefuse->eeprom_chnlarea_txpwr_ht40_1s
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1446:				rtlefuse->eeprom_chnlarea_txpwr_cck
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1449:				rtlefuse->eeprom_chnlarea_txpwr_ht40_1s
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1453:				max(rtlefuse->eeprom_chnlarea_txpwr_ht40_1s[rf_path][index] -
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1469:			rtlefuse->eeprom_pwrlimit_ht40[i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1470:			    hwinfo[EEPROM_TXPWR_GROUP + i];
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1471:			rtlefuse->eeprom_pwrlimit_ht20[i] =
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1472:			    hwinfo[EEPROM_TXPWR_GROUP + 3 + i];
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1474:			rtlefuse->eeprom_pwrlimit_ht40[i] = 0;
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1475:			rtlefuse->eeprom_pwrlimit_ht20[i] = 0;
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1485:				  (rtlefuse->eeprom_pwrlimit_ht20[index] & 0xf);
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1487:				  (rtlefuse->eeprom_pwrlimit_ht40[index] & 0xf);
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1490:				  ((rtlefuse->eeprom_pwrlimit_ht20[index] &
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/hw.c:1493:				  ((rtlefuse->eeprom_pwrlimit_ht40[index] &
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/reg.h:567:#define	EEPROM_DEFAULT_HT2T_TXPWR			0x10
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/reg.h:577:#define EEPROM_DEFAULT_HT40_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/reg.h:578:#define EEPROM_DEFAULT_HT20_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/reg.h:620:#define EEPROM_CCK_TX_PWR_INX				0x5A
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/reg.h:621:#define EEPROM_HT40_1S_TX_PWR_INX			0x60
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/reg.h:622:#define EEPROM_HT40_2S_TX_PWR_INX_DIFF		0x66
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/reg.h:623:#define EEPROM_HT20_TX_PWR_INX_DIFF			0x69
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/reg.h:624:#define EEPROM_OFDM_TX_PWR_INX_DIFF			0x6C
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/reg.h:625:#define EEPROM_HT40_MAX_PWR_OFFSET			0x25
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/reg.h:626:#define EEPROM_HT20_MAX_PWR_OFFSET			0x22
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/reg.h:638:#define EEPROM_PWRDIFF				0x54
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/reg.h:646:#define	EEPROM_TXPWR_GROUP			0x22
+drivers/net/wireless/realtek/rtlwifi/rtl8723ae/sw.c:271:	.maps[EFUSE_HWSET_MAX_SIZE] = HWSET_MAX_SIZE,
+drivers/net/wireless/realtek/rtlwifi/rtl8723be/hw.c:1745:	u32 path, addr = EEPROM_TX_PWR_INX, group, cnt = 0;
+drivers/net/wireless/realtek/rtlwifi/rtl8723be/hw.c:2011:	efuse_power_switch(hw, false, true);
+drivers/net/wireless/realtek/rtlwifi/rtl8723be/hw.c:2014:	efuse_power_switch(hw, false, false);
+drivers/net/wireless/realtek/rtlwifi/rtl8723be/hw.c:2675:		value = hwinfo[EEPROM_RF_BT_SETTING_8723B];
+drivers/net/wireless/realtek/rtlwifi/rtl8723be/reg.h:615:#define	EEPROM_DEFAULT_HT2T_TXPWR		0x10
+drivers/net/wireless/realtek/rtlwifi/rtl8723be/reg.h:625:#define EEPROM_DEFAULT_HT40_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8723be/reg.h:626:#define EEPROM_DEFAULT_HT20_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8723be/reg.h:631:#define EEPROM_RF_BT_SETTING_8723B		0xC3
+drivers/net/wireless/realtek/rtlwifi/rtl8723be/reg.h:670:#define	EEPROM_TX_PWR_INX			0x10
+drivers/net/wireless/realtek/rtlwifi/rtl8723be/reg.h:679:#define	EEPROM_RF_BT_SETTING_88E		0xC3
+drivers/net/wireless/realtek/rtlwifi/rtl8723be/sw.c:278:	.maps[EFUSE_HWSET_MAX_SIZE] = HWSET_MAX_SIZE,
+drivers/net/wireless/realtek/rtlwifi/rtl8821ae/hw.c:2545:	u32 rfpath, eeaddr = EEPROM_TX_PWR_INX, group, txcount = 0;
+drivers/net/wireless/realtek/rtlwifi/rtl8821ae/hw.c:3027:		value = hwinfo[EEPROM_RF_BT_SETTING];
+drivers/net/wireless/realtek/rtlwifi/rtl8821ae/hw.c:3052:		value = hwinfo[EEPROM_RF_BT_SETTING];
+drivers/net/wireless/realtek/rtlwifi/rtl8821ae/reg.h:642:#define	EEPROM_DEFAULT_HT2T_TXPWR		0x10
+drivers/net/wireless/realtek/rtlwifi/rtl8821ae/reg.h:652:#define EEPROM_DEFAULT_HT40_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8821ae/reg.h:653:#define EEPROM_DEFAULT_HT20_PWRMAXOFFSET	0
+drivers/net/wireless/realtek/rtlwifi/rtl8821ae/reg.h:697:#define	EEPROM_TX_PWR_INX			0x10
+drivers/net/wireless/realtek/rtlwifi/rtl8821ae/reg.h:706:#define	EEPROM_RF_BT_SETTING			0xC3
+drivers/net/wireless/realtek/rtlwifi/rtl8821ae/sw.c:321:	.maps[EFUSE_HWSET_MAX_SIZE] = HWSET_MAX_SIZE,
+drivers/net/wireless/realtek/rtlwifi/wifi.h:702:	EFUSE_HWSET_MAX_SIZE,
+drivers/net/wireless/realtek/rtlwifi/wifi.h:1869:	u8 eeprom_pwrlimit_ht20[CHANNEL_GROUP_MAX];
+drivers/net/wireless/realtek/rtlwifi/wifi.h:1870:	u8 eeprom_pwrlimit_ht40[CHANNEL_GROUP_MAX];
+drivers/net/wireless/realtek/rtlwifi/wifi.h:1871:	u8 eeprom_chnlarea_txpwr_cck[MAX_RF_PATH][CHANNEL_GROUP_MAX_2G];
+drivers/net/wireless/realtek/rtlwifi/wifi.h:1872:	u8 eeprom_chnlarea_txpwr_ht40_1s[MAX_RF_PATH][CHANNEL_GROUP_MAX];
+drivers/net/wireless/realtek/rtlwifi/wifi.h:1880:	u8 eeprom_pwrgroup[2][3];
+drivers/net/wireless/realtek/rtw88/main.c:2000:static int rtw_chip_efuse_info_setup(struct rtw_dev *rtwdev)
+drivers/net/wireless/realtek/rtw88/main.c:2095:	ret = rtw_chip_efuse_info_setup(rtwdev);
+drivers/net/wireless/realtek/rtw88/rtw8822c.c:2002:#define EFUSE_PCB_INFO_OFFSET	0xCA
+drivers/net/wireless/realtek/rtw88/rtw88xxa.c:1017:	/* Override rtw_chip_efuse_info_setup() */
+drivers/net/wireless/realtek/rtw88/rtw88xxa.c:1022:	/* Override rtw_chip_efuse_info_setup() */
+drivers/net/wireless/realtek/rtw89/core.c:6084:static int rtw89_chip_efuse_info_setup(struct rtw89_dev *rtwdev)
+drivers/net/wireless/realtek/rtw89/core.c:6207:	ret = rtw89_chip_efuse_info_setup(rtwdev);
+drivers/net/wireless/realtek/rtw89/efuse.c:78:static void rtw89_enable_efuse_pwr_cut_ddv(struct rtw89_dev *rtwdev)
+drivers/net/wireless/realtek/rtw89/efuse.c:97:static void rtw89_disable_efuse_pwr_cut_ddv(struct rtw89_dev *rtwdev)
+drivers/net/wireless/realtek/rtw89/efuse.c:124:	rtw89_enable_efuse_pwr_cut_ddv(rtwdev);
+drivers/net/wireless/realtek/rtw89/efuse.c:139:	rtw89_disable_efuse_pwr_cut_ddv(rtwdev);
+drivers/net/wireless/realtek/rtw89/efuse_be.c:23:static void rtw89_enable_efuse_pwr_cut_ddv_be(struct rtw89_dev *rtwdev)
+drivers/net/wireless/realtek/rtw89/efuse_be.c:44:static void rtw89_disable_efuse_pwr_cut_ddv_be(struct rtw89_dev *rtwdev)
+drivers/net/wireless/realtek/rtw89/efuse_be.c:78:	rtw89_enable_efuse_pwr_cut_ddv_be(rtwdev);
+drivers/net/wireless/realtek/rtw89/efuse_be.c:94:	rtw89_disable_efuse_pwr_cut_ddv_be(rtwdev);
+drivers/net/wireless/realtek/rtw89/efuse_be.c:197:#define EFUSE_HDR_OFFSET_MASK GENMASK(16, 4)
+drivers/net/wireless/realtek/rtw89/efuse_be.c:198:#define EFUSE_HDR_OFFSET_DAV_MASK GENMASK(11, 4)
+drivers/net/wireless/realtek/rtw89/efuse_be.c:252:			blk_idx = u32_get_bits(hdr, EFUSE_HDR_OFFSET_DAV_MASK);
+drivers/net/wireless/realtek/rtw89/efuse_be.c:266:			blk_idx = u32_get_bits(hdr, EFUSE_HDR_OFFSET_MASK);
+drivers/net/wireless/realtek/rtw89/reg.h:4174:#define B_BE_EFUSE_BURN_GNT_MASK GENMASK(31, 24)
+drivers/net/wireless/realtek/rtw89/rtw8851b.c:584:static void rtw8851b_efuse_parsing_gain_offset(struct rtw89_dev *rtwdev,
+drivers/net/wireless/realtek/rtw89/rtw8851b.c:620:	rtw8851b_efuse_parsing_gain_offset(rtwdev, map);
+drivers/net/wireless/realtek/rtw89/rtw8851b_rfk.c:3176:static void _tssi_set_efuse_to_de(struct rtw89_dev *rtwdev, enum rtw89_phy_idx phy,
+drivers/net/wireless/realtek/rtw89/rtw8851b_rfk.c:3495:	_tssi_set_efuse_to_de(rtwdev, phy, chan);
+drivers/net/wireless/realtek/rtw89/rtw8851b_rfk.c:3519:	_tssi_set_efuse_to_de(rtwdev, phy, chan);
+drivers/net/wireless/realtek/rtw89/rtw8852a_rfk.c:3354:static void _tssi_set_efuse_to_de(struct rtw89_dev *rtwdev,
+drivers/net/wireless/realtek/rtw89/rtw8852a_rfk.c:3722:	_tssi_set_efuse_to_de(rtwdev, phy, chan);
+drivers/net/wireless/realtek/rtw89/rtw8852a_rfk.c:3750:	_tssi_set_efuse_to_de(rtwdev, phy, chan);
+drivers/net/wireless/realtek/rtw89/rtw8852b_common.c:216:static void rtw8852bx_efuse_parsing_gain_offset(struct rtw89_dev *rtwdev,
+drivers/net/wireless/realtek/rtw89/rtw8852b_common.c:252:	rtw8852bx_efuse_parsing_gain_offset(rtwdev, map);
+drivers/net/wireless/realtek/rtw89/rtw8852b_rfk.c:3296:static void _tssi_set_efuse_to_de(struct rtw89_dev *rtwdev, enum rtw89_phy_idx phy,
+drivers/net/wireless/realtek/rtw89/rtw8852b_rfk.c:3847:	_tssi_set_efuse_to_de(rtwdev, phy, chan);
+drivers/net/wireless/realtek/rtw89/rtw8852b_rfk.c:3888:	_tssi_set_efuse_to_de(rtwdev, phy, chan);
+drivers/net/wireless/realtek/rtw89/rtw8852bt_rfk.c:3365:static void _tssi_set_efuse_to_de(struct rtw89_dev *rtwdev, enum rtw89_phy_idx phy,
+drivers/net/wireless/realtek/rtw89/rtw8852bt_rfk.c:3914:	_tssi_set_efuse_to_de(rtwdev, phy, chan);
+drivers/net/wireless/realtek/rtw89/rtw8852bt_rfk.c:3957:	_tssi_set_efuse_to_de(rtwdev, phy, chan);
+drivers/net/wireless/realtek/rtw89/rtw8852c.c:450:static void rtw8852c_efuse_parsing_gain_offset(struct rtw89_dev *rtwdev,
+drivers/net/wireless/realtek/rtw89/rtw8852c.c:510:	rtw8852c_efuse_parsing_gain_offset(rtwdev, map);
+drivers/net/wireless/realtek/rtw89/rtw8852c_rfk.c:3753:static void _tssi_set_efuse_to_de(struct rtw89_dev *rtwdev,
+drivers/net/wireless/realtek/rtw89/rtw8852c_rfk.c:3828:			_tssi_set_efuse_to_de(rtwdev, RTW89_PHY_1, chan);
+drivers/net/wireless/realtek/rtw89/rtw8852c_rfk.c:3830:			_tssi_set_efuse_to_de(rtwdev, RTW89_PHY_0, chan);
+drivers/net/wireless/realtek/rtw89/rtw8852c_rfk.c:4355:	_tssi_set_efuse_to_de(rtwdev, phy, chan);
+drivers/net/wireless/realtek/rtw89/rtw8852c_rfk.c:4392:	_tssi_set_efuse_to_de(rtwdev, phy, chan);
+drivers/net/wireless/realtek/rtw89/rtw8922a.c:536:static void rtw8922a_efuse_parsing_gain_offset(struct rtw89_dev *rtwdev,
+drivers/net/wireless/realtek/rtw89/rtw8922a.c:629:	rtw8922a_efuse_parsing_gain_offset(rtwdev, map);
+drivers/net/wireless/rsi/rsi_91x_mgmt.c:1542:		cpu_to_le32((adapter->eeprom.length << RSI_EEPROM_LEN_OFFSET) &
+drivers/net/wireless/rsi/rsi_91x_mgmt.c:1544:	mgmt_frame->pkt_info |= cpu_to_le32((3 << RSI_EEPROM_HDR_SIZE_OFFSET) &
+drivers/net/wireless/rsi/rsi_91x_mgmt.c:1548:	mgmt_frame->eeprom_offset = cpu_to_le32(adapter->eeprom.offset);
+drivers/net/wireless/rsi/rsi_mgmt.h:281:	EEPROM_WRITE,
+drivers/net/wireless/rsi/rsi_mgmt.h:605:#define RSI_EEPROM_HDR_SIZE_OFFSET		8
+drivers/net/wireless/rsi/rsi_mgmt.h:607:#define RSI_EEPROM_LEN_OFFSET			20
+drivers/net/wireless/rsi/rsi_mgmt.h:615:	__le32 eeprom_offset;

@@ -1,0 +1,714 @@
+# id: B03
+# host: macpro
+# date: 2026-12-28T09:09:24Z
+# cmd: cd ~/gt6_work/thin_abl/src/abl-edk2/QcomModulePkg/Application/ThinAbl; cat -n DtFixup.c; cat -n Board.c | sed -n 40,393p
+# ----
+     1	/* Copyright (c) 2015-2021, The Linux Foundation. All rights reserved.
+     2	 *
+     3	 * Redistribution and use in source and binary forms, with or without
+     4	 * modification, are permitted provided that the following conditions are
+     5	 * met:
+     6	 * * Redistributions of source code must retain the above copyright
+     7	 *  notice, this list of conditions and the following disclaimer.
+     8	 *  * Redistributions in binary form must reproduce the above
+     9	 * copyright notice, this list of conditions and the following
+    10	 * disclaimer in the documentation and/or other materials provided
+    11	 *  with the distribution.
+    12	 *   * Neither the name of The Linux Foundation nor the names of its
+    13	 * contributors may be used to endorse or promote products derived
+    14	 * from this software without specific prior written permission.
+    15	 *
+    16	 * THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+    17	 * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+    18	 * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+    19	 * ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+    20	 * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+    21	 * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+    22	 * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+    23	 * BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+    24	 * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+    25	 * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+    26	 * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+    27	*/
+    28	
+    29	/*
+    30	 * GT6 thin ABL: EFI_DT_FIXUP_PROTOCOL.
+    31	 *
+    32	 * Interface: gbl-mainline 286cbbbd61ac
+    33	 * gbl/libefi_types/include/uefi/protocols/dt_fixup_protocol.h (GBL calls
+    34	 * Fixup (This, Fdt, BufferSize) after it has set /chosen bootargs, initrd
+    35	 * and the random seeds, libgbl/src/android_boot/mod.rs:329-345).
+    36	 *
+    37	 * The /memory part is a port of QueryMemoryCellSize, AddMemMap and
+    38	 * dev_tree_add_mem_info(V64) of CLO edk2 LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0
+    39	 * (d109c3f) QcomModulePkg/Library/BootLib/UpdateDeviceTree.c. The RAM ranges
+    40	 * come from the XBL RAM partition protocol (as the stock ABL) or, on QEMU,
+    41	 * from the UEFI memory map (Board.c).
+    42	 *
+    43	 * Changes from the CLO code:
+    44	 *  - A missing /memory node is created (CLO stops the boot).
+    45	 *  - If the root #address-cells/#size-cells are missing or not equal, the
+    46	 *    thin ABL logs a warning and does not change /memory (CLO stops the
+    47	 *    boot). GBL test DTBs have no root cells.
+    48	 *  - The DDR info, granule, splash and partial goods updates are not
+    49	 *    ported in version 1.
+    50	 */
+    51	
+    52	#include "ThinAbl.h"
+    53	
+    54	#include <libfdt.h>
+    55	#include <Protocol/DtFixup.h>
+    56	
+    57	//
+    58	// Room for the new /memory reg entries and nodes (CLO DTB_PAD_SIZE is 2048).
+    59	//
+    60	#define TA_DT_PAD_SIZE      (16 * 1024)
+    61	#define DEFAULT_CELL_SIZE   2
+    62	
+    63	/**
+    64	  Port of CLO QueryMemoryCellSize.
+    65	**/
+    66	STATIC
+    67	EFI_STATUS
+    68	QueryMemoryCellSize (
+    69	  IN  VOID    *Fdt,
+    70	  OUT UINT32  *MemoryCellLen
+    71	  )
+    72	{
+    73	  CONST fdt32_t  *Prop;
+    74	  INT32          PropLen;
+    75	  UINT32         AddrCellSize;
+    76	  UINT32         SizeCellSize;
+    77	
+    78	  Prop = fdt_getprop (Fdt, 0, "#address-cells", &PropLen);
+    79	  if ((Prop == NULL) || (PropLen < (INT32)sizeof (UINT32))) {
+    80	    return EFI_NOT_FOUND;
+    81	  }
+    82	
+    83	  AddrCellSize = fdt32_to_cpu (*Prop);
+    84	  Prop         = fdt_getprop (Fdt, 0, "#size-cells", &PropLen);
+    85	  if ((Prop == NULL) || (PropLen < (INT32)sizeof (UINT32))) {
+    86	    return EFI_NOT_FOUND;
+    87	  }
+    88	
+    89	  SizeCellSize = fdt32_to_cpu (*Prop);
+    90	  if ((AddrCellSize > DEFAULT_CELL_SIZE) || (SizeCellSize > DEFAULT_CELL_SIZE) ||
+    91	      (AddrCellSize == 0) || (SizeCellSize == 0) || (AddrCellSize != SizeCellSize))
+    92	  {
+    93	    return EFI_INVALID_PARAMETER;
+    94	  }
+    95	
+    96	  *MemoryCellLen = AddrCellSize;
+    97	  return EFI_SUCCESS;
+    98	}
+    99	
+   100	STATIC
+   101	INT32
+   102	FindOrAddNode (
+   103	  IN VOID         *Fdt,
+   104	  IN CONST CHAR8  *Name
+   105	  )
+   106	{
+   107	  INT32  Offset;
+   108	
+   109	  Offset = fdt_subnode_offset (Fdt, 0, Name);
+   110	  if (Offset >= 0) {
+   111	    return Offset;
+   112	  }
+   113	
+   114	  return fdt_add_subnode (Fdt, 0, Name);
+   115	}
+   116	
+   117	/**
+   118	  Find the memory node: "memory" or the first "memory@..." node under root.
+   119	**/
+   120	STATIC
+   121	INT32
+   122	FindMemoryNode (
+   123	  IN VOID  *Fdt
+   124	  )
+   125	{
+   126	  INT32        Offset;
+   127	  CONST CHAR8  *Name;
+   128	
+   129	  for (Offset = fdt_first_subnode (Fdt, 0); Offset >= 0;
+   130	       Offset = fdt_next_subnode (Fdt, Offset))
+   131	  {
+   132	    Name = fdt_get_name (Fdt, Offset, NULL);
+   133	    if ((Name != NULL) &&
+   134	        ((AsciiStrCmp (Name, "memory") == 0) ||
+   135	         (AsciiStrnCmp (Name, "memory@", 7) == 0)))
+   136	    {
+   137	      return Offset;
+   138	    }
+   139	  }
+   140	
+   141	  return -FDT_ERR_NOTFOUND;
+   142	}
+   143	
+   144	/**
+   145	  Port of CLO AddMemMap: replace /memory reg with the RAM ranges.
+   146	**/
+   147	STATIC
+   148	EFI_STATUS
+   149	UpdateMemoryNode (
+   150	  IN VOID  *Fdt
+   151	  )
+   152	{
+   153	  TA_MEM_RANGE  Ranges[TA_MAX_MEM_RANGES];
+   154	  fdt32_t       Reg[TA_MAX_MEM_RANGES * 4];
+   155	  UINTN         Count;
+   156	  UINTN         Index;
+   157	  UINTN         Cells;
+   158	  UINT32        CellLen;
+   159	  BOOLEAN       FromRp;
+   160	  INT32         Offset;
+   161	  INT32         Ret;
+   162	  EFI_STATUS    Status;
+   163	
+   164	  Status = QueryMemoryCellSize (Fdt, &CellLen);
+   165	  if (EFI_ERROR (Status)) {
+   166	    TA_LOG ("DT fixup: WARNING: root #address-cells/#size-cells not usable (%r): /memory not changed\n",
+   167	      Status);
+   168	    return EFI_SUCCESS;
+   169	  }
+   170	
+   171	  Status = BoardGetMemoryRanges (Ranges, TA_MAX_MEM_RANGES, &Count, &FromRp);
+   172	  if (EFI_ERROR (Status)) {
+   173	    TA_LOG ("DT fixup: no RAM ranges: %r\n", Status);
+   174	    return Status;
+   175	  }
+   176	
+   177	  Cells = 0;
+   178	  for (Index = 0; Index < Count; Index++) {
+   179	    if (CellLen == 1) {
+   180	      if ((Ranges[Index].Base > MAX_UINT32) || (Ranges[Index].Size > MAX_UINT32)) {
+   181	        TA_LOG ("DT fixup: range 0x%lx+0x%lx does not fit 1 cell: skipped\n",
+   182	          Ranges[Index].Base, Ranges[Index].Size);
+   183	        continue;
+   184	      }
+   185	
+   186	      Reg[Cells++] = cpu_to_fdt32 ((UINT32)Ranges[Index].Base);
+   187	      Reg[Cells++] = cpu_to_fdt32 ((UINT32)Ranges[Index].Size);
+   188	    } else {
+   189	      Reg[Cells++] = cpu_to_fdt32 ((UINT32)RShiftU64 (Ranges[Index].Base, 32));
+   190	      Reg[Cells++] = cpu_to_fdt32 ((UINT32)Ranges[Index].Base);
+   191	      Reg[Cells++] = cpu_to_fdt32 ((UINT32)RShiftU64 (Ranges[Index].Size, 32));
+   192	      Reg[Cells++] = cpu_to_fdt32 ((UINT32)Ranges[Index].Size);
+   193	    }
+   194	
+   195	    TA_LOG ("DT fixup: /memory += 0x%016lx size 0x%016lx (%a)\n",
+   196	      Ranges[Index].Base, Ranges[Index].Size,
+   197	      FromRp ? "XBL RAM partition" : "UEFI memory map");
+   198	  }
+   199	
+   200	  Offset = FindMemoryNode (Fdt);
+   201	  if (Offset < 0) {
+   202	    Offset = fdt_add_subnode (Fdt, 0, "memory");
+   203	    if (Offset < 0) {
+   204	      return (Offset == -FDT_ERR_NOSPACE) ? EFI_BUFFER_TOO_SMALL : EFI_DEVICE_ERROR;
+   205	    }
+   206	
+   207	    TA_LOG ("DT fixup: /memory node created\n");
+   208	  }
+   209	
+   210	  Ret = fdt_setprop_string (Fdt, Offset, "device_type", "memory");
+   211	  if (Ret == 0) {
+   212	    Ret = fdt_setprop (Fdt, Offset, "reg", Reg, (INT32)(Cells * sizeof (fdt32_t)));
+   213	  }
+   214	
+   215	  if (Ret != 0) {
+   216	    return (Ret == -FDT_ERR_NOSPACE) ? EFI_BUFFER_TOO_SMALL : EFI_DEVICE_ERROR;
+   217	  }
+   218	
+   219	  return EFI_SUCCESS;
+   220	}
+   221	
+   222	STATIC
+   223	EFI_STATUS
+   224	EFIAPI
+   225	DtFixup (
+   226	  IN     DT_FIXUP_PROTOCOL  *This,
+   227	  IN OUT VOID               *Fdt,
+   228	  IN OUT UINTN              *BufferSize
+   229	  )
+   230	{
+   231	  UINTN       Need;
+   232	  INT32       Ret;
+   233	  INT32       Chosen;
+   234	  EFI_STATUS  Status;
+   235	
+   236	  if ((This == NULL) || (Fdt == NULL) || (BufferSize == NULL)) {
+   237	    return EFI_INVALID_PARAMETER;
+   238	  }
+   239	
+   240	  if (fdt_check_header (Fdt) != 0) {
+   241	    return EFI_INVALID_PARAMETER;
+   242	  }
+   243	
+   244	  Need = fdt_totalsize (Fdt) + TA_DT_PAD_SIZE;
+   245	  if (Need > *BufferSize) {
+   246	    *BufferSize = Need;
+   247	    return EFI_BUFFER_TOO_SMALL;
+   248	  }
+   249	
+   250	  Ret = fdt_open_into (Fdt, Fdt, (INT32)Need);
+   251	  if (Ret != 0) {
+   252	    return EFI_INVALID_PARAMETER;
+   253	  }
+   254	
+   255	  Status = UpdateMemoryNode (Fdt);
+   256	  if (EFI_ERROR (Status)) {
+   257	    TA_LOG ("DT fixup: /memory: %r\n", Status);
+   258	    return Status;
+   259	  }
+   260	
+   261	  //
+   262	  // The CLO code needs /chosen. GBL creates it; keep the check.
+   263	  //
+   264	  Chosen = FindOrAddNode (Fdt, "chosen");
+   265	  if (Chosen < 0) {
+   266	    TA_LOG ("DT fixup: no /chosen node\n");
+   267	    return EFI_DEVICE_ERROR;
+   268	  }
+   269	
+   270	  //
+   271	  // Keep the DT small: the arm64 kernel maps at most 2 MiB of FDT.
+   272	  //
+   273	  fdt_pack (Fdt);
+   274	  TA_LOG ("DT fixup: done, FDT size %u of buffer %u\n", fdt_totalsize (Fdt),
+   275	    (UINT32)*BufferSize);
+   276	  return EFI_SUCCESS;
+   277	}
+   278	
+   279	/**
+   280	  Diagnostic log of the final device tree that GBL passes to the kernel.
+   281	**/
+   282	VOID
+   283	DtLogSummary (
+   284	  IN CONST VOID  *Fdt,
+   285	  IN UINTN       Size
+   286	  )
+   287	{
+   288	  CONST CHAR8    *Model;
+   289	  CONST fdt32_t  *Reg;
+   290	  CONST CHAR8    *Bootargs;
+   291	  INT32          Len;
+   292	  INT32          Mem;
+   293	  INT32          Chosen;
+   294	  INT32          Index;
+   295	
+   296	  if ((Fdt == NULL) || (Size < sizeof (struct fdt_header)) ||
+   297	      (fdt_check_header (Fdt) != 0))
+   298	  {
+   299	    TA_LOG ("final DT: not a valid FDT\n");
+   300	    return;
+   301	  }
+   302	
+   303	  Model = fdt_getprop (Fdt, 0, "model", NULL);
+   304	  TA_LOG ("final DT: totalsize %u, model \"%a\"\n", fdt_totalsize (Fdt),
+   305	    (Model != NULL) ? Model : "(none)");
+   306	
+   307	  Mem = fdt_subnode_offset (Fdt, 0, "memory");
+   308	  if (Mem < 0) {
+   309	    Mem = FindMemoryNode ((VOID *)Fdt);
+   310	  }
+   311	
+   312	  if (Mem >= 0) {
+   313	    Reg = fdt_getprop (Fdt, Mem, "reg", &Len);
+   314	    for (Index = 0; (Reg != NULL) && (Index + 4 <= Len / 4); Index += 4) {
+   315	      TA_LOG ("final DT: /memory reg 0x%08x%08x 0x%08x%08x\n",
+   316	        fdt32_to_cpu (Reg[Index]), fdt32_to_cpu (Reg[Index + 1]),
+   317	        fdt32_to_cpu (Reg[Index + 2]), fdt32_to_cpu (Reg[Index + 3]));
+   318	    }
+   319	  } else {
+   320	    TA_LOG ("final DT: no /memory node\n");
+   321	  }
+   322	
+   323	  Chosen = fdt_subnode_offset (Fdt, 0, "chosen");
+   324	  if (Chosen >= 0) {
+   325	    Bootargs = fdt_getprop (Fdt, Chosen, "bootargs", &Len);
+   326	    TA_LOG ("final DT: /chosen bootargs \"%a\"\n",
+   327	      (Bootargs != NULL) ? Bootargs : "(none)");
+   328	  }
+   329	
+   330	  if (fdt_getprop (Fdt, 0, "gt6,thin-abl-test-overlay", NULL) != NULL) {
+   331	    TA_LOG ("final DT: test overlay property present\n");
+   332	  }
+   333	}
+   334	
+   335	STATIC DT_FIXUP_PROTOCOL  mDtFixup = {
+   336	  DT_FIXUP_PROTOCOL_REVISION,
+   337	  DtFixup
+   338	};
+   339	
+   340	EFI_STATUS
+   341	DtFixupInstall (
+   342	  VOID
+   343	  )
+   344	{
+   345	  EFI_HANDLE  Handle;
+   346	
+   347	  Handle = NULL;
+   348	  return gBS->InstallMultipleProtocolInterfaces (
+   349	                &Handle,
+   350	                &gDtFixupProtocolGuid,
+   351	                &mDtFixup,
+   352	                NULL
+   353	                );
+   354	}
+    40	 */
+    41	
+    42	#include "ThinAbl.h"
+    43	
+    44	#include <Protocol/EFIChipInfo.h>
+    45	#include <Protocol/EFIPlatformInfo.h>
+    46	#include <Protocol/EFIRamPartition.h>
+    47	
+    48	//
+    49	// From CLO QcomModulePkg/Include/Library/Board.h (d109c3f).
+    50	//
+    51	#define DDR_SHIFT   8
+    52	#define DDR_256MB   (256ULL * SIZE_1MB)
+    53	#define DDR_512MB   (512ULL * SIZE_1MB)
+    54	#define DDR_1024MB  (1024ULL * SIZE_1MB)
+    55	#define DDR_2048MB  (2048ULL * SIZE_1MB)
+    56	
+    57	//
+    58	// GT6 stand-in values for QEMU (dtb_selection.tsv, label CALC).
+    59	//
+    60	#define GT6_CHIP_ID           0x1d3
+    61	#define GT6_PLATFORM_TYPE     0x22
+    62	#define GT6_PLATFORM_SUBTYPE  0
+    63	
+    64	STATIC TA_BOARD_INFO  mBoard;
+    65	
+    66	STATIC
+    67	EFI_STATUS
+    68	ReadChipInfo (
+    69	  VOID
+    70	  )
+    71	{
+    72	  EFI_CHIPINFO_PROTOCOL     *ChipInfo;
+    73	  EFIChipInfoIdType         ChipId;
+    74	  EFIChipInfoVersionType    Version;
+    75	  EFIChipInfoFoundryIdType  Foundry;
+    76	  EFIChipInfoSerialNumType  Serial;
+    77	  EFI_STATUS                Status;
+    78	
+    79	  Status = gBS->LocateProtocol (&gEfiChipInfoProtocolGuid, NULL, (VOID **)&ChipInfo);
+    80	  if (EFI_ERROR (Status)) {
+    81	    return Status;
+    82	  }
+    83	
+    84	  Status = ChipInfo->GetChipId (ChipInfo, &ChipId);
+    85	  if (EFI_ERROR (Status)) {
+    86	    return Status;
+    87	  }
+    88	
+    89	  Status = ChipInfo->GetChipVersion (ChipInfo, &Version);
+    90	  if (EFI_ERROR (Status)) {
+    91	    return Status;
+    92	  }
+    93	
+    94	  Status = ChipInfo->GetFoundryId (ChipInfo, &Foundry);
+    95	  if (EFI_ERROR (Status)) {
+    96	    return Status;
+    97	  }
+    98	
+    99	  mBoard.ChipId      = (UINT32)ChipId;
+   100	  mBoard.ChipVersion = Version;
+   101	  mBoard.FoundryId   = (UINT32)Foundry;
+   102	
+   103	  if (!EFI_ERROR (ChipInfo->GetSerialNumber (ChipInfo, &Serial))) {
+   104	    mBoard.HasSerial = TRUE;
+   105	    mBoard.Serial    = Serial;
+   106	  }
+   107	
+   108	  return EFI_SUCCESS;
+   109	}
+   110	
+   111	STATIC
+   112	EFI_STATUS
+   113	ReadPlatformInfo (
+   114	  VOID
+   115	  )
+   116	{
+   117	  EFI_PLATFORMINFO_PROTOCOL            *PlatformInfo;
+   118	  EFI_PLATFORMINFO_PLATFORM_INFO_TYPE  Info;
+   119	  EFI_STATUS                           Status;
+   120	
+   121	  Status = gBS->LocateProtocol (&gEfiPlatformInfoProtocolGuid, NULL,
+   122	                  (VOID **)&PlatformInfo);
+   123	  if (EFI_ERROR (Status)) {
+   124	    return Status;
+   125	  }
+   126	
+   127	  Status = PlatformInfo->GetPlatformInfo (PlatformInfo, &Info);
+   128	  if (EFI_ERROR (Status)) {
+   129	    return Status;
+   130	  }
+   131	
+   132	  mBoard.PlatformType    = (UINT32)Info.platform;
+   133	  mBoard.PlatformVersion = Info.version;
+   134	  mBoard.PlatformSubtype = Info.subtype;
+   135	  return EFI_SUCCESS;
+   136	}
+   137	
+   138	/**
+   139	  Port of CLO GetRamPartitions: ask the XBL RAM partition protocol.
+   140	**/
+   141	STATIC
+   142	EFI_STATUS
+   143	ReadRamPartitions (
+   144	  OUT TA_MEM_RANGE  *Ranges,
+   145	  IN  UINTN         MaxRanges,
+   146	  OUT UINTN         *NumRanges
+   147	  )
+   148	{
+   149	  EFI_RAMPARTITION_PROTOCOL  *RamPartition;
+   150	  RamPartitionEntry          *Entries;
+   151	  UINT32                     Count;
+   152	  UINT32                     Index;
+   153	  EFI_STATUS                 Status;
+   154	
+   155	  Status = gBS->LocateProtocol (&gEfiRamPartitionProtocolGuid, NULL,
+   156	                  (VOID **)&RamPartition);
+   157	  if (EFI_ERROR (Status)) {
+   158	    return Status;
+   159	  }
+   160	
+   161	  Count  = 0;
+   162	  Status = RamPartition->GetRamPartitions (RamPartition, NULL, &Count);
+   163	  if ((Status != EFI_BUFFER_TOO_SMALL) || (Count == 0)) {
+   164	    return EFI_PROTOCOL_ERROR;
+   165	  }
+   166	
+   167	  Entries = AllocateZeroPool (Count * sizeof (RamPartitionEntry));
+   168	  if (Entries == NULL) {
+   169	    return EFI_OUT_OF_RESOURCES;
+   170	  }
+   171	
+   172	  Status = RamPartition->GetRamPartitions (RamPartition, Entries, &Count);
+   173	  if (EFI_ERROR (Status) || (Count == 0)) {
+   174	    FreePool (Entries);
+   175	    return EFI_NOT_FOUND;
+   176	  }
+   177	
+   178	  *NumRanges = 0;
+   179	  for (Index = 0; Index < Count && *NumRanges < MaxRanges; Index++) {
+   180	    if (Entries[Index].AvailableLength == 0) {
+   181	      continue;
+   182	    }
+   183	
+   184	    Ranges[*NumRanges].Base = Entries[Index].Base;
+   185	    Ranges[*NumRanges].Size = Entries[Index].AvailableLength;
+   186	    (*NumRanges)++;
+   187	  }
+   188	
+   189	  FreePool (Entries);
+   190	  return (*NumRanges > 0) ? EFI_SUCCESS : EFI_NOT_FOUND;
+   191	}
+   192	
+   193	STATIC
+   194	BOOLEAN
+   195	IsUsableRam (
+   196	  IN UINT32  Type
+   197	  )
+   198	{
+   199	  //
+   200	  // The types that the OS can use after ExitBootServices(). Runtime
+   201	  // services memory, reserved memory and MMIO stay out of /memory.
+   202	  //
+   203	  switch (Type) {
+   204	    case EfiLoaderCode:
+   205	    case EfiLoaderData:
+   206	    case EfiBootServicesCode:
+   207	    case EfiBootServicesData:
+   208	    case EfiConventionalMemory:
+   209	    case EfiACPIReclaimMemory:
+   210	      return TRUE;
+   211	    default:
+   212	      return FALSE;
+   213	  }
+   214	}
+   215	
+   216	/**
+   217	  RAM ranges from the UEFI memory map, with adjacent ranges merged. Used
+   218	  when the XBL RAM partition protocol is not present (QEMU).
+   219	**/
+   220	STATIC
+   221	EFI_STATUS
+   222	ReadUefiMemoryMap (
+   223	  OUT TA_MEM_RANGE  *Ranges,
+   224	  IN  UINTN         MaxRanges,
+   225	  OUT UINTN         *NumRanges
+   226	  )
+   227	{
+   228	  EFI_MEMORY_DESCRIPTOR  *Map;
+   229	  EFI_MEMORY_DESCRIPTOR  *Desc;
+   230	  UINTN                  MapSize;
+   231	  UINTN                  MapKey;
+   232	  UINTN                  DescSize;
+   233	  UINT32                 DescVersion;
+   234	  UINT64                 Base;
+   235	  UINT64                 Size;
+   236	  UINTN                  Offset;
+   237	  EFI_STATUS             Status;
+   238	
+   239	  MapSize = 0;
+   240	  Map     = NULL;
+   241	  Status  = gBS->GetMemoryMap (&MapSize, Map, &MapKey, &DescSize, &DescVersion);
+   242	  if (Status != EFI_BUFFER_TOO_SMALL) {
+   243	    return EFI_DEVICE_ERROR;
+   244	  }
+   245	
+   246	  MapSize += 8 * DescSize;
+   247	  Map      = AllocatePool (MapSize);
+   248	  if (Map == NULL) {
+   249	    return EFI_OUT_OF_RESOURCES;
+   250	  }
+   251	
+   252	  Status = gBS->GetMemoryMap (&MapSize, Map, &MapKey, &DescSize, &DescVersion);
+   253	  if (EFI_ERROR (Status)) {
+   254	    FreePool (Map);
+   255	    return Status;
+   256	  }
+   257	
+   258	  *NumRanges = 0;
+   259	  for (Offset = 0; Offset < MapSize; Offset += DescSize) {
+   260	    Desc = (EFI_MEMORY_DESCRIPTOR *)((UINT8 *)Map + Offset);
+   261	    if (!IsUsableRam (Desc->Type)) {
+   262	      continue;
+   263	    }
+   264	
+   265	    Base = Desc->PhysicalStart;
+   266	    Size = EFI_PAGES_TO_SIZE ((UINTN)Desc->NumberOfPages);
+   267	    if ((*NumRanges > 0) &&
+   268	        (Ranges[*NumRanges - 1].Base + Ranges[*NumRanges - 1].Size == Base))
+   269	    {
+   270	      Ranges[*NumRanges - 1].Size += Size;
+   271	      continue;
+   272	    }
+   273	
+   274	    if (*NumRanges >= MaxRanges) {
+   275	      break;
+   276	    }
+   277	
+   278	    Ranges[*NumRanges].Base = Base;
+   279	    Ranges[*NumRanges].Size = Size;
+   280	    (*NumRanges)++;
+   281	  }
+   282	
+   283	  FreePool (Map);
+   284	  return (*NumRanges > 0) ? EFI_SUCCESS : EFI_NOT_FOUND;
+   285	}
+   286	
+   287	EFI_STATUS
+   288	BoardGetMemoryRanges (
+   289	  OUT TA_MEM_RANGE  *Ranges,
+   290	  IN  UINTN         MaxRanges,
+   291	  OUT UINTN         *NumRanges,
+   292	  OUT BOOLEAN       *FromRamPartitions
+   293	  )
+   294	{
+   295	  EFI_STATUS  Status;
+   296	
+   297	  Status = ReadRamPartitions (Ranges, MaxRanges, NumRanges);
+   298	  if (!EFI_ERROR (Status)) {
+   299	    *FromRamPartitions = TRUE;
+   300	    return Status;
+   301	  }
+   302	
+   303	  *FromRamPartitions = FALSE;
+   304	  return ReadUefiMemoryMap (Ranges, MaxRanges, NumRanges);
+   305	}
+   306	
+   307	/**
+   308	  Port of CLO BoardDdrType: the DDR size class goes into the HLOS subtype
+   309	  (DDR_MATCH bit of the DTB selection).
+   310	**/
+   311	STATIC
+   312	UINT32
+   313	DdrType (
+   314	  VOID
+   315	  )
+   316	{
+   317	  TA_MEM_RANGE  Ranges[TA_MAX_MEM_RANGES];
+   318	  UINTN         Count;
+   319	  UINTN         Index;
+   320	  UINT64        Total;
+   321	  BOOLEAN       FromRp;
+   322	
+   323	  if (EFI_ERROR (BoardGetMemoryRanges (Ranges, TA_MAX_MEM_RANGES, &Count, &FromRp))) {
+   324	    return 0;
+   325	  }
+   326	
+   327	  Total = 0;
+   328	  for (Index = 0; Index < Count; Index++) {
+   329	    Total += Ranges[Index].Size;
+   330	  }
+   331	
+   332	  if (Total <= DDR_256MB) {
+   333	    return 1;
+   334	  } else if (Total <= DDR_512MB) {
+   335	    return 2;
+   336	  } else if (Total <= DDR_1024MB) {
+   337	    return 3;
+   338	  } else if (Total <= DDR_2048MB) {
+   339	    return 4;
+   340	  }
+   341	
+   342	  return 0;
+   343	}
+   344	
+   345	EFI_STATUS
+   346	BoardInit (
+   347	  VOID
+   348	  )
+   349	{
+   350	  EFI_STATUS  ChipStatus;
+   351	  EFI_STATUS  PlatStatus;
+   352	
+   353	  ZeroMem (&mBoard, sizeof (mBoard));
+   354	  ChipStatus = ReadChipInfo ();
+   355	  PlatStatus = ReadPlatformInfo ();
+   356	  if (!EFI_ERROR (ChipStatus) && !EFI_ERROR (PlatStatus)) {
+   357	    mBoard.FromXbl = TRUE;
+   358	  } else {
+   359	    //
+   360	    // QEMU: no Qualcomm protocols. Use the GT6 values.
+   361	    //
+   362	    mBoard.ChipId          = GT6_CHIP_ID;
+   363	    mBoard.ChipVersion     = 0;
+   364	    mBoard.FoundryId       = 0;
+   365	    mBoard.PlatformType    = GT6_PLATFORM_TYPE;
+   366	    mBoard.PlatformVersion = 0;
+   367	    mBoard.PlatformSubtype = GT6_PLATFORM_SUBTYPE;
+   368	    mBoard.HasSerial       = FALSE;
+   369	  }
+   370	
+   371	  mBoard.HlosSubtype = DdrType () << DDR_SHIFT;
+   372	
+   373	  TA_LOG (
+   374	    "board (%a): chip 0x%x ver 0x%x foundry %u platform 0x%x ver 0x%x subtype %u hlos 0x%x\n",
+   375	    mBoard.FromXbl ? "XBL protocols" : "GT6 stand-in values",
+   376	    mBoard.ChipId,
+   377	    mBoard.ChipVersion,
+   378	    mBoard.FoundryId,
+   379	    mBoard.PlatformType,
+   380	    mBoard.PlatformVersion,
+   381	    mBoard.PlatformSubtype,
+   382	    mBoard.HlosSubtype
+   383	    );
+   384	  return EFI_SUCCESS;
+   385	}
+   386	
+   387	CONST TA_BOARD_INFO *
+   388	BoardGetInfo (
+   389	  VOID
+   390	  )
+   391	{
+   392	  return &mBoard;
+   393	}
+# rc: 0

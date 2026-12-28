@@ -1,0 +1,156 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# GT6-CAR (AuCAR head unit, QCM6125 / SM6125) device kernel package for Kleaf.
+# Workspace path: devices/aucar/gt6 (build/kleaf/build.sh copies it there).
+#
+# This is a mixed build on the GKI kernel //common:kernel_aarch64 (ACK
+# android17-6.18, gki_defconfig), as in common-modules/virtual-device:
+# - gt6_aarch64 builds the in-tree vendor modules and the board DTB.
+# - The GT6 out-of-tree drivers are DDK modules (modinfo built_with=DDK).
+# - symbols/gt6 is the complete list of the GKI symbols that the GT6 modules
+#   import (as gki/aarch64/symbols/db845c in ACK). gt6_abi_update_symbol_list
+#   writes it (build.sh symbols). The GKI build gets it with
+#   --user_kmi_symbol_lists=//devices/aucar/gt6:gt6_kmi_symbol_list, and the
+#   symbol protection check of gt6_aarch64 reads it.
+# - gt6_gki_d73_defconfig goes to each kernel_build with --defconfig_fragment
+#   (D73: no fuse code of other SoCs).
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+load(
+    "//build/kernel/kleaf:kernel.bzl",
+    "ddk_module",
+    "kernel_abi",
+    "kernel_build",
+    "kernel_module_group",
+    "kernel_modules_install",
+    "kernel_unstripped_modules_archive",
+)
+load(":gt6_modules.bzl", "GT6_IN_TREE_MODULES")
+
+exports_files([
+    "Kconfig.ext",
+    "gt6_device.fragment",
+    "gt6_gki_d73_defconfig",
+    "symbols/gt6",
+])
+
+# The GT6 symbol list for the GKI kernel_build (label flag
+# //build/kernel/kleaf:user_kmi_symbol_lists).
+filegroup(
+    name = "gt6_kmi_symbol_list",
+    srcs = ["symbols/gt6"],
+    visibility = ["//visibility:public"],
+)
+
+kernel_build(
+    name = "gt6_aarch64",
+    srcs = ["//common:kernel_aarch64_sources"],
+    outs = [
+        "arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dtb",
+    ],
+    base_kernel = "//common:kernel_aarch64",
+    # For the D73 check of the compiled source files (DWARF).
+    collect_unstripped_modules = True,
+    kconfig_ext = "Kconfig.ext",
+    # Keep the resolved .config and Module.symvers in the dist folder as
+    # gt6_aarch64_dot_config and gt6_aarch64_Module.symvers.
+    keep_dot_config = True,
+    keep_module_symvers = True,
+    kmi_symbol_list = "symbols/gt6",
+    make_goals = [
+        "modules",
+        "qcom/sm6125-aucar-gt6.dtb",
+    ],
+    makefile = "//common:Makefile",
+    module_outs = GT6_IN_TREE_MODULES,
+    post_defconfig_fragments = [
+        "gt6_device.fragment",
+    ],
+    strip_modules = True,
+    visibility = ["//visibility:private"],
+)
+
+# GT6 out-of-tree drivers (patches 0001-0003). build.sh copies the sources
+# from linux-6.18/drivers/ of the project into this package.
+ddk_module(
+    name = "lontium-lt8911exb",
+    srcs = ["drivers/gpu/drm/bridge/lontium-lt8911exb.c"],
+    out = "drivers/gpu/drm/bridge/lontium-lt8911exb.ko",
+    kernel_build = ":gt6_aarch64",
+)
+
+ddk_module(
+    name = "zxw-io",
+    srcs = ["drivers/input/misc/zxw-io.c"],
+    out = "drivers/input/misc/zxw-io.ko",
+    kernel_build = ":gt6_aarch64",
+)
+
+ddk_module(
+    name = "pr2000",
+    srcs = ["drivers/media/i2c/pr2000.c"],
+    out = "drivers/media/i2c/pr2000.ko",
+    kernel_build = ":gt6_aarch64",
+)
+
+ddk_module(
+    name = "lt8918",
+    srcs = ["drivers/media/i2c/lt8918.c"],
+    out = "drivers/media/i2c/lt8918.ko",
+    kernel_build = ":gt6_aarch64",
+)
+
+kernel_module_group(
+    name = "gt6_ddk_modules",
+    srcs = [
+        ":lontium-lt8911exb",
+        ":lt8918",
+        ":pr2000",
+        ":zxw-io",
+    ],
+)
+
+kernel_modules_install(
+    name = "gt6_modules_install",
+    kernel_build = ":gt6_aarch64",
+    kernel_modules = [
+        ":gt6_ddk_modules",
+    ],
+)
+
+# Modules with DWARF data, for the D73 check. Not in gt6_dist.
+kernel_unstripped_modules_archive(
+    name = "gt6_unstripped_modules_archive",
+    kernel_build = ":gt6_aarch64",
+    kernel_modules = [
+        ":gt6_ddk_modules",
+    ],
+)
+
+# Symbol list tools. gt6_abi_update_symbol_list writes the imports of all
+# GT6 modules into symbols/gt6 (add only).
+kernel_abi(
+    name = "gt6_abi",
+    kernel_build = ":gt6_aarch64",
+    kernel_modules = [":gt6_ddk_modules"],
+    kmi_symbol_list_add_only = True,
+)
+
+pkg_files(
+    name = "gt6_dist_files",
+    srcs = [
+        ":gt6_aarch64",
+        ":gt6_modules_install",
+        "//common:kernel_aarch64",
+        "//common:kernel_aarch64_additional_artifacts",
+    ],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+
+pkg_install(
+    name = "gt6_dist",
+    srcs = [":gt6_dist_files"],
+    destdir = "out/gt6/dist",
+)

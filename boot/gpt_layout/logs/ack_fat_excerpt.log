@@ -1,0 +1,24 @@
+## K01 ACK android17-6.18 (clean clone on macpro) HEAD
+58e1a36bc54cdd07a88ad6196c92340ba2797a9f
+## K02 fs/fat/inode.c: a FAT logical sector size below the device block size is refused
+1624: 
+1625: 	error = -EIO;
+1626: 	if (logical_sector_size < sb->s_blocksize) {
+1627: 		fat_msg(sb, KERN_ERR, "logical sector size too small for device"
+1628: 		       " (logical sector size = %u)", logical_sector_size);
+1629: 		goto out_fail;
+1630: 	}
+1631: 
+1632: 	if (logical_sector_size > sb->s_blocksize) {
+1633: 		struct buffer_head *bh_resize;
+1634: 
+1635: 		if (!sb_set_blocksize(sb, logical_sector_size)) {
+1636: 			fat_msg(sb, KERN_ERR, "unable to set blocksize %u",
+1637: 			       logical_sector_size);
+1638: 			goto out_fail;
+1639: 		}
+1640: 
+## K03 FAT12 limit and FAT type choice
+65:#define MAX_FAT12	0xFF4
+66:#define MAX_FAT16	0xFFF4
+1740:		sbi->fat_bits = (total_clusters > MAX_FAT12) ? 16 : 12;

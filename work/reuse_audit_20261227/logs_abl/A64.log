@@ -1,0 +1,189 @@
+# id: A64
+# host: msi
+# date: 2026-12-28T09:23:00Z
+# cmd: G=/mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/google/libbootloader.git; P=286cbbbd61ac; git -C $G show $P:gbl/docs/gbl_efi_fastboot_transport_protocol.md | sed -n 220,340p; cd ~/gt6_work/reuse_audit/tips/nxp_uboot.git; for h in avb boot_control os_configuration fastboot_transport; do git grep -n -A2 "REVISION" newest -- include/efi_gbl_${h}_protocol.h | head -5; done; git grep -n "efi_guid_t\|_GUID" newest -- include/efi_gbl_os_configuration_protocol.h | head; git grep -c "" newest -- lib/efi_loader/efi_dt_fixup.c; git show newest:lib/efi_driver/efi_gbl_os_configuration_protocol.c | cat -n | sed -n 1,279p | grep -n -E "static|EFI_UNSUPPORTED|fdt|bootconfig" | head -50
+# ----
+received data in internal buffer first and then copy to `Buffer`. To improve
+performance, if `Mode` is set to `FIXED_LENGTH` it is recommended that before
+copying data to user, implementation first initiates the receive for the next
+fastboot packet asynchronously based on remaining data size (i.e. input
+`BufferSize` minus newly received size), so that the two operations can be done
+in parallel.
+
+Note: For USB implementation, some host implementation (i.e. upstream Android)
+does not send zero-length-packet to indicate transaction completion, which may
+cause host driver to hold the delivery of the final USB packet if it is not a
+short packet and device requests more than actual amount of data. To avoid this,
+it is recommended that when `Mode` is `SINGLE_PACKET`, implementation should
+only queue single USB packet request, and when `Mode` is `FIXED_LENGTH`, the USB
+request size should be no more than the remaining data size.
+
+When using the GBL EFI application, in the event of disconnection/reconnection
+(i.e. unplug/plug of USB, host fastboot application abort), the safest option is
+to reboot the device to start from a clean state. If that is not desired, driver
+can perform the following to recover within the same session:
+
+1. Returns EFI_DEVICE_ERROR at least once following disconnection. GBL will
+   abort current command and wait for the next command.
+2. Handle the reconnection transparently within this API, so that GBL can
+   continue to read data from the transport.
+
+Note: If disconnection/reconnection occurs during data phase (i.e. fastboot
+fetch), there may be left over data on the USB bus that will be picked up by
+future fastboot commands. This can lead to wrong result. It is recommended for
+the host to drain/reset USB bus before issuing new command.
+
+### Related Definitions
+
+```c
+enum {
+  GBL_EFI_FASTBOOT_RX_MODE_SINGLE_PACKET,
+  GBL_EFI_FASTBOOT_RX_MODE_FIXED_LENGTH,
+};
+typedef UINT32 GBL_EFI_FASTBOOT_RX_MODE;
+```
+
+#### SINGLE_PACKET
+
+Receives a single packet of any size
+
+#### FIXED_LENGTH
+
+Receives multiple packets until a fixed number of bytes.
+
+### Status Codes Returned
+
+| Return Code             | Semantics                                            |
+| :---------------------- | :--------------------------------------------------- |
+| `EFI_SUCCESS`           | Read is successful                                   |
+| `EFI_INVALID_PARAMETER` | A parameter is invalid.                              |
+| `EFI_BUFFER_TOO_SMALL`  | The provided buffer is too small for available data. |
+| `EFI_NOT_STARTED`       | The transport is not started.                        |
+| `EFI_NOT_READY`         | No data available from the transport.                |
+| `EFI_DEVICE_ERROR`      | The physical device reported an error.               |
+
+## GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL.Send()
+
+### Summary
+
+Sends data to the transport channel.
+
+### Prototype
+
+```c
+typedef
+EFI_STATUS
+(EFIAPI *GBL_EFI_FASTBOOT_TRANSPORT_SEND)(
+  IN GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL *Self,
+  IN OUT UINTN                           *BufferSize,
+  IN CONST VOID                          *Buffer
+  );
+```
+
+### Parameters
+
+#### Self
+
+A pointer to the [`GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL`][protocol] instance.
+
+#### BufferSize
+
+On entry, the size in bytes of `Buffer` to be sent. On exit, the size in bytes
+of the data that was actually queued or sent.
+
+#### Buffer
+
+A pointer to the data buffer to be sent.
+
+### Description
+
+`Buffer` is caller allocated and managed. Implementation should make an internal
+copy of the portion of data actually queued.
+
+The function does not need to be blocking and can return immediately once the
+data is queued for transfer. If implementation does not have available resource
+to serve the request, i.e. queue is full, `EFI_NOT_READY` should be returned.
+
+If using the GBL EFI application, See
+[`GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL.Receive()`][receive] for recommended
+handling of disconnection/reconnection events if full device reset is not
+desired.
+
+### Status Codes Returned
+
+| Return Code             | Semantics                                          |
+| :---------------------- | :------------------------------------------------- |
+| `EFI_SUCCESS`           | Some data is sent successfully.                    |
+| `EFI_INVALID_PARAMETER` | A parameter is invalid.                            |
+| `EFI_NOT_STARTED`       | The transport is not started.                      |
+| `EFI_NOT_READY`         | The driver is not ready to queue or send new data. |
+| `EFI_DEVICE_ERROR`      | The physical device reported an error.             |
+
+## GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL.Flush()
+
+### Summary
+
+Waits until all pending TX transfers are completed.
+newest:include/efi_gbl_avb_protocol.h:36:static const uint64_t EFI_GBL_AVB_PROTOCOL_REVISION = \
+newest:include/efi_gbl_avb_protocol.h:37:	GBL_PROTOCOL_REVISION(0, 256);
+newest:include/efi_gbl_avb_protocol.h-38-
+newest:include/efi_gbl_avb_protocol.h-39-typedef uint64_t efi_gbl_avb_device_status;
+newest:include/efi_gbl_boot_control_protocol.h:36:static const uint64_t EFI_GBL_BOOT_CONTROL_PROTOCOL_REVISION = \
+newest:include/efi_gbl_boot_control_protocol.h:37:			GBL_PROTOCOL_REVISION(0, 256);
+newest:include/efi_gbl_boot_control_protocol.h-38-extern const efi_guid_t efi_gbl_boot_control_guid;
+newest:include/efi_gbl_boot_control_protocol.h-39-
+newest:include/efi_gbl_os_configuration_protocol.h:36:static const uint64_t EFI_GBL_OS_CONFIGURATION_PROTOCOL_REVISION = \
+newest:include/efi_gbl_os_configuration_protocol.h:37:			GBL_PROTOCOL_REVISION(0, 256);
+newest:include/efi_gbl_os_configuration_protocol.h-38-
+newest:include/efi_gbl_os_configuration_protocol.h-39-enum GBL_EFI_DEVICE_TREE_TYPE {
+newest:include/efi_gbl_fastboot_transport_protocol.h:42:static const uint64_t EFI_GBL_FASTBOOT_TRANSPORT_PROTOCOL_REVISION =
+newest:include/efi_gbl_fastboot_transport_protocol.h:43:    GBL_PROTOCOL_REVISION(0, 256);
+newest:include/efi_gbl_fastboot_transport_protocol.h-44-
+newest:include/efi_gbl_fastboot_transport_protocol.h-45-typedef struct efi_gbl_fastboot_transport_protocol {
+newest:include/efi_gbl_os_configuration_protocol.h:108:extern const efi_guid_t efi_gbl_os_config_guid;
+newest:lib/efi_loader/efi_dt_fixup.c:207
+22:    22	int get_runtime_bootconfig(char *bootconfig, int *len) {
+25:    25		/* Generate runtime bootconfig */
+31:    31		strncat(bootconfig, args_buf, *len - strlen(bootconfig));
+49:    49		strncat(bootconfig, args_buf, *len - strlen(bootconfig));
+55:    55			strncat(bootconfig, " androidboot.flash.locked=0", *len - strlen(bootconfig));
+62:    62			strncat(bootconfig, " androidboot.flash.locked=1", *len - strlen(bootconfig));
+71:    71			strncat(bootconfig, args_buf, *len - strlen(bootconfig));
+79:    79			strncat(bootconfig, args_buf, *len - strlen(bootconfig));
+93:    93			strncat(bootconfig, args_buf, *len - strlen(bootconfig));
+102:   102		strncat(bootconfig, args_buf, *len - strlen(bootconfig));
+119:   119		strncat(bootconfig, args_buf, *len - strlen(bootconfig));
+129:   129		strncat(bootconfig, bootargs_trusty, *len - strlen(bootconfig));
+132:   132		/* Add 'append_bootconfig' environment variable to hold some paramemters
+133:   133		 * which need to be appended to bootconfig. Must use ":=" operator when
+136:   136		char *append_bootconfig = env_get("append_bootconfig");
+137:   137		if (append_bootconfig) {
+138:   138			strncat(bootconfig, " ", *len - strlen(bootconfig));
+139:   139			strncat(bootconfig, append_bootconfig, *len - strlen(bootconfig));
+143:   143		if (*len <= strlen(bootconfig)) {
+148:   148		*len = strlen(bootconfig) + 1;
+151:   151		 * The parameters in bootconfig should be separated by
+155:   155		char *ptr = bootconfig;
+156:   156		for (int i = 0; i < strlen(bootconfig); i++) {
+166:   166	static efi_status_t EFIAPI fixup_bootconfig(
+168:   168		const char *bootconfig, size_t *fixup_buffer_size, char *fixup)
+170:   170		char bootconfig_buf[2048] = {0};
+171:   171		uint32_t len = sizeof(bootconfig_buf);
+173:   173		EFI_ENTRY("%p, %p, %zu, %p, %p", this, bootconfig, size, fixup,
+176:   176		if (!this || !bootconfig || !fixup || !fixup_buffer_size)
+179:   179		if (get_runtime_bootconfig(bootconfig_buf, &len) != 0) {
+180:   180			log_err("Failed to construct runtime bootconfig!\n");
+186:   186			memcpy(fixup, bootconfig_buf, len);
+193:   193	static efi_status_t EFIAPI
+198:   198		int fdt_id = 0;
+207:   207		/* The first fdt from vendor_boot contains the Id<-->Name mapping, parse expected
+214:   214				fdt_id = get_imx_android_fdt_id((void *)device_trees[i].device_tree);
+215:   215				if (fdt_id < 0) {
+225:   225		if (fdt_id <= 0) {
+236:   236				device_trees[i].metadata.id == fdt_id) {
+241:   241						fdt_totalsize(device_trees[i].device_tree));
+252:   252	static efi_status_t EFIAPI
+260:   260		return EFI_EXIT(EFI_UNSUPPORTED);
+263:   263	static struct efi_gbl_os_configuration_protocol efi_gbl_os_config_proto = {
+265:   265		.fixup_bootconfig = fixup_bootconfig,
+# rc: 0

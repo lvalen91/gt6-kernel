@@ -1,0 +1,7 @@
+# id: A18
+# host: msi
+# date: 2026-12-28T09:04:31Z
+# cmd: cd ~/gt6_work/reuse_audit; G="git --git-dir=kpm_full.git"; echo "## all project names in every manifest of the newest 5.x/4.x tags with uefi|edk2|gbl|bootloader"; for t in $($G for-each-ref --sort=-creatordate --format="%(refname:short)" refs/tags | grep -E "PLATFORM.[345]|LKP" | head -400); do for x in $($G ls-tree --name-only $t | grep xml); do $G show $t:$x; done; done | grep -o -i -E "name=\"[^\"]*(uefi|edk2|gbl|bootloader|/abl|boot/)[^\"]*\"" | sort | uniq -c
+# ----
+## all project names in every manifest of the newest 5.x/4.x tags with uefi|edk2|gbl|bootloader
+# rc: 124

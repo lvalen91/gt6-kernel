@@ -1,0 +1,85 @@
+# id: A33
+# host: msi
+# date: 2026-12-28T09:12:44Z
+# cmd: cd ~/gt6_work/reuse_audit; U=https://git.codelinaro.org/clo/la/kernel_platform/bootable/libbootloader.git; timeout 60 git ls-remote --heads $U > clo_lbl_heads.tsv; echo "rc=$? heads=$(wc -l < clo_lbl_heads.tsv)"; sed "s#refs/heads/##" clo_lbl_heads.tsv | sort -k2 -V | tail -70; [ -d clo_lbl.git ] || timeout 100 git clone -q --bare --filter=blob:none $U clo_lbl.git; echo clone rc=$?; G=$(ls -d /mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/google/libbootloader.git); for c in 7282cb5d3aa3d8f4c0c926518d18e4f000a5c803 418454dab76d7ef0c7911b85dca4b13b107c5bcf 7d811027aaa379b7c7cf51d74c46fa1b2ceb495a c7a83b8aae30fba980139305db2e629253f34de1 b1aca265a5fe94fa8a9628114788b4f0ff55dcca afdfaa5de06fe79a6911c87cf8194cd1924356b3 e7a70870a0e80029c659600c122fa4e96457e1fd; do printf "%s aosp=" ${c:0:12}; git -C $G cat-file -e $c^{commit} 2>/dev/null && printf yes || printf NO; echo " $(git -C clo_lbl.git log -1 --format="%cs %an <%ae> %s" $c 2>/dev/null | cut -c1-150)"; done
+# ----
+rc=0 heads=1086
+2c1007250ea642e5dff602b323e6c8896a7e902b	la/automotive-aosp.lnx.4.1.r6-rel
+b44eeefd365e023a96ea36682cc60b46827a47cc	la/automotive-aosp.lnx.4.1.r9-rel
+adde7e6fdd387032ce321d46842318ef8d7f68a0	la/automotive-aosp.lnx.4.1.r11-rel
+b44eeefd365e023a96ea36682cc60b46827a47cc	la/automotive-aosp.lnx.5.0.r1-rel
+b8565114ffcc9a6226310e5e918690307528396e	la/auto_aosp14.trout.1.0.0
+db746bf1013515c88fd905572922345d4ede20bf	la/caf_migration/aosp-new/main-cg-testing-release
+db746bf1013515c88fd905572922345d4ede20bf	la/caf_migration/aosp-new/master
+616eefb5349dc1ec908ad0af6a0aae1c85a71853	la/caf_migration/aosp-new/sdk-release
+41e3a9ffaca0ed60dfffe1f20f246d495f11ef33	la/caf_migration/aosp-new/simpleperf-release
+007cb18c798b04d703e7613a1c92a032169723f9	la/keystone/ks-qcom-25Q2-release
+359d423d7cb71504c5c39e2d70246f6f22d94463	la/ks-aosp.lnx.12.0.c2
+f2278fefff56cd32425512fad4837aaee14f0451	la/ks-aosp.lnx.12.0.c3
+f2278fefff56cd32425512fad4837aaee14f0451	la/ks-aosp.lnx.12.0.r1-rel
+0f4d37bb13349c6681bca80e280f48c9f69b03e0	la/ks-aosp.lnx.12.0.r3-rel
+8f268e0a5da9c619723a437e0d6836040dd8d179	la/ks-aosp.lnx.12.0.r5-rel
+db9a4819cc52065e3911d9c4cb8a0b10eacd03c3	la/ks-aosp.lnx.12.0.r6-rel
+357583ac923bd3c56ffa4b18c134507facb817c5	la/ks-aosp.lnx.12.0.r7-rel
+359d423d7cb71504c5c39e2d70246f6f22d94463	la/ks-aosp.lnx.12.0.r8-rel
+f2278fefff56cd32425512fad4837aaee14f0451	la/ks-aosp.lnx.12.0.r9-rel
+f2278fefff56cd32425512fad4837aaee14f0451	la/ks-aosp.lnx.12.0.r10-rel
+359d423d7cb71504c5c39e2d70246f6f22d94463	la/ks-aosp.lnx.12.0.r11-rel
+01331f075d5fb0faa3e36b3f39a9bdbfd0636567	la/ks-aosp.lnx.13.0.c1
+01331f075d5fb0faa3e36b3f39a9bdbfd0636567	la/ks-aosp.lnx.13.0.r1-rel
+c10c97a2c48a94309e8d164105f5c3029b2f8680	la/ks-aosp.lnx.13.0.r3-rel
+c10c97a2c48a94309e8d164105f5c3029b2f8680	la/ks-aosp.lnx.13.0.r7-rel
+c10c97a2c48a94309e8d164105f5c3029b2f8680	la/ks-aosp.lnx.13.0.r8-rel
+740269ca67a862b80eed11936ff29b0c35a5e3b8	la/ks-aosp.lnx.13.0.r9-rel
+c10c97a2c48a94309e8d164105f5c3029b2f8680	la/ks-aosp.lnx.13.0.r10-rel
+c10c97a2c48a94309e8d164105f5c3029b2f8680	la/ks-aosp.lnx.13.0.r13-rel
+bf60f33008a479782a36a75b83fd0a08c52ebe11	la/ks-aosp.lnx.14.0.c1
+1a6192e15114cab9c5d59974cbba92a5313de11f	la/ks-aosp.lnx.14.0.c2
+1a6192e15114cab9c5d59974cbba92a5313de11f	la/ks-aosp.lnx.14.0.c4
+bf60f33008a479782a36a75b83fd0a08c52ebe11	la/ks-aosp.lnx.14.0.r1-rel
+1a6192e15114cab9c5d59974cbba92a5313de11f	la/ks-aosp.lnx.14.0.r3-rel
+bf60f33008a479782a36a75b83fd0a08c52ebe11	la/ks-aosp.lnx.14.0.r4-rel
+1a6192e15114cab9c5d59974cbba92a5313de11f	la/ks-aosp.lnx.14.0.r6-rel
+bf60f33008a479782a36a75b83fd0a08c52ebe11	la/ks-aosp.lnx.14.0.r7-rel
+bf60f33008a479782a36a75b83fd0a08c52ebe11	la/ks-aosp.lnx.14.0.r8-rel
+bf60f33008a479782a36a75b83fd0a08c52ebe11	la/ks-aosp.lnx.14.0.r11-rel
+bf60f33008a479782a36a75b83fd0a08c52ebe11	la/ks-aosp.lnx.14.0.r12-rel
+bf60f33008a479782a36a75b83fd0a08c52ebe11	la/ks-aosp.lnx.14.0.r13-rel
+3d04b55d90d3c0c59994c9aedc012f4ed606b3bd	la/ks-aosp.lnx.15.0.c1
+3d04b55d90d3c0c59994c9aedc012f4ed606b3bd	la/ks-aosp.lnx.15.0.r1-rel
+e254f4c893e5b9292ffd91d653623396cacf7d14	la/ks-aosp.lnx.15.0.r2-rel
+3d04b55d90d3c0c59994c9aedc012f4ed606b3bd	la/ks-aosp.lnx.15.0.r4-rel
+3d04b55d90d3c0c59994c9aedc012f4ed606b3bd	la/ks-aosp.lnx.15.0.r5-rel
+e254f4c893e5b9292ffd91d653623396cacf7d14	la/ks-aosp.lnx.15.1.r1-rel
+e254f4c893e5b9292ffd91d653623396cacf7d14	la/ks-aosp.lnx.15.1.r2-rel
+e254f4c893e5b9292ffd91d653623396cacf7d14	la/ks-aosp.lnx.15.1.r4-rel
+d1377586f157d6e0e9306065a27cf22333151cf7	la/ks-aosp.lnx.16.0.c1
+13213d1671d027fde72d2b9ec9ee1001274ec329	la/ks-aosp.lnx.16.0.c4
+f40b61bb80f954db83e4b6cc47e91e519f9d8404	la/ks-aosp.lnx.16.0.c6-rel
+f40b61bb80f954db83e4b6cc47e91e519f9d8404	la/ks-aosp.lnx.16.0.r1-rel
+13213d1671d027fde72d2b9ec9ee1001274ec329	la/ks-aosp.lnx.16.0.r3-rel
+14c55a2418a57d6b137e85666d7449ef16415fd5	la/ks-aosp.lnx.16.0.r5-rel
+007cb18c798b04d703e7613a1c92a032169723f9	la/ks-aosp.lnx.16.0.r6-rel
+f40b61bb80f954db83e4b6cc47e91e519f9d8404	la/ks-aosp.lnx.16.0.r7-rel
+f40b61bb80f954db83e4b6cc47e91e519f9d8404	la/ks-aosp.lnx.16.0.r8-rel
+b2ca065e9272da773314c3ad8230a97704fd032b	la/ks-aosp.lnx.16.1.r1-rel
+8660217f2a01f9790112070d2e3a30c88cb73338	la/ks-aosp.lnx.17.0.r1-rel
+27d7503e523b7c58bc3f6d1d394797647c402590	la/ks-aosp.lnx.17.0.r2-rel
+357583ac923bd3c56ffa4b18c134507facb817c5	la/ks-aosp.wear.lnx.12.0.r1-rel
+1a6192e15114cab9c5d59974cbba92a5313de11f	la/ks-aosp.wear.lnx.14.0.r1-rel
+ccf35bfd516301ce6efd95783a6c7bd4ca556e55	la/master
+f5c2adc7dbe605a3f9abaa650679f108ac1a9b49	la/partner-android/25Q4-fs-release
+b8c945e55a2e47eaa698f5f916c004bd83bcb811	la/partner-android/26Q2-fs-release
+b44eeefd365e023a96ea36682cc60b46827a47cc	la/refs/tags/android-12.0.0_r16
+ccf35bfd516301ce6efd95783a6c7bd4ca556e55	master
+f5c2adc7dbe605a3f9abaa650679f108ac1a9b49	partner-android/25Q4-fs-release
+b44eeefd365e023a96ea36682cc60b46827a47cc	refs/tags/android-12.0.0_r16
+clone rc=0
+7282cb5d3aa3 aosp=NO 2025-09-07 Android Build Coastguard Worker <android-build-coastguard-worker@google.com> Snap for 14056354 from a5f672b61a940dea0ae91319aba34caeee48c4a
+418454dab76d aosp=NO 2026-08-04 Linux Build Service Account <lnxbuild@localhost> Merge 29c9eeb3f240246e17894d41d2abf35f2aea475c on remote branch
+7d811027aaa3 aosp=NO 2026-08-19 Linux Build Service Account <lnxbuild@localhost> Merge 29c9eeb3f240246e17894d41d2abf35f2aea475c on remote branch
+c7a83b8aae30 aosp=NO 2025-09-29 Linux Build Service Account <lnxbuild@localhost> Merge 7282cb5d3aa3d8f4c0c926518d18e4f000a5c803 on remote branch
+b1aca265a5fe aosp=NO 2026-08-20 Linux Build Service Account <lnxbuild@localhost> Merge 29c9eeb3f240246e17894d41d2abf35f2aea475c on remote branch
+afdfaa5de06f aosp=NO 2026-08-06 Linux Build Service Account <lnxbuild@localhost> Merge 29c9eeb3f240246e17894d41d2abf35f2aea475c on remote branch
+e7a70870a0e8 aosp=NO 2026-08-24 Linux Build Service Account <lnxbuild@localhost> Merge 29c9eeb3f240246e17894d41d2abf35f2aea475c on remote branch
+# rc: 0

@@ -1,0 +1,140 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 28 Dec 2026 01:00:00 -0900
+Subject: [PATCH F0005] ANDROID: GT6: gki: Delete the Tegra symbols from the symbol lists
+
+The fragment gt6_gki_d73_defconfig turns off CONFIG_ARCH_TEGRA. This
+removes the clock table entry for fuse programming (drivers/clk/tegra/
+clk-tegra-periph.c line 781) and the fuse driver of that SoC family from
+the GKI vmlinux (project decisions D66 and D73).
+
+The strict check of the KMI symbol list then fails, because 19 listed
+symbols come from this code. Delete these symbols from the four lists
+that have them. No GT6 module imports them.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+ gki/aarch64/symbols/db845c      |  2 --
+ gki/aarch64/symbols/imx         |  2 --
+ gki/aarch64/symbols/nvidia      | 17 -----------------
+ gki/aarch64/symbols/pixel_watch |  2 --
+ 4 files changed, 23 deletions(-)
+
+diff --git a/gki/aarch64/symbols/db845c b/gki/aarch64/symbols/db845c
+index e90016080b0a..b16f4a7a528c 100644
+--- a/gki/aarch64/symbols/db845c
++++ b/gki/aarch64/symbols/db845c
+@@ -990,7 +990,6 @@
+   device_match_fwnode
+   dev_iommu_priv_set
+   devm_krealloc
+-  devm_tegra_memory_controller_get
+   generic_device_group
+   iommu_alloc_resv_region
+   iommu_device_register
+@@ -1005,7 +1004,6 @@
+   pci_device_group
+   platform_irq_count
+   report_iommu_fault
+-  tegra_mc_probe_device
+ 
+ # required by ath10k_core.ko
+   cpu_latency_qos_add_request
+diff --git a/gki/aarch64/symbols/imx b/gki/aarch64/symbols/imx
+index 0b1b939909e3..73331d7536d3 100644
+--- a/gki/aarch64/symbols/imx
++++ b/gki/aarch64/symbols/imx
+@@ -513,7 +513,6 @@
+   __devm_spi_alloc_controller
+   devm_spi_mem_dirmap_create
+   devm_spi_register_controller
+-  devm_tegra_memory_controller_get
+   devm_thermal_of_cooling_device_register
+   devm_thermal_of_zone_register
+   __devm_uio_register_device
+@@ -2822,7 +2821,6 @@
+   tc_setup_offload_action
+   tc_skb_ext_tc_disable
+   tc_skb_ext_tc_enable
+-  tegra_mc_probe_device
+   thermal_cooling_device_unregister
+   thermal_of_cooling_device_register
+   thermal_zone_device_priv
+diff --git a/gki/aarch64/symbols/nvidia b/gki/aarch64/symbols/nvidia
+index c16e9108f8ec..70fe77b9a23a 100644
+--- a/gki/aarch64/symbols/nvidia
++++ b/gki/aarch64/symbols/nvidia
+@@ -338,12 +338,6 @@
+   sysfs_emit
+   sysfs_remove_group
+   system_percpu_wq
+-  tegra_bpmp_transfer
+-  tegra_ivc_read_advance
+-  tegra_ivc_read_get_next_frame
+-  tegra_ivc_write_advance
+-  tegra_ivc_write_get_next_frame
+-  tegra_sku_info
+   timer_init_key
+   trace_event_buffer_commit
+   trace_event_buffer_reserve
+@@ -414,9 +408,6 @@
+   of_add_property
+   of_chosen
+   of_irq_find_parent
+-  tegra_ivc_init
+-  tegra_ivc_notified
+-  tegra_ivc_reset
+   work_on_cpu_key
+ 
+ # required by tegra_hv_vblk_oops.ko
+@@ -474,11 +465,6 @@
+   pm_genpd_init
+   pm_genpd_remove
+   single_open_size
+-  tegra_bpmp_free_mrq
+-  tegra_bpmp_mrq_is_supported
+-  tegra_bpmp_mrq_return
+-  tegra_bpmp_request_mrq
+-  tegra_bpmp_transfer_atomic
+ 
+ # required by gpio-tegra186.ko
+   __dev_fwnode
+@@ -519,7 +505,6 @@
+   _find_next_zero_bit
+   __free_iova
+   free_iova
+-  host1x_context_device_bus_type
+   init_iova_domain
+   iommu_attach_group
+   iommu_detach_group
+@@ -740,8 +725,6 @@
+   sysfs_create_link
+   sysfs_remove_link
+   system_unbound_wq
+-  tegra_bpmp_get
+-  tegra_fuse_readl
+   _totalram_pages
+   __traceiter_mmap_lock_acquire_returned
+   __traceiter_mmap_lock_released
+diff --git a/gki/aarch64/symbols/pixel_watch b/gki/aarch64/symbols/pixel_watch
+index 94f42b054284..3e57c211549f 100644
+--- a/gki/aarch64/symbols/pixel_watch
++++ b/gki/aarch64/symbols/pixel_watch
+@@ -442,7 +442,6 @@
+   devm_snd_soc_register_card
+   devm_spmi_controller_add
+   devm_spmi_controller_alloc
+-  devm_tegra_memory_controller_get
+   devm_thermal_of_cooling_device_register
+   devm_thermal_of_zone_register
+   devm_usb_get_phy_by_node
+@@ -2119,7 +2118,6 @@
+   tasklist_lock
+   __task_rq_lock
+   task_rq_lock
+-  tegra_mc_probe_device
+   thermal_cdev_update
+   thermal_cooling_device_register
+   thermal_cooling_device_unregister
+-- 
+2.51.0

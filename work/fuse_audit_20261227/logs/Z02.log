@@ -1,0 +1,46 @@
+block/blk-map.c:600:			/* SG_IO howto says that the shorter of the two wins */
+block/bsg-lib.c:40:	if (!capable(CAP_SYS_RAWIO))
+block/bsg.c:150:	case SG_IO:
+block/bsg.c:152:	case SCSI_IOCTL_SEND_COMMAND:
+block/bsg.c:153:		pr_warn_ratelimited("%s: calling unsupported SCSI_IOCTL_SEND_COMMAND\n",
+block/sed-opal.c:2511:struct opal_dev *init_opal_dev(void *data, sec_send_recv *send_recv)
+block/sed-opal.c:2554:EXPORT_SYMBOL(init_opal_dev);
+drivers/mmc/core/block.c:799:	 * The caller must have CAP_SYS_RAWIO, and must be calling this on the
+drivers/mmc/core/block.c:803:	if (!capable(CAP_SYS_RAWIO) || bdev_is_partition(bdev))
+drivers/nvme/host/core.c:2586:			ctrl->opal_dev = init_opal_dev(ctrl, &nvme_sec_submit);
+drivers/scsi/scsi_bsg.c:45:	if (!scsi_cmd_allowed(scmd->cmnd, open_for_write))
+drivers/scsi/scsi_ioctl.c:258: * scsi_cmd_allowed() - Check if the given command is allowed.
+drivers/scsi/scsi_ioctl.c:267:bool scsi_cmd_allowed(unsigned char *cmd, bool open_for_write)
+drivers/scsi/scsi_ioctl.c:270:	if (capable(CAP_SYS_RAWIO))
+drivers/scsi/scsi_ioctl.c:362:EXPORT_SYMBOL(scsi_cmd_allowed);
+drivers/scsi/scsi_ioctl.c:373:	if (!scsi_cmd_allowed(scmd->cmnd, open_for_write))
+drivers/scsi/scsi_ioctl.c:495: * sg_scsi_ioctl  --  handle deprecated SCSI_IOCTL_SEND_COMMAND ioctl
+drivers/scsi/scsi_ioctl.c:504: *   -  This interface is deprecated - users should use the SG_IO
+drivers/scsi/scsi_ioctl.c:573:	if (!scsi_cmd_allowed(scmd->cmnd, open_for_write))
+drivers/scsi/scsi_ioctl.c:890:	case SCSI_IOCTL_SEND_COMMAND:
+drivers/scsi/scsi_ioctl.c:897:		       "ioctl, please convert it to SG_IO\n", current->comm);
+drivers/scsi/scsi_ioctl.c:916:	case SG_IO:
+drivers/scsi/scsi_ioctl.c:918:	case SCSI_IOCTL_SEND_COMMAND:
+drivers/scsi/sd.c:715:static int sd_sec_submit(void *data, u16 spsp, u8 secp, void *buffer,
+drivers/scsi/sd.c:726:	cdb[0] = send ? SECURITY_PROTOCOL_OUT : SECURITY_PROTOCOL_IN;
+drivers/scsi/sd.c:1659:	if (bdev_is_partition(bdev) && !capable(CAP_SYS_RAWIO))
+drivers/scsi/sd.c:3499:			SECURITY_PROTOCOL_OUT, 0) == 1)
+drivers/scsi/sd.c:4034:		sdkp->opal_dev = init_opal_dev(sdkp, &sd_sec_submit);
+drivers/scsi/sg.c:132:	char sg_io_owned;	/* 1 -> packet belongs to SG_IO */
+drivers/scsi/sg.c:205:#define SZ_SG_IO_HDR sizeof(sg_io_hdr_t)
+drivers/scsi/sg.c:206:#define SZ_SG_IOVEC sizeof(sg_iovec_t)
+drivers/scsi/sg.c:214: * ioctl(..., SG_IO, ...) are fundamentally unsafe, since there are lots of ways
+drivers/scsi/sg.c:240:	if (!scsi_cmd_allowed(cmd, filp->f_mode & FMODE_WRITE))
+drivers/scsi/sg.c:565:	} else if (count < SZ_SG_IO_HDR) {
+drivers/scsi/sg.c:719:	if (count < SZ_SG_IO_HDR)
+drivers/scsi/sg.c:927:	case SG_IO:
+drivers/scsi/sg.c:932:		result = sg_new_write(sfp, filp, p, SZ_SG_IO_HDR,
+drivers/scsi/sg.c:942:			result = sg_new_read(sfp, p, SZ_SG_IO_HDR, srp);
+drivers/scsi/sg.c:1100:	case SCSI_IOCTL_SEND_COMMAND:
+drivers/scsi/sg.c:2097:		/* look for requests that are not SG_IO owned */
+drivers/scsi/sg.c:2428:	if (!capable(CAP_SYS_ADMIN) || !capable(CAP_SYS_RAWIO))
+drivers/scsi/sg.c:2449:	if (!capable(CAP_SYS_ADMIN) || !capable(CAP_SYS_RAWIO))
+drivers/scsi/st.c:3884:	case SG_IO:
+drivers/scsi/st.c:3885:	case SCSI_IOCTL_SEND_COMMAND:
+drivers/scsi/st.c:3887:		if (!capable(CAP_SYS_RAWIO))
+drivers/target/target_core_spc.c:2359:	case SECURITY_PROTOCOL_OUT:

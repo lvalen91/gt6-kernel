@@ -1,0 +1,100 @@
+# id: A67
+# host: msi
+# date: 2026-12-28T09:26:27Z
+# cmd: D=/mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror; M=$D/clo/abl-edk2.git; for c in 16c94f9c8126 12ea5792759c 920faf5504d3 38faa3719645; do echo "== $c $(git -C $M log -1 --format="%cs %s" $c)"; git -C $M show --stat --format= $c | tail -3; git -C $M show $c:QcomModulePkg/Library/BootLib/PartitionTableUpdate.c | sed -n 1,70p | grep -n -i -E "SPDX|Clear BSD|disclaimer below|Changes from" ; done; cd ~/gt6_work/reuse_audit/tips; T=edk2-porting_edk2-msm.git; git -C $T show HEAD:GPLDrivers/Library/BootSlotLib/PartitionTableUpdate.c | sed -n 1,40p; git -C $D/google/libbootloader.git ls-tree -r --name-only 286cbbbd61ac | grep -i -E "libabr|gbl_ab_boot_flow|gbl_launcher|gbl_efi_boot_control" | head -20; git -C $D/google/libbootloader.git show 286cbbbd61ac:gbl/efi/src/android_boot.rs | sed -n 70,86p
+# ----
+== 16c94f9c8126 2022-06-21 QcomModulePkg: Fix Slot Switch issue observed during OTA
+ .../Library/BootLib/PartitionTableUpdate.c         | 25 ++++++++++++++++++++--
+ 1 file changed, 23 insertions(+), 2 deletions(-)
+31: * Changes from Qualcomm Innovation Center are provided under the following license:
+37: *  disclaimer below) provided that the following conditions are met:
+== 12ea5792759c 2025-03-13 QcomModulePkg: Bootlib: Add partition name length check when switching slots
+ QcomModulePkg/Library/BootLib/PartitionTableUpdate.c | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+31: * Changes from Qualcomm Innovation Center are provided under the following license:
+37: *  disclaimer below) provided that the following conditions are met:
+== 920faf5504d3 2022-05-20 QcomModulePkg: call FlushBlocks() API after writing to partitions
+ .../Library/BootLib/PartitionTableUpdate.c         | 16 +++++++++++++++
+ QcomModulePkg/Library/FastbootLib/FastbootCmds.c   | 13 +++++++-----
+ 4 files changed, 54 insertions(+), 6 deletions(-)
+31: * Changes from Qualcomm Innovation Center are provided under the following license:
+37: *  disclaimer below) provided that the following conditions are met:
+== 38faa3719645 2025-04-20 QcomModulePkg: Export some functions in LocateDeviceTree
+ QcomModulePkg/Include/Library/LocateDeviceTree.h | 14 +++++++++++++-
+ QcomModulePkg/Library/BootLib/LocateDeviceTree.c | 10 +++++-----
+ 2 files changed, 18 insertions(+), 6 deletions(-)
+31: * Changes from Qualcomm Innovation Center are provided under the following license:
+37: *  disclaimer below) provided that the following conditions are met:
+/*
+ * Copyright (c) 2015-2020, The Linux Foundation. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *     * Redistributions of source code must retain the above copyright
+ *       notice, this list of conditions and the following disclaimer.
+ *     * Redistributions in binary form must reproduce the above copyright
+ *       notice, this list of conditions and the following disclaimer in the
+ *       documentation and/or other materials provided with the distribution.
+ *     * Neither the name of The Linux Foundation nor
+ *       the names of its contributors may be used to endorse or promote
+ *       products derived from this software without specific prior written
+ *       permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NON-INFRINGEMENT ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+ * OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+ * OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+ * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *
+ */
+
+#include "AutoGen.h"
+#include <Library/BootSlotLib.h>
+#include <Library/DebugLib.h>
+#include <Library/UefiLib.h>
+#include <Uefi.h>
+#include <Uefi/UefiSpec.h>
+
+struct StoragePartInfo       Ptable[MAX_LUNS];
+struct PartitionEntry        PtnEntries[MAX_NUM_PARTITIONS];
+STATIC UINT32                MaxLuns;
+STATIC UINT32                PartitionCount;
+gbl/docs/gbl_ab_boot_flow.md
+gbl/docs/gbl_efi_boot_control_protocol.md
+gbl/libabr/BUILD
+gbl/libabr/build/fuchsia/BUILD.gn
+gbl/libabr/src/c_staticlib.rs
+gbl/libabr/src/lib.rs
+gbl/libabr/src/utils.rs
+gbl/libefi/src/protocol/gbl_efi_boot_control.rs
+gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h
+gbl/libefi_types/src/protocol/gbl_efi_boot_control.rs
+gbl/tests/qemu/gbl_efi_boot_control/BUILD
+gbl/tests/qemu/gbl_efi_boot_control/src/lib.rs
+gbl/tests/qemu/gbl_launcher/BUILD
+gbl/tests/qemu/gbl_launcher/src/aarch64.rs
+gbl/tests/qemu/gbl_launcher/src/main.rs
+        }
+        efi_println!(entry, "max stack used: {} bytes", get_peak_stack());
+    }
+
+    #[cfg(all(target_arch = "aarch64", not(feature = "efi_boot_stub")))]
+    {
+        let _ = efi::exit_boot_services(entry, remains)?;
+        // Pass the full reserved region (`..reserved_size`) so `jump_linux_el2_or_lower` flushes
+        // data caches by VA across trailing `.bss`/scratch pages before disabling MMU/D-cache.
+        // SAFETY: By this function's `# Safety` contract, `kernel` contains a valid Linux kernel
+        // image (with `kernel.reserved()` spanning the image and its reserved memory region), and
+        // `ramdisk` and `fdt` are valid matching boot payloads.
+        unsafe { boot::aarch64::jump_linux_el2_or_lower(kernel.reserved(), ramdisk, fdt) };
+    }
+
+    #[cfg(all(target_arch = "x86_64", not(feature = "efi_boot_stub")))]
+    {
+# rc: 0

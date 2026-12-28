@@ -1,0 +1,73 @@
+drivers/mtd/mtdchar.c:257:			ret = mtd_write_user_prot_reg(mtd, *ppos, len,
+drivers/mtd/mtdchar.c:452:	memset(to, 0, sizeof(*to));
+drivers/mtd/mtdchar.c:499:	memset(to, 0, sizeof(*to));
+drivers/mtd/mtdchar.c:841:	case MEMGETREGIONCOUNT:
+drivers/mtd/mtdchar.c:842:	case MEMGETREGIONINFO:
+drivers/mtd/mtdchar.c:843:	case MEMGETINFO:
+drivers/mtd/mtdchar.c:848:	case MEMGETOOBSEL:
+drivers/mtd/mtdchar.c:849:	case MEMGETBADBLOCK:
+drivers/mtd/mtdchar.c:850:	case OTPSELECT:
+drivers/mtd/mtdchar.c:851:	case OTPGETREGIONCOUNT:
+drivers/mtd/mtdchar.c:852:	case OTPGETREGIONINFO:
+drivers/mtd/mtdchar.c:855:	case MTDFILEMODE:
+drivers/mtd/mtdchar.c:865:	case MEMSETBADBLOCK:
+drivers/mtd/mtdchar.c:866:	case MEMWRITEOOB:
+drivers/mtd/mtdchar.c:867:	case MEMWRITEOOB64:
+drivers/mtd/mtdchar.c:868:	case MEMWRITE:
+drivers/mtd/mtdchar.c:869:	case OTPLOCK:
+drivers/mtd/mtdchar.c:870:	case OTPERASE:
+drivers/mtd/mtdchar.c:880:	case MEMGETREGIONCOUNT:
+drivers/mtd/mtdchar.c:885:	case MEMGETREGIONINFO:
+drivers/mtd/mtdchar.c:907:	case MEMGETINFO:
+drivers/mtd/mtdchar.c:908:		memset(&info, 0, sizeof(info));
+drivers/mtd/mtdchar.c:958:	case MEMWRITEOOB:
+drivers/mtd/mtdchar.c:986:	case MEMWRITEOOB64:
+drivers/mtd/mtdchar.c:1014:	case MEMWRITE:
+drivers/mtd/mtdchar.c:1062:	case MEMGETOOBSEL:
+drivers/mtd/mtdchar.c:1078:	case MEMGETBADBLOCK:
+drivers/mtd/mtdchar.c:1087:	case MEMSETBADBLOCK:
+drivers/mtd/mtdchar.c:1096:	case OTPSELECT:
+drivers/mtd/mtdchar.c:1110:	case OTPGETREGIONCOUNT:
+drivers/mtd/mtdchar.c:1111:	case OTPGETREGIONINFO:
+drivers/mtd/mtdchar.c:1129:			if (cmd == OTPGETREGIONCOUNT) {
+drivers/mtd/mtdchar.c:1141:	case OTPLOCK:
+drivers/mtd/mtdchar.c:1142:	case OTPERASE:
+drivers/mtd/mtdchar.c:1150:		if (cmd == OTPLOCK)
+drivers/mtd/mtdchar.c:1151:			ret = mtd_lock_user_prot_reg(mtd, oinfo.start, oinfo.length);
+drivers/mtd/mtdchar.c:1185:	case MTDFILEMODE:
+drivers/mtd/mtdchar.c:1255:#define MEMWRITEOOB32		_IOWR('M', 3, struct mtd_oob_buf32)
+drivers/mtd/mtdchar.c:1270:	case MEMWRITEOOB32:
+drivers/mtd/mtdchar.c:1316:		memset(&a, 0, sizeof(a));
+drivers/mtd/mtdcore.c:125:		memset(&mtd->dev, 0, sizeof(mtd->dev));
+drivers/mtd/mtdcore.c:1183:		memset(&master->reboot_notifier, 0, sizeof(master->reboot_notifier));
+drivers/mtd/mtdcore.c:1773:		memset(ops->stats, 0, sizeof(*ops->stats));
+drivers/mtd/mtdcore.c:1847:	memset(oobecc, 0, sizeof(*oobecc));
+drivers/mtd/mtdcore.c:1881:	memset(oobfree, 0, sizeof(*oobfree));
+drivers/mtd/mtdcore.c:1918:	memset(oobregion, 0, sizeof(*oobregion));
+drivers/mtd/mtdcore.c:2249:int mtd_write_user_prot_reg(struct mtd_info *mtd, loff_t to, size_t len,
+drivers/mtd/mtdcore.c:2270:EXPORT_SYMBOL_GPL(mtd_write_user_prot_reg);
+drivers/mtd/mtdcore.c:2272:int mtd_lock_user_prot_reg(struct mtd_info *mtd, loff_t from, size_t len)
+drivers/mtd/mtdcore.c:2282:EXPORT_SYMBOL_GPL(mtd_lock_user_prot_reg);
+drivers/mtd/mtdpart.c:266:	memset(&part, 0, sizeof(part));
+include/uapi/mtd/mtd-abi.h:58: * These modes can be passed to ioctl(MEMWRITE) and ioctl(MEMREAD); they are
+include/uapi/mtd/mtd-abi.h:79: * This structure supports ioctl(MEMWRITE) operations, allowing data and/or OOB
+include/uapi/mtd/mtd-abi.h:163:/* Obsolete ECC byte placement modes (used with obsolete MEMGETOOBSEL) */
+include/uapi/mtd/mtd-abi.h:201: * #define MEMSETOOBSEL           _IOW('M', 9, struct nand_oobinfo)
+include/uapi/mtd/mtd-abi.h:206:#define MEMGETINFO		_IOR('M', 1, struct mtd_info_user)
+include/uapi/mtd/mtd-abi.h:210:#define MEMWRITEOOB		_IOWR('M', 3, struct mtd_oob_buf)
+include/uapi/mtd/mtd-abi.h:218:#define MEMGETREGIONCOUNT	_IOR('M', 7, int)
+include/uapi/mtd/mtd-abi.h:220:#define MEMGETREGIONINFO	_IOWR('M', 8, struct region_info_user)
+include/uapi/mtd/mtd-abi.h:222:#define MEMGETOOBSEL		_IOR('M', 10, struct nand_oobinfo)
+include/uapi/mtd/mtd-abi.h:224:#define MEMGETBADBLOCK		_IOW('M', 11, __kernel_loff_t)
+include/uapi/mtd/mtd-abi.h:226:#define MEMSETBADBLOCK		_IOW('M', 12, __kernel_loff_t)
+include/uapi/mtd/mtd-abi.h:228:#define OTPSELECT		_IOR('M', 13, int)
+include/uapi/mtd/mtd-abi.h:230:#define OTPGETREGIONCOUNT	_IOW('M', 14, int)
+include/uapi/mtd/mtd-abi.h:232:#define OTPGETREGIONINFO	_IOW('M', 15, struct otp_info)
+include/uapi/mtd/mtd-abi.h:234:#define OTPLOCK			_IOR('M', 16, struct otp_info)
+include/uapi/mtd/mtd-abi.h:240:#define MTDFILEMODE		_IO('M', 19)
+include/uapi/mtd/mtd-abi.h:244:#define MEMWRITEOOB64		_IOWR('M', 21, struct mtd_oob_buf64)
+include/uapi/mtd/mtd-abi.h:254:#define MEMWRITE		_IOWR('M', 24, struct mtd_write_req)
+include/uapi/mtd/mtd-abi.h:256:#define OTPERASE		_IOW('M', 25, struct otp_info)
+include/uapi/mtd/mtd-abi.h:320: * These modes can be set via ioctl(MTDFILEMODE). The mode will be retained
+include/uapi/mtd/mtd-abi.h:326: * (e.g., when using ioctl(MEMWRITE) or ioctl(MEMREAD)), but in some cases, the
+include/uapi/mtd/mtd-abi.h:328: * ioctl(MEMWRITEOOB64)).

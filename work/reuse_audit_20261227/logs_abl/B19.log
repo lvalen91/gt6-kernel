@@ -1,0 +1,105 @@
+# id: B19
+# host: macpro
+# date: 2026-12-28T09:15:08Z
+# cmd: cd ~/gt6_work/thin_abl/src/abl-edk2/QcomModulePkg; head -40 Include/Protocol/GblEfiAvb.h; for f in DtFixup GblEfiAvb GblEfiBootControl GblEfiFastbootTransport GblEfiOsConfiguration; do sha256sum Include/Protocol/$f.h; done; grep -n -i -E "revision" Include/Protocol/Gbl*.h; grep -n -i "first\|static.*cnt\|MemInfo" Application/ThinAbl/DtFixup.c | head -20; ls ../ | head -40
+# ----
+/** @file
+  GBL EFI AVB Protocol.
+
+  Delegates Android Verified Boot (AVB) board-specific logic to firmware.
+
+  Related docs:
+  https://android.googlesource.com/platform/bootable/libbootloader/+/refs/heads/gbl-mainline/gbl/docs/gbl_efi_avb_protocol.md
+
+  Copyright (c) 2025, The Android Open Source Project.<BR>
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+
+  GT6 change: copy of edk2 d5c4cfbfe183 EmbeddedPkg/Include/Protocol/GblEfiAvb.h
+  updated to revision 1.1 of gbl-mainline 286cbbbd61ac
+  gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h:
+  GBL_EFI_AVB_CONFIRMATION_TYPE, GBL_EFI_AVB_CONFIRMATION_RESULT and
+  RequestUserConfirmation at the end of the protocol structure.
+
+**/
+
+#pragma once
+
+#include <Uefi/UefiBaseType.h>
+
+//
+// {6bc66b9a-d5c9-4c02-9da9-50af198d912c}
+//
+#define GBL_EFI_AVB_PROTOCOL_GUID \
+  { 0x6bc66b9a, 0xd5c9, 0x4c02, { 0x9d, 0xa9, 0x50, 0xaf, 0x19, 0x8d, 0x91, 0x2c } }
+
+#define GBL_EFI_AVB_PROTOCOL_REVISION  0x00010001
+
+typedef struct _GBL_EFI_AVB_PROTOCOL GBL_EFI_AVB_PROTOCOL;
+
+typedef UINT64 GBL_EFI_AVB_DEVICE_STATUS;
+#define GBL_EFI_AVB_DEVICE_STATUS_UNLOCKED           BIT0
+#define GBL_EFI_AVB_DEVICE_STATUS_DM_VERITY_FAILED   BIT1
+#define GBL_EFI_AVB_DEVICE_STATUS_UNLOCKED_CRITICAL  BIT2
+#define GBL_EFI_AVB_DEVICE_STATUS_UNLOCKABLE         BIT3
+
+typedef UINT64 GBL_EFI_AVB_BOOT_COLOR;
+374d1c593de874b740634f0624d2dcf03e5ae56b2438ee40dc965d244f75150e  Include/Protocol/DtFixup.h
+a9c47ab7eeaa51e3f8228cd1795981d1960adba90b7ca690e275dcbfabe97022  Include/Protocol/GblEfiAvb.h
+66688c6157112cb2cf2f97e3e8c0be61ea15530834003d909cb35055e0e9ca85  Include/Protocol/GblEfiBootControl.h
+18f6ecc99802ea033e3bdfdca2ffd2eacc9287e65aa4dfe288965392eae29c5b  Include/Protocol/GblEfiFastbootTransport.h
+e8edc9509313d982d7fd6a3a6b0a344c4a1eb7182b5ba9b52cdbe17d9818441e  Include/Protocol/GblEfiOsConfiguration.h
+Include/Protocol/GblEfiAvb.h:13:  updated to revision 1.1 of gbl-mainline 286cbbbd61ac
+Include/Protocol/GblEfiAvb.h:30:#define GBL_EFI_AVB_PROTOCOL_REVISION  0x00010001
+Include/Protocol/GblEfiAvb.h:192:// Added in revision 1.1.
+Include/Protocol/GblEfiAvb.h:203:  UINT64                                    Revision;
+Include/Protocol/GblEfiBootControl.h:27:#define GBL_EFI_BOOT_CONTROL_PROTOCOL_REVISION  0x00010000
+Include/Protocol/GblEfiBootControl.h:107:  UINT64                                         Revision;
+Include/Protocol/GblEfiFastbootTransport.h:27:#define GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_REVISION  0x00010000
+Include/Protocol/GblEfiFastbootTransport.h:72:  UINT64                                Revision;
+Include/Protocol/GblEfiOsConfiguration.h:14:  EmbeddedPkg/Include/Protocol/GblEfiOsConfiguration.h updated to revision
+Include/Protocol/GblEfiOsConfiguration.h:31:#define GBL_EFI_OS_CONFIGURATION_PROTOCOL_REVISION  0x00010001
+Include/Protocol/GblEfiOsConfiguration.h:93:// Added in revision 1.1.
+Include/Protocol/GblEfiOsConfiguration.h:106:  UINT64                              Revision;
+118:  Find the memory node: "memory" or the first "memory@..." node under root.
+129:  for (Offset = fdt_first_subnode (Fdt, 0); Offset >= 0;
+AndroidBoot.mk
+AppPkg
+ArmPkg
+ArmPlatformPkg
+ArmVirtPkg
+BaseTools
+BeagleBoardPkg
+build_modulepkg.log
+BuildNotes2.txt
+clang-wrapper.py
+Conf
+CorebootModulePkg
+CorebootPayloadPkg
+CryptoPkg
+DuetPkg
+Edk2Setup.bat
+EdkCompatibilityPkg
+edksetup.bat
+edksetup.sh
+EdkShellBinPkg
+EdkShellPkg
+EmbeddedPkg
+EmulatorPkg
+FatBinPkg
+IntelFrameworkModulePkg
+IntelFrameworkPkg
+IntelFspPkg
+IntelFspWrapperPkg
+Maintainers.txt
+makefile
+MdeModulePkg
+MdePkg
+NetworkPkg
+Nt32Pkg
+Omap35xxPkg
+OptionRomPkg
+OvmfPkg
+PcAtChipsetPkg
+PerformancePkg
+QcomModulePkg
+# rc: 0

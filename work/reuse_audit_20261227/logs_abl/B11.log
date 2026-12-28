@@ -1,0 +1,314 @@
+# id: B11
+# host: macpro
+# date: 2026-12-28T09:12:11Z
+# cmd: cd ~/gt6_work/thin_abl/src/abl-edk2-clean/QcomModulePkg; sed -n 30,120p Library/BootLib/LinuxLoaderLib.c; echo; grep -n -E "^[A-Za-z].*\(" Library/BootLib/LinuxLoaderLib.c Library/BootLib/Board.c Library/BootLib/UpdateDeviceTree.c Library/BootLib/LocateDeviceTree.c Library/BootLib/Recovery.c Library/BootLib/KeyPad.c Library/BootLib/DeviceInfo.c Library/FastbootLib/FastbootMain.c Library/FastbootLib/UsbDescriptors.c; echo "## externals of PartitionTableUpdate.c"; sed -n 28,48p Library/BootLib/PartitionTableUpdate.c; grep -n -A60 "include" Library/BootLib/../../Include/Library/PartitionTableUpdate.h | sed -n 1,190p
+# ----
+#include "AutoGen.h"
+#include <Library/BootLinux.h>
+#include <FastbootLib/FastbootCmds.h>
+
+/* Volume Label size 11 chars, round off to 16 */
+#define VOLUME_LABEL_SIZE 16
+
+/* List of all the filters that need device path protocol in the handle to
+ * filter */
+#define FILTERS_NEEDING_DEVICEPATH                                             \
+  (BLK_IO_SEL_PARTITIONED_MBR | BLK_IO_SEL_PARTITIONED_GPT |                   \
+   BLK_IO_SEL_MATCH_PARTITION_TYPE_GUID | BLK_IO_SEL_SELECT_ROOT_DEVICE_ONLY | \
+   BLK_IO_SEL_MATCH_ROOT_DEVICE)
+
+/* FileInfo-size = SIZE_OF_EFI_FILE_INFO + sizeof(name of directory entry)
+   Since we don't know the sizeof(name of directory entry),
+   we can set FileInfo-size = SIZE_OF_EFI_FILE_INFO + 256*/
+#define FILE_INFO_SIZE (SIZE_OF_EFI_FILE_INFO + 256)
+
+STATIC UINT32 TimerFreq, FactormS;
+
+/* Returns 0 if the volume label matches otherwise non zero */
+STATIC UINTN
+CompareVolumeLabel (IN EFI_SIMPLE_FILE_SYSTEM_PROTOCOL*   Fs,
+                    IN CHAR8*                             ReqVolumeName)
+{
+  INT32 CmpResult;
+  UINT32 j;
+  UINT16 VolumeLabel[VOLUME_LABEL_SIZE];
+  EFI_FILE_PROTOCOL  *FsVolume = NULL;
+  EFI_STATUS         Status;
+  UINTN                               Size;
+  EFI_FILE_SYSTEM_INFO                *FsInfo;
+
+  // Get information about the volume
+  Status = Fs->OpenVolume (Fs, &FsVolume);
+
+  if (Status != EFI_SUCCESS) {
+    return 1;
+  }
+
+  /* Get the Volume name */
+  Size = 0;
+  FsInfo = NULL;
+  Status = FsVolume->GetInfo (FsVolume, &gEfiFileSystemInfoGuid, &Size, FsInfo);
+  if (Status == EFI_BUFFER_TOO_SMALL) {
+    FsInfo = AllocateZeroPool (Size);
+    Status = FsVolume->GetInfo (FsVolume,
+                                &gEfiFileSystemInfoGuid, &Size, FsInfo);
+    if (Status != EFI_SUCCESS) {
+      FreePool (FsInfo);
+      return 1;
+    }
+  }
+
+  if (FsInfo == NULL) {
+    return 1;
+  }
+
+  /* Convert the passed in Volume name to Wide char and upper case */
+  for (j = 0; (j < VOLUME_LABEL_SIZE - 1) && ReqVolumeName[j]; ++j) {
+    VolumeLabel[j] = ReqVolumeName[j];
+
+    if ((VolumeLabel[j] >= 'a') &&
+        (VolumeLabel[j] <= 'z')) {
+      VolumeLabel[j] -= ('a' - 'A');
+    }
+  }
+
+  /* Null termination */
+  VolumeLabel[j] = 0;
+
+  /* Change any lower chars in volume name to upper
+   * (ideally this is not needed) */
+  for (j = 0; (j < VOLUME_LABEL_SIZE - 1) && FsInfo->VolumeLabel[j]; ++j) {
+    if ((FsInfo->VolumeLabel[j] >= 'a') &&
+          (FsInfo->VolumeLabel[j] <= 'z')) {
+      FsInfo->VolumeLabel[j] -= ('a' - 'A');
+    }
+  }
+
+  CmpResult = StrnCmp (FsInfo->VolumeLabel, VolumeLabel, VOLUME_LABEL_SIZE);
+
+  FreePool (FsInfo);
+  FsVolume->Close (FsVolume);
+
+  return CmpResult;
+}
+
+/**
+  Returns a list of BlkIo handles based on required criteria
+
+Library/BootLib/LinuxLoaderLib.c:53:CompareVolumeLabel (IN EFI_SIMPLE_FILE_SYSTEM_PROTOCOL*   Fs,
+Library/BootLib/LinuxLoaderLib.c:136:GetBlkIOHandles (IN UINT32 SelectionAttrib,
+Library/BootLib/LinuxLoaderLib.c:363:ToLower (CHAR8 *Str)
+Library/BootLib/LinuxLoaderLib.c:374:LoadImageFromPartition (VOID *ImageBuffer, UINT32 *ImageSize, CHAR16 *Pname)
+Library/BootLib/LinuxLoaderLib.c:448:LaunchApp (IN UINT32 Argc, IN CHAR8 **Argv)
+Library/BootLib/LinuxLoaderLib.c:526:UINT64 GetTimerCountms (VOID)
+Library/BootLib/LinuxLoaderLib.c:549:ReadWriteDeviceInfo (vb_device_state_op_t Mode, void *DevInfo, UINT32 Sz)
+Library/BootLib/LinuxLoaderLib.c:571:GetNandMiscPartiGuid (EFI_GUID *Ptype)
+Library/BootLib/LinuxLoaderLib.c:595:WriteBlockToPartition (EFI_BLOCK_IO_PROTOCOL *BlockIo,
+Library/BootLib/LinuxLoaderLib.c:717:WriteToPartition (EFI_GUID *Ptype, VOID *Msg, UINT32 MsgSize)
+Library/BootLib/LinuxLoaderLib.c:769:BOOLEAN IsSecureBootEnabled (VOID)
+Library/BootLib/LinuxLoaderLib.c:793:ResetDeviceState (VOID)
+Library/BootLib/LinuxLoaderLib.c:821:ErasePartition (EFI_BLOCK_IO_PROTOCOL *BlockIo, EFI_HANDLE *Handle)
+Library/BootLib/LinuxLoaderLib.c:861:GetBootDevice (CHAR8 *BootDevBuf, UINT32 Len)
+Library/BootLib/LinuxLoaderLib.c:898:IsMdtpActive (BOOLEAN *MdtpActive)
+Library/BootLib/Board.c:47:GetRamPartitions (RamPartitionEntry **RamPartitions, UINT32 *NumPartitions)
+Library/BootLib/Board.c:85:ReadRamPartitions (RamPartitionEntry **RamPartitions, UINT32 *NumPartitions)
+Library/BootLib/Board.c:111:GetGranuleSize (UINT32 *MinPasrGranuleSize)
+Library/BootLib/Board.c:143:BaseMem (UINT64 *BaseMemory)
+Library/BootLib/Board.c:168:GetChipInfo (struct BoardInfo *platform_board_info,
+Library/BootLib/Board.c:199:GetPlatformInfo (struct BoardInfo *platform_board_info)
+Library/BootLib/Board.c:233:GetPmicInfoExt (UINT32 PmicDeviceIndex,
+Library/BootLib/Board.c:256:GetPmicInfo (UINT32 PmicDeviceIndex,
+Library/BootLib/Board.c:293:GetDeviceHandleInfo (VOID *HndlInfo, UINT32 MaxHandles, MemCardType Type)
+Library/BootLib/Board.c:334:GetCompatibleRootDeviceType (VOID)
+Library/BootLib/Board.c:357:CheckRootDeviceType (VOID)
+Library/BootLib/Board.c:397:GetRootDeviceType (CHAR8 *StrDeviceType, UINT32 Len)
+Library/BootLib/Board.c:410:GetPageSize (UINT32 *PageSize)
+Library/BootLib/Board.c:428:BoardPmicModel (UINT32 PmicDeviceIndex)
+Library/BootLib/Board.c:445:BoardPmicTarget (UINT32 PmicDeviceIndex)
+Library/BootLib/Board.c:479:EFI_STATUS BoardInit (VOID)
+Library/BootLib/Board.c:527:UfsGetSetBootLun (UINT32 *UfsBootlun, BOOLEAN IsGet)
+Library/BootLib/Board.c:573:BoardSerialNum (CHAR8 *StrSerialNum, UINT32 Len)
+Library/BootLib/Board.c:624:UINT32 BoardPlatformRawChipId (VOID)
+Library/BootLib/Board.c:629:EFIChipInfoVersionType BoardPlatformChipVersion (VOID)
+Library/BootLib/Board.c:634:EFIChipInfoFoundryIdType BoardPlatformFoundryId (VOID)
+Library/BootLib/Board.c:639:CHAR8 *BoardPlatformChipBaseBand (VOID)
+Library/BootLib/Board.c:644:EFI_PLATFORMINFO_PLATFORM_TYPE BoardPlatformType (VOID)
+Library/BootLib/Board.c:649:UINT32 BoardPlatformVersion (VOID)
+Library/BootLib/Board.c:654:UINT32 BoardPlatformSubType (VOID)
+Library/BootLib/Board.c:659:BOOLEAN BoardPlatformFusion (VOID)
+Library/BootLib/Board.c:664:UINT32 BoardTargetId (VOID)
+Library/BootLib/Board.c:677:BoardHwPlatformName (CHAR8 *StrHwPlatform, UINT32 Len)
+Library/BootLib/Board.c:710:EFI_STATUS BoardDdrType (UINT32 *Type)
+Library/BootLib/Board.c:743:UINT32 BoardPlatformHlosSubType (VOID)
+Library/BootLib/UpdateDeviceTree.c:55:STATIC UINTN splashBufSize = sizeof (splashBuf);
+Library/BootLib/UpdateDeviceTree.c:58:PrintSplashMemInfo (CONST CHAR8 *data, INT32 datalen)
+Library/BootLib/UpdateDeviceTree.c:74:ValidateDdrRankChannel (struct ddr_details_entry_info *DdrInfo)
+Library/BootLib/UpdateDeviceTree.c:92:GetDDRInfo (struct ddr_details_entry_info *DdrInfo,
+Library/BootLib/UpdateDeviceTree.c:119:GetRandomSeed (UINT64 *RandomSeed)
+Library/BootLib/UpdateDeviceTree.c:148:UpdateSplashMemInfo (VOID *fdt)
+Library/BootLib/UpdateDeviceTree.c:234:UpdateDemuraRegion (VOID *fdt, CONST CHAR8 *Path,
+Library/BootLib/UpdateDeviceTree.c:286:UpdateDemuraPanelID (VOID *fdt, CONST CHAR8 *Path, UINT64 PanelID)
+Library/BootLib/UpdateDeviceTree.c:337:UpdateDemuraInfo (VOID *fdt)
+Library/BootLib/UpdateDeviceTree.c:390:fdt_check_header_ext (VOID *fdt)
+Library/BootLib/UpdateDeviceTree.c:424:UpdateGranuleInfo (VOID *fdt)
+Library/BootLib/UpdateDeviceTree.c:454:QueryMemoryCellSize (IN VOID *Fdt, OUT UINT32 *MemoryCellLen)
+Library/BootLib/UpdateDeviceTree.c:510:AddMemMap (VOID *Fdt, UINT32 MemNodeOffset, BOOLEAN BootWith32Bit)
+Library/BootLib/UpdateDeviceTree.c:563:target_dev_tree_mem (VOID *fdt, UINT32 MemNodeOffset, BOOLEAN BootWith32Bit)
+Library/BootLib/UpdateDeviceTree.c:585:dev_tree_add_mem_info (VOID *fdt, UINT32 offset, UINT32 addr, UINT32 size)
+Library/BootLib/UpdateDeviceTree.c:614:dev_tree_add_mem_infoV64 (VOID *fdt, UINT32 offset, UINT64 addr, UINT64 size)
+Library/BootLib/UpdateDeviceTree.c:644:UpdateDeviceTree (VOID *fdt,
+Library/BootLib/UpdateDeviceTree.c:875:UpdateFstabNode (VOID *fdt)
+Library/BootLib/LocateDeviceTree.c:38:platform_dt_absolute_match (struct dt_entry *cur_dt_entry,
+Library/BootLib/LocateDeviceTree.c:41:platform_dt_match_best (struct dt_entry_node *dt_list);
+Library/BootLib/LocateDeviceTree.c:46:INT32 GetDtboIdx (VOID)
+Library/BootLib/LocateDeviceTree.c:52:INT32 GetDtbIdx (VOID)
+Library/BootLib/LocateDeviceTree.c:57:BOOLEAN GetDtboNeeded (VOID)
+Library/BootLib/LocateDeviceTree.c:64:static struct dt_entry_node *dt_entry_list_init (VOID)
+Library/BootLib/LocateDeviceTree.c:91:insert_dt_entry_in_queue (struct dt_entry_node *dt_list,
+Library/BootLib/LocateDeviceTree.c:98:dt_entry_list_delete (struct dt_entry_node *dt_node_member)
+Library/BootLib/LocateDeviceTree.c:110:DeviceTreeCompatible (VOID *dtb,
+Library/BootLib/LocateDeviceTree.c:405:DeviceTreeAppended (VOID *kernel,
+Library/BootLib/LocateDeviceTree.c:539:CheckAllBitsSet (UINT64 DtMatchVal)
+Library/BootLib/LocateDeviceTree.c:545:ReadBestPmicMatch (CONST CHAR8 *PmicProp, INT32 PmicMaxIdx,
+Library/BootLib/LocateDeviceTree.c:616:STATIC EFI_STATUS GetPlatformMatchDtb (DtInfo * CurDtbInfo,
+Library/BootLib/LocateDeviceTree.c:680:STATIC EFI_STATUS GetBoardMatchDtb (DtInfo *CurDtbInfo,
+Library/BootLib/LocateDeviceTree.c:783:ReadDtbFindMatch (DtInfo *CurDtbInfo, DtInfo *BestDtbInfo, UINT32 ExactMatch)
+Library/BootLib/LocateDeviceTree.c:950:GetSocDtb (VOID *Kernel, UINT32 KernelSize, UINT32 DtbOffset, VOID *DtbLoadAddr)
+Library/BootLib/LocateDeviceTree.c:1017:GetOvrdDtb ( VOID **DtboImgBuffer)
+Library/BootLib/LocateDeviceTree.c:1124:GetBoardDtb (BootInfo *Info, VOID *DtboImgBuffer)
+Library/BootLib/LocateDeviceTree.c:1190:DeviceTreeValidate (UINT8 *DeviceTreeBuff,
+Library/BootLib/LocateDeviceTree.c:1232:platform_dt_absolute_match (struct dt_entry *cur_dt_entry,
+Library/BootLib/LocateDeviceTree.c:1298:platform_dt_absolute_compat_match (struct dt_entry_node *dt_list,
+Library/BootLib/LocateDeviceTree.c:1426:update_dtb_entry_node (struct dt_entry_node *dt_list, UINT32 dtb_info)
+Library/BootLib/LocateDeviceTree.c:1553:platform_dt_match_best (struct dt_entry_node *dt_list)
+Library/BootLib/LocateDeviceTree.c:1609:AppendToDtList (struct fdt_entry_node **DtList,
+Library/BootLib/LocateDeviceTree.c:1643:VOID DeleteDtList (struct fdt_entry_node** DtList)
+Library/BootLib/Recovery.c:37:WriteVirtualABMessage (UINT8 MergeStatus)
+Library/BootLib/Recovery.c:100:EFI_STATUS SetSnapshotMergeStatus (VirtualAbMergeStatus MergeStatus)
+Library/BootLib/Recovery.c:120:ReadFromPartitionOffset (EFI_GUID *Ptype, VOID **Msg,
+Library/BootLib/Recovery.c:194:GetSnapshotMergeStatus (VOID)
+Library/BootLib/Recovery.c:240:ReadFromPartition (EFI_GUID *Ptype, VOID **Msg, UINT32 Size)
+Library/BootLib/Recovery.c:246:WriteRecoveryMessage (CHAR8 *Command)
+Library/BootLib/Recovery.c:299:RecoveryInit (BOOLEAN *BootIntoRecovery)
+Library/BootLib/Recovery.c:363:GetFfbmCommand (CHAR8 *FfbmString, UINT32 Sz)
+Library/BootLib/KeyPad.c:38:GetKeyPress (UINT32 *KeyPressed)
+Library/BootLib/DeviceInfo.c:40:BOOLEAN IsUnlocked (VOID)
+Library/BootLib/DeviceInfo.c:45:BOOLEAN IsUnlockCritical (VOID)
+Library/BootLib/DeviceInfo.c:50:BOOLEAN IsEnforcing (VOID)
+Library/BootLib/DeviceInfo.c:55:BOOLEAN IsChargingScreenEnable (VOID)
+Library/BootLib/DeviceInfo.c:61:GetDevInfo (DeviceInfo **DevInfoPtr)
+Library/BootLib/DeviceInfo.c:66:GetBootloaderVersion (CHAR8 *BootloaderVersion, UINT32 Len)
+Library/BootLib/DeviceInfo.c:72:GetRadioVersion (CHAR8 *RadioVersion, UINT32 Len)
+Library/BootLib/DeviceInfo.c:78:EnableChargingScreen (BOOLEAN IsEnabled)
+Library/BootLib/DeviceInfo.c:96:StoreDisplayCmdLine (CONST CHAR8 *CmdLine, UINT32 CmdLineLen)
+Library/BootLib/DeviceInfo.c:119:ReadDisplayCmdLine (CHAR8 **CmdLine, UINT32 *CmdLineLen)
+Library/BootLib/DeviceInfo.c:137:EnableEnforcingMode (BOOLEAN IsEnabled)
+Library/BootLib/DeviceInfo.c:154:SetUnlockValue (BOOLEAN State)
+Library/BootLib/DeviceInfo.c:171:SetUnlockCriticalValue (BOOLEAN State)
+Library/BootLib/DeviceInfo.c:188:SetDeviceUnlockValue (UINT32 Type, BOOLEAN State)
+Library/BootLib/DeviceInfo.c:239:UpdateDevInfo (CHAR16 *Pname, CHAR8 *ImgVersion)
+Library/BootLib/DeviceInfo.c:267:EFI_STATUS DeviceInfoInit (VOID)
+Library/BootLib/DeviceInfo.c:310:ReadRollbackIndex (UINT32 Loc, UINT64 *RollbackIndex)
+Library/BootLib/DeviceInfo.c:333:WriteRollbackIndex (UINT32 Loc, UINT64 RollbackIndex)
+Library/BootLib/DeviceInfo.c:362:StoreUserKey (CHAR8 *UserKey, UINT32 UserKeySize)
+Library/BootLib/DeviceInfo.c:388:EFI_STATUS EraseUserKey (VOID)
+Library/BootLib/DeviceInfo.c:410:GetUserKey (CHAR8 **UserKey, UINT32 *UserKeySize)
+Library/FastbootLib/FastbootMain.c:115:FastbootDeviceData *GetFastbootDeviceData (VOID)
+Library/FastbootLib/FastbootMain.c:122:DummyNotify (IN EFI_EVENT Event, IN VOID *Context)
+Library/FastbootLib/FastbootMain.c:126:STATIC EFI_STATUS FastbootUsbDeviceStart (VOID)
+Library/FastbootLib/FastbootMain.c:229:FastbootUsbDeviceStop (VOID)
+Library/FastbootLib/FastbootMain.c:250:ProcessBulkXfrCompleteRx (IN USB_DEVICE_TRANSFER_OUTCOME *Uto)
+Library/FastbootLib/FastbootMain.c:278:ProcessBulkXfrCompleteTx (IN USB_DEVICE_TRANSFER_OUTCOME *Uto)
+Library/FastbootLib/FastbootMain.c:309:EFI_STATUS HandleUsbEvents (VOID)
+Library/FastbootLib/FastbootMain.c:357:EFI_STATUS FastbootInitialize (VOID)
+Library/FastbootLib/UsbDescriptors.c:283:BuildDefaultDescriptors (OUT USB_DEVICE_DESCRIPTOR **DevDesc,
+## externals of PartitionTableUpdate.c
+ */
+#include "PartitionTableUpdate.h"
+#include "AutoGen.h"
+#include <Library/Board.h>
+#include <Library/BootLinux.h>
+#include <Library/LinuxLoaderLib.h>
+#include <Library/UefiLib.h>
+#include <Library/DebugLib.h>
+#include <Uefi.h>
+#include <Uefi/UefiSpec.h>
+#include <VerifiedBoot.h>
+
+STATIC BOOLEAN FlashingGpt;
+STATIC BOOLEAN ParseSecondaryGpt;
+struct StoragePartInfo Ptable[MAX_LUNS];
+struct PartitionEntry PtnEntries[MAX_NUM_PARTITIONS];
+STATIC UINT32 MaxLuns;
+STATIC UINT32 PartitionCount;
+STATIC BOOLEAN FirstBoot;
+STATIC struct PartitionEntry PtnEntriesBak[MAX_NUM_PARTITIONS];
+
+33:#include <Library/DebugLib.h>
+34:#include <Library/LinuxLoaderLib.h>
+35:#include <Library/UefiBootServicesTableLib.h>
+36:#include <Library/UefiLib.h>
+37:#include <Library/UefiRuntimeServicesTableLib.h>
+38:#include <Protocol/EFIUsbDevice.h>
+39:#include <Uefi.h>
+40-
+41-enum ReturnVal {
+42-  SUCCESS = 0,
+43-  FAILURE,
+44-};
+45-
+46-typedef enum {
+47-  PARTITION_ATTRIBUTES = 1,
+48-  PARTITION_GUID,
+49-  PARTITION_ALL,
+50-} UPDATE_TYPE;
+51-
+52-typedef enum {
+53-  PTN_ENTRIES_TO_MISC = 1,
+54-  PTN_ENTRIES_FROM_MISC,
+55-} NANDAB_UPDATE_TYPE;
+56-
+57-#define NANDAB_MAX_SLOTNAME_LEN 7
+58-
+59-#define PARTITION_ATTRIBUTES_MASK 0x1
+60-#define PARTITION_GUID_MASK 0x2
+61-
+62-#define MAX_HANDLEINF_LST_SIZE 128
+63-
+64-#define PARTITION_TYPE_MBR 0
+65-#define PARTITION_TYPE_GPT 1
+66-#define PARTITION_TYPE_GPT_BACKUP 2
+67-#define GPT_PROTECTIVE 0xEE
+68-#define MBR_PARTITION_RECORD 446
+69-#define OS_TYPE 4
+70-#define MBR_SIGNATURE 510
+71-#define MBR_SIGNATURE_BYTE_0 0x55
+72-#define MBR_SIGNATURE_BYTE_1 0xAA
+73-#define MIBIB_MAGIC1 0xFE569FAC
+74-#define MIBIB_MAGIC2 0xCD7F127A
+75-
+76-/* GPT Signature should be 0x5452415020494645 */
+77-#define GPT_SIGNATURE_1 0x54524150
+78-#define GPT_SIGNATURE_2 0x20494645
+79-#define GPT_HEADER_SIZE 92
+80-#define GPT_LBA 1
+81-#define GPT_PART_ENTRY_SIZE 128
+82-#define MAX_GPT_NAME_SIZE 72
+83-
+84-/* GPT Offsets */
+85-#define HEADER_SIZE_OFFSET 12
+86-#define HEADER_CRC_OFFSET 16
+87-#define PRIMARY_HEADER_OFFSET 24
+88-#define BACKUP_HEADER_OFFSET 32
+89-#define FIRST_USABLE_LBA_OFFSET 40
+90-#define LAST_USABLE_LBA_OFFSET 48
+91-#define PARTITION_ENTRIES_OFFSET 72
+92-#define PARTITION_COUNT_OFFSET 80
+93-#define PENTRY_SIZE_OFFSET 84
+94-#define PARTITION_CRC_OFFSET 88
+95-#define PARTITION_ENTRY_LAST_LBA 40
+96-#define PARTITION_TYPE_GUID_SIZE 4
+97-#define UNIQUE_PARTITION_GUID_SIZE 16
+98-
+99-#define PARTITION_ENTRY_SIZE 128
+# rc: 0

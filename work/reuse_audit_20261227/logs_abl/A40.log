@@ -1,0 +1,81 @@
+# id: A40
+# host: msi
+# date: 2026-12-28T09:14:07Z
+# cmd: cd ~/gt6_work/reuse_audit; M=/mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/clo/abl-edk2.git; T=$(git -C $M for-each-ref --format="%(objectname:short=12) %(refname:short)" | grep -E "uefi.lnx.6.0.r(31|2|35|51)-rel$"); echo "$T"; for c in 69f242b699b9 f5526d28a29c; do echo "#### $c MarkPtnActive"; git -C $M show $c:QcomModulePkg/Library/BootLib/PartitionTableUpdate.c | awk "/^MarkPtnActive/{p=1} p{print NR\": \"\$0} /^}/{if(p){exit}}"; git -C $M show $c:QcomModulePkg/Library/BootLib/PartitionTableUpdate.c | wc -l; done; echo "## history of MarkPtnActive after d109c3f"; git -C $M log --format="%h %cs %an %s" -L:MarkPtnActive:QcomModulePkg/Library/BootLib/PartitionTableUpdate.c -s f5526d28a29c | head -12; echo "## partition table changes d109c3f..r51"; git -C $M log --no-merges --format="%h %cs %s" d109c3f6cadc..f5526d28a29c -- QcomModulePkg/Library/BootLib/PartitionTableUpdate.c | head -60
+# ----
+7184d8000baa uefi.lnx.6.0.r2-rel
+69f242b699b9 uefi.lnx.6.0.r31-rel
+5e06cb67b60e uefi.lnx.6.0.r35-rel
+f5526d28a29c uefi.lnx.6.0.r51-rel
+#### 69f242b699b9 MarkPtnActive
+547: MarkPtnActive (CHAR16 *ActiveSlot)
+548: {
+549:   UINT32 i;
+550:   for (i = 0; i < PartitionCount; i++) {
+551:     /* Mark all the slots with current ActiveSlot as active */
+552:     if (IsSubStrPresentAtLast (PtnEntries[i].PartEntry.PartitionName,
+553:          ActiveSlot)) {
+554:       PtnEntries[i].PartEntry.Attributes |= PART_ATT_ACTIVE_VAL;
+555:     } else {
+556:       PtnEntries[i].PartEntry.Attributes &= ~PART_ATT_ACTIVE_VAL;
+557:     }
+558:   }
+559: 
+560:   /* Update the partition table */
+561:   UpdatePartitionAttributes (PARTITION_ATTRIBUTES);
+562: }
+2194
+#### f5526d28a29c MarkPtnActive
+518: MarkPtnActive (CHAR16 *ActiveSlot)
+519: {
+520:   UINT32 i;
+521:   for (i = 0; i < PartitionCount; i++) {
+522:     /* Mark all the slots with current ActiveSlot as active */
+523:     if (IsSubStrPresentAtLast (PtnEntries[i].PartEntry.PartitionName,
+524:          ActiveSlot)) {
+525:       PtnEntries[i].PartEntry.Attributes |= PART_ATT_ACTIVE_VAL;
+526:     } else {
+527:       PtnEntries[i].PartEntry.Attributes &= ~PART_ATT_ACTIVE_VAL;
+528:     }
+529:   }
+530: 
+531:   /* Update the partition table */
+532:   UpdatePartitionAttributes (PARTITION_ATTRIBUTES);
+533: }
+2493
+## history of MarkPtnActive after d109c3f
+16c94f9c81 2022-06-21 Mukesh Ojha QcomModulePkg: Fix Slot Switch issue observed during OTA
+5b76296af9 2019-03-26 lijuang QcomModulePkg: Update GPT only when attributes or GUID is changed
+17f173d620 2017-10-26 Jeevan Shriram QcomModulePkg: Run clang-format
+f0bbcad603 2017-08-17 lijuang QcomModulePkg: Fix missing static, header file error and correct function's declaration
+eadfdf896e 2016-10-27 Vijay Kumar Pendoti QcomModulePkg: Library: Use wide chars in Library files
+c3e0a4fea9 2016-09-09 Vijay Kumar Pendoti QcomModulePkg: Implement Library function for A/B feature
+## partition table changes d109c3f..r51
+0ca9232dc0 2026-05-25 QcomModulePkg: BootLib: fix missing Msg pointer init in IsCurrentSlotBootable
+0bd77858ed 2026-05-21 QcomModulePkg: Enable Auto Reboot to Primary chain
+570bcad37e 2026-05-21 QcomModulePkg: Customized rollback mechanism
+06240f8a4a 2026-05-20 QcomModulePkg: Compatible misc_boot partition don't exit
+f263bb547f 2026-05-20 QcomModulePkg: Make the recovery feature effective only for EMMC
+d347ce9aa5 2026-05-21 QcomModulePkg: Enable ABL selects boot slot based on misc_boot cookie.
+1975c29766 2026-04-27 QcomModulePkg: BootLib: fix IsCurrentSlotBootable slot-aware check
+dad9e74e4d 2026-03-25 edk2: QcomModulePkg: Add EFI_UFS_FLASH_TYPE to detect UFS
+87d22f5b51 2025-07-01 QcomModulePkg: Add Qtvm Dtbo partition authentication
+03297c75fc 2025-06-16 QcomModulePkg: Add support for OSS UEFI PartitionInfo protocol
+596cfeaf26 2025-06-02 edk2: QcomModulePkg: Add NO_LUN condition for updating last partition in emmc
+3730f62c16 2025-05-13 QcomModulePkg: ABL: set DTBO index for booting QTVMs with AVF
+4fe5b6ec81 2025-04-01 QcomModulePkg: Correct Endlba for last partition entry
+79e0136236 2025-03-17 QcomModulePkg: Get bootable status from misc partition for autoghgvm
+12ea579275 2025-03-13 QcomModulePkg: Bootlib: Add partition name length check when switching slots
+892ea276a2 2024-05-24 BootLib: Add multislot support for AutoGHGVM target
+4d21208a13 2024-05-16 BootLib: Add VBLK as the Root Device for AutoGHGVM target
+72f888c9f9 2024-04-09 QcomModulePkg:  Add new storage support for Nvme
+a36e8d29ef 2023-03-02 QcomModulePkg: Add support to force boot from alternate slot
+d3ecab93d6 2023-03-02 QcomModulePkg: Add function to check unbootable slots status
+3862dfa93e 2022-12-22 edk2: update GetActiveSlot to check UFS boot LUN
+d0fffc8956 2022-10-12 Placeholder for A/B for NAND devices
+16c94f9c81 2022-06-21 QcomModulePkg: Fix Slot Switch issue observed during OTA
+920faf5504 2022-05-20 QcomModulePkg: call FlushBlocks() API after writing to partitions
+d1a446e2db 2022-05-12 QcomModulePkg: Add timestamp in logs
+3913040e66 2020-11-18 QcomModulePkg: Fixed the possible security issue when getting partition size
+3a31aba8f0 2020-11-18 QcomModulePkg: Fix the OOB error when updating GPT partition
+# rc: 0

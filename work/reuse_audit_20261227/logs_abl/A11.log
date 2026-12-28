@@ -1,0 +1,232 @@
+# id: A11
+# host: msi
+# date: 2026-12-28T08:57:17Z
+# cmd: cd ~/gt6_work/reuse_audit; for r in edk2-qualcomm-extra edk2-platforms; do git clone -q --bare --filter=blob:none https://git.codelinaro.org/clo/boot/$r.git $r.git; echo "$r clone rc=$?"; done; G="git --git-dir=edk2-qualcomm-extra.git"; echo "## extra log"; $G log --date=short --format="%h %cd %an | %s" | head -30; echo "## extra tree"; $G ls-tree -r --name-only main | head -150; $G ls-tree -r --name-only main | wc -l; G="git --git-dir=edk2-platforms.git"; for b in clo/main master; do echo "## platforms $b $($G rev-parse $b) $($G log -1 --format=%ci $b)"; echo "-- qcom paths"; $G ls-tree -r --name-only $b | grep -i -E "qcom|qualcomm" | cut -d/ -f1-5 | sort | uniq -c | head -80; echo "-- gbl paths"; $G ls-tree -r --name-only $b | grep -i -E "gbl|dtfixup"; echo "rc=$?"; done
+# ----
+edk2-qualcomm-extra clone rc=0
+edk2-platforms clone rc=0
+## extra log
+dc47a55 2026-12-15 Vishal Oliyil Kunnil | Merge pull request #3 from qualcomm/vishalo/dtframework-unused-var-fix
+fa3c0d9 2026-12-15 Vishal Oliyil Kunnil | DtFrameworkPkg: Update DTFramework to fix unused variable warning
+bca1773 2026-12-15 Vishal Oliyil Kunnil | Merge pull request #2 from Yeping-Song/yepings/dtframework-hash-context
+58782d8 2026-12-15 Yeping Song | DtFrameworkPkg: Update DTFramework to carry hash context across phases
+252eecf 2026-09-30 Vishal Oliyil Kunnil | Move to latest DTFramework
+80d2288 2026-09-30 Vishal Oliyil Kunnil | DTFramework: Remove compatibility constant aliases
+43502cb 2026-09-30 Vishal Oliyil Kunnil | DTFramework: Use namespaced DTB extension handles
+badc1d8 2026-09-28 Vishal Oliyil Kunnil | Update DTFramework submodule
+6f60a21 2026-09-28 Vishal Oliyil Kunnil | Add BaseLib APIs for strrchr and strtoul
+03a8fa6 2026-09-28 Vishal Oliyil Kunnil | Add DTBCompatibility.h and com_dtypes.h header
+252270d 2026-09-28 Vishal Oliyil Kunnil | Update README to edk2-qualcomm-extra
+b59636a 2026-09-28 Vishal Oliyil Kunnil | Add DtframeworkPkg support
+c70d75b 2026-08-25 Vishal Oliyil Kunnil | Add DTFramework submodule
+73ffe2e 2026-08-25 Vishal Oliyil Kunnil | Update README.md
+bd6d370 2026-08-25 Vishal Oliyil Kunnil | Update LICENSE.txt
+68286ac 2026-08-25 Vishal Oliyil Kunnil | Initial commit
+## extra tree
+.github/ISSUE_TEMPLATE/bug_report.md
+.github/ISSUE_TEMPLATE/feature_request.md
+.github/PULL_REQUEST_TEMPLATE/pr_template.md
+.github/dependabot.yaml
+.github/workflows/Readme.md
+.github/workflows/qcom-preflight-checks.yml
+.github/workflows/stale-issues.yaml
+.gitmodules
+CODE-OF-CONDUCT.md
+CONTRIBUTING.md
+DtFrameworkPkg/DTFramework
+DtFrameworkPkg/DtFrameworkPkg.dec
+DtFrameworkPkg/Include/DtFrameworkSupport.h
+DtFrameworkPkg/Include/com_dtypes.h
+DtFrameworkPkg/Include/limits.h
+DtFrameworkPkg/Include/stdbool.h
+DtFrameworkPkg/Include/stddef.h
+DtFrameworkPkg/Include/stdint.h
+DtFrameworkPkg/Include/stdlib.h
+DtFrameworkPkg/Include/string.h
+LICENSE.txt
+README.md
+SECURITY.md
+23
+## platforms clo/main f37b334aad56fff58bbc1169983657a3167377ce 2026-05-26 21:31:00 +0100
+-- qcom paths
+      1 Platform/Qualcomm/RB3Gen2/DeviceTree/Dummy.dts
+      1 Platform/Qualcomm/RB3Gen2/DeviceTree/DummyDeviceTree.inf
+      1 Platform/Qualcomm/RB3Gen2/DeviceTree/UserDTB.inf
+      2 Platform/Qualcomm/RB3Gen2/Library/OemMiscLib
+      1 Platform/Qualcomm/RB3Gen2/RB3Gen2-generate-elf.sh
+      1 Platform/Qualcomm/RB3Gen2/RB3Gen2.dsc
+      1 Platform/Qualcomm/RB3Gen2/RB3Gen2.fdf
+      1 Platform/Qualcomm/RB3Gen2/Readme.md
+      1 Silicon/Qualcomm/Drivers/QcomUfsHcDxe/QcomUfsHcDxe.c
+      1 Silicon/Qualcomm/Drivers/QcomUfsHcDxe/QcomUfsHcDxe.inf
+      1 Silicon/Qualcomm/ElfPayload.lds
+      1 Silicon/Qualcomm/KodiakPkg/KodiakPkg.dec
+      5 Silicon/Qualcomm/KodiakPkg/Library/KodiakLib
+      1 Silicon/Qualcomm/Library/GeniSerialPortLib/GeniSerialPortLib.c
+      1 Silicon/Qualcomm/Library/GeniSerialPortLib/GeniSerialPortLib.h
+      1 Silicon/Qualcomm/Library/GeniSerialPortLib/GeniSerialPortLib.inf
+      1 Silicon/Qualcomm/QcomPlatformPkg/QcomPlatformPkg.dec
+-- gbl paths
+Silicon/Intel/AlderlakeSiliconPkg/Cpu/Include/ConfigBlock/CpuConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Cpu/Include/ConfigBlock/CpuConfigLibPreMemConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Cpu/Include/ConfigBlock/CpuSecurityPreMemConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/CpuPcieRp/Gen3/CpuPcieConfigGen3.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/CpuPcieRp/Gen4/CpuPcieConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Espi/LpcConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Fivr/FivrConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Gpio/GpioDevConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Graphics/Gen12/GraphicsConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/HostBridge/Ver1/HostBridgeConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Itss/InterruptConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Memory/Ver2/MemoryConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/PchDmi/PchDmiConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/PcieRp/PchPcieRp/PchPcieRpConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/PcieRp/PcieConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/PcieRp/PciePreMemConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Pmc/AdrConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Pmc/PmConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Rtc/RtcConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/SerialIo/SerialIoConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/SiConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/SiPreMemConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Smbus/SmbusConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Spi/FlashProtectionConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Tcss/TcssPeiConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Vmd/VmdPeiConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Wdt/WatchDogConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/Library/ConfigBlockLib.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/Library/SiConfigBlockLib.h
+Silicon/Intel/AlderlakeSiliconPkg/Library/BaseSiConfigBlockLib/BaseSiConfigBlockLib.c
+Silicon/Intel/AlderlakeSiliconPkg/Library/BaseSiConfigBlockLib/BaseSiConfigBlockLib.inf
+Silicon/Intel/AlderlakeSiliconPkg/Pch/Include/ConfigBlock/PchGeneralConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/SystemAgent/Include/ConfigBlock/MemoryDxeConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/SystemAgent/Include/ConfigBlock/SaMiscPeiPreMemConfig.h
+Silicon/Intel/IntelSiliconPkg/Include/ConfigBlock.h
+Silicon/Intel/IntelSiliconPkg/Include/Library/ConfigBlockLib.h
+Silicon/Intel/IntelSiliconPkg/Library/BaseConfigBlockLib/BaseConfigBlockLib.c
+Silicon/Intel/IntelSiliconPkg/Library/BaseConfigBlockLib/BaseConfigBlockLib.inf
+rc=0
+## platforms master ebbff00c9f57fd4763deca956976f4c460ec8c13 2026-12-23 09:43:55 +0530
+-- qcom paths
+      1 Platform/Qualcomm/BuildOpenBoardPkg.sh
+      2 Platform/Qualcomm/Common/QualcommCommonPlatformPkg/Drivers
+      5 Platform/Qualcomm/Common/QualcommCommonPlatformPkg/Include
+     10 Platform/Qualcomm/Common/QualcommCommonPlatformPkg/Library
+      1 Platform/Qualcomm/Common/QualcommCommonPlatformPkg/QualcommCommonPlatformPkg.dec
+      1 Platform/Qualcomm/Common/QualcommCommonPlatformPkg/QualcommCommonPlatformPkg.dsc.inc
+      1 Platform/Qualcomm/GlymurFamily/GlymurMinPlatformPkg/BuildGlymurMinPlatformPkg.sh
+      1 Platform/Qualcomm/GlymurFamily/GlymurMinPlatformPkg/GlymurMinPlatformPkg.dec
+      1 Platform/Qualcomm/GlymurFamily/GlymurMinPlatformPkg/GlymurMinPlatformPkg.dsc
+      1 Platform/Qualcomm/GlymurFamily/GlymurMinPlatformPkg/GlymurMinPlatformPkg.dsc.inc
+      1 Platform/Qualcomm/GlymurFamily/GlymurMinPlatformPkg/GlymurMinPlatformPkg.fdf
+      1 Platform/Qualcomm/GlymurFamily/GlymurMinPlatformPkg/GlymurMinPlatformPkg.fdf.inc
+      1 Platform/Qualcomm/GlymurFamily/GlymurMinPlatformPkg/README.md
+      2 Platform/Qualcomm/GlymurFamily/GlymurMinPlatformPkg/Tools
+      1 Platform/Qualcomm/GlymurFamily/GlymurOpenBoardPkg/BuildGlymurOpenBoardPkg.sh
+      1 Platform/Qualcomm/GlymurFamily/GlymurOpenBoardPkg/GlymurOpenBoardPkg.dec
+      1 Platform/Qualcomm/GlymurFamily/GlymurOpenBoardPkg/GlymurOpenBoardPkg.dsc
+      1 Platform/Qualcomm/GlymurFamily/GlymurOpenBoardPkg/GlymurOpenBoardPkg.fdf
+      1 Platform/Qualcomm/GlymurFamily/GlymurOpenBoardPkg/README.md
+      2 Platform/Qualcomm/GlymurFamily/GlymurOpenBoardPkg/Tools
+      1 Platform/Qualcomm/KodiakFamily/KodiakMinPlatformPkg/BuildKodiakMinPlatformPkg.sh
+      1 Platform/Qualcomm/KodiakFamily/KodiakMinPlatformPkg/KodiakMinPlatformPkg.dec
+      1 Platform/Qualcomm/KodiakFamily/KodiakMinPlatformPkg/KodiakMinPlatformPkg.dsc
+      1 Platform/Qualcomm/KodiakFamily/KodiakMinPlatformPkg/KodiakMinPlatformPkg.dsc.inc
+      1 Platform/Qualcomm/KodiakFamily/KodiakMinPlatformPkg/KodiakMinPlatformPkg.fdf
+      1 Platform/Qualcomm/KodiakFamily/KodiakMinPlatformPkg/KodiakMinPlatformPkg.fdf.inc
+      1 Platform/Qualcomm/KodiakFamily/KodiakMinPlatformPkg/README.md
+      2 Platform/Qualcomm/KodiakFamily/KodiakMinPlatformPkg/Tools
+      1 Platform/Qualcomm/NordFamily/NordMinPlatformPkg/BuildNordMinPlatformPkg.sh
+      1 Platform/Qualcomm/NordFamily/NordMinPlatformPkg/NordMinPlatformPkg.dec
+      1 Platform/Qualcomm/NordFamily/NordMinPlatformPkg/NordMinPlatformPkg.dsc
+      1 Platform/Qualcomm/NordFamily/NordMinPlatformPkg/NordMinPlatformPkg.dsc.inc
+      1 Platform/Qualcomm/NordFamily/NordMinPlatformPkg/NordMinPlatformPkg.fdf
+      1 Platform/Qualcomm/NordFamily/NordMinPlatformPkg/NordMinPlatformPkg.fdf.inc
+      1 Platform/Qualcomm/NordFamily/NordMinPlatformPkg/README.md
+      2 Platform/Qualcomm/NordFamily/NordMinPlatformPkg/Tools
+      1 Platform/Qualcomm/QualcommMinPlatformPkg/Include/BootSharedImemCookie.h
+      4 Platform/Qualcomm/QualcommMinPlatformPkg/Include/Dsc
+      1 Platform/Qualcomm/QualcommMinPlatformPkg/Include/Fdf
+      1 Platform/Qualcomm/QualcommMinPlatformPkg/Include/Library
+      1 Platform/Qualcomm/QualcommMinPlatformPkg/Include/MemRegionInfo.h
+      1 Platform/Qualcomm/QualcommMinPlatformPkg/Include/RamPartition.h
+      8 Platform/Qualcomm/QualcommMinPlatformPkg/Library/ArmPlatformLib
+      2 Platform/Qualcomm/QualcommMinPlatformPkg/Library/BoardInitLib
+      3 Platform/Qualcomm/QualcommMinPlatformPkg/Library/DebugPecoffExtraActionTrace32Lib
+      2 Platform/Qualcomm/QualcommMinPlatformPkg/Library/PeiReportFvLib
+      2 Platform/Qualcomm/QualcommMinPlatformPkg/Library/RamPartitionTableLib
+      2 Platform/Qualcomm/QualcommMinPlatformPkg/Library/ReportCpuHobLib
+      1 Platform/Qualcomm/QualcommMinPlatformPkg/QualcommMinPlatformPkg.dec
+      1 Platform/Qualcomm/QualcommMinPlatformPkg/QualcommMinPlatformPkg.dsc.inc
+      1 Platform/Qualcomm/QualcommMinPlatformPkg/README.md
+      4 Platform/Qualcomm/QualcommMinPlatformPkg/Tools/Trace32
+      1 Platform/Qualcomm/RB3Gen2/DeviceTree/Dummy.dts
+      1 Platform/Qualcomm/RB3Gen2/DeviceTree/DummyDeviceTree.inf
+      1 Platform/Qualcomm/RB3Gen2/DeviceTree/UserDTB.inf
+      2 Platform/Qualcomm/RB3Gen2/Library/OemMiscLib
+      1 Platform/Qualcomm/RB3Gen2/RB3Gen2-generate-elf.sh
+      1 Platform/Qualcomm/RB3Gen2/RB3Gen2.dsc
+      1 Platform/Qualcomm/RB3Gen2/RB3Gen2.fdf
+      1 Platform/Qualcomm/RB3Gen2/Readme.md
+      1 Platform/Qualcomm/Readme.md
+      1 Platform/Qualcomm/SetupPathTemplate.sh
+      3 Silicon/Qualcomm/Common/QualcommCommonSiliconPkg/Include
+      6 Silicon/Qualcomm/Common/QualcommCommonSiliconPkg/Library
+      1 Silicon/Qualcomm/Common/QualcommCommonSiliconPkg/QualcommCommonSiliconPkg.dec
+      1 Silicon/Qualcomm/Common/QualcommCommonSiliconPkg/QualcommCommonSiliconPkg.dsc.inc
+      1 Silicon/Qualcomm/Drivers/QcomUfsHcDxe/QcomUfsHcDxe.c
+      1 Silicon/Qualcomm/Drivers/QcomUfsHcDxe/QcomUfsHcDxe.inf
+      1 Silicon/Qualcomm/ElfPayload.lds
+      1 Silicon/Qualcomm/KodiakPkg/KodiakPkg.dec
+      5 Silicon/Qualcomm/KodiakPkg/Library/KodiakLib
+      1 Silicon/Qualcomm/Library/GeniSerialPortLib/GeniSerialPortLib.c
+      1 Silicon/Qualcomm/Library/GeniSerialPortLib/GeniSerialPortLib.h
+      1 Silicon/Qualcomm/Library/GeniSerialPortLib/GeniSerialPortLib.inf
+      1 Silicon/Qualcomm/QcomPlatformPkg/QcomPlatformPkg.dec
+      1 Silicon/Qualcomm/QualcommSiliconPkg/Include/Library
+      7 Silicon/Qualcomm/QualcommSiliconPkg/Library/QualcommSmemLib
+      1 Silicon/Qualcomm/QualcommSiliconPkg/QualcommSiliconPkg.dec
+      1 Silicon/Qualcomm/QualcommSiliconPkg/QualcommSiliconPkg.dsc.inc
+-- gbl paths
+Silicon/Intel/AlderlakeSiliconPkg/Cpu/Include/ConfigBlock/CpuConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Cpu/Include/ConfigBlock/CpuConfigLibPreMemConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Cpu/Include/ConfigBlock/CpuSecurityPreMemConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/CpuPcieRp/Gen3/CpuPcieConfigGen3.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/CpuPcieRp/Gen4/CpuPcieConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Espi/LpcConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Fivr/FivrConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Gpio/GpioDevConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Graphics/Gen12/GraphicsConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/HostBridge/Ver1/HostBridgeConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Itss/InterruptConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Memory/Ver2/MemoryConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/PchDmi/PchDmiConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/PcieRp/PchPcieRp/PchPcieRpConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/PcieRp/PcieConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/PcieRp/PciePreMemConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Pmc/AdrConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Pmc/PmConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Rtc/RtcConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/SerialIo/SerialIoConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/SiConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/SiPreMemConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Smbus/SmbusConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Spi/FlashProtectionConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Tcss/TcssPeiConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Vmd/VmdPeiConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/ConfigBlock/Wdt/WatchDogConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/Library/ConfigBlockLib.h
+Silicon/Intel/AlderlakeSiliconPkg/Include/Library/SiConfigBlockLib.h
+Silicon/Intel/AlderlakeSiliconPkg/Library/BaseSiConfigBlockLib/BaseSiConfigBlockLib.c
+Silicon/Intel/AlderlakeSiliconPkg/Library/BaseSiConfigBlockLib/BaseSiConfigBlockLib.inf
+Silicon/Intel/AlderlakeSiliconPkg/Pch/Include/ConfigBlock/PchGeneralConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/SystemAgent/Include/ConfigBlock/MemoryDxeConfig.h
+Silicon/Intel/AlderlakeSiliconPkg/SystemAgent/Include/ConfigBlock/SaMiscPeiPreMemConfig.h
+Silicon/Intel/IntelSiliconPkg/Include/ConfigBlock.h
+Silicon/Intel/IntelSiliconPkg/Include/Library/ConfigBlockLib.h
+Silicon/Intel/IntelSiliconPkg/Library/BaseConfigBlockLib/BaseConfigBlockLib.c
+Silicon/Intel/IntelSiliconPkg/Library/BaseConfigBlockLib/BaseConfigBlockLib.inf
+rc=0
+# rc: 0

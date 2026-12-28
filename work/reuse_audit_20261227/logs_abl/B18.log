@@ -1,0 +1,444 @@
+# id: B18
+# host: macpro
+# date: 2026-12-28T09:14:37Z
+# cmd: cd ~/gt6_work/thin_abl/src/abl-edk2-clean/QcomModulePkg; sed -n 440,642p Library/BootLib/UpdateDeviceTree.c; echo "#### caller 644-700"; sed -n 644,720p Library/BootLib/UpdateDeviceTree.c; echo "### LaunchApp + LoadImageFromPartition"; sed -n 370,525p Library/BootLib/LinuxLoaderLib.c
+# ----
+  if (GranuleNodeOffset < 0) {
+    DEBUG ((EFI_D_VERBOSE, "INFO: Could not find mem-offline node.\n"));
+    return;
+  }
+
+  FdtPropUpdateFunc (fdt, GranuleNodeOffset, "granule",
+                     GranuleSize, fdt_setprop_u32, Ret);
+  if (Ret) {
+    DEBUG ((EFI_D_ERROR, "INFO: Granule size update failed.\n"));
+  }
+}
+
+STATIC
+EFI_STATUS
+QueryMemoryCellSize (IN VOID *Fdt, OUT UINT32 *MemoryCellLen)
+{
+  INT32 RootOffset;
+  INT32 PropLen;
+  UINT32 AddrCellSize = 0;
+  UINT32 SizeCellSize = 0;
+  UINT32 *Prop = NULL;
+
+  RootOffset = fdt_path_offset (Fdt, "/");
+  if (RootOffset < 0) {
+    DEBUG ((EFI_D_ERROR, "Error finding root offset\n"));
+    return EFI_NOT_FOUND;
+  }
+
+  /* Find address-cells size */
+  Prop = (UINT32 *) fdt_getprop (Fdt, RootOffset, "#address-cells", &PropLen);
+  if (Prop &&
+      PropLen > 0) {
+    AddrCellSize = fdt32_to_cpu (*Prop);
+  } else {
+    DEBUG ((EFI_D_ERROR, "Error finding #address-cells property\n"));
+    return EFI_NOT_FOUND;
+  }
+
+  /* Find size-cells size */
+  Prop =(UINT32 *) fdt_getprop (Fdt, RootOffset, "#size-cells", &PropLen);
+  if (Prop &&
+      PropLen > 0) {
+    SizeCellSize = fdt32_to_cpu (*Prop);
+  } else {
+    DEBUG ((EFI_D_ERROR, "Error finding #size-cells property\n"));
+    return EFI_NOT_FOUND;
+  }
+
+  if (AddrCellSize > DEFAULT_CELL_SIZE ||
+      SizeCellSize > DEFAULT_CELL_SIZE ||
+      SizeCellSize == 0 ||
+      AddrCellSize == 0) {
+    DEBUG ((EFI_D_ERROR, "Error unsupported cell size value: #address-cell %d" \
+              "#size-cell\n", AddrCellSize, SizeCellSize));
+    return EFI_INVALID_PARAMETER;
+  }
+
+  /* Make sure memory cell size and address cell size are same */
+  if (AddrCellSize == SizeCellSize) {
+    *MemoryCellLen = AddrCellSize;
+  } else {
+    DEBUG ((EFI_D_ERROR, "Mismatch memory address cell and size cell size\n"));
+    return EFI_INVALID_PARAMETER;
+  }
+
+  return EFI_SUCCESS;
+}
+
+STATIC
+EFI_STATUS
+AddMemMap (VOID *Fdt, UINT32 MemNodeOffset, BOOLEAN BootWith32Bit)
+{
+  EFI_STATUS Status = EFI_NOT_FOUND;
+  INT32 ret = 0;
+  RamPartitionEntry *RamPartitions = NULL;
+  UINT32 NumPartitions = 0;
+  UINT32 i = 0;
+  UINT32 MemoryCellLen = 0;
+
+  Status = QueryMemoryCellSize (Fdt, &MemoryCellLen);
+  if (EFI_ERROR (Status)) {
+    DEBUG ((EFI_D_ERROR, "ERROR: Not a valid memory node found!\n"));
+    return Status;
+  }
+
+  Status = ReadRamPartitions (&RamPartitions, &NumPartitions);
+  if (EFI_ERROR (Status)) {
+    DEBUG ((EFI_D_ERROR, "Error returned from ReadRamPartitions %r\n", Status));
+    return Status;
+  }
+
+  DEBUG ((EFI_D_INFO, "RAM Partitions\r\n"));
+  for (i = 0; i < NumPartitions; i++) {
+    DEBUG ((EFI_D_INFO, "Add Base: 0x%016lx Available Length: 0x%016lx \n",
+            RamPartitions[i].Base, RamPartitions[i].AvailableLength));
+
+    if (MemoryCellLen == 1) {
+      ret = dev_tree_add_mem_info (Fdt, MemNodeOffset, RamPartitions[i].Base,
+                                    RamPartitions[i].AvailableLength);
+    } else {
+      ret = dev_tree_add_mem_infoV64 (Fdt, MemNodeOffset,
+                                        RamPartitions[i].Base,
+                                        RamPartitions[i].AvailableLength);
+    }
+
+    if (ret) {
+      DEBUG ((EFI_D_ERROR, "Add Base: 0x%016lx Length: 0x%016lx Fail\n",
+              RamPartitions[i].Base, RamPartitions[i].AvailableLength));
+    }
+  }
+
+  FreePool (RamPartitions);
+  RamPartitions = NULL;
+  RamPartitionEntries = NULL;
+
+  return EFI_SUCCESS;
+}
+
+/* Supporting function of UpdateDeviceTree()
+ * Function first gets the RAM partition table, then passes the pointer to
+ * AddMemMap() */
+STATIC
+EFI_STATUS
+target_dev_tree_mem (VOID *fdt, UINT32 MemNodeOffset, BOOLEAN BootWith32Bit)
+{
+  EFI_STATUS Status;
+
+  /* Get Available memory from partition table */
+  Status = AddMemMap (fdt, MemNodeOffset, BootWith32Bit);
+  if (EFI_ERROR (Status)) {
+    DEBUG ((EFI_D_ERROR,
+            "Invalid memory configuration, check memory partition table: %r\n",
+            Status));
+    goto out;
+  }
+
+  UpdateGranuleInfo (fdt);
+
+out:
+  return Status;
+}
+
+/* Supporting function of target_dev_tree_mem()
+ * Function to add the subsequent RAM partition info to the device tree */
+INT32
+dev_tree_add_mem_info (VOID *fdt, UINT32 offset, UINT32 addr, UINT32 size)
+{
+  STATIC INT32 mem_info_cnt = 0;
+  INT32 ret = 0;
+
+  if (!mem_info_cnt) {
+    /* Replace any other reg prop in the memory node. */
+    mem_info_cnt = 1;
+    FdtPropUpdateFunc (fdt, offset, "reg", addr, fdt_setprop_u32, ret);
+  } else {
+    /* Append the mem info to the reg prop for subsequent nodes.  */
+    FdtPropUpdateFunc (fdt, offset, "reg", addr, fdt_appendprop_u32, ret);
+  }
+
+  if (ret) {
+    DEBUG (
+        (EFI_D_ERROR, "Failed to add the memory information addr: %d\n", ret));
+  }
+
+  FdtPropUpdateFunc (fdt, offset, "reg", size, fdt_appendprop_u32, ret);
+  if (ret) {
+    DEBUG (
+        (EFI_D_ERROR, "Failed to add the memory information size: %d\n", ret));
+  }
+
+  return ret;
+}
+
+INT32
+dev_tree_add_mem_infoV64 (VOID *fdt, UINT32 offset, UINT64 addr, UINT64 size)
+{
+  STATIC INT32 mem_info_cnt = 0;
+  INT32 ret = 0;
+
+  if (!mem_info_cnt) {
+    /* Replace any other reg prop in the memory node. */
+    mem_info_cnt = 1;
+    FdtPropUpdateFunc (fdt, offset, "reg", addr, fdt_setprop_u64, ret);
+  } else {
+    /* Append the mem info to the reg prop for subsequent nodes.  */
+    FdtPropUpdateFunc (fdt, offset, "reg", addr, fdt_appendprop_u64, ret);
+  }
+
+  if (ret) {
+    DEBUG (
+        (EFI_D_ERROR, "Failed to add the memory information addr: %d\n", ret));
+  }
+
+  FdtPropUpdateFunc (fdt, offset, "reg", size, fdt_appendprop_u64, ret);
+  if (ret) {
+    DEBUG (
+        (EFI_D_ERROR, "Failed to add the memory information size: %d\n", ret));
+  }
+
+  return ret;
+}
+
+/* Top level function that updates the device tree. */
+#### caller 644-700
+UpdateDeviceTree (VOID *fdt,
+                  CONST CHAR8 *cmdline,
+                  VOID *ramdisk,
+                  UINT32 RamDiskSize,
+                  BOOLEAN BootWith32Bit)
+{
+  INT32 ret = 0;
+  UINT32 offset;
+  UINT32 PaddSize = 0;
+  UINT64 RandomSeed = 0;
+  UINT8 DdrDeviceType;
+  /* Single space reserved for chan(0-9) */
+  CHAR8 FdtRankProp[] = "ddr_device_rank_ch ";
+  /* Single spaces reserved for chan(0-9), rank(0-9) */
+  CHAR8 FdtHbbProp[] = "ddr_device_hbb_ch _rank ";
+  struct ddr_details_entry_info *DdrInfo;
+  UINT64 Revision;
+  EFI_STATUS Status;
+  UINT64 UpdateDTStartTime = GetTimerCountms ();
+  UINT32 Index;
+
+  /* Check the device tree header */
+  ret = fdt_check_header (fdt) || fdt_check_header_ext (fdt);
+  if (ret) {
+    DEBUG ((EFI_D_ERROR, "ERROR: Invalid device tree header ...\n"));
+    return EFI_NOT_FOUND;
+  }
+
+  /* Add padding to make space for new nodes and properties. */
+  PaddSize = ADD_OF (fdt_totalsize (fdt),
+                    DTB_PAD_SIZE + AsciiStrLen (cmdline));
+  if (!PaddSize) {
+    DEBUG ((EFI_D_ERROR, "ERROR: Integer Overflow: fdt size = %u\n",
+            fdt_totalsize (fdt)));
+    return EFI_BAD_BUFFER_SIZE;
+  }
+  ret = fdt_open_into (fdt, fdt, PaddSize);
+  if (ret != 0) {
+    DEBUG ((EFI_D_ERROR, "ERROR: Failed to move/resize dtb buffer ...\n"));
+    return EFI_BAD_BUFFER_SIZE;
+  }
+
+  /* Get offset of the memory node */
+  ret = FdtPathOffset (fdt, "/memory");
+  if (ret < 0) {
+    DEBUG ((EFI_D_ERROR, "ERROR: Could not find memory node ...\n"));
+    return EFI_NOT_FOUND;
+  }
+
+  offset = ret;
+  Status = target_dev_tree_mem (fdt, offset, BootWith32Bit);
+  if (Status != EFI_SUCCESS) {
+    DEBUG ((EFI_D_ERROR, "ERROR: Cannot update memory node\n"));
+    return Status;
+  }
+
+  DdrInfo = AllocateZeroPool (sizeof (struct ddr_details_entry_info));
+  if (DdrInfo == NULL) {
+    DEBUG ((EFI_D_ERROR, "DDR Info Buffer: Out of resources\n"));
+    return EFI_OUT_OF_RESOURCES;
+  }
+  Status = GetDDRInfo (DdrInfo, &Revision);
+  if (Status == EFI_SUCCESS) {
+    DdrDeviceType = DdrInfo->device_type;
+    DEBUG ((EFI_D_VERBOSE, "DDR deviceType:%d\n", DdrDeviceType));
+
+    FdtPropUpdateFunc (fdt, offset, (CONST char *)"ddr_device_type",
+                       (UINT32)DdrDeviceType, fdt_appendprop_u32, ret);
+    if (ret) {
+      DEBUG ((EFI_D_ERROR,
+              "ERROR: Cannot update memory node [ddr_device_type]:0x%x\n",
+              ret));
+    } else {
+      DEBUG ((EFI_D_VERBOSE, "ddr_device_type is added to memory node\n"));
+    }
+
+    if (Revision < EFI_DDRGETINFO_PROTOCOL_REVISION) {
+### LaunchApp + LoadImageFromPartition
+}
+
+/* Load image from partition to buffer */
+EFI_STATUS
+LoadImageFromPartition (VOID *ImageBuffer, UINT32 *ImageSize, CHAR16 *Pname)
+{
+  EFI_STATUS Status;
+  EFI_BLOCK_IO_PROTOCOL *BlkIo;
+  PartiSelectFilter HandleFilter;
+  HandleInfo HandleInfoList[1];
+  STATIC UINT32 MaxHandles;
+  STATIC UINT32 BlkIOAttrib = 0;
+
+  BlkIOAttrib = BLK_IO_SEL_PARTITIONED_MBR;
+  BlkIOAttrib |= BLK_IO_SEL_PARTITIONED_GPT;
+  BlkIOAttrib |= BLK_IO_SEL_MEDIA_TYPE_NON_REMOVABLE;
+  BlkIOAttrib |= BLK_IO_SEL_MATCH_PARTITION_LABEL;
+
+  HandleFilter.RootDeviceType = NULL;
+  HandleFilter.PartitionLabel = Pname;
+  HandleFilter.VolumeName = NULL;
+
+  DEBUG ((DEBUG_INFO, "Loading Image Start : %u ms\n", GetTimerCountms ()));
+
+  MaxHandles = sizeof (HandleInfoList) / sizeof (*HandleInfoList);
+
+  Status =
+      GetBlkIOHandles (BlkIOAttrib, &HandleFilter, HandleInfoList, &MaxHandles);
+
+  if (Status == EFI_SUCCESS) {
+    if (MaxHandles == 0)
+      return EFI_NO_MEDIA;
+
+    if (MaxHandles != 1) {
+      // Unable to deterministically load from single partition
+      DEBUG (
+          (EFI_D_INFO, "ExecImgFromVolume(): multiple partitions found.\r\n"));
+      return EFI_LOAD_ERROR;
+    }
+  } else {
+    DEBUG ((EFI_D_ERROR,
+            "%s: GetBlkIOHandles failed: %r\n", __func__, Status));
+    return Status;
+  }
+
+  BlkIo = HandleInfoList[0].BlkIo;
+
+  Status = BlkIo->ReadBlocks (
+      BlkIo, BlkIo->Media->MediaId, 0,
+      ROUND_TO_PAGE (*ImageSize, BlkIo->Media->BlockSize - 1), ImageBuffer);
+
+  if (Status == EFI_SUCCESS) {
+    DEBUG ((DEBUG_INFO, "Loading Image Done : %lu ms\n", GetTimerCountms ()));
+    DEBUG ((DEBUG_INFO, "Total Image Read size : %d Bytes\n", *ImageSize));
+  }
+
+  return Status;
+}
+
+/**
+  Start an EFI image (PE32+ with EFI defined entry point).
+
+  Argv[0] - device name and path
+  Argv[1] - "" string to pass into image being started
+
+  fs1:\Temp\Fv.Fv "arg to pass" ; load an FV from the disk and pass the
+                                ; ascii string arg to pass to the image
+  fv0:\FV                       ; load an FV from an FV (not common)
+  LoadFile0:                    ; load an FV via a PXE boot
+
+  @param  Argc   Number of command arguments in Argv
+  @param  Argv   Array of strings that represent the parsed command line.
+                 Argv[0] is the App to launch
+
+  @return EFI_SUCCESS
+
+**/
+EFI_STATUS
+LaunchApp (IN UINT32 Argc, IN CHAR8 **Argv)
+{
+  EFI_STATUS Status;
+  EFI_OPEN_FILE *File;
+  EFI_DEVICE_PATH_PROTOCOL *DevicePath;
+  EFI_HANDLE ImageHandle;
+  UINTN ExitDataSize;
+  CHAR16 *ExitData;
+  VOID *Buffer;
+  UINTN BufferSize;
+  EFI_LOADED_IMAGE_PROTOCOL *ImageInfo;
+
+  ImageHandle = NULL;
+
+  if (Argc < 1)
+    return EFI_INVALID_PARAMETER;
+
+  File = EfiOpen (Argv[0], EFI_FILE_MODE_READ, 0);
+  if (File == NULL)
+    return EFI_INVALID_PARAMETER;
+
+  DevicePath = File->DevicePath;
+  if (DevicePath != NULL) {
+    // check for device path form: blk, fv, fs, and loadfile
+    Status =
+        gBS->LoadImage (FALSE, gImageHandle, DevicePath, NULL, 0, &ImageHandle);
+  } else {
+    // Check for buffer form: A0x12345678:0x1234 syntax.
+    // Means load using buffer starting at 0x12345678 of size 0x1234.
+
+    Status = EfiReadAllocatePool (File, &Buffer, &BufferSize);
+    if (EFI_ERROR (Status)) {
+      EfiClose (File);
+      return Status;
+    }
+
+    if (Buffer == NULL)
+      return EFI_OUT_OF_RESOURCES;
+
+    Status = gBS->LoadImage (FALSE, gImageHandle, DevicePath, Buffer,
+                             BufferSize, &ImageHandle);
+
+    FreePool (Buffer);
+    Buffer = NULL;
+  }
+
+  EfiClose (File);
+
+  if (!EFI_ERROR (Status)) {
+    if (Argc >= 2) {
+      // Argv[1] onwards are strings that we pass directly to the EFI
+      // application
+      // We don't pass Argv[0] to the EFI Application, just the args
+      Status = gBS->HandleProtocol (ImageHandle, &gEfiLoadedImageProtocolGuid,
+                                    (VOID **)&ImageInfo);
+      if (Status != EFI_SUCCESS) {
+        DEBUG ((EFI_D_ERROR, "Image Handle Failed %r\n", Status));
+        return Status;
+      }
+
+      if (ImageInfo == NULL)
+        return EFI_NOT_FOUND;
+
+      /* Need WideChar string as CmdLineArgs */
+      ImageInfo->LoadOptionsSize = 2 * (UINT32)AsciiStrSize (Argv[1]);
+      ImageInfo->LoadOptions = AllocateZeroPool (ImageInfo->LoadOptionsSize);
+      if (ImageInfo->LoadOptions == NULL)
+        return EFI_OUT_OF_RESOURCES;
+      AsciiStrToUnicodeStr (Argv[1], ImageInfo->LoadOptions);
+    }
+
+    // Transfer control to the EFI image we loaded with LoadImage()
+    Status = gBS->StartImage (ImageHandle, &ExitDataSize, &ExitData);
+  }
+
+  return Status;
+}
+
+# rc: 0

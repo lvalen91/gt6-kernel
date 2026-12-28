@@ -1,0 +1,126 @@
+# id: B15
+# host: macpro
+# date: 2026-12-28T09:13:49Z
+# cmd: cd ~/gt6_work/thin_abl/src; grep -rn -i -E "60ed6ba9|e617d64c" abl-edk2/QcomModulePkg/QcomModulePkg.dec abl-edk2/QcomModulePkg/Include/Protocol/DtFixup.h; git -C abl-edk2 diff QcomModulePkg/QcomModulePkg.dec; tail -60 ../logs/qemu/S1.log 2>/dev/null; ls -la ../logs ../logs/qemu ../tests
+# ----
+abl-edk2/QcomModulePkg/QcomModulePkg.dec:158:  gDtFixupProtocolGuid =                { 0x60ed6ba9, 0xdfef, 0x4799, { 0xac, 0x7b, 0x75, 0xe0, 0xf8, 0x33, 0x45, 0x6c } }
+abl-edk2/QcomModulePkg/Include/Protocol/DtFixup.h:23:// {60ed6ba9-dfef-4799-ac7b-75e0f833456c}
+abl-edk2/QcomModulePkg/Include/Protocol/DtFixup.h:26:  { 0x60ed6ba9, 0xdfef, 0x4799, { 0xac, 0x7b, 0x75, 0xe0, 0xf8, 0x33, 0x45, 0x6c } }
+diff --git a/QcomModulePkg/QcomModulePkg.dec b/QcomModulePkg/QcomModulePkg.dec
+index 78460c59cd..7dd8c313f0 100644
+--- a/QcomModulePkg/QcomModulePkg.dec
++++ b/QcomModulePkg/QcomModulePkg.dec
+@@ -88,6 +88,10 @@
+   gBlockIoRefreshGuid =                 { 0xb1eb3d10, 0x9d67, 0x40ca, { 0x95, 0x59, 0xf1, 0x48, 0x8b, 0x1b, 0x2d, 0xdb } }
+   gEfiRNGAlgRawGuid =                   { 0xe43176d7, 0xb6e8, 0x4827, { 0xb7, 0x84, 0x7f, 0xfd, 0xc4, 0xb6, 0x85, 0x61 } }
+ 
++  # GT6 thin ABL: GBL UEFI variables (gbl-mainline 286cbbbd61ac
++  # gbl/docs/efi_integration.md, GBL_EFI_VENDOR_GUID).
++  gGblEfiVendorGuid =                   { 0x5a6d92f3, 0xa2d0, 0x4083, { 0x91, 0xa1, 0xa5, 0x0f, 0x6c, 0x3d, 0x98, 0x30 } }
++
+ [Protocols]
+   # SCM
+   gQcomScmProtocolGuid =                { 0x77ed108d, 0x8524, 0x4b8b, { 0x9d, 0x2e, 0x34, 0x98, 0x7a, 0xec, 0xb9, 0xc1 } }
+@@ -145,6 +149,14 @@
+   # Multithreading Kernel protocol for UEFI
+   gEfiKernelProtocolGuid =             { 0xB5062BE7, 0x170B, 0x4A32, { 0xBE, 0x21, 0x68, 0x92, 0x62, 0xFF, 0x43, 0x99 } }
+ 
++  # GT6 thin ABL: GBL protocols (gbl-mainline 286cbbbd61ac
++  # gbl/libefi_types/include/uefi/protocols) and the DT fixup protocol.
++  gGblEfiBootControlProtocolGuid =      { 0xd382db1b, 0x9ac2, 0x11f0, { 0x84, 0xc7, 0x04, 0x7b, 0xcb, 0xa9, 0x60, 0x19 } }
++  gGblEfiAvbProtocolGuid =              { 0x6bc66b9a, 0xd5c9, 0x4c02, { 0x9d, 0xa9, 0x50, 0xaf, 0x19, 0x8d, 0x91, 0x2c } }
++  gGblEfiOsConfigurationProtocolGuid =  { 0xdda0d135, 0xaa5b, 0x42ff, { 0x85, 0xac, 0xe3, 0xad, 0x6e, 0xfb, 0x46, 0x19 } }
++  gGblEfiFastbootTransportProtocolGuid = { 0xedade92c, 0x5c48, 0x440d, { 0x84, 0x9c, 0xe2, 0xa0, 0xc7, 0xe5, 0x51, 0x43 } }
++  gDtFixupProtocolGuid =                { 0x60ed6ba9, 0xdfef, 0x4799, { 0xac, 0x7b, 0x75, 0xe0, 0xf8, 0x33, 0x45, 0x6c } }
++
+ [PcdsFixedAtBuild.common]
+   # LinuxLoaderCommon
+   gQcomTokenSpaceGuid.KernelLoadAddress|0x00080000|UINT32|0x00015000
+[thin-abl] DT select: no qcom,msm-id match: single base DT 0 used
+[thin-abl] DT select: base DT 0 selected (match 0x0)
+[thin-abl] DT select: no overlay matches platform 0x22 subtype 0
+[89.2021] Device tree component at index 0 got selected by UEFI call. Source: vendor_boot. Type: DTB
+[89.2035] Applying 0 overlays
+[89.2038] Overlays applied
+[89.2115] Optional protocol not found: GblEfiBootMemoryProtocol
+[thin-abl] cmdline fixup: none (127 bytes from GBL)
+[thin-abl] DT fixup: WARNING: root #address-cells/#size-cells not usable (Not Found): /memory not changed
+[thin-abl] DT fixup: done, FDT size 1540 of buffer 4194304
+[thin-abl] bootconfig fixup: 113 bytes
+[89.2192] linux,initrd-start: 0x51dfc000
+[89.2195] linux,initrd-end: 0x51e01469
+[89.2198] final cmdline: "existing_arg_1=existing_val_1 existing_arg_2=existing_val_2 cmd_vendor_key_1=cmd_vendor_val_1,cmd_vendor_key_2=cmd_vendor_val_2"
+[thin-abl] GBL: loaded OS: kernel 0x57E00000 (0x179C0), ramdisk 0x51DFC000 (0x5469), dt 0x4478F018 (0x604)
+[thin-abl] final DT: totalsize 1540, model "(none)"
+[thin-abl] final DT: no /memory node
+[thin-abl] final DT: /chosen bootargs "existing_arg_1=existing_val_1 existing_arg_2=existing_val_2 cmd_vendor_key_1=cmd_vendor_val_1,cmd_vendor_key_2=cmd_vendor_val_2"
+[thin-abl] final bootconfig: androidboot.verifiedbootstate=orange
+[thin-abl] final bootconfig: androidboot.force_normal_boot=1
+[thin-abl] final bootconfig: androidboot.slot_suffix=_a
+[thin-abl] final bootconfig: androidboot.gbl.version=mainline-18
+[thin-abl] final bootconfig: androidboot.gbl.build_number=gt6study.20261224
+[thin-abl] final bootconfig: androidboot.gbl.fingerprint=dev/mainline-18/gt6study.20261224
+[thin-abl] final bootconfig: androidboot.gbl.vcs=gbl-mainline:286cbbbd61ac
+[thin-abl] final bootconfig: androidboot.gbl.fw.api_level=202704
+[thin-abl] final bootconfig: androidboot.config_1=val_1
+[thin-abl] final bootconfig: androidboot.config_2=val_2
+[thin-abl] final bootconfig: androidboot.dtb_idx=0
+[thin-abl] final bootconfig: androidboot.dtb_source=vendor_boot
+[thin-abl] final bootconfig: androidboot.bootdevice=4804000.ufshc
+[thin-abl] final bootconfig: androidboot.boot_devices=soc/4804000.ufshc
+[thin-abl] final bootconfig: androidboot.fstab_suffix=default
+[thin-abl] final bootconfig: androidboot.gbl.perf.boot_time=273816
+[thin-abl] final bootconfig: androidboot.gbl.perf.avb=31816
+[thin-abl] final bootconfig: androidboot.gbl.perf.avb_fw_cb=895
+[thin-abl] final bootconfig: androidboot.gbl.perf.avb_io=4631
+[thin-abl] final bootconfig: androidboot.gbl.perf.kernel_load=360
+[thin-abl] final bootconfig: androidboot.gbl.perf.dt_select=6314
+[thin-abl] final bootconfig: androidboot.gbl.perf.dt_overlay=1020
+[thin-abl] final bootconfig: androidboot.gbl.perf.dt_fixup=7923
+[thin-abl] final bootconfig: androidboot.gbl.perf.ramdisk=3131
+[thin-abl] final bootconfig: androidboot.gbl.perf.io.boot=2209
+[thin-abl] final bootconfig: androidboot.gbl.perf.io.vendor_boot=1213
+[thin-abl] final bootconfig: androidboot.gbl.perf.io.init_boot=1208
+[thin-abl] final bootconfig: androidboot.gbl.fw_version.gbl_avb=1.1
+[thin-abl] final bootconfig: androidboot.gbl.fw_version.gbl_boot_control=1.0
+[thin-abl] final bootconfig: androidboot.gbl.fw_version.gbl_os_config=1.1
+[89.2380] 
+[89.2382] Booting kernel @ 0x57e00000, ramdisk @ 0x51dfc000, fdt @ 0x4478f018
+Fatal error! panicked at external/gbl+/efi/app/main.rs:183:21:
+GBL unexpectedly returned from main: UnificationError(InvalidInput)
+[89.2419] Optional protocol not found: GblEfiDebugProtocol
+Resetting...
+UEFI firmware (version edk2-20261117-3.fc45 built at 00:00:00 on Nov 30 2026)
+PeiDelayedDispatchOnEndOfPei Count of dispatch cycles is 0
+Resource Descriptor HOB overlap: 0 (type 0x0, 0000000040000000-000000005FFFFFFF) and 1 (type 0x0, 0000000047A50000-0000000047FF3FFF)
+Error: Image at 00046577000 start failed: 00000001
+Error: Image at 00046568000 start failed: 00000001
+ArmTrngLib could not be correctly initialized.
+../logs:
+total 1500
+drwxr-xr-x. 3 USER USER   4096 Dec 24 17:59 .
+drwxr-xr-x. 9 USER USER    114 Dec 24 17:51 ..
+-rw-r--r--. 1 USER USER 483350 Dec 24 17:22 B01_clean_build.log
+-rw-r--r--. 1 USER USER 238878 Dec 24 17:42 B02_thin_build1.log
+-rw-r--r--. 1 USER USER 243967 Dec 24 17:45 B03_thin_build2.log
+-rw-r--r--. 1 USER USER 271856 Dec 24 17:53 B04_thin_build3.log
+-rw-r--r--. 1 USER USER 271813 Dec 24 17:59 B05_thin_build4.log
+-rw-r--r--. 1 USER USER   1376 Dec 24 17:54 Q01_mk_test_images.log
+-rw-r--r--. 1 USER USER   1376 Dec 24 18:02 Q02_mk_test_images.log
+drwxr-xr-x. 2 USER USER     46 Dec 24 18:02 qemu
+
+../logs/qemu:
+total 552
+drwxr-xr-x. 2 USER USER     46 Dec 24 18:02 .
+drwxr-xr-x. 3 USER USER   4096 Dec 24 17:59 ..
+-rw-r--r--. 1 USER USER 554474 Dec 24 18:04 S1.log
+-rw-r--r--. 1 USER USER     99 Dec 24 18:04 S1.log.qemu_stdout
+
+../tests:
+total 24
+drwxr-xr-x. 2 USER USER    74 Dec 24 17:51 .
+drwxr-xr-x. 9 USER USER   114 Dec 24 17:51 ..
+-rw-r--r--. 1 USER USER  6891 Dec 24 17:51 gpt_tool.py
+-rwxr-xr-x. 1 USER USER 10498 Dec 24 17:53 mk_test_images.sh
+-rwxr-xr-x. 1 USER USER  1852 Dec 24 18:02 run_qemu_test.sh
+# rc: 0

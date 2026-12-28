@@ -1,0 +1,301 @@
+drivers/misc/rpmb-core.c:12:#include <linux/rpmb.h>
+drivers/misc/rpmb-core.c:15:static DEFINE_IDA(rpmb_ida);
+drivers/misc/rpmb-core.c:18: * rpmb_dev_get() - increase rpmb device ref counter
+drivers/misc/rpmb-core.c:19: * @rdev: rpmb device
+drivers/misc/rpmb-core.c:21:struct rpmb_dev *rpmb_dev_get(struct rpmb_dev *rdev)
+drivers/misc/rpmb-core.c:27:EXPORT_SYMBOL_GPL(rpmb_dev_get);
+drivers/misc/rpmb-core.c:30: * rpmb_dev_put() - decrease rpmb device ref counter
+drivers/misc/rpmb-core.c:31: * @rdev: rpmb device
+drivers/misc/rpmb-core.c:33:void rpmb_dev_put(struct rpmb_dev *rdev)
+drivers/misc/rpmb-core.c:38:EXPORT_SYMBOL_GPL(rpmb_dev_put);
+drivers/misc/rpmb-core.c:41: * rpmb_route_frames() - route rpmb frames to rpmb device
+drivers/misc/rpmb-core.c:42: * @rdev:	rpmb device
+drivers/misc/rpmb-core.c:43: * @req:	rpmb request frames
+drivers/misc/rpmb-core.c:44: * @req_len:	length of rpmb request frames in bytes
+drivers/misc/rpmb-core.c:45: * @rsp:	rpmb response frames
+drivers/misc/rpmb-core.c:46: * @rsp_len:	length of rpmb response frames in bytes
+drivers/misc/rpmb-core.c:50:int rpmb_route_frames(struct rpmb_dev *rdev, u8 *req,
+drivers/misc/rpmb-core.c:59:EXPORT_SYMBOL_GPL(rpmb_route_frames);
+drivers/misc/rpmb-core.c:61:static void rpmb_dev_release(struct device *dev)
+drivers/misc/rpmb-core.c:63:	struct rpmb_dev *rdev = to_rpmb_dev(dev);
+drivers/misc/rpmb-core.c:65:	ida_free(&rpmb_ida, rdev->id);
+drivers/misc/rpmb-core.c:70:static struct class rpmb_class = {
+drivers/misc/rpmb-core.c:71:	.name = "rpmb",
+drivers/misc/rpmb-core.c:72:	.dev_release = rpmb_dev_release,
+drivers/misc/rpmb-core.c:76: * rpmb_dev_find_device() - return first matching rpmb device
+drivers/misc/rpmb-core.c:77: * @start: rpmb device to begin with
+drivers/misc/rpmb-core.c:87: * It's the callers responsibility to call rpmb_dev_put() on the returned
+drivers/misc/rpmb-core.c:90: * Returns: a matching rpmb device or NULL on failure
+drivers/misc/rpmb-core.c:92:struct rpmb_dev *rpmb_dev_find_device(const void *data,
+drivers/misc/rpmb-core.c:93:				      const struct rpmb_dev *start,
+drivers/misc/rpmb-core.c:102:	dev = class_find_device(&rpmb_class, start_dev, data, match);
+drivers/misc/rpmb-core.c:104:	return dev ? to_rpmb_dev(dev) : NULL;
+drivers/misc/rpmb-core.c:106:EXPORT_SYMBOL_GPL(rpmb_dev_find_device);
+drivers/misc/rpmb-core.c:108:int rpmb_interface_register(struct class_interface *intf)
+drivers/misc/rpmb-core.c:110:	intf->class = &rpmb_class;
+drivers/misc/rpmb-core.c:114:EXPORT_SYMBOL_GPL(rpmb_interface_register);
+drivers/misc/rpmb-core.c:116:void rpmb_interface_unregister(struct class_interface *intf)
+drivers/misc/rpmb-core.c:120:EXPORT_SYMBOL_GPL(rpmb_interface_unregister);
+drivers/misc/rpmb-core.c:123: * rpmb_dev_unregister() - unregister RPMB partition from the RPMB subsystem
+drivers/misc/rpmb-core.c:124: * @rdev: the rpmb device to unregister
+drivers/misc/rpmb-core.c:131:int rpmb_dev_unregister(struct rpmb_dev *rdev)
+drivers/misc/rpmb-core.c:138:	rpmb_dev_put(rdev);
+drivers/misc/rpmb-core.c:142:EXPORT_SYMBOL_GPL(rpmb_dev_unregister);
+drivers/misc/rpmb-core.c:145: * rpmb_dev_register - register RPMB partition with the RPMB subsystem
+drivers/misc/rpmb-core.c:146: * @dev: storage device of the rpmb device
+drivers/misc/rpmb-core.c:152: * Returns: a pointer to a 'struct rpmb_dev' or an ERR_PTR on failure
+drivers/misc/rpmb-core.c:154:struct rpmb_dev *rpmb_dev_register(struct device *dev,
+drivers/misc/rpmb-core.c:155:				   struct rpmb_descr *descr)
+drivers/misc/rpmb-core.c:157:	struct rpmb_dev *rdev;
+drivers/misc/rpmb-core.c:175:	ret = ida_alloc(&rpmb_ida, GFP_KERNEL);
+drivers/misc/rpmb-core.c:180:	dev_set_name(&rdev->dev, "rpmb%d", rdev->id);
+drivers/misc/rpmb-core.c:181:	rdev->dev.class = &rpmb_class;
+drivers/misc/rpmb-core.c:200:EXPORT_SYMBOL_GPL(rpmb_dev_register);
+drivers/misc/rpmb-core.c:202:static int __init rpmb_init(void)
+drivers/misc/rpmb-core.c:206:	ret = class_register(&rpmb_class);
+drivers/misc/rpmb-core.c:211:	ida_init(&rpmb_ida);
+drivers/misc/rpmb-core.c:215:static void __exit rpmb_exit(void)
+drivers/misc/rpmb-core.c:217:	ida_destroy(&rpmb_ida);
+drivers/misc/rpmb-core.c:218:	class_unregister(&rpmb_class);
+drivers/misc/rpmb-core.c:221:subsys_initcall(rpmb_init);
+drivers/misc/rpmb-core.c:222:module_exit(rpmb_exit);
+drivers/mmc/core/block.c:44:#include <linux/rpmb.h>
+drivers/mmc/core/block.c:83:#define RPMB_FRAME_SIZE        sizeof(struct rpmb_frame)
+drivers/mmc/core/block.c:84:#define CHECK_SIZE_NEQ(val) ((val) != sizeof(struct rpmb_frame))
+drivers/mmc/core/block.c:85:#define CHECK_SIZE_ALIGNED(val) IS_ALIGNED((val), sizeof(struct rpmb_frame))
+drivers/mmc/core/block.c:105:static DEFINE_IDA(mmc_rpmb_ida);
+drivers/mmc/core/block.c:120:	struct list_head rpmbs;
+drivers/mmc/core/block.c:152:static dev_t mmc_rpmb_devt;
+drivers/mmc/core/block.c:155:static const struct bus_type mmc_rpmb_bus_type = {
+drivers/mmc/core/block.c:156:	.name = "mmc_rpmb",
+drivers/mmc/core/block.c:160: * struct mmc_rpmb_data - special RPMB device type for these areas
+drivers/mmc/core/block.c:169:struct mmc_rpmb_data {
+drivers/mmc/core/block.c:175:	struct rpmb_dev *rdev;
+drivers/mmc/core/block.c:417:	struct mmc_rpmb_data *rpmb;
+drivers/mmc/core/block.c:510:	if (idata->rpmb) {
+drivers/mmc/core/block.c:512:		target_part = idata->rpmb->part_index;
+drivers/mmc/core/block.c:557:	if (idata->rpmb || prev_idata) {
+drivers/mmc/core/block.c:653:	if (idata->rpmb || idata->ic.write_flag || r1b_resp) {
+drivers/mmc/core/block.c:669:			     struct mmc_rpmb_data *rpmb)
+drivers/mmc/core/block.c:682:	idata->rpmb = rpmb;
+drivers/mmc/core/block.c:702:		rpmb ? MMC_DRV_OP_IOCTL_RPMB : MMC_DRV_OP_IOCTL;
+drivers/mmc/core/block.c:719:				   struct mmc_rpmb_data *rpmb)
+drivers/mmc/core/block.c:753:		idata[i]->rpmb = rpmb;
+drivers/mmc/core/block.c:774:		rpmb ? MMC_DRV_OP_IOCTL_RPMB : MMC_DRV_OP_IOCTL;
+drivers/mmc/core/block.c:888:	const unsigned int rpmb = EXT_CSD_PART_CONFIG_ACC_RPMB;
+drivers/mmc/core/block.c:891:	if ((part_type & mask) == rpmb) {
+drivers/mmc/core/block.c:907:	const unsigned int rpmb = EXT_CSD_PART_CONFIG_ACC_RPMB;
+drivers/mmc/core/block.c:910:	if ((part_type & mask) == rpmb) {
+drivers/mmc/core/block.c:1114:	bool rpmb_ioctl;
+drivers/mmc/core/block.c:1121:	rpmb_ioctl = (mq_rq->drv_op == MMC_DRV_OP_IOCTL_RPMB);
+drivers/mmc/core/block.c:1142:		if (rpmb_ioctl)
+drivers/mmc/core/block.c:2612:	INIT_LIST_HEAD(&md->rpmbs);
+drivers/mmc/core/block.c:2714: * mmc_rpmb_ioctl() - ioctl handler for the RPMB chardev
+drivers/mmc/core/block.c:2722:static long mmc_rpmb_ioctl(struct file *filp, unsigned int cmd,
+drivers/mmc/core/block.c:2725:	struct mmc_rpmb_data *rpmb = filp->private_data;
+drivers/mmc/core/block.c:2730:		ret = mmc_blk_ioctl_cmd(rpmb->md,
+drivers/mmc/core/block.c:2732:					rpmb);
+drivers/mmc/core/block.c:2735:		ret = mmc_blk_ioctl_multi_cmd(rpmb->md,
+drivers/mmc/core/block.c:2737:					rpmb);
+drivers/mmc/core/block.c:2748:static long mmc_rpmb_ioctl_compat(struct file *filp, unsigned int cmd,
+drivers/mmc/core/block.c:2751:	return mmc_rpmb_ioctl(filp, cmd, (unsigned long)compat_ptr(arg));
+drivers/mmc/core/block.c:2755:static int mmc_rpmb_chrdev_open(struct inode *inode, struct file *filp)
+drivers/mmc/core/block.c:2757:	struct mmc_rpmb_data *rpmb = container_of(inode->i_cdev,
+drivers/mmc/core/block.c:2758:						  struct mmc_rpmb_data, chrdev);
+drivers/mmc/core/block.c:2760:	get_device(&rpmb->dev);
+drivers/mmc/core/block.c:2761:	filp->private_data = rpmb;
+drivers/mmc/core/block.c:2766:static int mmc_rpmb_chrdev_release(struct inode *inode, struct file *filp)
+drivers/mmc/core/block.c:2768:	struct mmc_rpmb_data *rpmb = container_of(inode->i_cdev,
+drivers/mmc/core/block.c:2769:						  struct mmc_rpmb_data, chrdev);
+drivers/mmc/core/block.c:2771:	put_device(&rpmb->dev);
+drivers/mmc/core/block.c:2776:static const struct file_operations mmc_rpmb_fileops = {
+drivers/mmc/core/block.c:2777:	.release = mmc_rpmb_chrdev_release,
+drivers/mmc/core/block.c:2778:	.open = mmc_rpmb_chrdev_open,
+drivers/mmc/core/block.c:2780:	.unlocked_ioctl = mmc_rpmb_ioctl,
+drivers/mmc/core/block.c:2782:	.compat_ioctl = mmc_rpmb_ioctl_compat,
+drivers/mmc/core/block.c:2786:static void mmc_blk_rpmb_device_release(struct device *dev)
+drivers/mmc/core/block.c:2788:	struct mmc_rpmb_data *rpmb = dev_get_drvdata(dev);
+drivers/mmc/core/block.c:2790:	rpmb_dev_unregister(rpmb->rdev);
+drivers/mmc/core/block.c:2791:	mmc_blk_put(rpmb->md);
+drivers/mmc/core/block.c:2792:	ida_free(&mmc_rpmb_ida, rpmb->id);
+drivers/mmc/core/block.c:2793:	kfree(rpmb);
+drivers/mmc/core/block.c:2805:static struct mmc_blk_ioc_data **alloc_idata(struct mmc_rpmb_data *rpmb,
+drivers/mmc/core/block.c:2821:		idata[n]->rpmb = rpmb;
+drivers/mmc/core/block.c:2845:static int mmc_route_rpmb_frames(struct device *dev, u8 *req,
+drivers/mmc/core/block.c:2849:	struct rpmb_frame *frm = (struct rpmb_frame *)req;
+drivers/mmc/core/block.c:2850:	struct mmc_rpmb_data *rpmb = dev_get_drvdata(dev);
+drivers/mmc/core/block.c:2851:	struct mmc_blk_data *md = rpmb->md;
+drivers/mmc/core/block.c:2895:	idata = alloc_idata(rpmb, cmd_count);
+drivers/mmc/core/block.c:2900:		struct rpmb_frame *resp_frm = (struct rpmb_frame *)resp;
+drivers/mmc/core/block.c:2943:static int mmc_blk_alloc_rpmb_part(struct mmc_card *card,
+drivers/mmc/core/block.c:2950:	char rpmb_name[DISK_NAME_LEN];
+drivers/mmc/core/block.c:2952:	struct mmc_rpmb_data *rpmb;
+drivers/mmc/core/block.c:2955:	devidx = ida_alloc_max(&mmc_rpmb_ida, max_devices - 1, GFP_KERNEL);
+drivers/mmc/core/block.c:2959:	rpmb = kzalloc(sizeof(*rpmb), GFP_KERNEL);
+drivers/mmc/core/block.c:2960:	if (!rpmb) {
+drivers/mmc/core/block.c:2961:		ida_free(&mmc_rpmb_ida, devidx);
+drivers/mmc/core/block.c:2965:	snprintf(rpmb_name, sizeof(rpmb_name),
+drivers/mmc/core/block.c:2968:	rpmb->id = devidx;
+drivers/mmc/core/block.c:2969:	rpmb->part_index = part_index;
+drivers/mmc/core/block.c:2970:	rpmb->dev.init_name = rpmb_name;
+drivers/mmc/core/block.c:2971:	rpmb->dev.bus = &mmc_rpmb_bus_type;
+drivers/mmc/core/block.c:2972:	rpmb->dev.devt = MKDEV(MAJOR(mmc_rpmb_devt), rpmb->id);
+drivers/mmc/core/block.c:2973:	rpmb->dev.parent = &card->dev;
+drivers/mmc/core/block.c:2974:	rpmb->dev.release = mmc_blk_rpmb_device_release;
+drivers/mmc/core/block.c:2975:	device_initialize(&rpmb->dev);
+drivers/mmc/core/block.c:2976:	dev_set_drvdata(&rpmb->dev, rpmb);
+drivers/mmc/core/block.c:2978:	rpmb->md = md;
+drivers/mmc/core/block.c:2980:	cdev_init(&rpmb->chrdev, &mmc_rpmb_fileops);
+drivers/mmc/core/block.c:2981:	rpmb->chrdev.owner = THIS_MODULE;
+drivers/mmc/core/block.c:2982:	ret = cdev_device_add(&rpmb->chrdev, &rpmb->dev);
+drivers/mmc/core/block.c:2984:		pr_err("%s: could not add character device\n", rpmb_name);
+drivers/mmc/core/block.c:2988:	list_add(&rpmb->node, &md->rpmbs);
+drivers/mmc/core/block.c:2994:		rpmb_name, mmc_card_id(card), mmc_card_name(card), cap_str,
+drivers/mmc/core/block.c:2995:		MAJOR(mmc_rpmb_devt), rpmb->id);
+drivers/mmc/core/block.c:3000:	put_device(&rpmb->dev);
+drivers/mmc/core/block.c:3004:static void mmc_blk_remove_rpmb_part(struct mmc_rpmb_data *rpmb)
+drivers/mmc/core/block.c:3007:	cdev_device_del(&rpmb->chrdev, &rpmb->dev);
+drivers/mmc/core/block.c:3008:	put_device(&rpmb->dev);
+drivers/mmc/core/block.c:3032:			ret = mmc_blk_alloc_rpmb_part(card, md,
+drivers/mmc/core/block.c:3069:	struct mmc_rpmb_data *rpmb;
+drivers/mmc/core/block.c:3072:	list_for_each_safe(pos, q, &md->rpmbs) {
+drivers/mmc/core/block.c:3073:		rpmb = list_entry(pos, struct mmc_rpmb_data, node);
+drivers/mmc/core/block.c:3075:		mmc_blk_remove_rpmb_part(rpmb);
+drivers/mmc/core/block.c:3239:static void mmc_blk_rpmb_add(struct mmc_card *card)
+drivers/mmc/core/block.c:3242:	struct mmc_rpmb_data *rpmb;
+drivers/mmc/core/block.c:3243:	struct rpmb_dev *rdev;
+drivers/mmc/core/block.c:3246:	struct rpmb_descr descr = {
+drivers/mmc/core/block.c:3248:		.route_frames = mmc_route_rpmb_frames,
+drivers/mmc/core/block.c:3249:		.reliable_wr_count = card->ext_csd.enhanced_rpmb_supported ?
+drivers/mmc/core/block.c:3251:		.capacity = card->ext_csd.raw_rpmb_size_mult,
+drivers/mmc/core/block.c:3264:	list_for_each_entry(rpmb, &md->rpmbs, node) {
+drivers/mmc/core/block.c:3265:		rdev = rpmb_dev_register(&rpmb->dev, &descr);
+drivers/mmc/core/block.c:3268:				dev_name(&rpmb->dev));
+drivers/mmc/core/block.c:3271:		rpmb->rdev = rdev;
+drivers/mmc/core/block.c:3320:	mmc_blk_rpmb_add(card);
+drivers/mmc/core/block.c:3414:	res  = bus_register(&mmc_rpmb_bus_type);
+drivers/mmc/core/block.c:3419:	res = alloc_chrdev_region(&mmc_rpmb_devt, 0, MAX_DEVICES, "rpmb");
+drivers/mmc/core/block.c:3421:		pr_err("mmcblk: failed to allocate rpmb chrdev region\n");
+drivers/mmc/core/block.c:3443:	unregister_chrdev_region(mmc_rpmb_devt, MAX_DEVICES);
+drivers/mmc/core/block.c:3445:	bus_unregister(&mmc_rpmb_bus_type);
+drivers/mmc/core/block.c:3453:	unregister_chrdev_region(mmc_rpmb_devt, MAX_DEVICES);
+drivers/mmc/core/block.c:3454:	bus_unregister(&mmc_rpmb_bus_type);
+drivers/tee/optee/core.c:13:#include <linux/rpmb.h>
+drivers/tee/optee/core.c:20:struct blocking_notifier_head optee_rpmb_intf_added =
+drivers/tee/optee/core.c:21:	BLOCKING_NOTIFIER_INIT(optee_rpmb_intf_added);
+drivers/tee/optee/core.c:23:static int rpmb_add_dev(struct device *dev)
+drivers/tee/optee/core.c:25:	blocking_notifier_call_chain(&optee_rpmb_intf_added, 0,
+drivers/tee/optee/core.c:26:				     to_rpmb_dev(dev));
+drivers/tee/optee/core.c:31:static struct class_interface rpmb_class_intf = {
+drivers/tee/optee/core.c:32:	.add_dev = rpmb_add_dev,
+drivers/tee/optee/core.c:35:void optee_bus_scan_rpmb(struct work_struct *work)
+drivers/tee/optee/core.c:38:					   rpmb_scan_bus_work);
+drivers/tee/optee/core.c:41:	if (!optee->rpmb_scan_bus_done) {
+drivers/tee/optee/core.c:43:		optee->rpmb_scan_bus_done = !ret;
+drivers/tee/optee/core.c:49:int optee_rpmb_intf_rdev(struct notifier_block *intf, unsigned long action,
+drivers/tee/optee/core.c:52:	struct optee *optee = container_of(intf, struct optee, rpmb_intf);
+drivers/tee/optee/core.c:54:	schedule_work(&optee->rpmb_scan_bus_work);
+drivers/tee/optee/core.c:71:static ssize_t rpmb_routing_model_show(struct device *dev,
+drivers/tee/optee/core.c:77:	if (optee->in_kernel_rpmb_routing)
+drivers/tee/optee/core.c:84:static DEVICE_ATTR_RO(rpmb_routing_model);
+drivers/tee/optee/core.c:87:	&dev_attr_rpmb_routing_model.attr,
+drivers/tee/optee/core.c:175:	blocking_notifier_chain_unregister(&optee_rpmb_intf_added,
+drivers/tee/optee/core.c:176:					   &optee->rpmb_intf);
+drivers/tee/optee/core.c:177:	cancel_work_sync(&optee->rpmb_scan_bus_work);
+drivers/tee/optee/core.c:194:	rpmb_dev_put(optee->rpmb_dev);
+drivers/tee/optee/core.c:195:	mutex_destroy(&optee->rpmb_dev_mutex);
+drivers/tee/optee/core.c:217:		rc = rpmb_interface_register(&rpmb_class_intf);
+drivers/tee/optee/core.c:229:			rpmb_interface_unregister(&rpmb_class_intf);
+drivers/tee/optee/core.c:242:		rpmb_interface_unregister(&rpmb_class_intf);
+drivers/tee/optee/rpc.c:10:#include <linux/rpmb.h>
+drivers/tee/optee/rpc.c:265:static void handle_rpc_func_rpmb_probe_reset(struct tee_context *ctx,
+drivers/tee/optee/rpc.c:288:	mutex_lock(&optee->rpmb_dev_mutex);
+drivers/tee/optee/rpc.c:289:	rpmb_dev_put(optee->rpmb_dev);
+drivers/tee/optee/rpc.c:290:	optee->rpmb_dev = NULL;
+drivers/tee/optee/rpc.c:291:	mutex_unlock(&optee->rpmb_dev_mutex);
+drivers/tee/optee/rpc.c:296:static int rpmb_type_to_rpc_type(enum rpmb_type rtype)
+drivers/tee/optee/rpc.c:310:static int rpc_rpmb_match(struct device *dev, const void *data)
+drivers/tee/optee/rpc.c:312:	struct rpmb_dev *rdev = to_rpmb_dev(dev);
+drivers/tee/optee/rpc.c:314:	return rpmb_type_to_rpc_type(rdev->descr.type) >= 0;
+drivers/tee/optee/rpc.c:317:static void handle_rpc_func_rpmb_probe_next(struct tee_context *ctx,
+drivers/tee/optee/rpc.c:321:	struct rpmb_dev *rdev;
+drivers/tee/optee/rpc.c:340:	mutex_lock(&optee->rpmb_dev_mutex);
+drivers/tee/optee/rpc.c:341:	rdev = rpmb_dev_find_device(NULL, optee->rpmb_dev, rpc_rpmb_match);
+drivers/tee/optee/rpc.c:342:	rpmb_dev_put(optee->rpmb_dev);
+drivers/tee/optee/rpc.c:343:	optee->rpmb_dev = rdev;
+drivers/tee/optee/rpc.c:344:	mutex_unlock(&optee->rpmb_dev_mutex);
+drivers/tee/optee/rpc.c:357:	params[0].u.value.a = rpmb_type_to_rpc_type(rdev->descr.type);
+drivers/tee/optee/rpc.c:369:static void handle_rpc_func_rpmb_frames(struct tee_context *ctx,
+drivers/tee/optee/rpc.c:374:	struct rpmb_dev *rdev;
+drivers/tee/optee/rpc.c:377:	mutex_lock(&optee->rpmb_dev_mutex);
+drivers/tee/optee/rpc.c:378:	rdev = rpmb_dev_get(optee->rpmb_dev);
+drivers/tee/optee/rpc.c:379:	mutex_unlock(&optee->rpmb_dev_mutex);
+drivers/tee/optee/rpc.c:398:	if (rpmb_route_frames(rdev, p0, params[0].u.memref.size, p1,
+drivers/tee/optee/rpc.c:410:	rpmb_dev_put(rdev);
+drivers/tee/optee/rpc.c:430:	 * optee->in_kernel_rpmb_routing true means that OP-TEE supports
+drivers/tee/optee/rpc.c:433:	 * rpmb_routing_model=kernel in sysfs.
+drivers/tee/optee/rpc.c:435:	 * rpmb_routing_model=kernel is also a promise to user space that
+drivers/tee/optee/rpc.c:440:		if (optee->in_kernel_rpmb_routing)
+drivers/tee/optee/rpc.c:441:			handle_rpc_func_rpmb_probe_reset(ctx, optee, arg);
+drivers/tee/optee/rpc.c:446:		if (optee->in_kernel_rpmb_routing)
+drivers/tee/optee/rpc.c:447:			handle_rpc_func_rpmb_probe_next(ctx, optee, arg);
+drivers/tee/optee/rpc.c:452:		if (optee->in_kernel_rpmb_routing)
+drivers/tee/optee/rpc.c:453:			handle_rpc_func_rpmb_frames(ctx, optee, arg);
+drivers/ufs/core/ufs-sysfs.c:1246:UFS_GEOMETRY_DESC_PARAM(rpmb_rw_size, _RPMB_RW_SIZE, 1);
+drivers/ufs/core/ufs-sysfs.c:1295:	&dev_attr_rpmb_rw_size.attr,
+drivers/ufs/core/ufs_bsg.c:67:static int ufs_bsg_exec_advanced_rpmb_req(struct ufs_hba *hba, struct bsg_job *job)
+drivers/ufs/core/ufs_bsg.c:69:	struct ufs_rpmb_request *rpmb_request = job->request;
+drivers/ufs/core/ufs_bsg.c:70:	struct ufs_rpmb_reply *rpmb_reply = job->reply;
+drivers/ufs/core/ufs_bsg.c:74:	int rpmb_req_type;
+drivers/ufs/core/ufs_bsg.c:79:	if (hba->ufs_version < ufshci_version(4, 0) || !hba->dev_info.b_advanced_rpmb_en)
+drivers/ufs/core/ufs_bsg.c:82:	if (rpmb_request->ehs_req.length != 2 || rpmb_request->ehs_req.ehs_type != 1)
+drivers/ufs/core/ufs_bsg.c:85:	rpmb_req_type = be16_to_cpu(rpmb_request->ehs_req.meta.req_resp_type);
+drivers/ufs/core/ufs_bsg.c:87:	switch (rpmb_req_type) {
+drivers/ufs/core/ufs_bsg.c:118:	ret = ufshcd_advanced_rpmb_req_handler(hba, &rpmb_request->bsg_request.upiu_req,
+drivers/ufs/core/ufs_bsg.c:119:				   &rpmb_reply->bsg_reply.upiu_rsp, &rpmb_request->ehs_req,
+drivers/ufs/core/ufs_bsg.c:120:				   &rpmb_reply->ehs_rsp, sg_cnt, sg_list, dir);
+drivers/ufs/core/ufs_bsg.c:126:			rpmb_reply->bsg_reply.reply_payload_rcv_len = data_len;
+drivers/ufs/core/ufs_bsg.c:143:	bool rpmb = false;
+drivers/ufs/core/ufs_bsg.c:185:		rpmb = true;
+drivers/ufs/core/ufs_bsg.c:186:		ret = ufs_bsg_exec_advanced_rpmb_req(hba, job);
+drivers/ufs/core/ufs_bsg.c:203:		job->reply_len = rpmb ? sizeof(struct ufs_rpmb_reply) :
+drivers/ufs/core/ufshcd.c:5520:		hba->dev_info.b_advanced_rpmb_en = true;
+drivers/ufs/core/ufshcd.c:7815: * ufshcd_advanced_rpmb_req_handler - handle advanced RPMB request
+drivers/ufs/core/ufshcd.c:7828:int ufshcd_advanced_rpmb_req_handler(struct ufs_hba *hba, struct utp_upiu_req *req_upiu,
+drivers/ufs/core/ufshcd.c:8494:	struct scsi_device *sdev_boot, *sdev_rpmb;
+drivers/ufs/core/ufshcd.c:8505:	sdev_rpmb = __scsi_add_device(hba->host, 0, 0,
+drivers/ufs/core/ufshcd.c:8507:	if (IS_ERR(sdev_rpmb)) {
+drivers/ufs/core/ufshcd.c:8508:		ret = PTR_ERR(sdev_rpmb);
+drivers/ufs/core/ufshcd.c:8511:	ufshcd_blk_pm_runtime_init(sdev_rpmb);
+drivers/ufs/core/ufshcd.c:8512:	scsi_device_put(sdev_rpmb);
+include/linux/rpmb.h:13: * enum rpmb_type - type of underlying storage technology
+include/linux/rpmb.h:19:enum rpmb_type {
+include/linux/rpmb.h:26: * struct rpmb_descr - RPMB description provided by the underlying block device
+include/linux/rpmb.h:37:struct rpmb_descr {
+include/linux/rpmb.h:38:	enum rpmb_type type;
+include/linux/rpmb.h:48: * struct rpmb_dev - device which can support RPMB partition
+include/linux/rpmb.h:55:struct rpmb_dev {
+include/linux/rpmb.h:59:	struct rpmb_descr descr;
+include/linux/rpmb.h:62:#define to_rpmb_dev(x)		container_of((x), struct rpmb_dev, dev)
+include/linux/rpmb.h:65: * struct rpmb_frame - RPMB frame structure for authenticated access
+include/linux/rpmb.h:90:struct rpmb_frame {
+include/linux/rpmb.h:109:struct rpmb_dev *rpmb_dev_get(struct rpmb_dev *rdev);
+include/linux/rpmb.h:110:void rpmb_dev_put(struct rpmb_dev *rdev);
+include/linux/rpmb.h:111:struct rpmb_dev *rpmb_dev_find_device(const void *data,
+include/linux/rpmb.h:112:				      const struct rpmb_dev *start,
+include/linux/rpmb.h:115:int rpmb_interface_register(struct class_interface *intf);
+include/linux/rpmb.h:116:void rpmb_interface_unregister(struct class_interface *intf);
+include/linux/rpmb.h:117:struct rpmb_dev *rpmb_dev_register(struct device *dev,
+include/linux/rpmb.h:118:				   struct rpmb_descr *descr);
+include/linux/rpmb.h:119:int rpmb_dev_unregister(struct rpmb_dev *rdev);
+include/linux/rpmb.h:121:int rpmb_route_frames(struct rpmb_dev *rdev, u8 *req,
+include/linux/rpmb.h:125:static inline struct rpmb_dev *rpmb_dev_get(struct rpmb_dev *rdev)
+include/linux/rpmb.h:130:static inline void rpmb_dev_put(struct rpmb_dev *rdev) { }
+include/linux/rpmb.h:132:static inline struct rpmb_dev *
+include/linux/rpmb.h:133:rpmb_dev_find_device(const void *data, const struct rpmb_dev *start,
+include/linux/rpmb.h:139:static inline int rpmb_interface_register(struct class_interface *intf)
+include/linux/rpmb.h:144:static inline void rpmb_interface_unregister(struct class_interface *intf)
+include/linux/rpmb.h:148:static inline struct rpmb_dev *
+include/linux/rpmb.h:149:rpmb_dev_register(struct device *dev, struct rpmb_descr *descr)
+include/linux/rpmb.h:154:static inline int rpmb_dev_unregister(struct rpmb_dev *dev)
+include/linux/rpmb.h:159:static inline int rpmb_route_frames(struct rpmb_dev *rdev, u8 *req,

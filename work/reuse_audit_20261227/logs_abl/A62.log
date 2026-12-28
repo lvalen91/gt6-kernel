@@ -1,0 +1,566 @@
+# id: A62
+# host: msi
+# date: 2026-12-28T09:22:09Z
+# cmd: cd ~/gt6_work/reuse_audit/tips/nxp_uboot.git; git log -1 --format="%H %cs %s" newest; for f in $(git ls-tree -r --name-only newest | grep -E "lib/efi_driver/efi_gbl|lib/avb/fsl/fsl_gbl|include/efi_gbl"); do echo "$f $(git show newest:$f | wc -l) | $(git show newest:$f | grep -m1 -i SPDX) | $(git show newest:$f | grep -m1 -i copyright)"; done; echo "#### transport"; git show newest:lib/efi_driver/efi_gbl_fastboot_transport_protocol.c | cat -n; echo "### boot control"; git show newest:lib/efi_driver/efi_gbl_boot_control_protocol.c | cat -n | head -260
+# ----
+35ccdb119a1d0790ca8cfa2371733be28c41c704 2026-11-26 LFU-1065 :FRDM-IMX8MPDDR3L : enable go2critical for urgent DDR requests
+include/efi_gbl_avb_protocol.h 166 |  * SPDX-License-Identifier: Apache-2.0 OR BSD-2-Clause-Patent |  * Copyright (C) 2024 The Android Open Source Project
+include/efi_gbl_boot_control_protocol.h 104 |  * SPDX-License-Identifier: Apache-2.0 OR BSD-2-Clause-Patent |  * Copyright (C) 2024 The Android Open Source Project
+include/efi_gbl_boot_memory_protocol.h 70 |  * SPDX-License-Identifier: Apache-2.0 OR BSD-2-Clause-Patent |  * Copyright (C) 2025 The Android Open Source Project
+include/efi_gbl_fastboot_protocol.h 97 |  * SPDX-License-Identifier: Apache-2.0 OR BSD-2-Clause-Patent |  * Copyright (C) 2024 The Android Open Source Project
+include/efi_gbl_fastboot_transport_protocol.h 60 |  * SPDX-License-Identifier: Apache-2.0 OR BSD-2-Clause-Patent |  * Copyright (C) 2024 The Android Open Source Project
+include/efi_gbl_os_configuration_protocol.h 112 |  * SPDX-License-Identifier: Apache-2.0 OR BSD-2-Clause-Patent |  * Copyright (C) 2024 The Android Open Source Project
+include/efi_gbl_protocol_utils.h 72 |  * SPDX-License-Identifier: Apache-2.0 OR BSD-2-Clause-Patent |  * Copyright (C) 2024 The Android Open Source Project
+include/efi_gbl_timestamp_protocol.h 48 |  * SPDX-License-Identifier: Apache-2.0 OR BSD-2-Clause-Patent |  * Copyright (C) 2025 The Android Open Source Project
+include/efi_gbl_vendor_partition.h 13 | /* SPDX-License-Identifier: BSD-2-Clause |  * Copyright 2025 NXP
+lib/avb/fsl/fsl_gbl.c 226 |  * SPDX-License-Identifier:     GPL-2.0+ |  * Copyright 2026 NXP
+lib/avb/fsl/fsl_gbl.h 42 |  * SPDX-License-Identifier:     GPL-2.0+ |  * Copyright 2026 NXP
+lib/efi_driver/efi_gbl_avb_protocol.c 496 | //SPDX-License-Identifier: GPL-2.0+ |  * Copyright 2025 NXP
+lib/efi_driver/efi_gbl_boot_control_protocol.c 174 | // SPDX-License-Identifier: BSD-2-Clause |  * Copyright (C) 2024 The Android Open Source Project
+lib/efi_driver/efi_gbl_boot_memory_protocol.c 178 | // SPDX-License-Identifier: BSD-2-Clause |  * Copyright 2025 NXP
+lib/efi_driver/efi_gbl_fastboot_protocol.c 297 | // SPDX-License-Identifier: BSD-2-Clause | /* Copyright 2025 NXP
+lib/efi_driver/efi_gbl_fastboot_transport_protocol.c 364 | // SPDX-License-Identifier: BSD-2-Clause | /* Copyright 2025 NXP
+lib/efi_driver/efi_gbl_os_configuration_protocol.c 279 | // SPDX-License-Identifier: BSD-2-Clause |  * Copyright (C) 2024 The Android Open Source Project
+lib/efi_driver/efi_gbl_timestamp_protocol.c 48 | // SPDX-License-Identifier: BSD-2-Clause |  * Copyright 2025 NXP
+lib/efi_driver/efi_gbl_vendor_partition.c 253 | // SPDX-License-Identifier: BSD-3-Clause | // Copyright 2025 NXP
+#### transport
+     1	// SPDX-License-Identifier: BSD-2-Clause
+     2	/* Copyright 2025 NXP
+     3	 *
+     4	 */
+     5	
+     6	#include <efi.h>
+     7	#include <efi_gbl_fastboot_transport_protocol.h>
+     8	#include <efi_loader.h>
+     9	#include <fastboot.h>
+    10	#include <g_dnl.h>
+    11	#include <malloc.h>
+    12	#include <time.h>
+    13	#include <watchdog.h>
+    14	#include <u-boot/schedule.h>
+    15	#include <linux/usb/composite.h>
+    16	#include <linux/usb/gadget.h>
+    17	
+    18	#define EP_BUFFER_SIZE (4096)
+    19	#define FASTBOOT_POLLING_TIMEOUT (5000)
+    20	
+    21	static const efi_guid_t efi_gbl_fastboot_transport_protocol_guid = \
+    22						EFI_GBL_FASTBOOT_TRANSPORT_GUID;
+    23	
+    24	/* Defination from drivers/usb/gadget/f_fastboot.c */
+    25	typedef struct usb_req usb_req;
+    26	struct usb_req {
+    27		struct usb_request *in_req;
+    28		usb_req *next;
+    29	};
+    30	
+    31	struct f_fastboot {
+    32		struct usb_function usb_function;
+    33		/* IN/OUT EP's and corresponding requests */
+    34		struct usb_ep *in_ep, *out_ep;
+    35		struct usb_request *in_req, *out_req;
+    36		usb_req *front, *rear;
+    37	};
+    38	
+    39	/* External reference to fastboot function - defined in f_fastboot.c */
+    40	extern struct f_fastboot *fastboot_func;
+    41	
+    42	/* Fastboot transport context structure */
+    43	struct fb_transport_ctx {
+    44		struct udevice *udc;
+    45		size_t rx_len;
+    46		size_t rx_remaining;
+    47		uint8_t rx_buf[EP_BUFFER_SIZE];
+    48		bool rx_ready;
+    49		bool transport_started;
+    50	};
+    51	
+    52	static struct fb_transport_ctx g_fb_ctx;
+    53	
+    54	static unsigned int rx_bytes_expected(struct usb_ep *ep)
+    55	{
+    56		unsigned int maxpacket = usb_endpoint_maxp(ep->desc);
+    57		unsigned int rem;
+    58	
+    59		if (g_fb_ctx.rx_remaining == 0 || \
+    60			g_fb_ctx.rx_remaining > EP_BUFFER_SIZE)
+    61			return EP_BUFFER_SIZE;
+    62	
+    63		/*
+    64		 * Some controllers e.g. DWC3 don't like OUT transfers to be
+    65		 * not ending in maxpacket boundary. So just make them happy by
+    66		 * always requesting for integral multiple of maxpackets.
+    67		 * This shouldn't bother controllers that don't care about it.
+    68		 */
+    69		rem = g_fb_ctx.rx_remaining % maxpacket;
+    70		if (rem > 0)
+    71			return g_fb_ctx.rx_remaining + (maxpacket - rem);
+    72	
+    73		return g_fb_ctx.rx_remaining;
+    74	}
+    75	
+    76	/* Custom OUT endpoint completion handler for transport receive */
+    77	static void fb_transport_out_complete(struct usb_ep *ep, struct usb_request *req)
+    78	{
+    79		if (req->status != 0 || req->length == 0)
+    80			return;
+    81	
+    82		if (req->actual <= req->length) {
+    83			/* TODO use pointer for better speed? */
+    84			memcpy((void *)g_fb_ctx.rx_buf, req->buf, req->actual);
+    85			g_fb_ctx.rx_len = req->actual;
+    86			g_fb_ctx.rx_remaining -= req->actual;
+    87			g_fb_ctx.rx_ready = true;
+    88		} else {
+    89			log_err("fastboot receive buffer overflow!\n");
+    90		}
+    91	
+    92		/* Re-queue the request for continuous receiving */
+    93		req->length = rx_bytes_expected(ep);
+    94		req->actual = 0;
+    95		usb_ep_queue(ep, req, 0);
+    96	}
+    97	
+    98	static int fastboot_usb_polling(void) {
+    99		if (g_dnl_detach()) {
+   100			log_err("USB device detached!");
+   101			return -1;
+   102		}
+   103		schedule();
+   104		dm_usb_gadget_handle_interrupts(g_fb_ctx.udc);
+   105	
+   106		/* The Out endpoint may be reset when usb disconnect
+   107		 * and reconnect. Check the complete callback to make
+   108		 * sure it's what we desired.
+   109		 */
+   110		if (fastboot_func->out_req && \
+   111			fastboot_func->out_req->complete != fb_transport_out_complete)
+   112			fastboot_func->out_req->complete = fb_transport_out_complete;
+   113	
+   114		return 0;
+   115	}
+   116	
+   117	static void reset_fb_ctx(bool start_transport) {
+   118		g_fb_ctx.rx_ready = false;
+   119		g_fb_ctx.rx_len = 0;
+   120		g_fb_ctx.rx_remaining = 0;
+   121		g_fb_ctx.transport_started = start_transport;
+   122	}
+   123	
+   124	static efi_status_t EFIAPI start(struct efi_gbl_fastboot_transport_protocol* this) {
+   125		EFI_ENTRY("%p", this);
+   126	
+   127		int ret;
+   128		int controller_index = 0;
+   129		ulong start_time = 0;
+   130	
+   131		if (g_fb_ctx.transport_started) {
+   132			return EFI_EXIT(EFI_ALREADY_STARTED);
+   133		}
+   134	
+   135	#ifdef CONFIG_FASTBOOT_USB_DEV
+   136		controller_index = CONFIG_FASTBOOT_USB_DEV;
+   137	#endif
+   138	
+   139		/* Get UDC device by index (default 0) */
+   140		ret = udc_device_get_by_index(controller_index, &g_fb_ctx.udc);
+   141		if (ret) {
+   142			log_err("Failed to get UDC device: %d\n", ret);
+   143			return EFI_EXIT(EFI_DEVICE_ERROR);
+   144		}
+   145	
+   146		g_dnl_clear_detach();
+   147		ret = g_dnl_register("usb_dnl_fastboot");
+   148		if (ret || !fastboot_func) {
+   149			log_err("Failed to register usb function: %d\n", ret);
+   150			goto exit;
+   151		}
+   152	
+   153		if (!g_dnl_board_usb_cable_connected()) {
+   154			log_err("USB cable not detected, exit fastboot.\n");
+   155			goto exit;
+   156		}
+   157	
+   158		/* polling to wait for the fastboot select */
+   159		start_time = get_timer(0);
+   160		while (!fastboot_func->out_req) {
+   161			if (fastboot_usb_polling()) {
+   162				goto exit;
+   163			}
+   164	
+   165			/* Check for timeout */
+   166			if (get_timer(start_time) > FASTBOOT_POLLING_TIMEOUT) {
+   167				goto exit;
+   168			}
+   169		}
+   170		/* Hijack the OUT endpoint for fastboot transport usage */
+   171		fastboot_func->out_req->complete = fb_transport_out_complete;
+   172	
+   173		/* Initialize fastboot transport context */
+   174		reset_fb_ctx(true);
+   175	
+   176		return EFI_EXIT(EFI_SUCCESS);
+   177	
+   178	exit:
+   179		if (g_fb_ctx.udc) {
+   180			udc_device_put(g_fb_ctx.udc);
+   181			g_fb_ctx.udc = NULL;
+   182		}
+   183		g_dnl_unregister();
+   184		g_dnl_clear_detach();
+   185	
+   186		return EFI_EXIT(EFI_DEVICE_ERROR);
+   187	}
+   188	
+   189	static efi_status_t EFIAPI stop(struct efi_gbl_fastboot_transport_protocol* this) {
+   190		EFI_ENTRY("%p", this);
+   191	
+   192		if (!g_fb_ctx.transport_started) {
+   193			return EFI_EXIT(EFI_NOT_STARTED);
+   194		}
+   195	
+   196		/* Release UDC device */
+   197		if (g_fb_ctx.udc) {
+   198			udc_device_put(g_fb_ctx.udc);
+   199			g_fb_ctx.udc = NULL;
+   200		}
+   201		g_dnl_unregister();
+   202		g_dnl_clear_detach();
+   203	
+   204		/* reset fastboot transport context */
+   205		reset_fb_ctx(false);
+   206	
+   207		return EFI_EXIT(EFI_SUCCESS);
+   208	}
+   209	
+   210	static efi_status_t EFIAPI receive(struct efi_gbl_fastboot_transport_protocol* this,
+   211					   size_t* buffer_size, void* buffer,
+   212					   EFI_GBL_FASTBOOT_RX_MODE mode) {
+   213		EFI_ENTRY("%p %p %p %d", this, buffer_size, buffer, mode);
+   214	
+   215		void *current = NULL;
+   216	
+   217		if (!this || !buffer_size || !buffer) {
+   218			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   219		}
+   220		if (mode != SINGLE_PACKET && mode != FIXED_LENGTH) {
+   221			log_err("Invalid fastboot transport mode!");
+   222			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   223		}
+   224	
+   225		if (!g_fb_ctx.transport_started || !fastboot_func || !fastboot_func->out_ep) {
+   226			return EFI_EXIT(EFI_NOT_STARTED);
+   227		}
+   228	
+   229		/* Return success for 0 buffer size */
+   230		if (*buffer_size == 0) {
+   231			return EFI_EXIT(EFI_SUCCESS);
+   232		}
+   233	
+   234		if (mode == FIXED_LENGTH)
+   235			g_fb_ctx.rx_remaining = *buffer_size;
+   236		else
+   237			g_fb_ctx.rx_remaining = 0;
+   238	
+   239		current = buffer;
+   240		/* loop to receive data */
+   241		while (1) {
+   242			if (fastboot_usb_polling()) {
+   243				return EFI_EXIT(EFI_DEVICE_ERROR);
+   244			}
+   245	
+   246			/* Data arrived. */
+   247			if (g_fb_ctx.rx_ready) {
+   248				/* First clear rx state */
+   249				g_fb_ctx.rx_ready = false;
+   250	
+   251				if (mode == SINGLE_PACKET) {
+   252					/* Single packet */
+   253					if (*buffer_size < g_fb_ctx.rx_len) {
+   254						log_err("Receive buffer is too small!");
+   255						*buffer_size = g_fb_ctx.rx_len;
+   256						return EFI_EXIT(EFI_BUFFER_TOO_SMALL);
+   257					}
+   258	
+   259					memcpy(current, g_fb_ctx.rx_buf, g_fb_ctx.rx_len);
+   260					*buffer_size = g_fb_ctx.rx_len;
+   261	
+   262					return EFI_EXIT(EFI_SUCCESS);
+   263				} else {
+   264					/* FIXED_LENGTH */
+   265					memcpy(current, g_fb_ctx.rx_buf, g_fb_ctx.rx_len);
+   266					current += g_fb_ctx.rx_len;
+   267	
+   268					if (!g_fb_ctx.rx_remaining) {
+   269						/* All expected data received */
+   270						return EFI_EXIT(EFI_SUCCESS);
+   271					}
+   272				}
+   273			}
+   274		}
+   275	}
+   276	
+   277	static efi_status_t EFIAPI send(struct efi_gbl_fastboot_transport_protocol* this,
+   278					size_t* buffer_size, const void* buffer) {
+   279		EFI_ENTRY("%p %p %p", this, buffer_size, buffer);
+   280	
+   281		size_t remaining = 0, chunk_size = 0;
+   282		void *data = NULL;
+   283		ulong start_time = 0;
+   284	
+   285		if (!this || !buffer_size || !buffer) {
+   286			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   287		}
+   288	
+   289		if (!g_fb_ctx.transport_started || !fastboot_func || !fastboot_func->out_ep) {
+   290			return EFI_EXIT(EFI_NOT_STARTED);
+   291		}
+   292	
+   293		/* Return success if nothing is going to be sent */
+   294		if (*buffer_size == 0) {
+   295			return EFI_EXIT(EFI_SUCCESS);
+   296		}
+   297	
+   298		/* Split large data into chunks if needed */
+   299		data = (void *)buffer;
+   300		remaining = *buffer_size;
+   301		while (remaining > 0) {
+   302			chunk_size = (remaining > EP_BUFFER_SIZE) ? EP_BUFFER_SIZE : remaining;
+   303	
+   304			/* Use fastboot's multi-send function to queue the data */
+   305			if (fastboot_tx_write_more_s(data, chunk_size) != 0) {
+   306				return EFI_EXIT(EFI_DEVICE_ERROR);
+   307			}
+   308	
+   309			data += chunk_size;
+   310			remaining -= chunk_size;
+   311		}
+   312	
+   313		if (fastboot_func->front == NULL) {
+   314			log_err("Quene fastboot tx request failed!\n");
+   315			return EFI_EXIT(EFI_DEVICE_ERROR);
+   316		}
+   317	
+   318		/* Wait for all queued transfers to complete - timeout in 5 seconds */
+   319		start_time = get_timer(0);
+   320		while (fastboot_func->front != NULL) {
+   321			if (fastboot_usb_polling()) {
+   322				return EFI_EXIT(EFI_DEVICE_ERROR);
+   323			}
+   324	
+   325			/* Check for timeout */
+   326			if (get_timer(start_time) > FASTBOOT_POLLING_TIMEOUT) {
+   327				return EFI_EXIT(EFI_DEVICE_ERROR);
+   328			}
+   329		}
+   330	
+   331		return EFI_EXIT(EFI_SUCCESS);
+   332	}
+   333	
+   334	static efi_status_t EFIAPI fastboot_flush(struct efi_gbl_fastboot_transport_protocol* this) {
+   335		EFI_ENTRY("%p", this);
+   336	
+   337		/* TX buffers should be flush when send,
+   338		 * return directly for this call.
+   339		 */
+   340		return EFI_EXIT(EFI_SUCCESS);
+   341	}
+   342	
+   343	static struct efi_gbl_fastboot_transport_protocol efi_gbl_fastboot_transport_proto = {
+   344	  .revision = EFI_GBL_FASTBOOT_TRANSPORT_PROTOCOL_REVISION,
+   345	  .description = "Android Fastboot",
+   346	  .start = start,
+   347	  .stop = stop,
+   348	  .receive = receive,
+   349	  .send = send,
+   350	  .flush = fastboot_flush,
+   351	};
+   352	
+   353	efi_status_t efi_gbl_fastboot_transport_register(void)
+   354	{
+   355		efi_status_t ret =
+   356			efi_add_protocol(efi_root, &efi_gbl_fastboot_transport_protocol_guid,
+   357					 &efi_gbl_fastboot_transport_proto);
+   358		if (ret != EFI_SUCCESS) {
+   359			log_err("Failed to install EFI_GBL_FASTBOOT_TRANSPORT_PROTOCOL: 0x%lx\n",
+   360				ret);
+   361		}
+   362	
+   363		return ret;
+   364	}
+### boot control
+     1	// SPDX-License-Identifier: BSD-2-Clause
+     2	/*
+     3	 * Copyright (C) 2024 The Android Open Source Project
+     4	 *
+     5	 * Copyright 2025 NXP
+     6	 */
+     7	
+     8	#include <blk.h>
+     9	#include <efi.h>
+    10	#include <efi_gbl_boot_control_protocol.h>
+    11	#include <efi_loader.h>
+    12	#include <part.h>
+    13	#include <stdlib.h>
+    14	
+    15	#include <android_bootloader_message.h>
+    16	
+    17	#include <memalign.h>
+    18	#include <log.h>
+    19	#include <string.h>
+    20	#include <u-boot/crc.h>
+    21	#include <mmc.h>
+    22	#include <fb_fsl.h>
+    23	#include "../../drivers/fastboot/fb_fsl/fb_fsl_virtual_ab.h"
+    24	#include "../../drivers/fastboot/fb_fsl/fb_fsl_common.h"
+    25	#include "../../drivers/fastboot/fb_fsl/bcb.h"
+    26	
+    27	#define SLOT_NUM 2
+    28	const efi_guid_t efi_gbl_boot_control_guid = EFI_GBL_BOOT_CONTROL_PROTOCOL_GUID;
+    29	static char slot_suffix[SLOT_NUM] = {'a', 'b'};
+    30	
+    31	static efi_status_t EFIAPI get_slot_count(struct efi_gbl_boot_control_protocol *this,
+    32						  uint8_t* slot_count) {
+    33		EFI_ENTRY("%p, %p", this, slot_count);
+    34	
+    35		if (!this || !slot_count) {
+    36			return EFI_EXIT(EFI_INVALID_PARAMETER);
+    37		}
+    38	
+    39		*slot_count = SLOT_NUM;
+    40	
+    41		return EFI_EXIT(EFI_SUCCESS);
+    42	}
+    43	
+    44	static efi_status_t EFIAPI get_slot_info(struct efi_gbl_boot_control_protocol *this,
+    45						 uint8_t idx, struct efi_gbl_slot_info *info)
+    46	{
+    47		AvbIOResult result;
+    48		struct bootloader_control ab_data = {};
+    49	
+    50		EFI_ENTRY("%p, %uc, %p", this, idx, info);
+    51		if (!this || !info) {
+    52			return EFI_EXIT(EFI_INVALID_PARAMETER);
+    53		}
+    54	
+    55		if (idx >= SLOT_NUM) {
+    56			log_err("Invalid slot index!\n");
+    57			return EFI_EXIT(EFI_INVALID_PARAMETER);
+    58		}
+    59	
+    60		/* Load slot metadata from device */
+    61		result = fsl_avb_ab_ops.read_ab_metadata(&fsl_avb_ab_ops, &ab_data);
+    62		if (result != AVB_IO_RESULT_OK) {
+    63			log_err("Failed to load ab metadata!\n");
+    64			return EFI_EXIT(EFI_DEVICE_ERROR);
+    65		}
+    66	
+    67		info->suffix = slot_suffix[idx];
+    68		info->priority = ab_data.slot_info[idx].priority;
+    69		info->successful = ab_data.slot_info[idx].successful_boot;
+    70		info->tries_remaining = ab_data.slot_info[idx].tries_remaining;
+    71		info->unbootable_reason = 0;
+    72	
+    73		return EFI_EXIT(EFI_SUCCESS);
+    74	}
+    75	
+    76	static efi_status_t EFIAPI get_current_slot(struct efi_gbl_boot_control_protocol *this,
+    77						    struct efi_gbl_slot_info *info)
+    78	{
+    79		EFI_ENTRY("%p, %p", this, info);
+    80		if (!this || !info) {
+    81			return EFI_EXIT(EFI_INVALID_PARAMETER);
+    82		}
+    83	
+    84		efi_status_t status;
+    85	
+    86		int ret = current_slot();
+    87		if (ret == -1) {
+    88			log_err("Failed to get current slot!\n");
+    89			return EFI_EXIT(EFI_DEVICE_ERROR);
+    90		}
+    91	
+    92		status = get_slot_info(this, ret, info);
+    93	
+    94		return EFI_EXIT(status);
+    95	}
+    96	
+    97	static efi_status_t EFIAPI set_active_slot(struct efi_gbl_boot_control_protocol *this,
+    98						   u8 idx)
+    99	{
+   100		AvbIOResult result;
+   101		EFI_ENTRY("%p, %uc", this, idx);
+   102	
+   103		if (!this) {
+   104			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   105		}
+   106	
+   107		if (idx >= SLOT_NUM) {
+   108			log_err("Invalid slot index!\n");
+   109			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   110		}
+   111	
+   112	#ifdef CONFIG_VIRTUAL_AB_SUPPORT
+   113		if (virtual_ab_update_is_merging()) {
+   114			log_err("Can not switch slot while snapshot merge is in progress!\n");
+   115			return EFI_EXIT(EFI_ACCESS_DENIED);
+   116		}
+   117	
+   118		/* Only output a warning when the image is snapshoted. */
+   119		if (virtual_ab_update_is_snapshoted())
+   120			log_info("Warning: changing the active slot with a snapshot applied may cancel the update!\n");
+   121		else
+   122			log_info("Warning: Virtual A/B is enabled, switch slot may make the system fail to boot. \n");
+   123	#endif
+   124	
+   125		/* Make the slot as active */
+   126		result = fsl_avb_ab_mark_slot_active(&fsl_avb_ab_ops, idx);
+   127		if (result != AVB_IO_RESULT_OK) {
+   128			log_err("Failed to set slot (%d) as active!\n", idx);
+   129			return EFI_EXIT(EFI_DEVICE_ERROR);
+   130		}
+   131	
+   132		return EFI_EXIT(EFI_SUCCESS);
+   133	}
+   134	
+   135	static efi_status_t EFIAPI get_one_shot_boot_mode(struct efi_gbl_boot_control_protocol *this,
+   136							  efi_gbl_one_shot_boot_mode *mode) {
+   137		EFI_ENTRY("%p, %p", this, mode);
+   138	
+   139		if (!this || !mode)
+   140			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   141	
+   142		if (is_recovery_key_pressing())
+   143			*mode = EFI_GBL_ONE_SHOT_BOOT_MODE_RECOVERY;
+   144	
+   145		return EFI_EXIT(EFI_SUCCESS);
+   146	}
+   147	
+   148	static efi_status_t EFIAPI handle_loaded_os(struct efi_gbl_boot_control_protocol *this,
+   149						    const efi_gbl_loaded_os *os) {
+   150		EFI_ENTRY("%p, %p", this, os);
+   151	
+   152		return EFI_EXIT(EFI_UNSUPPORTED);
+   153	}
+   154	
+   155	static struct efi_gbl_boot_control_protocol efi_gbl_boot_control = {
+   156		.version = EFI_GBL_BOOT_CONTROL_PROTOCOL_REVISION,
+   157		.get_slot_count = get_slot_count,
+   158		.get_slot_info = get_slot_info,
+   159		.get_current_slot = get_current_slot,
+   160		.set_active_slot = set_active_slot,
+   161		.get_one_shot_boot_mode = get_one_shot_boot_mode,
+   162		.handle_loaded_os = handle_loaded_os,
+   163	};
+   164	
+   165	efi_status_t efi_gbl_boot_control_register(void)
+   166	{
+   167		efi_status_t ret = efi_add_protocol(efi_root, &efi_gbl_boot_control_guid,
+   168						    &efi_gbl_boot_control);
+   169		if (ret != EFI_SUCCESS) {
+   170			log_err("Failed to install EFI_GBL_BOOT_CONTROL_PROTOCOL: 0x%lx\n", ret);
+   171		}
+   172	
+   173		return ret;
+   174	}
+# rc: 0

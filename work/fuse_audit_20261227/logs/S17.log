@@ -1,0 +1,43 @@
+drivers/firmware/qcom/qcom_scm.c:1733:int qcom_scm_gpu_init_regs(u32 gpu_req)
+drivers/firmware/qcom/qcom_scm.c:1737:		.cmd = QCOM_SCM_SVC_GPU_INIT_REGS,
+drivers/firmware/qcom/qcom_scm.c:1745:EXPORT_SYMBOL_GPL(qcom_scm_gpu_init_regs);
+drivers/firmware/qcom/qcom_scm.h:157:#define QCOM_SCM_SVC_GPU_INIT_REGS		0x01
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1157:		       A6XX_RBBM_INT_0_MASK_SWFUSEVIOLATION)
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1835:static void a7xx_sw_fuse_violation_irq(struct msm_gpu *gpu)
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1839:	status = gpu_read(gpu, REG_A7XX_RBBM_SW_FUSE_INT_STATUS);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1840:	gpu_write(gpu, REG_A7XX_RBBM_SW_FUSE_INT_MASK, 0);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1842:	dev_err_ratelimited(&gpu->pdev->dev, "SW fuse violation status=%8.8x\n", status);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1848:	if (status & (A7XX_CX_MISC_SW_FUSE_VALUE_RAYTRACING |
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1849:		      A7XX_CX_MISC_SW_FUSE_VALUE_LPAC)) {
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1924:	if (status & A6XX_RBBM_INT_0_MASK_SWFUSEVIOLATION)
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1925:		a7xx_sw_fuse_violation_irq(gpu);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2095:			a6xx_llc_write(a6xx_gpu, REG_A7XX_CX_MISC_SW_FUSE_VALUE,
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2096:				A7XX_CX_MISC_SW_FUSE_VALUE_RAYTRACING |
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2097:				A7XX_CX_MISC_SW_FUSE_VALUE_FASTBLEND |
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2098:				A7XX_CX_MISC_SW_FUSE_VALUE_LPAC);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2103:		ret = qcom_scm_gpu_init_regs(QCOM_SCM_GPU_ALWAYS_EN_REQ |
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2104:					     QCOM_SCM_GPU_TSENSE_EN_REQ);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2114:					 REG_A7XX_CX_MISC_SW_FUSE_VALUE);
+drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2116:			!!(fuse_val & A7XX_CX_MISC_SW_FUSE_VALUE_RAYTRACING);
+drivers/gpu/drm/msm/registers/adreno/a6xx.xml:58:		<bitfield name="SWFUSEVIOLATION" pos="29" type="boolean" variants="A7XX-"/>
+drivers/gpu/drm/msm/registers/adreno/a6xx.xml:359:	<reg32 offset="0x02c0" name="RBBM_SW_FUSE_INT_STATUS" variants="A7XX-"/>
+drivers/gpu/drm/msm/registers/adreno/a6xx.xml:360:	<reg32 offset="0x02c1" name="RBBM_SW_FUSE_INT_MASK" variants="A7XX-"/>
+drivers/gpu/drm/msm/registers/adreno/a6xx.xml:3921:	<reg32 offset="0x0400" name="CX_MISC_SW_FUSE_VALUE" variants="A7XX-">
+drivers/gpu/drm/tegra/hdmi.c:55:	unsigned long fuse_override_offset;
+drivers/gpu/drm/tegra/hdmi.c:56:	u32 fuse_override_value;
+drivers/gpu/drm/tegra/hdmi.c:846:	value = tegra_hdmi_readl(hdmi, hdmi->config->fuse_override_offset);
+drivers/gpu/drm/tegra/hdmi.c:847:	value |= hdmi->config->fuse_override_value;
+drivers/gpu/drm/tegra/hdmi.c:848:	tegra_hdmi_writel(hdmi, value, hdmi->config->fuse_override_offset);
+drivers/gpu/drm/tegra/hdmi.c:1721:	.fuse_override_offset = HDMI_NV_PDISP_SOR_LANE_DRIVE_CURRENT,
+drivers/gpu/drm/tegra/hdmi.c:1722:	.fuse_override_value = 1 << 31,
+drivers/gpu/drm/tegra/hdmi.c:1731:	.fuse_override_offset = HDMI_NV_PDISP_SOR_LANE_DRIVE_CURRENT,
+drivers/gpu/drm/tegra/hdmi.c:1732:	.fuse_override_value = 1 << 31,
+drivers/gpu/drm/tegra/hdmi.c:1741:	.fuse_override_offset = HDMI_NV_PDISP_SOR_PAD_CTLS0,
+drivers/gpu/drm/tegra/hdmi.c:1742:	.fuse_override_value = 1 << 31,
+drivers/gpu/drm/tegra/hdmi.c:1751:	.fuse_override_offset = HDMI_NV_PDISP_SOR_PAD_CTLS0,
+drivers/gpu/drm/tegra/hdmi.c:1752:	.fuse_override_value = 1 << 31,
+include/linux/firmware/qcom/qcom_scm.h:132:#define QCOM_SCM_GPU_ALWAYS_EN_REQ BIT(0)
+include/linux/firmware/qcom/qcom_scm.h:137:#define QCOM_SCM_GPU_BCL_EN_REQ BIT(1)
+include/linux/firmware/qcom/qcom_scm.h:142:#define QCOM_SCM_GPU_CLX_EN_REQ BIT(2)
+include/linux/firmware/qcom/qcom_scm.h:147:#define QCOM_SCM_GPU_TSENSE_EN_REQ BIT(3)
+include/linux/firmware/qcom/qcom_scm.h:149:int qcom_scm_gpu_init_regs(u32 gpu_req);

@@ -1,0 +1,867 @@
+# id: A13
+# host: msi
+# date: 2026-12-28T09:00:54Z
+# cmd: G="git --git-dir=/mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/clo/abl-edk2.git"; $G rev-parse c01bf804d7; for f in GblLib.inf GblOsConfigurationProtocol.c DtFixupProtocol.c GblAvbProtocol.c; do echo "=== $f"; $G show c01bf804d7:QcomModulePkg/Library/gbl/$f | cat -n; done
+# ----
+c01bf804d76b26f827f0df1a1b65fb39294c415e
+=== GblLib.inf
+     1	# /*
+     2	#  * Copyright (C) 2025 The Android Open Source Project
+     3	#  *
+     4	#  * Licensed under the Apache License, Version 2.0 (the "License");
+     5	#  * you may not use this file except in compliance with the License.
+     6	#  * You may obtain a copy of the License at
+     7	#  *
+     8	#  *     http://www.apache.org/licenses/LICENSE-2.0
+     9	#  *
+    10	#  * Unless required by applicable law or agreed to in writing, software
+    11	#  * distributed under the License is distributed on an "AS IS" BASIS,
+    12	#  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    13	#  * See the License for the specific language governing permissions and
+    14	#  * limitations under the License.
+    15	#  */
+    16	
+    17	[Defines]
+    18	  INF_VERSION                    = 0x00010005
+    19	  BASE_NAME                      = GblLib
+    20	  FILE_GUID                      = e742c76a-4b0c-4e7e-bd97-bc5299b881d5
+    21	  MODULE_TYPE                    = BASE
+    22	  VERSION_STRING                 = 1.0
+    23	  LIBRARY_CLASS                  = GblLib
+    24	
+    25	#
+    26	# The following information is for reference only and not required by the build tools.
+    27	#
+    28	#  VALID_ARCHITECTURES           = ARM, AARCH64
+    29	#
+    30	
+    31	[BuildOptions.AARCH64]
+    32	  GCC:*_*_*_CC_FLAGS = $(SDLLVM_COMPILE_ANALYZE) $(SDLLVM_ANALYZE_REPORT)
+    33	
+    34	[Sources]
+    35	  DtFixupProtocol.c
+    36	  GblAvbProtocol.c
+    37	  GblOsConfigurationProtocol.c
+    38	
+    39	[BuildOptions]
+    40	  GCC:*_*_*_CC_FLAGS = $(UBSAN_UEFI_GCC_FLAG_UNDEFINED)
+    41	  GCC:*_*_*_CC_FLAGS = $(UBSAN_UEFI_GCC_FLAG_ALIGNMENT)
+    42	  GCC:*_*_*_CC_FLAGS = $(LLVM_ENABLE_SAFESTACK) $(LLVM_SAFESTACK_USE_PTR) $(LLVM_SAFESTACK_COLORING)
+    43	
+    44	[Packages]
+    45	  ArmPkg/ArmPkg.dec
+    46	  EmbeddedPkg/EmbeddedPkg.dec
+    47	  MdePkg/MdePkg.dec
+    48	  MdeModulePkg/MdeModulePkg.dec
+    49	  QcomModulePkg/QcomModulePkg.dec
+    50	
+    51	[LibraryClasses]
+    52		LibUfdt
+    53	  AvbLib
+    54	  BootLib
+    55	  DebugLib
+    56	  PcdLib
+    57	  StackCanary
+    58	  UbsanLib
+    59	  UefiApplicationEntryPoint
+    60	  UefiLib
+    61	
+    62	[Protocols]
+    63	  gEfiDtFixupProtocolGuid
+    64	  gEfiGblOsConfigurationProtocolGuid
+    65	  gEfiGblAvbProtocolGuid
+    66	
+    67	[Guids]
+    68	  gQcomTokenSpaceGuid
+=== GblOsConfigurationProtocol.c
+     1	/*
+     2	 * Copyright (C) 2025 The Android Open Source Project
+     3	 *
+     4	 * Licensed under the Apache License, Version 2.0 (the "License");
+     5	 * you may not use this file except in compliance with the License.
+     6	 * You may obtain a copy of the License at
+     7	 *
+     8	 *     http://www.apache.org/licenses/LICENSE-2.0
+     9	 *
+    10	 * Unless required by applicable law or agreed to in writing, software
+    11	 * distributed under the License is distributed on an "AS IS" BASIS,
+    12	 * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    13	 * See the License for the specific language governing permissions and
+    14	 * limitations under the License.
+    15	 */
+    16	
+    17	#include <Uefi.h>
+    18	
+    19	#include <Library/BaseLib.h>
+    20	#include <Library/DebugLib.h>
+    21	#include <Library/LinuxLoaderLib.h>
+    22	#include <Library/UefiBootServicesTableLib.h>
+    23	#include <Library/UefiRuntimeServicesTableLib.h>
+    24	#include <Library/UpdateCmdLine.h>
+    25	#include <Library/LocateDeviceTree.h>
+    26	#include <Library/Board.h>
+    27	
+    28	#include <Protocol/EFIGblOsConfigurationProtocol.h>
+    29	
+    30	// Copied from UpdateCmdLine.c
+    31	STATIC VOID
+    32	GetDisplayCmdline (CHAR8 *Dst, UINTN *Size)
+    33	{
+    34	  EFI_STATUS Status;
+    35	
+    36	  Status = gRT->GetVariable ((CHAR16 *)L"DisplayPanelConfiguration",
+    37	                             &gQcomTokenSpaceGuid, NULL, Size, Dst);
+    38	  if (Status != EFI_SUCCESS) {
+    39	    DEBUG ((EFI_D_ERROR, "Unable to get Panel Config, %r\n", Status));
+    40	  }
+    41	}
+    42	
+    43	// Minimal implementation of FixupKernelCmdline to boot with GBL
+    44	// Fixup provided:
+    45	// 1. Display configuration (not required to haver success boot)
+    46	EFI_STATUS
+    47	EFIAPI
+    48	EfiGblFixupKernelCommandlineMinimalBoot (
+    49	    IN EFI_GBL_OS_CONFIGURATION_PROTOCOL *This,
+    50	    IN CONST CHAR8 *CommandLine,
+    51	    OUT CHAR8 *Fixup,
+    52	    IN OUT UINTN *FixupBufferSize)
+    53	{
+    54	  DEBUG ((EFI_D_INFO, "EFI_GBL_OS_CONFIGURATION_PROTOCOL: "
+    55	                      "EfiGblFixupKernelCommandlineMinimalBoot called\n"));
+    56	
+    57	  UINTN FixupBufferSizeInput = *FixupBufferSize;
+    58	  CHAR8 DisplayCmdLine[256];
+    59	  UINTN DisplayCmdLineLen = sizeof (DisplayCmdLine);
+    60	  GetDisplayCmdline (DisplayCmdLine, &DisplayCmdLineLen);
+    61	
+    62	  UINTN RequiredLen = AsciiStrLen (DisplayCmdLine) + 1;
+    63	  if (FixupBufferSizeInput < RequiredLen) {
+    64	    *FixupBufferSize = RequiredLen;
+    65	    return EFI_BUFFER_TOO_SMALL;
+    66	  }
+    67	
+    68	  return AsciiStrCpyS (Fixup, RequiredLen, DisplayCmdLine);
+    69	}
+    70	
+    71	// Minimal implementation of FixupBootconfig to boot with GBL (subset of
+    72	// UpdateCmdLineParams). Fixups provided:
+    73	// 1. Provide bootdevice/boot_device to successfully boot.
+    74	// 2. Provide serialno to have working ADB.
+    75	EFI_STATUS
+    76	EFIAPI
+    77	EfiGblFixupBootconfigMinimalBoot (IN EFI_GBL_OS_CONFIGURATION_PROTOCOL *This,
+    78	                                  IN CONST CHAR8 *BootConfig,
+    79	                                  IN UINTN BootConfigSize,
+    80	                                  OUT CHAR8 *Fixup,
+    81	                                  IN OUT UINTN *FixupBufferSize)
+    82	{
+    83	  DEBUG ((EFI_D_INFO, "EFI_GBL_OS_CONFIGURATION_PROTOCOL: "
+    84	                      "EfiGblFixupBootconfigMinimalBoot called\n"));
+    85	
+    86	  UINTN FixupBufferSizeInput = *FixupBufferSize;
+    87	  UINT32 BootConfigLen = 0;
+    88	  LIST_ENTRY *BootConfigListHead =
+    89	      (LIST_ENTRY *)AllocateZeroPool (sizeof (LIST_ENTRY));
+    90	  if (BootConfigListHead == NULL) {
+    91	    DEBUG ((EFI_D_ERROR, "BootConfigListHead: Out of resources\n"));
+    92	    return EFI_OUT_OF_RESOURCES;
+    93	  }
+    94	  InitializeListHead (BootConfigListHead);
+    95	
+    96	  CHAR8 StrSerialNum[SERIAL_NUM_SIZE];
+    97	  EFI_STATUS Status = BoardSerialNum (StrSerialNum, sizeof (StrSerialNum));
+    98	  if (Status != EFI_SUCCESS) {
+    99	    DEBUG ((EFI_D_ERROR, "Error Finding board serial num: %x\n", Status));
+   100	    return Status;
+   101	  }
+   102	  DEBUG ((EFI_D_INFO,
+   103	          "EFI_GBL_OS_CONFIGURATION_PROTOCOL: Get BoardSerialNum %a\n",
+   104	          StrSerialNum));
+   105	
+   106	  CHAR8 BootDev[32];
+   107	  UINTN BootDevLen = sizeof (BootDev);
+   108	  GetBootDevice (BootDev, BootDevLen);
+   109	  DEBUG ((EFI_D_INFO, "EFI_GBL_OS_CONFIGURATION_PROTOCOL: GetBootDevice %a\n",
+   110	          BootDev));
+   111	
+   112	  CONST CHAR8 *UsbSerialCmdLine = " androidboot.serialno=";
+   113	  CONST CHAR8 *BootDeviceCmdLine = " androidboot.bootdevice=";
+   114	  CONST CHAR8 *DynamicBootDeviceCmdLine = " androidboot.boot_devices=soc/";
+   115	  AddtoBootConfigList (TRUE, BootDeviceCmdLine, BootDev, BootConfigListHead,
+   116	                       AsciiStrLen (BootDeviceCmdLine), AsciiStrLen (BootDev));
+   117	  AddtoBootConfigList (
+   118	      TRUE, DynamicBootDeviceCmdLine, BootDev, BootConfigListHead,
+   119	      AsciiStrLen (DynamicBootDeviceCmdLine), AsciiStrLen (BootDev));
+   120	  AddtoBootConfigList (TRUE, UsbSerialCmdLine, StrSerialNum, BootConfigListHead,
+   121	                       AsciiStrLen (UsbSerialCmdLine),
+   122	                       AsciiStrLen (StrSerialNum));
+   123	
+   124	  // +1 for =, +1 for \n
+   125	  BootConfigLen += AsciiStrLen (BootDeviceCmdLine) + AsciiStrLen (BootDev) + 2;
+   126	  BootConfigLen +=
+   127	      AsciiStrLen (DynamicBootDeviceCmdLine) + AsciiStrLen (BootDev) + 2;
+   128	  BootConfigLen +=
+   129	      AsciiStrLen (UsbSerialCmdLine) + AsciiStrLen (StrSerialNum) + 2;
+   130	
+   131	  CHAR8 *FinalBootConfig = NULL;
+   132	  UINT32 FinalBootConfigLen = 0;
+   133	  EFI_STATUS BootConfigResult = UpdateBootConfigParams (
+   134	      BootConfigListHead, BootConfigLen, &FinalBootConfig, &FinalBootConfigLen);
+   135	  if (BootConfigResult != EFI_SUCCESS) {
+   136	    DEBUG ((EFI_D_INFO, "EFI_GBL_OS_CONFIGURATION_PROTOCOL: Failed to "
+   137	                        "UpdateBootConfigParams\n"));
+   138	    return BootConfigResult;
+   139	  }
+   140	  ClearBootConfigList (BootConfigListHead);
+   141	
+   142	  DEBUG ((EFI_D_INFO,
+   143	          "EFI_GBL_OS_CONFIGURATION_PROTOCOL: FinalBootConfigLen %u\n",
+   144	          FinalBootConfigLen));
+   145	  DEBUG ((EFI_D_INFO, "EFI_GBL_OS_CONFIGURATION_PROTOCOL: FinalBootConfig %a\n",
+   146	          FinalBootConfig));
+   147	
+   148	  // Ignore termination byte since it isn't the part of bootconfig spec
+   149	  *FixupBufferSize = FinalBootConfigLen - 1;
+   150	  if (FixupBufferSizeInput < FinalBootConfigLen) {
+   151	    return EFI_BUFFER_TOO_SMALL;
+   152	  }
+   153	
+   154	  return AsciiStrCpyS (Fixup, FinalBootConfigLen, FinalBootConfig);
+   155	}
+   156	
+   157	// No-op implementation for BuildDeviceTree
+   158	EFI_STATUS
+   159	EFIAPI
+   160	EfiGblSelectDeviceTreesMinimalBoot (
+   161	    IN EFI_GBL_OS_CONFIGURATION_PROTOCOL *This,
+   162	    IN OUT EFI_GBL_VERIFIED_DEVICE_TREE *DeviceTrees,
+   163	    IN UINTN NumDeviceTrees)
+   164	{
+   165	  BoardInit ();
+   166	  DEBUG ((EFI_D_INFO,
+   167	          "EFI_GBL_OS_CONFIGURATION_PROTOCOL: "
+   168	          "EfiGblSelectDeviceTreesMinimalBoot called. Amount to select: %u\n",
+   169	          NumDeviceTrees));
+   170	
+   171	  UINTN SelectedBaseDeviceTreeIndex = 0;
+   172	  UINTN SelectedOverlayIndex = 0;
+   173	
+   174	  UINTN CurrentBaseDeviceTreeIndex = 0;
+   175	  UINTN CurrentOverlayIndex = 0;
+   176	  UINTN DtbMatchVal = 0;
+   177	  UINTN DtboMatchVal = 0;
+   178	
+   179	  for (UINTN i = 0; i < NumDeviceTrees; i++) {
+   180	    BOOLEAN IsBaseDeviceTree = DeviceTrees[i].Metadata.Type == DEVICE_TREE;
+   181	    BOOLEAN IsOverlay = DeviceTrees[i].Metadata.Type == OVERLAY;
+   182	
+   183	    DtInfo CurDtbInfo = {0};
+   184	    DtInfo BestDtbInfo = {0};
+   185	    CurDtbInfo.Dtb = (void*) DeviceTrees[i].DeviceTree;
+   186	
+   187	    if (IsBaseDeviceTree) {
+   188	        if (ReadDtbFindMatch (&CurDtbInfo, &BestDtbInfo, SOC_MATCH)) {
+   189	            CurrentBaseDeviceTreeIndex = i;
+   190	        }
+   191	
+   192	        if (CurDtbInfo.DtMatchVal) {
+   193	            if (CurDtbInfo.DtMatchVal & BIT (SOC_MATCH)) {
+   194	                if ((CurDtbInfo.DtMatchVal & ALL_BITS_SET) == (ALL_BITS_SET)) {
+   195	                    DEBUG ((EFI_D_INFO, "Exact DTB match"
+   196	                            " found. DTBO search is not "
+   197	                            "required\n"));
+   198	                DeviceTrees[i].Selected = TRUE;
+   199	                SelectedBaseDeviceTreeIndex = CurrentBaseDeviceTreeIndex;
+   200	                DEBUG ((EFI_D_INFO,
+   201	                        "EFI_GBL_OS_CONFIGURATION_PROTOCOL: "
+   202	                        "Base device tree at index %u"
+   203	                        "(%u in the provided array) got "
+   204	                        "selected\n",
+   205	                        SelectedBaseDeviceTreeIndex, i));
+   206	                }
+   207	            }
+   208	            if (CurDtbInfo.DtMatchVal > DtbMatchVal) {
+   209	                DtbMatchVal = CurDtbInfo.DtMatchVal;
+   210	                SelectedBaseDeviceTreeIndex = CurrentBaseDeviceTreeIndex;
+   211	            }
+   212	        }
+   213	        CurrentBaseDeviceTreeIndex++;
+   214	    }
+   215	    if (IsOverlay) {
+   216	        if (ReadDtbFindMatch (&CurDtbInfo, &BestDtbInfo, VARIANT_MATCH)) {
+   217	            CurrentOverlayIndex = i;
+   218	        }
+   219	        if (CurDtbInfo.DtMatchVal >  DtboMatchVal) {
+   220	            DtboMatchVal = CurDtbInfo.DtMatchVal;
+   221	            SelectedOverlayIndex = CurrentOverlayIndex;
+   222	        }
+   223	        CurrentOverlayIndex++;
+   224	    }
+   225	  }
+   226	
+   227	  DEBUG ((EFI_D_INFO,
+   228	          "EFI_GBL_OS_CONFIGURATION_PROTOCOL: "
+   229	          "Overlays at index %u got selected\n",
+   230	          SelectedOverlayIndex));
+   231	  DeviceTrees[SelectedOverlayIndex].Selected = TRUE;
+   232	
+   233	  DEBUG ((EFI_D_INFO,
+   234	          "EFI_GBL_OS_CONFIGURATION_PROTOCOL: "
+   235	          "Base device tree at index %u got selected\n",
+   236	          SelectedBaseDeviceTreeIndex));
+   237	  DeviceTrees[SelectedBaseDeviceTreeIndex].Selected = TRUE;
+   238	
+   239	  DEBUG (
+   240	      (EFI_D_INFO,
+   241	       "EFI_GBL_OS_CONFIGURATION_PROTOCOL: Total base device trees count: %u\n",
+   242	       CurrentBaseDeviceTreeIndex));
+   243	
+   244	  DEBUG ((EFI_D_INFO,
+   245	          "EFI_GBL_OS_CONFIGURATION_PROTOCOL: Total overlays count: %u\n",
+   246	          CurrentOverlayIndex));
+   247	
+   248	  return EFI_SUCCESS;
+   249	}
+   250	
+   251	/**
+   252	 * Implementation of EFI_GBL_OS_CONFIGURATION_PROTOCOL to get a minimal boot
+   253	 * with GBL.
+   254	 */
+   255	EFI_GBL_OS_CONFIGURATION_PROTOCOL gMinimalBootGblOsConfigurationProtocol = {
+   256	    EFI_GBL_OS_CONFIGURATION_PROTOCOL_REVISION,
+   257	    EfiGblFixupKernelCommandlineMinimalBoot, EfiGblFixupBootconfigMinimalBoot,
+   258	    EfiGblSelectDeviceTreesMinimalBoot};
+   259	
+   260	VOID
+   261	InstallGblOsConfigurationProtocol ()
+   262	{
+   263	  EFI_STATUS Status = gBS->InstallProtocolInterface (
+   264	      &gImageHandle, &gEfiGblOsConfigurationProtocolGuid, EFI_NATIVE_INTERFACE,
+   265	      &gMinimalBootGblOsConfigurationProtocol);
+   266	
+   267	  if (EFI_ERROR (Status)) {
+   268	    DEBUG ((DEBUG_INFO, "Failed to install GBL OS Configuration Protocol: %r\n",
+   269	            Status));
+   270	  } else {
+   271	    DEBUG ((DEBUG_INFO,
+   272	            "GBL OS Configuration Protocol installed successfully.\n"));
+   273	  }
+   274	}
+=== DtFixupProtocol.c
+     1	/*
+     2	 * Copyright (C) 2025 The Android Open Source Project
+     3	 *
+     4	 * Licensed under the Apache License, Version 2.0 (the "License");
+     5	 * you may not use this file except in compliance with the License.
+     6	 * You may obtain a copy of the License at
+     7	 *
+     8	 *     http://www.apache.org/licenses/LICENSE-2.0
+     9	 *
+    10	 * Unless required by applicable law or agreed to in writing, software
+    11	 * distributed under the License is distributed on an "AS IS" BASIS,
+    12	 * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    13	 * See the License for the specific language governing permissions and
+    14	 * limitations under the License.
+    15	 */
+    16	
+    17	/**
+    18	 * @file
+    19	 * No-op implementation of EFI_DT_FIXUP_PROTOCOL.
+    20	 */
+    21	
+    22	#include <Uefi.h>
+    23	
+    24	#include <Library/DebugLib.h>
+    25	#include <Library/FdtRw.h>
+    26	#include <Library/HypervisorMvCalls.h>
+    27	#include <Library/LocateDeviceTree.h>
+    28	#include <Library/UefiBootServicesTableLib.h>
+    29	#include <libufdt_sysdeps.h>
+    30	#include <ufdt_overlay.h>
+    31	
+    32	#include <Protocol/EFIDtFixup.h>
+    33	#include <Protocol/EFIRamPartition.h>
+    34	
+    35	// Copied from UpdateDeviceTree
+    36	STATIC EFI_STATUS
+    37	UpdateRamPartitionsDeviceTree (VOID *Fdt)
+    38	{
+    39	  EFI_STATUS Status = EFI_SUCCESS;
+    40	  RamPartitionEntry *RamPartitions = NULL;
+    41	  UINT32 NumPartitions = 0;
+    42	
+    43	  Status = ReadRamPartitions (&RamPartitions, &NumPartitions);
+    44	  if (EFI_ERROR (Status)) {
+    45	    DEBUG ((EFI_D_ERROR, "Error returned from ReadRamPartitions %r\n", Status));
+    46	    return Status;
+    47	  }
+    48	
+    49	  RamPartitionEntry UpdatedRamPartitions[NUM_NOMAP_REGIONS];
+    50	  UINT32 NumUpdPartitions = 0;
+    51	  Status = GetUpdatedRamPartitions (Fdt, RamPartitions, NumPartitions,
+    52	                                    UpdatedRamPartitions, &NumUpdPartitions);
+    53	  if (EFI_ERROR (Status)) {
+    54	    DEBUG ((EFI_D_ERROR, "Error returned from GetUpdatedRamPartitions %r\n",
+    55	            Status));
+    56	    return Status;
+    57	  }
+    58	
+    59	  INT32 offset = FdtPathOffset (Fdt, "/memory");
+    60	  if (offset < 0) {
+    61	    DEBUG ((EFI_D_ERROR, "ERROR: Could not find memory node ...\n"));
+    62	    return EFI_NOT_FOUND;
+    63	  }
+    64	
+    65	  DEBUG ((EFI_D_INFO, "Final RAM Partitions\r\n"));
+    66	  for (int i = 0; i < NumUpdPartitions; i++) {
+    67	    DEBUG ((EFI_D_INFO, "Add Base: 0x%016lx Available Length: 0x%016lx \n",
+    68	            UpdatedRamPartitions[i].Base,
+    69	            UpdatedRamPartitions[i].AvailableLength));
+    70	    INT32 ret =
+    71	        dev_tree_add_mem_infoV64 (Fdt, offset, UpdatedRamPartitions[i].Base,
+    72	                                  UpdatedRamPartitions[i].AvailableLength);
+    73	    if (ret) {
+    74	      DEBUG ((EFI_D_ERROR, "Add Base: 0x%016lx Length: 0x%016lx Fail\n",
+    75	              UpdatedRamPartitions[i].Base,
+    76	              UpdatedRamPartitions[i].AvailableLength));
+    77	    }
+    78	  }
+    79	
+    80	  if (RamPartitions) {
+    81	    FreePool (RamPartitions);
+    82	  }
+    83	
+    84	  return EFI_SUCCESS;
+    85	}
+    86	
+    87	STATIC EFI_STATUS
+    88	InitHypOverlays (BootParamlist *BootParamlistPtr, UINTN *HypOverlaysSize)
+    89	{
+    90	  EFI_STATUS Status = CheckAndSetVmData (BootParamlistPtr);
+    91	  if (EFI_ERROR (Status)) {
+    92	    DEBUG ((EFI_D_ERROR, "Failed to CheckAndSetVmData %r\n", Status));
+    93	    return Status;
+    94	  }
+    95	
+    96	  for (UINT32 i = 0; i < BootParamlistPtr->NumHypDtbos; i++) {
+    97	    if (!BootParamlistPtr->HypDtboBaseAddr[i] ||
+    98	        fdt_check_header ((VOID *)BootParamlistPtr->HypDtboBaseAddr[i])) {
+    99	      DEBUG ((EFI_D_ERROR,
+   100	              "HypInfo: Not overlaying hyp dtbo"
+   101	              "Dtbo :%d is null or Bad DT header\n",
+   102	              i));
+   103	      continue;
+   104	    }
+   105	
+   106	    HypOverlaysSize += fdt_totalsize (BootParamlistPtr->HypDtboBaseAddr[i]);
+   107	  }
+   108	
+   109	  return Status;
+   110	}
+   111	
+   112	STATIC EFI_STATUS
+   113	ApplyHypOverlays (VOID *Fdt, BootParamlist *BootParamlistPtr)
+   114	{
+   115	  struct fdt_entry_node *DtsList = NULL;
+   116	
+   117	  for (UINT32 i = 0; i < BootParamlistPtr->NumHypDtbos; i++) {
+   118	    if (!BootParamlistPtr->HypDtboBaseAddr[i] ||
+   119	        fdt_check_header ((VOID *)BootParamlistPtr->HypDtboBaseAddr[i])) {
+   120	      DEBUG ((EFI_D_ERROR,
+   121	              "HypInfo: Not overlaying hyp dtbo"
+   122	              "Dtbo :%d is null or Bad DT header\n",
+   123	              i));
+   124	      continue;
+   125	    }
+   126	
+   127	    if (!AppendToDtList (
+   128	            &DtsList, (fdt64_t)BootParamlistPtr->HypDtboBaseAddr[i],
+   129	            fdt_totalsize (BootParamlistPtr->HypDtboBaseAddr[i]))) {
+   130	      DEBUG ((EFI_D_ERROR,
+   131	              "Unable to Allocate buffer for HypOverlay DT num: %d\n", i));
+   132	      DeleteDtList (&DtsList);
+   133	      return EFI_OUT_OF_RESOURCES;
+   134	    }
+   135	  }
+   136	
+   137	  void *overlay_buffer = pre_overlay_malloc ();
+   138	  if (!overlay_buffer) {
+   139	    DEBUG ((EFI_D_ERROR, "ApplyOverlay: pre_overlay_malloc failed\n"));
+   140	    return EFI_NOT_FOUND;
+   141	  }
+   142	
+   143	  struct fdt_header *FinalDtbHdr =
+   144	      ufdt_apply_multi_overlay (Fdt, fdt_totalsize (Fdt), DtsList);
+   145	  DeleteDtList (&DtsList);
+   146	  if (!FinalDtbHdr) {
+   147	    DEBUG ((EFI_D_ERROR, "ApplyOverlay: ufdt apply overlay failed\n"));
+   148	    post_overlay_free ();
+   149	    return EFI_NOT_FOUND;
+   150	  }
+   151	
+   152	  gBS->CopyMem (Fdt, FinalDtbHdr, fdt_totalsize (FinalDtbHdr));
+   153	  post_overlay_free ();
+   154	
+   155	  return EFI_SUCCESS;
+   156	}
+   157	
+   158	// Minimal implementation of FixupDeviceTree to boot with GBL (Subset of
+   159	// UpdateDeviceTree). Fixups applied:
+   160	// 1. Hyp Overlays
+   161	// 2. Ram Partitions
+   162	EFI_STATUS
+   163	EFIAPI
+   164	MinimalBootFixup (IN EFI_DT_FIXUP_PROTOCOL *This,
+   165	                  IN OUT VOID *Fdt,
+   166	                  IN OUT UINTN *BufferSize,
+   167	                  IN UINT32 Flags)
+   168	{
+   169	  DEBUG ((EFI_D_INFO, "EFI_DT_FIXUP_PROTOCOL: MinimalBootFixup called\n"));
+   170	  BootParamlist BootParamlist = {0};
+   171	  UINTN HypOverlaysSize = 0;
+   172	
+   173	  INT32 ret = fdt_check_header (Fdt) || fdt_check_header_ext (Fdt);
+   174	  if (ret) {
+   175	    DEBUG ((EFI_D_ERROR, "ERROR: Invalid device tree header ...\n"));
+   176	    return EFI_INVALID_PARAMETER;
+   177	  }
+   178	
+   179	  // Init hyp overlays first to calculate required buffer size
+   180	  EFI_STATUS Status = InitHypOverlays (&BootParamlist, &HypOverlaysSize);
+   181	  if (EFI_ERROR (Status)) {
+   182	    DEBUG ((EFI_D_ERROR, "Failed to InitHypOverlays %r\n", Status));
+   183	    return Status;
+   184	  }
+   185	
+   186	  UINTN RequiredBufferSize =
+   187	      fdt_totalsize (Fdt) + DTB_PAD_SIZE + HypOverlaysSize;
+   188	  if (*BufferSize < RequiredBufferSize) {
+   189	    DEBUG ((EFI_D_ERROR,
+   190	            "ERROR: Don't have enough space to apply device tree fixups\n"));
+   191	    *BufferSize = RequiredBufferSize;
+   192	    return EFI_BUFFER_TOO_SMALL;
+   193	  }
+   194	
+   195	  // Apply hyp overlays
+   196	  Status = ApplyHypOverlays (Fdt, &BootParamlist);
+   197	  if (EFI_ERROR (Status)) {
+   198	    DEBUG ((EFI_D_ERROR, "Failed to ApplyHypOverlays %r\n", Status));
+   199	    return Status;
+   200	  }
+   201	
+   202	  // Re-open to extend
+   203	  ret = fdt_open_into (Fdt, Fdt, *BufferSize);
+   204	  if (ret) {
+   205	    DEBUG ((EFI_D_ERROR, "ERROR: Failed to fdt_open_into\n"));
+   206	    return EFI_INVALID_PARAMETER;
+   207	  }
+   208	
+   209	  // Apply ram partitions
+   210	  Status = UpdateRamPartitionsDeviceTree (Fdt);
+   211	  if (EFI_ERROR (Status)) {
+   212	    DEBUG (
+   213	        (EFI_D_ERROR, "Failed to UpdateRamPartitionsDeviceTree %r\n", Status));
+   214	    return Status;
+   215	  }
+   216	
+   217	  // Update device tree total size
+   218	  fdt_pack (Fdt);
+   219	
+   220	  return EFI_SUCCESS;
+   221	}
+   222	
+   223	/**
+   224	  Minimal boot implementation of EFI_DT_FIXUP_PROTOCOL.
+   225	**/
+   226	EFI_DT_FIXUP_PROTOCOL gMinimalBootDtFixupProtocol = {
+   227	    EFI_DT_FIXUP_PROTOCOL_REVISION, MinimalBootFixup};
+   228	
+   229	/**
+   230	  Installs the EFI_DT_FIXUP_PROTOCOL with the no-op implementation.
+   231	**/
+   232	VOID
+   233	InstallDtFixupProtocol (VOID)
+   234	{
+   235	  EFI_STATUS Status;
+   236	
+   237	  Status = gBS->InstallProtocolInterface (
+   238	      &gImageHandle, &gEfiDtFixupProtocolGuid, EFI_NATIVE_INTERFACE,
+   239	      &gMinimalBootDtFixupProtocol);
+   240	
+   241	  if (EFI_ERROR (Status)) {
+   242	    DEBUG (
+   243	        (DEBUG_INFO, "Failed to install EFI_DT_FIXUP_PROTOCOL: %r\n", Status));
+   244	  } else {
+   245	    DEBUG ((DEBUG_INFO, "EFI_DT_FIXUP_PROTOCOL installed successfully.\n"));
+   246	  }
+   247	}=== GblAvbProtocol.c
+     1	/*
+     2	 * Copyright (C) 2025 The Android Open Source Project
+     3	 *
+     4	 * Licensed under the Apache License, Version 2.0 (the "License");
+     5	 * you may not use this file except in compliance with the License.
+     6	 * You may obtain a copy of the License at
+     7	 *
+     8	 *     http://www.apache.org/licenses/LICENSE-2.0
+     9	 *
+    10	 * Unless required by applicable law or agreed to in writing, software
+    11	 * distributed under the License is distributed on an "AS IS" BASIS,
+    12	 * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    13	 * See the License for the specific language governing permissions and
+    14	 * limitations under the License.
+    15	 */
+    16	
+    17	/**
+    18	 * @file
+    19	 * No-op implementation of EFI_DT_FIXUP_PROTOCOL.
+    20	 */
+    21	
+    22	#include <Uefi.h>
+    23	
+    24	#include "OEMPublicKey.h"
+    25	#include <Library/BaseLib.h>
+    26	#include <Library/BaseMemoryLib.h>
+    27	#include <Library/BootLinux.h>
+    28	#include <Library/DebugLib.h>
+    29	#include <Library/DeviceInfo.h>
+    30	#include <Library/KeymasterClient.h>
+    31	#include <Library/MemoryAllocationLib.h>
+    32	#include <Library/UefiBootServicesTableLib.h>
+    33	#include <Library/VerifiedBoot.h>
+    34	
+    35	#include <Protocol/EFIGblAvbProtocol.h>
+    36	
+    37	typedef struct {
+    38	  BOOLEAN IsUserKey;
+    39	  BOOLEAN IsMultiSlot;
+    40	  UINTN PublicKeyLen;
+    41	  CHAR8 PublicKey[MAX_USER_KEY_SIZE];
+    42	} AvbUserData;
+    43	
+    44	STATIC AvbUserData UserData;
+    45	
+    46	EFI_STATUS EFIAPI
+    47	MinimalBootAvbValidateVbmetaPublicKey (IN EFI_GBL_AVB_PROTOCOL *This,
+    48	                                       IN CONST UINT8 *PublicKeyData,
+    49	                                       IN UINTN PublicKeyLength,
+    50	                                       IN CONST UINT8 *PublicKeyMetadata,
+    51	                                       IN UINTN PublicKeyMetadataLength,
+    52	                                       OUT UINT32 *ValidationStatus)
+    53	{
+    54	  DEBUG (
+    55	      (EFI_D_INFO,
+    56	       "EFI_GBL_AVB_PROTOCOL: MinimalBootAvbValidateVbmetaPublicKey called\n"));
+    57	
+    58	  CHAR8 *UserKeyBuffer = NULL;
+    59	  UINT32 UserKeyLength = 0;
+    60	
+    61	  if (ValidationStatus == NULL || PublicKeyData == NULL) {
+    62	    DEBUG ((EFI_D_ERROR, "EFI_GBL_AVB_PROTOCOL: Invalid parameters\n"));
+    63	    *ValidationStatus = INVALID;
+    64	    return EFI_SUCCESS;
+    65	  }
+    66	
+    67	  EFI_STATUS Status = GetUserKey (&UserKeyBuffer, &UserKeyLength);
+    68	  if (Status != EFI_SUCCESS) {
+    69	    DEBUG ((EFI_D_ERROR, "EFI_GBL_AVB_PROTOCOL: GetUserKey failed!, %r\n",
+    70	            Status));
+    71	    *ValidationStatus = INVALID;
+    72	    return EFI_SUCCESS;
+    73	  }
+    74	
+    75	  UserData.IsUserKey = FALSE;
+    76	  if (PublicKeyLength == UserKeyLength &&
+    77	      CompareMem (PublicKeyData, UserKeyBuffer, PublicKeyLength) == 0) {
+    78	    *ValidationStatus = VALID_CUSTOM_KEY;
+    79	    DEBUG ((EFI_D_INFO, "EFI_GBL_AVB_PROTOCOL: VALID_CUSTOM_KEY\n"));
+    80	    UserData.IsUserKey = TRUE;
+    81	  } else if (PublicKeyLength == ARRAY_SIZE (OEMPublicKey) &&
+    82	             CompareMem (PublicKeyData, OEMPublicKey, PublicKeyLength) == 0) {
+    83	    *ValidationStatus = VALID;
+    84	    DEBUG ((EFI_D_INFO, "EFI_GBL_AVB_PROTOCOL: VALID\n"));
+    85	  } else {
+    86	    *ValidationStatus = INVALID;
+    87	    DEBUG ((EFI_D_INFO, "EFI_GBL_AVB_PROTOCOL: INVALID\n"));
+    88	    SetMem (UserData.PublicKey, ARRAY_SIZE (UserData.PublicKey), 0);
+    89	    UserData.PublicKeyLen = 0;
+    90	  }
+    91	
+    92	  if (*ValidationStatus == VALID || *ValidationStatus == VALID_CUSTOM_KEY) {
+    93	    CopyMem (UserData.PublicKey, PublicKeyData, PublicKeyLength);
+    94	    UserData.PublicKeyLen = PublicKeyLength;
+    95	  }
+    96	
+    97	  return EFI_SUCCESS;
+    98	}
+    99	
+   100	EFI_STATUS EFIAPI
+   101	MinimalBootAvbReadIsDeviceUnlocked (IN EFI_GBL_AVB_PROTOCOL *This,
+   102	                                    OUT BOOLEAN *Unlocked)
+   103	{
+   104	  DEBUG ((EFI_D_INFO,
+   105	          "EFI_GBL_AVB_PROTOCOL: MinimalBootAvbReadIsDeviceUnlocked called\n"));
+   106	
+   107	  *Unlocked = IsUnlocked ();
+   108	
+   109	  return EFI_SUCCESS;
+   110	}
+   111	
+   112	EFI_STATUS EFIAPI
+   113	MinimalBootAvbReadRollbackIndex (IN EFI_GBL_AVB_PROTOCOL *This,
+   114	                                 IN UINTN IndexLocation,
+   115	                                 OUT UINT64 *RollbackIndex)
+   116	{
+   117	  DEBUG ((EFI_D_INFO,
+   118	          "EFI_GBL_AVB_PROTOCOL: MinimalBootAvbReadRollbackIndex called\n"));
+   119	
+   120	  EFI_STATUS Status = ReadRollbackIndex (IndexLocation, RollbackIndex);
+   121	  if (Status != EFI_SUCCESS) {
+   122	    DEBUG ((EFI_D_ERROR,
+   123	            "EFI_GBL_AVB_PROTOCOL: ReadRollbackIndex failed!, %r\n", Status));
+   124	    return EFI_DEVICE_ERROR;
+   125	  }
+   126	
+   127	  return EFI_SUCCESS;
+   128	}
+   129	
+   130	EFI_STATUS EFIAPI
+   131	MinimalBootAvbWriteRollbackIndex (IN EFI_GBL_AVB_PROTOCOL *This,
+   132	                                  IN UINTN IndexLocation,
+   133	                                  IN UINT64 RollbackIndex)
+   134	{
+   135	  DEBUG ((EFI_D_INFO,
+   136	          "EFI_GBL_AVB_PROTOCOL: MinimalBootAvbWriteRollbackIndex called\n"));
+   137	
+   138	  EFI_STATUS Status = WriteRollbackIndex (IndexLocation, RollbackIndex);
+   139	  if (Status != EFI_SUCCESS) {
+   140	    DEBUG ((EFI_D_ERROR,
+   141	            "EFI_GBL_AVB_PROTOCOL: WriteRollbackIndex failed! %r\n", Status));
+   142	    return EFI_DEVICE_ERROR;
+   143	  }
+   144	
+   145	  return EFI_SUCCESS;
+   146	}
+   147	
+   148	EFI_STATUS EFIAPI
+   149	MinimalBootAvbHandleVerificationResult (
+   150	    IN EFI_GBL_AVB_PROTOCOL *This,
+   151	    IN CONST EFI_GBL_AVB_VERIFICATION_RESULT *VerificationResult)
+   152	{
+   153	  DEBUG ((EFI_D_INFO,
+   154	          "EFI_GBL_AVB_PROTOCOL: MinimalBootAvbHandleVerificationResult called "
+   155	          "digest: %a\n",
+   156	          VerificationResult->Digest));
+   157	
+   158	  EFI_STATUS Status;
+   159	  KMRotAndBootState Data = {0};
+   160	
+   161	  switch (VerificationResult->Color) {
+   162	  case EFI_GBL_AVB_BOOT_STATE_GREEN:
+   163	    Data.Color = GREEN;
+   164	    break;
+   165	  case EFI_GBL_AVB_BOOT_STATE_ORANGE:
+   166	    Data.Color = ORANGE;
+   167	    break;
+   168	  case EFI_GBL_AVB_BOOT_STATE_YELLOW:
+   169	    Data.Color = YELLOW;
+   170	    break;
+   171	  case EFI_GBL_AVB_BOOT_STATE_RED:
+   172	    Data.Color = RED;
+   173	    break;
+   174	  }
+   175	  Data.IsUnlocked = IsUnlocked ();
+   176	
+   177	  if (VerificationResult->BootVersion != NULL &&
+   178	      VerificationResult->BootSecurityPatch != NULL &&
+   179	      VerificationResult->Digest != NULL) {
+   180	    Data.SystemVersion =
+   181	        ParseFooterOsVersion (VerificationResult->BootVersion,
+   182	                              AsciiStrLen (VerificationResult->BootVersion));
+   183	    Data.SystemSecurityLevel = ParseFooterSecPatch (
+   184	        VerificationResult->BootSecurityPatch,
+   185	        AsciiStrLen (VerificationResult->BootSecurityPatch));
+   186	
+   187	    DEBUG ((EFI_D_INFO,
+   188	            "EFI_GBL_AVB_PROTOCOL: VerificationResult->BootVersion: %s\n",
+   189	            VerificationResult->BootVersion));
+   190	    DEBUG ((EFI_D_INFO,
+   191	            "EFI_GBL_AVB_PROTOCOL: VerificationResult->BootSecurityPatch: %s\n",
+   192	            VerificationResult->BootSecurityPatch));
+   193	
+   194	    Data.PublicKey = UserData.PublicKey;
+   195	    Data.PublicKeyLength = UserData.PublicKeyLen;
+   196	
+   197	    Status = KeyMasterSetRotAndBootState (&Data);
+   198	    if (Status != EFI_SUCCESS) {
+   199	      DEBUG (
+   200	          (EFI_D_ERROR,
+   201	           "EFI_GBL_AVB_PROTOCOL: Failed to KeyMasterSetRotAndBootState: %r\n",
+   202	           Status));
+   203	      return Status;
+   204	    }
+   205	
+   206	    if (VerificationResult->Digest != NULL) {
+   207	      // QCOM API requires 32 bytes VHB even if vbmeta has 64 bit one.
+   208	      Status = SetVerifiedBootHash (VerificationResult->Digest, 32);
+   209	      if (Status != EFI_SUCCESS) {
+   210	        DEBUG ((EFI_D_ERROR,
+   211	                "EFI_GBL_AVB_PROTOCOL: Failed to SetVerifiedBootHash: %r\n",
+   212	                Status));
+   213	        return Status;
+   214	      }
+   215	    }
+   216	  }
+   217	
+   218	  BootInfo Info = {0};
+   219	  Info.BootState = Data.Color;
+   220	  DisplayVerifiedBootScreen (&Info);
+   221	
+   222	  return EFI_SUCCESS;
+   223	}
+   224	
+   225	EFI_STATUS EFIAPI
+   226	MinimalBootReadPersistentValue (IN EFI_GBL_AVB_PROTOCOL *This,
+   227	                                IN CONST CHAR8 *Name,
+   228	                                OUT UINT8 *Value,
+   229	                                IN OUT UINTN *ValueSize)
+   230	{
+   231	  DEBUG ((EFI_D_INFO,
+   232	          "EFI_GBL_AVB_PROTOCOL: MinimalBootReadPersistentValue called\n"));
+   233	  return EFI_SUCCESS;
+   234	}
+   235	
+   236	EFI_STATUS EFIAPI
+   237	MinimalBootWritePersistentValue (IN EFI_GBL_AVB_PROTOCOL *This,
+   238	                                 IN CONST CHAR8 *Name,
+   239	                                 IN CONST UINT8 *Value,
+   240	                                 IN UINTN ValueSize)
+   241	{
+   242	  DEBUG ((EFI_D_INFO,
+   243	          "EFI_GBL_AVB_PROTOCOL: MinimalBootWritePersistentValue called\n"));
+   244	  return EFI_SUCCESS;
+   245	}
+   246	
+   247	// Define the protocol instance with the no-op implementations
+   248	EFI_GBL_AVB_PROTOCOL gMinimalBootAvbProtocol = {
+   249	    EFI_GBL_AVB_PROTOCOL_REVISION,      MinimalBootAvbValidateVbmetaPublicKey,
+   250	    MinimalBootAvbReadIsDeviceUnlocked, MinimalBootAvbReadRollbackIndex,
+   251	    MinimalBootAvbWriteRollbackIndex,   MinimalBootReadPersistentValue,
+   252	    MinimalBootWritePersistentValue,    MinimalBootAvbHandleVerificationResult};
+   253	
+   254	VOID
+   255	InstallGblAvbProtocol ()
+   256	{
+   257	  EFI_STATUS Status = gBS->InstallProtocolInterface (
+   258	      &gImageHandle, &gEfiGblAvbProtocolGuid, EFI_NATIVE_INTERFACE,
+   259	      &gMinimalBootAvbProtocol);
+   260	
+   261	  if (EFI_ERROR (Status)) {
+   262	    DEBUG ((DEBUG_INFO, "Failed to install GBL OS Configuration Protocol: %r\n",
+   263	            Status));
+   264	  } else {
+   265	    DEBUG ((DEBUG_INFO,
+   266	            "GBL OS Configuration Protocol installed successfully.\n"));
+   267	  }
+   268	}
+# rc: 0

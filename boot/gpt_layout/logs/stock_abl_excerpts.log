@@ -1,0 +1,45 @@
+## E01 stock ABL decompile: GPT update loop (entry area 0x4000/blocksize, 5 blocks, backup at CardSizeSec-5)
+$ awk 'NR>=24518 && NR<=24528' work/work_abl/ll_decomp.c; awk 'NR>=24756 && NR<=24763' work/work_abl/ll_decomp.c
+5aca7fd7adf8146fca61d060b5538d400f4f7a7fcbb2ac52bf5b68fdb7366967  work/work_abl/ll_decomp.c
+24518:         if (*puVar19 == 1) {
+24519:           lVar12 = *(longlong *)(lVar23 + -0xc00);
+24520:           uVar13 = FUN_00020710(lVar12);
+24521:           if (uVar13 == 0) goto LAB_00021168;
+24522:           uVar3 = *(uint *)(*(longlong *)(lVar12 + 8) + 0xc);
+24523:           uVar26 = (ulonglong)uVar3;
+24524:           uVar5 = 0;
+24525:           if (uVar3 != 0) {
+24526:             uVar5 = 0x4000 / uVar3;
+24527:           }
+24528:           uVar27 = (ulonglong)((uVar5 + 1) * uVar3);
+24756: LAB_00020a10:
+24757:             uVar13 = 0;
+24758:             if (uVar26 != 0) {
+24759:               uVar13 = uVar27 / uVar26;
+24760:             }
+24761:             iVar21 = iVar21 + 1;
+24762:             uVar13 = uVar6 - uVar13;
+24763:             piVar14 = piVar1;
+## E02 stock ABL decompile: vendor_boot requested only if found and header version >= 3
+1:5424:               uVar26 = FUN_00006b38(lVar35,0x48,L"vendor_boot");
+14:5437:                   uVar26 = (ulonglong)((int)uVar15 != -1 && (int)uVar15 < 0x80);
+30:5453:                     FUN_00001c58(0x80000000,(byte *)"Err: line:%d %a() status: %r\n");
+34:5457:               if (((uVar26 & 0xff) == 0) || (*(uint *)(param_1 + 0x458) < 3)) {
+37:5460:                   FUN_00001c58(0x80000000,(byte *)"Invalid vendor_boot partition. Skipping\n");
+41:5464:                 FUN_00006a6c((longlong)puVar37,4);
+## E03 stock ABL strings: partition-size publication
+1571:50339	A	partition-size:system
+1656:50ce2	A	partition-size:
+1658:50d02	A	Error Publishing size info for %s partition\n
+1844:5540c	A	partition-size:
+1848:554ec	A	partition-size:
+1852:555cc	A	partition-size:
+1856:556ac	A	partition-size:
+## E01b stock ABL decompile: CardSizeSec = size / block size; first read at LBA 1; read of uVar27 bytes; backup header pointer at entry area end
+24538:           uVar6 = 0;
+24540:             uVar6 = uVar13 / uVar26;
+24543:           uVar13 = 1;
+24545:             lVar15 = (**(code **)(lVar12 + 0x18))
+24546:                                (lVar12,**(undefined4 **)(lVar12 + 8),uVar13 & 0xffffffff,uVar27,
+24561:             piVar1 = (int *)((longlong)piVar14 + (ulonglong)(uVar5 * uVar3));
+24563:               piVar1 = piVar14;

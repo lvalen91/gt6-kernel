@@ -1,0 +1,161 @@
+drivers/mmc/core/block.c:242:	if (card->ext_csd.boot_ro_lock & EXT_CSD_BOOT_WP_B_PERM_WP_EN)
+drivers/mmc/core/block.c:244:	else if (card->ext_csd.boot_ro_lock & EXT_CSD_BOOT_WP_B_PWR_WP_EN)
+drivers/mmc/core/block.c:355:				EXT_CSD_BOOT_WP_B_PWR_WP_DIS))
+drivers/mmc/core/block.c:815:	case MMC_IOC_CMD:
+drivers/mmc/core/block.c:1148:		ret = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL, EXT_CSD_BOOT_WP,
+drivers/mmc/core/block.c:1150:				 EXT_CSD_BOOT_WP_B_PWR_WP_EN,
+drivers/mmc/core/block.c:1157:				EXT_CSD_BOOT_WP_B_PWR_WP_EN;
+drivers/mmc/core/block.c:1326:	if (!(card->ext_csd.rel_param & EXT_CSD_WR_REL_PARAM_EN)) {
+drivers/mmc/core/block.c:2597:	    ((card->ext_csd.rel_param & EXT_CSD_WR_REL_PARAM_EN) ||
+drivers/mmc/core/block.c:2729:	case MMC_IOC_CMD:
+drivers/mmc/core/mmc.c:487:		if (ext_csd[EXT_CSD_PARTITION_SETTING_COMPLETED] &
+drivers/mmc/core/mmc.c:511:		card->ext_csd.boot_ro_lock = ext_csd[EXT_CSD_BOOT_WP];
+drivers/mmc/core/mmc.c:575:		card->ext_csd.rel_param = ext_csd[EXT_CSD_WR_REL_PARAM];
+drivers/mmc/core/mmc.c:576:		card->ext_csd.rst_n_function = ext_csd[EXT_CSD_RST_N_FUNCTION];
+drivers/mmc/core/mmc.c:657:		card->ext_csd.cmdq_support = ext_csd[EXT_CSD_CMDQ_SUPPORT] &
+drivers/mmc/core/mmc.c:658:					     EXT_CSD_CMDQ_SUPPORTED;
+drivers/mmc/core/mmc.c:659:		card->ext_csd.cmdq_depth = (ext_csd[EXT_CSD_CMDQ_DEPTH] &
+drivers/mmc/core/mmc.c:660:					    EXT_CSD_CMDQ_DEPTH_MASK) + 1;
+drivers/mmc/core/mmc.c:673:					 EXT_CSD_WR_REL_PARAM_EN_RPMB_REL_WR);
+drivers/mmc/core/mmc.c:1873:				EXT_CSD_HPI_MGMT, 1,
+drivers/mmc/core/mmc.c:2305:	return ((rst_n_function & EXT_CSD_RST_N_EN_MASK) == EXT_CSD_RST_N_ENABLED);
+drivers/mmc/core/mmc_ops.c:1018:	u8 val = enable ? EXT_CSD_CMDQ_MODE_ENABLED : 0;
+drivers/mmc/core/mmc_ops.c:1024:	err = mmc_switch(card, EXT_CSD_CMD_SET_NORMAL, EXT_CSD_CMDQ_MODE_EN,
+drivers/mmc/host/davinci_mmc.c:133:#define MMCSD_INIT_CLOCK		200000
+drivers/mmc/host/davinci_mmc.c:643:				/ (2 * MMCSD_INIT_CLOCK)) - 1;
+drivers/mmc/host/davinci_mmc.c:653:		host->ns_in_one_cycle = (1000000) / (MMCSD_INIT_CLOCK/1000);
+drivers/mmc/host/dw_mmc-bluefield.c:24:/* SMC call for RST_N */
+drivers/mmc/host/dw_mmc-bluefield.c:25:#define BLUEFIELD_SMC_SET_EMMC_RST_N	0x82000007
+drivers/mmc/host/dw_mmc-bluefield.c:45:		arm_smccc_smc(BLUEFIELD_SMC_SET_EMMC_RST_N, 0, 0, 0, 0, 0, 0, 0,
+drivers/mmc/host/dw_mmc-bluefield.c:49:			pr_err("RST_N failed.\n");
+drivers/mmc/host/dw_mmc.c:1641:	reset = mci_readl(host, RST_N);
+drivers/mmc/host/dw_mmc.c:1643:	mci_writel(host, RST_N, reset);
+drivers/mmc/host/dw_mmc.c:1646:	mci_writel(host, RST_N, reset);
+drivers/mmc/host/dw_mmc.h:320:#define SDMMC_RST_N		0x078
+drivers/mmc/host/meson-gx-mmc.c:33:#define SD_EMMC_CLOCK 0x0
+drivers/mmc/host/meson-gx-mmc.c:430:	/* init SD_EMMC_CLOCK to sane defaults w/min clock rate */
+drivers/mmc/host/meson-gx-mmc.c:438:	writel(clk_reg, host->regs + SD_EMMC_CLOCK);
+drivers/mmc/host/meson-gx-mmc.c:466:	mux->reg = host->regs + SD_EMMC_CLOCK;
+drivers/mmc/host/meson-gx-mmc.c:488:	div->reg = host->regs + SD_EMMC_CLOCK;
+drivers/mmc/host/meson-gx-mmc.c:498:	/* init SD_EMMC_CLOCK to sane defaults w/min clock rate */
+drivers/mmc/host/meson-mx-sdhc.h:65:	#define MESON_SDHC_MISC_BURST_NUM			GENMASK(21, 16)
+drivers/mmc/host/mmci_stm32_sdmmc.c:45:#define DLYBSD_SR_LOCK		BIT(0)
+drivers/mmc/host/mmci_stm32_sdmmc.c:547:					   sr, sr & DLYBSD_SR_LOCK, 1,
+drivers/mmc/host/mvsdio.c:735:	mmc->f_max = MVSD_CLOCKRATE_MAX;
+drivers/mmc/host/mvsdio.h:13:#define MVSD_CLOCKRATE_MAX			50000000
+drivers/mmc/host/rtsx_pci_sdmmc.c:105:	rtsx_pci_add_cmd(pcr, WRITE_REG_CMD, SD_BLOCK_CNT_L, 0xFF, blocks);
+drivers/mmc/host/rtsx_pci_sdmmc.c:106:	rtsx_pci_add_cmd(pcr, WRITE_REG_CMD, SD_BLOCK_CNT_H, 0xFF, blocks >> 8);
+drivers/mmc/host/rtsx_pci_sdmmc.c:1431:			RTS5264_CHIP_RST_N_SEL, RTS5264_CHIP_RST_N_SEL);
+drivers/mmc/host/rtsx_usb_sdmmc.c:128:	rtsx_usb_add_cmd(ucr, WRITE_REG_CMD, SD_BLOCK_CNT_L, 0xFF, 1);
+drivers/mmc/host/rtsx_usb_sdmmc.c:129:	rtsx_usb_add_cmd(ucr, WRITE_REG_CMD, SD_BLOCK_CNT_H, 0xFF, 0);
+drivers/mmc/host/rtsx_usb_sdmmc.c:240:	rtsx_usb_add_cmd(ucr, WRITE_REG_CMD, SD_BLOCK_CNT_L, 0xFF, 1);
+drivers/mmc/host/rtsx_usb_sdmmc.c:241:	rtsx_usb_add_cmd(ucr, WRITE_REG_CMD, SD_BLOCK_CNT_H, 0xFF, 0);
+drivers/mmc/host/rtsx_usb_sdmmc.c:475:	rtsx_usb_add_cmd(ucr, WRITE_REG_CMD, SD_BLOCK_CNT_L,
+drivers/mmc/host/rtsx_usb_sdmmc.c:477:	rtsx_usb_add_cmd(ucr, WRITE_REG_CMD, SD_BLOCK_CNT_H,
+drivers/mmc/host/sdhci-esdhc-imx.c:35:#define ESDHC_SYS_CTRL_IPP_RST_N	BIT(23)
+drivers/mmc/host/sdhci-esdhc-imx.c:1486:	esdhc_clrset_le(host, ESDHC_SYS_CTRL_IPP_RST_N, 0, ESDHC_SYSTEM_CONTROL);
+drivers/mmc/host/sdhci-esdhc-imx.c:1489:	esdhc_clrset_le(host, ESDHC_SYS_CTRL_IPP_RST_N,
+drivers/mmc/host/sdhci-esdhc-imx.c:1490:			ESDHC_SYS_CTRL_IPP_RST_N, ESDHC_SYSTEM_CONTROL);
+drivers/mmc/host/sdhci-of-dwcmshc.c:206:/* SMC call for BlueField-3 eMMC RST_N */
+drivers/mmc/host/sdhci-of-dwcmshc.c:207:#define BLUEFIELD_SMC_SET_EMMC_RST_N	0x82000007
+drivers/mmc/host/sdhci-of-dwcmshc.c:1138:	arm_smccc_smc(BLUEFIELD_SMC_SET_EMMC_RST_N, 0, 0, 0, 0, 0, 0, 0, &res);
+drivers/mmc/host/sdhci-of-dwcmshc.c:1141:		pr_err("%s: RST_N failed.\n", mmc_hostname(host->mmc));
+drivers/mmc/host/sdhci-of-sparx5.c:36:#define  MSHC2_EMMC_CTRL_EMMC_RST_N	BIT(2)
+drivers/mmc/host/sdhci-of-sparx5.c:120:	pr_debug("%s: Toggle EMMC_CTRL.EMMC_RST_N\n", mmc_hostname(host->mmc));
+drivers/mmc/host/sdhci-of-sparx5.c:122:		~MSHC2_EMMC_CTRL_EMMC_RST_N;
+drivers/mmc/host/sdhci-of-sparx5.c:126:	sdhci_writeb(host, value | MSHC2_EMMC_CTRL_EMMC_RST_N,
+drivers/mmc/host/sdhci-pci-o2micro.c:28:#define O2_SD_LOCK_WP		0xD3
+drivers/mmc/host/sdhci-pci-o2micro.c:255:			O2_SD_LOCK_WP, &scratch_8);
+drivers/mmc/host/sdhci-pci-o2micro.c:257:	pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch_8);
+drivers/mmc/host/sdhci-pci-o2micro.c:308:				   O2_SD_LOCK_WP, &scratch_8);
+drivers/mmc/host/sdhci-pci-o2micro.c:310:	pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch_8);
+drivers/mmc/host/sdhci-pci-o2micro.c:357:			pci_read_config_byte(chip->pdev, O2_SD_LOCK_WP, &scratch_8);
+drivers/mmc/host/sdhci-pci-o2micro.c:359:			pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch_8);
+drivers/mmc/host/sdhci-pci-o2micro.c:368:			pci_read_config_byte(chip->pdev, O2_SD_LOCK_WP, &scratch_8);
+drivers/mmc/host/sdhci-pci-o2micro.c:370:			pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch_8);
+drivers/mmc/host/sdhci-pci-o2micro.c:595:	pci_read_config_byte(chip->pdev, O2_SD_LOCK_WP, &scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:597:	pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:627:	pci_read_config_byte(chip->pdev, O2_SD_LOCK_WP, &scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:629:	pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:660:	pci_read_config_byte(chip->pdev, O2_SD_LOCK_WP, &scratch8);
+drivers/mmc/host/sdhci-pci-o2micro.c:662:	pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch8);
+drivers/mmc/host/sdhci-pci-o2micro.c:689:	pci_read_config_byte(chip->pdev, O2_SD_LOCK_WP, &scratch8);
+drivers/mmc/host/sdhci-pci-o2micro.c:691:	pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch8);
+drivers/mmc/host/sdhci-pci-o2micro.c:707:		pci_read_config_byte(chip->pdev, O2_SD_LOCK_WP, &scratch_8);
+drivers/mmc/host/sdhci-pci-o2micro.c:709:		pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch_8);
+drivers/mmc/host/sdhci-pci-o2micro.c:717:		pci_read_config_byte(chip->pdev, O2_SD_LOCK_WP, &scratch_8);
+drivers/mmc/host/sdhci-pci-o2micro.c:719:		pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch_8);
+drivers/mmc/host/sdhci-pci-o2micro.c:824:				O2_SD_LOCK_WP, &scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:828:		pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:865:				O2_SD_LOCK_WP, &scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:869:		pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:876:				O2_SD_LOCK_WP, &scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:881:		pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:962:					   O2_SD_LOCK_WP, &scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:966:		pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:972:				O2_SD_LOCK_WP, &scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:977:		pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:1018:					   O2_SD_LOCK_WP, &scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:1022:		pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:1029:		ret = pci_read_config_byte(chip->pdev, O2_SD_LOCK_WP, &scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:1033:		pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:1058:		ret = pci_read_config_byte(chip->pdev, O2_SD_LOCK_WP, &scratch);
+drivers/mmc/host/sdhci-pci-o2micro.c:1062:		pci_write_config_byte(chip->pdev, O2_SD_LOCK_WP, scratch);
+drivers/mmc/host/sdhci-pxav2.c:36:#define SD_CLOCK_BURST_SIZE_SETUP	0xe6
+drivers/mmc/host/sdhci-pxav2.c:68:			tmp = readw(host->ioaddr + SD_CLOCK_BURST_SIZE_SETUP);
+drivers/mmc/host/sdhci-pxav2.c:76:			writew(tmp, host->ioaddr + SD_CLOCK_BURST_SIZE_SETUP);
+drivers/mmc/host/sdhci-pxav3.c:34:#define SD_CLOCK_BURST_SIZE_SETUP		0x10A
+drivers/mmc/host/sdhci-pxav3.c:184:			tmp = readw(host->ioaddr + SD_CLOCK_BURST_SIZE_SETUP);
+drivers/mmc/host/sdhci-pxav3.c:188:			writew(tmp, host->ioaddr + SD_CLOCK_BURST_SIZE_SETUP);
+drivers/mmc/host/sunplus-mmc.c:125:#define SPMMC_SD_BLOCKSIZE_REG		0x00AC
+drivers/mmc/host/sunplus-mmc.c:132:#define SPMMC_SD_CLOCK_DELAY	GENMASK(2, 0)
+drivers/mmc/host/sunplus-mmc.c:406:	writel(data->blksz - 1, host->base + SPMMC_SD_BLOCKSIZE_REG);
+drivers/mmc/host/tifm_sd.c:75:#define TIFM_MMCSD_MAX_BLOCK_SIZE  0x0800UL
+drivers/mmc/host/tifm_sd.c:109:	unsigned char         bounce_buf_data[TIFM_MMCSD_MAX_BLOCK_SIZE];
+drivers/mmc/host/tifm_sd.c:709:		       sock->addr + SOCK_MMCSD_NUM_BLOCKS);
+drivers/mmc/host/tifm_sd.c:711:		       sock->addr + SOCK_MMCSD_BLOCK_LEN);
+drivers/mmc/host/tifm_sd.c:765:			- readl(sock->addr + SOCK_MMCSD_NUM_BLOCKS) - 1;
+drivers/mmc/host/tifm_sd.c:768:			- readl(sock->addr + SOCK_MMCSD_BLOCK_LEN) + 1;
+drivers/mmc/host/tifm_sd.c:904:	writel(0, sock->addr + SOCK_MMCSD_NUM_BLOCKS);
+drivers/mmc/host/tifm_sd.c:975:	mmc->max_blk_size = min(TIFM_MMCSD_MAX_BLOCK_SIZE, PAGE_SIZE);
+drivers/mmc/host/toshsd.c:49:	iowrite16(0, host->ioaddr + SD_CARDCLOCKCTRL);
+drivers/mmc/host/toshsd.c:98:		clk |= SD_CARDCLK_ENABLE_CLOCK;
+drivers/mmc/host/toshsd.c:99:		iowrite16(clk, host->ioaddr + SD_CARDCLOCKCTRL);
+drivers/mmc/host/toshsd.c:103:		iowrite16(0, host->ioaddr + SD_CARDCLOCKCTRL);
+drivers/mmc/host/toshsd.c:460:			c |= SD_CMD_MULTI_BLOCK;
+drivers/mmc/host/toshsd.c:491:	iowrite16(data->blocks, host->ioaddr + SD_BLOCKCOUNT);
+drivers/mmc/host/toshsd.c:563:	iowrite16(0, host->ioaddr + SD_CARDCLOCKCTRL);
+drivers/mmc/host/toshsd.h:41:#define SD_BLOCKCOUNT		0x0a	/* also for SDIO */
+drivers/mmc/host/toshsd.h:54:#define SD_CARDCLOCKCTRL	0x24
+drivers/mmc/host/toshsd.h:77:#define SD_CARDCLK_ENABLE_CLOCK	BIT(8)
+drivers/mmc/host/toshsd.h:106:#define SD_CMD_MULTI_BLOCK		BIT(13)
+drivers/mmc/host/wbsd.c:685:	} while (status & (WBSD_BLOCK_READ | WBSD_BLOCK_WRITE));
+drivers/mmc/host/wbsd.c:781:		case MMC_PROGRAM_CID:
+drivers/mmc/host/wbsd.c:782:		case MMC_PROGRAM_CSD:
+drivers/mmc/host/wbsd.c:784:		case MMC_LOCK_UNLOCK:
+drivers/mmc/host/wbsd.h:120:#define WBSD_BLOCK_READ		0x80
+drivers/mmc/host/wbsd.h:121:#define WBSD_BLOCK_WRITE	0x40
+include/linux/mmc/mmc.h:65:#define MMC_PROGRAM_CID          26   /* adtc                    R1  */
+include/linux/mmc/mmc.h:66:#define MMC_PROGRAM_CSD          27   /* adtc                    R1  */
+include/linux/mmc/mmc.h:69:#define MMC_SET_WRITE_PROT       28   /* ac   [31:0] data addr   R1b */
+include/linux/mmc/mmc.h:83:#define MMC_LOCK_UNLOCK          42   /* adtc                    R1b */
+include/linux/mmc/mmc.h:256:#define EXT_CSD_CMDQ_MODE_EN		15	/* R/W */
+include/linux/mmc/mmc.h:264:#define EXT_CSD_PARTITION_SETTING_COMPLETED 155	/* R/W */
+include/linux/mmc/mmc.h:267:#define EXT_CSD_HPI_MGMT		161	/* R/W */
+include/linux/mmc/mmc.h:268:#define EXT_CSD_RST_N_FUNCTION		162	/* R/W */
+include/linux/mmc/mmc.h:272:#define EXT_CSD_WR_REL_PARAM		166	/* RO */
+include/linux/mmc/mmc.h:275:#define EXT_CSD_BOOT_WP			173	/* R/W */
+include/linux/mmc/mmc.h:317:#define EXT_CSD_CMDQ_DEPTH		307	/* RO */
+include/linux/mmc/mmc.h:318:#define EXT_CSD_CMDQ_SUPPORT		308	/* RO */
+include/linux/mmc/mmc.h:329:#define EXT_CSD_WR_REL_PARAM_EN		(1<<2)
+include/linux/mmc/mmc.h:330:#define EXT_CSD_WR_REL_PARAM_EN_RPMB_REL_WR	(1<<4)
+include/linux/mmc/mmc.h:332:#define EXT_CSD_BOOT_WP_B_PWR_WP_DIS	(0x40)
+include/linux/mmc/mmc.h:333:#define EXT_CSD_BOOT_WP_B_PERM_WP_DIS	(0x10)
+include/linux/mmc/mmc.h:334:#define EXT_CSD_BOOT_WP_B_PERM_WP_EN	(0x04)
+include/linux/mmc/mmc.h:335:#define EXT_CSD_BOOT_WP_B_PWR_WP_EN	(0x01)
+include/linux/mmc/mmc.h:388:#define EXT_CSD_RST_N_EN_MASK	0x3
+include/linux/mmc/mmc.h:389:#define EXT_CSD_RST_N_ENABLED	1	/* RST_n is enabled on card */
+include/linux/mmc/mmc.h:422:#define EXT_CSD_CMDQ_MODE_ENABLED	BIT(0)
+include/linux/mmc/mmc.h:423:#define EXT_CSD_CMDQ_DEPTH_MASK		GENMASK(4, 0)
+include/linux/mmc/mmc.h:424:#define EXT_CSD_CMDQ_SUPPORTED		BIT(0)
+include/uapi/linux/mmc/ioctl.h:64:#define MMC_IOC_CMD _IOWR(MMC_BLOCK_MAJOR, 0, struct mmc_ioc_cmd)

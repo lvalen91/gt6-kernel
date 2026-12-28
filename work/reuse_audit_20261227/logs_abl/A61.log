@@ -1,0 +1,100 @@
+# id: A61
+# host: msi
+# date: 2026-12-28T09:22:01Z
+# cmd: M=/mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/clo/abl-edk2.git; for c in 69f242b699b9 f5526d28a29c c01bf804d76b; do echo "== $c excluded-call file:line outside the SCM header"; git -C $M grep -n -i "fuse" $c -- QcomModulePkg/Library QcomModulePkg/Application | cut -d: -f2,3 | sed "s#QcomModulePkg/##" | sort -u | awk -F: "{a[\$1]=a[\$1]\" \"\$2} END{for(k in a) print k\":\"a[k]}" | sort; done; for f in QcomModulePkg/Library/gbl QcomModulePkg/Include/Protocol/EFIGbl QcomModulePkg/Application/LinuxLoader/LinuxLoader.c; do echo "$f in r31: $(git -C $M ls-tree -r --name-only 69f242b699b9 | grep -c "^$f")"; done; echo "## r31 gbl dir and last commit"; git -C $M ls-tree -r --name-only 69f242b699b9 QcomModulePkg/Library/gbl; git -C $M log -1 --format="%H %cs %s" 69f242b699b9; for x in 7184d8000baa 5e06cb67b60e; do echo "$x $(git -C $M log -1 --format=%cs $x) gbl files $(git -C $M ls-tree -r --name-only $x | grep -c Library/gbl/)"; done; echo "## functions needed by GblLib, present in d109c3f?"; for s in ReadRamPartitions GetUpdatedRamPartitions UpdateBootConfigParams AddtoBootConfigList GetBootDevice BoardSerialNum dev_tree_add_mem_infoV64 FdtPathOffset ReadDtbFindMatch GetPlatformMatchDtb ReadDisplayCmdLine; do printf "%s: " $s; git -C $M grep -l -w "$s" d109c3f6cadc2aadbc922ee500bbe7210e4daf2f -- QcomModulePkg/Library | sed "s#.*:QcomModulePkg/Library/##" | tr "\n" " "; echo; done
+# ----
+== 69f242b699b9 excluded-call file:line outside the SCM header
+Library/OpenDice/IRkpBCC.h: 70
+Library/OpenDice/boringssl/linux-arm/crypto/fipsmodule/aesv8-armv7-linux.S: 19
+Library/OpenDice/boringssl/src/BUILDING.md: 19
+Library/OpenDice/boringssl/src/CMakeLists.txt: 297 299
+Library/OpenDice/boringssl/src/crypto/fipsmodule/aes/asm/aesv8-armx.pl: 63
+Library/OpenDice/boringssl/src/crypto/fipsmodule/ec/ec_test.cc: 957
+Library/OpenDice/boringssl/src/crypto/fipsmodule/modes/asm/ghash-armv4.pl: 65
+Library/OpenDice/boringssl/src/crypto/x509/x509_test.cc: 1620 2470 2489
+Library/OpenDice/boringssl/src/crypto/x509/x509_vpm.c: 88
+Library/OpenDice/boringssl/src/ssl/ssl_test.cc: 7051
+Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/ecdsa_secp256r1_sha3_256_test.json: 2791
+Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/rsa_pkcs1_3072_test.json: 355
+Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/x448_jwk_test.json: 3951
+Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/x448_pem_test.json: 1921
+Library/OpenDice/open-dice/docs/android.md: 63
+Library/aes/env_comdef.h: 177
+Library/avb/IUpdateRollbackVersion.h: 39 41
+Library/avb/KeymasterClient.c: 476 477 480 483 486
+Library/avb/libavb/avb_util.c: 597 598 599 600 603 613 624 629 632 633 635 642 649 656 661 664 665 667 672 674 70 71 72 724 73 74 75 76
+Library/avb/libavb/avb_util.h: 403 406 409
+Library/lz4/doc/lz4_Frame_format.md: 198
+Library/lz4/programs/lz4cli.c: 195 557 667
+Library/lz4/tests/Makefile: 412
+== f5526d28a29c excluded-call file:line outside the SCM header
+Library/OpenDice/IRkpBCC.h: 70
+Library/OpenDice/boringssl/linux-arm/crypto/fipsmodule/aesv8-armv7-linux.S: 19
+Library/OpenDice/boringssl/src/BUILDING.md: 19
+Library/OpenDice/boringssl/src/CMakeLists.txt: 297 299
+Library/OpenDice/boringssl/src/crypto/fipsmodule/aes/asm/aesv8-armx.pl: 63
+Library/OpenDice/boringssl/src/crypto/fipsmodule/ec/ec_test.cc: 957
+Library/OpenDice/boringssl/src/crypto/fipsmodule/modes/asm/ghash-armv4.pl: 65
+Library/OpenDice/boringssl/src/crypto/x509/x509_test.cc: 1620 2470 2489
+Library/OpenDice/boringssl/src/crypto/x509/x509_vpm.c: 88
+Library/OpenDice/boringssl/src/ssl/ssl_test.cc: 7051
+Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/ecdsa_secp256r1_sha3_256_test.json: 2791
+Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/rsa_pkcs1_3072_test.json: 355
+Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/x448_jwk_test.json: 3951
+Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/x448_pem_test.json: 1921
+Library/OpenDice/open-dice/docs/android.md: 63
+Library/aes/env_comdef.h: 177
+Library/avb/IUpdateRollbackVersion.h: 39 41
+Library/avb/KeymasterClient.c: 476 477 480 483 486
+Library/avb/libavb/avb_util.c: 597 598 599 600 603 613 624 629 632 633 635 642 649 656 661 664 665 667 672 674 70 71 72 724 73 74 75 76
+Library/avb/libavb/avb_util.h: 403 406 409
+Library/lz4/doc/lz4_Frame_format.md: 198
+Library/lz4/programs/lz4cli.c: 195 557 667
+Library/lz4/tests/Makefile: 412
+== c01bf804d76b excluded-call file:line outside the SCM header
+Library/OpenDice/IRkpBCC.h: 70
+Library/OpenDice/boringssl/linux-arm/crypto/fipsmodule/aesv8-armv7-linux.S: 19
+Library/OpenDice/boringssl/src/BUILDING.md: 19
+Library/OpenDice/boringssl/src/CMakeLists.txt: 297 299
+Library/OpenDice/boringssl/src/crypto/fipsmodule/aes/asm/aesv8-armx.pl: 63
+Library/OpenDice/boringssl/src/crypto/fipsmodule/ec/ec_test.cc: 957
+Library/OpenDice/boringssl/src/crypto/fipsmodule/modes/asm/ghash-armv4.pl: 65
+Library/OpenDice/boringssl/src/crypto/x509/x509_test.cc: 1620 2470 2489
+Library/OpenDice/boringssl/src/crypto/x509/x509_vpm.c: 88
+Library/OpenDice/boringssl/src/ssl/ssl_test.cc: 7051
+Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/ecdsa_secp256r1_sha3_256_test.json: 2791
+Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/rsa_pkcs1_3072_test.json: 355
+Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/x448_jwk_test.json: 3951
+Library/OpenDice/boringssl/src/third_party/wycheproof_testvectors/x448_pem_test.json: 1921
+Library/OpenDice/open-dice/docs/android.md: 63
+Library/aes/env_comdef.h: 177
+Library/avb/KeymasterClient.c: 471 472 475 478 481
+Library/avb/libavb/avb_util.c: 594 595 596 597 600 610 621 626 629 630 632 639 646 653 658 661 662 664 669 67 671 68 69 70 71 72 721 73
+Library/avb/libavb/avb_util.h: 345 347 349
+Library/lz4/doc/lz4_Frame_format.md: 198
+Library/lz4/programs/lz4cli.c: 195 557 667
+Library/lz4/tests/Makefile: 412
+QcomModulePkg/Library/gbl in r31: 4
+QcomModulePkg/Include/Protocol/EFIGbl in r31: 2
+QcomModulePkg/Application/LinuxLoader/LinuxLoader.c in r31: 1
+## r31 gbl dir and last commit
+QcomModulePkg/Library/gbl/DtFixupProtocol.c
+QcomModulePkg/Library/gbl/GblAvbProtocol.c
+QcomModulePkg/Library/gbl/GblLib.inf
+QcomModulePkg/Library/gbl/GblOsConfigurationProtocol.c
+69f242b699b94901aa8431592072fcc0cedf5dc3 2026-02-09 Merge "QcomModulePkg: Support to pass secretkeeper data to PVMs on seraph"
+7184d8000baa 2026-11-24 gbl files 0
+5e06cb67b60e 2026-11-29 gbl files 0
+## functions needed by GblLib, present in d109c3f?
+ReadRamPartitions: BootLib/Board.c BootLib/UpdateDeviceTree.c 
+GetUpdatedRamPartitions: 
+UpdateBootConfigParams: 
+AddtoBootConfigList: 
+GetBootDevice: BootLib/LinuxLoaderLib.c BootLib/UpdateCmdLine.c BootLib/UpdateDeviceTree.c 
+BoardSerialNum: BootLib/Board.c BootLib/FastbootMenu.c BootLib/UpdateCmdLine.c FastbootLib/FastbootCmds.c FastbootLib/UsbDescriptors.c 
+dev_tree_add_mem_infoV64: BootLib/UpdateDeviceTree.c 
+FdtPathOffset: BootLib/FdtRw.c BootLib/PartialGoods.c BootLib/UpdateDeviceTree.c 
+ReadDtbFindMatch: BootLib/LocateDeviceTree.c 
+GetPlatformMatchDtb: BootLib/LocateDeviceTree.c 
+ReadDisplayCmdLine: BootLib/DeviceInfo.c BootLib/UpdateCmdLine.c 
+# rc: 0

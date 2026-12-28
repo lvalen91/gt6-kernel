@@ -1,0 +1,86 @@
+id	lun	check	result	detail	label
+X.1	-	XBL type-GUID table read (xbl_a+0x54710, 14 slots)	PASS	14 distinct GUIDs	RAW
+M0	LUN0	protective MBR equal to the base LBA 0	PASS	partition 0 type 0xee	RAW
+S0.1	LUN0	primary header: signature, revision 1.0, size 92, CRC, reserved 0	PASS	crc_ok=True rev=0x10000 size=92	CALC
+S0.2	LUN0	primary header LBAs: my 1, alt total-1, usable 6..total-6, entries at LBA 2	PASS	my=1 alt=30054399 usable=6..30054394 elba=2 total=30054400	CALC
+S0.3	LUN0	primary entry array CRC	PASS	n=32 x 128 B	CALC
+S0.4	LUN0	entry array fits the stock ABL entry area (n x 128 <= 0x4000)	PASS	4096 B	CALC
+S0.5	LUN0	primary image: 6 sectors; bytes after the entry array are zero	PASS	24576 B	CALC
+S0.6	LUN0	backup header: CRC, my total-1, alt 1, entries at total-5 (ABL CardSizeSec-5)	PASS	my=30054399 alt=1 elba=30054395	CALC
+S0.7	LUN0	backup entry array equal to the primary entry array; CRC	PASS	4096 B	CALC
+S0.8	LUN0	backup image: 5 sectors; entry area padding zero	PASS	20480 B	CALC
+H0	LUN0	disk GUID and LUN size equal to the base	PASS	disk a0a4f8fc-4dd2-6918-0aaf-dac37c695c63 total 30054400	RAW
+T0	LUN0	parse equal to target_layout.tsv (name,type,unique,lba,attrs)	PASS	20 entries equal	CALC
+R0.1	LUN0	no hole in the entry array; real partitions first, then the zero-type placeholder (ABL walk)	PASS	nonempty=20 real=20 of 32	CALC
+R0.2	LUN0	real partitions inside the usable range and no overlap	PASS	out=[] overlap=[]	CALC
+R0.4	LUN0	names unique in the LUN	PASS	20 names	CALC
+R0.5	LUN0	every base entry present; kept byte-equal or changed only in the LBAs; real entries keep their index	PASS	kept=5 moved=9 bad=[] gone=[]	CALC
+R0.6	LUN0	entries with an XBL table type GUID unchanged; no new entry uses one	PASS	xbl-typed entries=0 changed=[] new=[]	RAW + CALC
+R0.7	LUN0	FIXED-LOCATION entries unchanged (privdata2: name kept); PRESERVE-BYTES entries keep their size	PASS	bad=[]	DOC + CALC
+L0.1	LUN0	super start 1 MiB aligned (Google MUST; alignment offset 0)	PASS	first=8960 (35 MiB) size=6291456 LBAs	DOC + CALC
+L0.2	LUN0	D67 sizes: super 24 GiB, metadata 64 MiB, android_esp 16 MiB, vbmeta 64 KiB, recovery 96 MiB	PASS	bad=[]	DOC + CALC
+L0.3	LUN0	android_esp_a/_b: ESP type GUID and at least 8 MiB (GBL docs, V9 V24)	PASS	types=['c12a7328-f81f-11d2-ba4b-00a0c93ec93b', 'c12a7328-f81f-11d2-ba4b-00a0c93ec93b']	DOC + CALC
+L0.4	LUN0	userdata ends at the last usable LBA (remainder)	PASS	userdata 6937600..30054394 = 94686392320 B	CALC
+L0.5	LUN0	moved and new partitions start 1 MiB aligned (vbmeta 2-6: 64 KiB)	PASS	not 1 MiB: []; not 64 KiB: []	CALC
+L0.6	LUN0	slot pairs _a/_b have equal sizes	PASS	5 pairs; bad=[]	CALC
+SO0.1	LUN0	primary header: signature, revision 1.0, size 92, CRC, reserved 0	PASS	crc_ok=True rev=0x10000 size=92	CALC
+SO0.2	LUN0	primary header LBAs: my 1, alt total-1, usable 6..total-6, entries at LBA 2	PASS	my=1 alt=30054399 usable=6..30054394 elba=2 total=30054400	CALC
+SO0.3	LUN0	primary entry array CRC	PASS	n=32 x 128 B	CALC
+SO0.4	LUN0	entry array fits the stock ABL entry area (n x 128 <= 0x4000)	PASS	4096 B	CALC
+SO0.5	LUN0	primary image: 6 sectors; bytes after the entry array are zero	PASS	24576 B	CALC
+SO0.6	LUN0	backup header: CRC, my total-1, alt 1, entries at total-5 (ABL CardSizeSec-5)	PASS	my=30054399 alt=1 elba=30054395	CALC
+SO0.7	LUN0	backup entry array equal to the primary entry array; CRC	PASS	4096 B	CALC
+SO0.8	LUN0	backup image: 5 sectors; entry area padding zero	PASS	20480 B	CALC
+O0	LUN0	rollback backup image: entries equal to the base primary entries	PASS	32 entries	CALC
+B0.primary	LUN0	bkerler/edl gpt.py parse (primary form) equal to target (name, sector, sectors, flags)	PASS	20 partitions; totalsectors=30054400	RAW
+B0.backup	LUN0	bkerler/edl gpt.py parse (backup form) equal to target (name, sector, sectors, flags)	PASS	20 partitions; totalsectors=2	RAW
+F0.new.verify	LUN0	sfdisk --verify (new)	PASS	No errors detected.	RAW
+F0.new.parse	LUN0	sfdisk --json parse equal to target (entry number, name, LBAs, GUIDs, attributes)	PASS	20 entries; table-length 32; lastlba 30054394	RAW
+F0.orig.verify	LUN0	sfdisk --verify (orig)	PASS	No errors detected.	RAW
+C0	LUN0	GPT entry count	PASS	20 non-empty entries (20 real) of 32	CALC
+U1	LUN1	parse equal to target_layout.tsv (name,type,unique,lba,attrs)	PASS	3 entries equal	CALC
+U1.2	LUN1	LUN not changed: no GPT image, no write	PASS	3 entries	CALC
+U2	LUN2	parse equal to target_layout.tsv (name,type,unique,lba,attrs)	PASS	3 entries equal	CALC
+U2.2	LUN2	LUN not changed: no GPT image, no write	PASS	3 entries	CALC
+U3	LUN3	parse equal to target_layout.tsv (name,type,unique,lba,attrs)	PASS	4 entries equal	CALC
+U3.2	LUN3	LUN not changed: no GPT image, no write	PASS	4 entries	CALC
+M4	LUN4	protective MBR equal to the base LBA 0	PASS	partition 0 type 0xee	RAW
+S4.1	LUN4	primary header: signature, revision 1.0, size 92, CRC, reserved 0	PASS	crc_ok=True rev=0x10000 size=92	CALC
+S4.2	LUN4	primary header LBAs: my 1, alt total-1, usable 6..total-6, entries at LBA 2	PASS	my=1 alt=1048575 usable=6..1048570 elba=2 total=1048576	CALC
+S4.3	LUN4	primary entry array CRC	PASS	n=64 x 128 B	CALC
+S4.4	LUN4	entry array fits the stock ABL entry area (n x 128 <= 0x4000)	PASS	8192 B	CALC
+S4.5	LUN4	primary image: 6 sectors; bytes after the entry array are zero	PASS	24576 B	CALC
+S4.6	LUN4	backup header: CRC, my total-1, alt 1, entries at total-5 (ABL CardSizeSec-5)	PASS	my=1048575 alt=1 elba=1048571	CALC
+S4.7	LUN4	backup entry array equal to the primary entry array; CRC	PASS	8192 B	CALC
+S4.8	LUN4	backup image: 5 sectors; entry area padding zero	PASS	20480 B	CALC
+H4	LUN4	disk GUID and LUN size equal to the base	PASS	disk 3bd69c50-4e76-615c-6ad0-cb6309b78525 total 1048576	RAW
+T4	LUN4	parse equal to target_layout.tsv (name,type,unique,lba,attrs)	PASS	61 entries equal	CALC
+R4.1	LUN4	no hole in the entry array; real partitions first, then the zero-type placeholder (ABL walk)	PASS	nonempty=61 real=60 of 64	CALC
+R4.2	LUN4	real partitions inside the usable range and no overlap	PASS	out=[] overlap=[]	CALC
+R4.3	LUN4	zero-type placeholder last_parti overlaps no real partition	PASS	315648..1048570 overlaps []	CALC
+R4.4	LUN4	names unique in the LUN	PASS	61 names	CALC
+R4.5	LUN4	every base entry present; kept byte-equal or changed only in the LBAs; real entries keep their index	PASS	kept=56 moved=1 bad=[] gone=[]	CALC
+R4.6	LUN4	entries with an XBL table type GUID unchanged; no new entry uses one	PASS	xbl-typed entries=9 changed=[] new=[]	RAW + CALC
+R4.7	LUN4	FIXED-LOCATION entries unchanged (privdata2: name kept); PRESERVE-BYTES entries keep their size	PASS	bad=[]	DOC + CALC
+L4.1	LUN4	vendor_boot 128 MiB, init_boot 16 MiB, each 1 MiB aligned	PASS	bad=[]	DOC + CALC
+L4.2	LUN4	entries 0-55 (firmware and stock entries) keep their index	PASS	56 entries	CALC
+SO4.1	LUN4	primary header: signature, revision 1.0, size 92, CRC, reserved 0	PASS	crc_ok=True rev=0x10000 size=92	CALC
+SO4.2	LUN4	primary header LBAs: my 1, alt total-1, usable 6..total-6, entries at LBA 2	PASS	my=1 alt=1048575 usable=6..1048570 elba=2 total=1048576	CALC
+SO4.3	LUN4	primary entry array CRC	PASS	n=64 x 128 B	CALC
+SO4.4	LUN4	entry array fits the stock ABL entry area (n x 128 <= 0x4000)	PASS	8192 B	CALC
+SO4.5	LUN4	primary image: 6 sectors; bytes after the entry array are zero	PASS	24576 B	CALC
+SO4.6	LUN4	backup header: CRC, my total-1, alt 1, entries at total-5 (ABL CardSizeSec-5)	PASS	my=1048575 alt=1 elba=1048571	CALC
+SO4.7	LUN4	backup entry array equal to the primary entry array; CRC	PASS	8192 B	CALC
+SO4.8	LUN4	backup image: 5 sectors; entry area padding zero	PASS	20480 B	CALC
+O4	LUN4	rollback backup image: entries equal to the base primary entries	PASS	64 entries	CALC
+B4.primary	LUN4	bkerler/edl gpt.py parse (primary form) equal to target (name, sector, sectors, flags)	PASS	60 partitions; totalsectors=1048576	RAW
+B4.backup	LUN4	bkerler/edl gpt.py parse (backup form) equal to target (name, sector, sectors, flags)	PASS	60 partitions; totalsectors=2	RAW
+F4.new.verify	LUN4	sfdisk --verify (new)	PASS	No errors detected.	RAW
+F4.new.parse	LUN4	sfdisk --json parse equal to target (entry number, name, LBAs, GUIDs, attributes)	PASS	61 entries; table-length 64; lastlba 1048570	RAW
+F4.orig.verify	LUN4	sfdisk --verify (orig)	PASS	No errors detected.	RAW
+C4	LUN4	GPT entry count	PASS	61 non-empty entries (60 real) of 64	CALC
+U5	LUN5	parse equal to target_layout.tsv (name,type,unique,lba,attrs)	PASS	6 entries equal	CALC
+U5.2	LUN5	LUN not changed: no GPT image, no write	PASS	6 entries	CALC
+G.1	-	partition names unique over all LUNs (the ABL finds partitions by name)	PASS	dup=[]	CALC
+G.2	-	partitions plus one handle per LUN <= 128 (ABL PtnEntries, MAX_NUM_PARTITIONS)	PASS	92 partitions + 6 LUN handles = 98	DOC + CALC
+G.3	-	names that hold '_b' before the slot suffix (stock MarkPtnActive uses StrStr)	INFO	['vendor_boot_a', 'init_boot_a']: the stock ABL also sets the active bit on these _a entries when slot _b is active; no boot effect known (INFERENCE)	DOC + INFERENCE

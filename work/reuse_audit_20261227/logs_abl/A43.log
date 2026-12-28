@@ -1,0 +1,65 @@
+# id: A43
+# host: msi
+# date: 2026-12-28T09:15:05Z
+# cmd: cd ~/gbl_study/edk2; git rev-parse --short=12 HEAD; ls EmbeddedPkg/Application EmbeddedPkg/Drivers; wc -l EmbeddedPkg/Application/AndroidFastboot/*.c EmbeddedPkg/Drivers/AndroidFastbootTransportUsbDxe/*.c EmbeddedPkg/Include/Protocol/AndroidFastbootTransport.h EmbeddedPkg/Include/Protocol/UsbDevice.h EmbeddedPkg/Include/Protocol/GblEfi*.h MdePkg/Include/Protocol/DtFixup.h; echo "## who uses the GBL or DT fixup GUID names in edk2"; git grep -l -E "gGblEfi|gDtFixupProtocolGuid" | head -20; echo "## file helpers"; grep -n -E "GetFileBufferByFilePath|EfiBootManagerGetLoadOptionBuffer|FileHandleOpenVolume|EfiOpenFileByDevicePath" -r MdePkg/Include/Library MdeModulePkg/Include/Library ShellPkg/Include/Library | head; echo "## DtPlatformDxe / memory fixup users"; git grep -l -i "memory@" -- "*.c" | head; grep -n -i "revision" EmbeddedPkg/Include/Protocol/GblEfiAvb.h EmbeddedPkg/Include/Protocol/GblEfiOsConfiguration.h EmbeddedPkg/Include/Protocol/GblEfiBootControl.h EmbeddedPkg/Include/Protocol/GblEfiFastbootTransport.h; grep -n -i -E "commandline|RequestUserConf" EmbeddedPkg/Include/Protocol/GblEfiAvb.h EmbeddedPkg/Include/Protocol/GblEfiOsConfiguration.h
+# ----
+d5c4cfbfe183
+EmbeddedPkg/Application:
+AndroidBoot
+AndroidFastboot
+
+EmbeddedPkg/Drivers:
+AndroidFastbootTransportTcpDxe
+AndroidFastbootTransportUsbDxe
+ConsolePrefDxe
+DtPlatformDxe
+FdtClientDxe
+MemoryAttributeManagerDxe
+NonCoherentIoMmuDxe
+VirtualKeyboardDxe
+   68 EmbeddedPkg/Application/AndroidFastboot/AndroidBootImg.c
+  543 EmbeddedPkg/Application/AndroidFastboot/AndroidFastbootApp.c
+  271 EmbeddedPkg/Drivers/AndroidFastbootTransportUsbDxe/FastbootTransportUsb.c
+  125 EmbeddedPkg/Include/Protocol/AndroidFastbootTransport.h
+  109 EmbeddedPkg/Include/Protocol/UsbDevice.h
+  187 EmbeddedPkg/Include/Protocol/GblEfiAvb.h
+   51 EmbeddedPkg/Include/Protocol/GblEfiAvf.h
+  113 EmbeddedPkg/Include/Protocol/GblEfiBootControl.h
+   74 EmbeddedPkg/Include/Protocol/GblEfiBootMemory.h
+   48 EmbeddedPkg/Include/Protocol/GblEfiDebug.h
+  121 EmbeddedPkg/Include/Protocol/GblEfiFastboot.h
+   78 EmbeddedPkg/Include/Protocol/GblEfiFastbootTransport.h
+   93 EmbeddedPkg/Include/Protocol/GblEfiOsConfiguration.h
+   42 MdePkg/Include/Protocol/DtFixup.h
+ 1923 total
+## who uses the GBL or DT fixup GUID names in edk2
+EmbeddedPkg/EmbeddedPkg.dec
+EmbeddedPkg/Include/Protocol/GblEfiAvb.h
+EmbeddedPkg/Include/Protocol/GblEfiAvf.h
+EmbeddedPkg/Include/Protocol/GblEfiBootControl.h
+EmbeddedPkg/Include/Protocol/GblEfiBootMemory.h
+EmbeddedPkg/Include/Protocol/GblEfiDebug.h
+EmbeddedPkg/Include/Protocol/GblEfiFastboot.h
+EmbeddedPkg/Include/Protocol/GblEfiFastbootTransport.h
+EmbeddedPkg/Include/Protocol/GblEfiOsConfiguration.h
+MdePkg/Include/Protocol/DtFixup.h
+MdePkg/MdePkg.dec
+## file helpers
+MdePkg/Include/Library/DxeServicesLib.h:250:GetFileBufferByFilePath (
+MdePkg/Include/Library/UefiLib.h:1614:  EfiOpenFileByDevicePath() first locates EFI_SIMPLE_FILE_SYSTEM_PROTOCOL on
+MdePkg/Include/Library/UefiLib.h:1624:  pathname component, then EfiOpenFileByDevicePath() ensures that the specified
+MdePkg/Include/Library/UefiLib.h:1641:                           output even if EfiOpenFileByDevicePath() returns an
+MdePkg/Include/Library/UefiLib.h:1676:EfiOpenFileByDevicePath (
+MdeModulePkg/Include/Library/UefiBootManagerLib.h:476:EfiBootManagerGetLoadOptionBuffer (
+## DtPlatformDxe / memory fixup users
+UefiPayloadPkg/Library/BuildFdtLib/X86_BuildFdtLib.c
+UefiPayloadPkg/Library/FdtParserLib/FdtParserLib.c
+EmbeddedPkg/Include/Protocol/GblEfiAvb.h:24:#define GBL_EFI_AVB_PROTOCOL_REVISION  0x00010000
+EmbeddedPkg/Include/Protocol/GblEfiAvb.h:174:  UINT64                                    Revision;
+EmbeddedPkg/Include/Protocol/GblEfiOsConfiguration.h:25:#define GBL_EFI_OS_CONFIGURATION_PROTOCOL_REVISION  0x00010000
+EmbeddedPkg/Include/Protocol/GblEfiOsConfiguration.h:87:  UINT64                              Revision;
+EmbeddedPkg/Include/Protocol/GblEfiBootControl.h:24:#define GBL_EFI_BOOT_CONTROL_PROTOCOL_REVISION  0x00010000
+EmbeddedPkg/Include/Protocol/GblEfiBootControl.h:104:  UINT64                                         Revision;
+EmbeddedPkg/Include/Protocol/GblEfiFastbootTransport.h:24:#define GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_REVISION  0x00010000
+EmbeddedPkg/Include/Protocol/GblEfiFastbootTransport.h:69:  UINT64                                Revision;
+# rc: 1

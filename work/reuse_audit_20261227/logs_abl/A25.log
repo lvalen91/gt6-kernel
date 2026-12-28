@@ -1,0 +1,244 @@
+# id: A25
+# host: msi
+# date: 2026-12-28T09:08:24Z
+# cmd: cd ~/gt6_work/reuse_audit; git ls-remote https://android.googlesource.com/platform/bootable/libbootloader refs/heads/gbl-mainline refs/heads/gbl-android17; cd guboot; for f in lib/efi_driver/efi_gbl_ab_protocol.c lib/efi_driver/efi_gbl_fastboot_protocol.c lib/efi_driver/efi_gbl_image_loading_protocol.c lib/efi_driver/efi_gbl_os_configuration_protocol.c lib/efi_loader/efi_dt_fixup.c include/efi_gbl_ab.h; do echo "== $f $(git show HEAD:$f | wc -l) $(git show HEAD:$f | grep -m1 SPDX)"; done; git show HEAD:lib/efi_driver/efi_gbl_ab_protocol.c | cat -n | sed -n 1,230p
+# ----
+45b258bcfa59dec5b62c9ead9b992d2bf4600e8d	refs/heads/gbl-android17
+286cbbbd61ac57ed584eaf666c2638b8299d4456	refs/heads/gbl-mainline
+== lib/efi_driver/efi_gbl_ab_protocol.c 494 // SPDX-License-Identifier: BSD-2-Clause
+== lib/efi_driver/efi_gbl_fastboot_protocol.c 221 /* SPDX-License-Identifier: BSD-2-Clause
+== lib/efi_driver/efi_gbl_image_loading_protocol.c 117 // SPDX-License-Identifier: BSD-2-Clause
+== lib/efi_driver/efi_gbl_os_configuration_protocol.c 127 // SPDX-License-Identifier: BSD-2-Clause
+== lib/efi_loader/efi_dt_fixup.c 200 // SPDX-License-Identifier: GPL-2.0+
+== include/efi_gbl_ab.h 86 /* SPDX-License-Identifier: BSD-2-Clause
+     1	// SPDX-License-Identifier: BSD-2-Clause
+     2	/*
+     3	 * Copyright (C) 2024 The Android Open Source Project
+     4	 */
+     5	
+     6	#include <blk.h>
+     7	#include <efi.h>
+     8	#include <efi_gbl_ab.h>
+     9	#include <efi_loader.h>
+    10	#include <part.h>
+    11	#include <stdlib.h>
+    12	
+    13	#include <android_bootloader_message.h>
+    14	
+    15	#include <memalign.h>
+    16	#include <efi_selftest.h>
+    17	#include <log.h>
+    18	#include <string.h>
+    19	#include <u-boot/crc.h>
+    20	
+    21	#define INITIAL_SLOT_PRIORITY 15
+    22	
+    23	static const char *device_name = "virtio";
+    24	static const char *ab_partition_name = "misc";
+    25	static const char *recovery_str = "recovery";
+    26	static const char *bootloader_str = "bootloader";
+    27	static struct disk_partition ab_partition;
+    28	static struct blk_desc *block_device;
+    29	
+    30	const efi_guid_t efi_gbl_ab_boot_guid = EFI_GBL_AB_PROTOCOL_GUID;
+    31	static struct efi_gbl_slot_protocol efi_gbl_slot_proto;
+    32	
+    33	static u8 *buffer;
+    34	
+    35	#define COMMAND_LEN 32
+    36	static char command[COMMAND_LEN];
+    37	static struct bootloader_control __aligned(ARCH_DMA_MINALIGN) android_metadata;
+    38	static bool dirty;
+    39	static bool data_loaded;
+    40	
+    41	u32 calculate_metadata_checksum(const struct bootloader_control *data)
+    42	{
+    43		return crc32(0, (const u8 *)data,
+    44			     sizeof(*data) - sizeof(data->crc32_le));
+    45	}
+    46	
+    47	static efi_status_t ensure_buffer_initialized(void)
+    48	{
+    49		if (!block_device) {
+    50			block_device = blk_get_dev(device_name, 0);
+    51			if (!block_device) {
+    52				log_err("Failed to get device: %s:0\n", device_name);
+    53				return EFI_DEVICE_ERROR;
+    54			}
+    55	
+    56			if (block_device->blksz < sizeof(android_metadata))
+    57				return EFI_BUFFER_TOO_SMALL;
+    58	
+    59			if (part_get_info_by_name(block_device, ab_partition_name,
+    60						  &ab_partition) < 1) {
+    61				log_err("No partition '%s' on device '%s:0'\n",
+    62					ab_partition_name, device_name);
+    63				return EFI_DEVICE_ERROR;
+    64			}
+    65		}
+    66	
+    67		if (!buffer) {
+    68			buffer = malloc_cache_aligned(block_device->blksz);
+    69			if (!buffer)
+    70				return EFI_OUT_OF_RESOURCES;
+    71			memset(buffer, 0, block_device->blksz);
+    72		}
+    73	
+    74		return EFI_SUCCESS;
+    75	}
+    76	
+    77	static void reinitialize_private(void)
+    78	{
+    79		/* Assume normal boot, so don't fill the command */
+    80		memset(command, 0, COMMAND_LEN);
+    81		memset(&android_metadata, 0, sizeof(android_metadata));
+    82		android_metadata.magic = BOOT_CTRL_MAGIC;
+    83		android_metadata.version = BOOT_CTRL_VERSION;
+    84		android_metadata.nb_slot = 2;
+    85		for (int i = 0; i < android_metadata.nb_slot; i++) {
+    86			android_metadata.slot_suffix[i] = 'a' + i;
+    87			android_metadata.slot_info[i].priority = 15;
+    88			android_metadata.slot_info[i].tries_remaining = 7;
+    89		}
+    90	
+    91		android_metadata.crc32_le =
+    92			calculate_metadata_checksum(&android_metadata);
+    93		dirty = true;
+    94		data_loaded = true;
+    95	}
+    96	
+    97	struct disk_offset {
+    98		u64 blocks;
+    99		u64 remaining_bytes;
+   100	};
+   101	
+   102	struct disk_offset byte_offset_to_blocks(size_t byte_offset, ulong blksize)
+   103	{
+   104		struct disk_offset ret = {
+   105			.blocks = byte_offset / blksize,
+   106			.remaining_bytes = byte_offset % blksize,
+   107		};
+   108		return ret;
+   109	}
+   110	
+   111	static efi_status_t load_boot_data_private(void)
+   112	{
+   113		if (data_loaded) {
+   114			return EFI_SUCCESS;
+   115		}
+   116	
+   117		long res = blk_dread(block_device, ab_partition.start, 1, buffer);
+   118	
+   119		if (res != 1) {
+   120			log_err("Failed to read bootloader command: %l\n", res);
+   121			return EFI_DEVICE_ERROR;
+   122		}
+   123		memcpy(buffer, command, COMMAND_LEN);
+   124	
+   125		struct disk_offset offset =
+   126			byte_offset_to_blocks(2048, ab_partition.blksz);
+   127		res = blk_dread(block_device, ab_partition.start + offset.blocks, 1,
+   128				buffer);
+   129	
+   130		dirty = false;
+   131		data_loaded = true;
+   132		memcpy(buffer + offset.remaining_bytes, &android_metadata,
+   133		       sizeof(android_metadata));
+   134		if (calculate_metadata_checksum(&android_metadata) !=
+   135		    android_metadata.crc32_le) {
+   136			log_warning("On-disk AB metadata corrupted\n");
+   137			return EFI_CRC_ERROR;
+   138		}
+   139	
+   140		return EFI_SUCCESS;
+   141	}
+   142	
+   143	static efi_status_t EFIAPI
+   144	load_boot_data(struct efi_gbl_slot_protocol *this,
+   145		       struct efi_gbl_slot_metadata_block *metadata)
+   146	{
+   147		EFI_ENTRY("%p, %p", this, metadata);
+   148		if (this != &efi_gbl_slot_proto || !metadata) {
+   149			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   150		}
+   151	
+   152		efi_status_t res = ensure_buffer_initialized();
+   153		if (res != EFI_SUCCESS)
+   154			return EFI_EXIT(res);
+   155	
+   156		res = load_boot_data_private();
+   157		if (res != EFI_SUCCESS) {
+   158			memset(metadata, 0, sizeof(*metadata));
+   159			return EFI_EXIT(res);
+   160		}
+   161	
+   162		metadata->slot_count = android_metadata.nb_slot;
+   163		metadata->max_retries = 7;
+   164		metadata->unbootable_metadata = 0;
+   165		return EFI_EXIT(EFI_SUCCESS);
+   166	}
+   167	
+   168	static efi_status_t EFIAPI get_slot_info(struct efi_gbl_slot_protocol *this,
+   169						 u8 idx, struct efi_gbl_slot_info *info)
+   170	{
+   171		EFI_ENTRY("%p, %uc, %p", this, idx, info);
+   172		if (this != &efi_gbl_slot_proto || !info) {
+   173			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   174		}
+   175	
+   176		efi_status_t res = ensure_buffer_initialized();
+   177		if (res != EFI_SUCCESS)
+   178			return EFI_EXIT(res);
+   179	
+   180		res = load_boot_data_private();
+   181		if (res != EFI_SUCCESS) {
+   182			memset(info, 0, sizeof(*info));
+   183			return EFI_EXIT(res);
+   184		}
+   185	
+   186		if (idx >= android_metadata.nb_slot) {
+   187			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   188		}
+   189	
+   190		struct slot_metadata const *slot = &android_metadata.slot_info[idx];
+   191	
+   192		info->suffix = android_metadata.slot_suffix[idx];
+   193		info->merge_status = 0;
+   194		info->priority = slot->priority;
+   195		info->successful = slot->successful_boot;
+   196		info->tries = slot->tries_remaining;
+   197		info->unbootable_reason = 0;
+   198	
+   199		return EFI_EXIT(EFI_SUCCESS);
+   200	}
+   201	
+   202	static efi_status_t get_current_slot_idx(struct efi_gbl_slot_protocol *this,
+   203						 u8 *idx)
+   204	{
+   205		if (this != &efi_gbl_slot_proto || !idx) {
+   206			return EFI_INVALID_PARAMETER;
+   207		}
+   208	
+   209		efi_status_t res = ensure_buffer_initialized();
+   210		if (res != EFI_SUCCESS)
+   211			return EFI_EXIT(res);
+   212	
+   213		res = load_boot_data_private();
+   214		if (res != EFI_SUCCESS)
+   215			return res;
+   216	
+   217		u8 max_idx = 0;
+   218	
+   219		for (int i = 1; i < android_metadata.nb_slot; i++) {
+   220			struct slot_metadata *max =
+   221				&android_metadata.slot_info[max_idx];
+   222			struct slot_metadata *slot = &android_metadata.slot_info[i];
+   223	
+   224			if ((slot->tries_remaining || slot->successful_boot) &&
+   225			    (slot->priority > max->priority ||
+   226			     (slot->priority == max->priority &&
+   227			      android_metadata.slot_suffix[i] <
+   228				      android_metadata.slot_suffix[max_idx]))) {
+   229				max_idx = i;
+   230			}
+# rc: 0

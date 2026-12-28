@@ -1,0 +1,189 @@
+# id: A28
+# host: msi
+# date: 2026-12-28T09:09:05Z
+# cmd: cd ~/gbl_study/libbootloader/gbl; wc -l libabr/src/*.rs; head -60 libabr/src/lib.rs | tail -45; echo; cat -n tests/qemu/gbl_efi_boot_control/src/lib.rs | sed -n 15,94p; cat docs/gbl_ab_boot_flow.md | head -80
+# ----
+  630 libabr/src/c_staticlib.rs
+  861 libabr/src/lib.rs
+  112 libabr/src/utils.rs
+ 1603 total
+
+#![cfg_attr(not(test), no_std)]
+
+use core::{
+    cmp::min,
+    ffi::{c_uint, CStr},
+    fmt::{Display, Formatter, Write},
+    mem::size_of,
+};
+
+const ABR_MAGIC: &[u8; 4] = b"\0AB0";
+const ABR_MAJOR_VERSION: u8 = 2;
+const ABR_MINOR_VERSION: u8 = 3;
+
+// The following flags are harcoded as u8 instead of using the bitflag crate to avoid additional
+// crate dependency and improve portability.
+
+/// One-shot recovery boot bit for the flag returned by `get_and_clear_one_shot_flag()`.
+pub const ONE_SHOT_RECOVERY: u8 = 1 << 0;
+/// One-shot bootloader boot bit for the flag returned by `get_and_clear_one_shot_flag()`.
+pub const ONE_SHOT_BOOTLOADER: u8 = 1 << 1;
+
+const ABR_MAX_PRIORITY: u8 = 15;
+/// Maximum number of retries.
+pub const ABR_MAX_TRIES_REMAINING: u8 = 7;
+
+/// Error type for this library.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Error {
+    /// Metadata checksum didn't match contents.
+    BadChecksum,
+    /// Failed to find the magic bytes indicating A/B/R metadata.
+    BadMagic,
+    /// Input parameter or data is in an invalid state, e.g. trying to mark R as active.
+    InvalidInput,
+    /// Error occurred in the [Ops] callbacks; optional error message can be provided.
+    OpsError(Option<&'static str>),
+    /// Metadata version is not supported by this library.
+    UnsupportedVersion,
+}
+
+impl Display for Error {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+
+    15	//! Implementation of the `GblEfiBootControlProtocol` for qemu tests.
+    16	
+    17	#![cfg_attr(not(test), no_std)]
+    18	
+    19	use efi_types::{
+    20	    defs::{
+    21	        GblEfiLoadedOs, GblEfiOneShotBootMode, GblEfiSlotInfo,
+    22	        GBL_EFI_BOOT_CONTROL_PROTOCOL_REVISION, GBL_EFI_ONE_SHOT_BOOT_MODE_NONE,
+    23	        GBL_EFI_UNBOOTABLE_REASON_UNKNOWN_REASON,
+    24	    },
+    25	    protocol::gbl_efi_boot_control::GblEfiBootControl,
+    26	    status::{EfiError, EfiResult},
+    27	};
+    28	
+    29	/// Test implementation of `GblEfiBootControl`.
+    30	pub struct GblEfiBootControlImpl;
+    31	
+    32	impl GblEfiBootControl for GblEfiBootControlImpl {
+    33	    fn revision(&self) -> u64 {
+    34	        GBL_EFI_BOOT_CONTROL_PROTOCOL_REVISION
+    35	    }
+    36	
+    37	    fn get_slot_count(&self) -> EfiResult<u8> {
+    38	        Ok(2)
+    39	    }
+    40	
+    41	    fn get_slot_info(&self, index: u8) -> EfiResult<GblEfiSlotInfo> {
+    42	        match index {
+    43	            0 => Ok(GblEfiSlotInfo {
+    44	                suffix: 'a' as u32,
+    45	                unbootable_reason: GBL_EFI_UNBOOTABLE_REASON_UNKNOWN_REASON,
+    46	                priority: 15,
+    47	                remaining_tries: 7,
+    48	                successful: 1,
+    49	            }),
+    50	            1 => Ok(GblEfiSlotInfo {
+    51	                suffix: 'b' as u32,
+    52	                unbootable_reason: GBL_EFI_UNBOOTABLE_REASON_UNKNOWN_REASON,
+    53	                priority: 14,
+    54	                remaining_tries: 7,
+    55	                successful: 0,
+    56	            }),
+    57	            _ => Err(EfiError::InvalidParameter),
+    58	        }
+    59	    }
+    60	
+    61	    fn get_current_slot(&self) -> EfiResult<GblEfiSlotInfo> {
+    62	        self.get_slot_info(0)
+    63	    }
+    64	
+    65	    fn set_active_slot(&self, _index: u8) -> EfiResult<()> {
+    66	        Err(EfiError::Unsupported)
+    67	    }
+    68	
+    69	    fn get_one_shot_boot_mode(&self) -> EfiResult<GblEfiOneShotBootMode> {
+    70	        Ok(GBL_EFI_ONE_SHOT_BOOT_MODE_NONE)
+    71	    }
+    72	
+    73	    fn handle_loaded_os(&self, os: &GblEfiLoadedOs) -> EfiResult<()> {
+    74	        if os.kernel == 0
+    75	            || os.kernel_size == 0
+    76	            || os.ramdisk == 0
+    77	            || os.ramdisk_size == 0
+    78	            || os.device_tree == 0
+    79	            || os.device_tree_size == 0
+    80	        {
+    81	            return Err(EfiError::InvalidParameter);
+    82	        }
+    83	        semihosting::println!(
+    84	            "handle_loaded_os: kernel @ {:#x} ({:#x}), ramdisk @ {:#x} ({:#x}), fdt @ {:#x} ({:#x})",
+    85	            os.kernel,
+    86	            os.kernel_size,
+    87	            os.ramdisk,
+    88	            os.ramdisk_size,
+    89	            os.device_tree,
+    90	            os.device_tree_size,
+    91	        );
+    92	        Ok(())
+    93	    }
+    94	}
+# A/B Boot Flow in GBL
+
+This document explains the A/B boot flows implemented by GBL and its interaction
+with EFI protocol
+[`GBL_EFI_BOOT_CONTROL_PROTOCOL`](./gbl_efi_boot_control_protocol.md).
+
+| **Status**  | Work in progress |
+| :---------- | ---------------: |
+| **Created** |       2025-09-04 |
+
+## Android
+
+Both the GBL bootloader and Android OS partitions must be A/B slotted.
+
+Note: The boot flow supports >2 slots. We use A/B simply as an example for
+illustration.
+
+### Platform Setup
+
+This configuration corresponds to the following platform setup.
+
+![Diagram showing a device that uses A/B slots for GBL and OS partitions](./resources/ab-bl-ab-android.png)
+
+Device has A/B GBL bootloader and A/B Android OS. Vendor firmware makes A/B slot
+decision and boots to the corresponding GBL slot. GBL simply continues to boot
+the same Android OS slot.
+
+### Boot Flow
+
+The boot flow is summarized in the following diagram.
+
+![Flowchart of a device booting with A/B slots](./resources/ab-bl-ab-android-flow.png)
+
+GBL queries the current boot slot by calling
+[`GBL_EFI_BOOT_CONTROL_PROTOCOL.GetCurrentSlot()`][get_current_slot]. It also
+tracks whether
+[`GBL_EFI_BOOT_CONTROL_PROTOCOL.SetActiveSlot()`][set_active_slot] has been
+called to change the next active slot to a different slot, i.e. by
+`fastboot set_active`. If it has, GBL considers that the user intends to boot to
+a different slot than the current one and will trigger a reboot. If not, GBL
+proceeds to load and verify the same slot Android OS. If all operations are
+successful, GBL boots from it. Otherwise it triggers a reboot. Note that in this
+flow, vendor firmware is responsible for updating slot metadata such as
+decrementing retry counters before booting GBL.
+
+## Fuchsia
+
+TBD
+
+[get_current_slot]:
+  ./gbl_efi_boot_control_protocol.md#gbl_efi_boot_control_protocol_getcurrentslot
+[set_active_slot]:
+  ./gbl_efi_boot_control_protocol.md#gbl_efi_boot_control_protocol_setactiveslot
+# rc: 0

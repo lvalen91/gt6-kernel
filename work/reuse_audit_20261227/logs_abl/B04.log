@@ -1,0 +1,799 @@
+# id: B04
+# host: macpro
+# date: 2026-12-28T09:09:36Z
+# cmd: cd ~/gt6_work/thin_abl/src/abl-edk2/QcomModulePkg/Application/ThinAbl; cat -n SlotAb.c | sed -n 28,642p; cat -n BootControl.c | sed -n 46,223p
+# ----
+    28	 */
+    29	
+    30	/*
+    31	 * GT6 thin ABL: A/B slot metadata in the Qualcomm GPT attribute format.
+    32	 *
+    33	 * Port of the slot functions of CLO edk2 LA.UM.9.11.r1-05600-NICOBAR.QSSI12.0
+    34	 * (d109c3f) QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+    35	 * (GetActiveSlot, SetActiveSlot, SwitchPtnSlots, MarkPtnActive,
+    36	 * HandleActiveSlotUnbootable, ValidateSlotGuids, FindBootableSlot) and of
+    37	 * UfsGetSetBootLun in Board.c. The stock ABL on slot _a, the XBL and the
+    38	 * QTI boot control HAL use the same format, so the slots stay consistent
+    39	 * when the unit changes between the stock ABL and the thin ABL.
+    40	 *
+    41	 * Changes from the CLO code:
+    42	 *  - The partition table comes from Gpt.c (own GPT reader).
+    43	 *  - Only names that end in _a or _b are slot partitions. CLO matches any
+    44	 *    name that contains "_a" or "_b".
+    45	 *  - All GPT changes of one operation go to the disk in one GptFlush().
+    46	 *  - ValidateSlotGuids only logs a mismatch; it does not stop the boot.
+    47	 */
+    48	
+    49	#include "ThinAbl.h"
+    50	
+    51	#include <Protocol/EFICardInfo.h>
+    52	
+    53	//
+    54	// From CLO QcomModulePkg/Include/Library/PartitionTableUpdate.h (d109c3f).
+    55	//
+    56	#define PART_ATT_PRIORITY_BIT          48
+    57	#define PART_ATT_ACTIVE_BIT            50
+    58	#define PART_ATT_MAX_RETRY_CNT_BIT     51
+    59	#define PART_ATT_SUCCESS_BIT           54
+    60	#define PART_ATT_UNBOOTABLE_BIT        55
+    61	#define PART_ATT_PRIORITY_VAL          ((UINT64)0x3 << PART_ATT_PRIORITY_BIT)
+    62	#define PART_ATT_ACTIVE_VAL            ((UINT64)0x1 << PART_ATT_ACTIVE_BIT)
+    63	#define PART_ATT_MAX_RETRY_COUNT_VAL   ((UINT64)0x7 << PART_ATT_MAX_RETRY_CNT_BIT)
+    64	#define PART_ATT_SUCCESSFUL_VAL        ((UINT64)0x1 << PART_ATT_SUCCESS_BIT)
+    65	#define PART_ATT_UNBOOTABLE_VAL        ((UINT64)0x1 << PART_ATT_UNBOOTABLE_BIT)
+    66	#define MAX_PRIORITY                   3
+    67	#define MAX_RETRY_COUNT                7
+    68	
+    69	STATIC CONST CHAR8  mSuffix[TA_SLOT_COUNT] = { 'a', 'b' };
+    70	
+    71	STATIC TA_PART  *mBootPart[TA_SLOT_COUNT];
+    72	STATIC BOOLEAN  mMultiSlot;
+    73	STATIC BOOLEAN  mFirstBoot;
+    74	STATIC UINT8    mCurrentSlot;
+    75	
+    76	CHAR8
+    77	SlotSuffixChar (
+    78	  IN UINT8  SlotIndex
+    79	  )
+    80	{
+    81	  return (SlotIndex < TA_SLOT_COUNT) ? mSuffix[SlotIndex] : '?';
+    82	}
+    83	
+    84	STATIC
+    85	UINT64
+    86	Attr (
+    87	  IN UINT8  SlotIndex
+    88	  )
+    89	{
+    90	  return GptEntry (mBootPart[SlotIndex])->Attributes;
+    91	}
+    92	
+    93	STATIC
+    94	EFI_STATUS
+    95	SetAttr (
+    96	  IN UINT8   SlotIndex,
+    97	  IN UINT64  Value
+    98	  )
+    99	{
+   100	  return GptSetAttributes (mBootPart[SlotIndex], Value);
+   101	}
+   102	
+   103	/**
+   104	  TRUE if Name ends in "_<Suffix>". *BaseLen gets the length without it.
+   105	**/
+   106	STATIC
+   107	BOOLEAN
+   108	HasSlotSuffix (
+   109	  IN  CONST CHAR8  *Name,
+   110	  IN  CHAR8        Suffix,
+   111	  OUT UINTN        *BaseLen
+   112	  )
+   113	{
+   114	  UINTN  Len;
+   115	
+   116	  Len = AsciiStrLen (Name);
+   117	  if ((Len < 3) || (Name[Len - 2] != '_') || (Name[Len - 1] != Suffix)) {
+   118	    return FALSE;
+   119	  }
+   120	
+   121	  *BaseLen = Len - 2;
+   122	  return TRUE;
+   123	}
+   124	
+   125	EFI_STATUS
+   126	SlotInit (
+   127	  VOID
+   128	  )
+   129	{
+   130	  mBootPart[0] = GptFindPartition ("boot_a");
+   131	  mBootPart[1] = GptFindPartition ("boot_b");
+   132	  mMultiSlot   = (mBootPart[0] != NULL) && (mBootPart[1] != NULL);
+   133	  TA_LOG ("A/B: %a\n", mMultiSlot ? "boot_a and boot_b found" : "no A/B boot partitions");
+   134	  return mMultiSlot ? EFI_SUCCESS : EFI_NOT_FOUND;
+   135	}
+   136	
+   137	BOOLEAN
+   138	SlotIsMultiSlot (
+   139	  VOID
+   140	  )
+   141	{
+   142	  return mMultiSlot;
+   143	}
+   144	
+   145	UINT8
+   146	SlotCurrent (
+   147	  VOID
+   148	  )
+   149	{
+   150	  return mCurrentSlot;
+   151	}
+   152	
+   153	STATIC
+   154	VOID
+   155	LogSlot (
+   156	  IN CONST CHAR8  *What,
+   157	  IN UINT8        SlotIndex
+   158	  )
+   159	{
+   160	  UINT64  A;
+   161	
+   162	  A = Attr (SlotIndex);
+   163	  TA_LOG (
+   164	    "%a: slot _%c attr 0x%016lx: priority %u active %u retry %u successful %u unbootable %u\n",
+   165	    What,
+   166	    mSuffix[SlotIndex],
+   167	    A,
+   168	    (UINT32)((A & PART_ATT_PRIORITY_VAL) >> PART_ATT_PRIORITY_BIT),
+   169	    (UINT32)((A & PART_ATT_ACTIVE_VAL) >> PART_ATT_ACTIVE_BIT),
+   170	    (UINT32)((A & PART_ATT_MAX_RETRY_COUNT_VAL) >> PART_ATT_MAX_RETRY_CNT_BIT),
+   171	    (UINT32)((A & PART_ATT_SUCCESSFUL_VAL) >> PART_ATT_SUCCESS_BIT),
+   172	    (UINT32)((A & PART_ATT_UNBOOTABLE_VAL) >> PART_ATT_UNBOOTABLE_BIT)
+   173	    );
+   174	}
+   175	
+   176	/**
+   177	  Port of CLO GetActiveSlot: the active slot is the boot_<slot> entry with
+   178	  the active bit and the highest priority. If no slot is active and slot _a
+   179	  has all A/B attributes zero, this is the first boot: make _a active.
+   180	**/
+   181	STATIC
+   182	EFI_STATUS
+   183	GetActiveSlot (
+   184	  OUT UINT8  *SlotIndex
+   185	  )
+   186	{
+   187	  UINT8   Index;
+   188	  UINT64  A;
+   189	  UINT64  Priority;
+   190	  UINT64  Best;
+   191	  BOOLEAN Found;
+   192	
+   193	  Found = FALSE;
+   194	  Best  = 0;
+   195	  for (Index = 0; Index < TA_SLOT_COUNT; Index++) {
+   196	    A        = Attr (Index);
+   197	    Priority = (A & PART_ATT_PRIORITY_VAL) >> PART_ATT_PRIORITY_BIT;
+   198	    if ((A & PART_ATT_ACTIVE_VAL) && (Priority > Best)) {
+   199	      *SlotIndex = Index;
+   200	      Best       = Priority;
+   201	      Found      = TRUE;
+   202	    }
+   203	  }
+   204	
+   205	  if (Found) {
+   206	    return EFI_SUCCESS;
+   207	  }
+   208	
+   209	  A = Attr (0);
+   210	  if (((A & PART_ATT_ACTIVE_VAL) == 0) &&
+   211	      ((A & PART_ATT_SUCCESSFUL_VAL) == 0) &&
+   212	      ((A & PART_ATT_UNBOOTABLE_VAL) == 0) &&
+   213	      ((A & PART_ATT_PRIORITY_VAL) == 0))
+   214	  {
+   215	    TA_LOG ("A/B: first boot: set default slot _a\n");
+   216	    A &= ~PART_ATT_SUCCESSFUL_VAL & ~PART_ATT_UNBOOTABLE_VAL;
+   217	    A |= PART_ATT_PRIORITY_VAL | PART_ATT_ACTIVE_VAL | PART_ATT_MAX_RETRY_COUNT_VAL;
+   218	    SetAttr (0, A);
+   219	    GptFlush ();
+   220	    mFirstBoot = TRUE;
+   221	    *SlotIndex = 0;
+   222	    return EFI_SUCCESS;
+   223	  }
+   224	
+   225	  TA_LOG ("A/B: no active slot found\n");
+   226	  return EFI_NOT_FOUND;
+   227	}
+   228	
+   229	/**
+   230	  Port of CLO MarkPtnActive: set the active bit on each slot partition of
+   231	  the new slot and clear it on each slot partition of the other slot.
+   232	**/
+   233	STATIC
+   234	VOID
+   235	MarkPtnActive (
+   236	  IN UINT8  SlotIndex
+   237	  )
+   238	{
+   239	  UINTN                Index;
+   240	  UINTN                BaseLen;
+   241	  TA_PART              *Part;
+   242	  EFI_PARTITION_ENTRY  *Entry;
+   243	
+   244	  for (Index = 0; Index < GptPartitionCount (); Index++) {
+   245	    Part  = GptPartitionAt (Index);
+   246	    Entry = GptEntry (Part);
+   247	    if (HasSlotSuffix (Part->Name, mSuffix[SlotIndex], &BaseLen)) {
+   248	      GptSetAttributes (Part, Entry->Attributes | PART_ATT_ACTIVE_VAL);
+   249	    } else if (HasSlotSuffix (Part->Name, mSuffix[1 - SlotIndex], &BaseLen)) {
+   250	      GptSetAttributes (Part, Entry->Attributes & ~PART_ATT_ACTIVE_VAL);
+   251	    }
+   252	  }
+   253	}
+   254	
+   255	/**
+   256	  Port of CLO SwitchPtnSlots (GUID part): swap the type GUIDs of each
+   257	  <name>_a / <name>_b pair. XBL loads the images of the slot that has the
+   258	  real type GUIDs (FACTS F010).
+   259	**/
+   260	STATIC
+   261	VOID
+   262	SwapSlotTypeGuids (
+   263	  VOID
+   264	  )
+   265	{
+   266	  UINTN     Index;
+   267	  UINTN     Other;
+   268	  UINTN     BaseLen;
+   269	  UINTN     OtherLen;
+   270	  TA_PART   *PartA;
+   271	  TA_PART   *PartB;
+   272	  EFI_GUID  GuidA;
+   273	  EFI_GUID  GuidB;
+   274	
+   275	  for (Index = 0; Index < GptPartitionCount (); Index++) {
+   276	    PartA = GptPartitionAt (Index);
+   277	    if (!HasSlotSuffix (PartA->Name, 'a', &BaseLen)) {
+   278	      continue;
+   279	    }
+   280	
+   281	    for (Other = 0; Other < GptPartitionCount (); Other++) {
+   282	      PartB = GptPartitionAt (Other);
+   283	      if (!HasSlotSuffix (PartB->Name, 'b', &OtherLen) || (OtherLen != BaseLen) ||
+   284	          (AsciiStrnCmp (PartA->Name, PartB->Name, BaseLen) != 0))
+   285	      {
+   286	        continue;
+   287	      }
+   288	
+   289	      CopyGuid (&GuidA, &GptEntry (PartA)->PartitionTypeGUID);
+   290	      CopyGuid (&GuidB, &GptEntry (PartB)->PartitionTypeGUID);
+   291	      if (!CompareGuid (&GuidA, &GuidB)) {
+   292	        GptSetTypeGuid (PartA, &GuidB);
+   293	        GptSetTypeGuid (PartB, &GuidA);
+   294	      }
+   295	
+   296	      break;
+   297	    }
+   298	  }
+   299	}
+   300	
+   301	/**
+   302	  Find the Qualcomm memory card info protocol of UFS LU0 (the stock ABL
+   303	  finds it through the root device type gEfiUfsLU0Guid).
+   304	**/
+   305	STATIC
+   306	EFI_MEM_CARDINFO_PROTOCOL *
+   307	FindUfsCardInfo (
+   308	  VOID
+   309	  )
+   310	{
+   311	  EFI_HANDLE                 *Handles;
+   312	  UINTN                      Count;
+   313	  UINTN                      Index;
+   314	  EFI_DEVICE_PATH_PROTOCOL   *Path;
+   315	  VENDOR_DEVICE_PATH         *Vendor;
+   316	  EFI_MEM_CARDINFO_PROTOCOL  *CardInfo;
+   317	  EFI_MEM_CARDINFO_PROTOCOL  *Found;
+   318	
+   319	  Found = NULL;
+   320	  if (EFI_ERROR (gBS->LocateHandleBuffer (ByProtocol, &gEfiMemCardInfoProtocolGuid,
+   321	                   NULL, &Count, &Handles)))
+   322	  {
+   323	    return NULL;
+   324	  }
+   325	
+   326	  for (Index = 0; Index < Count && Found == NULL; Index++) {
+   327	    Path = DevicePathFromHandle (Handles[Index]);
+   328	    if ((Path == NULL) || (DevicePathType (Path) != HARDWARE_DEVICE_PATH) ||
+   329	        (DevicePathSubType (Path) != HW_VENDOR_DP) ||
+   330	        (DevicePathNodeLength (Path) != sizeof (VENDOR_DEVICE_PATH)))
+   331	    {
+   332	      continue;
+   333	    }
+   334	
+   335	    Vendor = (VENDOR_DEVICE_PATH *)Path;
+   336	    if (!CompareGuid (&Vendor->Guid, &gEfiUfsLU0Guid)) {
+   337	      continue;
+   338	    }
+   339	
+   340	    if (!EFI_ERROR (gBS->HandleProtocol (Handles[Index], &gEfiMemCardInfoProtocolGuid,
+   341	                      (VOID **)&CardInfo)) &&
+   342	        (CardInfo->Revision >= EFI_MEM_CARD_INFO_PROTOCOL_REVISION))
+   343	    {
+   344	      Found = CardInfo;
+   345	    }
+   346	  }
+   347	
+   348	  FreePool (Handles);
+   349	  return Found;
+   350	}
+   351	
+   352	/**
+   353	  Port of the UFS part of CLO SwitchPtnSlots and SetActiveSlot: the PBL
+   354	  starts xbl_a from boot LUN 1 and xbl_b from boot LUN 2. The thin ABL sets
+   355	  the boot LUN that matches the slot, as the stock ABL does. Without the
+   356	  UFS card info protocol (QEMU) the step is skipped.
+   357	**/
+   358	STATIC
+   359	VOID
+   360	SyncUfsBootLun (
+   361	  IN UINT8  SlotIndex
+   362	  )
+   363	{
+   364	  EFI_MEM_CARDINFO_PROTOCOL  *CardInfo;
+   365	  UINT32                     BootLun;
+   366	  UINT32                     Wanted;
+   367	  EFI_STATUS                 Status;
+   368	
+   369	  CardInfo = FindUfsCardInfo ();
+   370	  if (CardInfo == NULL) {
+   371	    TA_LOG ("A/B: no UFS card info protocol: boot LUN not changed\n");
+   372	    return;
+   373	  }
+   374	
+   375	  BootLun = 0;
+   376	  Status  = CardInfo->GetBootLU (CardInfo, &BootLun);
+   377	  if (EFI_ERROR (Status)) {
+   378	    TA_LOG ("A/B: GetBootLU: %r\n", Status);
+   379	    return;
+   380	  }
+   381	
+   382	  Wanted = (SlotIndex == 0) ? 1 : 2;
+   383	  if (((BootLun != 1) && (BootLun != 2)) || (BootLun == Wanted)) {
+   384	    TA_LOG ("A/B: boot LUN %u kept\n", BootLun);
+   385	    return;
+   386	  }
+   387	
+   388	  Status = CardInfo->SetBootLU (CardInfo, Wanted);
+   389	  TA_LOG ("A/B: boot LUN %u -> %u: %r\n", BootLun, Wanted, Status);
+   390	}
+   391	
+   392	/**
+   393	  Port of CLO SetActiveSlot.
+   394	
+   395	  @param SlotIndex        New active slot.
+   396	  @param ResetSuccessBit  TRUE to clear the successful flag of the new slot.
+   397	**/
+   398	EFI_STATUS
+   399	SlotSetActive (
+   400	  IN UINT8    SlotIndex,
+   401	  IN BOOLEAN  ResetSuccessBit
+   402	  )
+   403	{
+   404	  UINT8       Current;
+   405	  UINT8       Alternate;
+   406	  UINT64      A;
+   407	  EFI_STATUS  Status;
+   408	
+   409	  if (!mMultiSlot || (SlotIndex >= TA_SLOT_COUNT)) {
+   410	    return EFI_INVALID_PARAMETER;
+   411	  }
+   412	
+   413	  Status = GetActiveSlot (&Current);
+   414	  if (EFI_ERROR (Status)) {
+   415	    return Status;
+   416	  }
+   417	
+   418	  Alternate = 1 - SlotIndex;
+   419	
+   420	  A  = Attr (SlotIndex);
+   421	  A |= PART_ATT_PRIORITY_VAL | PART_ATT_ACTIVE_VAL | PART_ATT_MAX_RETRY_COUNT_VAL;
+   422	  A &= ~PART_ATT_UNBOOTABLE_VAL;
+   423	  if (ResetSuccessBit) {
+   424	    A &= ~PART_ATT_SUCCESSFUL_VAL;
+   425	  }
+   426	
+   427	  Status = SetAttr (SlotIndex, A);
+   428	  if (EFI_ERROR (Status)) {
+   429	    return Status;
+   430	  }
+   431	
+   432	  A  = Attr (Alternate);
+   433	  A &= ~PART_ATT_PRIORITY_VAL & ~PART_ATT_ACTIVE_VAL;
+   434	  A |= ((UINT64)MAX_PRIORITY - 1) << PART_ATT_PRIORITY_BIT;
+   435	  SetAttr (Alternate, A);
+   436	
+   437	  if (Current != SlotIndex) {
+   438	    TA_LOG ("A/B: switch slot _%c -> _%c\n", mSuffix[Current], mSuffix[SlotIndex]);
+   439	    SwapSlotTypeGuids ();
+   440	    MarkPtnActive (SlotIndex);
+   441	  } else {
+   442	    TA_LOG ("A/B: slot _%c already active\n", mSuffix[SlotIndex]);
+   443	  }
+   444	
+   445	  Status = GptFlush ();
+   446	  if (EFI_ERROR (Status)) {
+   447	    return EFI_DEVICE_ERROR;
+   448	  }
+   449	
+   450	  SyncUfsBootLun (SlotIndex);
+   451	  LogSlot ("A/B set active", SlotIndex);
+   452	  return EFI_SUCCESS;
+   453	}
+   454	
+   455	/**
+   456	  Port of CLO HandleActiveSlotUnbootable: mark the active slot unbootable.
+   457	  If the other slot is successful and not unbootable, make it active and
+   458	  reset. This is the fallback to slot _a (stock ABL) of the D54 order.
+   459	
+   460	  @retval EFI_LOAD_ERROR  No bootable alternate slot. (On success the
+   461	                          function does not return.)
+   462	**/
+   463	EFI_STATUS
+   464	SlotHandleUnbootable (
+   465	  VOID
+   466	  )
+   467	{
+   468	  UINT8       Active;
+   469	  UINT8       Alternate;
+   470	  UINT64      A;
+   471	  EFI_STATUS  Status;
+   472	
+   473	  if (!mMultiSlot) {
+   474	    return EFI_LOAD_ERROR;
+   475	  }
+   476	
+   477	  Status = GetActiveSlot (&Active);
+   478	  if (EFI_ERROR (Status)) {
+   479	    return Status;
+   480	  }
+   481	
+   482	  if (mFirstBoot) {
+   483	    //
+   484	    // The CLO code skips the unbootable mark on the first boot of a
+   485	    // non-user build.
+   486	    //
+   487	    TA_LOG ("A/B: first boot: slot _%c not marked unbootable\n", mSuffix[Active]);
+   488	    mFirstBoot = FALSE;
+   489	  } else {
+   490	    //
+   491	    // Same expression as the CLO code: it sets the unbootable bit and
+   492	    // keeps the successful bit.
+   493	    //
+   494	    A = Attr (Active) | (PART_ATT_UNBOOTABLE_VAL & ~PART_ATT_SUCCESSFUL_VAL);
+   495	    SetAttr (Active, A);
+   496	    GptFlush ();
+   497	    LogSlot ("A/B marked unbootable", Active);
+   498	  }
+   499	
+   500	  Alternate = 1 - Active;
+   501	  A         = Attr (Alternate);
+   502	  if (((A & PART_ATT_UNBOOTABLE_VAL) == 0) && ((A & PART_ATT_SUCCESSFUL_VAL) != 0)) {
+   503	    TA_LOG ("A/B: alternate slot _%c is bootable: switch and reset\n",
+   504	      mSuffix[Alternate]);
+   505	    Status = SlotSetActive (Alternate, FALSE);
+   506	    if (EFI_ERROR (Status)) {
+   507	      TA_LOG ("A/B: switch failed: %r\n", Status);
+   508	      return EFI_LOAD_ERROR;
+   509	    }
+   510	
+   511	    gRT->ResetSystem (EfiResetCold, EFI_SUCCESS, 0, NULL);
+   512	    TA_LOG ("A/B: ResetSystem returned\n");
+   513	    return EFI_LOAD_ERROR;
+   514	  }
+   515	
+   516	  TA_LOG ("A/B: alternate slot _%c is not bootable\n", mSuffix[Alternate]);
+   517	  return EFI_LOAD_ERROR;
+   518	}
+   519	
+   520	/**
+   521	  Port of CLO ValidateSlotGuids. A mismatch is logged only.
+   522	**/
+   523	STATIC
+   524	VOID
+   525	ValidateSlotGuids (
+   526	  IN UINT8  SlotIndex
+   527	  )
+   528	{
+   529	  CHAR8    Name[8];
+   530	  TA_PART  *Abl;
+   531	
+   532	  AsciiSPrint (Name, sizeof (Name), "abl_%c", mSuffix[SlotIndex]);
+   533	  Abl = GptFindPartition (Name);
+   534	  if (Abl == NULL) {
+   535	    TA_LOG ("A/B: no %a partition: type GUID check skipped\n", Name);
+   536	    return;
+   537	  }
+   538	
+   539	  if (CompareGuid (&GptEntry (mBootPart[SlotIndex])->PartitionTypeGUID,
+   540	        &GptEntry (Abl)->PartitionTypeGUID))
+   541	  {
+   542	    TA_LOG ("A/B: WARNING: slot _%c has no valid type GUIDs (boot = abl)\n",
+   543	      mSuffix[SlotIndex]);
+   544	  }
+   545	}
+   546	
+   547	/**
+   548	  Port of CLO FindBootableSlot.
+   549	
+   550	  @param UpdateRetryCount  TRUE for a normal boot: decrement the retry count
+   551	                           of a slot that is not yet successful. The CLO code
+   552	                           does not decrement it for a recovery or a
+   553	                           fastboot boot (FACTS F156).
+   554	  @param SlotIndex         The slot to boot.
+   555	**/
+   556	EFI_STATUS
+   557	SlotFindBootable (
+   558	  IN  BOOLEAN  UpdateRetryCount,
+   559	  OUT UINT8    *SlotIndex
+   560	  )
+   561	{
+   562	  UINT8       Active;
+   563	  UINT64      A;
+   564	  UINT64      Retry;
+   565	  EFI_STATUS  Status;
+   566	
+   567	  if (!mMultiSlot) {
+   568	    return EFI_UNSUPPORTED;
+   569	  }
+   570	
+   571	  Status = GetActiveSlot (&Active);
+   572	  if (EFI_ERROR (Status)) {
+   573	    return Status;
+   574	  }
+   575	
+   576	  LogSlot ("A/B active", Active);
+   577	  LogSlot ("A/B other", 1 - Active);
+   578	
+   579	  A     = Attr (Active);
+   580	  Retry = (A & PART_ATT_MAX_RETRY_COUNT_VAL) >> PART_ATT_MAX_RETRY_CNT_BIT;
+   581	  if (((A & PART_ATT_UNBOOTABLE_VAL) == 0) && ((A & PART_ATT_SUCCESSFUL_VAL) != 0)) {
+   582	    TA_LOG ("A/B: slot _%c is bootable (successful)\n", mSuffix[Active]);
+   583	  } else if (((A & PART_ATT_UNBOOTABLE_VAL) == 0) && (Retry > 0)) {
+   584	    if (UpdateRetryCount) {
+   585	      Retry--;
+   586	      A &= ~PART_ATT_MAX_RETRY_COUNT_VAL;
+   587	      A |= Retry << PART_ATT_MAX_RETRY_CNT_BIT;
+   588	      SetAttr (Active, A);
+   589	      Status = GptFlush ();
+   590	      TA_LOG ("A/B: slot _%c is bootable, retry count %lu (%r)\n",
+   591	        mSuffix[Active], Retry, Status);
+   592	    } else {
+   593	      TA_LOG ("A/B: retry count not decremented (recovery or fastboot)\n");
+   594	    }
+   595	  } else {
+   596	    TA_LOG ("A/B: slot _%c is unbootable, trying alternate slot\n", mSuffix[Active]);
+   597	    Status = SlotHandleUnbootable ();
+   598	    return EFI_ERROR (Status) ? Status : EFI_LOAD_ERROR;
+   599	  }
+   600	
+   601	  ValidateSlotGuids (Active);
+   602	  MarkPtnActive (Active);
+   603	  GptFlush ();
+   604	  mCurrentSlot = Active;
+   605	  *SlotIndex   = Active;
+   606	  return EFI_SUCCESS;
+   607	}
+   608	
+   609	/**
+   610	  Slot metadata in the GBL format. GBL takes a slot as unbootable when
+   611	  RemainingTries and Successful are both zero, thus the Qualcomm
+   612	  unbootable bit gives RemainingTries 0 and Successful 0.
+   613	**/
+   614	EFI_STATUS
+   615	SlotGetInfo (
+   616	  IN  UINT8              SlotIndex,
+   617	  OUT GBL_EFI_SLOT_INFO  *Info
+   618	  )
+   619	{
+   620	  UINT64  A;
+   621	
+   622	  if ((Info == NULL) || (SlotIndex >= TA_SLOT_COUNT) || !mMultiSlot) {
+   623	    return EFI_INVALID_PARAMETER;
+   624	  }
+   625	
+   626	  A = Attr (SlotIndex);
+   627	  ZeroMem (Info, sizeof (*Info));
+   628	  Info->Suffix         = (UINT32)mSuffix[SlotIndex];
+   629	  Info->Priority       = (UINT8)((A & PART_ATT_PRIORITY_VAL) >> PART_ATT_PRIORITY_BIT);
+   630	  Info->RemainingTries = (UINT8)((A & PART_ATT_MAX_RETRY_COUNT_VAL) >>
+   631	                                 PART_ATT_MAX_RETRY_CNT_BIT);
+   632	  Info->Successful = (A & PART_ATT_SUCCESSFUL_VAL) ? 1 : 0;
+   633	  if (A & PART_ATT_UNBOOTABLE_VAL) {
+   634	    Info->RemainingTries   = 0;
+   635	    Info->Successful       = 0;
+   636	    Info->UnbootableReason = (UINT8)GblEfiUnbootableReasonUnknownReason;
+   637	  } else if ((Info->RemainingTries == 0) && (Info->Successful == 0)) {
+   638	    Info->UnbootableReason = (UINT8)GblEfiUnbootableReasonNoMoreTries;
+   639	  }
+   640	
+   641	  return EFI_SUCCESS;
+   642	}
+    46	  return SlotGetInfo (Index, Info);
+    47	}
+    48	
+    49	STATIC
+    50	EFI_STATUS
+    51	EFIAPI
+    52	BcGetCurrentSlot (
+    53	  IN  GBL_EFI_BOOT_CONTROL_PROTOCOL  *This,
+    54	  OUT GBL_EFI_SLOT_INFO              *Info
+    55	  )
+    56	{
+    57	  if ((This == NULL) || (Info == NULL)) {
+    58	    return EFI_INVALID_PARAMETER;
+    59	  }
+    60	
+    61	  return SlotGetInfo (SlotCurrent (), Info);
+    62	}
+    63	
+    64	STATIC
+    65	EFI_STATUS
+    66	EFIAPI
+    67	BcSetActiveSlot (
+    68	  IN GBL_EFI_BOOT_CONTROL_PROTOCOL  *This,
+    69	  IN UINT8                          Index
+    70	  )
+    71	{
+    72	  EFI_STATUS  Status;
+    73	
+    74	  if ((This == NULL) || (Index >= TA_SLOT_COUNT)) {
+    75	    return EFI_INVALID_PARAMETER;
+    76	  }
+    77	
+    78	  //
+    79	  // gbl_efi_boot_control_protocol.md SetActiveSlot(): clear the unbootable
+    80	  // state, reset tries and priority, lower the other slot, clear the
+    81	  // successful flag. This equals CLO SetActiveSlot (Slot, TRUE).
+    82	  //
+    83	  TA_LOG ("GBL: SetActiveSlot (%u)\n", Index);
+    84	  Status = SlotSetActive (Index, TRUE);
+    85	  return EFI_ERROR (Status) ? EFI_DEVICE_ERROR : EFI_SUCCESS;
+    86	}
+    87	
+    88	STATIC
+    89	EFI_STATUS
+    90	EFIAPI
+    91	BcGetOneShotBootMode (
+    92	  IN  GBL_EFI_BOOT_CONTROL_PROTOCOL  *This,
+    93	  OUT UINT32                         *Mode
+    94	  )
+    95	{
+    96	  if ((This == NULL) || (Mode == NULL)) {
+    97	    return EFI_INVALID_PARAMETER;
+    98	  }
+    99	
+   100	  //
+   101	  // Version 1: no key or PON reason input. The misc bootloader message is
+   102	  // read by GBL itself.
+   103	  //
+   104	  *Mode = GblEfiOneShotBootModeNone;
+   105	  return EFI_SUCCESS;
+   106	}
+   107	
+   108	//
+   109	// Bootconfig trailer: <params><UINT32 size><UINT32 checksum>"#BOOTCONFIG\n"
+   110	// (Linux Documentation/admin-guide/bootconfig.rst).
+   111	//
+   112	#define BOOTCONFIG_MAGIC      "#BOOTCONFIG\n"
+   113	#define BOOTCONFIG_MAGIC_LEN  12
+   114	
+   115	/**
+   116	  Diagnostic log of the bootconfig that GBL appended to the ramdisk.
+   117	**/
+   118	STATIC
+   119	VOID
+   120	BootconfigLogSummary (
+   121	  IN CONST UINT8  *Ramdisk,
+   122	  IN UINTN        Size
+   123	  )
+   124	{
+   125	  CONST UINT8  *Tail;
+   126	  CONST CHAR8  *Data;
+   127	  UINT32       ParamSize;
+   128	  UINTN        Start;
+   129	  UINTN        Index;
+   130	  CHAR8        Line[128];
+   131	  UINTN        Len;
+   132	
+   133	  if ((Ramdisk == NULL) || (Size < BOOTCONFIG_MAGIC_LEN + 8)) {
+   134	    return;
+   135	  }
+   136	
+   137	  Tail = Ramdisk + Size - BOOTCONFIG_MAGIC_LEN;
+   138	  if (CompareMem (Tail, BOOTCONFIG_MAGIC, BOOTCONFIG_MAGIC_LEN) != 0) {
+   139	    TA_LOG ("final bootconfig: no trailer\n");
+   140	    return;
+   141	  }
+   142	
+   143	  ParamSize = ReadUnaligned32 ((CONST UINT32 *)(Tail - 8));
+   144	  if (ParamSize > Size - BOOTCONFIG_MAGIC_LEN - 8) {
+   145	    TA_LOG ("final bootconfig: bad size %u\n", ParamSize);
+   146	    return;
+   147	  }
+   148	
+   149	  Data  = (CONST CHAR8 *)(Tail - 8 - ParamSize);
+   150	  Start = 0;
+   151	  for (Index = 0; Index <= ParamSize; Index++) {
+   152	    if ((Index == ParamSize) || (Data[Index] == '\n') || (Data[Index] == '\0')) {
+   153	      Len = Index - Start;
+   154	      if (Len > 0) {
+   155	        if (Len >= sizeof (Line)) {
+   156	          Len = sizeof (Line) - 1;
+   157	        }
+   158	
+   159	        CopyMem (Line, Data + Start, Len);
+   160	        Line[Len] = '\0';
+   161	        TA_LOG ("final bootconfig: %a\n", Line);
+   162	      }
+   163	
+   164	      Start = Index + 1;
+   165	    }
+   166	  }
+   167	}
+   168	
+   169	STATIC
+   170	EFI_STATUS
+   171	EFIAPI
+   172	BcHandleLoadedOs (
+   173	  IN GBL_EFI_BOOT_CONTROL_PROTOCOL  *This,
+   174	  IN CONST GBL_EFI_LOADED_OS        *Os
+   175	  )
+   176	{
+   177	  if ((This == NULL) || (Os == NULL)) {
+   178	    return EFI_INVALID_PARAMETER;
+   179	  }
+   180	
+   181	  TA_LOG (
+   182	    "GBL: loaded OS: kernel 0x%lx (0x%lx), ramdisk 0x%lx (0x%lx), dt 0x%lx (0x%lx)\n",
+   183	    Os->Kernel,
+   184	    (UINT64)Os->KernelSize,
+   185	    Os->Ramdisk,
+   186	    (UINT64)Os->RamdiskSize,
+   187	    Os->DeviceTree,
+   188	    (UINT64)Os->DeviceTreeSize
+   189	    );
+   190	  DtLogSummary ((CONST VOID *)(UINTN)Os->DeviceTree, Os->DeviceTreeSize);
+   191	  BootconfigLogSummary ((CONST UINT8 *)(UINTN)Os->Ramdisk, Os->RamdiskSize);
+   192	
+   193	  //
+   194	  // GBL does the kernel hand-off.
+   195	  //
+   196	  return EFI_SUCCESS;
+   197	}
+   198	
+   199	STATIC GBL_EFI_BOOT_CONTROL_PROTOCOL  mBootControl = {
+   200	  GBL_EFI_BOOT_CONTROL_PROTOCOL_REVISION,
+   201	  BcGetSlotCount,
+   202	  BcGetSlotInfo,
+   203	  BcGetCurrentSlot,
+   204	  BcSetActiveSlot,
+   205	  BcGetOneShotBootMode,
+   206	  BcHandleLoadedOs
+   207	};
+   208	
+   209	EFI_STATUS
+   210	BootControlInstall (
+   211	  VOID
+   212	  )
+   213	{
+   214	  EFI_HANDLE  Handle;
+   215	
+   216	  Handle = NULL;
+   217	  return gBS->InstallMultipleProtocolInterfaces (
+   218	                &Handle,
+   219	                &gGblEfiBootControlProtocolGuid,
+   220	                &mBootControl,
+   221	                NULL
+   222	                );
+   223	}
+# rc: 0

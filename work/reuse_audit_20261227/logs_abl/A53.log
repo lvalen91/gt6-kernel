@@ -1,0 +1,177 @@
+# id: A53
+# host: msi
+# date: 2026-12-28T09:20:28Z
+# cmd: cd ~/gt6_work/reuse_audit; for spec in "qualcomm/edk2-platforms master dt_support dt_fwk_pkg add_chip_plat add_dt_on_cp_info minplat_qcomplatformpkg minplat_qcomglymuropenboardpkg" "qualcomm-linux/edk2-platforms qcom-next njjetha" "qualcomm/edk2 qualcomm-staging" "qualcomm-linux/edk2 qcom-next"; do set -- $spec; p=$1; shift; n=$(echo $p | tr / _); [ -d tips/gh_$n.git ] || git init -q --bare tips/gh_$n.git; for b in "$@"; do timeout 45 git -C tips/gh_$n.git fetch -q --depth 1 --filter=blob:none https://github.com/$p.git refs/heads/$b:refs/heads/$b; rc=$?; echo "== $p $b rc=$rc $(git -C tips/gh_$n.git log -1 --format="%h %cs %s" $b | cut -c1-80) files=$(git -C tips/gh_$n.git ls-tree -r --name-only $b | wc -l)"; git -C tips/gh_$n.git ls-tree -r --name-only $b | grep -i -E "(^|/)gbl|/Gbl|DtFixup|fastboot|usbdevice|UsbFn|EFIUsb|slot|abboot|ABBoot" | head -20; done; done
+# ----
+== qualcomm/edk2-platforms master rc=0 6d46497 2026-12-15 RISC-V: AcpiPlatformDxe: Fix RIMT IOMMU node generation files=4072
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/AMD/AmdPlatformPkg/Universal/SmbiosCommonDxe/Type9SystemSlotInfoFunction.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBoot.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBootDxe.inf
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+== qualcomm/edk2-platforms dt_support rc=0 7bb3eab 2026-07-21 Platform/Qualcomm: Enable Device Tree Support files=3864
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/AMD/AmdPlatformPkg/Universal/SmbiosCommonDxe/Type9SystemSlotInfoFunction.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBoot.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBootDxe.inf
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+== qualcomm/edk2-platforms dt_fwk_pkg rc=0 196f228 2026-09-30 Platform/Qualcomm: Add edk2-qualcomm-extra reference to READM files=3882
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/AMD/AmdPlatformPkg/Universal/SmbiosCommonDxe/Type9SystemSlotInfoFunction.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBoot.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBootDxe.inf
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+== qualcomm/edk2-platforms add_chip_plat rc=0 f40af8f 2026-08-21 CODEOWNERS: Update CODEOWNERS for Qualcomm/Common files=3863
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/AMD/AmdPlatformPkg/Universal/SmbiosCommonDxe/Type9SystemSlotInfoFunction.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBoot.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBootDxe.inf
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+== qualcomm/edk2-platforms add_dt_on_cp_info rc=0 27d720f 2026-07-28 Platform/Qualcomm: Add device tree based configuration files=3865
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/AMD/AmdPlatformPkg/Universal/SmbiosCommonDxe/Type9SystemSlotInfoFunction.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBoot.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBootDxe.inf
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+== qualcomm/edk2-platforms minplat_qcomplatformpkg rc=0 e3f2808 2026-07-10 Platform/QualcommPlatformPkg: Add README describing boot flow files=3808
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/AMD/AmdPlatformPkg/Universal/SmbiosCommonDxe/Type9SystemSlotInfoFunction.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBoot.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBootDxe.inf
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+== qualcomm/edk2-platforms minplat_qcomglymuropenboardpkg rc=0 c6225ff 2026-07-10 Platform/GlymurOpenBoardPkg: Add README.md files=3798
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/AMD/AmdPlatformPkg/Universal/SmbiosCommonDxe/Type9SystemSlotInfoFunction.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBoot.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBootDxe.inf
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+== qualcomm-linux/edk2-platforms qcom-next rc=0 d74888d 2026-06-26 Merge pull request #3 from Sandhya1236/Update-Stale-PR-Workfl files=8155
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/AMD/AmdPlatformPkg/Universal/SmbiosCommonDxe/Type9SystemSlotInfoFunction.c
+Platform/AMD/VanGoghBoard/VanGoghCommonPkg/Flash_AB/ImageSlotHeader/ImageSlotHeader_1.inf
+Platform/AMD/VanGoghBoard/VanGoghCommonPkg/Flash_AB/ImageSlotHeader/ImageSlotHeader_1.nasmb
+Platform/AMD/VanGoghBoard/VanGoghCommonPkg/Flash_AB/ImageSlotHeader/ImageSlotHeader_2.inf
+Platform/AMD/VanGoghBoard/VanGoghCommonPkg/Flash_AB/ImageSlotHeader/ImageSlotHeader_2.nasmb
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBoot.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBootDxe.inf
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ASRockRack/AltraBoardPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/Intel/PurleyOpenBoardPkg/Include/IioBifurcationSlotTable.h
+Platform/Intel/Vlv2TbltDevicePkg/Include/Library/UsbDeviceModeLib.h
+Platform/Intel/Vlv2TbltDevicePkg/Include/Protocol/SmbiosSlotPopulation.h
+Platform/Intel/Vlv2TbltDevicePkg/PlatformDxe/SlotConfig.c
+== qualcomm-linux/edk2-platforms njjetha rc=0 99773b0 2025-08-11 Add qcom-preflight-checks files=8176
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/ADLINK/ComHpcAltPkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/AMD/AmdPlatformPkg/Universal/SmbiosCommonDxe/Type9SystemSlotInfoFunction.c
+Platform/AMD/VanGoghBoard/VanGoghCommonPkg/Flash_AB/ImageSlotHeader/ImageSlotHeader_1.inf
+Platform/AMD/VanGoghBoard/VanGoghCommonPkg/Flash_AB/ImageSlotHeader/ImageSlotHeader_1.nasmb
+Platform/AMD/VanGoghBoard/VanGoghCommonPkg/Flash_AB/ImageSlotHeader/ImageSlotHeader_2.inf
+Platform/AMD/VanGoghBoard/VanGoghCommonPkg/Flash_AB/ImageSlotHeader/ImageSlotHeader_2.nasmb
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBoot.c
+Platform/ARM/VExpressPkg/Drivers/ArmVExpressFastBootDxe/ArmVExpressFastBootDxe.inf
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlot.uni
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotData.c
+Platform/Ampere/JadePkg/Drivers/SmbiosPlatformDxe/Type09/PlatformSystemSlotFunction.c
+Platform/Intel/PurleyOpenBoardPkg/Include/IioBifurcationSlotTable.h
+Platform/Intel/Vlv2TbltDevicePkg/Include/Library/UsbDeviceModeLib.h
+Platform/Intel/Vlv2TbltDevicePkg/Include/Protocol/SmbiosSlotPopulation.h
+Platform/Intel/Vlv2TbltDevicePkg/PlatformDxe/SlotConfig.c
+Platform/Intel/Vlv2TbltDevicePkg/PlatformDxe/SlotConfig.h
+Platform/Intel/Vlv2TbltDevicePkg/SmBiosMiscDxe/MiscSystemSlotDesignation.uni
+Platform/Intel/Vlv2TbltDevicePkg/SmBiosMiscDxe/MiscSystemSlotDesignationData.c
+== qualcomm/edk2 qualcomm-staging rc=0 b8df7d9 2026-05-06 ArmVirtPkg/ArmPlatformLibQemu: Support early ID map on LPA2 c files=9943
+EmbeddedPkg/Application/AndroidFastboot/AndroidBootImg.c
+EmbeddedPkg/Application/AndroidFastboot/AndroidFastbootApp.c
+EmbeddedPkg/Application/AndroidFastboot/AndroidFastbootApp.h
+EmbeddedPkg/Application/AndroidFastboot/AndroidFastbootApp.inf
+EmbeddedPkg/Application/AndroidFastboot/Arm/BootAndroidBootImg.c
+EmbeddedPkg/Drivers/AndroidFastbootTransportTcpDxe/FastbootTransportTcp.c
+EmbeddedPkg/Drivers/AndroidFastbootTransportTcpDxe/FastbootTransportTcpDxe.inf
+EmbeddedPkg/Drivers/AndroidFastbootTransportUsbDxe/FastbootTransportUsb.c
+EmbeddedPkg/Drivers/AndroidFastbootTransportUsbDxe/FastbootTransportUsbDxe.inf
+EmbeddedPkg/Include/Protocol/AndroidFastbootPlatform.h
+EmbeddedPkg/Include/Protocol/AndroidFastbootTransport.h
+EmbeddedPkg/Include/Protocol/UsbDevice.h
+MdePkg/Include/Library/UefiUsbLib.h
+MdePkg/Library/UefiUsbLib/Hid.c
+MdePkg/Library/UefiUsbLib/UefiUsbLib.inf
+MdePkg/Library/UefiUsbLib/UefiUsbLib.uni
+MdePkg/Library/UefiUsbLib/UefiUsbLibInternal.h
+MdePkg/Library/UefiUsbLib/UsbDxeLib.c
+== qualcomm-linux/edk2 qcom-next rc=0 9b931ae 2025-09-10 FmpDevicePkg/Library: Correct comment description files=9767
+EmbeddedPkg/Application/AndroidFastboot/AndroidBootImg.c
+EmbeddedPkg/Application/AndroidFastboot/AndroidFastbootApp.c
+EmbeddedPkg/Application/AndroidFastboot/AndroidFastbootApp.h
+EmbeddedPkg/Application/AndroidFastboot/AndroidFastbootApp.inf
+EmbeddedPkg/Application/AndroidFastboot/Arm/BootAndroidBootImg.c
+EmbeddedPkg/Drivers/AndroidFastbootTransportTcpDxe/FastbootTransportTcp.c
+EmbeddedPkg/Drivers/AndroidFastbootTransportTcpDxe/FastbootTransportTcpDxe.inf
+EmbeddedPkg/Drivers/AndroidFastbootTransportUsbDxe/FastbootTransportUsb.c
+EmbeddedPkg/Drivers/AndroidFastbootTransportUsbDxe/FastbootTransportUsbDxe.inf
+EmbeddedPkg/Include/Protocol/AndroidFastbootPlatform.h
+EmbeddedPkg/Include/Protocol/AndroidFastbootTransport.h
+EmbeddedPkg/Include/Protocol/UsbDevice.h
+MdePkg/Include/Library/UefiUsbLib.h
+MdePkg/Library/UefiUsbLib/Hid.c
+MdePkg/Library/UefiUsbLib/UefiUsbLib.inf
+MdePkg/Library/UefiUsbLib/UefiUsbLib.uni
+MdePkg/Library/UefiUsbLib/UefiUsbLibInternal.h
+MdePkg/Library/UefiUsbLib/UsbDxeLib.c
+# rc: 0

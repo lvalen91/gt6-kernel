@@ -1,0 +1,108 @@
+# id: A60
+# host: msi
+# date: 2026-12-28T09:21:55Z
+# cmd: cd ~/gt6_work/reuse_audit; cut -c1-12,41- nxp_nxp-imx_uboot-imx.heads | grep -E "v202[5-7]|android|lf_v" | sort -k2 -V | tail -30; B=$(cut -f2 nxp_nxp-imx_uboot-imx.heads | grep -E "lf_v202[5-7]" | sort -V | tail -1); echo "newest $B"; [ -d tips/nxp_uboot.git ] || git init -q --bare tips/nxp_uboot.git; timeout 60 git -C tips/nxp_uboot.git fetch -q --depth 1 --filter=blob:none https://github.com/nxp-imx/uboot-imx.git $B:refs/heads/newest; echo rc=$?; git -C tips/nxp_uboot.git ls-tree -r --name-only newest | grep -i gbl; echo "## OpenABL slot and gpt code"; cd tips/OpenHandheldCollective_OpenABL.git; for f in Core/AbSlot.c Core/Gpt.c Core/Fat32.c Core/AndroidBcb.c Core/DeviceTree.c; do echo "$f $(git show HEAD:$f | wc -l) $(git show HEAD:$f | grep -m1 -i SPDX)"; done; git show HEAD:Core/AbSlot.c | head -40; git show HEAD:LICENSE 2>/dev/null | head -3
+# ----
+ad7b74b415ab	refs/heads/lf_v2020.04
+8b8a0e556736	refs/heads/lf_v2021.04
+7376547b9e42	refs/heads/lf_v2022.04
+f8a2983ec83a	refs/heads/lf_v2023.04
+e3219a5a7344	refs/heads/lf_v2024.04
+ce32a3dfd3e4	refs/heads/lf_v2024.04_6.6.52_2.2.x
+99518e6b6f20	refs/heads/lf_v2025.04
+35ccdb119a1d	refs/heads/lf_v2026.04
+e6ea6be624ce	refs/heads/nxp/maddev-imx-android-r10.3
+b7aa2122693d	refs/heads/nxp/maddev-imx-android-r13.2
+newest refs/heads/lf_v2026.04
+rc=0
+configs/imx8mm_evk_android_gbl_defconfig
+configs/imx8mm_evk_android_trusty_gbl_dual_defconfig
+configs/imx8mn_evk_android_gbl_defconfig
+configs/imx8mn_evk_android_trusty_gbl_dual_defconfig
+configs/imx8mp_evk_android_gbl_defconfig
+configs/imx8mp_evk_android_trusty_gbl_dual_defconfig
+configs/imx8mq_wevk_android_gbl_defconfig
+configs/imx8mq_wevk_android_trusty_gbl_dual_defconfig
+configs/imx8qm_mek_android_gbl_defconfig
+configs/imx8qm_mek_android_trusty_gbl_dual_defconfig
+configs/imx8qxp_mek_android_gbl_defconfig
+configs/imx8qxp_mek_android_trusty_gbl_dual_defconfig
+configs/imx8ulp_evk_android_gbl_defconfig
+configs/imx8ulp_evk_android_trusty_gbl_dual_defconfig
+configs/imx93_11x11_evk_android_gbl_defconfig
+configs/imx93_11x11_evk_android_trusty_gbl_dual_defconfig
+configs/imx943_evk_android_gbl_defconfig
+configs/imx943_evk_android_trusty_gbl_dual_defconfig
+configs/imx95_15x15_evk_android_gbl_defconfig
+configs/imx95_15x15_evk_android_trusty_gbl_dual_defconfig
+configs/imx95_19x19_evk_android_gbl_defconfig
+configs/imx95_19x19_evk_android_trusty_gbl_dual_defconfig
+include/efi_gbl_avb_protocol.h
+include/efi_gbl_boot_control_protocol.h
+include/efi_gbl_boot_memory_protocol.h
+include/efi_gbl_fastboot_protocol.h
+include/efi_gbl_fastboot_transport_protocol.h
+include/efi_gbl_os_configuration_protocol.h
+include/efi_gbl_protocol_utils.h
+include/efi_gbl_timestamp_protocol.h
+include/efi_gbl_vendor_partition.h
+lib/avb/fsl/fsl_gbl.c
+lib/avb/fsl/fsl_gbl.h
+lib/efi_driver/efi_gbl_avb_protocol.c
+lib/efi_driver/efi_gbl_boot_control_protocol.c
+lib/efi_driver/efi_gbl_boot_memory_protocol.c
+lib/efi_driver/efi_gbl_fastboot_protocol.c
+lib/efi_driver/efi_gbl_fastboot_transport_protocol.c
+lib/efi_driver/efi_gbl_os_configuration_protocol.c
+lib/efi_driver/efi_gbl_timestamp_protocol.c
+lib/efi_driver/efi_gbl_vendor_partition.c
+## OpenABL slot and gpt code
+Core/AbSlot.c 141 /* SPDX-License-Identifier: GPL-3.0-or-later */
+Core/Gpt.c 835 /* SPDX-License-Identifier: GPL-3.0-or-later */
+Core/Fat32.c 371 /* SPDX-License-Identifier: GPL-3.0-or-later */
+Core/AndroidBcb.c 74 /* SPDX-License-Identifier: GPL-3.0-or-later */
+Core/DeviceTree.c 750 /* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Copyright (C) 2026-present Open Handheld Collective
+ *   https://github.com/OpenHandheldCollective
+ */
+
+/**
+  AbSlot - Qualcomm A/B slot state and the choice of slot to boot.
+*/
+
+#include "Core/AbSlot.h"
+
+#include "Base/Text.h"
+
+AB_SLOT_STATE
+AbSlotStateFromAttributes (IN UINT64 Attributes)
+{
+  return (AB_SLOT_STATE){
+    .Priority   = (UINT8)((Attributes >> AB_PRIORITY_SHIFT) & 0x3),
+    .Active     = (Attributes & AB_ACTIVE_BIT) != 0,
+    .Retry      = (UINT8)((Attributes >> AB_RETRY_SHIFT) & 0x7),
+    .Successful = (Attributes & AB_SUCCESSFUL_BIT) != 0,
+    .Unbootable = (Attributes & AB_UNBOOTABLE_BIT) != 0,
+  };
+}
+
+CONST CHAR8 *
+AbReasonName (IN AB_REASON Reason)
+{
+  switch (Reason) {
+  case AB_REASON_MARKED:
+    return "Marked";
+  case AB_REASON_HIGHEST_PRIORITY:
+    return "HighestPriority";
+  case AB_REASON_DEFAULT_A:
+    return "DefaultA";
+  }
+  return "?";
+}
+
+// Returns the slot letter of a partition named boot_a to boot_z.
+                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+# rc: 0

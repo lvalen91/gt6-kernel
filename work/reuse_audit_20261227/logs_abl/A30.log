@@ -1,0 +1,825 @@
+# id: A30
+# host: msi
+# date: 2026-12-28T09:09:13Z
+# cmd: cd ~/gt6_work/reuse_audit/guboot; for f in lib/efi_driver/gbl_efi_os_configuration_protocol.c lib/efi_driver/efi_dt_fixup_cf.c lib/efi_driver/gbl_efi_fastboot_transport_protocol_interactive_serial.c lib/efi_driver/gbl_efi_fastboot_transport_protocol.c; do echo "=== $f"; git show a70dfaae6494:$f | cat -n; done
+# ----
+=== lib/efi_driver/gbl_efi_os_configuration_protocol.c
+     1	/* SPDX-License-Identifier: BSD-2-Clause
+     2	 * Copyright (C) 2024 The Android Open Source Project
+     3	 */
+     4	
+     5	#include <avb_verify.h>
+     6	#include <efi_api.h>
+     7	#include <gbl_efi_os_configuration.h>
+     8	#include <efi_loader.h>
+     9	#include <efi.h>
+    10	#include <linux/string.h>
+    11	
+    12	#define ANDROID_PARTITION_BOOTCONFIG "bootconfig"
+    13	
+    14	const efi_guid_t gbl_efi_os_config_guid =
+    15		GBL_EFI_OS_CONFIGURATION_PROTOCOL_GUID;
+    16	
+    17	#ifdef CONFIG_ANDROID_PERSISTENT_RAW_DISK
+    18	static efi_status_t
+    19	bootconfig_load_from_persistent_disk_device(char *fixup,
+    20						    size_t *fixup_buffer_size)
+    21	{
+    22		AvbSlotVerifyData *avb_verify_data = NULL;
+    23		AvbPartitionData *avb_bootconfig_data = NULL;
+    24		struct AvbOps *ops = NULL;
+    25		const char *data = NULL;
+    26		size_t len;
+    27		int ret = 0;
+    28		char devnum_str[12];
+    29		const char *slot_suffix = "";
+    30		static const char *const requested_partitions[] = {
+    31			ANDROID_PARTITION_BOOTCONFIG, NULL
+    32		};
+    33		efi_status_t status = EFI_SUCCESS;
+    34	
+    35		snprintf(devnum_str, sizeof(devnum_str), "%d",
+    36			 CONFIG_ANDROID_PERSISTENT_RAW_DISK_DEVICE);
+    37		ops = avb_ops_alloc("virtio", devnum_str);
+    38		if (!ops) {
+    39			printf("Failed to allocate AVB ops for persistent disk\n");
+    40			return EFI_OUT_OF_RESOURCES;
+    41		}
+    42	
+    43		ret = avb_verify_partitions(ops, slot_suffix, requested_partitions,
+    44					    &avb_verify_data, NULL);
+    45		if (ret != CMD_RET_SUCCESS) {
+    46			printf("Failed to verify bootconfig partition from persistent disk\n");
+    47			status = EFI_LOAD_ERROR;
+    48			goto out;
+    49		}
+    50	
+    51		for (int i = 0; i < avb_verify_data->num_loaded_partitions; i++) {
+    52			AvbPartitionData *p = &avb_verify_data->loaded_partitions[i];
+    53			if (p->partition_name &&
+    54			    !strcmp(ANDROID_PARTITION_BOOTCONFIG, p->partition_name)) {
+    55				avb_bootconfig_data = p;
+    56				break;
+    57			}
+    58		}
+    59		if (!avb_bootconfig_data) {
+    60			printf("Failed to verify bootconfig partition from persistent disk\n");
+    61			status = EFI_LOAD_ERROR;
+    62			goto out;
+    63		}
+    64	
+    65		data = (const char *)avb_bootconfig_data->data;
+    66		len = strnlen(data, avb_bootconfig_data->data_size);
+    67	
+    68		if (len > *fixup_buffer_size) {
+    69			printf("Buffer too small for bootconfig\n");
+    70			*fixup_buffer_size = len;
+    71			status = EFI_BUFFER_TOO_SMALL;
+    72			goto out;
+    73		}
+    74	
+    75		memcpy(fixup, data, len);
+    76		*fixup_buffer_size = len;
+    77	
+    78	out:
+    79		if (avb_verify_data)
+    80			avb_slot_verify_data_free(avb_verify_data);
+    81		if (ops)
+    82			avb_ops_free(ops);
+    83	
+    84		return status;
+    85	}
+    86	#endif
+    87	
+    88	static efi_status_t EFIAPI fixup_bootconfig(
+    89		struct gbl_efi_os_configuration_protocol *self, size_t bootconfig_size,
+    90		const char *bootconfig, size_t *fixup_buffer_size, char *fixup)
+    91	{
+    92		EFI_ENTRY("%p, %zu, %p, %p, %p", self, bootconfig_size, bootconfig,
+    93			  fixup_buffer_size, fixup);
+    94	
+    95		if (!self || !bootconfig || !fixup_buffer_size || !fixup)
+    96			return EFI_EXIT(EFI_INVALID_PARAMETER);
+    97	
+    98	#ifdef CONFIG_ANDROID_PERSISTENT_RAW_DISK
+    99		return EFI_EXIT(bootconfig_load_from_persistent_disk_device(fixup,
+   100									    fixup_buffer_size));
+   101	#else
+   102		/* No fixup needed, set fixup_buffer_size to 0 */
+   103		*fixup_buffer_size = 0;
+   104	
+   105		return EFI_EXIT(EFI_SUCCESS);
+   106	#endif
+   107	}
+   108	
+   109	static efi_status_t EFIAPI select_device_trees(
+   110		struct gbl_efi_os_configuration_protocol *self, size_t num_device_trees,
+   111		struct gbl_efi_verified_device_tree *device_trees)
+   112	{
+   113		EFI_ENTRY("%p, %zu, %p", self, num_device_trees, device_trees);
+   114	
+   115		if (!self || !num_device_trees || !device_trees)
+   116			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   117	
+   118		// Select first base device tree and ignore all overlays / device assignment overlays.
+   119		for (size_t i = 0; i < num_device_trees; i++) {
+   120			if (device_trees[i].metadata.type ==
+   121			    GBL_EFI_DEVICE_TREE_TYPE_DEVICE_TREE) {
+   122				device_trees[i].selected = true;
+   123				return EFI_EXIT(EFI_SUCCESS);
+   124			}
+   125		}
+   126	
+   127		log_err("No base device tree provided, nothing to select.\n");
+   128		return EFI_EXIT(EFI_INVALID_PARAMETER);
+   129	}
+   130	
+   131	static efi_status_t EFIAPI select_fit_configuration(
+   132		struct gbl_efi_os_configuration_protocol *self, size_t fit_size,
+   133		const u8 *fit, size_t metadata_size, const u8 *metadata,
+   134		size_t *selected_configuration_offset)
+   135	{
+   136		EFI_ENTRY("%p, %zu, %p, %zu, %p, %p", self, fit_size, fit,
+   137			  metadata_size, metadata, selected_configuration_offset);
+   138	
+   139		if (!self || !fit || !selected_configuration_offset ||
+   140		    (metadata_size > 0 && !metadata))
+   141			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   142	
+   143		return EFI_EXIT(EFI_UNSUPPORTED);
+   144	}
+   145	
+   146	static struct gbl_efi_os_configuration_protocol gbl_efi_os_config_proto = {
+   147		.revision = GBL_EFI_OS_CONFIGURATION_PROTOCOL_REVISION,
+   148		.fixup_bootconfig = fixup_bootconfig,
+   149		.select_device_trees = select_device_trees,
+   150		.select_fit_configuration = select_fit_configuration,
+   151	};
+   152	
+   153	efi_status_t gbl_efi_os_config_register(void)
+   154	{
+   155		efi_status_t ret = efi_add_protocol(efi_root, &gbl_efi_os_config_guid,
+   156						    &gbl_efi_os_config_proto);
+   157		if (ret != EFI_SUCCESS)
+   158			log_err("Failed to install GBL_EFI_OS_CONFIGURATION_PROTOCOL: 0x%lx\n",
+   159				ret);
+   160	
+   161		return ret;
+   162	}
+=== lib/efi_driver/efi_dt_fixup_cf.c
+     1	// SPDX-License-Identifier: BSD-2-Clause
+     2	/*
+     3	 * Copyright (C) 2026 The Android Open Source Project
+     4	 */
+     5	
+     6	#include <efi_dt_fixup_cf.h>
+     7	#include <efi_dt_fixup.h>
+     8	#include <efi_loader.h>
+     9	#include <efi_rng.h>
+    10	#include <linux/libfdt.h>
+    11	#include <linux/string.h>
+    12	#include <log.h>
+    13	
+    14	#define CHOSEN "/chosen"
+    15	#define RESERVED_MEMORY "/reserved-memory"
+    16	#define BOOTARGS "bootargs"
+    17	#define ADDRESS_CELLS "#address-cells"
+    18	#define SIZE_CELLS "#size-cells"
+    19	
+    20	/* merge_bootargs() - Appends source bootargs to destination with a space
+    21	 * separator.
+    22	 *
+    23	 * Uses fdt_setprop_placeholder to expand the existing bootargs property and
+    24	 * appends the new arguments, ensuring they are separated by a space.
+    25	 */
+    26	static int merge_bootargs(void *dst_fdt, const void *src_fdt)
+    27	{
+    28		int dst_off = fdt_path_offset(dst_fdt, CHOSEN);
+    29		int src_off = fdt_path_offset(src_fdt, CHOSEN);
+    30		if (dst_off < 0 || src_off < 0)
+    31			return 0;
+    32	
+    33		int src_len;
+    34		const char *src_val = fdt_getprop(src_fdt, src_off, BOOTARGS, &src_len);
+    35		if (!src_val)
+    36			return 0;
+    37		int src_str_len = strnlen(src_val, src_len);
+    38		/* If source is empty or no terminator is found, skip it. */
+    39		if (src_str_len == src_len || src_str_len == 0)
+    40			return 0;
+    41	
+    42		int dst_len;
+    43		const char *dst_val = fdt_getprop(dst_fdt, dst_off, BOOTARGS, &dst_len);
+    44		if (!dst_val)
+    45			goto override_prop;
+    46		int dst_str_len = strnlen(dst_val, dst_len);
+    47		/* If no terminator is found, existing bootargs are invalid, override them. */
+    48		if (dst_str_len == dst_len)
+    49			goto override_prop;
+    50	
+    51		/* If they are identical, there's no need to append. */
+    52		if (dst_str_len == src_str_len &&
+    53		    memcmp(dst_val, src_val, dst_str_len) == 0)
+    54			return 0;
+    55	
+    56		int final_len = dst_str_len + 1 + src_str_len + 1;
+    57		void *new_dst_val;
+    58		int ret = fdt_setprop_placeholder(dst_fdt, dst_off, BOOTARGS, final_len,
+    59						  &new_dst_val);
+    60		if (ret < 0)
+    61			return ret;
+    62	
+    63		char *dst_str_val = (char *)new_dst_val;
+    64		dst_str_val[dst_str_len] = ' ';
+    65		memcpy(dst_str_val + dst_str_len + 1, src_val, src_str_len + 1);
+    66	
+    67		return 0;
+    68	
+    69	override_prop:
+    70		return fdt_setprop(dst_fdt, dst_off, BOOTARGS, src_val, src_len);
+    71	}
+    72	
+    73	/* merge_node() - Recursively merges missing nodes and properties from src to
+    74	 * dst.
+    75	 *
+    76	 * Existing properties in dst are skipped. Missing subnodes are created in dst
+    77	 * and then merged recursively.
+    78	 */
+    79	static int merge_node(void *dst_fdt, int dst_node_off, const void *src_fdt,
+    80			      int src_node_off)
+    81	{
+    82		int prop, child, ret;
+    83	
+    84		fdt_for_each_property_offset(prop, src_fdt, src_node_off)
+    85		{
+    86			const char *name;
+    87			int src_len;
+    88			const void *src_val =
+    89				fdt_getprop_by_offset(src_fdt, prop, &name, &src_len);
+    90	
+    91			if (fdt_getprop(dst_fdt, dst_node_off, name, NULL)) {
+    92				log_debug("%s(%d): skip existing property '%s'\n",
+    93					  __func__, dst_node_off, name);
+    94				continue;
+    95			}
+    96	
+    97			ret = fdt_setprop(dst_fdt, dst_node_off, name, src_val,
+    98					  src_len);
+    99			if (ret < 0) {
+   100				log_err("%s(%d): fdt_setprop('%s') failed: %d (%s)\n",
+   101					__func__, dst_node_off, name, ret,
+   102					fdt_strerror(ret));
+   103				return ret;
+   104			}
+   105		}
+   106	
+   107		fdt_for_each_subnode(child, src_fdt, src_node_off)
+   108		{
+   109			const char *name = fdt_get_name(src_fdt, child, NULL);
+   110	
+   111			int dst_child = fdt_subnode_offset(dst_fdt, dst_node_off, name);
+   112	
+   113			if (dst_child == -FDT_ERR_NOTFOUND) {
+   114				dst_child =
+   115					fdt_add_subnode(dst_fdt, dst_node_off, name);
+   116				if (dst_child < 0) {
+   117					log_err("%s(%d): fdt_add_subnode('%s') failed: %d (%s)\n",
+   118						__func__, dst_node_off, name, dst_child,
+   119						fdt_strerror(dst_child));
+   120					return dst_child;
+   121				}
+   122			} else if (dst_child < 0) {
+   123				log_err("%s(%d): fdt_subnode_offset('%s') failed: %d (%s)\n",
+   124					__func__, dst_node_off, name, dst_child,
+   125					fdt_strerror(dst_child));
+   126				return dst_child;
+   127			}
+   128	
+   129			ret = merge_node(dst_fdt, dst_child, src_fdt, child);
+   130			if (ret < 0)
+   131				return ret;
+   132		}
+   133	
+   134		return 0;
+   135	}
+   136	
+   137	/* read_cells() - Read an explicit #address-cells/#size-cells value.
+   138	 *
+   139	 * Returns the cells value when 'name' is present on 'node' and valid, 0 when
+   140	 * it is absent, or a negative FDT error when it is present but malformed.
+   141	 */
+   142	static int read_cells(const void *fdt, int node, const char *name)
+   143	{
+   144		int len;
+   145		const fdt32_t *p = fdt_getprop(fdt, node, name, &len);
+   146	
+   147		if (!p)
+   148			return len == -FDT_ERR_NOTFOUND ? 0 : len;
+   149		if (len != sizeof(*p))
+   150			return -FDT_ERR_BADNCELLS;
+   151	
+   152		u32 val = fdt32_ld(p);
+   153		if (val < 1 || val > 2)
+   154			return -FDT_ERR_BADNCELLS;
+   155	
+   156		return val;
+   157	}
+   158	
+   159	/* decode_cells() - Read 'cells' big-endian FDT cells into a 64-bit value.
+   160	 *
+   161	 * Advances *p past the cells read. 'cells' is 1 or 2.
+   162	 */
+   163	static u64 decode_cells(const fdt32_t **p, int cells)
+   164	{
+   165		u64 val = 0;
+   166	
+   167		while (cells--)
+   168			val = (val << 32) | fdt32_ld((*p)++);
+   169	
+   170		return val;
+   171	}
+   172	
+   173	/* encode_cells() - Write 'val' as 'cells' big-endian FDT cells.
+   174	 *
+   175	 * Returns the number of cells written. 'cells' is 1 or 2 and 'val' is
+   176	 * guaranteed to fit, both ensured by the caller.
+   177	 */
+   178	static u32 encode_cells(fdt32_t *p, u64 val, int cells)
+   179	{
+   180		if (cells == 2)
+   181			fdt32_st(p++, val >> 32);
+   182		fdt32_st(p, val);
+   183	
+   184		return cells;
+   185	}
+   186	
+   187	/* reserved-memory regions realistically carry a single reg entry */
+   188	#define MAX_REG_ENTRIES 64
+   189	
+   190	/* reencode_reg() - Rewrite one node's "reg" from old to new cell widths.
+   191	 *
+   192	 * Decodes every (address, size) entry using the old cells, then rewrites the
+   193	 * property in place at the new width. Nodes without a "reg" (dynamic
+   194	 * carve-outs) are left untouched.
+   195	 */
+   196	static int reencode_reg(void *fdt, int node, int old_na, int old_ns, int new_na,
+   197				int new_ns)
+   198	{
+   199		int len;
+   200		const fdt32_t *reg = fdt_getprop(fdt, node, "reg", &len);
+   201		if (!reg || len == 0)
+   202			return 0;
+   203	
+   204		int old_stride = old_na + old_ns;
+   205		if (len % (int)(old_stride * sizeof(fdt32_t)))
+   206			return -FDT_ERR_BADVALUE;
+   207	
+   208		int n = len / (old_stride * sizeof(fdt32_t));
+   209		if (n > MAX_REG_ENTRIES)
+   210			return -FDT_ERR_BADVALUE;
+   211	
+   212		u64 addr[MAX_REG_ENTRIES], size[MAX_REG_ENTRIES];
+   213		for (int i = 0; i < n; i++) {
+   214			addr[i] = decode_cells(&reg, old_na);
+   215			size[i] = decode_cells(&reg, old_ns);
+   216			if ((new_na == 1 && (addr[i] >> 32)) ||
+   217			    (new_ns == 1 && (size[i] >> 32)))
+   218				return -FDT_ERR_BADVALUE;
+   219		}
+   220	
+   221		void *prop;
+   222		int new_len = n * (new_na + new_ns) * sizeof(fdt32_t);
+   223		int ret = fdt_setprop_placeholder(fdt, node, "reg", new_len, &prop);
+   224		if (ret < 0)
+   225			return ret;
+   226	
+   227		fdt32_t *p = prop;
+   228		for (int i = 0; i < n; i++) {
+   229			p += encode_cells(p, addr[i], new_na);
+   230			p += encode_cells(p, size[i], new_ns);
+   231		}
+   232	
+   233		return 0;
+   234	}
+   235	
+   236	/* override_reserved_memory() - Adopt the firmware DT's address width.
+   237	 *
+   238	 * The firmware DT defines the platform #address-cells/#size-cells, and the
+   239	 * kernel drops /reserved-memory whose cells do not match the root. Set the app
+   240	 * root cells to the firmware's and re-encode the app's own reserved-memory
+   241	 * regions to that width so the kernel keeps the reservations.
+   242	 */
+   243	static int override_reserved_memory(void *dst, const void *fw)
+   244	{
+   245		int root_na = read_cells(fw, 0, ADDRESS_CELLS);
+   246		int root_ns = read_cells(fw, 0, SIZE_CELLS);
+   247		int resv_mem, node, ret;
+   248	
+   249		/* Malformed cells fail the merge, absent cells leave the app as-is. */
+   250		if (root_na < 0 || root_ns < 0)
+   251			return -FDT_ERR_BADNCELLS;
+   252		if (!root_na || !root_ns)
+   253			return 0;
+   254	
+   255		/* Override the app root cells with the firmware's. */
+   256		ret = fdt_setprop_u32(dst, 0, ADDRESS_CELLS, root_na);
+   257		if (ret < 0)
+   258			return ret;
+   259		ret = fdt_setprop_u32(dst, 0, SIZE_CELLS, root_ns);
+   260		if (ret < 0)
+   261			return ret;
+   262	
+   263		resv_mem = fdt_path_offset(dst, RESERVED_MEMORY);
+   264		if (resv_mem < 0)
+   265			return 0;
+   266	
+   267		int resv_na = read_cells(dst, resv_mem, ADDRESS_CELLS);
+   268		int resv_ns = read_cells(dst, resv_mem, SIZE_CELLS);
+   269	
+   270		if (resv_na < 0 || resv_ns < 0)
+   271			return -FDT_ERR_BADNCELLS;
+   272		if (!resv_na || !resv_ns)
+   273			return 0;
+   274	
+   275		/* Already at the firmware root width, nothing to re-encode. */
+   276		if (resv_na == root_na && resv_ns == root_ns)
+   277			return 0;
+   278	
+   279		log_info("%s: re-encoding /reserved-memory cells %d/%d -> %d/%d\n",
+   280			 __func__, resv_na, resv_ns, root_na, root_ns);
+   281	
+   282		fdt_for_each_subnode(node, dst, resv_mem)
+   283		{
+   284			ret = reencode_reg(dst, node, resv_na, resv_ns, root_na,
+   285					   root_ns);
+   286			if (ret < 0)
+   287				return ret;
+   288		}
+   289	
+   290		ret = fdt_setprop_u32(dst, resv_mem, ADDRESS_CELLS, root_na);
+   291		if (ret < 0)
+   292			return ret;
+   293	
+   294		return fdt_setprop_u32(dst, resv_mem, SIZE_CELLS, root_ns);
+   295	}
+   296	
+   297	/* efi_dt_fixup_merge() - EFI_DT_FIXUP_PROTOCOL implementation to merge FW DT
+   298	 * into UEFI app DT.
+   299	 *
+   300	 * Obtains the FW DT from the EFI configuration table and merges its missing
+   301	 * nodes and properties into the provided DTB. Special handling is applied to
+   302	 * 'bootargs', which are appended rather than overwritten. The app root
+   303	 * #address-cells/#size-cells are overridden with the firmware's and the app's
+   304	 * /reserved-memory regions re-encoded to match, before the firmware nodes are
+   305	 * merged in. The firmware DT owns the platform address width, and the kernel
+   306	 * rejects /reserved-memory unless its cells match the root.
+   307	 *
+   308	 * On hardware, the UEFI application is usually the source of truth for the FDT.
+   309	 * However, in VM environments (e.g., QEMU or Crosvm), the VMM-injected DT must
+   310	 * be respected and merged into the application's DT.
+   311	 *
+   312	 * Known limitations:
+   313	 *
+   314	 * Since the firmware DT is merged into the target `dtb` as-is, all
+   315	 * phandles are also propagated. This may conflict with existing phandles
+   316	 * in the target `dtb` and result in an invalid final device tree. Therefore,
+   317	 * the provided `dtb` must not have any phandles prior to merging.
+   318	 *
+   319	 * Note that in the GBL/CF flow, the base `dtb` is known to be free of phandles,
+   320	 * so this limitation is safely avoided in practice.
+   321	 */
+   322	static efi_status_t EFIAPI efi_dt_fixup_merge(
+   323		struct efi_dt_fixup_protocol *this, void *dtb, size_t *buffer_size)
+   324	{
+   325		EFI_ENTRY("%p, %p, %p", this, dtb, buffer_size);
+   326	
+   327		if (!dtb || !buffer_size || fdt_check_header(dtb)) {
+   328			log_err("%s: invalid parameters\n", __func__);
+   329			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   330		}
+   331	
+   332		void *fdt_fw = efi_get_configuration_table(&efi_guid_fdt);
+   333	
+   334		if (!fdt_fw) {
+   335			log_warning("%s: FW DT not found in EFI config table\n",
+   336				    __func__);
+   337			return EFI_EXIT(EFI_SUCCESS);
+   338		}
+   339		if (fdt_check_header(fdt_fw) < 0) {
+   340			log_err("%s: FW DT header check failed\n", __func__);
+   341			return EFI_EXIT(EFI_DEVICE_ERROR);
+   342		}
+   343	
+   344		size_t required = fdt_totalsize(dtb) + fdt_totalsize(fdt_fw);
+   345	
+   346		if (required > *buffer_size) {
+   347			log_err("%s: buffer too small (required %zu, available %zu)\n",
+   348				__func__, required, *buffer_size);
+   349			*buffer_size = required;
+   350			return EFI_EXIT(EFI_BUFFER_TOO_SMALL);
+   351		}
+   352	
+   353		if (fdt_open_into(dtb, dtb, *buffer_size) < 0) {
+   354			log_err("%s: fdt_open_into failed\n", __func__);
+   355			return EFI_EXIT(EFI_DEVICE_ERROR);
+   356		}
+   357	
+   358		if (override_reserved_memory(dtb, fdt_fw) < 0) {
+   359			log_err("%s: override_reserved_memory failed\n", __func__);
+   360			return EFI_EXIT(EFI_DEVICE_ERROR);
+   361		}
+   362	
+   363		if (merge_node(dtb, 0, fdt_fw, 0) < 0) {
+   364			log_err("%s: merge_node failed\n", __func__);
+   365			return EFI_EXIT(EFI_DEVICE_ERROR);
+   366		}
+   367	
+   368		if (merge_bootargs(dtb, fdt_fw) < 0) {
+   369			log_err("%s: merge_bootargs failed\n", __func__);
+   370			return EFI_EXIT(EFI_DEVICE_ERROR);
+   371		}
+   372	
+   373		fdt_pack(dtb);
+   374		*buffer_size = fdt_totalsize(dtb);
+   375		log_info("%s: merge success, final size %zu\n", __func__, *buffer_size);
+   376	
+   377		return EFI_EXIT(EFI_SUCCESS);
+   378	}
+   379	
+   380	static struct efi_dt_fixup_protocol efi_dt_fixup_merge_proto = {
+   381		.revision = EFI_DT_FIXUP_PROTOCOL_REVISION,
+   382		.fixup = efi_dt_fixup_merge
+   383	};
+   384	
+   385	efi_status_t efi_dt_fixup_cf_register(void)
+   386	{
+   387		return efi_add_protocol(efi_root, &efi_guid_dt_fixup_protocol,
+   388					&efi_dt_fixup_merge_proto);
+   389	}
+=== lib/efi_driver/gbl_efi_fastboot_transport_protocol_interactive_serial.c
+     1	/* SPDX-License-Identifier: BSD-2-Clause
+     2	 * Copyright (C) 2025 The Android Open Source Project
+     3	 */
+     4	
+     5	#include <cyclic.h>
+     6	#include <efi.h>
+     7	#include <efi_api.h>
+     8	#include <gbl_efi_fastboot_transport.h>
+     9	#include <gbl_efi_fastboot_transport_interactive_serial.h>
+    10	#include <efi_loader.h>
+    11	#include <log.h>
+    12	#include <membuff.h>
+    13	
+    14	#define DESCRIPTION "serial-interactive"
+    15	
+    16	static struct gbl_efi_fastboot_transport_protocol
+    17		gbl_efi_fastboot_transport_interactive_serial_proto;
+    18	
+    19	static void print_help(void)
+    20	{
+    21		printf("Fastboot Interactive Serial options:\n"
+    22		       "\t'a': send 'getvar:all'\n"
+    23		       "\t'r': send 'reboot'\n"
+    24		       "\t'b': send test bad command\n"
+    25		       "\t'h': print this help message\n");
+    26	}
+    27	
+    28	#define BUFFER_SIZE (100)
+    29	static char context_inner_buffer[BUFFER_SIZE];
+    30	typedef struct _Context {
+    31		struct membuff mb;
+    32		struct cyclic_info cyclic;
+    33		bool registered;
+    34	} Context;
+    35	static Context ctx;
+    36	
+    37	static void poll_loop(struct cyclic_info *c)
+    38	{
+    39		Context *my_ctx = container_of(c, Context, cyclic);
+    40		struct membuff *mb = &my_ctx->mb;
+    41		if (tstc()) {
+    42			membuff_putbyte(mb, getchar());
+    43		}
+    44	}
+    45	
+    46	static efi_status_t EFIAPI
+    47	start(struct gbl_efi_fastboot_transport_protocol *this)
+    48	{
+    49		EFI_ENTRY("%p", this);
+    50		if (this != &gbl_efi_fastboot_transport_interactive_serial_proto) {
+    51			return EFI_EXIT(EFI_INVALID_PARAMETER);
+    52		}
+    53		if (ctx.registered)
+    54			return EFI_EXIT(EFI_ALREADY_STARTED);
+    55	
+    56		membuff_init(&ctx.mb, context_inner_buffer, BUFFER_SIZE);
+    57		cyclic_register(&ctx.cyclic, poll_loop, 100 * 1000 /*100ms*/,
+    58				DESCRIPTION);
+    59		ctx.registered = true;
+    60		print_help();
+    61	
+    62		return EFI_EXIT(EFI_SUCCESS);
+    63	}
+    64	
+    65	static efi_status_t EFIAPI stop(struct gbl_efi_fastboot_transport_protocol *this)
+    66	{
+    67		EFI_ENTRY("%p", this);
+    68		if (this != &gbl_efi_fastboot_transport_interactive_serial_proto) {
+    69			return EFI_EXIT(EFI_INVALID_PARAMETER);
+    70		}
+    71		if (!ctx.registered) {
+    72			return EFI_EXIT(EFI_NOT_STARTED);
+    73		}
+    74	
+    75		cyclic_unregister(&ctx.cyclic);
+    76		ctx.registered = false;
+    77		membuff_uninit(&ctx.mb);
+    78	
+    79		return EFI_EXIT(EFI_SUCCESS);
+    80	}
+    81	
+    82	static efi_status_t fill_reply(char *s, size_t *bufsize, void *buf)
+    83	{
+    84		assert(s);
+    85		size_t len = strlen(s);
+    86	
+    87		if (len > *bufsize) {
+    88			*bufsize = len;
+    89			return EFI_BUFFER_TOO_SMALL;
+    90		}
+    91		memcpy(buf, s, len);
+    92		*bufsize = len;
+    93		return EFI_SUCCESS;
+    94	}
+    95	
+    96	static efi_status_t process_key(int key, size_t *bufsize, void *buf)
+    97	{
+    98		efi_status_t res = EFI_SUCCESS;
+    99	
+   100		switch (key) {
+   101		case 'a': {
+   102			res = fill_reply("getvar:all", bufsize, buf);
+   103			break;
+   104		}
+   105		case 'r': {
+   106			res = fill_reply("reboot", bufsize, buf);
+   107			break;
+   108		}
+   109		case 'b': {
+   110			res = fill_reply("bad:command", bufsize, buf);
+   111			break;
+   112		}
+   113		case 'h':
+   114			print_help();
+   115			// Fall through intentionally to return success
+   116			// and no fastboot packets
+   117		default:
+   118			*bufsize = 0;
+   119			res = EFI_SUCCESS;
+   120			break;
+   121		}
+   122	
+   123		return res;
+   124	}
+   125	
+   126	static efi_status_t EFIAPI
+   127	receive(struct gbl_efi_fastboot_transport_protocol *this, size_t *bufsize,
+   128		void *buf, u32 mode)
+   129	{
+   130		struct membuff *mb = &ctx.mb;
+   131		EFI_ENTRY_NO_LOG("%p, %p, %p, %u", this, bufsize, buf, mode);
+   132		if (this != &gbl_efi_fastboot_transport_interactive_serial_proto ||
+   133		    bufsize == NULL || (*bufsize > 0 && buf == NULL)) {
+   134			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   135		}
+   136		if (!ctx.registered)
+   137			return EFI_EXIT_NO_LOG(EFI_NOT_STARTED);
+   138	
+   139		if (membuff_avail(mb)) {
+   140			int key = membuff_peekbyte(mb);
+   141			efi_status_t res = process_key(key, bufsize, buf);
+   142	
+   143			/* Keep the key so that it can be read with a larger buffer. */
+   144			if (res == EFI_BUFFER_TOO_SMALL)
+   145				return EFI_EXIT_NO_LOG(res);
+   146	
+   147			/* Consume the key along with any repeats of it. */
+   148			do {
+   149				membuff_getbyte(mb);
+   150			} while (membuff_peekbyte(mb) == key);
+   151	
+   152			return EFI_EXIT_NO_LOG(res);
+   153		}
+   154	
+   155		*bufsize = 0;
+   156		return EFI_EXIT_NO_LOG(EFI_SUCCESS);
+   157	}
+   158	
+   159	static efi_status_t EFIAPI send(struct gbl_efi_fastboot_transport_protocol *this,
+   160					size_t *bufsize, const void *buf)
+   161	{
+   162		EFI_ENTRY_NO_LOG("%p, %p, %p", this, bufsize, buf);
+   163		if (this != &gbl_efi_fastboot_transport_interactive_serial_proto ||
+   164		    bufsize == NULL || (*bufsize > 0 && buf == NULL)) {
+   165			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   166		}
+   167		if (!ctx.registered)
+   168			return EFI_EXIT_NO_LOG(EFI_NOT_STARTED);
+   169	
+   170		if (*bufsize < 4) {
+   171			log_err("Bad fastboot command length: %zu\n", *bufsize);
+   172			return EFI_EXIT_NO_LOG(EFI_SUCCESS);
+   173		}
+   174	
+   175		if (0 == strncmp(buf, "INFO", 4)) {
+   176			printf("%.*s\n", (int)*bufsize - 4, &((const char *)buf)[4]);
+   177		} else if (0 == strncmp(buf, "FAIL", 4)) {
+   178			printf("Fail: %.*s\n", (int)*bufsize - 4,
+   179			       &((const char *)buf)[4]);
+   180		} else if (0 == strncmp(buf, "OKAY", 4)) {
+   181			// nop
+   182		} else {
+   183			log_err("Bad fastboot command: %.*s\n", 4, (const char *)buf);
+   184			return EFI_EXIT_NO_LOG(EFI_SUCCESS);
+   185		}
+   186	
+   187		return EFI_EXIT_NO_LOG(EFI_SUCCESS);
+   188	}
+   189	
+   190	static efi_status_t EFIAPI
+   191	gbl_efi_flush(struct gbl_efi_fastboot_transport_protocol *this)
+   192	{
+   193		EFI_ENTRY_NO_LOG("%p", this);
+   194		if (this != &gbl_efi_fastboot_transport_interactive_serial_proto) {
+   195			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   196		}
+   197		if (!ctx.registered)
+   198			return EFI_EXIT_NO_LOG(EFI_NOT_STARTED);
+   199	
+   200		return EFI_EXIT_NO_LOG(EFI_SUCCESS);
+   201	}
+   202	
+   203	efi_status_t gbl_efi_fastboot_transport_interactive_serial_register(void)
+   204	{
+   205		efi_handle_t handle = NULL;
+   206		efi_status_t ret = efi_install_multiple_protocol_interfaces(
+   207			&handle, &gbl_efi_fastboot_transport_guid,
+   208			&gbl_efi_fastboot_transport_interactive_serial_proto, NULL);
+   209	
+   210		if (ret != EFI_SUCCESS) {
+   211			log_err("Failed to install Interactive Serial GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL: 0x%lx\n",
+   212				ret);
+   213		}
+   214	
+   215		return ret;
+   216	}
+   217	
+   218	static struct gbl_efi_fastboot_transport_protocol
+   219		gbl_efi_fastboot_transport_interactive_serial_proto = {
+   220			.revision = GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_REVISION,
+   221			.description = DESCRIPTION,
+   222			.start = start,
+   223			.stop = stop,
+   224			.receive = receive,
+   225			.send = send,
+   226			.flush = gbl_efi_flush,
+   227		};
+=== lib/efi_driver/gbl_efi_fastboot_transport_protocol.c
+     1	/* SPDX-License-Identifier: BSD-2-Clause
+     2	 * Copyright (C) 2025 The Android Open Source Project
+     3	 */
+     4	
+     5	#include <efi.h>
+     6	#include <efi_api.h>
+     7	#include <gbl_efi_fastboot_transport.h>
+     8	#include <gbl_efi_fastboot_transport_dummy.h>
+     9	#include <gbl_efi_fastboot_transport_interactive_serial.h>
+    10	#include <efi_loader.h>
+    11	#include <log.h>
+    12	
+    13	const efi_guid_t gbl_efi_fastboot_transport_guid =
+    14		GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_GUID;
+    15	
+    16	efi_status_t gbl_efi_fastboot_transport_register(void)
+    17	{
+    18		efi_status_t ret = EFI_SUCCESS;
+    19	
+    20		if (IS_ENABLED(CONFIG_GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_DUMMY)) {
+    21			ret = gbl_efi_fastboot_transport_dummy_register();
+    22			if (ret != EFI_SUCCESS) {
+    23				log_err("Failed to install GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL: 0x%lx\n",
+    24					ret);
+    25			}
+    26		}
+    27	
+    28		if (IS_ENABLED(CONFIG_GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_SERIAL)) {
+    29			ret = gbl_efi_fastboot_transport_interactive_serial_register();
+    30			if (ret != EFI_SUCCESS) {
+    31				log_err("Failed to install GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL: 0x%lx\n",
+    32					ret);
+    33			}
+    34		}
+    35	
+    36		return ret;
+    37	}
+# rc: 0

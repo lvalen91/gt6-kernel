@@ -1,0 +1,233 @@
+drivers/extcon/extcon-rtk-type-c.c:872:static int __updated_type_c_parameter_by_efuse(struct type_c_data *type_c)
+drivers/extcon/extcon-rtk-type-c.c:926:	dev_dbg(type_c->dev, "check efuse cc1_4p7k=%d cc1_12k=%d cc2_4p7k=%d cc2_12k=%d\n",
+drivers/extcon/extcon-rtk-type-c.c:928:	dev_dbg(type_c->dev, "check efuse cc1_0p2v=%d cc1_0p8v=%d cc1_2p6v=%d cc1_0p66v=%d cc1_1p23v=%d\n",
+drivers/extcon/extcon-rtk-type-c.c:930:	dev_dbg(type_c->dev, "check efuse cc2_0p2v=%d cc2_0p8v=%d cc2_2p6v=%d cc2_0p66v=%d cc2_1p23v=%d\n",
+drivers/extcon/extcon-rtk-type-c.c:956:static int __updated_type_c_parameter_by_efuse_v2(struct type_c_data *type_c)
+drivers/extcon/extcon-rtk-type-c.c:1014:	dev_dbg(type_c->dev, "check efuse v2 cc1_4p7k=%d cc1_12k=%d cc2_4p7k=%d cc2_12k=%d\n",
+drivers/extcon/extcon-rtk-type-c.c:1016:	dev_dbg(type_c->dev, "check efuse v2 cc1_0p2v=%d cc1_0p8v=%d cc1_2p6v=%d cc1_0p66v=%d cc1_1p23v=%d\n",
+drivers/extcon/extcon-rtk-type-c.c:1018:	dev_dbg(type_c->dev, "check efuse v2 cc2_0p2v=%d cc2_0p8v=%d cc2_2p6v=%d cc2_0p66v=%d cc2_1p23v=%d\n",
+drivers/extcon/extcon-rtk-type-c.c:1091:	struct soc_device_attribute rtk_soc_efuse_v1[] = {
+drivers/extcon/extcon-rtk-type-c.c:1108:	if (soc_device_match(rtk_soc_efuse_v1))
+drivers/extcon/extcon-rtk-type-c.c:1109:		__updated_type_c_parameter_by_efuse(type_c);
+drivers/extcon/extcon-rtk-type-c.c:1111:		__updated_type_c_parameter_by_efuse_v2(type_c);
+drivers/firmware/turris-mox-rwtm.c:65:	MBOX_CMD_OTP_READ	= 7,
+drivers/firmware/turris-mox-rwtm.c:66:	MBOX_CMD_OTP_WRITE	= 8,
+drivers/hwmon/pmbus/max20730.c:73:#define MAX20730_MFR_DEVSET1_OTP_MASK		(BIT(11) | BIT(12))
+drivers/hwmon/pmbus/max20730.c:80:#define MAX20730_MFR_DEVSET1_OTP_BIT_POS	11
+drivers/hwmon/pmbus/mp5990.c:13:#define MP5990_EFUSE_CFG	(0xC4)
+drivers/hwmon/pmbus/mp5990.c:181:	ret = i2c_smbus_read_word_data(client, MP5990_EFUSE_CFG);
+drivers/hwmon/pmbus/mp5990.c:188:	 * EFUSE_CFG (0xC4) bit9=1 is linear mode, bit=0 is direct mode.
+drivers/hwmon/pmbus/tps25990.c:194:		 * VIREF directly sets the over-current limit at which the eFuse
+drivers/hwmon/pmbus/tps25990.c:434:MODULE_DESCRIPTION("PMBUS driver for TPS25990 eFuse");
+drivers/iio/accel/stk8312.c:32:#define STK8312_REG_OTPADDR		0x3D
+drivers/iio/accel/stk8312.c:33:#define STK8312_REG_OTPDATA		0x3E
+drivers/iio/accel/stk8312.c:34:#define STK8312_REG_OTPCTRL		0x3F
+drivers/iio/accel/stk8312.c:126:static int stk8312_otp_init(struct stk8312_data *data)
+drivers/iio/accel/stk8312.c:132:	ret = i2c_smbus_write_byte_data(client, STK8312_REG_OTPADDR, 0x70);
+drivers/iio/accel/stk8312.c:135:	ret = i2c_smbus_write_byte_data(client, STK8312_REG_OTPCTRL, 0x02);
+drivers/iio/accel/stk8312.c:141:		ret = i2c_smbus_read_byte_data(client, STK8312_REG_OTPCTRL);
+drivers/iio/accel/stk8312.c:152:	ret = i2c_smbus_read_byte_data(client, STK8312_REG_OTPDATA);
+drivers/iio/accel/stk8312.c:186:		/* Need to run OTP sequence before entering active mode */
+drivers/iio/accel/stk8312.c:188:		ret = stk8312_otp_init(data);
+drivers/input/misc/iqs269a.c:159:#define IQS269_OTP_OPTION_DEFAULT		0x00
+drivers/input/misc/iqs269a.c:160:#define IQS269_OTP_OPTION_TWS			0xD0
+drivers/input/misc/iqs269a.c:161:#define IQS269_OTP_OPTION_HOLD			BIT(7)
+drivers/input/misc/iqs269a.c:327:	unsigned int otp_option;
+drivers/input/misc/iqs269a.c:340:	 * OTP. In that case, the channel selection register is repurposed for
+drivers/input/misc/iqs269a.c:343:	if (slider_num && (iqs269->otp_option & IQS269_OTP_OPTION_HOLD))
+drivers/input/misc/iqs269a.c:579:	    !(iqs269->otp_option & IQS269_OTP_OPTION_HOLD))
+drivers/input/misc/iqs269a.c:1003:	 * If configured via OTP to do so, the device asserts a pulse on the
+drivers/input/misc/iqs269a.c:1010:	if (iqs269->otp_option & IQS269_OTP_OPTION_HOLD) {
+drivers/input/misc/iqs269a.c:1196:	 * to restore any OTP-enabled functionality after a soft reset.
+drivers/input/misc/iqs269a.c:1198:	if (iqs269->otp_option == IQS269_OTP_OPTION_TWS &&
+drivers/input/misc/iqs269a.c:1835:	iqs269->otp_option = (uintptr_t)device_get_match_data(&client->dev);
+drivers/input/misc/iqs269a.c:1949:		.data = (void *)IQS269_OTP_OPTION_DEFAULT,
+drivers/input/misc/iqs269a.c:1953:		.data = (void *)IQS269_OTP_OPTION_DEFAULT,
+drivers/input/misc/iqs269a.c:1957:		.data = (void *)IQS269_OTP_OPTION_TWS,
+drivers/mfd/wm831x-otp.c:3: * wm831x-otp.c  --  OTP for Wolfson WM831x PMICs
+drivers/mfd/wm831x-otp.c:19:#include <linux/mfd/wm831x/otp.h>
+drivers/mfd/wm831x-otp.c:57:int wm831x_otp_init(struct wm831x *wm831x)
+drivers/mfd/wm831x-otp.c:76:void wm831x_otp_exit(struct wm831x *wm831x)
+drivers/misc/ad525x_dpot.c:51: * AD5273		1		64		1, 10, 50, 100 (OTP)
+drivers/misc/ad525x_dpot.c:52: * AD5171		1		64		5, 10, 50, 100 (OTP)
+drivers/misc/ad525x_dpot.c:53: * AD5170		1		256		2.5, 10, 50, 100 (OTP)
+drivers/misc/ad525x_dpot.c:54: * AD5172		2		256		2.5, 10, 50, 100 (OTP)
+drivers/misc/ad525x_dpot.c:55: * AD5173		2		256		2.5, 10, 50, 100 (OTP)
+drivers/misc/ad525x_dpot.c:94:	DECLARE_BITMAP(otp_en_mask, MAX_RDACS);
+drivers/misc/ad525x_dpot.c:244:	if (!(reg & (DPOT_ADDR_EEPROM | DPOT_ADDR_CMD | DPOT_ADDR_OTP))) {
+drivers/misc/ad525x_dpot.c:308:	} else if (reg & DPOT_ADDR_OTP) {
+drivers/misc/ad525x_dpot.c:351:		if (reg & DPOT_ADDR_OTP) {
+drivers/misc/ad525x_dpot.c:362:		if (reg & DPOT_ADDR_OTP) {
+drivers/misc/ad525x_dpot.c:370:		if (reg & DPOT_ADDR_OTP) {
+drivers/misc/ad525x_dpot.c:382:		if (reg & DPOT_ADDR_OTP)
+drivers/misc/ad525x_dpot.c:421:	if (reg & DPOT_ADDR_OTP_EN)
+drivers/misc/ad525x_dpot.c:423:			test_bit(DPOT_RDAC_MASK & reg, data->otp_en_mask)));
+drivers/misc/ad525x_dpot.c:453:	if (reg & DPOT_ADDR_OTP_EN) {
+drivers/misc/ad525x_dpot.c:455:			set_bit(DPOT_RDAC_MASK & reg, data->otp_en_mask);
+drivers/misc/ad525x_dpot.c:457:			clear_bit(DPOT_RDAC_MASK & reg, data->otp_en_mask);
+drivers/misc/ad525x_dpot.c:462:	if ((reg & DPOT_ADDR_OTP) &&
+drivers/misc/ad525x_dpot.c:463:		!test_bit(DPOT_RDAC_MASK & reg, data->otp_en_mask))
+drivers/misc/ad525x_dpot.c:477:	else if (reg & DPOT_ADDR_OTP)
+drivers/misc/ad525x_dpot.c:478:		msleep(400);	/* Sleep while the OTP updates */
+drivers/misc/ad525x_dpot.c:526:DPOT_DEVICE_SHOW_SET(otp0, DPOT_ADDR_OTP | DPOT_RDAC0);
+drivers/misc/ad525x_dpot.c:527:DPOT_DEVICE_SHOW_SET(otp0en, DPOT_ADDR_OTP_EN | DPOT_RDAC0);
+drivers/misc/ad525x_dpot.c:532:DPOT_DEVICE_SHOW_SET(otp1, DPOT_ADDR_OTP | DPOT_RDAC1);
+drivers/misc/ad525x_dpot.c:533:DPOT_DEVICE_SHOW_SET(otp1en, DPOT_ADDR_OTP_EN | DPOT_RDAC1);
+drivers/misc/ad525x_dpot.c:538:DPOT_DEVICE_SHOW_SET(otp2, DPOT_ADDR_OTP | DPOT_RDAC2);
+drivers/misc/ad525x_dpot.c:539:DPOT_DEVICE_SHOW_SET(otp2en, DPOT_ADDR_OTP_EN | DPOT_RDAC2);
+drivers/misc/ad525x_dpot.c:544:DPOT_DEVICE_SHOW_SET(otp3, DPOT_ADDR_OTP | DPOT_RDAC3);
+drivers/misc/ad525x_dpot.c:545:DPOT_DEVICE_SHOW_SET(otp3en, DPOT_ADDR_OTP_EN | DPOT_RDAC3);
+drivers/misc/ad525x_dpot.c:550:DPOT_DEVICE_SHOW_SET(otp4, DPOT_ADDR_OTP | DPOT_RDAC4);
+drivers/misc/ad525x_dpot.c:551:DPOT_DEVICE_SHOW_SET(otp4en, DPOT_ADDR_OTP_EN | DPOT_RDAC4);
+drivers/misc/ad525x_dpot.c:556:DPOT_DEVICE_SHOW_SET(otp5, DPOT_ADDR_OTP | DPOT_RDAC5);
+drivers/misc/ad525x_dpot.c:557:DPOT_DEVICE_SHOW_SET(otp5en, DPOT_ADDR_OTP_EN | DPOT_RDAC5);
+drivers/misc/ad525x_dpot.c:579:static const struct attribute *dpot_attrib_otp[] = {
+drivers/misc/ad525x_dpot.c:580:	&dev_attr_otp0.attr,
+drivers/misc/ad525x_dpot.c:581:	&dev_attr_otp1.attr,
+drivers/misc/ad525x_dpot.c:582:	&dev_attr_otp2.attr,
+drivers/misc/ad525x_dpot.c:583:	&dev_attr_otp3.attr,
+drivers/misc/ad525x_dpot.c:584:	&dev_attr_otp4.attr,
+drivers/misc/ad525x_dpot.c:585:	&dev_attr_otp5.attr,
+drivers/misc/ad525x_dpot.c:589:static const struct attribute *dpot_attrib_otp_en[] = {
+drivers/misc/ad525x_dpot.c:590:	&dev_attr_otp0en.attr,
+drivers/misc/ad525x_dpot.c:591:	&dev_attr_otp1en.attr,
+drivers/misc/ad525x_dpot.c:592:	&dev_attr_otp2en.attr,
+drivers/misc/ad525x_dpot.c:593:	&dev_attr_otp3en.attr,
+drivers/misc/ad525x_dpot.c:594:	&dev_attr_otp4en.attr,
+drivers/misc/ad525x_dpot.c:595:	&dev_attr_otp5en.attr,
+drivers/misc/ad525x_dpot.c:648:	if (features & F_CMD_OTP) {
+drivers/misc/ad525x_dpot.c:650:			dpot_attrib_otp_en[rdac]);
+drivers/misc/ad525x_dpot.c:652:			dpot_attrib_otp[rdac]);
+drivers/misc/ad525x_dpot.c:673:	if (features & F_CMD_OTP) {
+drivers/misc/ad525x_dpot.c:675:			dpot_attrib_otp_en[rdac]);
+drivers/misc/ad525x_dpot.c:677:			dpot_attrib_otp[rdac]);
+drivers/net/ethernet/broadcom/tg3.c:2305:static void tg3_phy_apply_otp(struct tg3 *tp)
+drivers/net/ethernet/broadcom/tg3.c:2307:	u32 otp, phy;
+drivers/net/ethernet/broadcom/tg3.c:2309:	if (!tp->phy_otp)
+drivers/net/ethernet/broadcom/tg3.c:2312:	otp = tp->phy_otp;
+drivers/net/ethernet/broadcom/tg3.c:2317:	phy = ((otp & TG3_OTP_AGCTGT_MASK) >> TG3_OTP_AGCTGT_SHIFT);
+drivers/net/ethernet/broadcom/tg3.c:2321:	phy = ((otp & TG3_OTP_HPFFLTR_MASK) >> TG3_OTP_HPFFLTR_SHIFT) |
+drivers/net/ethernet/broadcom/tg3.c:2322:	      ((otp & TG3_OTP_HPFOVER_MASK) >> TG3_OTP_HPFOVER_SHIFT);
+drivers/net/ethernet/broadcom/tg3.c:2325:	phy = ((otp & TG3_OTP_LPFDIS_MASK) >> TG3_OTP_LPFDIS_SHIFT);
+drivers/net/ethernet/broadcom/tg3.c:2329:	phy = ((otp & TG3_OTP_VDAC_MASK) >> TG3_OTP_VDAC_SHIFT);
+drivers/net/ethernet/broadcom/tg3.c:2332:	phy = ((otp & TG3_OTP_10BTAMP_MASK) >> TG3_OTP_10BTAMP_SHIFT);
+drivers/net/ethernet/broadcom/tg3.c:2335:	phy = ((otp & TG3_OTP_ROFF_MASK) >> TG3_OTP_ROFF_SHIFT) |
+drivers/net/ethernet/broadcom/tg3.c:2336:	      ((otp & TG3_OTP_RCOFF_MASK) >> TG3_OTP_RCOFF_SHIFT);
+drivers/net/ethernet/broadcom/tg3.c:2693:	tg3_phy_apply_otp(tp);
+drivers/net/ethernet/broadcom/tg3.c:15453:static int tg3_ape_otp_read(struct tg3 *tp, u32 offset, u32 *val)
+drivers/net/ethernet/broadcom/tg3.c:15462:	tg3_ape_write32(tp, TG3_APE_OTP_ADDR, off | APE_OTP_ADDR_CPU_ENABLE);
+drivers/net/ethernet/broadcom/tg3.c:15463:	tg3_ape_write32(tp, TG3_APE_OTP_CTRL, APE_OTP_CTRL_PROG_EN |
+drivers/net/ethernet/broadcom/tg3.c:15464:			APE_OTP_CTRL_CMD_RD | APE_OTP_CTRL_START);
+drivers/net/ethernet/broadcom/tg3.c:15465:	tg3_ape_read32(tp, TG3_APE_OTP_CTRL);
+drivers/net/ethernet/broadcom/tg3.c:15469:		val2 = tg3_ape_read32(tp, TG3_APE_OTP_STATUS);
+drivers/net/ethernet/broadcom/tg3.c:15470:		if (val2 & APE_OTP_STATUS_CMD_DONE) {
+drivers/net/ethernet/broadcom/tg3.c:15471:			*val = tg3_ape_read32(tp, TG3_APE_OTP_RD_DATA);
+drivers/net/ethernet/broadcom/tg3.c:15477:	tg3_ape_write32(tp, TG3_APE_OTP_CTRL, 0);
+drivers/net/ethernet/broadcom/tg3.c:15480:	if (val2 & APE_OTP_STATUS_CMD_DONE)
+drivers/net/ethernet/broadcom/tg3.c:15486:static int tg3_issue_otp_command(struct tg3 *tp, u32 cmd)
+drivers/net/ethernet/broadcom/tg3.c:15491:	tw32(OTP_CTRL, cmd | OTP_CTRL_OTP_CMD_START);
+drivers/net/ethernet/broadcom/tg3.c:15492:	tw32(OTP_CTRL, cmd);
+drivers/net/ethernet/broadcom/tg3.c:15496:		val = tr32(OTP_STATUS);
+drivers/net/ethernet/broadcom/tg3.c:15497:		if (val & OTP_STATUS_CMD_DONE)
+drivers/net/ethernet/broadcom/tg3.c:15502:	return (val & OTP_STATUS_CMD_DONE) ? 0 : -EBUSY;
+drivers/net/ethernet/broadcom/tg3.c:15505:/* Read the gphy configuration from the OTP region of the chip.  The gphy
+drivers/net/ethernet/broadcom/tg3.c:15509:static u32 tg3_read_otp_phycfg(struct tg3 *tp)
+drivers/net/ethernet/broadcom/tg3.c:15511:	u32 bhalf_otp, thalf_otp;
+drivers/net/ethernet/broadcom/tg3.c:15513:	tw32(OTP_MODE, OTP_MODE_OTP_THRU_GRC);
+drivers/net/ethernet/broadcom/tg3.c:15515:	if (tg3_issue_otp_command(tp, OTP_CTRL_OTP_CMD_INIT))
+drivers/net/ethernet/broadcom/tg3.c:15518:	tw32(OTP_ADDRESS, OTP_ADDRESS_MAGIC1);
+drivers/net/ethernet/broadcom/tg3.c:15520:	if (tg3_issue_otp_command(tp, OTP_CTRL_OTP_CMD_READ))
+drivers/net/ethernet/broadcom/tg3.c:15523:	thalf_otp = tr32(OTP_READ_DATA);
+drivers/net/ethernet/broadcom/tg3.c:15525:	tw32(OTP_ADDRESS, OTP_ADDRESS_MAGIC2);
+drivers/net/ethernet/broadcom/tg3.c:15527:	if (tg3_issue_otp_command(tp, OTP_CTRL_OTP_CMD_READ))
+drivers/net/ethernet/broadcom/tg3.c:15530:	bhalf_otp = tr32(OTP_READ_DATA);
+drivers/net/ethernet/broadcom/tg3.c:15532:	return ((thalf_otp & 0x0000ffff) << 16) | (bhalf_otp >> 16);
+drivers/net/ethernet/broadcom/tg3.c:16047:static void tg3_read_otp_ver(struct tg3 *tp)
+drivers/net/ethernet/broadcom/tg3.c:16054:	if (!tg3_ape_otp_read(tp, OTP_ADDRESS_MAGIC0, &val) &&
+drivers/net/ethernet/broadcom/tg3.c:16055:	    !tg3_ape_otp_read(tp, OTP_ADDRESS_MAGIC0 + 4, &val2) &&
+drivers/net/ethernet/broadcom/tg3.c:16056:	    TG3_OTP_MAGIC0_VALID(val)) {
+drivers/net/ethernet/broadcom/tg3.c:16082:		tg3_read_otp_ver(tp);
+drivers/net/ethernet/broadcom/tg3.c:16851:		tp->phy_otp = tg3_read_otp_phycfg(tp);
+drivers/net/ethernet/broadcom/tg3.c:16852:		if (tp->phy_otp == 0)
+drivers/net/ethernet/broadcom/tg3.c:16853:			tp->phy_otp = TG3_OTP_DEFAULT;
+drivers/nfc/fdp/fdp.c:17:#define FDP_OTP_PATCH_NAME			"otp.bin"
+drivers/nfc/fdp/fdp.c:28:#define NCI_PATCH_TYPE_OTP			0x01
+drivers/nfc/fdp/fdp.c:32:#define NCI_PARAM_ID_FW_OTP_VERSION		0xA1
+drivers/nfc/fdp/fdp.c:33:#define NCI_PARAM_ID_OTP_LIMITED_VERSION	0xC5
+drivers/nfc/fdp/fdp.c:45:	const struct firmware *otp_patch;
+drivers/nfc/fdp/fdp.c:47:	u32 otp_patch_version;
+drivers/nfc/fdp/fdp.c:50:	u32 otp_version;
+drivers/nfc/fdp/fdp.c:52:	u32 limited_otp_version;
+drivers/nfc/fdp/fdp.c:68:static const u8 nci_core_get_config_otp_ram_version[5] = {
+drivers/nfc/fdp/fdp.c:71:	NCI_PARAM_ID_FW_OTP_VERSION,
+drivers/nfc/fdp/fdp.c:72:	NCI_PARAM_ID_OTP_LIMITED_VERSION,
+drivers/nfc/fdp/fdp.c:104:			    sizeof(nci_core_get_config_otp_ram_version),
+drivers/nfc/fdp/fdp.c:105:			    (__u8 *) &nci_core_get_config_otp_ram_version);
+drivers/nfc/fdp/fdp.c:190:	if ((type == NCI_PATCH_TYPE_OTP && !info->otp_patch) ||
+drivers/nfc/fdp/fdp.c:194:	if (type == NCI_PATCH_TYPE_OTP)
+drivers/nfc/fdp/fdp.c:195:		fw = info->otp_patch;
+drivers/nfc/fdp/fdp.c:291:	r = request_firmware(&info->otp_patch, FDP_OTP_PATCH_NAME, dev);
+drivers/nfc/fdp/fdp.c:293:		nfc_err(dev, "OTP patch request error\n");
+drivers/nfc/fdp/fdp.c:297:	data = (u8 *) info->otp_patch->data;
+drivers/nfc/fdp/fdp.c:298:	info->otp_patch_version =
+drivers/nfc/fdp/fdp.c:304:	dev_dbg(dev, "OTP patch version: %d, size: %zu\n",
+drivers/nfc/fdp/fdp.c:305:		 info->otp_patch_version, info->otp_patch->size);
+drivers/nfc/fdp/fdp.c:313:	if (info->otp_patch) {
+drivers/nfc/fdp/fdp.c:314:		release_firmware(info->otp_patch);
+drivers/nfc/fdp/fdp.c:315:		info->otp_patch = NULL;
+drivers/nfc/fdp/fdp.c:324:static int fdp_nci_patch_otp(struct nci_dev *ndev)
+drivers/nfc/fdp/fdp.c:331:	if (info->otp_version >= info->otp_patch_version)
+drivers/nfc/fdp/fdp.c:339:	r = fdp_nci_patch_cmd(ndev, NCI_PATCH_TYPE_OTP);
+drivers/nfc/fdp/fdp.c:349:	r = fdp_nci_send_patch(ndev, conn_id, NCI_PATCH_TYPE_OTP);
+drivers/nfc/fdp/fdp.c:367:		nfc_err(dev, "OTP patch error 0x%x\n", r);
+drivers/nfc/fdp/fdp.c:377:		nfc_err(dev, "OTP patch error 0x%x\n", r);
+drivers/nfc/fdp/fdp.c:468:	/* Get RAM and OTP version */
+drivers/nfc/fdp/fdp.c:478:	/* Update OTP */
+drivers/nfc/fdp/fdp.c:479:	if (info->otp_version < info->otp_patch_version) {
+drivers/nfc/fdp/fdp.c:480:		r = fdp_nci_patch_otp(ndev);
+drivers/nfc/fdp/fdp.c:507:		if (info->otp_version != info->otp_patch_version ||
+drivers/nfc/fdp/fdp.c:636:			case NCI_PARAM_ID_FW_OTP_VERSION:
+drivers/nfc/fdp/fdp.c:638:				info->otp_version = le32_to_cpup((__le32 *) p);
+drivers/nfc/fdp/fdp.c:641:			case NCI_PARAM_ID_OTP_LIMITED_VERSION:
+drivers/nfc/fdp/fdp.c:643:				info->otp_version = le32_to_cpup((__le32 *) p);
+drivers/nfc/fdp/fdp.c:653:	dev_dbg(dev, "OTP version %d\n", info->otp_version);
+drivers/nfc/fdp/fdp.c:766:MODULE_FIRMWARE(FDP_OTP_PATCH_NAME);
+drivers/regulator/da9121-regulator.c:805:	regmap_reg_range(DA9121_REG_OTP_DEVICE_ID, DA9121_REG_OTP_CONFIG_ID),
+drivers/regulator/da9121-regulator.c:819:	regmap_reg_range(DA9121_REG_OTP_DEVICE_ID, DA9121_REG_OTP_CONFIG_ID),
+drivers/regulator/da9121-regulator.c:871:	.max_register = DA9121_REG_OTP_CONFIG_ID,
+drivers/regulator/da9121-regulator.c:882:	.max_register = DA9121_REG_OTP_CONFIG_ID,
+drivers/regulator/da9121-regulator.c:898:	ret = regmap_read(chip->regmap, DA9121_REG_OTP_DEVICE_ID, &device_id);
+drivers/regulator/da9121-regulator.c:904:	ret = regmap_read(chip->regmap, DA9121_REG_OTP_VARIANT_ID, &variant_id);
+drivers/regulator/da9121-regulator.c:916:	variant_vrc = variant_id & DA9121_MASK_OTP_VARIANT_ID_VRC;
+drivers/regulator/da9121-regulator.c:978:	variant_mrc = (variant_id & DA9121_MASK_OTP_VARIANT_ID_MRC)
+drivers/regulator/da9121-regulator.c:979:			>> DA9121_SHIFT_OTP_VARIANT_ID_MRC;
+drivers/regulator/rt5759-regulator.c:147:static int rt5759_set_otp(struct regulator_dev *rdev, int lim, int severity,
+drivers/regulator/rt5759-regulator.c:151:	int otp_lvl[] = { 140, 150, 170 };
+drivers/regulator/rt5759-regulator.c:152:	unsigned int otp_regval;
+drivers/regulator/rt5759-regulator.c:160:		/* Default otp level is 150'c */
+drivers/regulator/rt5759-regulator.c:164:		for (i = 0; i < ARRAY_SIZE(otp_lvl); i++) {
+drivers/regulator/rt5759-regulator.c:165:			if (lim <= otp_lvl[i])
+drivers/regulator/rt5759-regulator.c:169:		if (i == ARRAY_SIZE(otp_lvl))
+drivers/regulator/rt5759-regulator.c:170:			i = ARRAY_SIZE(otp_lvl) - 1;
+drivers/regulator/rt5759-regulator.c:172:		otp_regval = i + 1;
+drivers/regulator/rt5759-regulator.c:174:		otp_regval = 0;
+drivers/regulator/rt5759-regulator.c:177:				  otp_regval << RT5759_OTLVL_SHIFT);
+drivers/regulator/rt5759-regulator.c:193:	.set_thermal_protection = rt5759_set_otp,
+drivers/regulator/slg51000-regulator.c:87:	regmap_reg_range(SLG51000_OTP_IRQ_MASK, SLG51000_OTP_IRQ_MASK),
+drivers/regulator/slg51000-regulator.c:137:	regmap_reg_range(SLG51000_OTP_EVENT, SLG51000_OTP_EVENT),
+drivers/regulator/slg51000-regulator.c:138:	regmap_reg_range(SLG51000_OTP_IRQ_MASK, SLG51000_OTP_IRQ_MASK),
+drivers/regulator/slg51000-regulator.c:139:	regmap_reg_range(SLG51000_OTP_LOCK_OTP_PROG, SLG51000_OTP_LOCK_CTRL),
+drivers/regulator/slg51000-regulator.c:154:	regmap_reg_range(SLG51000_OTP_EVENT, SLG51000_OTP_EVENT),
+drivers/regulator/slg51000-regulator.c:353:	unsigned int evt_otp, mask_otp;
+drivers/regulator/slg51000-regulator.c:365:	ret = regmap_read(regmap, SLG51000_OTP_EVENT, &evt_otp);
+drivers/regulator/slg51000-regulator.c:368:			"Failed to read otp event registers(%d)\n", ret);
+drivers/regulator/slg51000-regulator.c:372:	ret = regmap_read(regmap, SLG51000_OTP_IRQ_MASK, &mask_otp);
+drivers/regulator/slg51000-regulator.c:375:			"Failed to read otp mask register(%d)\n", ret);
+drivers/regulator/slg51000-regulator.c:379:	if ((evt_otp & SLG51000_EVT_CRC_MASK) &&
+drivers/regulator/slg51000-regulator.c:380:	    !(mask_otp & SLG51000_IRQ_CRC_MASK)) {
+drivers/regulator/slg51000-regulator.c:382:			 "OTP has been read or OTP crc is not zero\n");
+drivers/video/backlight/ili922x.c:61:#define REG_OTP_VCM_PROGRAMMING			0x61
+drivers/video/backlight/ili922x.c:62:#define REG_OTP_VCM_STATUS_ENABLE		0x62
+drivers/video/backlight/ili922x.c:63:#define REG_OTP_PROGRAMMING_ID_KEY		0x65
+drivers/video/backlight/ili922x.c:311:	     reg <= REG_OTP_PROGRAMMING_ID_KEY; reg++) {
+drivers/w1/slaves/w1_ds250x.c:173:		.type = NVMEM_TYPE_OTP,

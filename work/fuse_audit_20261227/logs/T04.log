@@ -1,0 +1,87 @@
+Documentation/ABI/testing/sysfs-driver-ufs:506:		different memory types (system code, non persistent,
+Documentation/ABI/testing/sysfs-driver-ufs:518:		different memory types (system code, non persistent,
+Documentation/ABI/testing/sysfs-driver-ufs:927:		read-write persistent attribute and is equal to two after device
+Documentation/scsi/ufs.rst:202:Devicetree can define a clock named "ref_clk" under the UFS controller node
+Documentation/scsi/ufs.rst:209:subsystem will ensure the bRefClkFreq attribute of the UFS storage device is
+drivers/ufs/core/ufs-sysfs.c:1794:UFS_ATTRIBUTE(reference_clock_frequency, _REF_CLK_FREQ);
+drivers/ufs/core/ufshcd.c:102:#define UFSHCD_REF_CLK_GATING_WAIT_US 0xFF /* microsecs */
+drivers/ufs/core/ufshcd.c:4020:static int ufshcd_get_ref_clk_gating_wait(struct ufs_hba *hba)
+drivers/ufs/core/ufshcd.c:4023:	u32 gating_wait = UFSHCD_REF_CLK_GATING_WAIT_US;
+drivers/ufs/core/ufshcd.c:4027:				QUERY_ATTR_IDN_REF_CLK_GATING_WAIT_TIME, 0, 0,
+drivers/ufs/core/ufshcd.c:4034:			gating_wait = UFSHCD_REF_CLK_GATING_WAIT_US;
+drivers/ufs/core/ufshcd.c:4734:	WRITE_ONCE(hba->ahit, ahit);
+drivers/ufs/core/ufshcd.c:9014:struct ufs_ref_clk {
+drivers/ufs/core/ufshcd.c:9016:	enum ufs_ref_clk_freq val;
+drivers/ufs/core/ufshcd.c:9019:static const struct ufs_ref_clk ufs_ref_clk_freqs[] = {
+drivers/ufs/core/ufshcd.c:9020:	{19200000, REF_CLK_FREQ_19_2_MHZ},
+drivers/ufs/core/ufshcd.c:9021:	{26000000, REF_CLK_FREQ_26_MHZ},
+drivers/ufs/core/ufshcd.c:9022:	{38400000, REF_CLK_FREQ_38_4_MHZ},
+drivers/ufs/core/ufshcd.c:9023:	{52000000, REF_CLK_FREQ_52_MHZ},
+drivers/ufs/core/ufshcd.c:9024:	{0, REF_CLK_FREQ_INVAL},
+drivers/ufs/core/ufshcd.c:9027:static enum ufs_ref_clk_freq
+drivers/ufs/core/ufshcd.c:9028:ufs_get_bref_clk_from_hz(unsigned long freq)
+drivers/ufs/core/ufshcd.c:9032:	for (i = 0; ufs_ref_clk_freqs[i].freq_hz; i++)
+drivers/ufs/core/ufshcd.c:9033:		if (ufs_ref_clk_freqs[i].freq_hz == freq)
+drivers/ufs/core/ufshcd.c:9034:			return ufs_ref_clk_freqs[i].val;
+drivers/ufs/core/ufshcd.c:9036:	return REF_CLK_FREQ_INVAL;
+drivers/ufs/core/ufshcd.c:9039:void ufshcd_parse_dev_ref_clk_freq(struct ufs_hba *hba, struct clk *refclk)
+drivers/ufs/core/ufshcd.c:9045:	hba->dev_ref_clk_freq =
+drivers/ufs/core/ufshcd.c:9046:		ufs_get_bref_clk_from_hz(freq);
+drivers/ufs/core/ufshcd.c:9048:	if (hba->dev_ref_clk_freq == REF_CLK_FREQ_INVAL)
+drivers/ufs/core/ufshcd.c:9050:		"invalid ref_clk setting = %ld\n", freq);
+drivers/ufs/core/ufshcd.c:9053:static int ufshcd_set_dev_ref_clk(struct ufs_hba *hba)
+drivers/ufs/core/ufshcd.c:9056:	u32 ref_clk;
+drivers/ufs/core/ufshcd.c:9057:	u32 freq = hba->dev_ref_clk_freq;
+drivers/ufs/core/ufshcd.c:9060:			QUERY_ATTR_IDN_REF_CLK_FREQ, 0, 0, &ref_clk);
+drivers/ufs/core/ufshcd.c:9063:		dev_err(hba->dev, "failed reading bRefClkFreq. err = %d\n",
+drivers/ufs/core/ufshcd.c:9068:	if (ref_clk == freq)
+drivers/ufs/core/ufshcd.c:9072:			QUERY_ATTR_IDN_REF_CLK_FREQ, 0, 0, &freq);
+drivers/ufs/core/ufshcd.c:9075:		dev_err(hba->dev, "bRefClkFreq setting to %lu Hz failed\n",
+drivers/ufs/core/ufshcd.c:9076:			ufs_ref_clk_freqs[freq].freq_hz);
+drivers/ufs/core/ufshcd.c:9080:	dev_dbg(hba->dev, "bRefClkFreq setting to %lu Hz succeeded\n",
+drivers/ufs/core/ufshcd.c:9081:			ufs_ref_clk_freqs[freq].freq_hz);
+drivers/ufs/core/ufshcd.c:9107:	ufshcd_get_ref_clk_gating_wait(hba);
+drivers/ufs/core/ufshcd.c:9281:	 * Set the right value to bRefClkFreq before attempting to
+drivers/ufs/core/ufshcd.c:9284:	if (hba->dev_ref_clk_freq != REF_CLK_FREQ_INVAL)
+drivers/ufs/core/ufshcd.c:9285:		ufshcd_set_dev_ref_clk(hba);
+drivers/ufs/core/ufshcd.c:9735:static enum ufs_ref_clk_freq ufshcd_parse_ref_clk_property(struct ufs_hba *hba)
+drivers/ufs/core/ufshcd.c:9742:		return REF_CLK_FREQ_INVAL;
+drivers/ufs/core/ufshcd.c:9745:	return ufs_get_bref_clk_from_hz(freq);
+drivers/ufs/core/ufshcd.c:9771:		 * Parse device ref clk freq as per device tree "ref_clk".
+drivers/ufs/core/ufshcd.c:9772:		 * Default dev_ref_clk_freq is set to REF_CLK_FREQ_INVAL
+drivers/ufs/core/ufshcd.c:9775:		if (!strcmp(clki->name, "ref_clk"))
+drivers/ufs/core/ufshcd.c:9776:			ufshcd_parse_dev_ref_clk_freq(hba, clki->clk);
+drivers/ufs/core/ufshcd.c:9853:	if (hba->dev_ref_clk_freq == REF_CLK_FREQ_INVAL)
+drivers/ufs/core/ufshcd.c:9854:		hba->dev_ref_clk_freq = ufshcd_parse_ref_clk_property(hba);
+drivers/ufs/core/ufshcd.c:10905:	hba->dev_ref_clk_freq = REF_CLK_FREQ_INVAL;
+drivers/ufs/host/ufs-qcom.c:792:static void ufs_qcom_dev_ref_clk_ctrl(struct ufs_qcom_host *host, bool enable)
+drivers/ufs/host/ufs-qcom.c:794:	if (host->dev_ref_clk_ctrl_mmio &&
+drivers/ufs/host/ufs-qcom.c:795:	    (enable ^ host->is_dev_ref_clk_enabled)) {
+drivers/ufs/host/ufs-qcom.c:796:		u32 temp = readl_relaxed(host->dev_ref_clk_ctrl_mmio);
+drivers/ufs/host/ufs-qcom.c:799:			temp |= host->dev_ref_clk_en_mask;
+drivers/ufs/host/ufs-qcom.c:801:			temp &= ~host->dev_ref_clk_en_mask;
+drivers/ufs/host/ufs-qcom.c:806:		 * sure that device ref_clk is active for specific time after
+drivers/ufs/host/ufs-qcom.c:828:		writel_relaxed(temp, host->dev_ref_clk_ctrl_mmio);
+drivers/ufs/host/ufs-qcom.c:831:		 * Make sure the write to ref_clk reaches the destination and
+drivers/ufs/host/ufs-qcom.c:834:		readl(host->dev_ref_clk_ctrl_mmio);
+drivers/ufs/host/ufs-qcom.c:838:		 * device ref_clk is stable for at least 1us before the hibern8
+drivers/ufs/host/ufs-qcom.c:844:		host->is_dev_ref_clk_enabled = enable;
+drivers/ufs/host/ufs-qcom.c:965:			ufs_qcom_dev_ref_clk_ctrl(host, true);
+drivers/ufs/host/ufs-qcom.c:988:			ufs_qcom_dev_ref_clk_ctrl(host, false);
+drivers/ufs/host/ufs-qcom.c:1400:				/* disable device ref_clk */
+drivers/ufs/host/ufs-qcom.c:1401:				ufs_qcom_dev_ref_clk_ctrl(host, false);
+drivers/ufs/host/ufs-qcom.c:1421:				ufs_qcom_dev_ref_clk_ctrl(host, true);
+drivers/ufs/host/ufs-qcom.c:1560:	host->dev_ref_clk_ctrl_mmio = hba->mmio_base + REG_UFS_CFG1;
+drivers/ufs/host/ufs-qcom.c:1561:	host->dev_ref_clk_en_mask = BIT(26);
+include/ufs/ufs.h:164:	QUERY_ATTR_IDN_REF_CLK_FREQ		= 0x0A,
+include/ufs/ufs.h:177:	QUERY_ATTR_IDN_REF_CLK_GATING_WAIT_TIME	= 0x17,
+include/ufs/ufs.h:473:/* bRefClkFreq attribute values */
+include/ufs/ufs.h:474:enum ufs_ref_clk_freq {
+include/ufs/ufs.h:475:	REF_CLK_FREQ_19_2_MHZ	= 0,
+include/ufs/ufs.h:476:	REF_CLK_FREQ_26_MHZ	= 1,
+include/ufs/ufs.h:477:	REF_CLK_FREQ_38_4_MHZ	= 2,
+include/ufs/ufs.h:478:	REF_CLK_FREQ_52_MHZ	= 3,
+include/ufs/ufs.h:479:	REF_CLK_FREQ_INVAL	= -1,
+include/ufs/ufshcd.h:1006: * @dev_ref_clk_freq: reference clock frequency
+include/ufs/ufshcd.h:1167:	enum ufs_ref_clk_freq dev_ref_clk_freq;
+include/ufs/ufshcd.h:1506:void ufshcd_parse_dev_ref_clk_freq(struct ufs_hba *hba, struct clk *refclk);

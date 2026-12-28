@@ -1,0 +1,15 @@
+# id: B21
+# host: macpro
+# date: 2026-12-28T09:26:27Z
+# cmd: cd ~/gt6_work/thin_abl/src/abl-edk2-clean; grep -n "GetFileBufferByFilePath" MdePkg/Include/Library/DxeServicesLib.h; echo rc=$?; grep -n "EfiOpenFileByDevicePath" MdePkg/Include/Library/UefiLib.h; echo rc=$?; sed -n 440,530p QcomModulePkg/Library/BootLib/LinuxLoaderLib.c | grep -n "EfiOpen\|LoadImage\|OpenVolume\|gBS" ; git diff --stat HEAD | cat
+# ----
+259:GetFileBufferByFilePath (
+rc=0
+rc=1
+26:  File = EfiOpen (Argv[0], EFI_FILE_MODE_READ, 0);
+34:        gBS->LoadImage (FALSE, gImageHandle, DevicePath, NULL, 0, &ImageHandle);
+48:    Status = gBS->LoadImage (FALSE, gImageHandle, DevicePath, Buffer,
+62:      Status = gBS->HandleProtocol (ImageHandle, &gEfiLoadedImageProtocolGuid,
+80:    // Transfer control to the EFI image we loaded with LoadImage()
+81:    Status = gBS->StartImage (ImageHandle, &ExitDataSize, &ExitData);
+# rc: 0

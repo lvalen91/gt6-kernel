@@ -1,0 +1,321 @@
+# id: B07
+# host: macpro
+# date: 2026-12-28T09:09:41Z
+# cmd: cd ~/gt6_work/thin_abl/src/abl-edk2-clean/QcomModulePkg; ls; ls Library Library/*; wc -l Library/BootLib/*.c Library/FastbootLib/*.c Application/LinuxLoader/*.c Library/avb/*.c | sort -n | tail -60; echo "## functions PartitionTableUpdate.c"; grep -n -E "^[A-Za-z][A-Za-z0-9_ ]* \(|^[A-Z][A-Za-z0-9]+ \(|^(STATIC|VOID|EFI_STATUS|BOOLEAN|UINT32|Slot|INT32)" Library/BootLib/PartitionTableUpdate.c; cat Library/BootLib/BootLib.inf | sed -n 30,150p
+# ----
+Application
+Include
+Library
+NOTICE
+QcomModulePkg.dec
+QcomModulePkg.dsc
+QcomModulePkg.fdf
+Tools
+Library:
+avb
+BootLib
+FastbootLib
+StackCanary
+UbsanLib
+zlib
+
+Library/avb:
+AvbLib.inf
+Hash2Client.c
+KeymasterClient.c
+KeymasterClient.h
+libavb
+OEMPublicKey.h
+VerifiedBoot.c
+
+Library/BootLib:
+Board.c
+BootLib.inf
+BootLinux.c
+BootStats.c
+Decompress.c
+DeviceInfo.c
+DrawUI.c
+FastbootMenu.c
+FdtRw.c
+HypervisorMvCalls.c
+KeyPad.c
+LECmdLine.c
+LECmdLine.h
+LinuxLoaderLib.c
+LocateDeviceTree.c
+MenuKeysDetection.c
+PartialGoods.c
+PartitionTableUpdate.c
+README
+Recovery.c
+Rtic.c
+ShutdownServices.c
+ThreadStack.c
+UnlockMenu.c
+UpdateCmdLine.c
+UpdateDeviceTree.c
+VerifiedBootMenu.c
+
+Library/FastbootLib:
+FastbootCmds.c
+FastbootCmds.h
+FastbootLib.inf
+FastbootMain.c
+FastbootMain.h
+MetaFormat.h
+SparseFormat.h
+UsbDescriptors.c
+UsbDescriptors.h
+
+Library/StackCanary:
+StackCanary.c
+StackCanary.inf
+
+Library/UbsanLib:
+UbsanLib.c
+UbsanLib.inf
+
+Library/zlib:
+adler32.c
+inffast.c
+inffast.h
+inffixed.h
+inflate.c
+inflate.h
+inftrees.c
+inftrees.h
+zconf.h
+zlib.h
+zlib.inf
+zutil.c
+zutil.h
+    75 Library/BootLib/KeyPad.c
+   121 Library/BootLib/BootStats.c
+   124 Library/avb/Hash2Client.c
+   135 Library/BootLib/ShutdownServices.c
+   149 Library/BootLib/Rtic.c
+   156 Library/BootLib/HypervisorMvCalls.c
+   176 Library/BootLib/Decompress.c
+   331 Library/BootLib/UnlockMenu.c
+   341 Application/LinuxLoader/LinuxLoader.c
+   342 Library/BootLib/FastbootMenu.c
+   347 Library/BootLib/ThreadStack.c
+   349 Library/FastbootLib/UsbDescriptors.c
+   397 Library/avb/KeymasterClient.c
+   398 Library/FastbootLib/FastbootMain.c
+   403 Library/BootLib/LECmdLine.c
+   403 Library/BootLib/Recovery.c
+   420 Library/BootLib/DeviceInfo.c
+   428 Library/BootLib/FdtRw.c
+   451 Library/BootLib/MenuKeysDetection.c
+   476 Library/BootLib/PartialGoods.c
+   614 Library/BootLib/DrawUI.c
+   622 Library/BootLib/VerifiedBootMenu.c
+   746 Library/BootLib/Board.c
+   785 Library/BootLib/UpdateCmdLine.c
+   926 Library/BootLib/LinuxLoaderLib.c
+   982 Library/BootLib/UpdateDeviceTree.c
+  1569 Library/BootLib/BootLinux.c
+  1655 Library/BootLib/LocateDeviceTree.c
+  1858 Library/avb/VerifiedBoot.c
+  1899 Library/BootLib/PartitionTableUpdate.c
+  3872 Library/FastbootLib/FastbootCmds.c
+ 21550 total
+## functions PartitionTableUpdate.c
+40:STATIC BOOLEAN FlashingGpt;
+41:STATIC BOOLEAN ParseSecondaryGpt;
+44:STATIC UINT32 MaxLuns;
+45:STATIC UINT32 PartitionCount;
+46:STATIC BOOLEAN FirstBoot;
+47:STATIC struct PartitionEntry PtnEntriesBak[MAX_NUM_PARTITIONS];
+49:STATIC struct BootPartsLinkedList *HeadNode;
+50:STATIC EFI_STATUS
+51:GetActiveSlot (Slot *ActiveSlot);
+53:Slot GetCurrentSlotSuffix (VOID)
+66:UINT32 GetMaxLuns (VOID)
+71:UINT32
+72:GetPartitionLunFromIndex (UINT32 Index)
+77:VOID
+78:GetPartitionCount (UINT32 *Val)
+84:INT32
+85:GetPartitionIdxInLun (CHAR16 *Pname, UINT32 Lun)
+102:VOID UpdatePartitionEntries (VOID)
+141:INT32
+142:GetPartitionIndex (CHAR16 *Pname)
+156:STATIC EFI_STATUS
+157:GetStorageHandle (INT32 Lun, HandleInfo *BlockIoHandle, UINT32 *MaxHandles)
+193:STATIC BOOLEAN IsUpdatePartitionAttributes ()
+201:UINT64 GetPartitionSize (EFI_BLOCK_IO_PROTOCOL *BlockIo)
+226:VOID UpdatePartitionAttributes (UINT32 UpdateType)
+462:STATIC VOID
+463:MarkPtnActive (CHAR16 *ActiveSlot)
+478:STATIC VOID
+479:SwapPtnGuid (EFI_PARTITION_ENTRY *p1, EFI_PARTITION_ENTRY *p2)
+493:STATIC EFI_STATUS GetMultiSlotPartsList (VOID)
+538:STATIC VOID
+539:SwitchPtnSlots (CONST CHAR16 *SetActive)
+621:EFI_STATUS
+622:EnumeratePartitions (VOID)
+705:BOOLEAN
+706:PartitionHasMultiSlot (CONST CHAR16 *Pname)
+725:VOID FindPtnActiveSlot (VOID)
+733:STATIC UINT32
+734:PartitionVerifyMbrSignature (UINT32 Sz, UINT8 *Gpt)
+750:UINT32
+751:PartitionVerifyMibibImage (UINT8 *Image)
+763:STATIC UINT32
+764:MbrGetPartitionType (UINT32 Sz, UINT8 *Gpt, UINT32 *Ptype)
+779:STATIC UINT32
+780:PartitionGetType (UINT32 Sz, UINT8 *Gpt, UINT32 *Ptype)
+803:STATIC UINT32
+804:ParseGptHeader (struct GptHeaderData *GptHeader,
+902:STATIC UINT32
+903:PatchGpt (UINT8 *Gpt,
+1002:STATIC UINT32
+1003:WriteGpt (INT32 Lun, UINT32 Sz, UINT8 *Gpt)
+1142:EFI_STATUS
+1143:UpdatePartitionTable (UINT8 *GptImage,
+1179:STATIC CONST struct PartitionEntry *
+1180:GetPartitionEntry (CHAR16 *Partition)
+1193:STATIC struct PartitionEntry *
+1194:GetBootPartitionEntry (Slot *BootSlot)
+1220:BOOLEAN IsCurrentSlotBootable (VOID)
+1251:BOOLEAN
+1252:IsSuffixEmpty (Slot *CheckSlot)
+1264:STATIC EFI_STATUS
+1265:GetActiveSlot (Slot *ActiveSlot)
+1356:EFI_STATUS
+1357:SetActiveSlot (Slot *NewSlot, BOOLEAN ResetSuccessBit)
+1449:EFI_STATUS HandleActiveSlotUnbootable (VOID)
+1516:EFI_STATUS ClearUnbootable (VOID)
+1539:STATIC EFI_STATUS
+1540:ValidateSlotGuids (Slot *BootableSlot)
+1602:EFI_STATUS
+1603:FindBootableSlot (Slot *BootableSlot)
+1673:STATIC EFI_STATUS GetRecoveryDtboInfo (BootInfo *Info,
+1745:BOOLEAN
+1746:LoadAndValidateDtboImg (BootInfo *Info,
+1837:EFI_STATUS NandABUpdatePartition (UINT32 UpdateType)
+
+[Defines]
+	INF_VERSION                    = 0x00010005
+	BASE_NAME                      = BootLib
+	FILE_GUID                      = 48e6f825-676b-41a8-a42d-1b6f111b186f
+	MODULE_TYPE                    = BASE
+	VERSION_STRING                 = 1.0
+	LIBRARY_CLASS                  = BootLib
+
+[BuildOptions]
+	GCC:*_*_*_CC_FLAGS = $(LLVM_ENABLE_SAFESTACK) $(LLVM_SAFESTACK_USE_PTR) $(LLVM_SAFESTACK_COLORING)
+
+[BuildOptions.AARCH64]
+	GCC:*_*_*_CC_FLAGS = -O2 $(SDLLVM_COMPILE_ANALYZE) $(SDLLVM_ANALYZE_REPORT)
+	GCC:*_*_*_CC_FLAGS = $(UBSAN_UEFI_GCC_FLAG_UNDEFINED)
+	GCC:*_*_*_CC_FLAGS = $(UBSAN_UEFI_GCC_FLAG_ALIGNMENT)
+
+[Sources]
+	ShutdownServices.c
+	Board.c
+	BootLinux.c
+	Decompress.c
+	LocateDeviceTree.c
+	UpdateDeviceTree.c
+	LinuxLoaderLib.c
+	UpdateCmdLine.c
+	KeyPad.c
+	Recovery.c
+	BootStats.c
+	DrawUI.c
+	MenuKeysDetection.c
+	UnlockMenu.c
+	FastbootMenu.c
+	VerifiedBootMenu.c
+	PartitionTableUpdate.c
+	DeviceInfo.c
+	Rtic.c
+	PartialGoods.c
+	LECmdLine.c
+	HypervisorMvCalls.c
+	FdtRw.c
+	ThreadStack.c
+
+[Packages]
+	ArmPkg/ArmPkg.dec
+	MdePkg/MdePkg.dec
+	EmbeddedPkg/EmbeddedPkg.dec
+	ArmPlatformPkg/ArmPlatformPkg.dec
+	MdeModulePkg/MdeModulePkg.dec
+	QcomModulePkg/QcomModulePkg.dec
+
+[LibraryClasses]
+	DxeServicesTableLib
+	UefiLib
+	CacheMaintenanceLib
+	Zlib
+	ArmLib
+	BaseLib
+	DebugLib
+	DevicePathLib
+	HobLib
+	PerformanceLib
+	DebugPrintErrorLevelLib
+	FdtLib
+	TimerLib
+	MemoryAllocationLib
+	StackCanary
+	AvbLib
+	UbsanLib
+
+[Guids]
+	gEfiFileInfoGuid
+	gEfiSdRemovableGuid
+	gEfiFileSystemInfoGuid
+	gEfiPartitionTypeGuid
+	gEfiEmmcRpmbPartitionGuid
+	gEfiEmmcGppPartition1Guid
+	gEfiEmmcUserPartitionGuid
+	gEfiPlatPartitionTypeGuid
+	gEfiFileInfoGuid
+	gEfiGlobalVariableGuid
+	gEfiLogFSPartitionGuid
+	gEfiNandUserPartitionGuid
+	gEfiMiscPartitionGuid
+	gEfiRNGAlgRawGuid
+	gEfiUfsLU0Guid
+	gEfiUfsLU1Guid
+	gEfiUfsLU2Guid
+	gEfiUfsLU3Guid
+	gEfiUfsLU4Guid
+	gEfiUfsLU5Guid
+	gEfiUfsLU6Guid
+	gEfiUfsLU7Guid
+
+[Protocols]
+	gEfiSimpleTextInputExProtocolGuid
+	gEfiBlockIoProtocolGuid
+	gEfiLoadedImageProtocolGuid
+	gEfiDevicePathToTextProtocolGuid
+	gEfiDevicePathProtocolGuid
+	gEfiDevicePathFromTextProtocolGuid
+	gEfiSimpleFileSystemProtocolGuid
+	gEfiLoadFileProtocolGuid
+	gEfiDiskIoProtocolGuid
+	gEfiUsbIoProtocolGuid
+	gEfiPlatformInfoProtocolGuid
+	gEfiChipInfoProtocolGuid
+	gQcomPmicVersionProtocolGuid
+	gEfiMemCardInfoProtocolGuid
+	gEfiPrint2ProtocolGuid
+	gEfiPartitionRecordGuid
+	gEfiRamPartitionProtocolGuid
+	gEfiResetReasonProtocolGuid
+	gQcomPmicPonProtocolGuid
+	gChargerExProtocolGuid
+	gEfiLimitsProtocolGuid
+	gEfiQcomVerifiedBootProtocolGuid
+	gQcomScmModeSwithProtocolGuid
+	gQcomRngProtocolGuid
+	gQcomMdtpProtocolGuid
+	gQcomScmProtocolGuid
+# rc: 0

@@ -1,0 +1,233 @@
+# id: A23
+# host: msi
+# date: 2026-12-28T09:08:12Z
+# cmd: cd ~/gt6_work/reuse_audit/lk; head -30 LICENSE; sed -n 1,30p lib/uefi/include/uefi/protocols/gbl_efi_boot_control_protocol.h; sed -n 1,140p lib/uefi/memory_protocols.cpp | head -40; git show --stat e9acc4ee | head -60; git show --stat 0d9e2ca9 | head -30; git grep -n -i "fastboot_transport\|FASTBOOT_TRANSPORT\|setup_heap\|switch_slot\|SetActiveSlot" -- lib/uefi | head -40; ls platform/qemu-virt-arm* target | head -60; git grep -il "qcom\|qualcomm\|msm" | head -20
+# ----
+/*
+ * Copyright (c) 2008-2015 Travis Geiselbrecht
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files
+ * (the "Software"), to deal in the Software without restriction,
+ * including without limitation the rights to use, copy, modify, merge,
+ * publish, distribute, sublicense, and/or sell copies of the Software,
+ * and to permit persons to whom the Software is furnished to do so,
+ * subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+/*
+ * Copyright (C) 2024 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 OR BSD-2-Clause-Patent
+ *
+ * You may choose to use or redistribute this file under
+ *  (a) the Apache License, Version 2.0, or
+ *  (b) the BSD 2-Clause Patent license.
+ *
+ * Unless you expressly elect the BSD-2-Clause-Patent terms, the Apache-2.0
+ * terms apply by default.
+ */
+
+#ifndef __GBL_EFI_BOOT_CONTROL_PROTOCOL_H__
+#define __GBL_EFI_BOOT_CONTROL_PROTOCOL_H__
+
+#include <stdint.h>
+#include <uefi/system_table.h>
+/*
+ * Copyright (C) 2025 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ */
+
+#include "memory_protocols.h"
+
+#include <arch/defines.h>
+#include <arch/mmu.h>
+#include <kernel/vm.h>
+#include <lib/dlmalloc.h>
+#include <limits.h>
+#include <lk/err.h>
+#include <lk/trace.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/types.h>
+#include <uefi/boot_service.h>
+#include <uefi/protocols/gbl_efi_boot_memory_protocol.h>
+#include <uefi/types.h>
+
+#include "defer.h"
+#include "image_permissions.h"
+#include "protocol_table_priv.h"
+#include "uefi_platform.h"
+
+#define LOCAL_TRACE 0
+commit e9acc4eefa68d6bbfab0d9c11e4d3d82fbe23ca3
+Author: Kelvin Zhang <zhangkelvin@google.com>
+Date:   Thu Apr 23 14:45:14 2026 -0700
+
+    [lib][uefi] implement missing protocols required by GBL
+
+ lib/uefi/blockio_protocols.cpp     |  29 ++++--
+ lib/uefi/blockio_protocols.h       |   2 +-
+ lib/uefi/boot_service_provider.cpp | 197 ++++++++++++++++++++++++-----------
+ lib/uefi/boot_service_provider.h   |   6 ++
+ lib/uefi/uefi_platform.cpp         | 204 ++++++++++++++++++++++++++++++++++++-
+ lib/uefi/uefi_platform.h           |   9 ++
+ 6 files changed, 381 insertions(+), 66 deletions(-)
+commit 0d9e2ca968d301ce8a9fca67ac72ed5838268576
+Author: Kelvin Zhang <zhangxp1998@gmail.com>
+Date:   Mon Nov 9 19:10:23 2026 -0800
+
+    [lib][uefi] merge platform FDT and add Cuttlefish bootconfig properties
+    
+    Recent GBL mainline dropped reading DEVICE_TREE_GUID from the UEFI
+    configuration table and instead passes the base DTB from vendor_boot
+    to EfiDtFixupProtocol.fixup (which on Cuttlefish is an empty dummy
+    FDT). When get_fdt() is present, open the platform FDT into the fixup
+    buffer and copy GBL's /chosen properties into it, and move the console
+    and earlycon kernel commandline addition to fixup_kernel_commandline().
+    
+    Also append androidboot.modem_simulator_ports and the Cuttlefish vendor
+    APEX selection properties in fixup_bootconfig() so vendor.ril-daemon and
+    apexd-bootstrap start cleanly.
+
+ lib/uefi/uefi_platform.cpp | 99 ++++++++++++++++++++++++++++++++--------------
+ 1 file changed, 70 insertions(+), 29 deletions(-)
+lib/uefi/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h:27:// See gbl/docs/GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL.md for details.
+lib/uefi/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h:29:#ifndef __GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_H__
+lib/uefi/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h:30:#define __GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_H__
+lib/uefi/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h:37:static const uint64_t GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_REVISION =
+lib/uefi/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h:40:EFI_GUID(GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_GUID, 0xedade92c, 0x5c48, 0x440d,
+lib/uefi/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h:57:#endif  //__GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_H__
+lib/uefi/memory_protocols.cpp:97:__WEAK void setup_heap() {
+lib/uefi/memory_protocols.h:28:void setup_heap();
+lib/uefi/protocol_table.cpp:12:#include <uefi/protocols/gbl_efi_fastboot_transport_protocol.h>
+lib/uefi/protocol_table.cpp:28:UEFI_DEFAULT_PROTOCOL(GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_GUID);
+lib/uefi/test/debug_support_tests.cpp:84:    setup_heap();
+lib/uefi/test/debug_support_tests.cpp:211:    setup_heap();
+lib/uefi/test/debug_support_tests.cpp:283:  // Allocate handle tags before setup_heap() so kernel heap growth cannot
+lib/uefi/test/debug_support_tests.cpp:294:    setup_heap();
+lib/uefi/test/io_buffer_tests.cpp:86:  setup_heap();
+lib/uefi/test/payload/gbl_boot_control.cpp:8:#include <uefi/protocols/gbl_efi_fastboot_transport_protocol.h>
+lib/uefi/test/payload/gbl_boot_control.cpp:200:      &GBL_EFI_FASTBOOT_TRANSPORT_PROTOCOL_GUID,
+lib/uefi/test/protocol_tests.cpp:264:  setup_heap();
+lib/uefi/test/protocol_tests.cpp:342:  setup_heap();
+lib/uefi/test/protocol_tests.cpp:397:  setup_heap();
+lib/uefi/test/protocol_tests.cpp:451:  setup_heap();
+lib/uefi/test/protocol_tests.cpp:495:  setup_heap();
+lib/uefi/uefi.cpp:282:  setup_heap();
+lib/uefi/uefi_platform.h:97:void setup_heap();
+platform/qemu-virt-arm:
+debug.c
+include
+platform.c
+platform_p.h
+rules.mk
+
+target:
+amiga
+armemu
+bananapi-f3
+cc13xx-em
+dartuinoP0
+fvp-base
+helio
+hifive-premier-p550
+include
+init.c
+lm3s6965evb
+lpcexpresso1549
+lpclink2
+lpcxpresso4337
+microbit-v1
+mps2
+mt6735
+mt6797
+nrf-pca10000
+nrf-pca10028
+nrf-pca10040
+nrf-pca10056
+nucleo-f072rb
+nucleo-h563zi
+pc-x86
+pico
+pico2
+qemu-mips
+qemu-sifive-u
+qemu-virt-arm
+qemu-virt-m68k
+qemu-virt-riscv
+rosco-m68k
+rpi2
+rpi3
+rules.mk
+sifive-e
+sifive-unleashed
+stellaris-launchpad
+stm32-h103
+stm32-p107
+stm32-p407
+stm3220g
+stm32746g-eval2
+stm32f4-discovery
+stm32f429i-disco
+stm32f746g-disco
+uzed
+vim2
+visionfive2
+zybo
+README.md
+docs/todo.md
+external/lib/lwip/core/tcp_out.c
+external/lib/uacpi/include/uacpi/acpi.h
+external/platform/cc13xx/cc13xxware/driverlib/rom.h
+external/platform/cc13xx/cc13xxware/driverlib/vims.c
+external/platform/cc13xx/cc13xxware/driverlib/vims.h
+external/platform/lpc15xx/lpcopen/periph_freqmeas/example/src/freqmeas.c
+external/platform/nrfx/doc/nrfx.doxyfile
+external/platform/stellaris/ti-driverlib/docs/SW-DRL-UG-9453.pdf
+external/platform/stellaris/ti-driverlib/docs/SW-RLN-9453.pdf
+external/platform/stm32f0xx/CMSIS/inc/stm32f030x6.h
+external/platform/stm32f0xx/CMSIS/inc/stm32f030x8.h
+external/platform/stm32f0xx/CMSIS/inc/stm32f030xc.h
+external/platform/stm32f0xx/CMSIS/inc/stm32f031x6.h
+external/platform/stm32f0xx/CMSIS/inc/stm32f038xx.h
+external/platform/stm32f0xx/CMSIS/inc/stm32f042x6.h
+external/platform/stm32f0xx/CMSIS/inc/stm32f048xx.h
+external/platform/stm32f0xx/CMSIS/inc/stm32f051x8.h
+external/platform/stm32f0xx/CMSIS/inc/stm32f058xx.h
+# rc: 0

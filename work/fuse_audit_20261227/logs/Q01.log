@@ -1,0 +1,182 @@
+drivers/gpu/drm/bridge/analogix/analogix-anx78xx.c:321:static const struct reg_sequence otp_key_protect[] = {
+drivers/gpu/drm/bridge/analogix/analogix-anx78xx.c:322:	{ SP_OTP_KEY_PROTECT1_REG, SP_OTP_PSW1 },
+drivers/gpu/drm/bridge/analogix/analogix-anx78xx.c:323:	{ SP_OTP_KEY_PROTECT2_REG, SP_OTP_PSW2 },
+drivers/gpu/drm/bridge/analogix/analogix-anx78xx.c:324:	{ SP_OTP_KEY_PROTECT3_REG, SP_OTP_PSW3 },
+drivers/gpu/drm/bridge/analogix/analogix-anx78xx.c:350:				     otp_key_protect,
+drivers/gpu/drm/bridge/analogix/analogix-anx78xx.c:351:				     ARRAY_SIZE(otp_key_protect));
+drivers/gpu/drm/bridge/analogix/analogix-i2c-dptx.h:61:/* OTP Memory Key Protection Registers */
+drivers/gpu/drm/bridge/analogix/analogix-i2c-dptx.h:62:#define SP_OTP_KEY_PROTECT1_REG		0x60
+drivers/gpu/drm/bridge/analogix/analogix-i2c-dptx.h:63:#define SP_OTP_KEY_PROTECT2_REG		0x61
+drivers/gpu/drm/bridge/analogix/analogix-i2c-dptx.h:64:#define SP_OTP_KEY_PROTECT3_REG		0x62
+drivers/gpu/drm/bridge/analogix/analogix-i2c-dptx.h:65:#define SP_OTP_PSW1			0xa2
+drivers/gpu/drm/bridge/analogix/analogix-i2c-dptx.h:66:#define SP_OTP_PSW2			0x7e
+drivers/gpu/drm/bridge/analogix/analogix-i2c-dptx.h:67:#define SP_OTP_PSW3			0xc6
+drivers/gpu/drm/bridge/analogix/analogix_dp_core.c:814:		analogix_dp_clear_hotplug_interrupts(dp);
+drivers/gpu/drm/bridge/analogix/analogix_dp_core.c:1535:		 * Set up the hotplug GPIO from the device tree as an interrupt.
+drivers/gpu/drm/bridge/analogix/analogix_dp_core.c:1537:		 * doesn't work since we handle hotplug rather differently when
+drivers/gpu/drm/bridge/analogix/analogix_dp_core.h:196:void analogix_dp_clear_hotplug_interrupts(struct analogix_dp_device *dp);
+drivers/gpu/drm/bridge/analogix/analogix_dp_reg.c:24:#define COMMON_INT_MASK_4	(HOTPLUG_CHG | HPD_LOST | PLUG)
+drivers/gpu/drm/bridge/analogix/analogix_dp_reg.c:379:void analogix_dp_clear_hotplug_interrupts(struct analogix_dp_device *dp)
+drivers/gpu/drm/bridge/analogix/analogix_dp_reg.c:386:	reg = HOTPLUG_CHG | HPD_LOST | PLUG;
+drivers/gpu/drm/bridge/analogix/analogix_dp_reg.c:400:	analogix_dp_clear_hotplug_interrupts(dp);
+drivers/gpu/drm/bridge/analogix/analogix_dp_reg.c:427:		/* Parse hotplug interrupt status register */
+drivers/gpu/drm/bridge/analogix/analogix_dp_reg.c:436:		if (reg & HOTPLUG_CHG)
+drivers/gpu/drm/bridge/analogix/analogix_dp_reg.h:271:#define HOTPLUG_CHG				(0x1 << 2)
+drivers/iio/pressure/bmp280-core.c:43:#include <linux/nvmem-provider.h>
+drivers/iio/pressure/bmp280-core.c:1011:		return dev_err_probe(dev, -EIO, "Failed to copy NVM contents.\n");
+drivers/iio/pressure/bmp280-core.c:2039: * bmp580_nvm_operation() - Helper function to commit NVM memory operations
+drivers/iio/pressure/bmp280-core.c:2043:static int bmp580_nvm_operation(struct bmp280_data *data, bool is_write)
+drivers/iio/pressure/bmp280-core.c:2049:	/* Check NVM ready flag */
+drivers/iio/pressure/bmp280-core.c:2052:		dev_err(data->dev, "failed to check nvm status\n");
+drivers/iio/pressure/bmp280-core.c:2055:	if (!(reg & BMP580_STATUS_NVM_RDY_MASK)) {
+drivers/iio/pressure/bmp280-core.c:2056:		dev_err(data->dev, "sensor's nvm is not ready\n");
+drivers/iio/pressure/bmp280-core.c:2060:	/* Start NVM operation sequence */
+drivers/iio/pressure/bmp280-core.c:2062:			   BMP580_CMD_NVM_OP_SEQ_0);
+drivers/iio/pressure/bmp280-core.c:2065:			"failed to send nvm operation's first sequence\n");
+drivers/iio/pressure/bmp280-core.c:2069:		/* Send NVM write sequence */
+drivers/iio/pressure/bmp280-core.c:2071:				   BMP580_CMD_NVM_WRITE_SEQ_1);
+drivers/iio/pressure/bmp280-core.c:2074:				"failed to send nvm write sequence\n");
+drivers/iio/pressure/bmp280-core.c:2081:		/* Send NVM read sequence */
+drivers/iio/pressure/bmp280-core.c:2083:				   BMP580_CMD_NVM_READ_SEQ_1);
+drivers/iio/pressure/bmp280-core.c:2086:				"failed to send nvm read sequence\n");
+drivers/iio/pressure/bmp280-core.c:2094:	/* Wait until NVM is ready again */
+drivers/iio/pressure/bmp280-core.c:2096:				       (reg & BMP580_STATUS_NVM_RDY_MASK),
+drivers/iio/pressure/bmp280-core.c:2099:		dev_err(data->dev, "error checking nvm operation status\n");
+drivers/iio/pressure/bmp280-core.c:2103:	/* Check NVM error flags */
+drivers/iio/pressure/bmp280-core.c:2104:	if ((reg & BMP580_STATUS_NVM_ERR_MASK) || (reg & BMP580_STATUS_NVM_CMD_ERR_MASK)) {
+drivers/iio/pressure/bmp280-core.c:2105:		dev_err(data->dev, "error processing nvm operation\n");
+drivers/iio/pressure/bmp280-core.c:2197:static const int bmp580_nvmem_addrs[] = { 0x20, 0x21, 0x22 };
+drivers/iio/pressure/bmp280-core.c:2199:static int bmp580_nvmem_read_impl(void *priv, unsigned int offset, void *val,
+drivers/iio/pressure/bmp280-core.c:2221:		addr = bmp580_nvmem_addrs[offset / sizeof(*dst)];
+drivers/iio/pressure/bmp280-core.c:2223:		ret = regmap_write(data->regmap, BMP580_REG_NVM_ADDR,
+drivers/iio/pressure/bmp280-core.c:2224:				   FIELD_PREP(BMP580_NVM_ROW_ADDR_MASK, addr));
+drivers/iio/pressure/bmp280-core.c:2226:			dev_err(data->dev, "error writing nvm address\n");
+drivers/iio/pressure/bmp280-core.c:2230:		ret = bmp580_nvm_operation(data, false);
+drivers/iio/pressure/bmp280-core.c:2234:		ret = regmap_bulk_read(data->regmap, BMP580_REG_NVM_DATA_LSB,
+drivers/iio/pressure/bmp280-core.c:2237:			dev_err(data->dev, "error reading nvm data regs\n");
+drivers/iio/pressure/bmp280-core.c:2251:static int bmp580_nvmem_read(void *priv, unsigned int offset, void *val,
+drivers/iio/pressure/bmp280-core.c:2258:	ret = bmp580_nvmem_read_impl(priv, offset, val, bytes);
+drivers/iio/pressure/bmp280-core.c:2264:static int bmp580_nvmem_write_impl(void *priv, unsigned int offset, void *val,
+drivers/iio/pressure/bmp280-core.c:2286:		addr = bmp580_nvmem_addrs[offset / sizeof(*buf)];
+drivers/iio/pressure/bmp280-core.c:2288:		ret = regmap_write(data->regmap, BMP580_REG_NVM_ADDR,
+drivers/iio/pressure/bmp280-core.c:2289:				   BMP580_NVM_PROG_EN |
+drivers/iio/pressure/bmp280-core.c:2290:				   FIELD_PREP(BMP580_NVM_ROW_ADDR_MASK, addr));
+drivers/iio/pressure/bmp280-core.c:2292:			dev_err(data->dev, "error writing nvm address\n");
+drivers/iio/pressure/bmp280-core.c:2297:		ret = regmap_bulk_write(data->regmap, BMP580_REG_NVM_DATA_LSB,
+drivers/iio/pressure/bmp280-core.c:2300:			dev_err(data->dev, "error writing LSB NVM data regs\n");
+drivers/iio/pressure/bmp280-core.c:2304:		ret = bmp580_nvm_operation(data, true);
+drivers/iio/pressure/bmp280-core.c:2309:		ret = regmap_clear_bits(data->regmap, BMP580_REG_NVM_ADDR,
+drivers/iio/pressure/bmp280-core.c:2310:					BMP580_NVM_PROG_EN);
+drivers/iio/pressure/bmp280-core.c:2312:			dev_err(data->dev, "error resetting nvm write\n");
+drivers/iio/pressure/bmp280-core.c:2325:static int bmp580_nvmem_write(void *priv, unsigned int offset, void *val,
+drivers/iio/pressure/bmp280-core.c:2332:	ret = bmp580_nvmem_write_impl(priv, offset, val, bytes);
+drivers/iio/pressure/bmp280-core.c:2340:	struct nvmem_config config = {
+drivers/iio/pressure/bmp280-core.c:2343:		.name = "bmp580_nvmem",
+drivers/iio/pressure/bmp280-core.c:2347:		.reg_read = bmp580_nvmem_read,
+drivers/iio/pressure/bmp280-core.c:2348:		.reg_write = bmp580_nvmem_write,
+drivers/iio/pressure/bmp280-core.c:2371:		dev_err(data->dev, "failed to read nvm status\n");
+drivers/iio/pressure/bmp280-core.c:2375:	/* Check nvm status */
+drivers/iio/pressure/bmp280-core.c:2376:	if (!(reg & BMP580_STATUS_NVM_RDY_MASK) || (reg & BMP580_STATUS_NVM_ERR_MASK)) {
+drivers/iio/pressure/bmp280-core.c:2377:		dev_err(data->dev, "nvm error on powerup sequence\n");
+drivers/iio/pressure/bmp280-core.c:2381:	/* Register nvmem device */
+drivers/iio/pressure/bmp280-core.c:2382:	return PTR_ERR_OR_ZERO(devm_nvmem_register(config.dev, &config));
+drivers/input/touchscreen/hideep.c:50:/* For NVM */
+drivers/input/touchscreen/hideep.c:79:#define HIDEEP_NVM_MASK_OFS		0x0000000C
+drivers/input/touchscreen/hideep.c:80:#define HIDEEP_NVM_DEFAULT_PAGE		0
+drivers/input/touchscreen/hideep.c:81:#define HIDEEP_NVM_SFR_WPAGE		1
+drivers/input/touchscreen/hideep.c:82:#define HIDEEP_NVM_SFR_RPAGE		2
+drivers/input/touchscreen/hideep.c:87:#define HIDEEP_NVM_PAGE_SIZE		128
+drivers/input/touchscreen/hideep.c:140:	__be32 payload[HIDEEP_NVM_PAGE_SIZE / sizeof(__be32)];
+drivers/input/touchscreen/hideep.c:176:	u32 nvm_mask;
+drivers/input/touchscreen/hideep.c:192:	if (len > HIDEEP_NVM_PAGE_SIZE)
+drivers/input/touchscreen/hideep.c:227:	if (len > HIDEEP_NVM_PAGE_SIZE)
+drivers/input/touchscreen/hideep.c:295:#define NVM_W_SFR(x, y)						\
+drivers/input/touchscreen/hideep.c:370:static int hideep_nvm_unlock(struct hideep_ts *ts)
+drivers/input/touchscreen/hideep.c:375:	hideep_pgm_w_reg(ts, HIDEEP_FLASH_CFG, HIDEEP_NVM_SFR_RPAGE);
+drivers/input/touchscreen/hideep.c:377:	hideep_pgm_w_reg(ts, HIDEEP_FLASH_CFG, HIDEEP_NVM_DEFAULT_PAGE);
+drivers/input/touchscreen/hideep.c:385:	if (unmask_code != ts->nvm_mask)
+drivers/input/touchscreen/hideep.c:388:			 unmask_code, ts->nvm_mask);
+drivers/input/touchscreen/hideep.c:390:	hideep_pgm_w_reg(ts, HIDEEP_FLASH_CFG, HIDEEP_NVM_SFR_WPAGE);
+drivers/input/touchscreen/hideep.c:393:	NVM_W_SFR(HIDEEP_NVM_MASK_OFS, ts->nvm_mask);
+drivers/input/touchscreen/hideep.c:395:	hideep_pgm_w_reg(ts, HIDEEP_FLASH_CFG, HIDEEP_NVM_DEFAULT_PAGE);
+drivers/input/touchscreen/hideep.c:427:	addr &= ~(HIDEEP_NVM_PAGE_SIZE - 1);
+drivers/input/touchscreen/hideep.c:466:static int hideep_program_nvm(struct hideep_ts *ts,
+drivers/input/touchscreen/hideep.c:476:	error = hideep_nvm_unlock(ts);
+drivers/input/touchscreen/hideep.c:481:		xfer_len = min_t(size_t, ucode_len, HIDEEP_NVM_PAGE_SIZE);
+drivers/input/touchscreen/hideep.c:515:static int hideep_verify_nvm(struct hideep_ts *ts,
+drivers/input/touchscreen/hideep.c:527:		xfer_len = min_t(size_t, ucode_len, HIDEEP_NVM_PAGE_SIZE);
+drivers/input/touchscreen/hideep.c:592:		ts->nvm_mask = 0x00310000;
+drivers/input/touchscreen/hideep.c:597:		ts->nvm_mask = 0x0030027B;
+drivers/input/touchscreen/hideep.c:618:		error = hideep_program_nvm(ts, ucode, ucode_len);
+drivers/input/touchscreen/hideep.c:620:			error = hideep_verify_nvm(ts, ucode, ucode_len);
+drivers/w1/slaves/w1_ds250x.c:16:#include <linux/nvmem-provider.h>
+drivers/w1/slaves/w1_ds250x.c:43:	char nvmem_name[64];
+drivers/w1/slaves/w1_ds250x.c:140:static int w1_nvmem_read(void *priv, unsigned int off, void *buf, size_t count)
+drivers/w1/slaves/w1_ds250x.c:168:	struct nvmem_device *nvmem;
+drivers/w1/slaves/w1_ds250x.c:169:	struct nvmem_config nvmem_cfg = {
+drivers/w1/slaves/w1_ds250x.c:172:		.reg_read = w1_nvmem_read,
+drivers/w1/slaves/w1_ds250x.c:173:		.type = NVMEM_TYPE_OTP,
+drivers/w1/slaves/w1_ds250x.c:202:		snprintf(data->nvmem_name, sizeof(data->nvmem_name),
+drivers/w1/slaves/w1_ds250x.c:207:		snprintf(data->nvmem_name, sizeof(data->nvmem_name),
+drivers/w1/slaves/w1_ds250x.c:212:	nvmem_cfg.name = data->nvmem_name;
+drivers/w1/slaves/w1_ds250x.c:213:	nvmem_cfg.size = data->size;
+drivers/w1/slaves/w1_ds250x.c:215:	nvmem = devm_nvmem_register(&sl->dev, &nvmem_cfg);
+drivers/w1/slaves/w1_ds250x.c:216:	return PTR_ERR_OR_ZERO(nvmem);
+sound/soc/codecs/es8375.c:558:	regmap_write(es8375->regmap, ES8375_DAC_OTP, 0x88);
+sound/soc/codecs/nau8825.c:180:	{ NAU8825_REG_OPT_EFUSE_CTRL, 0x0 },
+sound/soc/codecs/nau8825.c:214:	{ NAU8825_REG_OPT_EFUSE_CTRL, 0x0400 },
+sound/soc/codecs/nau8825.c:799:	case NAU8825_REG_CLASSG_CTRL ... NAU8825_REG_OPT_EFUSE_CTRL:
+sound/soc/codecs/nau8825.c:825:	case NAU8825_REG_CLASSG_CTRL ... NAU8825_REG_OPT_EFUSE_CTRL:
+sound/soc/codecs/rt1305.c:279:	case RT1305_EFUSE_1:
+sound/soc/codecs/rt1305.c:280:	case RT1305_EFUSE_3:
+sound/soc/codecs/rt1305.c:316:	case RT1305_CLK_1 ... RT1305_CAL_EFUSE_CLOCK:
+sound/soc/codecs/rt1305.c:362:	case RT1305_EFUSE_1:
+sound/soc/codecs/rt1305.c:363:	case RT1305_EFUSE_2:
+sound/soc/codecs/rt1305.c:364:	case RT1305_EFUSE_3:
+sound/soc/codecs/rt1305.c:1005:	regmap_write(rt1305->regmap, RT1305_EFUSE_1, 0x0080);
+sound/soc/codecs/rt1305.c:1006:	regmap_write(rt1305->regmap, RT1305_EFUSE_1, 0x0880);
+sound/soc/codecs/rt1305.c:1012:	regmap_write(rt1305->regmap, RT1305_CAL_EFUSE_CLOCK, 0xb000);
+sound/soc/codecs/rt1305.c:1024:	/* EFUSE read */
+sound/soc/codecs/rt1305.c:1025:	regmap_write(rt1305->regmap, RT1305_EFUSE_1, 0x0080);
+sound/soc/codecs/rt1305.c:1026:	regmap_write(rt1305->regmap, RT1305_EFUSE_1, 0x0880);
+sound/soc/codecs/rt1305.c:1027:	regmap_write(rt1305->regmap, RT1305_EFUSE_1, 0x0880);
+sound/soc/codecs/rt1305.c:1032:	regmap_write(rt1305->regmap, RT1305_EFUSE_1, 0x0000);
+sound/soc/codecs/rt1305.c:1110:	regmap_write(rt1305->regmap, RT1305_CAL_EFUSE_CLOCK, 0x8000);
+sound/soc/codecs/rt1308.c:232:	case RT1308_EFUSE_1:
+sound/soc/codecs/rt1308.c:233:	case RT1308_EFUSE_READ_PVDD_L:
+sound/soc/codecs/rt1308.c:234:	case RT1308_EFUSE_READ_PVDD_R:
+sound/soc/codecs/rt1308.c:235:	case RT1308_EFUSE_READ_PVDD_PTBL:
+sound/soc/codecs/rt1308.c:236:	case RT1308_EFUSE_READ_DEV:
+sound/soc/codecs/rt1308.c:237:	case RT1308_EFUSE_READ_R0:
+sound/soc/codecs/rt1308.c:238:	case RT1308_EFUSE_READ_ADC_L:
+sound/soc/codecs/rt1308.c:239:	case RT1308_EFUSE_READ_ADC_R:
+sound/soc/codecs/rt1308.c:240:	case RT1308_EFUSE_READ_ADC_PBTL:
+sound/soc/codecs/rt1308.c:241:	case RT1308_EFUSE_RESERVE:
+sound/soc/codecs/rt1308.c:242:	case RT1308_EFUSE_DATA_0_MSB:
+sound/soc/codecs/rt1308.c:243:	case RT1308_EFUSE_DATA_0_LSB:
+sound/soc/codecs/rt1308.c:244:	case RT1308_EFUSE_DATA_1_MSB:
+sound/soc/codecs/rt1308.c:245:	case RT1308_EFUSE_DATA_1_LSB:
+sound/soc/codecs/rt1308.c:246:	case RT1308_EFUSE_DATA_2_MSB:
+sound/soc/codecs/rt1308.c:247:	case RT1308_EFUSE_DATA_2_LSB:
+sound/soc/codecs/rt1308.c:248:	case RT1308_EFUSE_DATA_3_MSB:
+sound/soc/codecs/rt1308.c:249:	case RT1308_EFUSE_DATA_3_LSB:
+sound/soc/codecs/rt1308.c:250:	case RT1308_EFUSE_STATUS_1:
+sound/soc/codecs/rt1308.c:251:	case RT1308_EFUSE_STATUS_2:
+sound/soc/codecs/rt1308.c:277:	case RT1308_EFUSE_1 ... RT1308_EFUSE_RESERVE:
+sound/soc/codecs/rt1308.c:285:	case RT1308_EFUSE_DATA_0_MSB ... RT1308_EFUSE_STATUS_2:
+sound/soc/codecs/rt1308.c:803:static void rt1308_efuse(struct rt1308_priv *rt1308)
+sound/soc/codecs/rt1308.c:809:	regmap_write(rt1308->regmap, RT1308_EFUSE_1, 0x44fe0f00);
+sound/soc/codecs/rt1308.c:843:	rt1308_efuse(rt1308);
+sound/soc/codecs/rt5682.c:402:	case RT5682_EFUSE_CTRL_2:
+sound/soc/codecs/rt5682.c:410:	case RT5682_EFUSE_CTRL_6...RT5682_EFUSE_CTRL_11:
+sound/soc/codecs/rt5682.c:665:	case RT5682_EFUSE_CTRL_1:
+sound/soc/codecs/rt5682.c:666:	case RT5682_EFUSE_CTRL_2:
+sound/soc/codecs/rt5682.c:667:	case RT5682_EFUSE_CTRL_3:
+sound/soc/codecs/rt5682.c:668:	case RT5682_EFUSE_CTRL_4:
+sound/soc/codecs/rt5682.c:669:	case RT5682_EFUSE_CTRL_5:
+sound/soc/codecs/rt5682.c:670:	case RT5682_EFUSE_CTRL_6:
+sound/soc/codecs/rt5682.c:671:	case RT5682_EFUSE_CTRL_7:
+sound/soc/codecs/rt5682.c:672:	case RT5682_EFUSE_CTRL_8:
+sound/soc/codecs/rt5682.c:673:	case RT5682_EFUSE_CTRL_9:
+sound/soc/codecs/rt5682.c:674:	case RT5682_EFUSE_CTRL_10:
+sound/soc/codecs/rt5682.c:675:	case RT5682_EFUSE_CTRL_11:

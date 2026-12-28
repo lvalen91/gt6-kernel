@@ -1,0 +1,163 @@
+# id: A39
+# host: msi
+# date: 2026-12-28T09:13:45Z
+# cmd: cd ~/gt6_work/reuse_audit; G=/mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/google/libbootloader.git; P=286cbbbd61ac; git -C $G grep -n -i -E "e617d64c|60ed6ba9" $P | cut -c1-200 | head; git -C $G ls-tree -r --name-only $P gbl/libefi_types/include | head -20; F=$(git -C $G ls-tree -r --name-only $P gbl/libefi_types/include | grep -i -E "dt_fixup"); git -C $G show $P:$F | sed -n "15,47p"; F=$(git -C $G ls-tree -r --name-only $P gbl/libefi_types/include | grep -i -E "os_config"); echo "== $F"; git -C $G show $P:$F | sed -n "20,112p"; echo "## edk2 dt fixup guid"; git -C ~/gbl_study/edk2 rev-parse --short=12 HEAD; grep -rn -i -E "e617d64c|60ed6ba9" ~/gbl_study/edk2/MdePkg/MdePkg.dec ~/gbl_study/edk2/EmbeddedPkg/EmbeddedPkg.dec ~/gbl_study/edk2/MdePkg/Include/Protocol/DtFixup.h | cut -c1-200; echo "## clo boot edk2 master"; git -C tips/clo_boot_edk2.git fetch -q --depth 1 https://git.codelinaro.org/clo/boot/edk2.git refs/heads/master; git -C tips/clo_boot_edk2.git grep -n -i -E "e617d64c|60ed6ba9" FETCH_HEAD -- "*.dec" "*.h" | cut -c1-220
+# ----
+286cbbbd61ac:gbl/libefi_types/include/uefi/protocols/dt_fixup_protocol.h:38:EFI_GUID(EFI_DT_FIXUP_PROTOCOL_GUID, 0x60ed6ba9, 0xdfef, 0x4799, 0xac, 0x7b,
+gbl/libefi_types/include/uefi/boot_service.h
+gbl/libefi_types/include/uefi/efi.h
+gbl/libefi_types/include/uefi/gbl_efi_common.h
+gbl/libefi_types/include/uefi/gbl_protocol_utils.h
+gbl/libefi_types/include/uefi/protocols/block_io2_protocol.h
+gbl/libefi_types/include/uefi/protocols/block_io_protocol.h
+gbl/libefi_types/include/uefi/protocols/device_path_protocol.h
+gbl/libefi_types/include/uefi/protocols/dt_fixup_protocol.h
+gbl/libefi_types/include/uefi/protocols/erase_block_protocol.h
+gbl/libefi_types/include/uefi/protocols/gbl_efi_avb_protocol.h
+gbl/libefi_types/include/uefi/protocols/gbl_efi_avf_protocol.h
+gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_control_protocol.h
+gbl/libefi_types/include/uefi/protocols/gbl_efi_boot_memory_protocol.h
+gbl/libefi_types/include/uefi/protocols/gbl_efi_debug_protocol.h
+gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_protocol.h
+gbl/libefi_types/include/uefi/protocols/gbl_efi_fastboot_transport_protocol.h
+gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h
+gbl/libefi_types/include/uefi/protocols/hash2_protocol.h
+gbl/libefi_types/include/uefi/protocols/load_file2_protocol.h
+gbl/libefi_types/include/uefi/protocols/loaded_image_protocol.h
+ *
+ * SPDX-License-Identifier: Apache-2.0 OR BSD-2-Clause-Patent
+ *
+ * You may choose to use or redistribute this file under
+ *  (a) the Apache License, Version 2.0, or
+ *  (b) the BSD 2-Clause Patent license.
+ *
+ * Unless you expressly elect the BSD-2-Clause-Patent terms, the Apache-2.0
+ * terms apply by default.
+ */
+
+// This is a protocol proposed by Heinrich Schuchardt and already being used by
+// the Kernel UEFI stub.
+// https://github.com/U-Boot-EFI/EFI_DT_FIXUP_PROTOCOL
+
+#ifndef __EFI_DT_FIXUP_PROTOCOL_H__
+#define __EFI_DT_FIXUP_PROTOCOL_H__
+
+#include <uefi/gbl_protocol_utils.h>
+#include <uefi/types.h>
+
+static const uint64_t EFI_DT_FIXUP_PROTOCOL_REVISION = 0x00010000;
+
+EFI_GUID(EFI_DT_FIXUP_PROTOCOL_GUID, 0x60ed6ba9, 0xdfef, 0x4799, 0xac, 0x7b,
+         0x75, 0xe0, 0xf8, 0x33, 0x45, 0x6c);
+
+typedef struct EfiDtFixupProtocol {
+  uint64_t revision;
+  EfiStatus (*fixup)(struct EfiDtFixupProtocol* self, /* in-out */ void* fdt,
+                     /* in-out */ size_t* buffer_size);
+} EfiDtFixupProtocol;
+
+#endif  // __EFI_DT_FIXUP_PROTOCOL_H__
+== gbl/libefi_types/include/uefi/protocols/gbl_efi_os_configuration_protocol.h
+ *  (b) the BSD 2-Clause Patent license.
+ *
+ * Unless you expressly elect the BSD-2-Clause-Patent terms, the Apache-2.0
+ * terms apply by default.
+ */
+
+// This is a custom protocol introduced by GBL.
+// See gbl/docs/gbl_efi_os_configuration_protocol.md for details.
+
+#ifndef __GBL_OS_CONFIGURATION_PROTOCOL_H__
+#define __GBL_OS_CONFIGURATION_PROTOCOL_H__
+
+#include <uefi/types.h>
+
+EFI_ENUM(GblEfiDeviceTreeType, uint32_t,
+         // HLOS device tree.
+         GBL_EFI_DEVICE_TREE_TYPE_DEVICE_TREE,
+         // HLOS device tree overlay.
+         GBL_EFI_DEVICE_TREE_TYPE_OVERLAY,
+         // pVM device assignment overlay.
+         GBL_EFI_DEVICE_TREE_TYPE_PVM_DA_OVERLAY);
+
+EFI_ENUM(GblEfiDeviceTreeSource, uint32_t,
+         // Device tree loaded from boot partition.
+         GBL_EFI_DEVICE_TREE_SOURCE_BOOT,
+         // Device tree loaded from vendor_boot partition.
+         GBL_EFI_DEVICE_TREE_SOURCE_VENDOR_BOOT,
+         // Device tree loaded from dtbo partition.
+         GBL_EFI_DEVICE_TREE_SOURCE_DTBO,
+         // Device tree loaded from dtb partition.
+         GBL_EFI_DEVICE_TREE_SOURCE_DTB);
+
+typedef struct {
+  GblEfiDeviceTreeSource source;
+  GblEfiDeviceTreeType type;
+  uint32_t id;
+  uint32_t rev;
+  size_t custom_size;
+  const uint8_t* custom;
+} GblEfiDeviceTreeMetadata;
+
+typedef struct {
+  GblEfiDeviceTreeMetadata metadata;
+  // Base device tree / overlay buffer (guaranteed to be 8-bytes aligned),
+  // cannot be NULL. Device tree size can be identified by the header totalsize
+  // field
+  const void* device_tree;
+  // Indicates whether this device tree (or overlay) must be included in the
+  // final device tree. Set to true by a FW if this component must be used
+  bool selected;
+} GblEfiVerifiedDeviceTree;
+
+static const uint64_t GBL_EFI_OS_CONFIGURATION_PROTOCOL_REVISION =
+    GBL_PROTOCOL_REVISION(1, 1);
+
+EFI_GUID(GBL_EFI_OS_CONFIGURATION_PROTOCOL_GUID, 0xdda0d135, 0xaa5b, 0x42ff,
+         0x85, 0xac, 0xe3, 0xad, 0x6e, 0xfb, 0x46, 0x19);
+
+typedef struct GblEfiOsConfigurationProtocol {
+  uint64_t revision;
+
+  // Generates fixups for the bootconfig built by GBL.
+  EfiStatus (*fixup_bootconfig)(struct GblEfiOsConfigurationProtocol* self,
+                                /* in */ size_t bootconfig_size,
+                                /* in */ const EfiChar8* bootconfig,
+                                /* in-out */ size_t* fixup_buffer_size,
+                                /* out */ EfiChar8* fixup);
+
+  // Selects which device trees and overlays to use from those loaded by GBL.
+  EfiStatus (*select_device_trees)(
+      struct GblEfiOsConfigurationProtocol* self,
+      /* in */ size_t num_device_trees,
+      /* in-out */ GblEfiVerifiedDeviceTree* device_trees);
+
+  // Selects FIT configuration to be used.
+  EfiStatus (*select_fit_configuration)(
+      struct GblEfiOsConfigurationProtocol* self, /* in */ size_t fit_size,
+      /* in */ const uint8_t* fit, /* in */ size_t metadata_size,
+      /* in */ const uint8_t* metadata,
+      /* out */ size_t* selected_configuration_offset);
+
+  // Generates fixups for the kernel command line built by GBL.
+  // Added in revision 1.1.
+  EfiStatus (*fixup_kernel_commandline)(
+      struct GblEfiOsConfigurationProtocol* self,
+      /* in */ size_t commandline_size,
+      /* in */ const EfiChar8* commandline,
+      /* in-out */ size_t* fixup_buffer_size,
+      /* out */ EfiChar8* fixup);
+
+} GblEfiOsConfigurationProtocol;
+
+#endif  //__GBL_OS_CONFIGURATION_PROTOCOL_H__
+## edk2 dt fixup guid
+d5c4cfbfe183
+~/gbl_study/edk2/MdePkg/MdePkg.dec:1173:  gDtFixupProtocolGuid           = { 0x60ed6ba9, 0xdfef, 0x4799, { 0xac, 0x7b, 0x75, 0xe0, 0xf8, 0x33, 0x45, 0x6c }}
+~/gbl_study/edk2/MdePkg/Include/Protocol/DtFixup.h:20:// {60ed6ba9-dfef-4799-ac7b-75e0f833456c}
+~/gbl_study/edk2/MdePkg/Include/Protocol/DtFixup.h:23:  { 0x60ed6ba9, 0xdfef, 0x4799, { 0xac, 0x7b, 0x75, 0xe0, 0xf8, 0x33, 0x45, 0x6c } }
+## clo boot edk2 master
+FETCH_HEAD:MdePkg/Include/Protocol/DtFixup.h:20:// {60ed6ba9-dfef-4799-ac7b-75e0f833456c}
+FETCH_HEAD:MdePkg/Include/Protocol/DtFixup.h:23:  { 0x60ed6ba9, 0xdfef, 0x4799, { 0xac, 0x7b, 0x75, 0xe0, 0xf8, 0x33, 0x45, 0x6c } }
+FETCH_HEAD:MdePkg/MdePkg.dec:1173:  gDtFixupProtocolGuid           = { 0x60ed6ba9, 0xdfef, 0x4799, { 0xac, 0x7b, 0x75, 0xe0, 0xf8, 0x33, 0x45, 0x6c }}
+# rc: 0

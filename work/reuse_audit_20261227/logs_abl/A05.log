@@ -1,0 +1,74 @@
+# id: A05
+# host: msi
+# date: 2026-12-28T08:55:59Z
+# cmd: G="git --git-dir=/mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/clo/abl-edk2.git"; $G log -1 --stat f08125d8; echo rc=$?; echo "## all commits on all refs with GBL in the subject or body"; $G log --all --no-merges -i --grep="gbl" --date=short --format="%h %cd %an | %s" | head -120; echo "## count"; $G log --all --no-merges -i --grep=gbl --oneline | wc -l
+# ----
+commit f08125d8276c21d93a997bd031938454f71ab7b5
+Author: Unnathi Chalicheemala <quic_uchalich@quicinc.com>
+Date:   Mon Oct 20 13:36:20 2025 -0700
+
+    QcomModulePkg: Drop GBL related changes
+    
+    All GBL changes are now part of OSS UEFI.
+    
+    This reverts commit d93f155a555e153d5cedd2beef107623210eaa4e,
+    commit 6259d5e46bfa3d23797ad39274a4486c8b40f290,
+    commit 38faa3719645460d700adb94f2b7e7307479839f.
+    
+    Change-Id: I017163d8fb421737ad96e78d926b9b91761f3803
+
+ .../Application/LinuxLoader/LinuxLoader.c          |  87 -------
+ QcomModulePkg/Include/Library/DtFixupProtocol.h    |  18 --
+ QcomModulePkg/Include/Library/GblAvbProtocol.h     |  18 --
+ .../Include/Library/GblOsConfigurationProtocol.h   |  18 --
+ QcomModulePkg/Include/Library/KeymasterClient.h    |   4 +-
+ QcomModulePkg/Include/Library/LocateDeviceTree.h   |  49 +---
+ QcomModulePkg/Include/Library/UpdateCmdLine.h      |   7 -
+ QcomModulePkg/Include/Library/VerifiedBoot.h       |  17 +-
+ QcomModulePkg/Include/Protocol/EFIDtFixup.h        |  86 -------
+ QcomModulePkg/Include/Protocol/EFIGblAvbProtocol.h | 188 --------------
+ .../Protocol/EFIGblOsConfigurationProtocol.h       | 250 -------------------
+ QcomModulePkg/Library/BootLib/LocateDeviceTree.c   |  45 +---
+ QcomModulePkg/Library/FastbootLib/FastbootLib.inf  |  38 +--
+ QcomModulePkg/Library/avb/AvbPopulateBccParams.h   |   4 +-
+ QcomModulePkg/Library/avb/VerifiedBoot.c           |   6 +-
+ QcomModulePkg/Library/gbl/DtFixupProtocol.c        | 247 -------------------
+ QcomModulePkg/Library/gbl/GblAvbProtocol.c         | 268 --------------------
+ QcomModulePkg/Library/gbl/GblLib.inf               |  68 -----
+ .../Library/gbl/GblOsConfigurationProtocol.c       | 274 ---------------------
+ QcomModulePkg/QcomModulePkg.dec                    |   8 -
+ QcomModulePkg/QcomModulePkg.dsc                    |   9 +-
+ 21 files changed, 32 insertions(+), 1677 deletions(-)
+rc=0
+## all commits on all refs with GBL in the subject or body
+42b690316c 2026-06-24 Tuan Phan | MdeModulePkg:  CxlDxe: Fix uninitialized variable warnings
+dfaa76349d 2026-06-12 Dmitrii Merkurev | EmbeddedPkg: Introduce GBL protocols
+a9c4d4df96 2026-02-25 Unnathi Chalicheemala | QcomModulePkg: Drop GBL related changes
+1e440910ca 2026-02-19 Unnathi Chalicheemala | QcomModulePkg: Drop GBL related changes
+0dea70014b 2026-02-18 Niranjan Reddy Dumbala | QcomModulePkg: Drop GBL related changes.
+f08125d827 2026-01-22 Unnathi Chalicheemala | QcomModulePkg: Drop GBL related changes
+aee37f1222 2025-08-04 Bruce Levy | Revert "QcomModulePkg: Remove GBL related protocols from ABL"
+9e818a2d96 2025-07-23 Unnathi Chalicheemala | QcomModulePkg: Remove GBL related protocols from ABL
+5710de597f 2025-07-16 Unnathi Chalicheemala | QcomModulePkg: Remove GBL related protocols from ABL
+c01bf804d7 2025-04-24 Unnathi Chalicheemala | QcomModulePkg: gbl: Add DT selection logic
+d7d33f2775 2025-04-21 Unnathi Chalicheemala | QcomModulePkg: Update GBL OS Configuration protocol
+38faa37196 2025-04-20 Unnathi Chalicheemala | QcomModulePkg: Export some functions in LocateDeviceTree
+6259d5e46b 2025-04-15 Unnathi Chalicheemala | QcomModulePkg: LinuxLoader: Chainload GBL app from ABL if present
+d93f155a55 2025-03-31 Dmitrii Merkurev | Add minimal set of UEFI protocols for booting with GBL
+e7e8ea27d4 2021-10-25 Guo Dong | UefiPayloadPkg: Add a common SMM control Runtime DXE module
+e5b4d825af 2019-06-11 Laszlo Ersek | MdeModulePkg/PciBusDxe: catch unimplemented extended config space reads
+2c0d39ac47 2019-04-23 Ard Biesheuvel | MdeModulePkg/DxeCapsuleLibFmp: clone ESRT for runtime access
+b0bc0b5206 2018-03-13 Laszlo Ersek | OvmfPkg/BlockMmioToBlockIoDxe: list "BlockIo.h" in the INF file
+6404e16dbb 2017-05-16 Cinnamon Shia | MdeModulePkg/HiiDatabaseDxe: Fix a variable is uninitialized.
+f5e6aa8e17 2016-02-29 Cinnamon Shia | MdeModulePkg/HiiDatabaseDxe: Fix a variable is uninitialized.
+a7757cf69f 2015-09-15 Ruiyu Ni | MdeModulePkg: Enhance PCI capability looking up logic to avoid hang
+7d9340a3f0 2015-09-15 Ruiyu Ni | MdeModulePkg: Enhance PCI capability looking up logic to avoid hang
+edf289685b 2015-05-27 Ruiyu Ni | MdeModulePkg: Fix PciBus hang issue
+b0bc24aff5 2014-06-19 Alex Williamson | The following call tree exposes a bug in the lifetime (ie. too late creation) of PciIoDevice->DevicePath. The bug can be triggered when PciBusDxe is built into OVMF, with qemu/KVM device assignment of a PCI-express device on the default 440FX machine type.  OVMF correctly discovers that the device is PCIe and begins probing extended configuration space for the device.  The root bridge has no way to access extended config space and correctly errors, sending us into the error reporting chain seen below.  It's possible that this error path could also be reproduced on physical hardware when a PCI-to-PCIe bridge is present.
+94c4575cd0 2013-07-03 Star Zeng | EmulatorPkg: Use FaultTolerantWritePei driver.
+71e9d09e79 2013-07-03 Star Zeng | Nt32Pkg: Use FaultTolerantWritePei driver.
+5c52673637 2009-02-23 lgao4 | Move MdeModuleHii.h into Include\Guid directory Move Capsule.h into MdePkg\Include\Protocol directory because Capsule is defined in PI1.0a. Merge WorkingBlockHeader.h into SystemNvDataGuid.h Remove unused NvDataFvHob.
+00546b0dea 2009-02-23 lgao4 | Move MdeModuleHii.h into Include\Guid directory Move Capsule.h into MdePkg\Include\Protocol directory because Capsule is defined in PI1.0a. Merge WorkingBlockHeader.h into SystemNvDataGuid.h Remove unused NvDataFvHob.
+## count
+28
+# rc: 0

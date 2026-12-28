@@ -1,0 +1,37 @@
+drivers/ufs/core/ufs-sysfs.c:1484:	ret = ufshcd_query_descriptor_retry(hba,			\
+drivers/ufs/core/ufs-sysfs.c:1565:UFS_FLAG(permanent_wpe, _PERMANENT_WPE);
+drivers/ufs/core/ufs-sysfs.c:1571:UFS_FLAG(disable_fw_update, _PERMANENTLY_DISABLE_FW_UPDATE);
+drivers/ufs/core/ufs-sysfs.c:1795:UFS_ATTRIBUTE(configuration_descriptor_lock, _CONF_DESC_LOCK);
+drivers/ufs/core/ufs_bsg.c:37:	if (desc_op != UPIU_QUERY_OPCODE_WRITE_DESC &&
+drivers/ufs/core/ufs_bsg.c:56:	if (desc_op == UPIU_QUERY_OPCODE_WRITE_DESC)
+drivers/ufs/core/ufs_bsg.c:159:		ret = ufshcd_exec_raw_upiu_cmd(hba, &bsg_request->upiu_req,
+drivers/ufs/core/ufshcd-priv.h:57:int ufshcd_query_descriptor_retry(struct ufs_hba *hba,
+drivers/ufs/core/ufshcd-priv.h:97:int ufshcd_exec_raw_upiu_cmd(struct ufs_hba *hba,
+drivers/ufs/core/ufshcd.c:2453: * ufshcd_copy_query_response() - Copy the Query Response and the data
+drivers/ufs/core/ufshcd.c:2461:int ufshcd_copy_query_response(struct ufs_hba *hba, struct ufshcd_lrb *lrbp)
+drivers/ufs/core/ufshcd.c:2895:					UPIU_QUERY_OPCODE_WRITE_DESC ?
+drivers/ufs/core/ufshcd.c:2905:	if (query->request.upiu_req.opcode == UPIU_QUERY_OPCODE_WRITE_DESC)
+drivers/ufs/core/ufshcd.c:3224: * ufshcd_dev_cmd_completion() - handles device management command responses
+drivers/ufs/core/ufshcd.c:3231:ufshcd_dev_cmd_completion(struct ufs_hba *hba, struct ufshcd_lrb *lrbp)
+drivers/ufs/core/ufshcd.c:3251:			err = ufshcd_copy_query_response(hba, lrbp);
+drivers/ufs/core/ufshcd.c:3302:			err = ufshcd_dev_cmd_completion(hba, lrbp);
+drivers/ufs/core/ufshcd.c:3382:static int ufshcd_issue_dev_cmd(struct ufs_hba *hba, struct ufshcd_lrb *lrbp,
+drivers/ufs/core/ufshcd.c:3423:	return ufshcd_issue_dev_cmd(hba, lrbp, tag, timeout);
+drivers/ufs/core/ufshcd.c:3744:	case UPIU_QUERY_OPCODE_WRITE_DESC:
+drivers/ufs/core/ufshcd.c:3775: * ufshcd_query_descriptor_retry - API function for sending descriptor requests
+drivers/ufs/core/ufshcd.c:3790:int ufshcd_query_descriptor_retry(struct ufs_hba *hba,
+drivers/ufs/core/ufshcd.c:3808:EXPORT_SYMBOL_GPL(ufshcd_query_descriptor_retry);
+drivers/ufs/core/ufshcd.c:3849:	ret = ufshcd_query_descriptor_retry(hba, UPIU_QUERY_OPCODE_READ_DESC,
+drivers/ufs/core/ufshcd.c:7661: * ufshcd_issue_devman_upiu_cmd - API for sending "utrd" type requests
+drivers/ufs/core/ufshcd.c:7679:static int ufshcd_issue_devman_upiu_cmd(struct ufs_hba *hba,
+drivers/ufs/core/ufshcd.c:7703:	if (desc_buff && desc_op == UPIU_QUERY_OPCODE_WRITE_DESC) {
+drivers/ufs/core/ufshcd.c:7719:	ufshcd_issue_dev_cmd(hba, lrbp, tag, dev_cmd_timeout);
+drivers/ufs/core/ufshcd.c:7744: * ufshcd_exec_raw_upiu_cmd - API function for sending raw upiu commands
+drivers/ufs/core/ufshcd.c:7760:int ufshcd_exec_raw_upiu_cmd(struct ufs_hba *hba,
+drivers/ufs/core/ufshcd.c:7779:		err = ufshcd_issue_devman_upiu_cmd(hba, req_upiu, rsp_upiu,
+drivers/ufs/core/ufshcd.c:7862:	err = ufshcd_issue_dev_cmd(hba, lrbp, tag, ADVANCED_RPMB_REQ_TIMEOUT);
+include/ufs/ufs.h:135:	QUERY_FLAG_IDN_PERMANENT_WPE			= 0x02,
+include/ufs/ufs.h:139:	QUERY_FLAG_IDN_PURGE_ENABLE			= 0x06,
+include/ufs/ufs.h:144:	QUERY_FLAG_IDN_PERMANENTLY_DISABLE_FW_UPDATE	= 0x0B,
+include/ufs/ufs.h:165:	QUERY_ATTR_IDN_CONF_DESC_LOCK		= 0x0B,
+include/ufs/ufs.h:464:	UPIU_QUERY_OPCODE_WRITE_DESC	= 0x2,

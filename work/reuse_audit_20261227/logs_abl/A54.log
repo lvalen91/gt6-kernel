@@ -1,0 +1,27 @@
+# id: A54
+# host: msi
+# date: 2026-12-28T09:20:45Z
+# cmd: cd ~/gt6_work/reuse_audit/tips; for g in gh_*.git; do for b in $(git -C $g for-each-ref --format="%(refname:short)" refs/heads); do echo "== $g $b gbl-names: $(git -C $g ls-tree -r --name-only $b | grep -v -i WorkingBlock | grep -c -i -E "gbl|DtFixup")  qualcomm fastboot/usbdev/ab names: $(git -C $g ls-tree -r --name-only $b | grep -i -E "qual?comm|qcom" | grep -i -E "fastboot|usbdev|usbfn|slotlib|abboot|bootcontrol" | tr "\n" " " | cut -c1-300)"; done; done; for r in "qualcomm/edk2 master"; do timeout 40 git -C gh_qualcomm_edk2.git fetch -q --depth 1 --filter=blob:none https://github.com/qualcomm/edk2.git refs/heads/master:refs/heads/master; git -C gh_qualcomm_edk2.git ls-tree -r --name-only master | grep -i gbl; done
+# ----
+== gh_qualcomm-linux_edk2-platforms.git njjetha gbl-names: 226  qualcomm fastboot/usbdev/ab names: 
+== gh_qualcomm-linux_edk2-platforms.git qcom-next gbl-names: 226  qualcomm fastboot/usbdev/ab names: 
+== gh_qualcomm-linux_edk2.git qcom-next gbl-names: 0  qualcomm fastboot/usbdev/ab names: 
+== gh_qualcomm_edk2-platforms.git add_chip_plat gbl-names: 39  qualcomm fastboot/usbdev/ab names: 
+== gh_qualcomm_edk2-platforms.git add_dt_on_cp_info gbl-names: 39  qualcomm fastboot/usbdev/ab names: 
+== gh_qualcomm_edk2-platforms.git dt_fwk_pkg gbl-names: 39  qualcomm fastboot/usbdev/ab names: 
+== gh_qualcomm_edk2-platforms.git dt_support gbl-names: 39  qualcomm fastboot/usbdev/ab names: 
+== gh_qualcomm_edk2-platforms.git master gbl-names: 39  qualcomm fastboot/usbdev/ab names: 
+== gh_qualcomm_edk2-platforms.git minplat_qcomglymuropenboardpkg gbl-names: 39  qualcomm fastboot/usbdev/ab names: 
+== gh_qualcomm_edk2-platforms.git minplat_qcomplatformpkg gbl-names: 39  qualcomm fastboot/usbdev/ab names: 
+== gh_qualcomm_edk2.git qualcomm-staging gbl-names: 0  qualcomm fastboot/usbdev/ab names: 
+BaseTools/Source/C/Include/Common/WorkingBlockHeader.h
+EmbeddedPkg/Include/Protocol/GblEfiAvb.h
+EmbeddedPkg/Include/Protocol/GblEfiAvf.h
+EmbeddedPkg/Include/Protocol/GblEfiBootControl.h
+EmbeddedPkg/Include/Protocol/GblEfiBootMemory.h
+EmbeddedPkg/Include/Protocol/GblEfiDebug.h
+EmbeddedPkg/Include/Protocol/GblEfiFastboot.h
+EmbeddedPkg/Include/Protocol/GblEfiFastbootTransport.h
+EmbeddedPkg/Include/Protocol/GblEfiOsConfiguration.h
+MdeModulePkg/Universal/FaultTolerantWriteDxe/UpdateWorkingBlock.c
+# rc: 0

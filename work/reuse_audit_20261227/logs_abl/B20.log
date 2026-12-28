@@ -1,0 +1,35 @@
+# id: B20
+# host: macpro
+# date: 2026-12-28T09:23:00Z
+# cmd: cd ~/gt6_work/thin_abl/src/abl-edk2-clean; git status --short | head -3; git rev-parse HEAD; grep -rn "SetWatchdogTimer\|WatchDog\|Watchdog" QcomModulePkg --include=*.c --include=*.h | cut -c1-180 | head -20; echo "rc grep=$?"; cd ../abl-edk2; git diff --stat | tail -4; git ls-files --others --exclude-standard | xargs wc -l | tail -25
+# ----
+d109c3f6cadc2aadbc922ee500bbe7210e4daf2f
+QcomModulePkg/Include/Protocol/EFIKernelInterface.h:70: *      Added Watchdog interface
+QcomModulePkg/Include/Protocol/scm_sip_interface.h:955:   System call for the nonsecure side to set the Watchdog Timer (WDT)
+QcomModulePkg/Library/FastbootLib/FastbootCmds.c:2500:  Status = gBS->SetWatchdogTimer (0, 0x10000, 0, NULL);
+rc grep=0
+ QcomModulePkg/QcomModulePkg.dec | 12 ++++++++++++
+ QcomModulePkg/QcomModulePkg.dsc | 14 +++++---------
+ QcomModulePkg/QcomModulePkg.fdf |  2 +-
+ 3 files changed, 18 insertions(+), 10 deletions(-)
+   384 QcomModulePkg/Application/ThinAbl/Avb.c
+   393 QcomModulePkg/Application/ThinAbl/Board.c
+   223 QcomModulePkg/Application/ThinAbl/BootControl.c
+   354 QcomModulePkg/Application/ThinAbl/DtFixup.c
+   174 QcomModulePkg/Application/ThinAbl/EspLoader.c
+    96 QcomModulePkg/Application/ThinAbl/FastbootUsb.c
+   850 QcomModulePkg/Application/ThinAbl/Gpt.c
+    61 QcomModulePkg/Application/ThinAbl/Misc.c
+   601 QcomModulePkg/Application/ThinAbl/OsConfig.c
+   642 QcomModulePkg/Application/ThinAbl/SlotAb.c
+   221 QcomModulePkg/Application/ThinAbl/ThinAbl.c
+   297 QcomModulePkg/Application/ThinAbl/ThinAbl.h
+    79 QcomModulePkg/Application/ThinAbl/ThinAbl.inf
+    45 QcomModulePkg/Include/Protocol/DtFixup.h
+   217 QcomModulePkg/Include/Protocol/GblEfiAvb.h
+   116 QcomModulePkg/Include/Protocol/GblEfiBootControl.h
+    81 QcomModulePkg/Include/Protocol/GblEfiFastbootTransport.h
+   113 QcomModulePkg/Include/Protocol/GblEfiOsConfiguration.h
+    39 QcomModulePkg/Tools/elf_tools.pyc
+  4986 total
+# rc: 0

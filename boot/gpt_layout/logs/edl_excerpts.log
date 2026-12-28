@@ -1,0 +1,103 @@
+## D01 bkerler/edl (mirror of https://github.com/bkerler/edl.git) HEAD
+2ce7cf2d8e7767e0d7f1bba9b25905a5095f85c4
+## D02 firehose_client.py rl: gpt_backup<n>.bin = primary data from sector 2 (entry array), not the backup GPT
+340:                     storedir = os.path.join(directory, "lun" + str(lun))
+341:                 else:
+342:                     storedir = directory
+343:                 try:
+344:                     os.makedirs(storedir, exist_ok=True)
+345:                 except OSError as err:
+346:                     self.error(f"Failed to create {storedir}: {err}")
+347:                     return False
+348:                 sfilename = os.path.join(storedir, f"gpt_main{str(lun)}.bin")
+349:                 handle = _open_or_none(sfilename, "wb", self.error)
+350:                 if handle is None:
+351:                     return False
+352:                 with handle:
+353:                     handle.write(data)
+354: 
+355:                 sfilename = os.path.join(storedir, f"gpt_backup{str(lun)}.bin")
+356:                 handle = _open_or_none(sfilename, "wb", self.error)
+357:                 if handle is None:
+358:                     return False
+359:                 with handle:
+360:                     handle.write(data[self.firehose.cfg.SECTOR_SIZE_IN_BYTES * 2:])
+## D03 (not copied: firehose_client.py:166-182 and the end of the qfil handler change the UFS boot LUN; read them in the mirror)
+## D04 firehose_client.py ws and rs handlers
+560:         elif cmd == "rs":
+561:             if options["--lun"] is not None:
+562:                 lun = int(options["--lun"])
+563:             else:
+564:                 lun = 0
+565:             if not self.check_param(["<filename>", "<sectors>", "<start_sector>"]):
+566:                 return False
+567:             start = int(options["<start_sector>"])
+568:             sectors = int(options["<sectors>"])
+569:             filename = options["<filename>"]
+570:             if self.firehose.cmd_read(lun, start, sectors, filename, True):
+571:                 self.printer(f"Dumped sector {str(start)} with sector count {str(sectors)} as {filename}.")
+572:                 return True
+853:         elif cmd == "ws":
+854:             if not self.check_param(["<start_sector>"]):
+855:                 return False
+856:             if options["--lun"] is not None:
+857:                 lun = int(options["--lun"])
+858:             else:
+859:                 lun = 0
+860:             start = int(options["<start_sector>"])
+861:             filename = options["<filename>"]
+862:             if not os.path.exists(filename):
+863:                 self.error(f"Error: Couldn't find file: {filename}")
+864:                 return False
+865:             if self.firehose.modules is not None:
+866:                 self.firehose.modules.writeprepare()
+867:             if self.firehose.cmd_program(lun, start, filename):
+868:                 self.printer(f"Wrote {filename} to sector {str(start)}.")
+869:                 return True
+870:             else:
+871:                 self.error(f"Error on writing {filename} to sector {str(start)}")
+872:                 return False
+## D05 firehose.py cmd_program XML (program element, padding to the sector size)
+574:             rf_ctx = open(filename, "rb")  # noqa: SIM115 - closed by the with below
+575:         except OSError as err:
+576:             self.error(f"Couldn't read {filename}: {err}")
+577:             return response(resp=False, error=str(err))
+578:         with rf_ctx as rf:
+579:             # Make sure we fill data up to the sector size
+580:             num_partition_sectors = total // self.cfg.SECTOR_SIZE_IN_BYTES
+581:             if (total % self.cfg.SECTOR_SIZE_IN_BYTES) != 0:
+582:                 num_partition_sectors += 1
+583:             if display:
+584:                 self.info(f"\nWriting to physical partition {str(physical_partition_number)}, " +
+585:                           f"sector {str(start_sector)}, sectors {str(num_partition_sectors)}")
+586: 
+587:             data = f"<?xml version=\"1.0\" ?><data>\n" + \
+588:                    f"<program SECTOR_SIZE_IN_BYTES=\"{self.cfg.SECTOR_SIZE_IN_BYTES}\"" + \
+589:                    f" num_partition_sectors=\"{num_partition_sectors}\"" + \
+590:                    f" physical_partition_number=\"{physical_partition_number}\"" + \
+591:                    f" start_sector=\"{start_sector}\""
+592:             data += self.nand_pages_attr() + " "
+599:                 while bytestowrite > 0:
+600:                     wlen = min(bytestowrite, self.cfg.MaxPayloadSizeToTargetInBytes)
+601: 
+602:                     if sparseformat:
+603:                         wdata = sparse.read(wlen)
+604:                     else:
+605:                         wdata = rf.read(wlen)
+606:                     bytestowrite -= wlen
+607: 
+608:                     if wlen % self.cfg.SECTOR_SIZE_IN_BYTES != 0:
+## D06 firehose.py cmd_read XML
+768:         data = f"<?xml version=\"1.0\" ?><data><read SECTOR_SIZE_IN_BYTES=\"{self.cfg.SECTOR_SIZE_IN_BYTES}\"" + \
+769:                f" num_partition_sectors=\"{num_partition_sectors}\"" + \
+770:                f" physical_partition_number=\"{physical_partition_number}\"" + \
+771:                f" start_sector=\"{start_sector}\""
+772:         data += self.nand_pages_attr() + "/>\n</data>"
+## D07 gpt.py parse skips entries with a zero type GUID
+399:             if len(data) < entrysize:
+400:                 # Buffer holds fewer entries than the header announces, stop here
+401:                 break
+402:             partentry = self.gpt_partition(data)
+403:             if partentry.type == b"\x00" * 16:
+404:                 # Unused entry, per UEFI spec skip it and keep looking for used ones
+405:                 continue

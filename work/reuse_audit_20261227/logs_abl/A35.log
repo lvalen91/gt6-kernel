@@ -1,0 +1,49 @@
+# id: A35
+# host: msi
+# date: 2026-12-28T09:13:04Z
+# cmd: cd ~/gt6_work/reuse_audit; for p in clo/le/abl/tianocore/edk2 clo/qcomlt/abl clo/boot/edk2 clo/la/abl/tianocore/edk2-platforms clo/la/boot/uefi; do U=https://git.codelinaro.org/$p.git; n=$(echo $p | tr / _); GIT_TERMINAL_PROMPT=0 timeout 40 git ls-remote --heads --tags $U > refs_$n.tsv 2> err_$n.txt; echo "$p rc=$? refs=$(wc -l < refs_$n.tsv) gbl-named=$(grep -c -i gbl refs_$n.tsv) $(head -c 160 err_$n.txt | tr "\n" " ")"; done; for n in clo_le_abl_tianocore_edk2 clo_qcomlt_abl clo_boot_edk2; do echo "== $n"; sed "s#refs/##" refs_$n.tsv | grep heads | cut -c1-12,41- | tail -25; done
+# ----
+clo/le/abl/tianocore/edk2 rc=0 refs=9463 gbl-named=0 
+clo/qcomlt/abl rc=0 refs=434 gbl-named=0 
+clo/boot/edk2 rc=0 refs=49 gbl-named=0 
+clo/la/abl/tianocore/edk2-platforms rc=128 refs=0 gbl-named=0 fatal: could not read Username for 'https://git.codelinaro.org': terminal prompts disabled 
+clo/la/boot/uefi rc=128 refs=0 gbl-named=0 fatal: could not read Username for 'https://git.codelinaro.org': terminal prompts disabled 
+== clo_le_abl_tianocore_edk2
+2f420815badc	heads/uefi.lnx.1.9.1.r3-rel
+a6f283853282	heads/uefi.lnx.1.9.c15
+6b9d7a433da1	heads/uefi.lnx.1.9.r48-rel
+eb8a9d370756	heads/uefi.lnx.3.0.r13-rel
+e0179674e312	heads/uefi.lnx.3.0.r5-rel
+066b2b9241df	heads/uefi.lnx.4.0.c1
+50ff8ddee70d	heads/uefi.lnx.4.0.c21
+7eb2e70a5b80	heads/uefi.lnx.4.0.c22
+0ae0fc1c4da6	heads/uefi.lnx.4.0.c23
+1ee7121f6637	heads/uefi.lnx.4.0.c24
+354e853c06fa	heads/uefi.lnx.4.0.c34
+85a7180291b7	heads/uefi.lnx.4.0.r23-rel
+319362291594	heads/uefi.lnx.4.0.r32-rel
+6a81947a9f0f	heads/uefi.lnx.4.0.r49-rel
+75ad56bf9bed	heads/uefi.lnx.4.0.r51-rel
+2f9b710f06fb	heads/uefi.lnx.4.0.r65-rel
+53ff3c320d60	heads/uefi.lnx.4.0.r74-rel
+9ec47fd9a854	heads/uefi.lnx.4.0.r78-rel
+c216c5984b8b	heads/uefi.lnx.4.0.r81-rel
+03bcc317c653	heads/uefi.lnx.4.0.r84-rel
+9f364310bba0	heads/uefi.lnx.4.0.r88-rel
+fe4d9879becf	heads/uefi.lnx.4.0.r89-rel
+2274875a0be2	heads/uefi.lnx.4.0.r90-rel
+b2cbc2b7d5e9	heads/uefi.lnx.4.0.r94-rel
+4396fa436d86	heads/uefi.lnx.4.0.r95-rel
+== clo_qcomlt_abl
+c24fa3163490	heads/LE.UM.2.3.7
+d988afe3c687	heads/LE.UM.3.2.2.r1.1
+797d1aaf2608	heads/qrbx210-iot
+48b07ffa35a9	heads/release/LE.UM.2.3.7-09200-sda845.0
+488817c14224	heads/release/LE.UM.3.2.2.r1-02700-sdm845.0
+177dc3d183b1	heads/release/LE.UM.5.4.1.r1-25200-QRB2210.0
+d4e0d6e3c610	heads/release/LU.UM.1.2.1.r1-23200-QRB5165.0
+130ddc5b822d	heads/release/LU.UM.1.2.1.r1-23200-QRB5165.0-v4-header
+== clo_boot_edk2
+a70c8729668f	heads/clo/main
+09876a7a3644	heads/master
+# rc: 0

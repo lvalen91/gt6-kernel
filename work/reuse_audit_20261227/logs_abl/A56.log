@@ -1,0 +1,87 @@
+# id: A56
+# host: msi
+# date: 2026-12-28T09:20:59Z
+# cmd: cd ~/gt6_work/reuse_audit/tips; echo "## gbl names in qualcomm/edk2-platforms master"; git -C gh_qualcomm_edk2-platforms.git ls-tree -r --name-only master | grep -v -i WorkingBlock | grep -i -E "gbl|DtFixup" | sed "s#.*/##" | sort | uniq -c | sort -rn | head -12; for spec in "Project-Aloha/mu_aloha_platforms" "edk2-porting/edk2-msm" "microsoft/mu_plus"; do n=$(echo $spec | tr / _); [ -d $n.git ] || timeout 80 git clone -q --bare --depth 1 --filter=blob:none https://github.com/$spec.git $n.git; echo "== $spec $(git -C $n.git log -1 --format="%H %cs" 2>/dev/null) files $(git -C $n.git ls-tree -r --name-only HEAD | wc -l)"; git -C $n.git ls-tree -r --name-only HEAD | grep -v -i WorkingBlock | grep -i -E "(^|/)gbl|slot|fastboot|android|dtfixup|LICENSE" | grep -v -i "smbios\|/Pci" | head -40; done
+# ----
+## gbl names in qualcomm/edk2-platforms master
+      2 ConfigBlockLib.h
+      2 ConfigBlock.h
+      1 WatchDogConfig.h
+      1 VmdPeiConfig.h
+      1 TcssPeiConfig.h
+      1 SmbusConfig.h
+      1 SiPreMemConfig.h
+      1 SiConfigBlockLib.h
+      1 SiConfig.h
+      1 SerialIoConfig.h
+      1 SaMiscPeiPreMemConfig.h
+      1 RtcConfig.h
+== Project-Aloha/mu_aloha_platforms b0dbf0c74a8b6cfb3996f258167d9395dfbc4d5e 2026-12-18 files 19449
+LICENSE
+Platforms/AndromedaPkg/Driver/LicenseDxe/License.c
+Platforms/AndromedaPkg/Driver/LicenseDxe/LicenseDxe.inf
+Platforms/AndromedaPkg/Driver/LicenseDxe/LicenseEN.txt
+Platforms/AndromedaPkg/UFP/LICENSE.md
+Platforms/IstariPkg/Device/qcom-mtp8996/Binaries/QcomPkg/Application/FastbootApp/FastbootApp.efi
+Platforms/IstariPkg/Device/qcom-mtp8996/Binaries/QcomPkg/Application/FastbootApp/FastbootApp.inf
+Platforms/IstariPkg/Device/qcom-mtp8996/DeviceTreeBlob/Android/android-mtp8996.dtb
+Platforms/KaanapaliPkg/Device/oneplus-plk110/Binaries/QcomPkg/Drivers/AbSlotDxe/AbSlotDxe.depex
+Platforms/KaanapaliPkg/Device/oneplus-plk110/Binaries/QcomPkg/Drivers/AbSlotDxe/AbSlotDxe.efi
+Platforms/KaanapaliPkg/Device/oneplus-plk110/Binaries/QcomPkg/Drivers/AbSlotDxe/AbSlotDxe.inf
+Platforms/KaanapaliPkg/Device/oneplus-plk110/Binaries/QcomPkg/Drivers/AndroidDxe/AndroidDxe.depex
+Platforms/KaanapaliPkg/Device/oneplus-plk110/Binaries/QcomPkg/Drivers/AndroidDxe/AndroidDxe.efi
+Platforms/KaanapaliPkg/Device/oneplus-plk110/Binaries/QcomPkg/Drivers/AndroidDxe/AndroidDxe.inf
+Platforms/KaanapaliPkg/Device/oneplus-plk110/Binaries/QcomPkg/Drivers/UsbGblFastbootDxe/UsbGblFastbootDxe.depex
+Platforms/KaanapaliPkg/Device/oneplus-plk110/Binaries/QcomPkg/Drivers/UsbGblFastbootDxe/UsbGblFastbootDxe.efi
+Platforms/KaanapaliPkg/Device/oneplus-plk110/Binaries/QcomPkg/Drivers/UsbGblFastbootDxe/UsbGblFastbootDxe.inf
+Platforms/KodiakPkg/Device/qcom-qrd7325/DeviceTreeBlob/Android/android-qrd7325.dtb
+Platforms/KodiakPkg/Device/samsung-a52sxq/DeviceTreeBlob/Android/android-a52sxq.dtb
+Platforms/KodiakPkg/Device/samsung-gts7fewifi/DeviceTreeBlob/Android/android-gts7fewifi.dtb
+Platforms/KonaPkg/Device/motorola-nio/DeviceTreeBlob/Android/android-nio.dtb
+Platforms/KonaPkg/Device/qcom-mtp8250/DeviceTreeBlob/Android/android-mtp8250.dtb
+Platforms/KonaPkg/Device/qcom-qrd8250/DeviceTreeBlob/Android/android-qrd8250.dtb
+Platforms/KonaPkg/Device/xiaomi-pipa/DeviceTreeBlob/Android/android-pipa.dtb
+Platforms/KonaPkg/Device/xiaomi-umi/DeviceTreeBlob/Android/android-umi.dtb
+Platforms/MooreaPkg/Device/eebbk-h130/DeviceTreeBlob/Android/android-h130.dtb
+Platforms/MooreaPkg/Device/qcom-qrd7150/DeviceTreeBlob/Android/android-qrd7150.dtb
+Platforms/MooreaPkg/Device/xiaomi-surya/Binaries/RawFiles/fastboot.bmp
+Platforms/MooreaPkg/Device/xiaomi-surya/DeviceTreeBlob/Android/android-surya.dtb
+Platforms/NapaliPkg/Device/qcom-qrd845/DeviceTreeBlob/Android/android-qrd845.dtb
+Platforms/NazgulPkg/Device/oneplus-dumpling/DeviceTreeBlob/Android/android-dumpling.dtb
+Platforms/QcomModulePkg/Include/Library/FastbootMenu.h
+Platforms/QcomModulePkg/Library/BootLib/FastbootMenu.c
+Platforms/QcomModulePkg/Library/FastbootLib/FastbootCmds.c
+Platforms/QcomModulePkg/Library/FastbootLib/FastbootCmds.h
+Platforms/QcomModulePkg/Library/FastbootLib/FastbootLib.inf
+Platforms/QcomModulePkg/Library/FastbootLib/FastbootMain.c
+Platforms/QcomModulePkg/Library/FastbootLib/FastbootMain.h
+Platforms/QcomModulePkg/Library/FastbootLib/MetaFormat.h
+Platforms/QcomModulePkg/Library/FastbootLib/SparseFormat.h
+== edk2-porting/edk2-msm e1952621f419f8db60ed28271264e1b5184c571d 2026-03-07 files 1429
+GPLDrivers/Application/SwitchSlotsApp/SwitchSlotsApp.c
+GPLDrivers/Application/SwitchSlotsApp/SwitchSlotsApp.inf
+GPLDrivers/Drivers/BootSlotDxe/BootSlotDxe.c
+GPLDrivers/Drivers/BootSlotDxe/BootSlotDxe.inf
+GPLDrivers/Drivers/Op6tSlotDxe/LICENSE
+GPLDrivers/Drivers/Op6tSlotDxe/Op6tSlotDxe.inf
+GPLDrivers/Drivers/Op6tSlotDxe/README.md
+GPLDrivers/Drivers/Op6tSlotDxe/crc32.c
+GPLDrivers/Drivers/Op6tSlotDxe/crc32.h
+GPLDrivers/Drivers/Op6tSlotDxe/slot.c
+GPLDrivers/Drivers/Op6tSlotDxe/slot.h
+GPLDrivers/Include/Library/BootSlotLib.h
+GPLDrivers/Include/Library/BootSlotLib/BlockIoUtils.h
+GPLDrivers/Include/Library/BootSlotLib/EFICardInfo.h
+GPLDrivers/Include/Library/BootSlotLib/EFIUtils.h
+GPLDrivers/Include/Library/BootSlotLib/PartitionTableUpdate.h
+GPLDrivers/Include/Library/BootSlotLib/StorageUtils.h
+GPLDrivers/Library/BootSlotLib/BlockIoUtils.c
+GPLDrivers/Library/BootSlotLib/BootSlotLib.inf
+GPLDrivers/Library/BootSlotLib/EFIUtils.c
+GPLDrivers/Library/BootSlotLib/PartitionTableUpdate.c
+GPLDrivers/Library/BootSlotLib/StorageUtils.c
+LICENSE
+Silicon/Qualcomm/QcomPkg/Include/Library/BootSlotLib.h
+== microsoft/mu_plus e9bae897ea93e43cec6cc8a98d490b4b48adce48 2026-12-14 files 1205
+LICENSE.txt
+# rc: 0

@@ -273,3 +273,29 @@ Study: work/gki_study_20261224/ (tables A, B, C; independent verification V4_ver
 | D73 | D66 has priority. Owner statement: "D66 no fuse-write code. Is priority. A fuse write is to dangerous. Code is allowed to be altered if it means the removal of any form of FUSE write. This must be taken care of carefully and verified. To ensure no FUSE write occur, ever." |
 | D73 effect on D59 | Where D59 (unchanged GKI vmlinux code) and D66 conflict, D66 decides. The GKI configuration and the GKI source can be changed to remove such code. Each change is recorded with its reason, its file and its check. |
 | D73 build check update (owner instruction, 2026-12-28) | The owner added the two missed names to the scanner pattern data by hand. The scanner in work/d66_check now also has a symbol gate for vmlinux, .ko and .o files, and it fails when the symbol tool fails or when a kernel file has no symbols. The word lists are symbol_gate_words.tsv, symbol_gate_filesystem.tsv (44 exact names of the Linux FUSE file system) and symbol_gate_allow.tsv (empty; each entry needs a reason, evidence and an owner approval). Test on 2026-12-28: both round 7 kernels fail, a damaged and a stripped kernel file fail, a clean object and the 6.18 dtbo pass. LIMIT: an Image or a boot image has no readable symbol table, so the gate needs the full vmlinux. The gate finds names, not behaviour. |
+
+## D74 (owner, 2026-12-28): removals after the fuse-write audit
+
+The owner answered "yes to all" to seven questions about work/fuse_audit_20261227.
+
+| ID | Decision |
+|---|---|
+| D74 | (1) The test kernels turn off all platforms except ARCH_QCOM. (2) The GPU and audio codec deletions of build/kleaf/patches (F0001-F0004) are also used in the test kernels. (3) The ban of D66 includes registers with "fuse" in the name that reset at power-off; that code is removed. (4) The ban includes permanent storage locks and the RPMB key. (5) Debug write access, kexec and unused secure-application drivers are removed from the test kernels; FastRPC is decided with the audio work. (6) The AX88179 USB Ethernet driver is removed. (7) An agent can read the kernel option states that the hook blocked during the audit (read-only). |
+| D74 limit | These answers approve the removals. They do not approve a kernel build (Track A step A1) or a write to the unit. |
+
+## D75 (owner, 2026-12-28): clean test kernel, GKI removals and the file system names
+
+The owner answered "i accept all recommendations" to a list of six items. Items 1-4 had a recommendation. Items 5 and 6 had none and stay open.
+
+| ID | Decision |
+|---|---|
+| D75 | (1) Build the 6.18 test kernel with the D74 removals, then have it checked independently. No radio write is part of this. (2) The build check can accept the 51 FUSE file system names of the GKI vmlinux, but only after an independent check of each name. (3) CONFIG_ARCH_TEGRA stays off in GKI. (4) The D74 removals apply to GKI also. |
+| D75 open | Item 5 (how to record the three blocked tables of build/kleaf) and item 6 (reuse of Google and Qualcomm code in the thin ABL) wait for the owner. |
+
+## D76 (owner, 2026-12-28): reduced record table and code reuse in the thin ABL
+
+The owner accepted items 5 and 6 of the D75 list, with the recommendations that the main session gave for them.
+
+| ID | Decision |
+|---|---|
+| D76 | (5) The removal record of build/kleaf holds only patch names, file names and line numbers. If the D66 hook blocks that too, the step stops. (6) The thin ABL replaces the project's own files with existing Google and Qualcomm code where it does the same function. This is source code work only, with no write to the unit. D66 applies to all reused code. This closes row D75 open. |

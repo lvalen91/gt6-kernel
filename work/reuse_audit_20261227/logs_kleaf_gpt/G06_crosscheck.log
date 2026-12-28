@@ -1,0 +1,91 @@
+# cross-check of procedure.tsv and rollback.tsv with target_layout.tsv; script:
+import csv,re,sys
+D='boot/gpt_layout/'
+def T(f): return list(csv.DictReader(open(D+f,encoding='utf-8'),delimiter='\t'))
+t=T('target_layout.tsv'); p=T('procedure.tsv'); r=T('rollback.tsv'); m={x['id']:x for x in T('data_moves.tsv')}
+new={(x['lun'],x['name']):(int(x['first_lba']),int(x['sectors'])) for x in t if x['name']!='(free)'}
+old={(x['lun'],x['name']):int(x['old_first_lba']) for x in t if x['old_first_lba'] not in('-','')}
+TOT={'0':30054400,'4':1048576}
+bad=0
+def ws(cell): return [(int(a),b,c) for a,b,c in re.findall(r'\bedl ws (\d+) (\S+) --lun=(\d)',cell)]
+seen=set()
+for x in p:
+    for lba,f,lun in ws(x['exact command']):
+        mv=m[x['step']]; ok=int(mv['first_lba'])==lba and mv['lun']==lun
+        names=re.sub(r'\(.*?\)','',mv['partition']).split()
+        if 'GPT' in mv['partition']:
+            ok&= lba in (0,TOT[lun]-5)
+        else:
+            first=min(new[(lun,n)][0] for n in names); ok&= first==lba
+            end=lba+int(mv['sectors']); lim=max(sum(new[(lun,n)]) for n in names); ok&= end<=lim
+            if len(names)>1:
+                q=sorted(new[(lun,n)] for n in names); ok&= all(a[0]+a[1]==b[0] for a,b in zip(q,q[1:])) and end==lim
+            seen|={(lun,n) for n in names}
+        bad+=not ok; print('procedure',x['step'],lun,lba,mv['sectors'],mv['partition'],'PASS' if ok else 'FAIL')
+ch={(x['lun'],x['name']) for x in t if x['name'] not in('(free)','last_parti') and x['change'] not in('UNCHANGED',)}
+print('changed or new partitions without a write step:',sorted(ch-seen)); print('written but not changed:',sorted(seen-ch)); bad+=len(ch-seen)
+for x in r:
+    for lba,f,lun in ws(x['exact command']):
+        a=x['action']; g=re.search(r'then write (\S+)',a) or re.search(r'write (\S+)',a)
+        n=g.group(1)
+        if 'GPT' in a: ok=lba in (0,TOT[lun]-5)
+        elif x['step']=='RF01': ok=lba==new[('0','metadata')][0]; n='metadata(new place)'
+        elif n=='vendor_a': ok=lba-old[('0','super')]+new[('0','super')][0]==1033457; n='vendor_a blocks: old LBA + super shift = 1033457 (step X09)'
+        else: ok=old[(lun,n)]==lba
+        bad+=not ok; print('rollback',x['step'],lun,lba,n,'PASS' if ok else 'FAIL')
+s=T('simulation_results.tsv'); steps={x['step'] for x in s}
+miss=[x['step'] for x in p if x['step'] not in steps]+[x['step'] for x in r if x['step'] not in steps]
+print('steps of procedure.tsv and rollback.tsv without a simulation row:',miss)
+print('bad =',bad); sys.exit(1 if bad else 0)
+# output
+procedure W01 4 241920 73728 vendor_boot_a vendor_boot_b init_boot_a init_boot_b PASS
+procedure W02 0 6886400 51200 privdata2 PASS
+procedure W03 0 6349824 24576 recovery_b PASS
+procedure W04 0 6325248 24576 recovery_a PASS
+procedure W05 0 6316800 16 vbmeta_system_a PASS
+procedure W06 0 6316816 16 vbmeta_system_b PASS
+procedure W07 0 6316832 64 vbmeta_system_dlkm_a vbmeta_system_dlkm_b vbmeta_vendor_dlkm_a vbmeta_vendor_dlkm_b PASS
+procedure W08 0 6317056 8192 android_esp_a android_esp_b PASS
+procedure W09 0 6300416 16384 metadata PASS
+procedure W10 0 6374400 512000 privdata1 PASS
+procedure W11 0 6937600 256 userdata (first 1 MiB) PASS
+procedure W12 4 1048571 5 LUN4 backup GPT PASS
+procedure W13 4 0 6 LUN4 primary GPT PASS
+procedure W14 0 30054395 5 LUN0 backup GPT PASS
+procedure W15 0 0 6 LUN0 primary GPT PASS
+procedure W16 0 8960 1572864 super (first 6 GiB) PASS
+changed or new partitions without a write step: []
+written but not changed: []
+rollback RA01 0 30054395 LUN0 PASS
+rollback RA02 0 0 LUN0 PASS
+rollback RA03 4 1048571 LUN4 PASS
+rollback RA04 4 0 LUN4 PASS
+rollback RA05 0 8712 super PASS
+rollback RA06 0 1581576 recovery_a PASS
+rollback RA07 0 1606152 recovery_b PASS
+rollback RA08 0 1630728 vbmeta_system_a PASS
+rollback RA09 0 1630744 vbmeta_system_b PASS
+rollback RA10 0 1630760 metadata PASS
+rollback RA11 0 1634856 privdata1 PASS
+rollback RA12 0 2146856 privdata2 PASS
+rollback RA13 0 2198056 userdata PASS
+rollback RB01 0 30054395 LUN0 PASS
+rollback RB02 0 0 LUN0 PASS
+rollback RB03 4 1048571 LUN4 PASS
+rollback RB04 4 0 LUN4 PASS
+rollback RB05 0 8712 super PASS
+rollback RB06 0 1033209 vendor_a blocks: old LBA + super shift = 1033457 (step X09) PASS
+rollback RB07 0 1581576 recovery_a PASS
+rollback RB08 0 1581576 recovery_a PASS
+rollback RB09 0 1606152 recovery_b PASS
+rollback RB10 0 1606152 recovery_b PASS
+rollback RB11 0 1630728 vbmeta_system_a PASS
+rollback RB12 0 1630744 vbmeta_system_b PASS
+rollback RB13 0 1630760 metadata PASS
+rollback RB14 0 1634856 privdata1 PASS
+rollback RB15 0 2146856 privdata2 PASS
+rollback RB16 0 2198056 userdata PASS
+rollback RF01 0 6300416 metadata(new place) PASS
+steps of procedure.tsv and rollback.tsv without a simulation row: ['RF01', 'RF02']
+bad = 0
+rc=0

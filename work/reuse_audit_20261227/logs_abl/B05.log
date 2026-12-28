@@ -1,0 +1,911 @@
+# id: B05
+# host: macpro
+# date: 2026-12-28T09:09:37Z
+# cmd: cd ~/gt6_work/thin_abl/src/abl-edk2/QcomModulePkg/Application/ThinAbl; cat -n OsConfig.c | sed -n 44,601p; cat -n Avb.c | sed -n 38,384p
+# ----
+    44	
+    45	#include "ThinAbl.h"
+    46	
+    47	#include <libfdt.h>
+    48	#include <Protocol/GblEfiOsConfiguration.h>
+    49	
+    50	//
+    51	// From CLO QcomModulePkg/Include/Library/LocateDeviceTree.h (d109c3f).
+    52	//
+    53	#define PLATFORM_FOUNDRY_SHIFT     16
+    54	#define SOC_MASK                   (0xffff)
+    55	#define VARIANT_MASK               (0x000000ff)
+    56	#define VARIANT_MINOR_MASK         (0x0000ff00)
+    57	#define VARIANT_MAJOR_MASK         (0x00ff0000)
+    58	#define PLATFORM_SUBTYPE_SHIFT_ID  (0x18)
+    59	#define FOUNDRY_ID_MASK            (0x00ff0000)
+    60	#define PLATFORM_SUBTYPE_MASK      (0x000000ff)
+    61	#define DDR_MASK                   (0x00000700)
+    62	
+    63	typedef enum {
+    64	  NONE_MATCH,
+    65	  PMIC_MATCH_BEST_REV_IDX0,
+    66	  PMIC_MATCH_EXACT_REV_IDX0,
+    67	  PMIC_MATCH_BEST_REV_IDX1,
+    68	  PMIC_MATCH_EXACT_REV_IDX1,
+    69	  PMIC_MATCH_BEST_REV_IDX2,
+    70	  PMIC_MATCH_EXACT_REV_IDX2,
+    71	  PMIC_MATCH_BEST_REV_IDX3,
+    72	  PMIC_MATCH_EXACT_REV_IDX3,
+    73	  VARIANT_MINOR_BEST_MATCH,
+    74	  VARIANT_MINOR_EXACT_MATCH,
+    75	  VARIANT_MAJOR_BEST_MATCH,
+    76	  VARIANT_MAJOR_EXACT_MATCH,
+    77	  VERSION_BEST_MATCH,
+    78	  VERSION_EXACT_MATCH,
+    79	  FOUNDRYID_DEFAULT_MATCH,
+    80	  FOUNDRYID_EXACT_MATCH,
+    81	  PMIC_MATCH_DEFAULT_MODEL_IDX0,
+    82	  PMIC_MATCH_EXACT_MODEL_IDX0,
+    83	  PMIC_MATCH_DEFAULT_MODEL_IDX1,
+    84	  PMIC_MATCH_EXACT_MODEL_IDX1,
+    85	  PMIC_MATCH_DEFAULT_MODEL_IDX2,
+    86	  PMIC_MATCH_EXACT_MODEL_IDX2,
+    87	  PMIC_MATCH_DEFAULT_MODEL_IDX3,
+    88	  PMIC_MATCH_EXACT_MODEL_IDX3,
+    89	  PMIC_MATCH_DEFAULT_MODEL_IDX4,
+    90	  PMIC_MATCH_EXACT_MODEL_IDX4,
+    91	  PMIC_MATCH_DEFAULT_MODEL_IDX5,
+    92	  PMIC_MATCH_EXACT_MODEL_IDX5,
+    93	  PMIC_MATCH_DEFAULT_MODEL_IDX6,
+    94	  PMIC_MATCH_EXACT_MODEL_IDX6,
+    95	  PMIC_MATCH_DEFAULT_MODEL_IDX7,
+    96	  PMIC_MATCH_EXACT_MODEL_IDX7,
+    97	  PMIC_MATCH_DEFAULT_MODEL_IDX8,
+    98	  PMIC_MATCH_EXACT_MODEL_IDX8,
+    99	  PMIC_MATCH_DEFAULT_MODEL_IDX9,
+   100	  PMIC_MATCH_EXACT_MODEL_IDX9,
+   101	  PMIC_MATCH_DEFAULT_MODEL_IDXA,
+   102	  PMIC_MATCH_EXACT_MODEL_IDXA,
+   103	  PMIC_MATCH_DEFAULT_MODEL_IDXB,
+   104	  PMIC_MATCH_EXACT_MODEL_IDXB,
+   105	  PMIC_MATCH_DEFAULT_MODEL_IDXC,
+   106	  PMIC_MATCH_EXACT_MODEL_IDXC,
+   107	  PMIC_MATCH_DEFAULT_MODEL_IDXD,
+   108	  PMIC_MATCH_EXACT_MODEL_IDXD,
+   109	  PMIC_MATCH_DEFAULT_MODEL_IDXE,
+   110	  PMIC_MATCH_EXACT_MODEL_IDXE,
+   111	  PMIC_MATCH_DEFAULT_MODEL_IDXF,
+   112	  PMIC_MATCH_EXACT_MODEL_IDXF,
+   113	  SUBTYPE_DEFAULT_MATCH,
+   114	  SUBTYPE_EXACT_MATCH,
+   115	  DDR_MATCH,
+   116	  VARIANT_MATCH,
+   117	  SOC_MATCH,
+   118	  MAX_MATCH,
+   119	} DTMATCH_PARAMS;
+   120	
+   121	#define MATCH_BIT(Param)  (1ULL << (Param))
+   122	
+   123	//
+   124	// The CLO ALL_BITS_SET also needs all 16 PMIC model bits. The thin ABL does
+   125	// not set PMIC bits, so an "exact match" (no overlay needed) never occurs,
+   126	// as for the stock GT6 DTBs (androidboot.dtbo_idx=2 at runtime).
+   127	//
+   128	#define ALL_BITS_SET                                                      \
+   129	  (MATCH_BIT (SOC_MATCH) | MATCH_BIT (VARIANT_MATCH) |                    \
+   130	   MATCH_BIT (SUBTYPE_EXACT_MATCH) | MATCH_BIT (FOUNDRYID_EXACT_MATCH) |  \
+   131	   MATCH_BIT (PMIC_MATCH_EXACT_MODEL_IDX0))
+   132	
+   133	struct plat_id {
+   134	  UINT32    platform_id;
+   135	  UINT32    soc_rev;
+   136	};
+   137	
+   138	struct board_id {
+   139	  UINT32    variant_id;
+   140	  UINT32    platform_subtype;
+   141	};
+   142	
+   143	#define PLAT_ID_SIZE   sizeof (struct plat_id)
+   144	#define BOARD_ID_SIZE  sizeof (struct board_id)
+   145	
+   146	typedef struct {
+   147	  UINT32        DtPlatformId;
+   148	  UINT32        DtSocRev;
+   149	  UINT32        DtFoundryId;
+   150	  UINT32        DtVariantId;
+   151	  UINT32        DtVariantMajor;
+   152	  UINT32        DtVariantMinor;
+   153	  UINT32        DtPlatformSubtype;
+   154	  UINT64        DtMatchVal;
+   155	  CONST VOID    *Dtb;
+   156	} DT_INFO;
+   157	
+   158	//
+   159	// Board facts in the form of the CLO Board.c getters.
+   160	//
+   161	STATIC
+   162	UINT32
+   163	BoardTargetId (
+   164	  VOID
+   165	  )
+   166	{
+   167	  CONST TA_BOARD_INFO  *B;
+   168	
+   169	  B = BoardGetInfo ();
+   170	  return ((B->PlatformSubtype & 0xff) << 24) |
+   171	         (((B->PlatformVersion >> 16) & 0xff) << 16) |
+   172	         ((B->PlatformVersion & 0xff) << 8) |
+   173	         (B->PlatformType & 0xff);
+   174	}
+   175	
+   176	STATIC
+   177	EFI_STATUS
+   178	GetPlatformMatchDtb (
+   179	  IN OUT DT_INFO      *Cur,
+   180	  IN     CONST CHAR8  *PlatProp,
+   181	  IN     INT32        LenPlatId,
+   182	  IN     INT32        MinPlatIdLen
+   183	  )
+   184	{
+   185	  CONST TA_BOARD_INFO  *B;
+   186	
+   187	  B = BoardGetInfo ();
+   188	  if (PlatProp && (LenPlatId > 0) && (!(LenPlatId % MinPlatIdLen))) {
+   189	    Cur->DtPlatformId = fdt32_to_cpu (((struct plat_id *)PlatProp)->platform_id);
+   190	    if ((B->ChipId & SOC_MASK) == (Cur->DtPlatformId & SOC_MASK)) {
+   191	      Cur->DtMatchVal |= MATCH_BIT (SOC_MATCH);
+   192	    } else {
+   193	      Cur->DtMatchVal = MATCH_BIT (NONE_MATCH);
+   194	      return EFI_NOT_FOUND;
+   195	    }
+   196	
+   197	    Cur->DtSocRev = fdt32_to_cpu (((struct plat_id *)PlatProp)->soc_rev);
+   198	    if (Cur->DtSocRev == B->ChipVersion) {
+   199	      Cur->DtMatchVal |= MATCH_BIT (VERSION_EXACT_MATCH);
+   200	    } else if (Cur->DtSocRev < B->ChipVersion) {
+   201	      Cur->DtMatchVal |= MATCH_BIT (VERSION_BEST_MATCH);
+   202	    }
+   203	
+   204	    Cur->DtFoundryId = fdt32_to_cpu (((struct plat_id *)PlatProp)->platform_id) &
+   205	                       FOUNDRY_ID_MASK;
+   206	    if (Cur->DtFoundryId == (B->FoundryId << PLATFORM_FOUNDRY_SHIFT)) {
+   207	      Cur->DtMatchVal |= MATCH_BIT (FOUNDRYID_EXACT_MATCH);
+   208	    } else if (Cur->DtFoundryId == 0) {
+   209	      Cur->DtMatchVal |= MATCH_BIT (FOUNDRYID_DEFAULT_MATCH);
+   210	    } else {
+   211	      Cur->DtMatchVal = MATCH_BIT (NONE_MATCH);
+   212	      return EFI_NOT_FOUND;
+   213	    }
+   214	  }
+   215	
+   216	  return EFI_SUCCESS;
+   217	}
+   218	
+   219	STATIC
+   220	EFI_STATUS
+   221	GetBoardMatchDtb (
+   222	  IN OUT DT_INFO      *Cur,
+   223	  IN     CONST CHAR8  *BoardProp,
+   224	  IN     INT32        LenBoardId
+   225	  )
+   226	{
+   227	  CONST TA_BOARD_INFO  *B;
+   228	
+   229	  B = BoardGetInfo ();
+   230	  if (BoardProp && (LenBoardId > 0) && (!(LenBoardId % BOARD_ID_SIZE))) {
+   231	    Cur->DtVariantId       = fdt32_to_cpu (((struct board_id *)BoardProp)->variant_id);
+   232	    Cur->DtPlatformSubtype = fdt32_to_cpu (((struct board_id *)BoardProp)->platform_subtype);
+   233	    if (Cur->DtPlatformSubtype == 0) {
+   234	      Cur->DtPlatformSubtype = fdt32_to_cpu (((struct board_id *)BoardProp)->variant_id) >>
+   235	                               PLATFORM_SUBTYPE_SHIFT_ID;
+   236	    }
+   237	
+   238	    Cur->DtVariantMajor = Cur->DtVariantId & VARIANT_MAJOR_MASK;
+   239	    Cur->DtVariantMinor = Cur->DtVariantId & VARIANT_MINOR_MASK;
+   240	    Cur->DtVariantId    = Cur->DtVariantId & VARIANT_MASK;
+   241	
+   242	    if (Cur->DtVariantId == B->PlatformType) {
+   243	      Cur->DtMatchVal |= MATCH_BIT (VARIANT_MATCH);
+   244	    } else if (Cur->DtVariantId) {
+   245	      Cur->DtMatchVal = MATCH_BIT (NONE_MATCH);
+   246	      return EFI_NOT_FOUND;
+   247	    }
+   248	
+   249	    if (Cur->DtVariantMajor == (BoardTargetId () & VARIANT_MAJOR_MASK)) {
+   250	      Cur->DtMatchVal |= MATCH_BIT (VARIANT_MAJOR_EXACT_MATCH);
+   251	    } else if (Cur->DtVariantMajor < (BoardTargetId () & VARIANT_MAJOR_MASK)) {
+   252	      Cur->DtMatchVal |= MATCH_BIT (VARIANT_MAJOR_BEST_MATCH);
+   253	    }
+   254	
+   255	    if (Cur->DtVariantMinor == (BoardTargetId () & VARIANT_MINOR_MASK)) {
+   256	      Cur->DtMatchVal |= MATCH_BIT (VARIANT_MINOR_EXACT_MATCH);
+   257	    } else if (Cur->DtVariantMinor < (BoardTargetId () & VARIANT_MINOR_MASK)) {
+   258	      Cur->DtMatchVal |= MATCH_BIT (VARIANT_MINOR_BEST_MATCH);
+   259	    }
+   260	
+   261	    if ((Cur->DtPlatformSubtype & PLATFORM_SUBTYPE_MASK) == B->PlatformSubtype) {
+   262	      Cur->DtMatchVal |= MATCH_BIT (SUBTYPE_EXACT_MATCH);
+   263	    } else if ((Cur->DtPlatformSubtype & PLATFORM_SUBTYPE_MASK) == 0) {
+   264	      Cur->DtMatchVal |= MATCH_BIT (SUBTYPE_DEFAULT_MATCH);
+   265	    } else {
+   266	      Cur->DtMatchVal = MATCH_BIT (NONE_MATCH);
+   267	      return EFI_NOT_FOUND;
+   268	    }
+   269	
+   270	    if ((Cur->DtPlatformSubtype & DDR_MASK) == (B->HlosSubtype & DDR_MASK)) {
+   271	      Cur->DtMatchVal |= MATCH_BIT (DDR_MATCH);
+   272	    }
+   273	  }
+   274	
+   275	  return EFI_SUCCESS;
+   276	}
+   277	
+   278	/**
+   279	  Port of CLO ReadDtbFindMatch without the qcom,pmic-id part.
+   280	
+   281	  @retval TRUE  Cur is a better match than Best (Best is updated).
+   282	**/
+   283	STATIC
+   284	BOOLEAN
+   285	ReadDtbFindMatch (
+   286	  IN OUT DT_INFO  *Cur,
+   287	  IN OUT DT_INFO  *Best,
+   288	  IN     UINT32   ExactMatch
+   289	  )
+   290	{
+   291	  CONST CHAR8  *PlatProp;
+   292	  CONST CHAR8  *BoardProp;
+   293	  INT32        LenBoardId;
+   294	  INT32        LenPlatId;
+   295	  INT32        RootOffset;
+   296	  UINT32       Idx;
+   297	  UINT32       MsmDataCount;
+   298	  BOOLEAN      FindBestMatch;
+   299	  DT_INFO      Temp;
+   300	  EFI_STATUS   Status;
+   301	
+   302	  FindBestMatch   = FALSE;
+   303	  Temp            = *Cur;
+   304	  Cur->DtMatchVal = 0;
+   305	  RootOffset      = fdt_path_offset (Cur->Dtb, "/");
+   306	  if (RootOffset < 0) {
+   307	    return FALSE;
+   308	  }
+   309	
+   310	  PlatProp = (CONST CHAR8 *)fdt_getprop (Cur->Dtb, RootOffset, "qcom,msm-id", &LenPlatId);
+   311	  if (PlatProp && (LenPlatId > 0) && (!(LenPlatId % PLAT_ID_SIZE))) {
+   312	    MsmDataCount    = LenPlatId / PLAT_ID_SIZE;
+   313	    Temp.DtMatchVal = NONE_MATCH;
+   314	    for (Idx = 0; Idx < MsmDataCount; Idx++) {
+   315	      Cur->DtMatchVal = NONE_MATCH;
+   316	      Status          = GetPlatformMatchDtb (Cur, PlatProp, LenPlatId, PLAT_ID_SIZE);
+   317	      if ((Status == EFI_SUCCESS) && (Cur->DtMatchVal > Temp.DtMatchVal)) {
+   318	        Temp = *Cur;
+   319	      }
+   320	
+   321	      LenPlatId -= PLAT_ID_SIZE;
+   322	      PlatProp  += PLAT_ID_SIZE;
+   323	    }
+   324	
+   325	    *Cur = Temp;
+   326	    if (Cur->DtMatchVal == NONE_MATCH) {
+   327	      goto cleanup;
+   328	    }
+   329	  }
+   330	
+   331	  BoardProp = (CONST CHAR8 *)fdt_getprop (Cur->Dtb, RootOffset, "qcom,board-id",
+   332	                               &LenBoardId);
+   333	  Status = GetBoardMatchDtb (Cur, BoardProp, LenBoardId);
+   334	  if (Status != EFI_SUCCESS) {
+   335	    goto cleanup;
+   336	  }
+   337	
+   338	cleanup:
+   339	  if (Cur->DtMatchVal & MATCH_BIT (ExactMatch)) {
+   340	    if (Best->DtMatchVal < Cur->DtMatchVal) {
+   341	      *Best         = *Cur;
+   342	      FindBestMatch = TRUE;
+   343	    } else if (Best->DtMatchVal == Cur->DtMatchVal) {
+   344	      FindBestMatch = TRUE;
+   345	      if (Best->DtSocRev < Cur->DtSocRev) {
+   346	        *Best = *Cur;
+   347	      } else if (Best->DtVariantMajor < Cur->DtVariantMajor) {
+   348	        *Best = *Cur;
+   349	      } else if (Best->DtVariantMinor < Cur->DtVariantMinor) {
+   350	        *Best = *Cur;
+   351	      } else {
+   352	        FindBestMatch = FALSE;
+   353	      }
+   354	    }
+   355	  }
+   356	
+   357	  return FindBestMatch;
+   358	}
+   359	
+   360	STATIC CONST CHAR8  *mSourceName[] = { "boot", "vendor_boot", "dtbo", "dtb" };
+   361	STATIC CONST CHAR8  *mTypeName[]   = { "dt", "overlay", "pvm_da_overlay" };
+   362	
+   363	STATIC
+   364	CONST CHAR8 *
+   365	DtModel (
+   366	  IN CONST VOID  *Dtb
+   367	  )
+   368	{
+   369	  CONST CHAR8  *Model;
+   370	
+   371	  Model = fdt_getprop (Dtb, 0, "model", NULL);
+   372	  return (Model != NULL) ? Model : "(no model)";
+   373	}
+   374	
+   375	STATIC
+   376	EFI_STATUS
+   377	EFIAPI
+   378	OsSelectDeviceTrees (
+   379	  IN     GBL_EFI_OS_CONFIGURATION_PROTOCOL  *This,
+   380	  IN     UINTN                              NumDeviceTrees,
+   381	  IN OUT GBL_EFI_VERIFIED_DEVICE_TREE       *DeviceTrees
+   382	  )
+   383	{
+   384	  DT_INFO  Cur;
+   385	  DT_INFO  BestBase;
+   386	  DT_INFO  BestOverlay;
+   387	  UINTN    Index;
+   388	  UINTN    BaseCount;
+   389	  UINTN    BaseIndex;
+   390	  UINTN    OverlayIndex;
+   391	  UINTN    LastBase;
+   392	  UINT32   Type;
+   393	  UINT32   Source;
+   394	
+   395	  if ((This == NULL) || ((NumDeviceTrees > 0) && (DeviceTrees == NULL))) {
+   396	    return EFI_INVALID_PARAMETER;
+   397	  }
+   398	
+   399	  ZeroMem (&BestBase, sizeof (BestBase));
+   400	  ZeroMem (&BestOverlay, sizeof (BestOverlay));
+   401	  BaseCount    = 0;
+   402	  LastBase     = MAX_UINTN;
+   403	  BaseIndex    = MAX_UINTN;
+   404	  OverlayIndex = MAX_UINTN;
+   405	
+   406	  for (Index = 0; Index < NumDeviceTrees; Index++) {
+   407	    DeviceTrees[Index].Selected = FALSE;
+   408	    Type   = DeviceTrees[Index].Metadata.Type;
+   409	    Source = DeviceTrees[Index].Metadata.Source;
+   410	    if (fdt_check_header (DeviceTrees[Index].DeviceTree) != 0) {
+   411	      TA_LOG ("DT select: component %u: bad FDT header\n", (UINT32)Index);
+   412	      continue;
+   413	    }
+   414	
+   415	    ZeroMem (&Cur, sizeof (Cur));
+   416	    Cur.Dtb = DeviceTrees[Index].DeviceTree;
+   417	    if (Type == GblEfiDeviceTreeTypeDeviceTree) {
+   418	      BaseCount++;
+   419	      LastBase = Index;
+   420	      if (ReadDtbFindMatch (&Cur, &BestBase, SOC_MATCH)) {
+   421	        BaseIndex = Index;
+   422	      }
+   423	    } else if (Type == GblEfiDeviceTreeTypeOverlay) {
+   424	      if (ReadDtbFindMatch (&Cur, &BestOverlay, VARIANT_MATCH)) {
+   425	        OverlayIndex = Index;
+   426	      }
+   427	    }
+   428	
+   429	    TA_LOG ("DT select: component %u: %a %a id 0x%x rev 0x%x \"%a\" match 0x%lx\n",
+   430	      (UINT32)Index,
+   431	      (Source < ARRAY_SIZE (mSourceName)) ? mSourceName[Source] : "?",
+   432	      (Type < ARRAY_SIZE (mTypeName)) ? mTypeName[Type] : "?",
+   433	      DeviceTrees[Index].Metadata.Id,
+   434	      DeviceTrees[Index].Metadata.Rev,
+   435	      DtModel (DeviceTrees[Index].DeviceTree),
+   436	      Cur.DtMatchVal);
+   437	  }
+   438	
+   439	  if (BaseIndex == MAX_UINTN) {
+   440	    if (BaseCount == 1) {
+   441	      //
+   442	      // CLO: "Single appended DTB found" when no DTB matches.
+   443	      //
+   444	      BaseIndex = LastBase;
+   445	      TA_LOG ("DT select: no qcom,msm-id match: single base DT %u used\n",
+   446	        (UINT32)BaseIndex);
+   447	    } else {
+   448	      TA_LOG ("DT select: no base DT matches chip 0x%x (%u base DTs)\n",
+   449	        BoardGetInfo ()->ChipId, (UINT32)BaseCount);
+   450	      return EFI_UNSUPPORTED;
+   451	    }
+   452	  }
+   453	
+   454	  DeviceTrees[BaseIndex].Selected = TRUE;
+   455	  TA_LOG ("DT select: base DT %u selected (match 0x%lx)\n", (UINT32)BaseIndex,
+   456	    BestBase.DtMatchVal);
+   457	
+   458	  if ((BestBase.DtMatchVal & ALL_BITS_SET) == ALL_BITS_SET) {
+   459	    TA_LOG ("DT select: exact base DT match: no overlay\n");
+   460	  } else if (OverlayIndex != MAX_UINTN) {
+   461	    DeviceTrees[OverlayIndex].Selected = TRUE;
+   462	    TA_LOG ("DT select: overlay %u selected (match 0x%lx)\n", (UINT32)OverlayIndex,
+   463	      BestOverlay.DtMatchVal);
+   464	  } else {
+   465	    TA_LOG ("DT select: no overlay matches platform 0x%x subtype %u\n",
+   466	      BoardGetInfo ()->PlatformType, BoardGetInfo ()->PlatformSubtype);
+   467	  }
+   468	
+   469	  return EFI_SUCCESS;
+   470	}
+   471	
+   472	/**
+   473	  Append "Key=Value\n" to the fixup buffer, or count the size only.
+   474	**/
+   475	STATIC
+   476	VOID
+   477	AppendItem (
+   478	  IN OUT CHAR8        *Buffer,
+   479	  IN     UINTN        BufferSize,
+   480	  IN OUT UINTN        *Used,
+   481	  IN     CONST CHAR8  *Item
+   482	  )
+   483	{
+   484	  UINTN  Len;
+   485	
+   486	  Len = AsciiStrLen (Item);
+   487	  if ((Buffer != NULL) && (*Used + Len <= BufferSize)) {
+   488	    CopyMem (Buffer + *Used, Item, Len);
+   489	  }
+   490	
+   491	  *Used += Len;
+   492	}
+   493	
+   494	STATIC
+   495	EFI_STATUS
+   496	EFIAPI
+   497	OsFixupBootConfig (
+   498	  IN     GBL_EFI_OS_CONFIGURATION_PROTOCOL  *This,
+   499	  IN     UINTN                              BootConfigSize,
+   500	  IN     CONST CHAR8                        *BootConfig,
+   501	  IN OUT UINTN                              *FixupBufferSize,
+   502	  OUT    CHAR8                              *Fixup
+   503	  )
+   504	{
+   505	  CONST TA_BOARD_INFO  *B;
+   506	  CHAR8                Item[64];
+   507	  UINTN                Used;
+   508	
+   509	  if ((This == NULL) || (FixupBufferSize == NULL)) {
+   510	    return EFI_INVALID_PARAMETER;
+   511	  }
+   512	
+   513	  //
+   514	  // Device items of the stock ABL command line (runtime capture
+   515	  // field_20261211_probe_07/01_cmdline.txt:2). The values are facts of the
+   516	  // GT6 unit; GBL adds the slot, verified boot and DT index items.
+   517	  //
+   518	  B    = BoardGetInfo ();
+   519	  Used = 0;
+   520	  AppendItem (Fixup, *FixupBufferSize, &Used, "androidboot.bootdevice=4804000.ufshc\n");
+   521	  AppendItem (Fixup, *FixupBufferSize, &Used,
+   522	    "androidboot.boot_devices=soc/4804000.ufshc\n");
+   523	  AppendItem (Fixup, *FixupBufferSize, &Used, "androidboot.fstab_suffix=default\n");
+   524	  if (B->HasSerial) {
+   525	    AsciiSPrint (Item, sizeof (Item), "androidboot.serialno=%x\n", B->Serial);
+   526	    AppendItem (Fixup, *FixupBufferSize, &Used, Item);
+   527	  }
+   528	
+   529	  if ((Fixup == NULL) || (Used > *FixupBufferSize)) {
+   530	    *FixupBufferSize = Used;
+   531	    return EFI_BUFFER_TOO_SMALL;
+   532	  }
+   533	
+   534	  *FixupBufferSize = Used;
+   535	  TA_LOG ("bootconfig fixup: %u bytes\n", (UINT32)Used);
+   536	  return EFI_SUCCESS;
+   537	}
+   538	
+   539	STATIC
+   540	EFI_STATUS
+   541	EFIAPI
+   542	OsSelectFitConfiguration (
+   543	  IN  GBL_EFI_OS_CONFIGURATION_PROTOCOL  *This,
+   544	  IN  UINTN                              FitSize,
+   545	  IN  CONST UINT8                        *Fit,
+   546	  IN  UINTN                              MetadataSize,
+   547	  IN  CONST UINT8                        *Metadata,
+   548	  OUT UINTN                              *SelectedConfigurationOffset
+   549	  )
+   550	{
+   551	  return EFI_UNSUPPORTED;
+   552	}
+   553	
+   554	STATIC
+   555	EFI_STATUS
+   556	EFIAPI
+   557	OsFixupKernelCommandLine (
+   558	  IN     GBL_EFI_OS_CONFIGURATION_PROTOCOL  *This,
+   559	  IN     UINTN                              CommandLineSize,
+   560	  IN     CONST CHAR8                        *CommandLine,
+   561	  IN OUT UINTN                              *FixupBufferSize,
+   562	  OUT    CHAR8                              *Fixup
+   563	  )
+   564	{
+   565	  if ((This == NULL) || (FixupBufferSize == NULL)) {
+   566	    return EFI_INVALID_PARAMETER;
+   567	  }
+   568	
+   569	  //
+   570	  // Version 1 adds no kernel command line item. The vendor items of the
+   571	  // stock ABL (zxw.config_addr, zxw.config_mipi_chip, ro.sf.hwrotation)
+   572	  // are open items.
+   573	  //
+   574	  TA_LOG ("cmdline fixup: none (%u bytes from GBL)\n", (UINT32)CommandLineSize);
+   575	  *FixupBufferSize = 0;
+   576	  return EFI_SUCCESS;
+   577	}
+   578	
+   579	STATIC GBL_EFI_OS_CONFIGURATION_PROTOCOL  mOsConfig = {
+   580	  GBL_EFI_OS_CONFIGURATION_PROTOCOL_REVISION,
+   581	  OsFixupBootConfig,
+   582	  OsSelectDeviceTrees,
+   583	  OsSelectFitConfiguration,
+   584	  OsFixupKernelCommandLine
+   585	};
+   586	
+   587	EFI_STATUS
+   588	OsConfigInstall (
+   589	  VOID
+   590	  )
+   591	{
+   592	  EFI_HANDLE  Handle;
+   593	
+   594	  Handle = NULL;
+   595	  return gBS->InstallMultipleProtocolInterfaces (
+   596	                &Handle,
+   597	                &gGblEfiOsConfigurationProtocolGuid,
+   598	                &mOsConfig,
+   599	                NULL
+   600	                );
+   601	}
+    38	
+    39	STATIC TA_PERSISTENT_VALUE  mValues[TA_PV_MAX];
+    40	
+    41	STATIC
+    42	TA_PERSISTENT_VALUE *
+    43	FindValue (
+    44	  IN CONST CHAR8  *Name
+    45	  )
+    46	{
+    47	  UINTN  Index;
+    48	
+    49	  for (Index = 0; Index < TA_PV_MAX; Index++) {
+    50	    if (mValues[Index].Used && (AsciiStrCmp (mValues[Index].Name, Name) == 0)) {
+    51	      return &mValues[Index];
+    52	    }
+    53	  }
+    54	
+    55	  return NULL;
+    56	}
+    57	
+    58	STATIC
+    59	EFI_STATUS
+    60	EFIAPI
+    61	AvbReadPartitionAttributes (
+    62	  IN     GBL_EFI_AVB_PROTOCOL              *This,
+    63	  IN OUT UINTN                             *NumPartitions,
+    64	  IN OUT GBL_EFI_AVB_PARTITION_ATTRIBUTES  *Partitions
+    65	  )
+    66	{
+    67	  if ((This == NULL) || (NumPartitions == NULL)) {
+    68	    return EFI_INVALID_PARAMETER;
+    69	  }
+    70	
+    71	  //
+    72	  // No device-specific partitions in version 1.
+    73	  //
+    74	  *NumPartitions = 0;
+    75	  return EFI_UNSUPPORTED;
+    76	}
+    77	
+    78	STATIC
+    79	EFI_STATUS
+    80	EFIAPI
+    81	AvbReadDeviceStatus (
+    82	  IN  GBL_EFI_AVB_PROTOCOL       *This,
+    83	  OUT GBL_EFI_AVB_DEVICE_STATUS  *StatusFlags
+    84	  )
+    85	{
+    86	  if ((This == NULL) || (StatusFlags == NULL)) {
+    87	    return EFI_INVALID_PARAMETER;
+    88	  }
+    89	
+    90	  *StatusFlags = GBL_EFI_AVB_DEVICE_STATUS_UNLOCKED |
+    91	                 GBL_EFI_AVB_DEVICE_STATUS_UNLOCKED_CRITICAL |
+    92	                 GBL_EFI_AVB_DEVICE_STATUS_UNLOCKABLE;
+    93	  return EFI_SUCCESS;
+    94	}
+    95	
+    96	STATIC
+    97	EFI_STATUS
+    98	EFIAPI
+    99	AvbValidateVbmetaPublicKey (
+   100	  IN  GBL_EFI_AVB_PROTOCOL  *This,
+   101	  IN  UINTN                 PublicKeyLength,
+   102	  IN  CONST UINT8           *PublicKeyData,
+   103	  IN  UINTN                 PublicKeyMetadataLength,
+   104	  IN  CONST UINT8           *PublicKeyMetadata,
+   105	  OUT UINT32                *ValidationStatus
+   106	  )
+   107	{
+   108	  if ((This == NULL) || (ValidationStatus == NULL)) {
+   109	    return EFI_INVALID_PARAMETER;
+   110	  }
+   111	
+   112	  //
+   113	  // The thin ABL holds no trusted key and makes no key check (D66). The
+   114	  // result counts only on a locked device; this device is never locked.
+   115	  //
+   116	  *ValidationStatus = GblEfiAvbKeyValidationStatusInvalid;
+   117	  TA_LOG ("AVB: vbmeta public key (%u bytes): no key check, device unlocked\n",
+   118	    (UINT32)PublicKeyLength);
+   119	  return EFI_SUCCESS;
+   120	}
+   121	
+   122	STATIC
+   123	EFI_STATUS
+   124	EFIAPI
+   125	AvbReadRollbackIndex (
+   126	  IN  GBL_EFI_AVB_PROTOCOL  *This,
+   127	  IN  UINTN                 IndexLocation,
+   128	  OUT UINT64                *RollbackIndex
+   129	  )
+   130	{
+   131	  if ((This == NULL) || (RollbackIndex == NULL)) {
+   132	    return EFI_INVALID_PARAMETER;
+   133	  }
+   134	
+   135	  *RollbackIndex = 0;
+   136	  return EFI_SUCCESS;
+   137	}
+   138	
+   139	STATIC
+   140	EFI_STATUS
+   141	EFIAPI
+   142	AvbWriteRollbackIndex (
+   143	  IN GBL_EFI_AVB_PROTOCOL  *This,
+   144	  IN UINTN                 IndexLocation,
+   145	  IN UINT64                RollbackIndex
+   146	  )
+   147	{
+   148	  if (This == NULL) {
+   149	    return EFI_INVALID_PARAMETER;
+   150	  }
+   151	
+   152	  //
+   153	  // GBL writes rollback indexes only on a locked device. No store exists.
+   154	  //
+   155	  TA_LOG ("AVB: rollback index %u = %lu not stored\n", (UINT32)IndexLocation,
+   156	    RollbackIndex);
+   157	  return EFI_UNSUPPORTED;
+   158	}
+   159	
+   160	STATIC
+   161	EFI_STATUS
+   162	EFIAPI
+   163	AvbReadPersistentValue (
+   164	  IN     GBL_EFI_AVB_PROTOCOL  *This,
+   165	  IN     CONST CHAR8           *Name,
+   166	  IN OUT UINTN                 *ValueSize,
+   167	  OUT    UINT8                 *Value
+   168	  )
+   169	{
+   170	  TA_PERSISTENT_VALUE  *Entry;
+   171	
+   172	  if ((This == NULL) || (Name == NULL) || (ValueSize == NULL)) {
+   173	    return EFI_INVALID_PARAMETER;
+   174	  }
+   175	
+   176	  Entry = FindValue (Name);
+   177	  if (Entry == NULL) {
+   178	    return EFI_NOT_FOUND;
+   179	  }
+   180	
+   181	  if ((Value == NULL) || (*ValueSize < Entry->Size)) {
+   182	    *ValueSize = Entry->Size;
+   183	    return (Value == NULL) ? EFI_SUCCESS : EFI_BUFFER_TOO_SMALL;
+   184	  }
+   185	
+   186	  CopyMem (Value, Entry->Value, Entry->Size);
+   187	  *ValueSize = Entry->Size;
+   188	  return EFI_SUCCESS;
+   189	}
+   190	
+   191	STATIC
+   192	EFI_STATUS
+   193	EFIAPI
+   194	AvbWritePersistentValue (
+   195	  IN GBL_EFI_AVB_PROTOCOL  *This,
+   196	  IN CONST CHAR8           *Name,
+   197	  IN UINTN                 ValueSize,
+   198	  IN CONST UINT8           *Value
+   199	  )
+   200	{
+   201	  TA_PERSISTENT_VALUE  *Entry;
+   202	  UINTN                Index;
+   203	
+   204	  if ((This == NULL) || (Name == NULL) || (ValueSize > TA_PV_VALUE_MAX) ||
+   205	      (AsciiStrLen (Name) >= TA_PV_NAME_MAX) || ((ValueSize > 0) && (Value == NULL)))
+   206	  {
+   207	    return EFI_INVALID_PARAMETER;
+   208	  }
+   209	
+   210	  Entry = FindValue (Name);
+   211	  if (ValueSize == 0) {
+   212	    //
+   213	    // A zero size deletes the value.
+   214	    //
+   215	    if (Entry != NULL) {
+   216	      Entry->Used = FALSE;
+   217	    }
+   218	
+   219	    return EFI_SUCCESS;
+   220	  }
+   221	
+   222	  for (Index = 0; (Entry == NULL) && (Index < TA_PV_MAX); Index++) {
+   223	    if (!mValues[Index].Used) {
+   224	      Entry = &mValues[Index];
+   225	    }
+   226	  }
+   227	
+   228	  if (Entry == NULL) {
+   229	    return EFI_OUT_OF_RESOURCES;
+   230	  }
+   231	
+   232	  Entry->Used = TRUE;
+   233	  AsciiStrCpyS (Entry->Name, TA_PV_NAME_MAX, Name);
+   234	  CopyMem (Entry->Value, Value, ValueSize);
+   235	  Entry->Size = ValueSize;
+   236	  TA_LOG ("AVB: persistent value \"%a\" (%u bytes) kept in RAM only\n", Name,
+   237	    (UINT32)ValueSize);
+   238	  return EFI_SUCCESS;
+   239	}
+   240	
+   241	STATIC
+   242	CONST CHAR8 *
+   243	ColorName (
+   244	  IN GBL_EFI_AVB_BOOT_COLOR  Color
+   245	  )
+   246	{
+   247	  if (Color & GBL_EFI_AVB_BOOT_COLOR_GREEN) {
+   248	    return "green";
+   249	  } else if (Color & GBL_EFI_AVB_BOOT_COLOR_YELLOW) {
+   250	    return "yellow";
+   251	  } else if (Color & GBL_EFI_AVB_BOOT_COLOR_ORANGE) {
+   252	    return "orange";
+   253	  } else if (Color & GBL_EFI_AVB_BOOT_COLOR_RED_EIO) {
+   254	    return "red_eio";
+   255	  } else if (Color & GBL_EFI_AVB_BOOT_COLOR_RED) {
+   256	    return "red";
+   257	  }
+   258	
+   259	  return "unknown";
+   260	}
+   261	
+   262	STATIC
+   263	EFI_STATUS
+   264	EFIAPI
+   265	AvbHandleVerificationResult (
+   266	  IN GBL_EFI_AVB_PROTOCOL                   *This,
+   267	  IN CONST GBL_EFI_AVB_VERIFICATION_RESULT  *Result
+   268	  )
+   269	{
+   270	  UINTN  Index;
+   271	
+   272	  if ((This == NULL) || (Result == NULL)) {
+   273	    return EFI_INVALID_PARAMETER;
+   274	  }
+   275	
+   276	  //
+   277	  // Log only. The stock ABL sends the root of trust to keymaster here; the
+   278	  // thin ABL makes no secure-world call (D66).
+   279	  //
+   280	  TA_LOG ("AVB: result color %a, digest %a, %u partitions, %u properties\n",
+   281	    ColorName (Result->ColorFlags),
+   282	    (Result->Digest != NULL) ? Result->Digest : "(none)",
+   283	    (UINT32)Result->NumPartitions,
+   284	    (UINT32)Result->NumProperties);
+   285	  for (Index = 0; Index < Result->NumPartitions; Index++) {
+   286	    TA_LOG ("AVB:   partition %a (%u bytes)\n",
+   287	      Result->Partitions[Index].BaseName,
+   288	      (UINT32)Result->Partitions[Index].DataSize);
+   289	  }
+   290	
+   291	  return EFI_SUCCESS;
+   292	}
+   293	
+   294	STATIC
+   295	EFI_STATUS
+   296	EFIAPI
+   297	AvbWriteLockState (
+   298	  IN GBL_EFI_AVB_PROTOCOL  *This,
+   299	  IN UINT8                 Type,
+   300	  IN UINT8                 State
+   301	  )
+   302	{
+   303	  if (This == NULL) {
+   304	    return EFI_INVALID_PARAMETER;
+   305	  }
+   306	
+   307	  if ((Type != GblEfiAvbLockTypeDevice) && (Type != GblEfiAvbLockTypeCritical)) {
+   308	    return EFI_INVALID_PARAMETER;
+   309	  }
+   310	
+   311	  if (State == GblEfiAvbLockStateUnlocked) {
+   312	    //
+   313	    // Already unlocked; nothing to store.
+   314	    //
+   315	    return EFI_SUCCESS;
+   316	  }
+   317	
+   318	  TA_LOG ("AVB: lock request refused: the device stays unlocked (D66)\n");
+   319	  return EFI_ACCESS_DENIED;
+   320	}
+   321	
+   322	STATIC
+   323	EFI_STATUS
+   324	EFIAPI
+   325	AvbFactoryDataReset (
+   326	  IN GBL_EFI_AVB_PROTOCOL  *This
+   327	  )
+   328	{
+   329	  TA_LOG ("AVB: factory data reset is not supported\n");
+   330	  return EFI_UNSUPPORTED;
+   331	}
+   332	
+   333	STATIC
+   334	EFI_STATUS
+   335	EFIAPI
+   336	AvbRequestUserConfirmation (
+   337	  IN  GBL_EFI_AVB_PROTOCOL  *This,
+   338	  IN  UINT32                Type,
+   339	  OUT UINT32                *Result
+   340	  )
+   341	{
+   342	  if ((This == NULL) || (Result == NULL)) {
+   343	    return EFI_INVALID_PARAMETER;
+   344	  }
+   345	
+   346	  //
+   347	  // Version 1 has no user interface. Decline, so that no lock state
+   348	  // changes.
+   349	  //
+   350	  *Result = GblEfiAvbConfirmationResultDeclined;
+   351	  TA_LOG ("AVB: user confirmation %u declined (no user interface)\n", Type);
+   352	  return EFI_SUCCESS;
+   353	}
+   354	
+   355	STATIC GBL_EFI_AVB_PROTOCOL  mAvb = {
+   356	  GBL_EFI_AVB_PROTOCOL_REVISION,
+   357	  AvbReadPartitionAttributes,
+   358	  AvbReadDeviceStatus,
+   359	  AvbValidateVbmetaPublicKey,
+   360	  AvbReadRollbackIndex,
+   361	  AvbWriteRollbackIndex,
+   362	  AvbReadPersistentValue,
+   363	  AvbWritePersistentValue,
+   364	  AvbHandleVerificationResult,
+   365	  AvbWriteLockState,
+   366	  AvbFactoryDataReset,
+   367	  AvbRequestUserConfirmation
+   368	};
+   369	
+   370	EFI_STATUS
+   371	AvbInstall (
+   372	  VOID
+   373	  )
+   374	{
+   375	  EFI_HANDLE  Handle;
+   376	
+   377	  Handle = NULL;
+   378	  return gBS->InstallMultipleProtocolInterfaces (
+   379	                &Handle,
+   380	                &gGblEfiAvbProtocolGuid,
+   381	                &mAvb,
+   382	                NULL
+   383	                );
+   384	}
+# rc: 0

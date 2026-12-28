@@ -1,0 +1,109 @@
+drivers/platform/mellanox/mlxbf-bootctl.c:21:#define MLXBF_BOOTCTL_SB_SECURE_MASK		0x03
+drivers/platform/mellanox/mlxbf-bootctl.c:22:#define MLXBF_BOOTCTL_SB_TEST_MASK		0x0c
+drivers/platform/mellanox/mlxbf-bootctl.c:23:#define MLXBF_BOOTCTL_SB_DEV_MASK		BIT(4)
+drivers/platform/mellanox/mlxbf-bootctl.c:37:	{ MLXBF_BOOTCTL_EXTERNAL, "external" },
+drivers/platform/mellanox/mlxbf-bootctl.c:38:	{ MLXBF_BOOTCTL_EMMC, "emmc" },
+drivers/platform/mellanox/mlxbf-bootctl.c:40:	{ MLXBF_BOOTCTL_EMMC_LEGACY, "emmc_legacy" },
+drivers/platform/mellanox/mlxbf-bootctl.c:41:	{ MLXBF_BOOTCTL_NONE, "none" },
+drivers/platform/mellanox/mlxbf-bootctl.c:45:	MLXBF_BOOTCTL_SB_LIFECYCLE_PRODUCTION = 0,
+drivers/platform/mellanox/mlxbf-bootctl.c:46:	MLXBF_BOOTCTL_SB_LIFECYCLE_GA_SECURE = 1,
+drivers/platform/mellanox/mlxbf-bootctl.c:47:	MLXBF_BOOTCTL_SB_LIFECYCLE_GA_NON_SECURE = 2,
+drivers/platform/mellanox/mlxbf-bootctl.c:48:	MLXBF_BOOTCTL_SB_LIFECYCLE_RMA = 3
+drivers/platform/mellanox/mlxbf-bootctl.c:52:	[MLXBF_BOOTCTL_SB_LIFECYCLE_PRODUCTION] = "Production",
+drivers/platform/mellanox/mlxbf-bootctl.c:53:	[MLXBF_BOOTCTL_SB_LIFECYCLE_GA_SECURE] = "GA Secured",
+drivers/platform/mellanox/mlxbf-bootctl.c:54:	[MLXBF_BOOTCTL_SB_LIFECYCLE_GA_NON_SECURE] = "GA Non-Secured",
+drivers/platform/mellanox/mlxbf-bootctl.c:55:	[MLXBF_BOOTCTL_SB_LIFECYCLE_RMA] = "RMA",
+drivers/platform/mellanox/mlxbf-bootctl.c:177:	ret = mlxbf_bootctl_smc(MLXBF_BOOTCTL_GET_POST_RESET_WDOG, 0);
+drivers/platform/mellanox/mlxbf-bootctl.c:184:static ssize_t post_reset_wdog_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:195:	ret = mlxbf_bootctl_smc(MLXBF_BOOTCTL_SET_POST_RESET_WDOG, value);
+drivers/platform/mellanox/mlxbf-bootctl.c:213:static int mlxbf_bootctl_store(int smc_op, const char *buf, size_t count)
+drivers/platform/mellanox/mlxbf-bootctl.c:231:	return mlxbf_bootctl_show(MLXBF_BOOTCTL_GET_RESET_ACTION, buf);
+drivers/platform/mellanox/mlxbf-bootctl.c:234:static ssize_t reset_action_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:238:	return mlxbf_bootctl_store(MLXBF_BOOTCTL_SET_RESET_ACTION, buf, count);
+drivers/platform/mellanox/mlxbf-bootctl.c:245:	return mlxbf_bootctl_show(MLXBF_BOOTCTL_GET_SECOND_RESET_ACTION, buf);
+drivers/platform/mellanox/mlxbf-bootctl.c:248:static ssize_t second_reset_action_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:252:	return mlxbf_bootctl_store(MLXBF_BOOTCTL_SET_SECOND_RESET_ACTION, buf,
+drivers/platform/mellanox/mlxbf-bootctl.c:264:	status_bits = mlxbf_bootctl_smc(MLXBF_BOOTCTL_GET_TBB_FUSE_STATUS,
+drivers/platform/mellanox/mlxbf-bootctl.c:265:					MLXBF_BOOTCTL_FUSE_STATUS_LIFECYCLE);
+drivers/platform/mellanox/mlxbf-bootctl.c:269:	use_dev_key = status_bits & MLXBF_BOOTCTL_SB_DEV_MASK;
+drivers/platform/mellanox/mlxbf-bootctl.c:270:	test_state = status_bits & MLXBF_BOOTCTL_SB_TEST_MASK;
+drivers/platform/mellanox/mlxbf-bootctl.c:271:	lc_state = status_bits & MLXBF_BOOTCTL_SB_SECURE_MASK;
+drivers/platform/mellanox/mlxbf-bootctl.c:281:		   (lc_state == MLXBF_BOOTCTL_SB_LIFECYCLE_GA_SECURE)) {
+drivers/platform/mellanox/mlxbf-bootctl.c:288:static ssize_t secure_boot_fuse_state_show(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:295:	key_state = mlxbf_bootctl_smc(MLXBF_BOOTCTL_GET_TBB_FUSE_STATUS,
+drivers/platform/mellanox/mlxbf-bootctl.c:296:				      MLXBF_BOOTCTL_FUSE_STATUS_KEYS);
+drivers/platform/mellanox/mlxbf-bootctl.c:343:static ssize_t fw_reset_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:354:	if (mlxbf_bootctl_smc(MLXBF_BOOTCTL_FW_RESET, key) < 0)
+drivers/platform/mellanox/mlxbf-bootctl.c:379:static ssize_t rsh_log_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:470:static ssize_t large_icm_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:510:static ssize_t os_up_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:539:	arm_smccc_smc(MLXBF_BOOTCTL_GET_MFG_INFO, MLNX_MFG_TYPE_OOB_MAC, 0, 0, 0,
+drivers/platform/mellanox/mlxbf-bootctl.c:550:static ssize_t oob_mac_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:575:	arm_smccc_smc(MLXBF_BOOTCTL_SET_MFG_INFO, MLNX_MFG_TYPE_OOB_MAC,
+drivers/platform/mellanox/mlxbf-bootctl.c:591:		arm_smccc_smc(MLXBF_BOOTCTL_GET_MFG_INFO,
+drivers/platform/mellanox/mlxbf-bootctl.c:605:static ssize_t opn_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:620:		arm_smccc_smc(MLXBF_BOOTCTL_SET_MFG_INFO,
+drivers/platform/mellanox/mlxbf-bootctl.c:642:		arm_smccc_smc(MLXBF_BOOTCTL_GET_MFG_INFO,
+drivers/platform/mellanox/mlxbf-bootctl.c:656:static ssize_t sku_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:671:		arm_smccc_smc(MLXBF_BOOTCTL_SET_MFG_INFO,
+drivers/platform/mellanox/mlxbf-bootctl.c:693:		arm_smccc_smc(MLXBF_BOOTCTL_GET_MFG_INFO,
+drivers/platform/mellanox/mlxbf-bootctl.c:707:static ssize_t modl_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:722:		arm_smccc_smc(MLXBF_BOOTCTL_SET_MFG_INFO,
+drivers/platform/mellanox/mlxbf-bootctl.c:744:		arm_smccc_smc(MLXBF_BOOTCTL_GET_MFG_INFO,
+drivers/platform/mellanox/mlxbf-bootctl.c:758:static ssize_t sn_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:773:		arm_smccc_smc(MLXBF_BOOTCTL_SET_MFG_INFO,
+drivers/platform/mellanox/mlxbf-bootctl.c:795:		arm_smccc_smc(MLXBF_BOOTCTL_GET_MFG_INFO,
+drivers/platform/mellanox/mlxbf-bootctl.c:809:static ssize_t uuid_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:824:		arm_smccc_smc(MLXBF_BOOTCTL_SET_MFG_INFO,
+drivers/platform/mellanox/mlxbf-bootctl.c:846:		arm_smccc_smc(MLXBF_BOOTCTL_GET_MFG_INFO,
+drivers/platform/mellanox/mlxbf-bootctl.c:860:static ssize_t rev_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:875:		arm_smccc_smc(MLXBF_BOOTCTL_SET_MFG_INFO,
+drivers/platform/mellanox/mlxbf-bootctl.c:888:static ssize_t mfg_lock_store(struct device *dev,
+drivers/platform/mellanox/mlxbf-bootctl.c:904:	arm_smccc_smc(MLXBF_BOOTCTL_LOCK_MFG_INFO, 0, 0, 0, 0, 0, 0, 0, &res);
+drivers/platform/mellanox/mlxbf-bootctl.c:914:static DEVICE_ATTR_RO(secure_boot_fuse_state);
+drivers/platform/mellanox/mlxbf-bootctl.c:934:	&dev_attr_secure_boot_fuse_state.attr,
+drivers/platform/mellanox/mlxbf-bootctl.c:1040:	arm_smccc_smc(MLXBF_BOOTCTL_SIP_SVC_UID, 0, 0, 0, 0, 0, 0, 0, &res);
+drivers/platform/mellanox/mlxbf-bootctl.c:1046:	 * When watchdog is used, it sets boot mode to MLXBF_BOOTCTL_SWAP_EMMC
+drivers/platform/mellanox/mlxbf-bootctl.c:1051:	ret = mlxbf_bootctl_smc(MLXBF_BOOTCTL_SET_RESET_ACTION,
+drivers/platform/mellanox/mlxbf-bootctl.c:1052:				MLXBF_BOOTCTL_EMMC);
+drivers/platform/mellanox/mlxbf-bootctl.h:6:#ifndef __MLXBF_BOOTCTL_H__
+drivers/platform/mellanox/mlxbf-bootctl.h:7:#define __MLXBF_BOOTCTL_H__
+drivers/platform/mellanox/mlxbf-bootctl.h:17:#define MLXBF_BOOTCTL_SET_POST_RESET_WDOG	0x82000000
+drivers/platform/mellanox/mlxbf-bootctl.h:22: * MLXBF_BOOTCTL_SET_POST_RESET_WDOG.
+drivers/platform/mellanox/mlxbf-bootctl.h:24:#define MLXBF_BOOTCTL_GET_POST_RESET_WDOG	0x82000001
+drivers/platform/mellanox/mlxbf-bootctl.h:35:#define MLXBF_BOOTCTL_SET_RESET_ACTION		0x82000002
+drivers/platform/mellanox/mlxbf-bootctl.h:40: * values for MLXBF_BOOTCTL_SET_RESET_ACTION).
+drivers/platform/mellanox/mlxbf-bootctl.h:42:#define MLXBF_BOOTCTL_GET_RESET_ACTION		0x82000003
+drivers/platform/mellanox/mlxbf-bootctl.h:48: * MLXBF_BOOTCTL_SET_RESET_ACTION after the next chip soft reset; in
+drivers/platform/mellanox/mlxbf-bootctl.h:50: * be queried with MLXBF_BOOTCTL_GET_RESET_ACTION and modified with
+drivers/platform/mellanox/mlxbf-bootctl.h:51: * MLXBF_BOOTCTL_SET_RESET_ACTION. You may also specify the parameter as
+drivers/platform/mellanox/mlxbf-bootctl.h:53: * MLXBF_BOOTCTL_SET_RESET_ACTION be taken after the next chip soft reset.
+drivers/platform/mellanox/mlxbf-bootctl.h:57:#define MLXBF_BOOTCTL_SET_SECOND_RESET_ACTION	0x82000004
+drivers/platform/mellanox/mlxbf-bootctl.h:62: * actions for MLXBF_BOOTCTL_SET_SECOND_RESET_ACTION.
+drivers/platform/mellanox/mlxbf-bootctl.h:64:#define MLXBF_BOOTCTL_GET_SECOND_RESET_ACTION	0x82000005
+drivers/platform/mellanox/mlxbf-bootctl.h:67: * Return the fuse status of the current chip. The caller should specify
+drivers/platform/mellanox/mlxbf-bootctl.h:68: * with the second argument if the state of the lifecycle fuses or the
+drivers/platform/mellanox/mlxbf-bootctl.h:69: * version of secure boot fuse keys left should be returned.
+drivers/platform/mellanox/mlxbf-bootctl.h:71:#define MLXBF_BOOTCTL_GET_TBB_FUSE_STATUS	0x82000006
+drivers/platform/mellanox/mlxbf-bootctl.h:74:#define MLXBF_BOOTCTL_SET_EMMC_RST_N		0x82000007
+drivers/platform/mellanox/mlxbf-bootctl.h:76:#define MLXBF_BOOTCTL_GET_DIMM_INFO		0x82000008
+drivers/platform/mellanox/mlxbf-bootctl.h:82:#define MLXBF_BOOTCTL_FW_RESET  0x8200000D
+drivers/platform/mellanox/mlxbf-bootctl.h:88:#define MLXBF_BOOTCTL_SET_MFG_INFO    0x8200000E
+drivers/platform/mellanox/mlxbf-bootctl.h:89:#define MLXBF_BOOTCTL_GET_MFG_INFO    0x8200000F
+drivers/platform/mellanox/mlxbf-bootctl.h:90:#define MLXBF_BOOTCTL_LOCK_MFG_INFO   0x82000011
+drivers/platform/mellanox/mlxbf-bootctl.h:112:#define MLXBF_BOOTCTL_SIP_SVC_CALL_COUNT	0x8200ff00
+drivers/platform/mellanox/mlxbf-bootctl.h:113:#define MLXBF_BOOTCTL_SIP_SVC_UID		0x8200ff01
+drivers/platform/mellanox/mlxbf-bootctl.h:114:#define MLXBF_BOOTCTL_SIP_SVC_VERSION		0x8200ff03
+drivers/platform/mellanox/mlxbf-bootctl.h:117:#define MLXBF_BOOTCTL_SVC_VERSION_MAJOR		0x0
+drivers/platform/mellanox/mlxbf-bootctl.h:118:#define MLXBF_BOOTCTL_SVC_VERSION_MINOR		0x2
+drivers/platform/mellanox/mlxbf-bootctl.h:121:#define MLXBF_BOOTCTL_NUM_SVC_CALLS 12
+drivers/platform/mellanox/mlxbf-bootctl.h:123:/* Valid reset actions for MLXBF_BOOTCTL_SET_RESET_ACTION. */
+drivers/platform/mellanox/mlxbf-bootctl.h:124:#define MLXBF_BOOTCTL_EXTERNAL	0 /* Not boot from eMMC */
+drivers/platform/mellanox/mlxbf-bootctl.h:125:#define MLXBF_BOOTCTL_EMMC	1 /* From primary eMMC boot partition */
+drivers/platform/mellanox/mlxbf-bootctl.h:127:#define MLXBF_BOOTCTL_EMMC_LEGACY	3 /* From primary eMMC in legacy mode */
+drivers/platform/mellanox/mlxbf-bootctl.h:129:/* Valid arguments for requesting the fuse status. */
+drivers/platform/mellanox/mlxbf-bootctl.h:130:#define MLXBF_BOOTCTL_FUSE_STATUS_LIFECYCLE	0 /* Return lifecycle status. */
+drivers/platform/mellanox/mlxbf-bootctl.h:131:#define MLXBF_BOOTCTL_FUSE_STATUS_KEYS	1 /* Return secure boot key status */
+drivers/platform/mellanox/mlxbf-bootctl.h:133:/* Additional value to disable the MLXBF_BOOTCTL_SET_SECOND_RESET_ACTION. */
+drivers/platform/mellanox/mlxbf-bootctl.h:134:#define MLXBF_BOOTCTL_NONE	0x7fffffff /* Don't change next boot action */
+drivers/platform/mellanox/mlxbf-bootctl.h:141:#endif /* __MLXBF_BOOTCTL_H__ */

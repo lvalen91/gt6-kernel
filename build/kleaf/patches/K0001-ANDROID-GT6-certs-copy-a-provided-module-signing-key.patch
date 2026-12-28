@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Thu, 24 Dec 2026 18:00:00 -0900
+Subject: [PATCH K0001] ANDROID: GT6: certs: Copy a provided module signing key
+
+The GKI build signs the GKI modules. When CONFIG_MODULE_SIG_KEY is
+certs/signing_key.pem, the build makes a new private key. Kleaf expects
+certs/signing_key.pem as an output of the GKI kernel_build. The project
+must not make a private key of its own (project decision D68).
+
+If certs/signing_key_provided.pem is in the source tree, copy it to
+certs/signing_key.pem. Otherwise, make the key as before. The GT6 build
+script writes the public AOSP test key and its certificate into that
+file. The kernel configuration and the vmlinux code do not change.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+ certs/Makefile | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/certs/Makefile b/certs/Makefile
+index f6fa4d8..e571f0b 100644
+--- a/certs/Makefile
++++ b/certs/Makefile
+@@ -42,6 +42,18 @@ targets += x509_certificate_list
+ # boolean option and we unfortunately can't make it depend on !RANDCONFIG.
+ ifeq ($(CONFIG_MODULE_SIG_KEY),certs/signing_key.pem)
+ 
++# ANDROID: GT6: if the source tree holds certs/signing_key_provided.pem,
++# copy it to certs/signing_key.pem and do not make a new key. The file
++# holds a public test key and its certificate (project decision D68).
++ifneq ($(wildcard $(src)/signing_key_provided.pem),)
++
++$(obj)/signing_key.pem: $(src)/signing_key_provided.pem FORCE
++	$(call if_changed,copy)
++
++targets += signing_key.pem
++
++else
++
+ keytype-$(CONFIG_MODULE_SIG_KEY_TYPE_ECDSA) := -newkey ec -pkeyopt ec_paramgen_curve:secp384r1
+ 
+ quiet_cmd_gen_key = GENKEY  $@
+@@ -61,6 +73,8 @@ quiet_cmd_copy_x509_config = COPY    $@
+ $(obj)/x509.genkey:
+ 	$(call cmd,copy_x509_config)
+ 
++endif # signing_key_provided.pem
++
+ endif # CONFIG_MODULE_SIG_KEY
+ 
+ $(obj)/system_certificates.o: $(obj)/signing_key.x509
+-- 
+2.43.0
+

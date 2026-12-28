@@ -1,0 +1,281 @@
+# id: A66
+# host: msi
+# date: 2026-12-28T09:23:39Z
+# cmd: cd ~/gt6_work/reuse_audit; grep -n -i -E "fuse|scm|qseecom|rpmb|BlockIO|block_io|write_blocks" fastboot.efi/src/proto/memcardinfo.rs; cd guboot; git show origin/u-boot-mainline:lib/efi_driver/gbl_efi_boot_control_protocol.c | cat -n | sed -n 160,408p; git show origin/u-boot-mainline:lib/efi_driver/gbl_efi_avb_protocol.c | grep -n "^static efi_status_t\|EFI_UNSUPPORTED\|EFI_SUCCESS" | head -60; git log -1 --format=%H origin/u-boot-mainline -- lib/efi_driver/gbl_efi_avb_protocol.c
+# ----
+15:    pub rpmb_size: u32,
+   160			android_metadata.nb_slot = ARRAY_SIZE(android_metadata.slot_info);
+   161	
+   162		data_loaded = true;
+   163		return EFI_SUCCESS;
+   164	}
+   165	
+   166	static efi_status_t EFIAPI
+   167	get_slot_count(struct gbl_efi_boot_control_protocol *self, u8 *slot_count)
+   168	{
+   169		EFI_ENTRY("%p, %p", self, slot_count);
+   170		if (self != &gbl_efi_slot_proto || !slot_count) {
+   171			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   172		}
+   173	
+   174		efi_status_t res = ensure_buffer_initialized();
+   175		if (res != EFI_SUCCESS)
+   176			return EFI_EXIT(res);
+   177	
+   178		res = load_boot_data();
+   179		if (res != EFI_SUCCESS)
+   180			return EFI_EXIT(res);
+   181	
+   182		*slot_count = android_metadata.nb_slot;
+   183	
+   184		return EFI_EXIT(EFI_SUCCESS);
+   185	}
+   186	
+   187	static efi_status_t EFIAPI
+   188	get_slot_info(struct gbl_efi_boot_control_protocol *self, u8 idx,
+   189		      struct gbl_efi_slot_info *info)
+   190	{
+   191		EFI_ENTRY("%p, %uc, %p", self, idx, info);
+   192		if (self != &gbl_efi_slot_proto || !info) {
+   193			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   194		}
+   195	
+   196		efi_status_t res = ensure_buffer_initialized();
+   197		if (res != EFI_SUCCESS)
+   198			return EFI_EXIT(res);
+   199	
+   200		res = load_boot_data();
+   201		if (res != EFI_SUCCESS) {
+   202			memset(info, 0, sizeof(*info));
+   203			return EFI_EXIT(res);
+   204		}
+   205	
+   206		if (idx >= android_metadata.nb_slot) {
+   207			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   208		}
+   209	
+   210		struct slot_metadata const *slot = &android_metadata.slot_info[idx];
+   211	
+   212		info->suffix = 'a' + idx;
+   213		info->unbootable_reason =
+   214			(slot->tries_remaining == 0 && slot->successful_boot == 0) ?
+   215				GBL_EFI_UNBOOTABLE_REASON_NO_MORE_TRIES :
+   216				GBL_EFI_UNBOOTABLE_REASON_UNKNOWN_REASON;
+   217		info->priority = slot->priority;
+   218		info->remaining_tries = slot->tries_remaining;
+   219		info->successful = slot->successful_boot;
+   220	
+   221		return EFI_EXIT(EFI_SUCCESS);
+   222	}
+   223	
+   224	static efi_status_t
+   225	get_current_slot_idx(struct gbl_efi_boot_control_protocol *self, u8 *idx)
+   226	{
+   227		if (self != &gbl_efi_slot_proto || !idx) {
+   228			return EFI_INVALID_PARAMETER;
+   229		}
+   230	
+   231		efi_status_t res = ensure_buffer_initialized();
+   232		if (res != EFI_SUCCESS)
+   233			return res;
+   234	
+   235		res = load_boot_data();
+   236		if (res != EFI_SUCCESS)
+   237			return res;
+   238		bool found = false;
+   239		u8 max_idx = 0;
+   240	
+   241		for (int i = 0; i < android_metadata.nb_slot; i++) {
+   242			struct slot_metadata *slot = &android_metadata.slot_info[i];
+   243	
+   244			if (slot->tries_remaining || slot->successful_boot) {
+   245				if (!found ||
+   246				    slot->priority > android_metadata.slot_info[max_idx]
+   247							     .priority) {
+   248					max_idx = i;
+   249					found = true;
+   250				}
+   251			}
+   252		}
+   253	
+   254		if (!found)
+   255			return EFI_NOT_FOUND;
+   256	
+   257		*idx = max_idx;
+   258		return EFI_SUCCESS;
+   259	}
+   260	
+   261	static efi_status_t EFIAPI
+   262	get_current_slot(struct gbl_efi_boot_control_protocol *self,
+   263			 struct gbl_efi_slot_info *info)
+   264	{
+   265		EFI_ENTRY("%p, %p", self, info);
+   266		if (self != &gbl_efi_slot_proto || !info) {
+   267			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   268		}
+   269	
+   270		u8 idx;
+   271		efi_status_t res = ensure_buffer_initialized();
+   272		if (res != EFI_SUCCESS)
+   273			return EFI_EXIT(res);
+   274	
+   275		res = get_current_slot_idx(self, &idx);
+   276		if (res != EFI_SUCCESS)
+   277			return EFI_EXIT(res);
+   278	
+   279		struct slot_metadata const *slot = &android_metadata.slot_info[idx];
+   280	
+   281		info->suffix = 'a' + idx;
+   282		info->unbootable_reason = GBL_EFI_UNBOOTABLE_REASON_UNKNOWN_REASON;
+   283		info->priority = slot->priority;
+   284		info->remaining_tries = slot->tries_remaining;
+   285		info->successful = slot->successful_boot;
+   286	
+   287		return EFI_EXIT(EFI_SUCCESS);
+   288	}
+   289	
+   290	static efi_status_t flush_changes(struct bootloader_control *metadata)
+   291	{
+   292		efi_status_t res = ensure_buffer_initialized();
+   293		if (res != EFI_SUCCESS)
+   294			return res;
+   295	
+   296		metadata->crc32_le = calculate_metadata_checksum(metadata);
+   297		struct disk_offset offset =
+   298			byte_offset_to_blocks(2048, ab_partition.blksz);
+   299		memset(buffer, 0, block_device->blksz);
+   300		memcpy(buffer + offset.remaining_bytes, metadata, sizeof(*metadata));
+   301		if (blk_dwrite(block_device, ab_partition.start + offset.blocks, 1,
+   302			       buffer) != 1) {
+   303			return EFI_DEVICE_ERROR;
+   304		}
+   305	
+   306		return EFI_SUCCESS;
+   307	}
+   308	
+   309	static efi_status_t EFIAPI
+   310	set_active_slot(struct gbl_efi_boot_control_protocol *self, u8 idx)
+   311	{
+   312		EFI_ENTRY("%p, %uc", self, idx);
+   313		if (self != &gbl_efi_slot_proto) {
+   314			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   315		}
+   316	
+   317		efi_status_t res = ensure_buffer_initialized();
+   318		if (res != EFI_SUCCESS)
+   319			return EFI_EXIT(res);
+   320	
+   321		res = load_boot_data();
+   322		if (res != EFI_SUCCESS)
+   323			return EFI_EXIT(res);
+   324	
+   325		if (idx >= android_metadata.nb_slot) {
+   326			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   327		}
+   328	
+   329		/* Only update the cached metadata once the change is on disk. */
+   330		struct bootloader_control metadata = android_metadata;
+   331	
+   332		for (int i = 0; i < metadata.nb_slot; i++) {
+   333			struct slot_metadata *slot = &metadata.slot_info[i];
+   334	
+   335			if (i == idx) {
+   336				slot->tries_remaining = INITIAL_SLOT_TRIES_REMAINING;
+   337				slot->priority = INITIAL_SLOT_PRIORITY;
+   338				slot->successful_boot = 0;
+   339			} else {
+   340				slot->priority = INITIAL_SLOT_PRIORITY - 1;
+   341			}
+   342		}
+   343	
+   344		res = flush_changes(&metadata);
+   345		if (res != EFI_SUCCESS) {
+   346			return EFI_EXIT(res);
+   347		}
+   348	
+   349		android_metadata = metadata;
+   350		return EFI_EXIT(EFI_SUCCESS);
+   351	}
+   352	
+   353	static efi_status_t EFIAPI
+   354	get_one_shot_boot_mode(struct gbl_efi_boot_control_protocol *self, u32 *mode)
+   355	{
+   356		EFI_ENTRY("%p, %p", self, mode);
+   357		if (self != &gbl_efi_slot_proto || !mode) {
+   358			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   359		}
+   360	
+   361		/*
+   362		 * TODO: GBL_EFI_BOOT_CONTROL_PROTOCOL.GetOneShotBootMode()
+   363		 * must only be used for one-shot, non-persistent boot modes triggered
+   364		 * by the user (e.g., the user holding the volume-down button during
+   365		 * boot). We should not rely on persistent storage to determine a
+   366		 * one-shot boot mode. Refer to the GBL documentation for this method.
+   367		 *
+   368		 * A serial console input-based implementation of this method (similar
+   369		 * to the serial-based fastboot transport) could serve as a better
+   370		 * reference implementation.
+   371		 */
+   372		return EFI_EXIT(EFI_UNSUPPORTED);
+   373	}
+   374	
+   375	/* TODO: implement */
+   376	static efi_status_t EFIAPI
+   377	handle_loaded_os(struct gbl_efi_boot_control_protocol *self,
+   378			 const struct gbl_efi_loaded_os *os)
+   379	{
+   380		EFI_ENTRY("%p, %p", self, os);
+   381		if (self != &gbl_efi_slot_proto || !os) {
+   382			return EFI_EXIT(EFI_INVALID_PARAMETER);
+   383		}
+   384	
+   385		return EFI_EXIT(EFI_UNSUPPORTED);
+   386	}
+   387	
+   388	static struct gbl_efi_boot_control_protocol gbl_efi_slot_proto = {
+   389		.revision = GBL_EFI_BOOT_CONTROL_REVISION,
+   390		.get_slot_count = get_slot_count,
+   391		.get_slot_info = get_slot_info,
+   392		.get_current_slot = get_current_slot,
+   393		.set_active_slot = set_active_slot,
+   394		.get_one_shot_boot_mode = get_one_shot_boot_mode,
+   395		.handle_loaded_os = handle_loaded_os,
+   396	};
+   397	
+   398	efi_status_t gbl_efi_boot_control_register(void)
+   399	{
+   400		efi_status_t ret = efi_add_protocol(
+   401			efi_root, &gbl_efi_boot_control_guid, &gbl_efi_slot_proto);
+   402		if (ret != EFI_SUCCESS) {
+   403			log_err("Failed to install GBL_EFI_BOOT_CONTROL_PROTOCOL: 0x%lx\n",
+   404				ret);
+   405		}
+   406	
+   407		return ret;
+   408	}
+16:static efi_status_t EFIAPI read_partition_attributes(
+27:	return EFI_EXIT(EFI_SUCCESS);
+30:static efi_status_t EFIAPI
+56:	return EFI_EXIT(EFI_SUCCESS);
+59:static efi_status_t EFIAPI validate_vbmeta_public_key(
+79:	return EFI_EXIT(EFI_SUCCESS);
+82:static efi_status_t EFIAPI read_rollback_index(struct gbl_efi_avb_protocol *this,
+93:	return EFI_EXIT(EFI_SUCCESS);
+96:static efi_status_t EFIAPI
+106:	return EFI_EXIT(EFI_SUCCESS);
+109:static efi_status_t EFIAPI
+123:static efi_status_t EFIAPI
+134:	return EFI_EXIT(EFI_UNSUPPORTED);
+137:static efi_status_t EFIAPI
+146:	return EFI_EXIT(EFI_SUCCESS);
+149:static efi_status_t EFIAPI write_lock_state(struct gbl_efi_avb_protocol *this,
+158:		return EFI_EXIT(EFI_UNSUPPORTED);
+186:	return EFI_EXIT(EFI_SUCCESS);
+189:static efi_status_t EFIAPI factory_data_reset(struct gbl_efi_avb_protocol *this)
+197:	return EFI_EXIT(EFI_SUCCESS);
+200:static efi_status_t EFIAPI request_user_confirmation(
+218:		return EFI_EXIT(EFI_SUCCESS);
+221:		return EFI_EXIT(EFI_UNSUPPORTED);
+246:	if (ret != EFI_SUCCESS) {
+d93bcc7b225690ffe02dc7b77dc95c903592745a
+# rc: 0

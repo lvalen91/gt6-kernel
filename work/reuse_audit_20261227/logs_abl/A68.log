@@ -1,0 +1,118 @@
+# id: A68
+# host: msi
+# date: 2026-12-28T09:26:37Z
+# cmd: D=/mnt/c5844086-c07b-4cbc-9157-ef7886f140a4/gt6_mirror/clo/abl-edk2.git; cd ~/gt6_work/reuse_audit/tips; T=edk2-porting_edk2-msm.git; P=GPLDrivers/Library/BootSlotLib; for f in $P/PartitionTableUpdate.c $P/BlockIoUtils.c $P/EFIUtils.c $P/StorageUtils.c GPLDrivers/Drivers/BootSlotDxe/BootSlotDxe.c GPLDrivers/Application/SwitchSlotsApp/SwitchSlotsApp.c GPLDrivers/Include/Library/BootSlotLib.h Silicon/Qualcomm/QcomPkg/Include/Library/BootSlotLib.h; do echo "$f $(git -C $T show HEAD:$f | wc -l) | $(git -C $T show HEAD:$f | sed -n 1,30p | grep -i -m2 -E "SPDX|Copyright|GPL|BSD" | tr "\n" "|") excluded words $(git -C $T show HEAD:$f | grep -c -i -E "fuse|scm|qseecom|rpmb")"; done; git -C $T show HEAD:$P/BootSlotLib.inf; git -C $T show HEAD:$P/PartitionTableUpdate.c > ../a.c; git -C $D show d109c3f6cadc:QcomModulePkg/Library/BootLib/PartitionTableUpdate.c > ../b.c; diff -w -u ../b.c ../a.c | diffstat 2>/dev/null || diff -w ../b.c ../a.c | grep -c "^[<>]"; grep -n -E "^[A-Za-z].*\($|^[A-Za-z]+ \(" ../a.c | head -60; grep -n "StrStr\|IsSubStr" ../a.c; grep -n "^#include" ../a.c; git -C $T log -3 --format="%h %cs %an %s" -- $P; git -C $T show HEAD:Silicon/Qualcomm/QcomPkg/Include/Library/BootSlotLib.h | tail -30; rm -f ../a.c ../b.c
+# ----
+GPLDrivers/Library/BootSlotLib/PartitionTableUpdate.c 975 |  * Copyright (c) 2015-2020, The Linux Foundation. All rights reserved.| *     * Redistributions of source code must retain the above copyright| excluded words 0
+GPLDrivers/Library/BootSlotLib/BlockIoUtils.c 358 | /* Copyright (c) 2015-2018, 2020, The Linux Foundation. All rights reserved.| * * Redistributions of source code must retain the above copyright| excluded words 0
+GPLDrivers/Library/BootSlotLib/EFIUtils.c 34 |  * Copyright (C) 2021 Renard Gold <goldrenard@gmail.com>| excluded words 0
+GPLDrivers/Library/BootSlotLib/StorageUtils.c 202 | /* Copyright (c) 2015-2018, 2020-2021, The Linux Foundation. All rights| * * Redistributions of source code must retain the above copyright| excluded words 0
+GPLDrivers/Drivers/BootSlotDxe/BootSlotDxe.c 76 |  * Copyright (C) 2021 Renard Gold <goldrenard@gmail.com>| excluded words 0
+GPLDrivers/Application/SwitchSlotsApp/SwitchSlotsApp.c 89 |  * Copyright (C) 2021 Renard Gold <goldrenard@gmail.com>| excluded words 0
+GPLDrivers/Include/Library/BootSlotLib.h 25 |  * Copyright (C) 2021 Renard Gold <goldrenard@gmail.com>| excluded words 0
+Silicon/Qualcomm/QcomPkg/Include/Library/BootSlotLib.h 25 |  * Copyright (C) 2021 Renard Gold <goldrenard@gmail.com>| excluded words 0
+# /*
+#  * BootSlot Library
+#  * Copyright (C) 2021 Renard Gold <goldrenard@gmail.com>
+#  *
+#  * This program is free software: you can redistribute it and/or modify
+#  * it under the terms of the GNU General Public License as published by
+#  * the Free Software Foundation, either version 3 of the License, or
+#  * (at your option) any later version.
+#  *
+#  * This program is distributed in the hope that it will be useful,
+#  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  * GNU General Public License for more details.
+#  *
+#  * You should have received a copy of the GNU General Public License
+#  * along with this program.  If not, see <https://www.gnu.org/licenses/
+#  */
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = BootSlotLib
+  FILE_GUID                      = 6071c048-1de6-4141-ba0a-4500e1096572
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = BootSlotLib
+
+[Sources]
+  EFIUtils.c
+  StorageUtils.c
+  BlockIoUtils.c
+  PartitionTableUpdate.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  Silicon/Qualcomm/QcomPkg/QcomPkg.dec
+
+[LibraryClasses]
+  UefiLib
+  BaseLib
+  DebugLib
+  DevicePathLib
+
+[Guids]
+  gEfiFileSystemInfoGuid
+  gEfiEmmcUserPartitionGuid
+  gEfiUfsLU0Guid
+  gEfiUfsLU1Guid
+  gEfiUfsLU2Guid
+  gEfiUfsLU3Guid
+  gEfiUfsLU4Guid
+  gEfiUfsLU5Guid
+  gEfiUfsLU6Guid
+  gEfiUfsLU7Guid
+
+[Protocols]
+  gEfiBlockIoProtocolGuid
+  gEfiDiskIoProtocolGuid
+  gEfiPartitionInfoProtocolGuid
+  gEfiDevicePathToTextProtocolGuid
+  gEfiDevicePathProtocolGuid
+  gEfiDevicePathFromTextProtocolGuid
+  gEfiSimpleFileSystemProtocolGuid
+  gEfiMemCardInfoProtocolGuid
+
+[Depex]
+  TRUE
+1313
+433:    if (StrStr(PtnEntries[i].PartEntry.PartitionName, ActiveSlot))
+480:          (StrStr(SearchString, (CONST CHAR16 *)L"_a") ||
+481:           StrStr(SearchString, (CONST CHAR16 *)L"_b"))) {
+30:#include "AutoGen.h"
+31:#include <Library/BootSlotLib.h>
+32:#include <Library/DebugLib.h>
+33:#include <Library/UefiLib.h>
+34:#include <Uefi.h>
+35:#include <Uefi/UefiSpec.h>
+e195262 2026-03-07 J0SH1X Merge pull request #440 from J0SH1X/nabu-202511
+/*
+ * BootSlot Library
+ * Copyright (C) 2021 Renard Gold <goldrenard@gmail.com>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/
+ */
+
+#ifndef __BOOT_SLOT_LIB_BASE_H__
+#define __BOOT_SLOT_LIB_BASE_H__
+
+#include <Library/BootSlotLib/EFIUtils.h>
+#include <Library/BootSlotLib/PartitionTableUpdate.h>
+#include <Library/BootSlotLib/StorageUtils.h>
+
+#endif# rc: 0

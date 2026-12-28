@@ -1,0 +1,47 @@
+# id: A37
+# host: msi
+# date: 2026-12-28T09:13:21Z
+# cmd: cd ~/gt6_work/reuse_audit; mkdir -p tips; for spec in "clo/le/abl/tianocore/edk2 uefi.lnx.4.0.r95-rel uefi.lnx.4.0.c34 uefi.lnx.3.0.r13-rel" "clo/qcomlt/abl release/LU.UM.1.2.1.r1-23200-QRB5165.0-v4-header release/LE.UM.5.4.1.r1-25200-QRB2210.0" "clo/boot/edk2 master clo/main"; do set -- $spec; p=$1; shift; n=$(echo $p | tr / _); [ -d tips/$n.git ] || git init -q --bare tips/$n.git; for b in "$@"; do timeout 50 git -C tips/$n.git fetch -q --depth 1 --filter=blob:none https://git.codelinaro.org/$p.git refs/heads/$b; rc=$?; echo "$p $b fetch rc=$rc $(git -C tips/$n.git rev-parse --short=12 FETCH_HEAD) files=$(git -C tips/$n.git ls-tree -r --name-only FETCH_HEAD | wc -l)"; git -C tips/$n.git ls-tree -r --name-only FETCH_HEAD | grep -i -E "gbl|DtFixup" | head -20; done; done
+# ----
+clo/le/abl/tianocore/edk2 uefi.lnx.4.0.r95-rel fetch rc=0 4396fa436d86 files=9377
+BaseTools/Source/C/Include/Common/WorkingBlockHeader.h
+MdeModulePkg/Universal/FaultTolerantWriteDxe/UpdateWorkingBlock.c
+clo/le/abl/tianocore/edk2 uefi.lnx.4.0.c34 fetch rc=0 354e853c06fa files=9379
+BaseTools/Source/C/Include/Common/WorkingBlockHeader.h
+MdeModulePkg/Universal/FaultTolerantWriteDxe/UpdateWorkingBlock.c
+clo/le/abl/tianocore/edk2 uefi.lnx.3.0.r13-rel fetch rc=0 eb8a9d370756 files=7658
+BaseTools/Source/C/Include/Common/WorkingBlockHeader.h
+MdeModulePkg/Universal/FaultTolerantWriteDxe/UpdateWorkingBlock.c
+clo/qcomlt/abl release/LU.UM.1.2.1.r1-23200-QRB5165.0-v4-header fetch rc=0 130ddc5b822d files=13738
+BaseTools/Source/C/Include/Common/WorkingBlockHeader.h
+EdkCompatibilityPkg/Foundation/Include/EfiWorkingBlockHeader.h
+MdeModulePkg/Universal/FaultTolerantWriteDxe/UpdateWorkingBlock.c
+clo/qcomlt/abl release/LE.UM.5.4.1.r1-25200-QRB2210.0 fetch rc=0 177dc3d183b1 files=13736
+BaseTools/Source/C/Include/Common/WorkingBlockHeader.h
+EdkCompatibilityPkg/Foundation/Include/EfiWorkingBlockHeader.h
+MdeModulePkg/Universal/FaultTolerantWriteDxe/UpdateWorkingBlock.c
+clo/boot/edk2 master fetch rc=0 09876a7a3644 files=10385
+BaseTools/Source/C/Include/Common/WorkingBlockHeader.h
+EmbeddedPkg/Include/Protocol/GblEfiAvb.h
+EmbeddedPkg/Include/Protocol/GblEfiAvf.h
+EmbeddedPkg/Include/Protocol/GblEfiBootControl.h
+EmbeddedPkg/Include/Protocol/GblEfiBootMemory.h
+EmbeddedPkg/Include/Protocol/GblEfiDebug.h
+EmbeddedPkg/Include/Protocol/GblEfiFastboot.h
+EmbeddedPkg/Include/Protocol/GblEfiFastbootTransport.h
+EmbeddedPkg/Include/Protocol/GblEfiOsConfiguration.h
+MdeModulePkg/Universal/FaultTolerantWriteDxe/UpdateWorkingBlock.c
+MdePkg/Include/Protocol/DtFixup.h
+clo/boot/edk2 clo/main fetch rc=0 a70c8729668f files=10048
+BaseTools/Source/C/Include/Common/WorkingBlockHeader.h
+EmbeddedPkg/Include/Protocol/GblEfiAvb.h
+EmbeddedPkg/Include/Protocol/GblEfiAvf.h
+EmbeddedPkg/Include/Protocol/GblEfiBootControl.h
+EmbeddedPkg/Include/Protocol/GblEfiBootMemory.h
+EmbeddedPkg/Include/Protocol/GblEfiDebug.h
+EmbeddedPkg/Include/Protocol/GblEfiFastboot.h
+EmbeddedPkg/Include/Protocol/GblEfiFastbootTransport.h
+EmbeddedPkg/Include/Protocol/GblEfiOsConfiguration.h
+MdeModulePkg/Universal/FaultTolerantWriteDxe/UpdateWorkingBlock.c
+MdePkg/Include/Protocol/DtFixup.h
+# rc: 0

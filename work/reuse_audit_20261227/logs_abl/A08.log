@@ -1,0 +1,130 @@
+# id: A08
+# host: msi
+# date: 2026-12-28T08:56:32Z
+# cmd: for s in uefi edk2 gbl abl boot_images qcompkg xbl oss tianocore; do echo "## search=$s"; for p in 1 2 3; do curl -sS -m 40 "https://git.codelinaro.org/api/v4/projects?search=$s&per_page=100&page=$p&simple=true" | python3 -c "
+import sys,json
+try: d=json.load(sys.stdin)
+except Exception as e: print(\"ERR\",e); sys.exit()
+if isinstance(d,dict): print(d); sys.exit()
+for x in d: print(x[\"path_with_namespace\"], x.get(\"last_activity_at\",\"\")[:10], x.get(\"default_branch\"))
+"; done; done
+# ----
+## search=uefi
+clo/la/platform/external/rust/crates/uefi-raw 2026-05-07 aosp-new/main
+clo/la/platform/external/rust/crates/uefi-macros 2026-05-07 aosp-new/main
+clo/la/platform/external/rust/crates/uefi 2026-05-07 aosp-new/main
+## search=edk2
+clo/boot/edk2-qualcomm-extra 2026-12-16 main
+clo/boot/edk2-non-osi 2026-12-16 master
+clo/kernel-platform-2-0-os/abl/tianocore/edk2 2026-03-16 uefi.lnx.4.0.c16
+clo/le-au-os/abl/tianocore/edk2 2026-03-16 clo/main
+clo/le/coqos-common/linux-boot/edk2 2026-07-08 uefi.lnx.5.0.r1-rel
+clo/boot/edk2-redfish-client 2026-11-21 main
+clo/boot/edk2-test 2026-12-03 master
+clo/boot/edk2 2026-12-26 clo/main
+clo/boot/edk2-platforms 2026-12-24 clo/main
+clo/femto5g/abl/tianocore/edk2 2026-12-27 caf/caf/caf/caf/caf_migration/github/master
+clo/le/abl/tianocore/edk2 2026-12-25 clo/main
+clo/la/device/linaro/bootloader/edk2 2025-03-18 aosp-new/aosp-new/master
+clo/la/abl/tianocore/edk2 2026-12-28 caf_migration/github/master
+## search=gbl
+## search=abl
+clo/qrdk/rdkcentral/cable-modem-agent 2026-12-18 main
+clo/yocto-mirrors/github/mattn/go-colorable 2026-12-28 master
+clo/yocto-mirrors/github/hashicorp/go-immutable-radix 2026-11-23 master
+clo/yocto-mirrors/github/hashicorp/go-retryablehttp 2026-11-17 main
+clo/qrdk/systemd-stable 2026-02-03 clo/main
+clo/la/kernel/google-modules/touch/common_wearable 2025-04-11 aosp-new/android-msm-sw5100-5.15-android15-qpr2
+clo/la/platform/external/rust/crates/portable-atomic 2024-10-26 aosp-new/main
+clo/yocto-mirrors/github/systemd/systemd-stable 2025-06-26 main
+clo/yocto-mirrors/systemd-stable 2025-06-26 v250-stable
+clo/qcomlt/ci/staging/linux-stable 2026-12-24 master
+clo/qcomlt/demos/device_linaro_dragonboard 2023-10-25 main
+clo/qcomlt/demos/linux 2023-12-01 master
+clo/la/platform/external/boost-submodules/callable_traits 2026-05-08 github/better-ci
+clo/la/platform/external/rust/crates/stable_deref_trait 2023-07-06 aosp-new/master
+clo/dpdk/dpdk-stable 2026-12-26 main/16.07
+clo/la/platform/external/rust/crates/aliasable 2023-07-06 aosp-new/master
+clo/qcomlt/abl 2025-03-20 LE.UM.2.3.7
+clo/lc/external/apache-portable-runtime 2022-03-12 clo/main
+clo/lc/chromiumos/overlays/portage-stable 2022-03-11 clo/main
+clo/lc/external/github.com/dart-lang/observable 2022-03-11 clo/main
+clo/le/kernel/linux-stable 2022-02-24 caf_migration/linux-stable/master
+clo/le/openssh-portable 2026-12-28 caf_migration/openssh/master
+clo/le/systemd-stable 2025-06-27 caf_migration/systemd-stable/main
+clo/la/platform/external/rust/crates/weak-table 2026-12-24 aosp-new/master
+clo/la/platform/system/memory/libmemunreachable 2026-12-28 aosp-new/aosp-new/master
+clo/la/platform/packages/screensavers/PhotoTable 2026-12-28 caf-external-hisense/caf-external-hisense/clo/main
+clo/la/platform/external/iptables 2026-12-28 aosp-new/aosp-new/master
+clo/la/tools/iptables 2026-07-15 caf_migration/netfilter/master
+clo/la/platform/system/server_configurable_flags 2026-12-28 aosp-new/aosp-new/master
+clo/la/platform/external/vtable-dumper 2020-11-21 clo/main
+clo/la/device/google/debugcable 2023-07-07 aosp-new/aosp-new/master
+clo/la/platform/external/ebtables 2026-05-22 LA.BR.1.2.7.c25
+clo/la/test/touchscreen/xy-table-schematic 2021-06-16 caf_migration/master
+## search=boot_images
+## search=qcompkg
+## search=xbl
+## search=oss
+clo/le/meta-qti-dataplatform-oss 2026-11-30 wbc-platform.lnx.0.0.r1-rel
+clo/le/iot/wlan_build_oss_patches 2026-09-15 clo/main
+clo/le/telematics-platform-oss 2026-12-17 automotive.lnx.6.1.r8-rel
+clo/la/platform/vendor/opensource/hexlp-oss 2026-12-25 hexlp.lnx.3.0.r2-rel
+clo/le-au-os/qc/components/le-blast.lnx/oe-recipes-oss 2026-03-16 le-blast.lnx.2.0
+clo/le-au-os/qc/components/le-frameworks.lnx/oe-recipes-oss 2026-03-16 le-frameworks.lnx.3.0
+clo/qsdk/qsdk/qca/src/sptoss 2025-12-29 clo/main
+clo/la/platform/packages/services/CrossDeviceSync 2026-12-27 aosp-new/main
+clo/le/meta-qti-oss-gst 2025-07-30 clo/main
+clo/la/platform/external/emboss 2026-12-28 aosp-new/android15-qpr1-release
+clo/la/platform/external/chromium-crossbench 2026-12-28 aosp-new/main
+clo/le/platform/vendor/qcom-opensource/cv2x-oss-other 2026-12-28 cv2x.lnx.3.0.r2-rel
+clo/la/platform/external/rust/crates/crossbeam 2026-02-25 master
+clo/le/platform/cloud-sw-oss 2024-03-08 clo/main
+clo/le/qc/components/qesdk-core-le.lnx/oe-recipes-oss 2026-12-21 qesdk-core-le.lnx.1.0.r1-rel
+clo/qsdk/wifi/iw-patches-oss-5.4 2026-11-23 win_wlan_host.1.0
+clo/qsdk/wifi/cfg80211-backports-patches-oss 2023-11-21 clo/main
+clo/qsdk/wifi/iw-patches-oss 2026-12-24 win_wlan_host.1.0
+clo/le/qc/components/audio-tinylibs.lnx/oe-recipes-oss 2026-12-21 audio-tinylibs.lnx.1.0.r14-rel
+clo/le/qc/components/audio-kernel-aurora.lnx/oe-recipes-oss 2026-12-21 audio-kernel-aurora.lnx.5.10.r1-rel
+clo/le/platform/eks-sw-oss 2026-12-10 le-host.lnx.2.0
+clo/le/qc/components/mmrm-kernel-lnx/oe-recipes-oss 2026-12-24 mmrm-kernel.lnx.1.0.r5-rel
+clo/le/qc/components/videotxr-userspace-lnx/oe-recipes-oss 2026-12-24 videotxr-userspace.lnx.2.0.r5-rel
+clo/le/qc/components/le-codec2-frameworks-lnx/oe-recipes-oss 2026-12-24 le-codec2-frameworks.lnx.2.1.r3-rel
+clo/le/qc/components/video-userspace-lnx-codec2/oe-recipes-oss 2026-12-24 video-userspace.lnx.codec2.3.0.r6-rel
+clo/le/qc/components/video-kernel-lnx/oe-recipes-oss 2026-12-24 video-kernel.lnx.1.0.r5-rel
+clo/le/qirp-oss 2026-12-17 qirp.lnx.2.0
+clo/le/platform/ocp-sw-oss 2026-12-10 le-host.lnx.2.0
+clo/le/qc/components/pulseaudio.lnx/oe-recipes-oss 2026-12-26 pulseaudio.lnx.3.0.r3-rel
+clo/le/robosdk/qrsdk_oss 2023-05-09 qirp.lnx.1.0
+clo/le/qc/components/le-frameworks.lnx/oe-recipes-oss 2026-12-28 le-frameworks.lnx.4.0.r1-rel
+clo/la/platform/vendor/qcom-opensource/iot-core-oss 2026-12-27 iot-core-algs.lnx.1.0.r3-rel
+clo/le/platform/vendor/qcom-opensource/iot-core-oss 2026-12-23 LE.UM.6.3.5.r1
+clo/qyocto/oss/system/yocto/recipes/lte-data-oss 2024-04-03 NHSS.RDK.12.1.0.r1
+clo/qsdk/wifi/qca-telemetry-agent-oss 2026-12-24 NHSS.QSDK.12.1.r4
+clo/le/qc/components/le-blast.lnx/oe-recipes-oss 2026-12-28 le-blast.lnx.3.0.r1-rel
+clo/le/prelink-cross 2024-07-02 caf_migration/prelink-cross/master
+clo/la/platform/external/rust/crates/crossbeam-queue 2026-12-24 aosp-new/aosp-new/master
+clo/le/platform/vendor/qcom-opensource/ros-oss 2025-06-17 iot-ros-ubuntu.lnx.1.0.r1-rel
+clo/le/meta-qti-ros-oss 2026-08-23 iot-ros-ubuntu.lnx.1.0.r1-rel
+clo/qsdk/wifi/qca-wifi-oss 2026-12-24 caf_migration/11.0
+clo/qsdk/oss/system/feeds/data-oss 2026-12-16 caf_migration/11.4.0.5
+clo/femto5g/platform/vendor/qcom-opensource/gst-plugins-qti-oss 2026-12-25 caf/caf/caf/caf/clo/main
+clo/le/platform/vendor/qcom-opensource/multimodule-mgr-oss 2025-09-24 caf_migration/LV.HB.0.0.1.c1_rb1.2
+clo/le/platform/vendor/qcom-opensource/gst-plugins-qti-oss 2026-12-26 clo/main
+clo/le/platform/vendor/qcom-opensource/robotics-oss 2026-12-17 clo/main
+clo/le/platform/vendor/qcom-opensource/ubuntu-oss 2026-12-25 LU.UM.1.2.1.r1.3
+clo/le/platform/external/prelink-cross 2021-12-17 caf_migration/yocto/cross_prelink
+clo/la/platform/external/rust/crates/crossbeam-utils 2026-12-24 aosp-new/master
+clo/la/platform/external/rust/crates/crossbeam-channel 2026-12-24 aosp-new/master
+clo/la/platform/external/rust/crates/crossbeam-epoch 2026-12-24 aosp-new/master
+clo/la/platform/external/rust/crates/crossbeam-deque 2026-12-24 aosp-new/master
+clo/la/platform/vendor/qcom-opensource/multimodule-mgr-oss 2020-11-21 clo/main
+clo/la/device/google/crosshatch-sepolicy 2026-12-15 aosp-new/aosp-new/master
+clo/la/device/google/crosshatch 2026-12-15 aosp-new/aosp-new/master
+clo/la/platform/external/oss-fuzz 2026-12-27 aosp-new/aosp-new/master
+clo/la/tools/test/project-oss 2020-11-21 clo/main
+clo/la/platform/vendor/qcom-opensource/gst-plugins-qti-oss 2026-12-25 caf_migration/APSS.FSM.7.0
+clo/la/device/google/crosshatch-kernel 2026-12-15 aosp-new/aosp-new/master
+clo/la/tools/test/project-oss-bar 2020-11-21 clo/main
+## search=tianocore
+# rc: 0

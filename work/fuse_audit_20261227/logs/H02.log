@@ -1,0 +1,272 @@
+drivers/net/wireless/ath/ath10k/ahb.c:706:	.diag_write             = ath10k_pci_diag_write_mem,
+drivers/net/wireless/ath/ath10k/bmi.h:78:	BMI_NVRAM_PROCESS       = 15,
+drivers/net/wireless/ath/ath10k/bmi.h:81:#define BMI_NVRAM_SEG_NAME_SZ 16
+drivers/net/wireless/ath/ath10k/bmi.h:83:#define BMI_PARAM_GET_EEPROM_BOARD_ID 0x10
+drivers/net/wireless/ath/ath10k/bmi.h:84:#define BMI_PARAM_GET_FLASH_BOARD_ID 0x8000
+drivers/net/wireless/ath/ath10k/bmi.h:88:#define BMI_PARAM_GET_EXT_BOARD_ID 0x40000
+drivers/net/wireless/ath/ath10k/bmi.h:89:#define ATH10K_BMI_EXT_BOARD_ID_SUPPORT 0x40000
+drivers/net/wireless/ath/ath10k/bmi.h:91:#define ATH10K_BMI_BOARD_ID_FROM_OTP_MASK   0x7c00
+drivers/net/wireless/ath/ath10k/bmi.h:92:#define ATH10K_BMI_BOARD_ID_FROM_OTP_LSB    10
+drivers/net/wireless/ath/ath10k/bmi.h:94:#define ATH10K_BMI_CHIP_ID_FROM_OTP_MASK    0x18000
+drivers/net/wireless/ath/ath10k/bmi.h:95:#define ATH10K_BMI_CHIP_ID_FROM_OTP_LSB     15
+drivers/net/wireless/ath/ath10k/bmi.h:97:#define ATH10K_BMI_BOARD_ID_STATUS_MASK 0xff
+drivers/net/wireless/ath/ath10k/bmi.h:98:#define ATH10K_BMI_EBOARD_ID_STATUS_MASK 0xff
+drivers/net/wireless/ath/ath10k/bmi.h:155:			u8 name[BMI_NVRAM_SEG_NAME_SZ];
+drivers/net/wireless/ath/ath10k/bmi.h:156:		} nvram_process;
+drivers/net/wireless/ath/ath10k/bmi.h:184:		 * otherwise = NVRAM segment return value
+drivers/net/wireless/ath/ath10k/bmi.h:187:	} nvram_process;
+drivers/net/wireless/ath/ath10k/ce.c:296:	u32 reg_value;
+drivers/net/wireless/ath/ath10k/ce.c:298:	reg_value = ath10k_ce_read32(ar, ce_ctrl_addr +
+drivers/net/wireless/ath/ath10k/ce.c:300:	reg_value &= ~CE_DESC_ADDR_HI_MASK;
+drivers/net/wireless/ath/ath10k/ce.c:301:	reg_value |= addr_hi;
+drivers/net/wireless/ath/ath10k/ce.c:303:			  ar->hw_ce_regs->dr_base_addr_hi, reg_value);
+drivers/net/wireless/ath/ath10k/core.c:38:static bool skip_otp;
+drivers/net/wireless/ath/ath10k/core.c:51:module_param(skip_otp, bool, 0644);
+drivers/net/wireless/ath/ath10k/core.c:58:MODULE_PARM_DESC(skip_otp, "Skip otp failure for calibration in testmode");
+drivers/net/wireless/ath/ath10k/core.c:75:		.otp_exe_param = 0,
+drivers/net/wireless/ath/ath10k/core.c:116:		.otp_exe_param = 0,
+drivers/net/wireless/ath/ath10k/core.c:158:		.otp_exe_param = 0,
+drivers/net/wireless/ath/ath10k/core.c:199:		.otp_exe_param = 0,
+drivers/net/wireless/ath/ath10k/core.c:236:		.otp_exe_param = 0,
+drivers/net/wireless/ath/ath10k/core.c:277:		.otp_exe_param = 0,
+drivers/net/wireless/ath/ath10k/core.c:318:		.otp_exe_param = 0,
+drivers/net/wireless/ath/ath10k/core.c:359:		.otp_exe_param = 0,
+drivers/net/wireless/ath/ath10k/core.c:404:		.otp_exe_param = 0x00000700,
+drivers/net/wireless/ath/ath10k/core.c:452:		.otp_exe_param = 0x00000700,
+drivers/net/wireless/ath/ath10k/core.c:505:		.otp_exe_param = 0x00000700,
+drivers/net/wireless/ath/ath10k/core.c:555:		.otp_exe_param = 0,
+drivers/net/wireless/ath/ath10k/core.c:596:		.otp_exe_param = 0,
+drivers/net/wireless/ath/ath10k/core.c:639:		.otp_exe_param = 0,
+drivers/net/wireless/ath/ath10k/core.c:674:		.otp_exe_param = 0x0010000,
+drivers/net/wireless/ath/ath10k/core.c:760:	[ATH10K_FW_FEATURE_IGNORE_OTP_RESULT] = "ignore-otp",
+drivers/net/wireless/ath/ath10k/core.c:1016:static int ath10k_core_get_board_id_from_otp(struct ath10k *ar)
+drivers/net/wireless/ath/ath10k/core.c:1019:	u8 board_id, chip_id;
+drivers/net/wireless/ath/ath10k/core.c:1021:	int ret, bmi_board_id_param;
+drivers/net/wireless/ath/ath10k/core.c:1025:	if (!ar->normal_mode_fw.fw_file.otp_data ||
+drivers/net/wireless/ath/ath10k/core.c:1026:	    !ar->normal_mode_fw.fw_file.otp_len) {
+drivers/net/wireless/ath/ath10k/core.c:1028:			    "failed to retrieve board id because of invalid otp\n");
+drivers/net/wireless/ath/ath10k/core.c:1034:			   "boot already acquired valid otp board id,skip download, board_id %d chip_id %d\n",
+drivers/net/wireless/ath/ath10k/core.c:1035:			   ar->id.bmi_board_id, ar->id.bmi_chip_id);
+drivers/net/wireless/ath/ath10k/core.c:1036:		goto skip_otp_download;
+drivers/net/wireless/ath/ath10k/core.c:1040:		   "boot upload otp to 0x%x len %zd for board id\n",
+drivers/net/wireless/ath/ath10k/core.c:1041:		   address, ar->normal_mode_fw.fw_file.otp_len);
+drivers/net/wireless/ath/ath10k/core.c:1044:				       ar->normal_mode_fw.fw_file.otp_data,
+drivers/net/wireless/ath/ath10k/core.c:1045:				       ar->normal_mode_fw.fw_file.otp_len);
+drivers/net/wireless/ath/ath10k/core.c:1047:		ath10k_err(ar, "could not write otp for board id check: %d\n",
+drivers/net/wireless/ath/ath10k/core.c:1055:		bmi_board_id_param = BMI_PARAM_GET_FLASH_BOARD_ID;
+drivers/net/wireless/ath/ath10k/core.c:1057:		bmi_board_id_param = BMI_PARAM_GET_EEPROM_BOARD_ID;
+drivers/net/wireless/ath/ath10k/core.c:1059:	ret = ath10k_bmi_execute(ar, address, bmi_board_id_param, &result);
+drivers/net/wireless/ath/ath10k/core.c:1061:		ath10k_err(ar, "could not execute otp for board id check: %d\n",
+drivers/net/wireless/ath/ath10k/core.c:1066:	board_id = MS(result, ATH10K_BMI_BOARD_ID_FROM_OTP);
+drivers/net/wireless/ath/ath10k/core.c:1067:	chip_id = MS(result, ATH10K_BMI_CHIP_ID_FROM_OTP);
+drivers/net/wireless/ath/ath10k/core.c:1068:	ext_bid_support = (result & ATH10K_BMI_EXT_BOARD_ID_SUPPORT);
+drivers/net/wireless/ath/ath10k/core.c:1071:		   "boot get otp board id result 0x%08x board_id %d chip_id %d ext_bid_support %d\n",
+drivers/net/wireless/ath/ath10k/core.c:1072:		   result, board_id, chip_id, ext_bid_support);
+drivers/net/wireless/ath/ath10k/core.c:1076:	if ((result & ATH10K_BMI_BOARD_ID_STATUS_MASK) != 0 ||
+drivers/net/wireless/ath/ath10k/core.c:1077:	    (board_id == 0)) {
+drivers/net/wireless/ath/ath10k/core.c:1079:			   "board id does not exist in otp, ignore it\n");
+drivers/net/wireless/ath/ath10k/core.c:1084:	ar->id.bmi_board_id = board_id;
+drivers/net/wireless/ath/ath10k/core.c:1087:skip_otp_download:
+drivers/net/wireless/ath/ath10k/core.c:1263:	ar->normal_mode_fw.fw_file.otp_data = NULL;
+drivers/net/wireless/ath/ath10k/core.c:1264:	ar->normal_mode_fw.fw_file.otp_len = 0;
+drivers/net/wireless/ath/ath10k/core.c:1578:			  ar->id.bmi_board_id, variant);
+drivers/net/wireless/ath/ath10k/core.c:1587:				  ar->id.qmi_board_id, ar->id.qmi_chip_id,
+drivers/net/wireless/ath/ath10k/core.c:1593:				  ar->id.qmi_board_id);
+drivers/net/wireless/ath/ath10k/core.c:1616:			  ar->id.bmi_eboard_id);
+drivers/net/wireless/ath/ath10k/core.c:1691:static int ath10k_core_get_ext_board_id_from_otp(struct ath10k *ar)
+drivers/net/wireless/ath/ath10k/core.c:1694:	u8 ext_board_id;
+drivers/net/wireless/ath/ath10k/core.c:1699:	if (!ar->normal_mode_fw.fw_file.otp_data ||
+drivers/net/wireless/ath/ath10k/core.c:1700:	    !ar->normal_mode_fw.fw_file.otp_len) {
+drivers/net/wireless/ath/ath10k/core.c:1702:			    "failed to retrieve extended board id due to otp binary missing\n");
+drivers/net/wireless/ath/ath10k/core.c:1707:		   "boot upload otp to 0x%x len %zd for ext board id\n",
+drivers/net/wireless/ath/ath10k/core.c:1708:		   address, ar->normal_mode_fw.fw_file.otp_len);
+drivers/net/wireless/ath/ath10k/core.c:1711:				       ar->normal_mode_fw.fw_file.otp_data,
+drivers/net/wireless/ath/ath10k/core.c:1712:				       ar->normal_mode_fw.fw_file.otp_len);
+drivers/net/wireless/ath/ath10k/core.c:1714:		ath10k_err(ar, "could not write otp for ext board id check: %d\n",
+drivers/net/wireless/ath/ath10k/core.c:1719:	ret = ath10k_bmi_execute(ar, address, BMI_PARAM_GET_EXT_BOARD_ID, &result);
+drivers/net/wireless/ath/ath10k/core.c:1721:		ath10k_err(ar, "could not execute otp for ext board id check: %d\n",
+drivers/net/wireless/ath/ath10k/core.c:1728:			   "ext board id does not exist in otp, ignore it\n");
+drivers/net/wireless/ath/ath10k/core.c:1732:	ext_board_id = result & ATH10K_BMI_EBOARD_ID_STATUS_MASK;
+drivers/net/wireless/ath/ath10k/core.c:1735:		   "boot get otp ext board id result 0x%08x ext_board_id %d\n",
+drivers/net/wireless/ath/ath10k/core.c:1736:		   result, ext_board_id);
+drivers/net/wireless/ath/ath10k/core.c:1738:	ar->id.bmi_eboard_id = ext_board_id;
+drivers/net/wireless/ath/ath10k/core.c:1782:	ret = ath10k_core_get_ext_board_id_from_otp(ar);
+drivers/net/wireless/ath/ath10k/core.c:1785:		ath10k_dbg(ar, ATH10K_DBG_BOOT, "otp returned ext board id 0\n");
+drivers/net/wireless/ath/ath10k/core.c:1812:static int ath10k_download_and_run_otp(struct ath10k *ar)
+drivers/net/wireless/ath/ath10k/core.c:1815:	u32 bmi_otp_exe_param = ar->hw_params.otp_exe_param;
+drivers/net/wireless/ath/ath10k/core.c:1826:	/* OTP is optional */
+drivers/net/wireless/ath/ath10k/core.c:1828:	if (!ar->running_fw->fw_file.otp_data ||
+drivers/net/wireless/ath/ath10k/core.c:1829:	    !ar->running_fw->fw_file.otp_len) {
+drivers/net/wireless/ath/ath10k/core.c:1830:		ath10k_warn(ar, "Not running otp, calibration will be incorrect (otp-data %p otp_len %zd)!\n",
+drivers/net/wireless/ath/ath10k/core.c:1831:			    ar->running_fw->fw_file.otp_data,
+drivers/net/wireless/ath/ath10k/core.c:1832:			    ar->running_fw->fw_file.otp_len);
+drivers/net/wireless/ath/ath10k/core.c:1836:	ath10k_dbg(ar, ATH10K_DBG_BOOT, "boot upload otp to 0x%x len %zd\n",
+drivers/net/wireless/ath/ath10k/core.c:1837:		   address, ar->running_fw->fw_file.otp_len);
+drivers/net/wireless/ath/ath10k/core.c:1840:				       ar->running_fw->fw_file.otp_data,
+drivers/net/wireless/ath/ath10k/core.c:1841:				       ar->running_fw->fw_file.otp_len);
+drivers/net/wireless/ath/ath10k/core.c:1843:		ath10k_err(ar, "could not write otp (%d)\n", ret);
+drivers/net/wireless/ath/ath10k/core.c:1851:		bmi_otp_exe_param = BMI_PARAM_FLASH_SECTION_ALL;
+drivers/net/wireless/ath/ath10k/core.c:1853:	ret = ath10k_bmi_execute(ar, address, bmi_otp_exe_param, &result);
+drivers/net/wireless/ath/ath10k/core.c:1855:		ath10k_err(ar, "could not execute otp (%d)\n", ret);
+drivers/net/wireless/ath/ath10k/core.c:1859:	ath10k_dbg(ar, ATH10K_DBG_BOOT, "boot otp execute result %d\n", result);
+drivers/net/wireless/ath/ath10k/core.c:1861:	if (!(skip_otp || test_bit(ATH10K_FW_FEATURE_IGNORE_OTP_RESULT,
+drivers/net/wireless/ath/ath10k/core.c:1864:		ath10k_err(ar, "otp calibration failed: %d", result);
+drivers/net/wireless/ath/ath10k/core.c:1948:static int ath10k_download_cal_eeprom(struct ath10k *ar)
+drivers/net/wireless/ath/ath10k/core.c:1954:	ret = ath10k_hif_fetch_cal_eeprom(ar, &data, &data_len);
+drivers/net/wireless/ath/ath10k/core.c:1957:			ath10k_warn(ar, "failed to read calibration data from EEPROM: %d\n",
+drivers/net/wireless/ath/ath10k/core.c:1964:		ath10k_warn(ar, "failed to download calibration data from EEPROM: %d\n",
+drivers/net/wireless/ath/ath10k/core.c:2121:		case ATH10K_FW_IE_OTP_IMAGE:
+drivers/net/wireless/ath/ath10k/core.c:2123:				   "found otp image ie (%zd B)\n",
+drivers/net/wireless/ath/ath10k/core.c:2126:			fw_file->otp_data = data;
+drivers/net/wireless/ath/ath10k/core.c:2127:			fw_file->otp_len = ie_len;
+drivers/net/wireless/ath/ath10k/core.c:2294:	ret = ath10k_core_get_board_id_from_otp(ar);
+drivers/net/wireless/ath/ath10k/core.c:2300:	ret = ath10k_download_and_run_otp(ar);
+drivers/net/wireless/ath/ath10k/core.c:2302:		ath10k_err(ar, "failed to run otp: %d\n", ret);
+drivers/net/wireless/ath/ath10k/core.c:2355:		   "boot did not find DT entry, try target EEPROM next: %d\n",
+drivers/net/wireless/ath/ath10k/core.c:2358:	ret = ath10k_download_cal_eeprom(ar);
+drivers/net/wireless/ath/ath10k/core.c:2360:		ar->cal_mode = ATH10K_CAL_MODE_EEPROM;
+drivers/net/wireless/ath/ath10k/core.c:2365:		   "boot did not find target EEPROM entry, try OTP next: %d\n",
+drivers/net/wireless/ath/ath10k/core.c:2368:	ret = ath10k_download_and_run_otp(ar);
+drivers/net/wireless/ath/ath10k/core.c:2370:		ath10k_err(ar, "failed to run otp: %d\n", ret);
+drivers/net/wireless/ath/ath10k/core.c:2374:	ar->cal_mode = ATH10K_CAL_MODE_OTP;
+drivers/net/wireless/ath/ath10k/core.c:3432:		ret = ath10k_core_get_board_id_from_otp(ar);
+drivers/net/wireless/ath/ath10k/core.c:3434:			ath10k_err(ar, "failed to get board id from otp: %d\n",
+drivers/net/wireless/ath/ath10k/core.h:773:	/* Don't trust error code from otp.bin */
+drivers/net/wireless/ath/ath10k/core.h:774:	ATH10K_FW_FEATURE_IGNORE_OTP_RESULT = 7,
+drivers/net/wireless/ath/ath10k/core.h:876:	ATH10K_CAL_MODE_OTP,
+drivers/net/wireless/ath/ath10k/core.h:882:	ATH10K_CAL_MODE_EEPROM,
+drivers/net/wireless/ath/ath10k/core.h:897:	case ATH10K_CAL_MODE_OTP:
+drivers/net/wireless/ath/ath10k/core.h:898:		return "otp";
+drivers/net/wireless/ath/ath10k/core.h:909:	case ATH10K_CAL_MODE_EEPROM:
+drivers/net/wireless/ath/ath10k/core.h:910:		return "eeprom";
+drivers/net/wireless/ath/ath10k/core.h:957:	const void *otp_data;
+drivers/net/wireless/ath/ath10k/core.h:958:	size_t otp_len;
+drivers/net/wireless/ath/ath10k/core.h:965:	 * firmware binary, otp, metadata etc) of the file. This seg_info
+drivers/net/wireless/ath/ath10k/core.h:1035:	u32 hw_eeprom_rd;
+drivers/net/wireless/ath/ath10k/core.h:1097:		u32 qmi_board_id;
+drivers/net/wireless/ath/ath10k/core.h:1099:		u8 bmi_board_id;
+drivers/net/wireless/ath/ath10k/core.h:1100:		u8 bmi_eboard_id;
+drivers/net/wireless/ath/ath10k/coredump.c:506:	/* EFUSE0,1,2 is disabled here
+drivers/net/wireless/ath/ath10k/debug.c:83:			  ar->id.bmi_chip_id, ar->id.bmi_board_id);
+drivers/net/wireless/ath/ath10k/debug.c:684:static ssize_t ath10k_reg_value_read(struct file *file,
+drivers/net/wireless/ath/ath10k/debug.c:715:static ssize_t ath10k_reg_value_write(struct file *file,
+drivers/net/wireless/ath/ath10k/debug.c:747:static const struct file_operations fops_reg_value = {
+drivers/net/wireless/ath/ath10k/debug.c:748:	.read = ath10k_reg_value_read,
+drivers/net/wireless/ath/ath10k/debug.c:749:	.write = ath10k_reg_value_write,
+drivers/net/wireless/ath/ath10k/debug.c:755:static ssize_t ath10k_mem_value_read(struct file *file,
+drivers/net/wireless/ath/ath10k/debug.c:807:static ssize_t ath10k_mem_value_write(struct file *file,
+drivers/net/wireless/ath/ath10k/debug.c:841:	ret = ath10k_hif_diag_write(ar, *ppos, buf, count);
+drivers/net/wireless/ath/ath10k/debug.c:858:static const struct file_operations fops_mem_value = {
+drivers/net/wireless/ath/ath10k/debug.c:859:	.read = ath10k_mem_value_read,
+drivers/net/wireless/ath/ath10k/debug.c:860:	.write = ath10k_mem_value_write,
+drivers/net/wireless/ath/ath10k/debug.c:2183:			 "otp\t\t\t%08x\n",
+drivers/net/wireless/ath/ath10k/debug.c:2184:			 crc32_le(0, ar->normal_mode_fw.fw_file.otp_data,
+drivers/net/wireless/ath/ath10k/debug.c:2185:				  ar->normal_mode_fw.fw_file.otp_len));
+drivers/net/wireless/ath/ath10k/debug.c:2557:	debugfs_create_file("reg_value", 0600, ar->debug.debugfs_phy, ar,
+drivers/net/wireless/ath/ath10k/debug.c:2558:			    &fops_reg_value);
+drivers/net/wireless/ath/ath10k/debug.c:2560:	debugfs_create_file("mem_value", 0600, ar->debug.debugfs_phy, ar,
+drivers/net/wireless/ath/ath10k/debug.c:2561:			    &fops_mem_value);
+drivers/net/wireless/ath/ath10k/hif.h:38:	int (*diag_write)(struct ath10k *ar, u32 address, const void *data,
+drivers/net/wireless/ath/ath10k/hif.h:93:	/* fetch calibration data from target eeprom */
+drivers/net/wireless/ath/ath10k/hif.h:94:	int (*fetch_cal_eeprom)(struct ath10k *ar, void **data,
+drivers/net/wireless/ath/ath10k/hif.h:115:static inline int ath10k_hif_diag_write(struct ath10k *ar, u32 address,
+drivers/net/wireless/ath/ath10k/hif.h:118:	if (!ar->hif.ops->diag_write)
+drivers/net/wireless/ath/ath10k/hif.h:121:	return ar->hif.ops->diag_write(ar, address, data, nbytes);
+drivers/net/wireless/ath/ath10k/hif.h:231:static inline int ath10k_hif_fetch_cal_eeprom(struct ath10k *ar,
+drivers/net/wireless/ath/ath10k/hif.h:235:	if (!ar->hif.ops->fetch_cal_eeprom)
+drivers/net/wireless/ath/ath10k/hif.h:238:	return ar->hif.ops->fetch_cal_eeprom(ar, data, data_len);
+drivers/net/wireless/ath/ath10k/hw.c:761:	/* Read efuse register to find out the right hw clock configuration */
+drivers/net/wireless/ath/ath10k/hw.c:762:	addr = (RTC_SOC_BASE_ADDRESS | EFUSE_OFFSET);
+drivers/net/wireless/ath/ath10k/hw.c:768:	if (MS(reg_val, EFUSE_XTAL_SEL) > ATH10K_HW_REFCLK_COUNT)
+drivers/net/wireless/ath/ath10k/hw.c:771:	hw_clk = &hw->hw_clk[MS(reg_val, EFUSE_XTAL_SEL)];
+drivers/net/wireless/ath/ath10k/hw.c:952:		ret = ath10k_hif_diag_write(ar, address, buffer, size);
+drivers/net/wireless/ath/ath10k/hw.c:964:		ret = ath10k_hif_diag_write(ar,
+drivers/net/wireless/ath/ath10k/hw.c:976:		ret = ath10k_hif_diag_write(ar, address, buffer, length);
+drivers/net/wireless/ath/ath10k/hw.c:1002:		return ath10k_hif_diag_write(ar, address, buffer, length);
+drivers/net/wireless/ath/ath10k/hw.h:169:	ATH10K_FW_IE_OTP_IMAGE = 4,
+drivers/net/wireless/ath/ath10k/hw.h:520:	u32 otp_exe_param;
+drivers/net/wireless/ath/ath10k/hw.h:882:#define EFUSE_BASE_ADDRESS			0x00030000
+drivers/net/wireless/ath/ath10k/hw.h:1074:#define QCA9887_EEPROM_SELECT_READ		0xa10000a0
+drivers/net/wireless/ath/ath10k/hw.h:1075:#define QCA9887_EEPROM_ADDR_HI_MASK		0x0000ff00
+drivers/net/wireless/ath/ath10k/hw.h:1076:#define QCA9887_EEPROM_ADDR_HI_LSB		8
+drivers/net/wireless/ath/ath10k/hw.h:1077:#define QCA9887_EEPROM_ADDR_LO_MASK		0x00ff0000
+drivers/net/wireless/ath/ath10k/hw.h:1078:#define QCA9887_EEPROM_ADDR_LO_LSB		16
+drivers/net/wireless/ath/ath10k/hw.h:1165:#define EFUSE_OFFSET				0x0000032c
+drivers/net/wireless/ath/ath10k/hw.h:1166:#define EFUSE_XTAL_SEL_LSB			8
+drivers/net/wireless/ath/ath10k/hw.h:1167:#define EFUSE_XTAL_SEL_MASK			0x00000700
+drivers/net/wireless/ath/ath10k/mac.c:9965:			   "fallback to eeprom programmed regulatory settings\n");
+drivers/net/wireless/ath/ath10k/mac.c:9966:		rd = ar->hw_eeprom_rd;
+drivers/net/wireless/ath/ath10k/pci.c:1050:int ath10k_pci_diag_write_mem(struct ath10k *ar, u32 address,
+drivers/net/wireless/ath/ath10k/pci.c:1166:static int ath10k_pci_diag_write32(struct ath10k *ar, u32 address, u32 value)
+drivers/net/wireless/ath/ath10k/pci.c:1170:	return ath10k_pci_diag_write_mem(ar, address, &val, sizeof(val));
+drivers/net/wireless/ath/ath10k/pci.c:2372:	ret = ath10k_pci_diag_write_mem(ar, pipe_cfg_targ_addr,
+drivers/net/wireless/ath/ath10k/pci.c:2397:	ret = ath10k_pci_diag_write_mem(ar, svc_to_pipe_map,
+drivers/net/wireless/ath/ath10k/pci.c:2416:	ret = ath10k_pci_diag_write32(ar, (pcie_state_targ_addr +
+drivers/net/wireless/ath/ath10k/pci.c:2441:	ret = ath10k_pci_diag_write32(ar, ealloc_targ_addr, ealloc_value);
+drivers/net/wireless/ath/ath10k/pci.c:2458:	ret = ath10k_pci_diag_write32(ar, flag2_targ_addr, flag2_value);
+drivers/net/wireless/ath/ath10k/pci.c:2953:static void ath10k_pci_enable_eeprom(struct ath10k *ar)
+drivers/net/wireless/ath/ath10k/pci.c:2977:	/* In Swift ASIC - EEPROM clock will be (110MHz/512) = 214KHz */
+drivers/net/wireless/ath/ath10k/pci.c:2989:static int ath10k_pci_read_eeprom(struct ath10k *ar, u16 addr, u8 *out)
+drivers/net/wireless/ath/ath10k/pci.c:2995:	reg = QCA9887_EEPROM_SELECT_READ |
+drivers/net/wireless/ath/ath10k/pci.c:2996:	      SM(addr, QCA9887_EEPROM_ADDR_LO) |
+drivers/net/wireless/ath/ath10k/pci.c:2997:	      SM(addr >> 8, QCA9887_EEPROM_ADDR_HI);
+drivers/net/wireless/ath/ath10k/pci.c:3019:		ath10k_err(ar, "timeout while reading device EEPROM at %04x\n",
+drivers/net/wireless/ath/ath10k/pci.c:3028:		ath10k_err(ar, "failed to read device EEPROM at %04x\n", addr);
+drivers/net/wireless/ath/ath10k/pci.c:3039:static int ath10k_pci_hif_fetch_cal_eeprom(struct ath10k *ar, void **data,
+drivers/net/wireless/ath/ath10k/pci.c:3054:	ath10k_pci_enable_eeprom(ar);
+drivers/net/wireless/ath/ath10k/pci.c:3057:		ret = ath10k_pci_read_eeprom(ar, i, &caldata[i]);
+drivers/net/wireless/ath/ath10k/pci.c:3079:	.diag_write		= ath10k_pci_diag_write_mem,
+drivers/net/wireless/ath/ath10k/pci.c:3093:	.fetch_cal_eeprom	= ath10k_pci_hif_fetch_cal_eeprom,
+drivers/net/wireless/ath/ath10k/pci.h:225:int ath10k_pci_diag_write_mem(struct ath10k *ar, u32 address,
+drivers/net/wireless/ath/ath10k/qmi.c:617:		qmi->board_info.board_id = resp->board_info.board_id;
+drivers/net/wireless/ath/ath10k/qmi.c:619:		qmi->board_info.board_id = 0xFF;
+drivers/net/wireless/ath/ath10k/qmi.c:635:		ath10k_info(ar, "qmi chip_id 0x%x chip_family 0x%x board_id 0x%x soc_id 0x%x",
+drivers/net/wireless/ath/ath10k/qmi.c:637:			    qmi->board_info.board_id, qmi->soc_info.soc_id);
+drivers/net/wireless/ath/ath10k/qmi.c:862:	ar->id.qmi_board_id = qmi->board_info.board_id;
+drivers/net/wireless/ath/ath10k/qmi.h:38:	u32 board_id;
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.c:290:					   board_id),
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.c:1628:const struct qmi_elem_info wlfw_athdiag_write_req_msg_v01_ei[] = {
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.c:1635:		.offset         = offsetof(struct wlfw_athdiag_write_req_msg_v01,
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.c:1644:		.offset         = offsetof(struct wlfw_athdiag_write_req_msg_v01,
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.c:1653:		.offset         = offsetof(struct wlfw_athdiag_write_req_msg_v01,
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.c:1662:		.offset         = offsetof(struct wlfw_athdiag_write_req_msg_v01,
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.c:1668:const struct qmi_elem_info wlfw_athdiag_write_resp_msg_v01_ei[] = {
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.c:1675:		.offset         = offsetof(struct wlfw_athdiag_write_resp_msg_v01,
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.h:32:#define QMI_WLFW_ATHDIAG_WRITE_RESP_V01 0x0031
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.h:39:#define QMI_WLFW_ATHDIAG_WRITE_REQ_V01 0x0031
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.h:181:	u32 board_id;
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.h:500:struct wlfw_athdiag_write_req_msg_v01 {
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.h:507:#define WLFW_ATHDIAG_WRITE_REQ_MSG_V01_MAX_MSG_LEN 6163
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.h:508:extern const struct qmi_elem_info wlfw_athdiag_write_req_msg_v01_ei[];
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.h:510:struct wlfw_athdiag_write_resp_msg_v01 {
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.h:514:#define WLFW_ATHDIAG_WRITE_RESP_MSG_V01_MAX_MSG_LEN 7
+drivers/net/wireless/ath/ath10k/qmi_wlfw_v01.h:515:extern const struct qmi_elem_info wlfw_athdiag_write_resp_msg_v01_ei[];
+drivers/net/wireless/ath/ath10k/rx_desc.h:1127:#define RX_PPDU_END_RX_INFO_OTP_TXBF_DISABLE       BIT(30)
+drivers/net/wireless/ath/ath10k/sdio.c:1785:static int ath10k_sdio_hif_diag_write_mem(struct ath10k *ar, u32 address,
+drivers/net/wireless/ath/ath10k/sdio.c:2123:	.diag_write		= ath10k_sdio_hif_diag_write_mem,
+drivers/net/wireless/ath/ath10k/targaddrs.h:147:	u32 hi_nvram_state;				/* 0xc8 */
+drivers/net/wireless/ath/ath10k/targaddrs.h:313:#define HI_RESET_FLAG_PRESERVE_NVRAM_STATE       0x08
+drivers/net/wireless/ath/ath10k/testmode.c:217:	if (!utf_mode_fw->fw_file.otp_data) {
+drivers/net/wireless/ath/ath10k/testmode.c:218:		ath10k_info(ar, "utf.bin didn't contain otp binary, taking it from the normal mode firmware");
+drivers/net/wireless/ath/ath10k/testmode.c:219:		utf_mode_fw->fw_file.otp_data = ar->normal_mode_fw.fw_file.otp_data;
+drivers/net/wireless/ath/ath10k/testmode.c:220:		utf_mode_fw->fw_file.otp_len = ar->normal_mode_fw.fw_file.otp_len;
+drivers/net/wireless/ath/ath10k/usb.c:613:static int ath10k_usb_hif_diag_write(struct ath10k *ar, u32 address,
+drivers/net/wireless/ath/ath10k/usb.c:731:	.diag_write		= ath10k_usb_hif_diag_write,
+drivers/net/wireless/ath/ath10k/wmi-tlv.c:1372:	arg->eeprom_rd = reg->eeprom_rd;
+drivers/net/wireless/ath/ath10k/wmi.c:5466:	arg->eeprom_rd = ev->hal_reg_capabilities.eeprom_rd;
+drivers/net/wireless/ath/ath10k/wmi.c:5507:	arg->eeprom_rd = ev->hal_reg_capabilities.eeprom_rd;
+drivers/net/wireless/ath/ath10k/wmi.c:5570:	ar->hw_eeprom_rd = __le32_to_cpu(arg.eeprom_rd);
+drivers/net/wireless/ath/ath10k/wmi.c:5679:		   "wmi event service ready min_tx_power 0x%08x max_tx_power 0x%08x ht_cap 0x%08x vht_cap 0x%08x vht_supp_mcs 0x%08x sw_ver0 0x%08x sw_ver1 0x%08x fw_build 0x%08x phy_capab 0x%08x num_rf_chains 0x%08x eeprom_rd 0x%08x low_2ghz_chan %d high_2ghz_chan %d low_5ghz_chan %d high_5ghz_chan %d num_mem_reqs 0x%08x\n",
+drivers/net/wireless/ath/ath10k/wmi.c:5690:		   __le32_to_cpu(arg.eeprom_rd),
+drivers/net/wireless/ath/ath10k/wmi.h:2220:#define REGDMN_EEPROM_EEREGCAP_EN_FCC_MIDBAND   0x0040
+drivers/net/wireless/ath/ath10k/wmi.h:2221:#define REGDMN_EEPROM_EEREGCAP_EN_KK_U1_EVEN    0x0080
+drivers/net/wireless/ath/ath10k/wmi.h:2222:#define REGDMN_EEPROM_EEREGCAP_EN_KK_U2         0x0100
+drivers/net/wireless/ath/ath10k/wmi.h:2223:#define REGDMN_EEPROM_EEREGCAP_EN_KK_MIDBAND    0x0200
+drivers/net/wireless/ath/ath10k/wmi.h:2224:#define REGDMN_EEPROM_EEREGCAP_EN_KK_U1_ODD     0x0400
+drivers/net/wireless/ath/ath10k/wmi.h:2225:#define REGDMN_EEPROM_EEREGCAP_EN_KK_NEW_11A    0x0800
+drivers/net/wireless/ath/ath10k/wmi.h:2228:	/* regdomain value specified in EEPROM */
+drivers/net/wireless/ath/ath10k/wmi.h:2229:	__le32 eeprom_rd;
+drivers/net/wireless/ath/ath10k/wmi.h:2231:	__le32 eeprom_rd_ext;
+drivers/net/wireless/ath/ath10k/wmi.h:2234:	/* REGDMN EEPROM CAP. */
+drivers/net/wireless/ath/ath10k/wmi.h:3184:/* Values lower than this may be refused by some firmware revisions with a scan
+drivers/net/wireless/ath/ath10k/wmi.h:6918:	__le32 eeprom_rd;

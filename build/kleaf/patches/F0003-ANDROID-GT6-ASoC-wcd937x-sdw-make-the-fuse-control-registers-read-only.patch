@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 28 Dec 2026 01:00:00 -0900
+Subject: [PATCH F0003] ANDROID: GT6: ASoC: wcd937x-sdw: Make the fuse control registers read-only
+
+The register map lets the driver write the four control registers of the
+fuse block in the codec (0x345f to 0x3462). No code uses them. The
+project does not permit code that can write a fuse (project decisions
+D66 and D73).
+
+Move the four registers from the list of writeable registers to the list
+of registers that are only readable, and delete their cache defaults.
+Then the regmap core refuses each write to them, also in a cache sync.
+The fuse value registers stay readable.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+ sound/soc/codecs/wcd937x-sdw.c | 12 ++++--------
+ 1 file changed, 4 insertions(+), 8 deletions(-)
+
+diff --git a/sound/soc/codecs/wcd937x-sdw.c b/sound/soc/codecs/wcd937x-sdw.c
+index 1878d67e3fa1..33654e401e40 100644
+--- a/sound/soc/codecs/wcd937x-sdw.c
++++ b/sound/soc/codecs/wcd937x-sdw.c
+@@ -425,10 +425,6 @@ static const struct reg_default wcd937x_defaults[] = {
+ 	{ WCD937X_DIGITAL_CDC_DMIC1_CTL,			0x01 },
+ 	{ WCD937X_DIGITAL_CDC_DMIC2_CTL,			0x01 },
+ 	{ WCD937X_DIGITAL_CDC_DMIC3_CTL,			0x01 },
+-	{ WCD937X_DIGITAL_EFUSE_CTL,				0x2b },
+-	{ WCD937X_DIGITAL_EFUSE_PRG_CTL,			0x00 },
+-	{ WCD937X_DIGITAL_EFUSE_TEST_CTL_0,			0x00 },
+-	{ WCD937X_DIGITAL_EFUSE_TEST_CTL_1,			0x00 },
+ 	{ WCD937X_DIGITAL_PDM_WD_CTL0,				0x00 },
+ 	{ WCD937X_DIGITAL_PDM_WD_CTL1,				0x00 },
+ 	{ WCD937X_DIGITAL_PDM_WD_CTL2,				0x00 },
+@@ -777,10 +773,6 @@ static bool wcd937x_rdwr_register(struct device *dev, unsigned int reg)
+ 	case WCD937X_DIGITAL_CDC_DMIC1_CTL:
+ 	case WCD937X_DIGITAL_CDC_DMIC2_CTL:
+ 	case WCD937X_DIGITAL_CDC_DMIC3_CTL:
+-	case WCD937X_DIGITAL_EFUSE_CTL:
+-	case WCD937X_DIGITAL_EFUSE_PRG_CTL:
+-	case WCD937X_DIGITAL_EFUSE_TEST_CTL_0:
+-	case WCD937X_DIGITAL_EFUSE_TEST_CTL_1:
+ 	case WCD937X_DIGITAL_PDM_WD_CTL0:
+ 	case WCD937X_DIGITAL_PDM_WD_CTL1:
+ 	case WCD937X_DIGITAL_PDM_WD_CTL2:
+@@ -869,6 +861,10 @@ static bool wcd937x_readable_register(struct device *dev, unsigned int reg)
+ 	case WCD937X_DIGITAL_CHIP_ID1:
+ 	case WCD937X_DIGITAL_CHIP_ID2:
+ 	case WCD937X_DIGITAL_CHIP_ID3:
++	case WCD937X_DIGITAL_EFUSE_CTL:
++	case WCD937X_DIGITAL_EFUSE_PRG_CTL:
++	case WCD937X_DIGITAL_EFUSE_TEST_CTL_0:
++	case WCD937X_DIGITAL_EFUSE_TEST_CTL_1:
+ 	case WCD937X_DIGITAL_EFUSE_T_DATA_0:
+ 	case WCD937X_DIGITAL_EFUSE_T_DATA_1:
+ 	case WCD937X_DIGITAL_INTR_STATUS_0:
+-- 
+2.51.0

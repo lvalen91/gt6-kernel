@@ -1,0 +1,277 @@
+# id: A48
+# host: msi
+# date: 2026-12-28T09:15:44Z
+# cmd: cd ~/gt6_work/reuse_audit/abl2esp; wc -l src/main.rs; cat -n src/main.rs; cat Cargo.toml; head -20 LICENSE.txt; cat package.sh; sed -n 1,80p README.md
+# ----
+156 src/main.rs
+     1	// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+     2	// SPDX-License-Identifier: BSD-3-Clause
+     3	
+     4	#![no_main]
+     5	#![no_std]
+     6	
+     7	use core::mem::MaybeUninit;
+     8	use core::ptr::NonNull;
+     9	
+    10	use log::info;
+    11	use uefi::boot::{self, EventType, LoadImageSource, OpenProtocolParams, SearchType, Tpl, image_handle};
+    12	use uefi::proto::console::text::{Input, Key, ScanCode};
+    13	use uefi::proto::device_path::{build, DevicePath};
+    14	use uefi::proto::media::file::{File, FileAttribute, FileMode};
+    15	use uefi::proto::media::fs::SimpleFileSystem;
+    16	use uefi::proto::BootPolicy;
+    17	use uefi::runtime::ResetType;
+    18	use uefi::{guid, prelude::*, CStr16};
+    19	use uefi::{Identify, Result};
+    20	
+    21	const BOOTAA64_PATH: &CStr16 = cstr16!(r"\EFI\BOOT\BOOTAA64.EFI");
+    22	
+    23	fn connect_all() -> Result {
+    24	    let handles = boot::locate_handle_buffer(SearchType::AllHandles)?;
+    25	    for handle in handles.iter() {
+    26	        let _ = boot::connect_controller(*handle, None, None, true);
+    27	    }
+    28	
+    29	    Ok(())
+    30	}
+    31	
+    32	fn load_bootaa64() -> Result<Option<Handle>> {
+    33	    let handles = boot::locate_handle_buffer(SearchType::ByProtocol(&SimpleFileSystem::GUID))?;
+    34	    for handle in handles.iter() {
+    35	        let device_path_protocol = boot::open_protocol_exclusive::<DevicePath>(*handle)?;
+    36	
+    37	        let filesystem = boot::open_protocol_exclusive::<SimpleFileSystem>(*handle);
+    38	        let Ok(mut filesystem) = filesystem else {
+    39	            info!("Unable to open SimpleFileSystem protocol on handle");
+    40	            continue;
+    41	        };
+    42	
+    43	        let volume = filesystem.open_volume();
+    44	        let Ok(mut volume) = volume else {
+    45	            info!("Unable to open volume");
+    46	            continue;
+    47	        };
+    48	
+    49	        let bootaa64 = volume.open(BOOTAA64_PATH, FileMode::Read, FileAttribute::READ_ONLY);
+    50	        if bootaa64.is_ok() {
+    51	            let mut path_iterator = device_path_protocol.node_iter();
+    52	
+    53	            let mut path_buf = [MaybeUninit::uninit(); 256];
+    54	            let path: &DevicePath = build::DevicePathBuilder::with_buf(&mut path_buf)
+    55	                .push(&path_iterator.next().unwrap())
+    56	                .unwrap()
+    57	                .push(&path_iterator.next().unwrap())
+    58	                .unwrap()
+    59	                .push(&build::media::FilePath {
+    60	                    path_name: BOOTAA64_PATH,
+    61	                })
+    62	                .unwrap()
+    63	                .finalize()
+    64	                .unwrap();
+    65	
+    66	            let image = boot::load_image(
+    67	                boot::image_handle(),
+    68	                LoadImageSource::FromDevicePath {
+    69	                    device_path: path,
+    70	                    boot_policy: BootPolicy::ExactMatch,
+    71	                },
+    72	            )
+    73	            .expect("Failed to load image");
+    74	
+    75	            return Ok(Some(image));
+    76	        }
+    77	    }
+    78	
+    79	    Ok(None)
+    80	}
+    81	
+    82	const READY_TO_BOOT: uefi::Guid = guid!("7ce88fb3-4bd7-4679-87a8-a8d8dee50d2b");
+    83	const END_OF_DXE: uefi::Guid = guid!("02ce967a-dd7e-4ffc-9ee7-810cf0470880");
+    84	const EFI_EVENT_DETECT_SD_CARD: uefi::Guid = guid!("b7972c36-8a4c-4a56-8b02-1159b52d4bfb");
+    85	
+    86	fn signal_guid(guid: &uefi::Guid) -> Result {
+    87	    unsafe extern "efiapi" fn callback(_: uefi::Event, _: Option<NonNull<core::ffi::c_void>>) {}
+    88	
+    89	    let guid: Option<NonNull<uefi::Guid>> = NonNull::new(&mut guid.clone());
+    90	    let event = unsafe {
+    91	        boot::create_event_ex(
+    92	            EventType::NOTIFY_SIGNAL,
+    93	            Tpl::NOTIFY,
+    94	            Some(callback),
+    95	            None,
+    96	            guid,
+    97	        )
+    98	    }
+    99	    .expect("Failed to create event");
+   100	
+   101	    boot::signal_event(&event)?;
+   102	    boot::close_event(event)?;
+   103	
+   104	    Ok(())
+   105	}
+   106	
+   107	fn get_held_key() -> Result<Option<Key>> {
+   108	    let handles = boot::locate_handle_buffer(SearchType::ByProtocol(&Input::GUID))?;
+   109	    for handle in handles.iter() {
+   110	        let mut input = unsafe { 
+   111	            boot::open_protocol::<Input>( OpenProtocolParams {
+   112	                handle: *handle,
+   113	                agent: image_handle(),
+   114	                controller: None,
+   115	            }, 
+   116	            boot::OpenProtocolAttributes::GetProtocol) 
+   117	        }?;
+   118	
+   119	        if let Ok(Some(pressed_key)) = input.read_key() {
+   120	            return Ok(Some(pressed_key));
+   121	        }
+   122	    }
+   123	
+   124	    Ok(None)
+   125	}
+   126	
+   127	#[entry]
+   128	fn main() -> Status {
+   129	    uefi::helpers::init().unwrap();
+   130	
+   131	    signal_guid(&EFI_EVENT_DETECT_SD_CARD).expect("Failed to signal SD-card detect");
+   132	
+   133	    connect_all().expect("Failed to connect drivers");
+   134	
+   135	    signal_guid(&READY_TO_BOOT).expect("Failed to signal ReadyToBoot");
+   136	
+   137	    signal_guid(&END_OF_DXE).expect("Failed to signal end of DXE");
+   138	
+   139	    if let Ok(Some(Key::Special(ScanCode::ESCAPE))) = get_held_key() {
+   140	        runtime::reset(
+   141	            ResetType::PLATFORM_SPECIFIC,
+   142	            Status::SUCCESS,
+   143	            Some(cstr16!("EDL").as_bytes()));
+   144	    }
+   145	
+   146	    let image = load_bootaa64()
+   147	        .expect("An error occurred while searching for bootaa64.efi")
+   148	        .expect("No bootaa64.efi found");
+   149	
+   150	    info!("Found bootaa64.efi, starting..");
+   151	    boot::start_image(image).expect("Failed to start bootaa64.efi");
+   152	
+   153	    boot::stall(10_000_000);
+   154	
+   155	    Status::NOT_FOUND
+   156	}
+[package]
+name = "abl2esp"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+log = "0.4.25"
+uefi = { version = "0.35", features = ["alloc", "global_allocator", "logger", "panic_handler"] }
+Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted (subject to the limitations in the
+disclaimer below) provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+
+    * Neither the name of Qualcomm Technologies, Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+NO EXPRESS OR IMPLIED LICENSES TO ANY PARTY'S PATENT RIGHTS ARE
+GRANTED BY THIS LICENSE. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT
+#!/bin/sh -e
+
+ABL2ESP="./target/aarch64-unknown-uefi/debug/abl2esp.efi"
+
+rm -f packaging/f536d559-459f-48fa-8bbc-43b554ecae8dSEC2.1.pe32
+rm -f packaging/f536d559-459f-48fa-8bbc-43b554ecae8dSEC1.ui
+rm -f packaging/f536d559-459f-48fa-8bbc-43b554ecae8d.ffs
+rm -f packaging/FVMAIN.Fv
+rm -f packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792SEC1.1fv.sec
+rm -f packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792SEC1.guided.dummy
+rm -f packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792SEC1.tmp
+rm -f packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792SEC1.guided
+rm -f packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792.ffs
+rm -f packaging/FVMAIN_COMPACT.Fv
+rm -f abl-unsigned.elf
+
+GenSec -s EFI_SECTION_PE32 -o packaging/f536d559-459f-48fa-8bbc-43b554ecae8dSEC2.1.pe32 ${ABL2ESP}
+GenSec -o packaging/f536d559-459f-48fa-8bbc-43b554ecae8dSEC1.ui -s EFI_SECTION_USER_INTERFACE -n LinuxLoader
+GenFfs -t EFI_FV_FILETYPE_APPLICATION -g f536d559-459f-48fa-8bbc-43b554ecae8d -o packaging/f536d559-459f-48fa-8bbc-43b554ecae8d.ffs -i packaging/f536d559-459f-48fa-8bbc-43b554ecae8dSEC1.ui -i packaging/f536d559-459f-48fa-8bbc-43b554ecae8dSEC2.1.pe32
+GenFv -a packaging/Ffs-FVMAIN.inf -o packaging/FVMAIN.Fv -i packaging/FVMAIN.inf
+GenSec -s EFI_SECTION_FIRMWARE_VOLUME_IMAGE -o packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792SEC1.1fv.sec packaging/FVMAIN.Fv
+GenSec --sectionalign 8 -o packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792SEC1.guided.dummy packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792SEC1.1fv.sec
+LzmaCompress -e -o packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792SEC1.tmp packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792SEC1.guided.dummy
+GenSec -s EFI_SECTION_GUID_DEFINED -g EE4E5898-3914-4259-9D6E-DC7BD79403CF -r PROCESSING_REQUIRED -o packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792SEC1.guided packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792SEC1.tmp
+GenFfs -t EFI_FV_FILETYPE_FIRMWARE_VOLUME_IMAGE -g 9E21FD93-9C72-4c15-8C4B-E77F1DB2D792 -o packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792.ffs -i packaging/9E21FD93-9C72-4c15-8C4B-E77F1DB2D792SEC1.guided
+GenFv -a packaging/FVMAIN_COMPACT.inf -o packaging/FVMAIN_COMPACT.Fv -i packaging/FVMAIN_COMPACT.inf
+packaging/image_header.py packaging/FVMAIN_COMPACT.Fv abl-unsigned.elf 0X9fa00000 elf 32 nohash
+# abl2esp
+
+*abl2esp* is a minimal reimplementation of ABL that will search for
+*EFI\boot\bootaa64.efi* across all available file systems and attempt to load
+and start what it finds.
+
+**Disclaimer:** this tool is made available for developer convenience. It's not
+intended for product usage.
+
+## Building
+
+Use *rustup* to install the aarch64-unknown-uefi target. Then build using:
+
+```
+cargo build --target aarch64-unknown-uefi
+```
+
+## Packaging
+
+The *ABL* is a standard EFI PE32+ application, wrapped in a FV, inside a LZMA,
+inside a FV, inside an ELF file, with authentications segments added, which is
+stored in the *abl_a* and *abl_b* partitions.
+
+To package our newly built *abl2esp* binary, setup EDK2 for the packaging:
+
+```
+# The edk source tree is huge, a shallow clone will do
+git clone --recursive --depth=1 --shallow-submodules https://github.com/tianocore/edk2.git
+cd edk2
+make -C BaseTools
+. ./edksetup.sh
+cd .. # back to the abl2esp source tree
+```
+
+Then in the same shell run:
+```
+./package.sh
+```
+
+This should create *abl-unsigned.elf*, sign this with a test signature using
+*sectools*, or equivalent tool, to generate the *abl.elf* to be loaded onto
+your development board..
+
+## Deployment
+
+Flash **abl.elf** into **abl_a** and **abl_b** partitions.
+
+## Contribute
+
+With the goal of providing a convenient development environment for upstream
+work, please do contribute to both implementation and documentation by opening
+a Pull Request. Issues can be used to track issues with the implementation,
+documentation, and device-specific issues.
+
+See [CONTRIBUTING](CONTRIBUTING.md) for more information.
+
+## License
+
+Licensed under [BSD 3-Clause Clear License](LICENSE.txt).
+# rc: 0

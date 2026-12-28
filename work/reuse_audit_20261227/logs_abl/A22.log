@@ -1,0 +1,567 @@
+# id: A22
+# host: msi
+# date: 2026-12-28T09:08:10Z
+# cmd: cd ~/gt6_work/reuse_audit/lk; cat -n lib/uefi/uefi_platform.cpp
+# ----
+     1	/*
+     2	 * Copyright (C) 2025 The Android Open Source Project
+     3	 *
+     4	 * Licensed under the Apache License, Version 2.0 (the "License");
+     5	 * you may not use this file except in compliance with the License.
+     6	 * You may obtain a copy of the License at
+     7	 *
+     8	 *     http://www.apache.org/licenses/LICENSE-2.0
+     9	 *
+    10	 * Unless required by applicable law or agreed to in writing, software
+    11	 * distributed under the License is distributed on an "AS IS" BASIS,
+    12	 * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    13	 * See the License for the specific language governing permissions and
+    14	 * limitations under the License.
+    15	 *
+    16	 */
+    17	
+    18	#include "uefi_platform.h"
+    19	
+    20	#include <arch/arm64.h>
+    21	#include <lib/bio.h>
+    22	#include <lib/watchdog.h>
+    23	#include <libfdt.h>
+    24	#include <lk/compiler.h>
+    25	#include <lk/err.h>
+    26	#include <lk/trace.h>
+    27	#include <platform.h>
+    28	#include <stdio.h>
+    29	#include <stdlib.h>
+    30	#include <uefi/protocols/dt_fixup_protocol.h>
+    31	#include <uefi/protocols/erase_block_protocol.h>
+    32	#include <uefi/protocols/gbl_efi_os_configuration_protocol.h>
+    33	#include <uefi/protocols/gbl_efi_avb_protocol.h>
+    34	#include <uefi/protocols/gbl_efi_boot_control_protocol.h>
+    35	#include <uefi/protocols/random_number_generator_protocol.h>
+    36	#include <uefi/protocols/timestamp.h>
+    37	#include <uefi/types.h>
+    38	
+    39	#include "blockio_protocols.h"
+    40	#include "defer.h"
+    41	#include "protocol_table_priv.h"
+    42	
+    43	#define LOCAL_TRACE 0
+    44	
+    45	__WEAK EfiStatus efi_dt_fixup(struct EfiDtFixupProtocol* self, void* fdt,
+    46	                              size_t* buffer_size) {
+    47	  const void* host_fdt = get_fdt();
+    48	  if (host_fdt == nullptr) {
+    49	    return EFI_STATUS_SUCCESS;
+    50	  }
+    51	  const size_t gbl_fdt_size = fdt_totalsize(fdt);
+    52	  const size_t required_size = fdt_totalsize(host_fdt) + gbl_fdt_size;
+    53	  if (*buffer_size < required_size) {
+    54	    *buffer_size = required_size;
+    55	    return EFI_STATUS_BUFFER_TOO_SMALL;
+    56	  }
+    57	  auto src_chosen = fdt_subnode_offset(fdt, 0, "chosen");
+    58	  if (src_chosen < 0) {
+    59	    printf("Failed to find chosen node in GBL FDT %d\n", src_chosen);
+    60	    return EFI_STATUS_INVALID_PARAMETER;
+    61	  }
+    62	
+    63	  void* gbl_fdt = malloc(gbl_fdt_size);
+    64	  if (gbl_fdt == nullptr) {
+    65	    return EFI_STATUS_OUT_OF_RESOURCES;
+    66	  }
+    67	  DEFER { free(gbl_fdt); };
+    68	  memcpy(gbl_fdt, fdt, gbl_fdt_size);
+    69	
+    70	  auto ret = fdt_open_into(host_fdt, fdt, *buffer_size);
+    71	  if (ret < 0) {
+    72	    printf("Failed to open host FDT %d\n", ret);
+    73	    return EFI_STATUS_INVALID_PARAMETER;
+    74	  }
+    75	
+    76	  auto dst_chosen = fdt_subnode_offset(fdt, 0, "chosen");
+    77	  if (dst_chosen < 0) {
+    78	    dst_chosen = fdt_add_subnode(fdt, 0, "chosen");
+    79	    if (dst_chosen < 0) {
+    80	      printf("Failed to add chosen node %d\n", dst_chosen);
+    81	      return EFI_STATUS_INVALID_PARAMETER;
+    82	    }
+    83	  }
+    84	  int prop_offset = 0;
+    85	  fdt_for_each_property_offset(prop_offset, gbl_fdt, src_chosen) {
+    86	    const char* prop_name = nullptr;
+    87	    int prop_len = 0;
+    88	    const void* prop_val =
+    89	        fdt_getprop_by_offset(gbl_fdt, prop_offset, &prop_name, &prop_len);
+    90	    if (prop_val == nullptr || prop_name == nullptr) {
+    91	      printf("Failed to read property from GBL FDT %d\n", prop_len);
+    92	      return EFI_STATUS_INVALID_PARAMETER;
+    93	    }
+    94	    ret = fdt_setprop(fdt, dst_chosen, prop_name, prop_val, prop_len);
+    95	    if (ret < 0) {
+    96	      printf("Failed to set chosen/%s prop %d\n", prop_name, ret);
+    97	      return EFI_STATUS_INVALID_PARAMETER;
+    98	    }
+    99	  }
+   100	  fdt_pack(fdt);
+   101	  *buffer_size = fdt_totalsize(fdt);
+   102	  return EFI_STATUS_SUCCESS;
+   103	}
+   104	
+   105	// Generates fixups for the bootconfig built by GBL.
+   106	__WEAK EfiStatus fixup_bootconfig(struct GblEfiOsConfigurationProtocol* self,
+   107	                                  size_t bootconfig_size,
+   108	                                  const uint8_t* bootconfig,
+   109	                                  size_t* fixup_buffer_size, uint8_t* fixup) {
+   110	  printf("%s(%p, %.*s, %lu, %lu)\n", __FUNCTION__, self,
+   111	         static_cast<int>(bootconfig_size),
+   112	         reinterpret_cast<const char*>(bootconfig), bootconfig_size,
+   113	         *fixup_buffer_size);
+   114	  constexpr auto&& to_add =
+   115	      "\nandroidboot.fstab_suffix=cf.f2fs."
+   116	      "hctr2\nandroidboot.boot_devices=4010000000.pcie"
+   117	      "\nandroidboot.modem_simulator_ports=9600"
+   118	      "\nandroidboot.vendor.apex.com.android.hardware.gatekeeper="
+   119	      "com.android.hardware.gatekeeper.nonsecure"
+   120	      "\nandroidboot.vendor.apex.com.android.hardware.graphics.composer="
+   121	      "com.android.hardware.graphics.composer.ranchu"
+   122	      "\nandroidboot.vendor.apex.com.android.hardware.keymint="
+   123	      "com.android.hardware.keymint.rust_nonsecure"
+   124	      "\nandroidboot.vendor.apex.com.google.emulated.camera.provider.hal="
+   125	      "com.google.emulated.camera.provider.hal"
+   126	      "\nandroidboot.vendor.apex.com.google.cf.light=none"
+   127	      "\nandroidboot.vendor.apex.com.google.cf.oemlock=none"
+   128	      "\nandroidboot.cpuvulkan.version=4202496"
+   129	      "\nandroidboot.hardware.gralloc=minigbm"
+   130	      "\nandroidboot.hardware.hwcomposer=ranchu"
+   131	      "\nandroidboot.hardware.hwcomposer.mode=client"
+   132	      "\nandroidboot.hardware.hwcomposer.display_finder_mode=drm"
+   133	      "\nandroidboot.hardware.hwcomposer.display_framebuffer_format=rgba"
+   134	      "\nandroidboot.hardware.egl=angle"
+   135	      "\nandroidboot.hardware.vulkan=pastel"
+   136	      "\nandroidboot.opengles.version=196609"
+   137	      "\nandroidboot.lcd_density=320"
+   138	      "\nandroidboot.enable_bootanimation=0"
+   139	      "\nandroidboot.setupwizard_mode=DISABLED"
+   140	      "\nandroidboot.serialno=CUTTLEFISHCVD011"
+   141	      "\nandroidboot.enable_confirmationui=0"
+   142	      "\nandroidboot.audio.tinyalsa.ignore_output=true"
+   143	      "\nandroidboot.audio.tinyalsa.simulate_input=true";
+   144	  const auto final_len = sizeof(to_add) - 1;
+   145	  if (final_len > *fixup_buffer_size) {
+   146	    *fixup_buffer_size = final_len;
+   147	    return EFI_STATUS_BUFFER_TOO_SMALL;
+   148	  }
+   149	  *fixup_buffer_size = final_len;
+   150	  memcpy(fixup, to_add, final_len);
+   151	
+   152	  return EFI_STATUS_SUCCESS;
+   153	}
+   154	
+   155	namespace {
+   156	
+   157	bool select_first_dtb(size_t num_device_trees,
+   158	                      GblEfiVerifiedDeviceTree* device_trees,
+   159	                      GblEfiDeviceTreeType type) {
+   160	  for (size_t i = 0; i < num_device_trees; i++) {
+   161	    if (device_trees[i].metadata.type == type) {
+   162	      device_trees[i].selected = true;
+   163	      return true;
+   164	    }
+   165	  }
+   166	  return false;
+   167	}
+   168	
+   169	}  // namespace
+   170	
+   171	// Selects which device trees and overlays to use from those loaded by GBL.
+   172	__WEAK EfiStatus select_device_trees(struct GblEfiOsConfigurationProtocol* self,
+   173	                                     size_t num_device_trees,
+   174	                                     GblEfiVerifiedDeviceTree* device_trees) {
+   175	  printf("%s(%p, %p %lu)\n", __FUNCTION__, self, device_trees,
+   176	         num_device_trees);
+   177	  if (num_device_trees > 0) {
+   178	    if (device_trees == nullptr) {
+   179	      return EFI_STATUS_INVALID_PARAMETER;
+   180	    }
+   181	    for (size_t i = 0; i < num_device_trees; i++) {
+   182	      device_trees[i].selected = false;
+   183	    }
+   184	    if (!select_first_dtb(num_device_trees, device_trees,
+   185	                          GBL_EFI_DEVICE_TREE_TYPE_DEVICE_TREE)) {
+   186	      return EFI_STATUS_UNSUPPORTED;
+   187	    }
+   188	    select_first_dtb(num_device_trees, device_trees,
+   189	                     GBL_EFI_DEVICE_TREE_TYPE_OVERLAY);
+   190	  }
+   191	  return EFI_STATUS_SUCCESS;
+   192	}
+   193	
+   194	__WEAK EfiStatus select_fit_configuration(
+   195	    struct GblEfiOsConfigurationProtocol* self, size_t fit_size, const uint8_t* fit,
+   196	    size_t metadata_size, const uint8_t* metadata, size_t* selected_configuration_offset) {
+   197	  LTRACEF("%s(%p, %lu, %p, %lu, %p, %p)\n", __FUNCTION__, self, fit_size, fit, metadata_size,
+   198	          metadata, selected_configuration_offset);
+   199	  return EFI_STATUS_UNSUPPORTED;
+   200	}
+   201	
+   202	__WEAK EfiStatus fixup_kernel_commandline(
+   203	    struct GblEfiOsConfigurationProtocol* self, size_t commandline_size,
+   204	    const EfiChar8* commandline, size_t* fixup_buffer_size, EfiChar8* fixup) {
+   205	  LTRACEF("%s(%p, %lu, %p, %p, %p)\n", __FUNCTION__, self, commandline_size,
+   206	          commandline, fixup_buffer_size, fixup);
+   207	  constexpr auto&& to_add =
+   208	      "console=ttyAMA0 earlycon=pl011,mmio32,0x9000000";
+   209	  const auto final_len = sizeof(to_add) - 1;
+   210	  if (final_len > *fixup_buffer_size) {
+   211	    *fixup_buffer_size = final_len;
+   212	    return EFI_STATUS_BUFFER_TOO_SMALL;
+   213	  }
+   214	  *fixup_buffer_size = final_len;
+   215	  memcpy(fixup, to_add, final_len);
+   216	  return EFI_STATUS_SUCCESS;
+   217	}
+   218	
+   219	__WEAK EfiStatus exit_boot_services(EfiHandle image_handle, size_t map_key) {
+   220	  printf("%s is called\n", __FUNCTION__);
+   221	  return EFI_STATUS_SUCCESS;
+   222	}
+   223	
+   224	__WEAK EfiStatus platform_setup_system_table(EfiSystemTable* table) {
+   225	  printf("%s is called\n", __FUNCTION__);
+   226	  return EFI_STATUS_SUCCESS;
+   227	}
+   228	
+   229	__WEAK uint64_t get_timestamp() { return ARM64_READ_SYSREG(cntpct_el0); }
+   230	
+   231	__WEAK EfiStatus get_timestamp_properties(EfiTimestampProperties* properties) {
+   232	  if (properties == nullptr) {
+   233	    return EFI_STATUS_INVALID_PARAMETER;
+   234	  }
+   235	  properties->frequency = ARM64_READ_SYSREG(cntfrq_el0) & 0xFFFFFFFF;
+   236	  properties->end_value = UINT64_MAX;
+   237	  return EFI_STATUS_SUCCESS;
+   238	}
+   239	
+   240	__BEGIN_CDECLS
+   241	
+   242	// Redeclaring these as WEAK has two effects:
+   243	//  1. Since we are also including lib/watchdog.h, the compiler would ensure
+   244	//     that the declarations had matching prototypes.
+   245	//  2. If the platform did not provide these methods, then these symbols would
+   246	//     resolve to NULL, and can be checked at runtime.
+   247	extern __WEAK status_t platform_watchdog_init(
+   248	    lk_time_t target_timeout, lk_time_t* recommended_pet_period);
+   249	extern __WEAK void platform_watchdog_set_enabled(bool enabled);
+   250	
+   251	__END_CDECLS
+   252	
+   253	__WEAK EfiStatus set_watchdog_timer(size_t timeout, uint64_t watchdog_code,
+   254	                                    size_t data_size, uint16_t* watchdog_data) {
+   255	  if (platform_watchdog_init == nullptr ||
+   256	      platform_watchdog_set_enabled == nullptr) {
+   257	    TRACEF(
+   258	        "unimplemented: platform_watchdog_init = %p "
+   259	        "platform_watchdog_set_enabled = %p\n",
+   260	        platform_watchdog_init, platform_watchdog_set_enabled);
+   261	    return EFI_STATUS_UNSUPPORTED;
+   262	  }
+   263	  if (timeout != 0) {
+   264	    lk_time_t ignored = 0;
+   265	    status_t ret = platform_watchdog_init(timeout * 1000, &ignored);
+   266	    LTRACEF("platform_watchdog_init() ret=%d\n", ret);
+   267	    if (ret == ERR_INVALID_ARGS) {
+   268	      return EFI_STATUS_INVALID_PARAMETER;
+   269	    } else if (ret != NO_ERROR) {
+   270	      return EFI_STATUS_UNSUPPORTED;
+   271	    }
+   272	    platform_watchdog_set_enabled(true);
+   273	    LTRACEF("enabled hw watchdog\n");
+   274	  } else {
+   275	    platform_watchdog_set_enabled(false);
+   276	    LTRACEF("disabled hw watchdog\n");
+   277	  }
+   278	  return EFI_STATUS_SUCCESS;
+   279	}
+   280	
+   281	namespace {
+   282	
+   283	EfiStatus erase_blocks(EfiEraseBlockProtocol* self, uint32_t media_id,
+   284	                       uint64_t lba, EfiEraseBlockToken* token, size_t size) {
+   285	  LTRACEF("media_id=%d, lba=0x%llx, token=%p, size=0x%zx\n", media_id, lba,
+   286	          token, size);
+   287	  bdev_t* dev = containerof(self, TrackedBdev, erase_block)->dev;
+   288	  if (dev == NULL) {
+   289	    LTRACEF("block dev is NULL\n");
+   290	    return EFI_STATUS_NO_MEDIA;
+   291	  }
+   292	  if (token->event != nullptr) {
+   293	    // TODO: Implement async IO
+   294	    LTRACEF("async erase not supported, token->event=%p\n", token->event);
+   295	    return EFI_STATUS_DEVICE_ERROR;
+   296	  }
+   297	
+   298	  if (lba >= dev->block_count) {
+   299	    LTRACEF("OOB erase lba=%llu block_count=%u\n", lba, dev->block_count);
+   300	    return EFI_STATUS_INVALID_PARAMETER;
+   301	  }
+   302	
+   303	  ssize_t ret = bio_erase(dev, lba * dev->block_size, size);
+   304	  if (ret < 0) {
+   305	    LTRACEF("bio_erase failed ret=%zd\n", ret);
+   306	    return EFI_STATUS_DEVICE_ERROR;
+   307	  }
+   308	  return EFI_STATUS_SUCCESS;
+   309	}
+   310	
+   311	EfiStatus close_efi_erase_block_protocol(EfiHandle handle) {
+   312	  return close_tracked_bdev(static_cast<const char*>(handle),
+   313	                            BlockProtocolSlot::kEraseBlock);
+   314	}
+   315	
+   316	EfiStatus avb_read_partition_attributes(
+   317	    struct GblEfiAvbProtocol* self,
+   318	    /* in-out */ size_t* num_partitions,
+   319	    /* in-out */ GblEfiAvbPartitionAttributes* partitions) {
+   320	  return EFI_STATUS_UNSUPPORTED;
+   321	}
+   322	
+   323	EfiStatus avb_read_device_status(
+   324	    struct GblEfiAvbProtocol* self,
+   325	    /* out */ GblEfiAvbDeviceStatus* status_flags) {
+   326	  return EFI_STATUS_UNSUPPORTED;
+   327	}
+   328	
+   329	EfiStatus avb_validate_vbmeta_public_key(
+   330	    struct GblEfiAvbProtocol* self,
+   331	    /* in */ size_t public_key_length,
+   332	    /* in */ const uint8_t* public_key_data,
+   333	    /* in */ size_t public_key_metadata_length,
+   334	    /* in */ const uint8_t* public_key_metadata,
+   335	    /* out */ GblEfiAvbKeyValidationStatus* validation_status) {
+   336	  return EFI_STATUS_UNSUPPORTED;
+   337	}
+   338	
+   339	EfiStatus avb_read_rollback_index(struct GblEfiAvbProtocol* self,
+   340	                                  /* in */ size_t index_location,
+   341	                                  /* out */ uint64_t* rollback_index) {
+   342	  return EFI_STATUS_UNSUPPORTED;
+   343	}
+   344	
+   345	EfiStatus avb_write_rollback_index(struct GblEfiAvbProtocol* self,
+   346	                                   /* in */ size_t index_location,
+   347	                                   /* in */ uint64_t rollback_index) {
+   348	  return EFI_STATUS_UNSUPPORTED;
+   349	}
+   350	
+   351	EfiStatus avb_read_persistent_value(struct GblEfiAvbProtocol* self,
+   352	                                    /* in */ const EfiChar8* name,
+   353	                                    /* in-out */ size_t* value_size,
+   354	                                    /* out */ uint8_t* value) {
+   355	  return EFI_STATUS_UNSUPPORTED;
+   356	}
+   357	
+   358	EfiStatus avb_write_persistent_value(struct GblEfiAvbProtocol* self,
+   359	                                     /* in */ const EfiChar8* name,
+   360	                                     /* in */ size_t value_size,
+   361	                                     /* in */ const uint8_t* value) {
+   362	  return EFI_STATUS_UNSUPPORTED;
+   363	}
+   364	
+   365	EfiStatus avb_handle_verification_result(
+   366	    struct GblEfiAvbProtocol* self,
+   367	    /* in */ const GblEfiAvbVerificationResult* result) {
+   368	  return EFI_STATUS_UNSUPPORTED;
+   369	}
+   370	
+   371	EfiStatus avb_write_lock_state(struct GblEfiAvbProtocol* self,
+   372	                               /* in */ GblEfiAvbLockType type,
+   373	                               /* in */ GblEfiAvbLockState state) {
+   374	  return EFI_STATUS_UNSUPPORTED;
+   375	}
+   376	
+   377	EfiStatus avb_factory_data_reset(struct GblEfiAvbProtocol* self) {
+   378	  return EFI_STATUS_UNSUPPORTED;
+   379	}
+   380	
+   381	EfiStatus boot_control_get_slot_count(struct GblEfiBootControlProtocol* self,
+   382	                                      uint8_t* slot_count) {
+   383	  if (slot_count == nullptr) {
+   384	    return EFI_STATUS_INVALID_PARAMETER;
+   385	  }
+   386	  *slot_count = 1;
+   387	  return EFI_STATUS_SUCCESS;
+   388	}
+   389	
+   390	EfiStatus boot_control_get_slot_info(struct GblEfiBootControlProtocol* self,
+   391	                                     uint8_t index, GblEfiSlotInfo* info) {
+   392	  if (info == nullptr) {
+   393	    return EFI_STATUS_INVALID_PARAMETER;
+   394	  }
+   395	  if (index > 0) {
+   396	    return EFI_STATUS_INVALID_PARAMETER;
+   397	  }
+   398	  info->suffix = 'a';
+   399	  info->unbootable_reason = GBL_EFI_UNBOOTABLE_REASON_UNKNOWN_REASON;
+   400	  info->priority = 15;
+   401	  info->remaining_tries = 7;
+   402	  info->successful = 1;
+   403	  return EFI_STATUS_SUCCESS;
+   404	}
+   405	
+   406	EfiStatus boot_control_get_current_slot(struct GblEfiBootControlProtocol* self,
+   407	                                        GblEfiSlotInfo* info) {
+   408	  return boot_control_get_slot_info(self, 0, info);
+   409	}
+   410	
+   411	EfiStatus boot_control_set_active_slot(struct GblEfiBootControlProtocol* self,
+   412	                                       uint8_t index) {
+   413	  if (index > 0) {
+   414	    return EFI_STATUS_INVALID_PARAMETER;
+   415	  }
+   416	  return EFI_STATUS_UNSUPPORTED;
+   417	}
+   418	
+   419	EfiStatus boot_control_get_one_shot_boot_mode(
+   420	    struct GblEfiBootControlProtocol* self, GblEfiOneShotBootMode* mode) {
+   421	  if (mode == nullptr) {
+   422	    return EFI_STATUS_INVALID_PARAMETER;
+   423	  }
+   424	  *mode = GBL_EFI_ONE_SHOT_BOOT_MODE_NONE;
+   425	  return EFI_STATUS_SUCCESS;
+   426	}
+   427	
+   428	EfiStatus boot_control_handle_loaded_os(struct GblEfiBootControlProtocol* self,
+   429	                                        const GblEfiLoadedOs* os) {
+   430	  if (os == nullptr) {
+   431	    return EFI_STATUS_INVALID_PARAMETER;
+   432	  }
+   433	  return EFI_STATUS_SUCCESS;
+   434	}
+   435	
+   436	EfiStatus rng_get_info(EfiRngProtocol* self, size_t* rng_algorithm_list_size,
+   437	                       EfiRngAlgorithm* rng_algorithm_list) {
+   438	  if (rng_algorithm_list_size == nullptr) {
+   439	    return EFI_STATUS_INVALID_PARAMETER;
+   440	  }
+   441	  *rng_algorithm_list_size = 0;
+   442	  return EFI_STATUS_UNSUPPORTED;
+   443	}
+   444	
+   445	EfiStatus rng_get_rng(EfiRngProtocol* self, const EfiRngAlgorithm* rng_algorithm,
+   446	                      size_t rng_value_length, uint8_t* rng_value) {
+   447	  if (rng_value == nullptr) {
+   448	    return EFI_STATUS_INVALID_PARAMETER;
+   449	  }
+   450	  return EFI_STATUS_UNSUPPORTED;
+   451	}
+   452	
+   453	}  // namespace
+   454	
+   455	__WEAK EfiStatus open_efi_erase_block_protocol(EfiHandle handle, const void** intf) {
+   456	  LTRACEF("handle=%p\n", handle);
+   457	  TrackedBdev* tracked = nullptr;
+   458	  const EfiStatus status = open_tracked_bdev(
+   459	      static_cast<const char*>(handle), BlockProtocolSlot::kEraseBlock,
+   460	      &tracked);
+   461	  if (status != EFI_STATUS_SUCCESS) {
+   462	    return status;
+   463	  }
+   464	  tracked->erase_block = {
+   465	      .revision = EFI_ERASE_BLOCK_PROTOCOL_REVISION,
+   466	      .erase_length_granularity = 1,  // Erase block size == 1 filesystem block
+   467	      .erase_blocks = erase_blocks,
+   468	  };
+   469	  *intf = &tracked->erase_block;
+   470	  return EFI_STATUS_SUCCESS;
+   471	}
+   472	
+   473	__WEAK GblEfiAvbProtocol* open_gbl_efi_avb_protocol() {
+   474	  static GblEfiAvbProtocol protocol = {
+   475	      .revision = GBL_EFI_AVB_PROTOCOL_REVISION,
+   476	      .read_partition_attributes = avb_read_partition_attributes,
+   477	      .read_device_status = avb_read_device_status,
+   478	      .validate_vbmeta_public_key = avb_validate_vbmeta_public_key,
+   479	      .read_rollback_index = avb_read_rollback_index,
+   480	      .write_rollback_index = avb_write_rollback_index,
+   481	      .read_persistent_value = avb_read_persistent_value,
+   482	      .write_persistent_value = avb_write_persistent_value,
+   483	      .handle_verification_result = avb_handle_verification_result,
+   484	      .write_lock_state = avb_write_lock_state,
+   485	      .factory_data_reset = avb_factory_data_reset,
+   486	  };
+   487	  return &protocol;
+   488	}
+   489	
+   490	__WEAK GblEfiBootControlProtocol* open_gbl_efi_boot_control_protocol() {
+   491	  static GblEfiBootControlProtocol protocol = {
+   492	      .revision = GBL_EFI_BOOT_CONTROL_PROTOCOL_REVISION,
+   493	      .get_slot_count = boot_control_get_slot_count,
+   494	      .get_slot_info = boot_control_get_slot_info,
+   495	      .get_current_slot = boot_control_get_current_slot,
+   496	      .set_active_slot = boot_control_set_active_slot,
+   497	      .get_one_shot_boot_mode = boot_control_get_one_shot_boot_mode,
+   498	      .handle_loaded_os = boot_control_handle_loaded_os,
+   499	  };
+   500	  return &protocol;
+   501	}
+   502	
+   503	__WEAK EfiRngProtocol* open_efi_rng_protocol() {
+   504	  static EfiRngProtocol protocol = {
+   505	      .get_info = rng_get_info,
+   506	      .get_rng = rng_get_rng,
+   507	  };
+   508	  return &protocol;
+   509	}
+   510	
+   511	namespace {
+   512	
+   513	EfiStatus get_dt_fixup(const void** intf) {
+   514	  static EfiDtFixupProtocol protocol = {
+   515	      .revision = EFI_DT_FIXUP_PROTOCOL_REVISION,
+   516	      .fixup = efi_dt_fixup,
+   517	  };
+   518	  *intf = &protocol;
+   519	  return EFI_STATUS_SUCCESS;
+   520	}
+   521	
+   522	EfiStatus get_os_configuration(const void** intf) {
+   523	  static GblEfiOsConfigurationProtocol protocol = {
+   524	      .revision = GBL_EFI_OS_CONFIGURATION_PROTOCOL_REVISION,
+   525	      .fixup_bootconfig = fixup_bootconfig,
+   526	      .select_device_trees = select_device_trees,
+   527	      .select_fit_configuration = select_fit_configuration,
+   528	      .fixup_kernel_commandline = fixup_kernel_commandline,
+   529	  };
+   530	  *intf = &protocol;
+   531	  return EFI_STATUS_SUCCESS;
+   532	}
+   533	
+   534	EfiStatus get_timestamp_protocol(const void** intf) {
+   535	  static EfiTimestampProtocol protocol = {
+   536	      .get_timestamp = get_timestamp,
+   537	      .get_properties = get_timestamp_properties,
+   538	  };
+   539	  *intf = &protocol;
+   540	  return EFI_STATUS_SUCCESS;
+   541	}
+   542	
+   543	}  // namespace
+   544	
+   545	UEFI_DEFAULT_PROTOCOL(EFI_DT_FIXUP_PROTOCOL_GUID, .get_instance = get_dt_fixup);
+   546	UEFI_DEFAULT_PROTOCOL(GBL_EFI_OS_CONFIGURATION_PROTOCOL_GUID,
+   547	                      .get_instance = get_os_configuration);
+   548	UEFI_DEFAULT_PROTOCOL(EFI_TIMESTAMP_PROTOCOL_GUID,
+   549	                      .get_instance = get_timestamp_protocol);
+   550	UEFI_DEFAULT_PROTOCOL(EFI_ERASE_BLOCK_PROTOCOL_GUID,
+   551	                      .open = open_efi_erase_block_protocol,
+   552	                      .close = close_efi_erase_block_protocol,
+   553	                      .list_handles = list_block_devices);
+   554	UEFI_DEFAULT_PROTOCOL(
+   555	    GBL_EFI_AVB_PROTOCOL_GUID,
+   556	    .get_instance = uefi_instance_from<open_gbl_efi_avb_protocol>);
+   557	UEFI_DEFAULT_PROTOCOL(
+   558	    GBL_EFI_BOOT_CONTROL_PROTOCOL_GUID,
+   559	    .get_instance = uefi_instance_from<open_gbl_efi_boot_control_protocol>);
+   560	UEFI_DEFAULT_PROTOCOL(EFI_RNG_PROTOCOL_GUID,
+   561	                      .get_instance = uefi_instance_from<open_efi_rng_protocol>);
+# rc: 0

@@ -1,0 +1,40 @@
+# id: A47
+# host: msi
+# date: 2026-12-28T09:15:36Z
+# cmd: cd ~/gt6_work/reuse_audit; for u in https://github.com/qualcomm/abl2esp.git https://github.com/Project-Aloha/mu_aloha_platforms.git https://github.com/microsoft/mu_plus.git https://github.com/edk2-porting/edk2-msm.git https://github.com/tianocore/edk2.git; do n=$(basename $u .git); GIT_TERMINAL_PROMPT=0 timeout 40 git ls-remote --heads $u > gh_$n.tsv 2>gh_$n.err; echo "$u rc=$? heads=$(wc -l < gh_$n.tsv) $(head -c 100 gh_$n.err)"; done; head -5 gh_abl2esp.tsv; [ -d abl2esp ] || GIT_TERMINAL_PROMPT=0 timeout 90 git clone -q https://github.com/qualcomm/abl2esp.git; cd abl2esp && git log -3 --format="%H %cs %an %s"; git ls-files | head -60; wc -l $(git ls-files | grep -E "\.(c|h|inf|dsc|fdf|py|S)$") | tail -30; git submodule status
+# ----
+https://github.com/qualcomm/abl2esp.git rc=0 heads=1 
+https://github.com/Project-Aloha/mu_aloha_platforms.git rc=0 heads=16 
+https://github.com/microsoft/mu_plus.git rc=0 heads=57 
+https://github.com/edk2-porting/edk2-msm.git rc=0 heads=4 
+https://github.com/tianocore/edk2.git rc=0 heads=30 
+f6305d24808b494fd734264796227b2c7d59ad6d	refs/heads/main
+f6305d24808b494fd734264796227b2c7d59ad6d 2026-01-05 Gianni Spadoni Reboot into EDL when holding ESC
+ab361526adb31d6c11034858d02b8d46dd6afa12 2025-10-24 Konrad Dybcio README: polish the build steps
+e64c87d96a602a7f54c1c9ed0c27de4583a0e75c 2025-10-18 Dmitry Baryshkov Cargo: update uefi crates to the released version
+.github/workflows/qualcomm-organization-repolinter.yml
+.gitignore
+CODE-OF-CONDUCT.md
+CONTRIBUTING.md
+Cargo.lock
+Cargo.toml
+LICENSE.txt
+README.md
+package.sh
+packaging/FVMAIN.ext
+packaging/FVMAIN.inf
+packaging/FVMAIN_COMPACT.inf
+packaging/Ffs-FVMAIN.inf
+packaging/Ffs-FVMAIN_COMPACT.inf
+packaging/elf_tools.py
+packaging/image_header.py
+rust-toolchain.toml
+src/main.rs
+   24 packaging/FVMAIN.inf
+   24 packaging/FVMAIN_COMPACT.inf
+    3 packaging/Ffs-FVMAIN.inf
+    3 packaging/Ffs-FVMAIN_COMPACT.inf
+  899 packaging/elf_tools.py
+  116 packaging/image_header.py
+ 1069 total
+# rc: 0

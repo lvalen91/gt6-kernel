@@ -1,0 +1,192 @@
+## C01 CLO NICOBAR d109c3f PartitionTableUpdate.c (ABL GPT update, slot GUID swap, MarkPtnActive)
+d109c3f6cadc2aadbc922ee500bbe7210e4daf2f
+2f3ef02303c0f31b7e2fb0a7be762a53deae5ceed32a6b5839108b964ad8404d  QcomModulePkg/Library/BootLib/PartitionTableUpdate.c
+102: VOID UpdatePartitionEntries (VOID)
+103: {
+104:   UINT32 i;
+105:   UINT32 j;
+106:   UINT32 Index = 0;
+107:   EFI_STATUS Status;
+108:   EFI_PARTITION_ENTRY *PartEntry;
+109: 
+110:   PartitionCount = 0;
+111:   /*Nullify the PtnEntries array before using it*/
+112:   gBS->SetMem ((VOID *)PtnEntries,
+113:                (sizeof (PtnEntries[0]) * MAX_NUM_PARTITIONS), 0);
+114: 
+115:   for (i = 0; i < MaxLuns; i++) {
+116:     for (j = 0; (j < Ptable[i].MaxHandles) && (Index < MAX_NUM_PARTITIONS);
+117:          j++, Index++) {
+118:       Status =
+119:           gBS->HandleProtocol (Ptable[i].HandleInfoList[j].Handle,
+120:                                &gEfiPartitionRecordGuid, (VOID **)&PartEntry);
+121:       PartitionCount++;
+122:       if (EFI_ERROR (Status)) {
+123:         DEBUG ((EFI_D_VERBOSE, "Selected Lun : %d, handle: %d does not have "
+124:                                "partition record, ignore\n",
+125:                 i, j));
+126:         PtnEntries[Index].lun = i;
+127:         continue;
+128:       }
+129: 
+130:       gBS->CopyMem ((&PtnEntries[Index]), PartEntry, sizeof (PartEntry[0]));
+131:       PtnEntries[Index].lun = i;
+290:     }
+291: 
+292:     BlockIo = BlockIoHandle[0].BlkIo;
+293:     DeviceDensity = GetPartitionSize (BlockIo);
+294:     if (!DeviceDensity) {
+295:       return;
+296:     }
+297:     BlkSz = BlockIo->Media->BlockSize;
+298:     PartEntriesblocks = MAX_PARTITION_ENTRIES_SZ / BlkSz;
+299:     MaxGptPartEntrySzBytes = (GPT_HDR_BLOCKS + PartEntriesblocks) * BlkSz;
+300:     CardSizeSec = (DeviceDensity) / BlkSz;
+301:     Offset = PRIMARY_HDR_LBA;
+302:     GptHdr = AllocateZeroPool (MaxGptPartEntrySzBytes);
+303:     if (!GptHdr) {
+304:       DEBUG ((EFI_D_ERROR, "Unable to Allocate Memory for GptHdr \n"));
+305:       return;
+306:     }
+307: 
+308:     GptHdrPtr = GptHdr;
+309: 
+310:     /* This loop iterates twice to update both primary and backup Gpt*/
+311:     for (Iter = 0; Iter < 2;
+312:          Iter++, (Offset = CardSizeSec - MaxGptPartEntrySzBytes / BlkSz)) {
+313:       SkipUpdation = TRUE;
+314:       Status = BlockIo->ReadBlocks (BlockIo, BlockIo->Media->MediaId, Offset,
+315:                                     MaxGptPartEntrySzBytes, GptHdr);
+316: 
+317:       if (EFI_ERROR (Status)) {
+318:         DEBUG ((EFI_D_ERROR, "Unable to read the media \n"));
+319:         goto Exit;
+320:       }
+321: 
+322:       if (Iter == 0x1) {
+323:         /* This is the back up GPT */
+324:         Ptn_Entries = GptHdr;
+325:         GptHdr = GptHdr + ((PartEntriesblocks)*BlkSz);
+326:       } else
+327:         /* otherwise we are at the primary gpt */
+328:         Ptn_Entries = GptHdr + BlkSz;
+329: 
+330:       PtnEntriesPtr = Ptn_Entries;
+331: 
+332:       for (i = 0; i < PartitionCount; i++) {
+333:         InMemPtnEnt = (struct PartitionEntry *)PtnEntriesPtr;
+334:         /*If GUID is not present, then it is BlkIo Handle of the Lun. Skip*/
+335:         if (!(PtnEntries[i].PartEntry.PartitionTypeGUID.Data1)) {
+336:           DEBUG ((EFI_D_VERBOSE, " Skipping Lun:%d, i=%d\n", Lun, i));
+337:           continue;
+338:         }
+339: 
+340:         if (!AsciiStrnCmp (BootDeviceType, "UFS", AsciiStrLen ("UFS"))) {
+341:           /* Partition table is populated with entries from lun 0 to max lun.
+342:            * break out of the loop once we see the partition lun is > current
+343:            * lun */
+344:           if (PtnEntries[i].lun > Lun)
+345:             break;
+434: 
+435:       if (Iter == 0x1)
+436:         /* Write the backup GPT header, which is at an offset of CardSizeSec -
+437:          * MaxGptPartEntrySzBytes/BlkSz in blocks*/
+438:         Status =
+439:             BlockIo->WriteBlocks (BlockIo, BlockIo->Media->MediaId, Offset,
+440:                                   MaxGptPartEntrySzBytes, (VOID *)Ptn_Entries);
+441:       else
+442:         /* Write the primary GPT header, which is at an offset of BlkSz */
+443:         Status = BlockIo->WriteBlocks (BlockIo, BlockIo->Media->MediaId, Offset,
+444:                                        MaxGptPartEntrySzBytes, (VOID *)GptHdr);
+445: 
+446:       if (EFI_ERROR (Status)) {
+465:   UINT32 i;
+466:   for (i = 0; i < PartitionCount; i++) {
+467:     /* Mark all the slots with current ActiveSlot as active */
+468:     if (StrStr (PtnEntries[i].PartEntry.PartitionName, ActiveSlot))
+469:       PtnEntries[i].PartEntry.Attributes |= PART_ATT_ACTIVE_VAL;
+470:     else
+471:       PtnEntries[i].PartEntry.Attributes &= ~PART_ATT_ACTIVE_VAL;
+472:   }
+473: 
+474:   /* Update the partition table */
+475:   UpdatePartitionAttributes (PARTITION_ATTRIBUTES);
+476: }
+477: 
+478: STATIC VOID
+493: STATIC EFI_STATUS GetMultiSlotPartsList (VOID)
+494: {
+495:   UINT32 i = 0;
+496:   UINT32 j = 0;
+497:   UINT32 Len = 0;
+498:   UINT32 PtnLen = 0;
+499:   CHAR16 *SearchString = NULL;
+500:   struct BootPartsLinkedList *TempNode = NULL;
+501: 
+502:   for (i = 0; i < PartitionCount; i++) {
+503:     SearchString = PtnEntries[i].PartEntry.PartitionName;
+504:     if (!SearchString[0])
+505:       continue;
+506: 
+507:     for (j = i + 1; j < PartitionCount; j++) {
+508:       if (!PtnEntries[j].PartEntry.PartitionName[0])
+509:         continue;
+510:       Len = StrLen (SearchString);
+511:       PtnLen = StrLen (PtnEntries[j].PartEntry.PartitionName);
+512: 
+513:       /*Need to compare till "boot_"a hence skip last Char from StrLen value*/
+514:       if ((PtnLen == Len) &&
+515:           !StrnCmp (PtnEntries[j].PartEntry.PartitionName,
+516:           SearchString, Len - 1) &&
+517:           (StrStr (SearchString, (CONST CHAR16 *)L"_a") ||
+518:           StrStr (SearchString, (CONST CHAR16 *)L"_b"))) {
+519:         TempNode = AllocateZeroPool (sizeof (struct BootPartsLinkedList));
+520:         if (TempNode) {
+521:           /*Skip _a/_b from partition name*/
+522:           StrnCpyS (TempNode->PartName, sizeof (TempNode->PartName),
+523:                     SearchString, Len - 2);
+524:           TempNode->Next = HeadNode;
+525:           HeadNode = TempNode;
+526:         } else {
+527:           DEBUG ((EFI_D_ERROR,
+528:                   "Unable to Allocate Memory for MultiSlot Partition list\n"));
+529:           return EFI_OUT_OF_RESOURCES;
+530:         }
+576:               StrLen (TempNode->PartName));
+577:     StrnCatS (CurSlot, BOOT_PART_SIZE, SetInactive, StrLen (SetInactive));
+578: 
+579:     StrnCpyS (NewSlot, BOOT_PART_SIZE, TempNode->PartName,
+580:               StrLen (TempNode->PartName));
+581:     StrnCatS (NewSlot, BOOT_PART_SIZE, SetActive, StrLen (SetActive));
+582: 
+583:     /* Find the pointer to partition table entry for active and non-active
+584:      * slots*/
+585:     for (i = 0; i < PartitionCount; i++) {
+586:       if (!StrnCmp (PtnEntries[i].PartEntry.PartitionName, CurSlot,
+587:                     StrLen (CurSlot))) {
+588:         PtnCurrent = &PtnEntries[i];
+589:       } else if (!StrnCmp (PtnEntries[i].PartEntry.PartitionName, NewSlot,
+590:                            StrLen (NewSlot))) {
+591:         PtnNew = &PtnEntries[i];
+592:       }
+593:     }
+594:     /* Swap the guids for the slots */
+595:     SwapPtnGuid (&PtnCurrent->PartEntry, &PtnNew->PartEntry);
+596:     PtnCurrent = PtnNew = NULL;
+## C02 PartitionTableUpdate.h constants
+8f871bb76f31618367bbe6494975562ced68575a08ad802e56e601302243c363  QcomModulePkg/Include/Library/PartitionTableUpdate.h
+99:#define PARTITION_ENTRY_SIZE 128
+121:#define MAX_NUM_PARTITIONS 128
+122:#define MIN_PARTITION_ARRAY_SIZE 0x4000
+123:#define ATTRIBUTE_FLAG_OFFSET 48
+125:#define GPT_HDR_BLOCKS 0x1
+126:#define MAX_PARTITION_ENTRIES_SZ (MAX_NUM_PARTITIONS * PARTITION_ENTRY_SIZE)
+128:#define PRIMARY_HDR_LBA 0x1
+135:#define MAX_LUNS 8
+## C03 CLO WAIPIO full tree FastbootCmds.c PublishGetVarPartitionInfo
+a69aa3e2d367e991ecf0c3594e49e1fba9ce4f7e
+3550: PublishGetVarPartitionInfo (
+3567:   for (PtnLoopCount = 1; PtnLoopCount <= NumParts; PtnLoopCount++) {
+3580:                       MAX_GET_VAR_NAME_SIZE, "partition-size:",
+3581:                       AsciiStrLen ("partition-size:"));
+3588:       Status = GetPartitionSizeViaName (
