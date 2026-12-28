@@ -1,0 +1,73 @@
+## grep getByteArrayExtra in EventCenter sources
+EvtModel.java:374:            byte[] byteArrayExtra = intent.getByteArrayExtra(EventUtils.MCU_CMD_DATA);
+EvtModel.java:550:            byte[] byteArrayExtra2 = intent.getByteArrayExtra(EventUtils.CAR_CAN_DATA);
+EvtModel.java:709:                    byte[] byteArrayExtra3 = intent.getByteArrayExtra(EventUtils.CAR_CAN_DATA);
+EvtModel.java:791:                byte[] byteArrayExtra4 = intent.getByteArrayExtra(EventUtils.CAR_TULE_AVM_EVT_TRA);
+EvtModel.java:812:                    eventService14.sendATAData(intent.getByteArrayExtra(EventUtils.CAR_AIR_DATA));
+EvtModel.java:818:                intent.getByteArrayExtra(EventUtils.CAR_AUTOMATIC_PARKING_INFO);
+EvtModel.java:823:                intent.getByteArrayExtra(EventUtils.CAR_AIR_DATA);
+EvtModel.java:910:                intent.getByteArrayExtra(EventUtils.ZXW_ACTION_TULE_360_EVT_DATA);
+EvtModel.java:914:                intent.getByteArrayExtra(EventUtils.ZXW_ACTION_XP_F150_360_EVT_DATA);
+EvtModel.java:918:                mContext.refreshF150AirbagLight(intent.getByteArrayExtra(EventUtils.ZXW_ACTION_XP_F150_CAM_ZOOM_EVT_DATA));
+EvtModel.java:922:                intent.getByteArrayExtra(EventUtils.CAR_TULE_XFY360_EVT_TRA);
+EvtModel.java:962:                byte[] byteArrayExtra5 = intent.getByteArrayExtra("dsp_data");
+EvtModel.java:970:                intent.getByteArrayExtra(EventUtils.CAR_RICHAN_QIJUN19_360_EVT_TRA);
+EvtModel.java:974:                intent.getByteArrayExtra(EventUtils.ZXW_ACTION_CAR_360_EVT_DATA);
+EvtModel.java:1080:                mContext.sendUsbData(intent.getByteArrayExtra(EventUtils.ZXW_ACTION_USB_CAMERA_DATA));
+exit 0
+## EventService.java 2255-2275
+                sendCarAirKey(9);
+                Log.d("GetTouchKey", "rtAirMaxAC");
+                beep();
+            }
+        } catch (Exception e) {
+            Log.d("GetTouchKey", "Exception");
+            e.printStackTrace();
+        }
+    }
+
+    private void sendCarAirKey(int i) {
+        Intent intent = new Intent("CAR_AIR_KEY_KEY");
+        intent.putExtra("car_key_value", i);
+        sendBroadcastAsUser(intent, UserHandle.ALL);
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public boolean checkSystemVolKey(int i, int i2) {
+        if (this.rtVolDown.KeyRt.contains(i, i2)) {
+            int i3 = this.iReceive_key_time + 1;
+            this.iReceive_key_time = i3;
+## sendCanbusDataEx callers 9640-9672
+        bArr[7] = 0;
+        bArr[8] = -86;
+        mVWAirkeyState = !z;
+        SendThread sendThread = this.mSendThread;
+        if (sendThread != null) {
+            sendThread.notifyToSend(bArr);
+            this.mSendThread.notifyToSend(bArr);
+            this.mSendThread.notifyToSend(bArr);
+        }
+        DebugLog.i("sendVWAirKey", "" + EventUtils.bytesToHexString(bArr));
+    }
+
+    public void SendCmdLstToCanbus(byte[] bArr) {
+        if (bArr == null || bArr.length == 0) {
+            return;
+        }
+        byte[] bArr2 = new byte[bArr.length + 2];
+        byte b = 0;
+        bArr2[0] = 46;
+        int i = 0;
+        while (i < bArr.length) {
+            int i2 = i + 1;
+            bArr2[i2] = bArr[i];
+            i = i2;
+        }
+        for (int i3 = 1; i3 < bArr.length + 1; i3++) {
+            b = (byte) (b + bArr2[i3]);
+        }
+        bArr2[bArr.length + 1] = (byte) (b ^ EventUtils.CAR_AIR_KEY_NONE);
+        sendCanbusDataEx(bArr2);
+    }
+
+    public void sendCanbusDataEx(byte[] bArr) {

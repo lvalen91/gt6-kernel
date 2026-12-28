@@ -1,0 +1,152 @@
+# E01 macpro ~/aosp/aaos-26q4 (android17-qpr2-release) facts for the AAOS 17 VHAL plan, 2026-12-27
+hardware/interfaces/automotive/vehicle HEAD ad6c3f901a7d9bcd7129c59c6b2bd59348c8e356
+packages/apps/Car/SystemUI HEAD 2c69b9d2a7a946ec987297b6c5582d0ee8b4b3df
+packages/services/Car HEAD d7e0c925749920b8857441b9b0243b45f3b6e10f
+## aidl_api versions
+1
+2
+3
+4
+current
+## impl/current
+Android.bp
+default_config
+fake_impl
+grpc
+hardware
+proto
+README.md
+utils
+vhal
+## IVehicleHardware.h virtual methods
+66:    virtual ~IVehicleHardware() = default;
+81:    virtual std::vector<aidlvhal::VehiclePropConfig> getAllPropertyConfigs() const = 0;
+93:    virtual std::optional<aidlvhal::VehiclePropConfig> getPropertyConfig(int32_t propId) const {
+109:    virtual aidlvhal::StatusCode setValues(
+116:    virtual aidl::android::hardware::automotive::vehicle::StatusCode getValues(
+122:    virtual DumpResult dump(const std::vector<std::string>& options) = 0;
+125:    virtual aidlvhal::StatusCode checkHealth() = 0;
+129:    virtual void registerOnPropertyChangeEvent(
+134:    virtual void registerOnPropertySetErrorEvent(
+151:    virtual std::chrono::nanoseconds getPropertyOnChangeEventBatchingWindow() {
+218:    virtual aidlvhal::StatusCode subscribe([[maybe_unused]] aidlvhal::SubscribeOptions options) {
+223:    virtual aidlvhal::StatusCode unsubscribe([[maybe_unused]] int32_t propId,
+253:    virtual aidlvhal::StatusCode updateSampleRate([[maybe_unused]] int32_t propId,
+269:    virtual std::vector<aidlvhal::MinMaxSupportedValueResult> getMinMaxSupportedValues(
+283:    virtual std::vector<aidlvhal::SupportedValuesListResult> getSupportedValuesLists(
+296:    virtual void registerSupportedValueChangeCallback(
+312:    virtual aidlvhal::StatusCode subscribeSupportedValueChange(
+326:    virtual aidlvhal::StatusCode unsubscribeSupportedValueChange(
+## packages/apps/Car (no Hvac app)
+CalendarPrebuilt
+Cluster
+DataSubscriptionReference
+DebuggingRestrictionController
+DialerPrebuilt
+DriverUIPrebuilt
+LatinIME
+Launcher
+LinkViewer
+LocalMediaPlayer
+MediaPrebuilt
+MessengerPrebuilt
+Notification
+Provision
+RadioPrebuilt
+References
+RotaryController
+RotaryImePrebuilt
+Settings
+SettingsIntelligence
+systemlibs
+SystemUI
+SystemUpdater
+Templates
+TemplatesPrebuilt
+VoiceControl
+## HvacController properties
+238:VehiclePropertyIds.
+22:VehiclePropertyIds.HVAC_AC_ON
+21:VehiclePropertyIds.HVAC_ACTUAL_FAN_SPEED_RPM
+23:VehiclePropertyIds.HVAC_AUTO_ON
+24:VehiclePropertyIds.HVAC_AUTO_RECIRC_ON
+25:VehiclePropertyIds.HVAC_DEFROSTER
+26:VehiclePropertyIds.HVAC_DUAL_ON
+27:VehiclePropertyIds.HVAC_ELECTRIC_DEFROSTER_ON
+28:VehiclePropertyIds.HVAC_FAN_DIRECTION
+29:VehiclePropertyIds.HVAC_FAN_DIRECTION_AVAILABLE
+30:VehiclePropertyIds.HVAC_FAN_SPEED
+31:VehiclePropertyIds.HVAC_MAX_AC_ON
+32:VehiclePropertyIds.HVAC_MAX_DEFROST_ON
+33:VehiclePropertyIds.HVAC_POWER_ON
+34:VehiclePropertyIds.HVAC_RECIRC_ON
+35:VehiclePropertyIds.HVAC_SEAT_TEMPERATURE
+36:VehiclePropertyIds.HVAC_SEAT_VENTILATION
+37:VehiclePropertyIds.HVAC_SIDE_MIRROR_HEAT
+38:VehiclePropertyIds.HVAC_STEERING_WHEEL_HEAT
+39:VehiclePropertyIds.HVAC_TEMPERATURE_CURRENT
+40:VehiclePropertyIds.HVAC_TEMPERATURE_DISPLAY_UNITS
+41:VehiclePropertyIds.HVAC_TEMPERATURE_SET
+## HVAC property lines
+1319:    HVAC_FAN_SPEED = 0x0500 + 0x10000000 + 0x05000000
+1340:    HVAC_FAN_DIRECTION = 0x0501 + 0x10000000 + 0x05000000
+1350:    HVAC_TEMPERATURE_CURRENT = 0x0502 + 0x10000000 + 0x05000000
+1426:    HVAC_TEMPERATURE_SET = 0x0503 + 0x10000000 + 0x05000000
+1439:    HVAC_DEFROSTER = 0x0504 + 0x10000000 + 0x03000000
+1452:    HVAC_AC_ON = 0x0505 + 0x10000000 + 0x05000000
+1470:    HVAC_MAX_AC_ON = 0x0506 + 0x10000000 + 0x05000000
+1494:    HVAC_MAX_DEFROST_ON = 0x0507 + 0x10000000 + 0x05000000
+1512:    HVAC_RECIRC_ON = 0x0508 + 0x10000000 + 0x05000000
+1552:    HVAC_DUAL_ON = 0x0509 + 0x10000000 + 0x05000000
+1575:    HVAC_AUTO_ON = 0x050A + 0x10000000 + 0x05000000
+1610:    HVAC_SEAT_TEMPERATURE = 0x050B + 0x10000000 + 0x05000000
+1646:    HVAC_SIDE_MIRROR_HEAT = 0x050C + 0x10000000 + 0x04000000
+1681:    HVAC_STEERING_WHEEL_HEAT = 0x050D + 0x10000000 + 0x01000000
+1719:    HVAC_TEMPERATURE_DISPLAY_UNITS = 0x050E + 0x10000000 + 0x01000000
+1728:    HVAC_ACTUAL_FAN_SPEED_RPM = 0x050F + 0x10000000 + 0x05000000
+1775:    HVAC_POWER_ON = 0x0510 + 0x10000000 + 0x05000000
+1799:    HVAC_FAN_DIRECTION_AVAILABLE = 0x0511 + 0x10000000 + 0x05000000
+1816:    HVAC_AUTO_RECIRC_ON = 0x0512 + 0x10000000 + 0x05000000
+1855:    HVAC_SEAT_VENTILATION = 0x0513 + 0x10000000 + 0x05000000
+1868:    HVAC_ELECTRIC_DEFROSTER_ON = 0x0514 + 0x10000000 + 0x03000000
+1924:    HVAC_TEMPERATURE_VALUE_SUGGESTION = 0x0515 + 0x10000000 + 0x01000000
+2224:    ENV_OUTSIDE_TEMPERATURE = 0x0703 + 0x10000000 + 0x01000000
+## area ids
+hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleAreaSeat.aidl:26:    ROW_1_LEFT = 0x0001,
+hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleAreaSeat.aidl:28:    ROW_1_RIGHT = 0x0004,
+hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleAreaWindow.aidl:25:    FRONT_WINDSHIELD = 0x00000001,
+hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleAreaWindow.aidl:26:    REAR_WINDSHIELD = 0x00000002,
+hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleAreaWindow.aidl:27:    ROW_1_LEFT = 0x00000010,
+hardware/interfaces/automotive/vehicle/aidl_property/android/hardware/automotive/vehicle/VehicleAreaWindow.aidl:28:    ROW_1_RIGHT = 0x00000040,
+## CarService users
+AP_POWER_STATE_REQ: service/src/com/android/car/hal/PowerHalService.java 
+NIGHT_MODE: service/src/com/android/car/CarNightService.java 
+GEAR_SELECTION: service/src/com/android/car/CarDrivingStateService.java service/src/com/android/car/evs/CarEvsService.java 
+PARKING_BRAKE_ON: service/src/com/android/car/CarDrivingStateService.java 
+PERF_VEHICLE_SPEED: service/src/com/android/car/CarDrivingStateService.java service/src/com/android/car/CarUxRestrictionsManagerService.java 
+IGNITION_STATE: service/src/com/android/car/CarDrivingStateService.java 
+HW_KEY_INPUT: service/src/com/android/car/hal/InputHalService.java 
+HW_ROTARY_INPUT: service/src/com/android/car/hal/InputHalService.java 
+DISPLAY_BRIGHTNESS: service/src/com/android/car/hal/PowerHalService.java 
+## E02 ACK 58e1a36bc54c qcom_geni_serial and sm6125.dtsi
+1532:OF_EARLYCON_DECLARE(qcom_geni, "qcom,geni-debug-uart",
+1558:	.dev_name = "ttyMSM",
+1576:	.dev_name = "ttyHS",
+1906:		.compatible = "qcom,geni-debug-uart",
+1910:		.compatible = "qcom,geni-uart",
+513:				function = "qup10";
+610:				pins = "gpio22", "gpio23", "gpio24", "gpio25";
+611:				function = "qup10";
+617:				pins = "gpio22", "gpio23", "gpio24", "gpio25";
+1013:			i2c5: i2c@4c80000 {
+1030:			spi5: spi@4c80000 {
+## E03 board DTS UART nodes
+38:		serial0 = &uart4;
+144:	 * "qupv3_se4_2uart: qcom,qup_uart@0x4a90000"). SE4 uses SPI 331.
+146:	uart4: serial@4a90000 {
+147:		compatible = "qcom,geni-debug-uart";
+152:		pinctrl-0 = <&qup_uart4_default>;
+153:		pinctrl-1 = <&qup_uart4_sleep>;
+246:	/* Stock "qupv3_se4_2uart_active" and "qupv3_se4_2uart_sleep". */
+247:	qup_uart4_default: qup-uart4-default-state {
+254:	qup_uart4_sleep: qup-uart4-sleep-state {

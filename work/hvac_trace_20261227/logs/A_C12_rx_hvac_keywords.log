@@ -1,0 +1,191 @@
+## awk SPJeepCan lines 2621-5380: lines with Seat|Heat|Air|Temp|Wheel|Climate|Cold|Defrost|Fan
+2683:                             SPJeepCan.m_stBasicInfo.iFrontWheelInflationRemind = (byData[3] * 256) + byData[4];
+2684:                             SPJeepCan.m_stBasicInfo.iRearWheelInflationRemind = (byData[5] * 256) + byData[6];
+2709:                             SPJeepCan.m_stBasicInfo.iFrontWheelSet = ((byData[3] << 8) & MotionEventCompat.ACTION_POINTER_INDEX_MASK) | (byData[4] & 255);
+2710:                             SPJeepCan.m_stBasicInfo.iRearWheelSet = ((byData[5] << 8) & MotionEventCompat.ACTION_POINTER_INDEX_MASK) | (byData[6] & 255);
+2801:                             SPJeepCan.m_stBasicInfo.ieSaveModeClimate = (byData[9] & 255) | ((byData[8] << 8) & MotionEventCompat.ACTION_POINTER_INDEX_MASK);
+2817:                             SPJeepCan.m_stBasicInfo.iCoolantTemp = ((byData[7] << 8) & MotionEventCompat.ACTION_POINTER_INDEX_MASK) | (byData[8] & 255);
+2818:                             SPJeepCan.m_stBasicInfo.iOilTemp = ((byData[9] << 8) & MotionEventCompat.ACTION_POINTER_INDEX_MASK) | (byData[10] & 255);
+2819:                             SPJeepCan.m_stBasicInfo.iTransTemp = ((byData[11] << 8) & MotionEventCompat.ACTION_POINTER_INDEX_MASK) | (byData[12] & 255);
+2823:                                 SPJeepCan.m_stBasicInfo.iIntakeTemp = (byData[17] & 255) | ((byData[16] << 8) & MotionEventCompat.ACTION_POINTER_INDEX_MASK);
+2907:                                 SPJeepCan.m_stBasicInfo.bWheelHeat = true;
+2909:                                 SPJeepCan.m_stBasicInfo.bWheelHeat = false;
+3007:                         public void OnHandleXbsCarAirRearInfo(byte[] byData) {
+3011:                                 ArrayCopyUtil.arraycopy(byData, 3, SPJeepCan.this.mAirRearData, 0, 4);
+3012:                                 if (!Arrays.equals(SPJeepCan.this.mAirRearData, SPJeepCan.this.mAirRearDataOld)) {
+3013:                                     ArrayCopyUtil.arraycopy(SPJeepCan.this.mAirRearData, 0, SPJeepCan.this.mAirRearDataOld, 0, 4);
+3017:                                     SPJeepCan.this.mHandler.sendMessage(SPJeepCan.this.mHandler.obtainMessage(SPJeepCan.WHAT_AIR_REAR_DATA, SPJeepCan.this.mAirRearData));
+3032:                         public void OnHandleCytXfyCarAirInfo(byte[] bydata) {
+3036:                                 ArrayCopyUtil.arraycopy(bydata, 3, SPJeepCan.mAirData, 0, 9);
+3038:                                 ArrayCopyUtil.arraycopy(bydata, 3, SPJeepCan.mAirData, 0, 8);
+3040:                             if (!Arrays.equals(SPJeepCan.mAirData, SPJeepCan.mAirDataold)) {
+3041:                                 ArrayCopyUtil.arraycopy(SPJeepCan.mAirData, 0, SPJeepCan.mAirDataold, 0, SPJeepCan.mAirData.length);
+3045:                                 SPJeepCan.this.mHandler.sendMessage(SPJeepCan.this.mHandler.obtainMessage(4096, SPJeepCan.mAirData));
+3046:                                 EventUtils.sendBroadcast(SPJeepCan.this.mContext, "com.choiceway.eventcenter.EventUtils.ZXW_CAN_AIR_DATA_EVT", SPJeepCan.mAirData);
+3059:                             String strLoadTempText = " ";
+3062:                                     if (SPJeepCan.this.mAirSupplierID == 18) {
+3069:                                             strLoadTempText = "--";
+3071:                                             strLoadTempText = str;
+3075:                                             if (SPJeepCan.this.mAirSupplierID == 25) {
+3083:                                         strLoadTempText = str2;
+3085:                                             strLoadTempText = "--";
+3089:                                     if (SPJeepCan.this.mAirSupplierID == 18) {
+3096:                                             strLoadTempText = "--";
+3098:                                             strLoadTempText = str;
+3102:                                             strLoadTempText = "--";
+3109:                                             strLoadTempText = str3;
+3112:                                             strLoadTempText = EventUtils.LoadTempText(SPJeepCan.this.mContext, strLoadTempText, SPJeepCan.this.mbTmpUnitC);
+3117:                                     strLoadTempText = (bydata[4] & 255) == 1 ? EventUtils.LoadTempText(SPJeepCan.this.mContext, str4, false) : EventUtils.LoadTempText(SPJeepCan.this.mContext, str4, SPJeepCan.this.m
+3126:                                     strLoadTempText = "--";
+3128:                                     strLoadTempText = str;
+3132:                             intent.putExtra(EventUtils.CAN_CAR_OUT_SIDE_TEMP_EVT_EXTRA_STR, strLoadTempText);
+3185:                                                     if (SPJeepCan.this.mAirSupplierID == 18) {
+3191:                                                     if (SPJeepCan.this.mAirSupplierID == 18) {
+3201:                                                     if (SPJeepCan.this.mAirSupplierID == 25) {
+3219:                                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 0);
+3224:                                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 8);
+3229:                                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 21);
+3234:                                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 3);
+3239:                                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 4);
+3244:                                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 12);
+3249:                                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 15);
+3254:                                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 16);
+3259:                                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 1);
+3264:                                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 2);
+3297:                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 3);
+3303:                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 4);
+3309:                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 1);
+3315:                                         EventUtils.sendCarAirKey(SPJeepCan.this.mContext, 2);
+3367:                         public void OnHandleCanAirCmd(byte[] bydata) {
+3379:                             if (SPJeepCan.this.mCarType != 98 && SPJeepCan.this.mCarType != 48 && SPJeepCan.this.mCarType != 47 && SPJeepCan.this.mCarType != 282 && SPJeepCan.this.mCarType != 346 && ((!SPJeepCan.th
+3380:                                 if (SPJeepCan.this.mAirSupplierID != 18) {
+3390:                             if (SPJeepCan.this.mAirSupplierID == 4 && (SPJeepCan.this.mLogoType == 98 || SPJeepCan.this.mLogoType == 97)) {
+3394:                                 SPJeepCan.this.mCarAirState.bAirOn = true;
+3396:                                 SPJeepCan.this.mCarAirState.bAirOn = false;
+3399:                                 SPJeepCan.this.mCarAirState.bAcOn = true;
+3401:                                 SPJeepCan.this.mCarAirState.bAcOn = false;
+3404:                                 SPJeepCan.this.mCarAirState.bOutCircleOn = true;
+3406:                                 SPJeepCan.this.mCarAirState.bOutCircleOn = false;
+3409:                                 SPJeepCan.this.mCarAirState.bSmallAutoOn = true;
+3411:                                 SPJeepCan.this.mCarAirState.bSmallAutoOn = false;
+3414:                                 SPJeepCan.this.mCarAirState.bDualOn = false;
+3416:                                 SPJeepCan.this.mCarAirState.bDualOn = true;
+3419:                                 SPJeepCan.this.mCarAirState.bFunDirectHead = true;
+3421:                                 SPJeepCan.this.mCarAirState.bFunDirectHead = false;
+3424:                                 SPJeepCan.this.mCarAirState.bFunDirectLevel = true;
+3426:                                 SPJeepCan.this.mCarAirState.bFunDirectLevel = false;
+3429:                                 SPJeepCan.this.mCarAirState.bFunDirectFoot = true;
+3431:                                 SPJeepCan.this.mCarAirState.bFunDirectFoot = false;
+3434:                                 SPJeepCan.this.mCarAirState.bRequestShowAirInfo = true;
+3436:                                 SPJeepCan.this.mCarAirState.bRequestShowAirInfo = false;
+3439:                                 SPJeepCan.this.mCarAirState.bFunStrengthAuto = true;
+3441:                                 SPJeepCan.this.mCarAirState.bFunStrengthAuto = false;
+3443:                             SPJeepCan.this.mCarAirState.byFunStrength = bydata[4] & 15;
+3444:                             SPJeepCan.this.mCarAirState.m_byTempUnit = bydata[7] & 1;
+3447:                                 if (SPJeepCan.this.mCarAirState.m_byTempUnit == 0) {
+3456:                             if (SPJeepCan.this.mCarAirState.m_byTempUnit == 0) {
+3476:                                 string = EventUtils.LoadTempText(SPJeepCan.this.mContext, string4, SPJeepCan.this.mbTmpUnitC);
+3493:                                 SPJeepCan.this.mCarAirState.m_byLeftTemp = string;
+3495:                                 SPJeepCan.this.mCarAirState.m_byRighTemp = string;
+3498:                             if (SPJeepCan.this.mCarAirState.m_byTempUnit == 0) {
+3518:                                 string2 = EventUtils.LoadTempText(SPJeepCan.this.mContext, string3, SPJeepCan.this.mbTmpUnitC);
+3535:                                 SPJeepCan.this.mCarAirState.m_byRighTemp = string2;
+3537:                                 SPJeepCan.this.mCarAirState.m_byLeftTemp = string2;
+3539:                             if (!SPJeepCan.this.mCarAirState.bAirOn) {
+3540:                                 SPJeepCan.this.mCarAirState.m_byRighTemp = "";
+3541:                                 SPJeepCan.this.mCarAirState.m_byLeftTemp = "";
+3544:                                 SPJeepCan.this.mCarAirState.bMaxFrontOn = true;
+3546:                                 SPJeepCan.this.mCarAirState.bMaxFrontOn = false;
+3549:                                 SPJeepCan.this.mCarAirState.bRearOn = true;
+3551:                                 SPJeepCan.this.mCarAirState.bRearOn = false;
+3554:                                 SPJeepCan.this.mCarAirState.bAcMax = true;
+3556:                                 SPJeepCan.this.mCarAirState.bAcMax = false;
+3558:                             SPJeepCan.this.mCarAirState.bLeftSeatHotLevel = (bydata[8] >> 4) & 7;
+3559:                             SPJeepCan.this.mCarAirState.bRightSeatHotLevel = bydata[8] & 7;
+3562:                                     SPJeepCan.this.mCarAirState.bMaxFrontOn = true;
+3564:                                     SPJeepCan.this.mCarAirState.bMaxFrontOn = false;
+3568:                                 SPJeepCan.this.mCarAirState.byLeftColdLevel = (bydata[10] >> 4) & 7;
+3569:                                 SPJeepCan.this.mCarAirState.byRightColdLevel = bydata[10] & 7;
+3571:                                     SPJeepCan.this.mCarAirState.bWheelHeat = true;
+3576:                                     SPJeepCan.this.mCarAirState.bWheelHeat = false;
+3592:                                     if (SPJeepCan.this.mCustomerType != 53 || i3 != 4 || (bydata[i3] & 16) != 0 || SPJeepCan.this.mIsCarAirShow) {
+3593:                                         if (SPJeepCan.mAirDataold[i3] != bydata[i3]) {
+3596:                                         SPJeepCan.mAirDataold[i3] = bydata[i3];
+3603:                                 ArrayCopyUtil.arraycopy(bydata, 0, SPJeepCan.mAirData, 0, 10);
+3604:                                 if (Arrays.equals(SPJeepCan.mAirData, SPJeepCan.mAirDataold)) {
+3607:                                     ArrayCopyUtil.arraycopy(SPJeepCan.mAirData, 0, SPJeepCan.mAirDataold, 0, 10);
+3610:                             if (SPJeepCan.bFirstRecAir) {
+3611:                                 boolean unused = SPJeepCan.bFirstRecAir = z;
+3613:                                 if (SPJeepCan.this.mAirSupplierID == 18 && ((SPJeepCan.this.mCarType == 282 || SPJeepCan.this.mCarType == 97 || SPJeepCan.this.mCarType == 98) && SPJeepCan.this.bWheelHotOld != SPJee
+3614:                                     SPJeepCan.this.bWheelHotOld = SPJeepCan.this.mCarAirState.bWheelHeat;
+3617:                                 intent.putExtra(EventUtils.CAN_NEW_CAR_AIR_DATA_INFO, SPJeepCan.this.mCarAirState);
+3626:                                 if (SPJeepCan.this.mAirSupplierID == 18 && ((SPJeepCan.this.mCarType == 282 || SPJeepCan.this.mCarType == 97 || SPJeepCan.this.mCarType == 98) && SPJeepCan.this.bWheelHotOld != SPJee
+3627:                                     SPJeepCan.this.bWheelHotOld = SPJeepCan.this.mCarAirState.bWheelHeat;
+3631:                                 intent2.putExtra(EventUtils.CAN_NEW_CAR_AIR_DATA_INFO, SPJeepCan.this.mCarAirState);
+3637:                         public void OnHandleCanAirCmd_GY_siyi(byte[] bydata) {
+3639:                             SPJeepCan.this.mCarAirState.bLeftSeatHotLevel = (bydata[8] >> 4) & 7;
+3640:                             SPJeepCan.this.mCarAirState.bRightSeatHotLevel = bydata[8] & 7;
+3642:                             SPJeepCan.this.mCarAirState.m_byTempUnit = bydata[7] & 1;
+3645:                                 SPJeepCan.this.mCarAirState.byLeftColdLevel = (bydata[10] >> 4) & 7;
+3646:                                 SPJeepCan.this.mCarAirState.byRightColdLevel = 7 & bydata[10];
+3648:                                     SPJeepCan.this.mCarAirState.bWheelHeat = true;
+3650:                                     SPJeepCan.this.mCarAirState.bWheelHeat = false;
+3654:                                 byte[] unused = SPJeepCan.mAirDataold = new byte[11];
+3655:                                 SPJeepCan.this.mCarAirState.mAirData = new byte[11];
+3656:                                 ArrayCopyUtil.arraycopy(bydata, 0, SPJeepCan.this.mCarAirState.mAirData, 0, 11);
+3657:                                 if (Arrays.equals(SPJeepCan.this.mCarAirState.mAirData, SPJeepCan.mAirDataold)) {
+3660:                                     ArrayCopyUtil.arraycopy(SPJeepCan.this.mCarAirState.mAirData, 0, SPJeepCan.mAirDataold, 0, 11);
+3663:                                 byte[] unused2 = SPJeepCan.mAirDataold = new byte[10];
+3664:                                 SPJeepCan.this.mCarAirState.mAirData = new byte[10];
+3665:                                 ArrayCopyUtil.arraycopy(bydata, 0, SPJeepCan.this.mCarAirState.mAirData, 0, 10);
+3666:                                 if (Arrays.equals(SPJeepCan.this.mCarAirState.mAirData, SPJeepCan.mAirDataold)) {
+3669:                                     ArrayCopyUtil.arraycopy(SPJeepCan.this.mCarAirState.mAirData, 0, SPJeepCan.mAirDataold, 0, 10);
+3672:                             if (SPJeepCan.bFirstRecAir) {
+3673:                                 boolean unused3 = SPJeepCan.bFirstRecAir = false;
+3767:                         public void OnHandleCanWheelKeyCmd(byte[] bydata) {
+3944:                             if (SPJeepCan.this.mAirSupplierID != 18 || (SPJeepCan.this.mCarType != 282 && SPJeepCan.this.mCarType != 97 && SPJeepCan.this.mCarType != 98)) {
+3945:                                 if (SPJeepCan.this.mAirSupplierID == 12 && SPJeepCan.this.mUINumber == 10022 && (SPJeepCan.this.mCarType == 97 || SPJeepCan.this.mCarType == 98)) {
+3982:                         public void OnHandleCanWheelTrackCmd(byte[] bydata) {
+3985:                             int unused = SPJeepCan.m_iWheelTrackData = (bydata[3] & 255) | ((bydata[4] << 8) & MotionEventCompat.ACTION_POINTER_INDEX_MASK);
+3986:                             int i = SPJeepCan.m_iWheelTrackData & 32767;
+3988:                                 if ((SPJeepCan.m_iWheelTrackData & 32768) > 0) {
+3989:                                     iBIT_ON = SPJeepCan.BIT_ON((SupportMenu.USER_MASK - SPJeepCan.m_iWheelTrackData) / 26, 7);
+3994:                                 if ((SPJeepCan.m_iWheelTrackData & 32768) > 0) {
+3995:                                     iBIT_ON = SPJeepCan.BIT_ON((SupportMenu.USER_MASK - SPJeepCan.m_iWheelTrackData) / 31, 7);
+3999:                             } else if ((SPJeepCan.m_iWheelTrackData & 32768) > 0) {
+4000:                                 iBIT_ON = SPJeepCan.BIT_ON((SupportMenu.USER_MASK - SPJeepCan.m_iWheelTrackData) / 121, 7);
+4154:                                 if (SPJeepCan.this.mAirSupplierID == 18 && (SPJeepCan.this.mCarType == 97 || SPJeepCan.this.mCarType == 98)) {
+4171:                             if ((SPJeepCan.this.mAirSupplierID == 12 || SPJeepCan.this.mUINumber == 10022) && SPJeepCan.this.mCarType == 282) {
+4327:                                 SPJeepCan.m_stBasicInfo.Coolant_Temp = bydata[4] & 255;
+4328:                                 SPJeepCan.this.sendCoolantTemp();
+4331:                                 SPJeepCan.m_stBasicInfo.Trans_Temp = bydata[4] & 255;
+4332:                                 SPJeepCan.this.sendTransTemp();
+4335:                                 SPJeepCan.m_stBasicInfo.Oil_Temp = bydata[4] & 255;
+4336:                                 SPJeepCan.this.sendOilTemp();
+4358:                                 SPJeepCan.m_stBasicInfo.Climate = bydata[6] & 255;
+4404:                                 if (SPJeepCan.this.mAirSupplierID == 25) {
+4552:                                         SPJeepCan.m_stBasicInfo.bAutomaticallyStartsdrivingSeatHeating2 = bydata[4] & 3;
+4624:                                             if (SPJeepCan.this.mAirSupplierID == 25) {
+4661:                                             if ((SPJeepCan.this.mCustomerType != 53 || (SPJeepCan.this.mLogoType != 211 && SPJeepCan.this.mLogoType != 213 && SPJeepCan.this.mLogoType != 212 && SPJeepCan.this.mLogoT
+4674:                                             if (SPJeepCan.this.mAirSupplierID == 25) {
+4695:                                                 SPJeepCan.m_stBasicInfo.bWheelCalibrationMode = true;
+4697:                                                 SPJeepCan.m_stBasicInfo.bWheelCalibrationMode = false;
+4705:                                                 if (SPJeepCan.this.mAirSupplierID == 12) {
+4744:                                             if (SPJeepCan.this.mCustomerType == 4 || SPJeepCan.this.mAirSupplierID == 25 || SPJeepCan.this.mCustomerType == 61) {
+4756:                                                     SPJeepCan.m_stBasicInfo.bAirSuspensionMode = true;
+4758:                                                     SPJeepCan.m_stBasicInfo.bAirSuspensionMode = false;
+4773:                                             if (SPJeepCan.this.mAirSupplierID == 18 && (SPJeepCan.this.mCarType == 282 || SPJeepCan.this.mCarType == 97 || SPJeepCan.this.mCarType == 98)) {
+4784:                                             SPJeepCan.m_stBasicInfo.bTemperature = (byte) ((bydata[4] >> 4) & 1);
+4794:                                             SPJeepCan.this.sendCoolantTemp();
+4795:                                             SPJeepCan.this.sendTransTemp();
+4796:                                             SPJeepCan.this.sendOilTemp();
+4887:                                                                 SPJeepCan.m_stBasicInfo.bSeatConvenientAccess = true;
+4889:                                                                 SPJeepCan.m_stBasicInfo.bSeatConvenientAccess = false;
+4903:                                                             if (SPJeepCan.this.mAirSupplierID != 18 || (SPJeepCan.this.mCarType != 282 && SPJeepCan.this.mCarType != 97 && SPJeepCan.this.mCarType != 98)) {
+4904:                                                                 if (SPJeepCan.this.mAirSupplierID == 25) {
+4940:                                                             if (SPJeepCan.this.mAirSupplierID == 18 && (SPJeepCan.this.mCarType == 282 || SPJeepCan.this.mCarType == 97 || SPJeepCan.this.mCarType == 98)) {
+4986:                                     } else if (SPJeepCan.this.mAirSupplierID == 18 && (SPJeepCan.this.mCarType == 282 || SPJeepCan.this.mCarType == 97 || SPJeepCan.this.mCarType == 98)) {
+4988:                                             SPJeepCan.m_stBasicInfo.bAutoStartsdrivingSeatAndSteereWheelHeating = true;
+4990:                                             SPJeepCan.m_stBasicInfo.bAutoStartsdrivingSeatAndSteereWheelHeating = false;
+4998:                             } else if (SPJeepCan.this.mAirSupplierID != 25) {
+4999:                                 if (SPJeepCan.this.mAirSupplierID == 18) {

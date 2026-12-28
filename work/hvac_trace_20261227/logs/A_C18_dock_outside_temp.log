@@ -1,0 +1,87 @@
+## grep -n -i 'outside|OutSide|outTemp|weather' NaviBarView.java SystemUIView.java BaseMenuUIView.java
+com/szchoiceway/customerui/views/SystemUIView.java:120:    protected void refreshOutSideTemp(int i) {
+com/szchoiceway/customerui/base/BaseMenuUIView.java:31:import com.choiceway.weather.bean.AirQualityResults;
+com/szchoiceway/customerui/base/BaseMenuUIView.java:32:import com.choiceway.weather.bean.FiveDaysWeatherResults;
+com/szchoiceway/customerui/base/BaseMenuUIView.java:79:    public static final int MSG_REFRESH_WEATHER = 6;
+com/szchoiceway/customerui/base/BaseMenuUIView.java:188:    protected void refreshWeatherInfor(Intent intent) {
+com/szchoiceway/customerui/base/BaseMenuUIView.java:194:    public void setOutsideTempVis(String str) {
+com/szchoiceway/customerui/base/BaseMenuUIView.java:206:    protected void updateFiveDayWeather(FiveDaysWeatherResults fiveDaysWeatherResults) {
+com/szchoiceway/customerui/base/BaseMenuUIView.java:287:                if (action.equals(ICustomBroadcast.IWeather.WEATHER_UPDATE)) {
+com/szchoiceway/customerui/base/BaseMenuUIView.java:288:                    BaseMenuUIView.this.refreshWeatherInfor(intent);
+com/szchoiceway/customerui/base/BaseMenuUIView.java:291:                if (ICustomBroadcast.IWeather.FIVE_DAYS_WEATHER_UPDATE.equals(action)) {
+com/szchoiceway/customerui/base/BaseMenuUIView.java:294:                if (ICustomBroadcast.IWeather.AIR_QUALITY_UPDATE.equals(action)) {
+com/szchoiceway/customerui/base/BaseMenuUIView.java:534:        intentFilter.addAction(ICustomBroadcast.IWeather.WEATHER_UPDATE);
+com/szchoiceway/customerui/base/BaseMenuUIView.java:535:        intentFilter.addAction(ICustomBroadcast.IWeather.FIVE_DAYS_WEATHER_UPDATE);
+com/szchoiceway/customerui/base/BaseMenuUIView.java:536:        intentFilter.addAction(ICustomBroadcast.IWeather.AIR_QUALITY_UPDATE);
+com/szchoiceway/customerui/base/BaseMenuUIView.java:640:        if (string.startsWith("OUTSIDE_TEMP_VISIBILITY:")) {
+com/szchoiceway/customerui/base/BaseMenuUIView.java:641:            setOutsideTempVis(string);
+exit 0
+## BaseMenuUIView 365-385
+                if (action.equals(com.szchoiceway.customerui.EventUtils.STATUS_DIRECTION)) {
+                    String stringExtra2 = intent.getStringExtra(com.szchoiceway.customerui.EventUtils.KEY_DIRECTION);
+                    Log.i(BaseMenuUIView.TAG, "onReceive strDir: " + stringExtra2);
+                    BaseMenuUIView.this.refreshCarCompassDirectionInfor(stringExtra2);
+                    return;
+                }
+                if (action.equals("com.choiceway.eventcenter.CanUtils.CAN_CAR_OUT_SIDE_TEMP_EVT")) {
+                    String stringExtra3 = intent.getStringExtra("com.choiceway.eventcenter.CanUtils.CAN_CAR_OUT_SIDE_TEMP_EVT_EXTRA_STR");
+                    if (stringExtra3 == null || stringExtra3.length() <= 0) {
+                        return;
+                    }
+                    BaseMenuUIView.this.refreshCarTmpStrInfor(stringExtra3);
+                    return;
+                }
+                if (action.equals(com.szchoiceway.customerui.EventUtils.ZXW_ACTION_XP_F150_CAM_ZOOM_EVT)) {
+                    BaseMenuUIView.this.refreshF150AirbagLight(intent.getByteArrayExtra(com.szchoiceway.customerui.EventUtils.ZXW_ACTION_XP_F150_CAM_ZOOM_EVT_DATA));
+                    return;
+                }
+                if (action.equals(com.szchoiceway.customerui.EventUtils.ZXW_ACTION_DAISI_AIR_BAG_EVT)) {
+                    boolean booleanExtra2 = intent.getBooleanExtra(com.szchoiceway.customerui.EventUtils.AIR_BAG_PASSENGERON, false);
+                    boolean booleanExtra3 = intent.getBooleanExtra(com.szchoiceway.customerui.EventUtils.AIR_BAG_FAULT, false);
+## IBroadcastImp 185-200
+                        ((ICustomBroadcast.IBtDeviceName) iSuper).actionBtDeviceName(context, intent, stringExtra2);
+                    }
+                    return this;
+                case "com.choiceway.eventcenter.CanUtils.CAN_CAR_OUT_SIDE_TEMP_EVT":
+                    if (iSuper instanceof ICustomBroadcast.ICarOutTemperature) {
+                        String stringExtra3 = intent.getStringExtra("com.choiceway.eventcenter.CanUtils.CAN_CAR_OUT_SIDE_TEMP_EVT_EXTRA_STR");
+                        LogHelps.i("temp=" + stringExtra3);
+                        ((ICustomBroadcast.ICarOutTemperature) iSuper).actionICarOutTemperature(context, intent, stringExtra3);
+                    }
+                    return this;
+                case "com.choiceway.action.FIVE_DAYS_WEATHER_UPDATE":
+                    if (iSuper instanceof ICustomBroadcast.IWeather) {
+                        ((ICustomBroadcast.IWeather) iSuper).fiveDaysWeatherUpdate(context, intent);
+                    }
+                    return this;
+                case "com.szchoiceway.btsuite.HBCP_EVT_BT_POWER_STATUS":
+## grep -rn refreshOutSideTemp CustomerUI/sources
+com/szchoiceway/customerui/views/SystemUIView.java:120:    protected void refreshOutSideTemp(int i) {
+exit 0
+## SystemUIView 105-130
+    private static String result = "";
+
+    @Override // com.szchoiceway.customerui.views.EventServiceProxy
+    public void rebindService() {
+    }
+
+    protected void refreshAirViewInfor(CarAirState carAirState) {
+    }
+
+    protected void refreshBTStatus(int i) {
+    }
+
+    public void refreshNaviBarAirShowHideEvt(int i) {
+    }
+
+    protected void refreshOutSideTemp(int i) {
+    }
+
+    protected void refreshToolNaviBarEvt(int i) {
+    }
+
+    protected void refreshToolStatusBarEvt(int i) {
+    }
+
+    public void startLauncherCtrl(Intent intent) {
+    }

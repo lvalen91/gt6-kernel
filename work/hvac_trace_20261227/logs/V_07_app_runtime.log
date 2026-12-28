@@ -1,0 +1,45 @@
+# V07: app code checks
+## grep caller checks, root work/work_apps/jadx/EventCenter/sources (all)
+work/work_apps/jadx/EventCenter/sources/androidx/core/app/NotificationCompatSideChannelService.java
+work/work_apps/jadx/EventCenter/sources/androidx/core/content/PermissionChecker.java
+exit 0
+## same grep, root work/work_apps/jadx/EventCenter/sources/com
+exit 1
+## EventCenter manifest 80-86
+        <service
+            android:name="com.szchoiceway.eventcenter.EventService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.szchoiceway.eventcenter.EventService"/>
+            </intent-filter>
+        </service>
+## CustomerUI: OUT_SIDE_TEMP receivers
+work/work_apps/jadx/CustomerUI/sources/com/szchoiceway/customerui/EventUtils.java:64:    public static final String CAN_CAR_OUT_SIDE_TEMP_EVT = "com.choiceway.eventcenter.CanUtils.CAN_CAR_OUT_SIDE_TEMP_EVT";
+work/work_apps/jadx/CustomerUI/sources/com/szchoiceway/customerui/base/BaseMenuUIView.java:371:                if (action.equals("com.choiceway.eventcenter.CanUtils.CAN_CAR_OUT_SIDE_TEMP_EVT")) {
+work/work_apps/jadx/CustomerUI/sources/com/szchoiceway/customerui/base/BaseMenuUIView.java:550:        intentFilter.addAction("com.choiceway.eventcenter.CanUtils.CAN_CAR_OUT_SIDE_TEMP_EVT");
+exit 0
+NaviBarView exit 1
+41:public class StatusBarView extends BaseMenuUIView implements View.OnClickListener, View.OnLongClickListener, View.OnTouchListener {
+## Canbus unit radio buttons (FragmentJeepUnits)
+126:            case R.id.rdbCentigrade /* -1609953206 */:
+127-                bArr = new byte[]{-58, 2, 4, 0};
+--
+129:            case R.id.rdbFahrenheit /* -1609953193 */:
+130-                bArr = new byte[]{-58, 2, 4, 1};
+## smali search for JeepClickEvent (long-press check)
+find exit 0 (no output = no smali)
+## runtime counts field_20261210_hvac
+75
+77
+  32 OnHandleCanAirCmd*****: 0x2e 0x21 0x08 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0xd6 
+  13 OnHandleCanAirCmd*****: 0x2e 0x21 0x08 0xe0 0x41 0x46 0x46 0x01 0x00 0x00 0x00 0x28 
+  11 OnHandleCanAirCmd*****: 0x2e 0x21 0x08 0xa0 0x47 0x00 0x00 0x09 0x00 0x00 0x00 0xe6 
+## 0x2e 0x27 hits in source/captures/aucar_runtime (inside other frames)
+source/captures/aucar_runtime/field_20261210_carsettings_can/logcat_buffer.txt:113206:0x2e 0xc7 0x06 0x1a 0x0c 0x0a 0x83 0x2a 0x2e 0x27 0xb0
+source/captures/aucar_runtime/field_20261210_carsettings_can/logcat_buffer.txt:141653:0x2e 0xc7 0x06 0x1a 0x0c 0x0a 0x83 0x2e 0x27 0x2a
+source/captures/aucar_runtime/field_20261210_carsettings_can/can_frames_all.txt:45828:0x2e 0xc7 0x06 0x1a 0x0c 0x0a 0x83 0x2a 0x2e 0x27 0xb0
+source/captures/aucar_runtime/field_20261210_carsettings_can/can_frames_all.txt:65555:0x2e 0xc7 0x06 0x1a 0x0c 0x0a 0x83 0x2e 0x27 0x2a
+source/captures/aucar_runtime/field_20261211_probe_05/13_logcat_all.txt:73330:0x2e 0xc7 0x06 0x1a 0x0c 0x0b 0x83 0x29 0x2e 0x27 0xb0
+source/captures/aucar_runtime/field_20261211_probe_05/13_logcat_all.txt:94606:0x2e 0xc7 0x06 0x1a 0x0c 0x0b 0x83 0x2e 0x27 0x29
+## carsettings_can 2E 21 histogram
+3414 0x2e 0x21 0x08 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0xd6 

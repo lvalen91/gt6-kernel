@@ -1,0 +1,12 @@
+## grep caller checks in EventCenter sources
+exit 1
+## onBind
+2306:    public IBinder onBind(Intent intent) {
+2307-        return this.mBinder;
+2308-    }
+2309-
+2310-    @Override // android.app.Service
+2311-    public int onStartCommand(Intent intent, int i, int i2) {
+2312-        if (Build.VERSION.SDK_INT >= 26) {
+2313-            Notification notificationBuild = new NotificationCompat.Builder(this, "channel_" + i2).setOngoing(true).setChannelId("channel_" + i2).setSmallIcon(R.drawable.ic_launcher).build();
+2314-            NotificationManager notificationManager = (NotificationManager) getSystemService("notification");

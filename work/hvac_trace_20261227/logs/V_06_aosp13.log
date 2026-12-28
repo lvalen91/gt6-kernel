@@ -1,0 +1,92 @@
+# V06: AOSP android-13.0.0_r83 fetch (curl https://android.googlesource.com/platform/hardware/interfaces/+/refs/tags/android-13.0.0_r83/automotive/vehicle/aidl/android/hardware/automotive/vehicle/<f>.aidl?format=TEXT | base64 -d), 2026-12-27
+fbaa99cd783c9fa82e15cb662fb6e1c17f041eb9416f52a009ef0bf6196ca04c  VehicleHvacFanDirection.aidl
+a139fc87d2660ad7b91ba3bd3ac1f3afe936e25fcd9fd5823fe067abcab5b3d1  VehicleProperty.aidl
+cmp with the study copy exit 0
+586:    HVAC_FAN_SPEED = 0x0500 + 0x10000000 + 0x05000000
+587-            + 0x00400000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:INT32
+--
+595:    HVAC_FAN_DIRECTION = 0x0501 + 0x10000000 + 0x05000000
+596-            + 0x00400000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:INT32
+--
+631:    HVAC_TEMPERATURE_SET = 0x0503 + 0x10000000 + 0x05000000
+632-            + 0x00600000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:FLOAT
+--
+639:    HVAC_DEFROSTER = 0x0504 + 0x10000000 + 0x03000000
+640-            + 0x00200000, // VehiclePropertyGroup:SYSTEM,VehicleArea:WINDOW,VehiclePropertyType:BOOLEAN
+--
+648:    HVAC_AC_ON = 0x0505 + 0x10000000 + 0x05000000
+649-            + 0x00200000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:BOOLEAN
+--
+661:    HVAC_MAX_AC_ON = 0x0506 + 0x10000000 + 0x05000000
+662-            + 0x00200000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:BOOLEAN
+--
+680:    HVAC_MAX_DEFROST_ON = 0x0507 + 0x10000000 + 0x05000000
+681-            + 0x00200000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:BOOLEAN
+--
+693:    HVAC_RECIRC_ON = 0x0508 + 0x10000000 + 0x05000000
+694-            + 0x00200000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:BOOLEAN
+--
+728:    HVAC_DUAL_ON = 0x0509 + 0x10000000 + 0x05000000
+729-            + 0x00200000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:BOOLEAN
+--
+736:    HVAC_AUTO_ON = 0x050A + 0x10000000 + 0x05000000
+737-            + 0x00200000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:BOOLEAN
+--
+752:    HVAC_SEAT_TEMPERATURE = 0x050B + 0x10000000 + 0x05000000
+753-            + 0x00400000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:INT32
+--
+764:    HVAC_SIDE_MIRROR_HEAT = 0x050C + 0x10000000 + 0x04000000
+765-            + 0x00400000, // VehiclePropertyGroup:SYSTEM,VehicleArea:MIRROR,VehiclePropertyType:INT32
+--
+778:    HVAC_STEERING_WHEEL_HEAT = 0x050D + 0x10000000 + 0x01000000
+779-            + 0x00400000, // VehiclePropertyGroup:SYSTEM,VehicleArea:GLOBAL,VehiclePropertyType:INT32
+--
+797:    HVAC_TEMPERATURE_DISPLAY_UNITS = 0x050E + 0x10000000 + 0x01000000
+798-            + 0x00400000, // VehiclePropertyGroup:SYSTEM,VehicleArea:GLOBAL,VehiclePropertyType:INT32
+--
+847:    HVAC_POWER_ON = 0x0510 + 0x10000000 + 0x05000000
+848-            + 0x00200000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:BOOLEAN
+--
+866:    HVAC_FAN_DIRECTION_AVAILABLE = 0x0511 + 0x10000000 + 0x05000000
+867-            + 0x00410000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:INT32_VEC
+--
+893:    HVAC_SEAT_VENTILATION = 0x0513 + 0x10000000 + 0x05000000
+894-            + 0x00400000, // VehiclePropertyGroup:SYSTEM,VehicleArea:SEAT,VehiclePropertyType:INT32
+--
+1131:    ENV_OUTSIDE_TEMPERATURE = 0x0703 + 0x10000000 + 0x01000000
+1132-            + 0x00600000, // VehiclePropertyGroup:SYSTEM,VehicleArea:GLOBAL,VehiclePropertyType:FLOAT
+## HVAC_TEMPERATURE_DISPLAY_UNITS doc block
+    /**
+     * Temperature units for display
+     *
+     * Indicates whether the vehicle is displaying temperature to the user as
+     * Celsius or Fahrenheit.
+     * VehiclePropConfig.configArray is used to indicate the supported temperature display units.
+     * For example: configArray[0] = CELSIUS
+     *              configArray[1] = FAHRENHEIT
+     *
+     * This parameter MAY be used for displaying any HVAC temperature in the system.
+     * Values must be one of VehicleUnit::CELSIUS or VehicleUnit::FAHRENHEIT
+     * Note that internally, all temperatures are represented in floating point Celsius.
+     *
+     * @change_mode VehiclePropertyChangeMode:ON_CHANGE
+     * @access VehiclePropertyAccess:READ_WRITE
+     * @data_enum VehicleUnit
+     */
+    HVAC_TEMPERATURE_DISPLAY_UNITS = 0x050E + 0x10000000 + 0x01000000
+            + 0x00400000, // VehiclePropertyGroup:SYSTEM,VehicleArea:GLOBAL,VehiclePropertyType:INT32
+## VehicleHvacFanDirection.aidl
+enum VehicleHvacFanDirection {
+    UNKNOWN = 0x0,
+    FACE = 0x1,
+    FLOOR = 0x2,
+    /**
+     * FACE_AND_FLOOR = FACE | FLOOR
+     */
+    FACE_AND_FLOOR = 0x3,
+    DEFROST = 0x4,
+    /**
+     * DEFROST_AND_FLOOR = DEFROST | FLOOR
+     */
+    DEFROST_AND_FLOOR = 0x06,
+}

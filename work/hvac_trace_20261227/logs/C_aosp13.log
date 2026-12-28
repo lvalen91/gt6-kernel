@@ -1,0 +1,40 @@
+# C10 AOSP android-13.0.0_r83 fetches (https://android.googlesource.com/<path>?format=TEXT, base64 -d), 2026-12-27
+## device_generic_car___refs_tags_android-13.0.0_r83_car_ui_portrait.mk sha256=cc596d962b57a7fb26cc69fc34a4c854359761f8645fbf878ff1794f97b029f7
+## device_generic_car___refs_tags_android-13.0.0_r83_gsi_car_arm64.mk sha256=84fc4cb1e316f7c2b86ef679a876c710e460f7a636096db43b193c6d2cf58cfb
+## device_generic_car___refs_tags_android-13.0.0_r83_gsi_car_base.mk sha256=c06c19afda34234ab389fc39c8e40bee4a23ca75fb152bdbe486220b8f34800c
+## platform_packages_apps_Car_Hvac___refs_tags_android-13.0.0_r83_Android.bp sha256=f9bfdea9ca7a2836f26e5b23ece2ec79ddeb004162181d57979f43d7379a4821
+## platform_packages_apps_Car_Hvac___refs_tags_android-13.0.0_r83_AndroidManifest.xml sha256=a7f098566d76bb9c6961b0e1a7f1eccc84b91c18b799c1068db2a3901b910235
+
+## gsi_car_base.mk grep vehicle/CarHvac/CarLauncher/inherit
+52:    system/bin/vehicle_binding_util \
+64:    system/etc/init/vehicle_binding_util.rc \
+74:    system/etc/permissions/com.android.car.carlauncher.xml \
+115:    system/lib64/android.hardware.automotive.vehicle@2.0.so \
+131:    system/priv-app/CarHvacApp/CarHvacApp.apk \
+132:    system/priv-app/CarLauncher/CarLauncher.apk \
+177:$(call inherit-product, device/generic/car/emulator/aosp_car_emulator.mk)
+## gsi_car_arm64.mk
+$(call inherit-product, device/generic/car/gsi_car_base.mk)
+$(call inherit-product, device/generic/common/gsi_arm64.mk)
+PRODUCT_NAME := gsi_car_arm64
+PRODUCT_DEVICE := generic_arm64
+PRODUCT_BRAND := Android
+PRODUCT_MODEL := Car GSI on arm64
+## car_ui_portrait.mk inherit lines
+33:$(call inherit-product, device/generic/car/emulator/aosp_car_emulator.mk)
+34:$(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_x86_64.mk)
+35:$(call inherit-product, packages/services/Car/car_product/car_ui_portrait/apps/car_ui_portrait_apps.mk)
+36:$(call inherit-product, packages/services/Car/car_product/car_ui_portrait/rro/car_ui_portrait_rro.mk)
+37:$(call inherit-product, packages/services/Car/car_product/car_ui_portrait/emu/car_ui_portrait_emu.mk)
+## CarHvacApp Android.bp
+22:    name: "CarHvacApp",
+26:    certificate: "platform",
+27:    privileged: true,
+28:    libs: ["android.car-system-stubs"],
+44:    required: ["allowed_privapp_com.android.car.hvac"]
+## CarHvacApp manifest permissions
+24:    <uses-permission android:name="android.car.permission.CONTROL_CAR_CLIMATE" />
+25:    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+27:    <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
+29:    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS" />
+30:    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS_FULL" />

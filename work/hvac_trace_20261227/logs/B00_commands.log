@@ -1,0 +1,34 @@
+# B00 command index (2026-12-27). Run from the project root.
+# Harness: copy work/audit_20261223/evidence/D/scripts/emu.py and F4/f4emu.py to <H>, then:
+#   sed -i '' 's#/private/tmp/claude-501/s/804221964371/scratchpad/audit_D/dec.bin#<project>/source/firmware/canbox_20261223/simplecanupdate_decoded_0x08001000.bin#' <H>/emu.py
+#   sed -i '' 's#/private/tmp/claude-501/s/804221964371/scratchpad/audit_D#<H>#' <H>/f4emu.py
+# venv: python3 -m venv; pip install unicorn capstone (unicorn 2.1.4, capstone 5.0.7). Emulation runs only in Unicorn; nothing is sent to a device.
+# input sha256:
+9bf75e605b4b9979ed0403212e5fc1170c363637f7b3a27de271ce4d0c30f657  source/firmware/canbox_20261223/simplecanupdate.bin
+1f7b8570994d57569e5dd496578a9c1e04c9006ad10b080620aebb1205f8fa2e  source/firmware/canbox_20261223/simplecanupdate_decoded_0x08001000.bin
+b51db9267aaf6264c33a01fa34531b7b71134739abb3f8dd01e86ef48e1e771b  work/audit_20261223/evidence/D/scripts/emu.py
+17ad379d7a61d4bb951dced348d055e0017c051c2b4dbfa36e96509671720be4  work/audit_20261223/evidence/D/scripts/F4/f4emu.py
+# script sha256:
+e1aeb0255da55f7205716e928ae2becbe599d97cbc85fdd9c8ba7ade6a689a38  work/hvac_trace_20261227/scripts/B01_rxtable.py
+0e04af2dd20b1bdabbe44c729d6229d22e1ab0b7d8757ee59981eb158f38d576  work/hvac_trace_20261227/scripts/B02_boot21.py
+b253ae85952b439715ab1de2fbbf04369500dcacea5edff7d06266dc9969af27  work/hvac_trace_20261227/scripts/B03_rxwalk.py
+c9f1af38b17a30e96dc37d2fdf6e05bf66af720dc32753c55fcf7842b4cb2472  work/hvac_trace_20261227/scripts/B04_outside.py
+b6578c8b1e02587ac07f6600d5704e7904bba4184c761a2307aea362e80867ac  work/hvac_trace_20261227/scripts/B06_keys.py
+98bec04e2a02682fc723f8ca43fc6026d17b77707656d0627cd3a8e8962a7269  work/hvac_trace_20261227/scripts/B10_periodic.py
+b4667c94af03c0b2d84c9a7bae29bc3622778579572ef68c3bedaf43a95ec9b4  work/hvac_trace_20261227/scripts/B14_34e_values.py
+B01  python -I work/hvac_trace_20261227/scripts/B01_rxtable.py source/firmware/canbox_20261223/simplecanupdate_decoded_0x08001000.bin > logs/B01_rxtable.log
+B02  HARNESS=<H> python -I work/hvac_trace_20261227/scripts/B02_boot21.py > logs/B02_boot21.log
+B03  for m in 0 1; do HARNESS=<H> python -I work/hvac_trace_20261227/scripts/B03_rxwalk.py $m; done > logs/B03_rxwalk.log
+B04  HARNESS=<H> python -I work/hvac_trace_20261227/scripts/B04_outside.py > logs/B04_outside.log
+B05  inline python (capstone) in logs/B05_ev0a.log header: words at 0x08008178, 0x08004970, 0x0800b410, 0x0800c0d0 and disassembly at 0x0800b410
+B06  HARNESS=<H> python -I work/hvac_trace_20261227/scripts/B06_keys.py 82 > logs/B06_cmd82_sweep.log
+B07  HARNESS=<H> python -I work/hvac_trace_20261227/scripts/B06_keys.py CB > logs/B07_cmdCB_sweep.log
+B08  HARNESS=<H> python -I work/hvac_trace_20261227/scripts/B06_keys.py 82form > logs/B08_cmd82_forms.log
+B09  grep -n "^BO_ <id> " re/can/*.dbc work/can_db/jlcan/*.dbc (ids 834 724 788 627 723 770; then std and 0x80000000|id forms in jlcan) > logs/B09_dbc_grep.log
+B10  HARNESS=<H> python -I work/hvac_trace_20261227/scripts/B10_periodic.py > logs/B10_periodic.log
+B11  grep counts and histograms over source/captures/aucar_runtime/field_20261222_can_wake/0[123]*.log (commands B11a-B11f in the log). B11a used upper-case IDs and is superseded by B11d/B11e (case-insensitive)
+B12  grep -i over source/captures/aucar_runtime/field_20261210_carsettings_can/can_frames_all.txt, outbound_all.txt (commands B12a-B12d in the log)
+B13  inline python: Fw().send_cmd(0x82,[0x10,0x01]) then drain(80) > logs/B13_cmd82_1001.log
+B14  HARNESS=<H> python -I work/hvac_trace_20261227/scripts/B14_34e_values.py > logs/B14_34e_values.log
+B16  inline python: mode 1, 0x20001375=1, 0x2000136b=1, UART 0x82 K in 01 03 0E 07; print 0x20001375 and 0x2000136b > logs/B16_mode1_1375.log
+B17  grep -ril -E 'hvac|0x342|0x34E|2e 21' work/canbox_0xea_20261224/ > logs/B17_scope_grep.log
