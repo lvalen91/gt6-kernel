@@ -1,0 +1,17 @@
+[Unit]
+Description=GT6 bench radio CAN wake (0x122#4402000000000000 every 100 ms on can0, 125 kbit/s)
+After=network.target
+Conflicts=pibench-core.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=$HOME/gt6_bench_20261227
+# Set 125 kbit/s only if can0 is not already at 125 kbit/s, so a restart does not stop the bus.
+ExecStartPre=/bin/sh -c 'ip -details link show can0 | grep -q "bitrate 125000 " && ip link show can0 | grep -q "state UP" || { ip link set can0 down; ip link set can0 type can bitrate 125000; ip link set can0 up; }'
+ExecStart=/opt/pibench/venv/bin/python $HOME/gt6_bench_20261227/keepalive_socketcan.py can0 0 $HOME/gt6_bench_20261227/canwake_service.log 600
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=GT6 bench radio UART logger (/dev/ttyUSB0 FT232R, 115200 8N1)
+After=dev-ttyUSB0.device
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=$HOME/gt6_bench_20261227
+ExecStart=/usr/bin/python3 $HOME/gt6_bench_20261227/uart_log.py /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_B0010KMC-if00-port0 115200 $HOME/gt6_bench_20261227/uart_raw.bin $HOME/gt6_bench_20261227/uart.log
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

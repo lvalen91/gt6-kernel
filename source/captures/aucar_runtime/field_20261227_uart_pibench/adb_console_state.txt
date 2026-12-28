@@ -1,0 +1,48 @@
+/dev/tty             /dev/tty        5       0 system:/dev/tty
+/dev/console         /dev/console    5       1 system:console
+/dev/ptmx            /dev/ptmx       5       2 system
+msm_geni_serial_hs   /dev/ttyHS    238 0-14 serial
+pty_slave            /dev/pts      136 0-1048575 pty:slave
+pty_master           /dev/ptm      128 0-1048575 pty:master
+msm-eud              /dev/ttyEUD   240       0 serial
+crw------- 1 root      root        5,   1 1969-12-31 14:00 /dev/console
+crw-rw---- 1 bluetooth net_bt    238,   0 2026-01-21 16:20 /dev/ttyHS0
+crw-rw-rw- 1 system    system    238,   1 2026-01-21 16:20 /dev/ttyHS1
+crw-rw---- 1 bluetooth bluetooth 238,   2 2026-01-21 16:20 /dev/ttyHS2
+4a80000.uart
+4c80000.qcom,qup_uart
+4c90000.qcom,qup_uart
+bind
+uevent
+unbind
+OF_NAME=qcom,qup_uart
+OF_FULLNAME=/soc/qcom,qup_uart@0x4a90000
+OF_COMPATIBLE_0=qcom,msm-geni-console
+OF_COMPATIBLE_N=1
+OF_ALIAS_0=serial0
+MODALIAS=of:Nqcom,qup_uartT<NULL>Cqcom,msm-geni-console
+CONFIG_FIX_EARLYCON_MEM=y
+CONFIG_SERIAL_EARLYCON=y
+# CONFIG_SERIAL_EARLYCON_ARM_SEMIHOST is not set
+CONFIG_SERIAL_MSM_GENI=y
+CONFIG_SERIAL_MSM_GENI_CONSOLE=y
+[    0.000000] ==================param_setup_earlycon====================
+[    0.000000] ==================param_setup_earlycon====================
+[    0.000000] Kernel command line: rcupdate.rcu_expedited=1 rcu_nocbs=0-7 console=ttyMSM0,115200n8 androidboot.hardware=qcom androidboot.console=ttyMSM0 androidboot.memcg=1 lpm_levels.sleep_disabled=1 video=vfb:640x400,bpp=32,memsize=3072000 msm_rtb.filter=0x237 service_locator.enable=1 swiotlb=1 earlycon=msm_geni_serial,0x4a90000 loop.max_part=7 cgroup.memory=nokmem,nosocket buildvariant=userdebug androidboot.verifiedbootstate=orange androidboot.keymaster=1 androidboot.vbmeta.device=PARTUUID=d363c61a-cce4-8832-8def-e0794bca8ef6 androidboot.vbmeta.avb_version=1.0 zxw.config_addr=[zxw_Config]@lt6911_hdmi_mode=0@FrameRate=60@EDPDriveStrength=4@NDebug=1@ScreenBitDepth=0@PanelType=0@TW8836_YUV_TYPE=@ScreenHeight=1080@BootAnimation=0@isLandScreen=0@ScreenFreq=0@use_tw8836=0@ScreenChip=0@BackCarType=0@CameraConfig=0@ScreenWidth=1920@TouchType=1@use_8836_cvbs=1@ScreenOrigin=0@CameraChannel=4@ zxw.config_mipi_chip=0 ro.sf.hwrotation=270 ZXWNoDebug=1 androidboot.vbmeta.device_state=unlocked androi
+[    0.524980] iommu: Adding device 4ac0000.qcom,qupv3_0_geni_se:qcom,iommu_qupv3_0_geni_se_cb to group 0
+[    0.525054] iommu: Adding device 4cc0000.qcom,qupv3_1_geni_se:qcom,iommu_qupv3_1_geni_se_cb to group 1
+[    0.633268] ==================msm_geni_serial_init zxw_no_debug : 1====================
+[    0.633568] msm_geni_serial 4c90000.qcom,qup_uart: Disable autosuspend 0
+[    0.634387] msm_geni_serial 4c90000.qcom,qup_uart: Wakeup byte 0xfd
+[    0.634629] msm_geni_serial 4c90000.qcom,qup_uart: Serial port0 added.FifoSize 64 is_console0
+[    0.636816] msm_geni_serial 4c80000.qcom,qup_uart: Disable autosuspend 1
+[    0.636909] msm_geni_serial 4c80000.qcom,qup_uart: Wakeup byte 0xfd
+[    0.637013] msm_geni_serial 4c80000.qcom,qup_uart: Serial port1 added.FifoSize 64 is_console0
+[    0.638097] msm_geni_serial 4a80000.uart: Disable autosuspend 1
+[    0.638762] msm_geni_serial 4a80000.uart: Wakeup byte 0xfd
+[    0.638958] msm_geni_serial 4a80000.uart: Serial port2 added.FifoSize 64 is_console0
+[    0.640726] msm_geni_serial_init: Driver initialized
+[    1.946979] Warning: unable to open an initial console.
+[   39.012880] type=1400 audit(1769044830.948:157): avc: denied { read } for comm="cat" name="consoles" dev="proc" ino=4026532040 scontext=u:r:shell:s0 tcontext=u:object_r:proc:s0 tclass=file permissive=1
+[   39.013483] type=1400 audit(1769044830.948:158): avc: denied { open } for comm="cat" path="/proc/consoles" dev="proc" ino=4026532040 scontext=u:r:shell:s0 tcontext=u:object_r:proc:s0 tclass=file permissive=1
+[   39.163353] type=1400 audit(1769044831.098:161): avc: denied { getattr } for comm="ls" path="/sys/bus/platform/drivers/msm_geni_serial/uevent" dev="sysfs" ino=39681 scontext=u:r:shell:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1

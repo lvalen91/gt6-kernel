@@ -1,0 +1,14 @@
+#!/bin/sh
+# Bench radio 12 V Matter plug (chip-tool node 315, endpoint 1).
+# Usage: gt6-power read|on|off|cycle [seconds]
+# off and cycle cut the radio power. The CAN wake service keeps running.
+CT=$HOME/.local/bin/chip-tool
+run() { timeout 60 "$CT" onoff "$@" 315 1 2>&1 | grep -a -E "OnOff:|Run command failure|CHIP Error" | sed "s/\x1b\[[0-9;]*m//g"; }
+log() { echo "$(date -u +%FT%TZ) $*" >> $HOME/gt6_bench_20261227/power.log; }
+case "$1" in
+read) run read on-off ;;
+on) log on; run on; run read on-off ;;
+off) log off; run off; run read on-off ;;
+cycle) log "cycle ${2:-5}s"; run off; sleep "${2:-5}"; run on; run read on-off ;;
+*) echo "usage: $0 read|on|off|cycle [seconds]"; exit 2 ;;
+esac

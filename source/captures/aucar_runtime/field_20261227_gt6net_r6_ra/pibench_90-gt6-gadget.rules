@@ -1,0 +1,4 @@
+# GT6 test images: USB gadget 1d6b:0104 (ACM shell + NCM). Keep ModemManager
+# off the ACM port, so that its AT and QCDM probes do not reach the shell.
+ACTION=="add|change", SUBSYSTEM=="usb", ATTRS{idVendor}=="1d6b", ATTRS{idProduct}=="0104", ENV{ID_MM_DEVICE_IGNORE}="1"
+ACTION=="add|change", SUBSYSTEM=="tty", ATTRS{idVendor}=="1d6b", ATTRS{idProduct}=="0104", ENV{ID_MM_DEVICE_IGNORE}="1", MODE="0660", GROUP="dialout", SYMLINK+="gt6-acm"
