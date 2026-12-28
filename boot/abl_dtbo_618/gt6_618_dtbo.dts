@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * dtbo_a overlay for 6.18 test kernels on the normal ABL route
+ * (fastboot boot, boot_a). The stock ABL always applies one dtbo
+ * entry, and it needs /__fixups__ in the overlay and /__symbols__
+ * in the base DTB. This entry matches the board like stock entry 2,
+ * and its only fragment adds a marker property to the 6.18 uart4
+ * node. ABL copies the root model of the overlay into the base DTB,
+ * thus the model is the board name. The label uart4 is not in the
+ * stock DTB, thus this overlay cannot apply to a stock kernel DTB.
+ */
+/dts-v1/;
+/plugin/;
+
+/ {
+	model = "AuCAR GT6-CAR";
+	compatible = "qcom,trinket-iot";
+	qcom,msm-id = <0x1d3 0x10000>;
+	qcom,board-id = <0x22 0x0>;
+
+	fragment@0 {
+		target = <&uart4>;
+
+		__overlay__ {
+			gt6,dtbo-618;
+		};
+	};
+};

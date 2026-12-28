@@ -1,0 +1,45 @@
+Trying 127.0.0.1...
+Connected to 127.0.0.1.
+Escape character is '^]'.
+
+
+
+BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) built-in shell (ash)
+Enter 'help' for a list of built-in commands.
+
+~ # [6nps -o pid,ppid,stat,args | grep -E "sh -i|setsid" | grep -v grep
+  165   163 S    /bin/sh -i
+~ # [6nfor P in $(ps -o pid,args | grep "sh -i" | grep -v grep | awk "{print \$1}")
+; do echo P=$P; ls -l /proc/$P/fd; done
+P=165
+total 0
+lrwx------    1 0        0               64 Dec 25 03:01 0 -> /dev/ttyGS0
+lrwx------    1 0        0               64 Dec 25 03:01 1 -> /dev/ttyGS0
+lrwx------    1 0        0               64 Dec 25 03:01 10 -> /dev/tty
+lrwx------    1 0        0               64 Dec 25 03:01 2 -> /dev/ttyGS0
+~ # [6nstty -F /dev/ttyACM0 raw -echo
+~ # [6n(timeout 6 cat /dev/ttyACM0 > /tmp/acm_out &) ; (sleep 1; echo "echo ACM_SHE
+LL_OK > /tmp/acm_ok; uname -r"; sleep 3) > /dev/ttyACM0
+sleep 3; cat /tmp/acm_ok; cat /tmp/acm_out
+~ # sleep 3; cat /tmp/acm_ok; cat /tmp/acm_out
+cat: can't open '/tmp/acm_ok': No such file or directory
+~ # 
+~ # 
+~ # 
+~ # 
+~ # 
+~ # 
+~ # 
+~ # BusyBox v1.36.1 (Ubecho ACM_SHELL_OK > /tmp/acm_ok; uname -r
+/bin/sh: syntax error: unexpected "("
+~ # [6n~ # [6nps -o pid,args | grep -c "sh -i"
+2
+~ # [6ncat /tmp/www/udc_state.txt; for f in manufacturer product idVendor idProduct
+; do echo "$f=$(cat /sys/bus/usb/devices/3-1/$f)"; done
+dummy_udc.0 state=not attached speed=high-speed
+manufacturer=GT6 test
+product=GT6 test
+idVendor=1d6b
+idProduct=0104
+~ # [6ngt6-reboot
+Connection closed by foreign host.

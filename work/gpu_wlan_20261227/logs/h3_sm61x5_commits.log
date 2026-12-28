@@ -1,0 +1,434 @@
+# msi ~/prior_art_v5/sm61x5.git (mirror of https://codeberg.org/sm61x5-mainline/linux)
+refs/heads/barni2000/7.3-develop cdcfb13863fac59edbd4dcc00e3acbeb0620be19
+refs/heads/sm61x5/7.2.3 c3ec6200b5268a945abf03d6947ed6d54a24e744
+refs/tags/v7.2.3-r0 2f8f4d6d2a5c621f97b8abd0bc0ef09b54478253
+refs/tags/v7.2.3-r1 fc200c3054cb1f06e97c022175429575f48e1337
+refs/tags/v7.2.3-r2 c3ec6200b5268a945abf03d6947ed6d54a24e744
+=== git show --format=fuller 6f03a2f937eb (sm61x5/7.2.3 ancestor: yes)
+commit 6f03a2f937eb94d56bd99bc085c068113ea6e0de
+Author:     Kamil Gołda <kamil.golda@protonmail.com>
+AuthorDate: Sat Jan 18 22:32:53 2025 +0100
+Commit:     Barnabás Czémán <barnabas.czeman@mainlining.org>
+CommitDate: Sat Sep 5 19:05:13 2026 +0200
+
+    arm64: dts: qcom: sm6125: Add GPU clock controller
+    
+    Wire up the sm6125 GPU clock contoller in dts.
+    
+    Signed-off-by: Kamil Gołda <kamil.golda@protonmail.com>
+    [fix reg]
+    Signed-off-by: Barnabás Czémán <barnabas.czeman@mainlining.org>
+
+diff --git a/arch/arm64/boot/dts/qcom/sm6125.dtsi b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+index 86de1560bdef..a67bb2be7699 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+@@ -1263,6 +1263,15 @@
+ 			reg = <0x0 0x04690000 0x0 0x10000>;
+ 		};
+ 
++		gpucc: clock-controller@5990000 {
++			compatible = "qcom,sm6125-gpucc";
++			reg = <0x0 0x05990000 0x0 0x9000>;
++			clocks = <&rpmcc RPM_SMD_XO_CLK_SRC>,
++				 <&gcc GCC_GPU_GPLL0_CLK_SRC>;
++			#clock-cells = <1>;
++			#power-domain-cells = <1>;
++		};
++
+ 		mdss: display-subsystem@5e00000 {
+ 			compatible = "qcom,sm6125-mdss";
+ 			reg = <0x0 0x05e00000 0x0 0x1000>;
+=== git show --format=fuller 24038d11dde9 (sm61x5/7.2.3 ancestor: yes)
+commit 24038d11dde96ea2f31c5046be1ad3f30b8d5ae8
+Author:     Kamil Gołda <kamil.golda@protonmail.com>
+AuthorDate: Sat Jun 28 11:53:07 2025 +0200
+Commit:     Barnabás Czémán <barnabas.czeman@mainlining.org>
+CommitDate: Sat Sep 5 19:05:14 2026 +0200
+
+    arm64: dts: qcom: sm6125: Add GPU
+    
+    Add devicetree bindings for the A610 GPU present in SM6125
+    
+    Signed-off-by: Kamil Gołda <kamil.golda@protonmail.com>
+    [disable gpu related nodes by default, fix regs]
+    Signed-off-by: Barnabás Czémán <barnabas.czeman@mainlining.org>
+
+diff --git a/arch/arm64/boot/dts/qcom/sm6125.dtsi b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+index a67bb2be7699..ce1ad9aacb09 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+@@ -7,6 +7,7 @@
+ #include <dt-bindings/clock/qcom,dsi-phy-28nm.h>
+ #include <dt-bindings/clock/qcom,gcc-sm6125.h>
+ #include <dt-bindings/clock/qcom,rpmcc.h>
++#include <dt-bindings/clock/qcom,sm6125-gpucc.h>
+ #include <dt-bindings/dma/qcom-gpi.h>
+ #include <dt-bindings/gpio/gpio.h>
+ #include <dt-bindings/interrupt-controller/arm-gic.h>
+@@ -1263,6 +1264,90 @@
+ 			reg = <0x0 0x04690000 0x0 0x10000>;
+ 		};
+ 
++		gpu: gpu@5900000 {
++			compatible = "qcom,adreno-610.0", "qcom,adreno";
++			reg = <0x0 0x05900000 0x0 0x40000>;
++			reg-names = "kgsl_3d0_reg_memory";
++
++			clocks = <&gpucc GPU_CC_GX_GFX3D_CLK>,
++				 <&gpucc GPU_CC_AHB_CLK>,
++				 <&gcc GCC_BIMC_GPU_AXI_CLK>,
++				 <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
++				 <&gpucc GPU_CC_CX_GMU_CLK>,
++				 <&gpucc GPU_CC_CXO_CLK>;
++			clock-names = "core",
++				      "iface",
++				      "mem_iface",
++				      "alt_mem_iface",
++				      "gmu",
++				      "xo";
++
++			interrupts = <GIC_SPI 177 IRQ_TYPE_LEVEL_HIGH>;
++
++			iommus = <&adreno_smmu 0 1>;
++			operating-points-v2 = <&gpu_opp_table>;
++			power-domains = <&rpmpd SM6125_VDDCX>;
++			qcom,gmu = <&gmu_wrapper>;
++
++			#cooling-cells = <2>;
++
++			status = "disabled";
++
++			zap-shader {
++				memory-region = <&gpu_mem>;
++			};
++
++			gpu_opp_table: opp-table {
++				compatible = "operating-points-v2";
++
++				opp-320000000 {
++					opp-hz = /bits/ 64 <320000000>;
++					required-opps = <&rpmpd_opp_low_svs>;
++				};
++
++				opp-465000000 {
++					opp-hz = /bits/ 64 <465000000>;
++					required-opps = <&rpmpd_opp_svs>;
++				};
++
++				opp-600000000 {
++					opp-hz = /bits/ 64 <600000000>;
++					required-opps = <&rpmpd_opp_svs_plus>;
++				};
++
++				opp-745000000 {
++					opp-hz = /bits/ 64 <745000000>;
++					required-opps = <&rpmpd_opp_nom>;
++				};
++
++				opp-820000000 {
++					opp-hz = /bits/ 64 <820000000>;
++					required-opps = <&rpmpd_opp_nom_plus>;
++				};
++
++				opp-900000000 {
++					opp-hz = /bits/ 64 <900000000>;
++					required-opps = <&rpmpd_opp_turbo>;
++				};
++
++				opp-950000000 {
++					opp-hz = /bits/ 64 <950000000>;
++					required-opps = <&rpmpd_opp_turbo_no_cpr>;
++				};
++			};
++		};
++
++		gmu_wrapper: gmu@596a000 {
++			compatible = "qcom,adreno-gmu-wrapper";
++			reg = <0x0 0x0596a000 0x0 0x30000>;
++			reg-names = "gmu";
++			power-domains = <&gpucc GPU_CX_GDSC>,
++					<&gpucc GPU_GX_GDSC>;
++			power-domain-names = "cx", "gx";
++
++			status = "disabled";
++		};
++
+ 		gpucc: clock-controller@5990000 {
+ 			compatible = "qcom,sm6125-gpucc";
+ 			reg = <0x0 0x05990000 0x0 0x9000>;
+@@ -1270,6 +1355,36 @@
+ 				 <&gcc GCC_GPU_GPLL0_CLK_SRC>;
+ 			#clock-cells = <1>;
+ 			#power-domain-cells = <1>;
++
++			status = "disabled";
++		};
++
++		adreno_smmu: iommu@59a0000 {
++			compatible = "qcom,sm6125-smmu-500", "qcom,adreno-smmu",
++				     "qcom,smmu-500", "arm,mmu-500";
++			reg = <0x0 0x059a0000 0x0 0x10000>;
++			interrupts = <GIC_SPI 163 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 167 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 168 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 169 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 170 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 171 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 172 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 173 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 174 IRQ_TYPE_LEVEL_HIGH>;
++
++			clocks = <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
++				 <&gpucc GPU_CC_HLOS1_VOTE_GPU_SMMU_CLK>,
++				 <&gcc GCC_GPU_SNOC_DVM_GFX_CLK>;
++			clock-names = "mem",
++				      "hlos",
++				      "iface";
++			power-domains = <&gpucc GPU_CX_GDSC>;
++
++			#global-interrupts = <1>;
++			#iommu-cells = <2>;
++
++			status = "disabled";
+ 		};
+ 
+ 		mdss: display-subsystem@5e00000 {
+=== git show --format=fuller 5a88d98fa3d2 (sm61x5/7.2.3 ancestor: yes)
+commit 5a88d98fa3d282ec4155a91577da86229d6b33d1
+Author:     Barnabás Czémán <barnabas.czeman@mainlining.org>
+AuthorDate: Fri Aug 21 13:24:48 2026 +0200
+Commit:     Barnabás Czémán <barnabas.czeman@mainlining.org>
+CommitDate: Sat Sep 5 19:05:14 2026 +0200
+
+    arm64: dts: qcom: sm6125: set cx regs
+    
+    Signed-off-by: Barnabás Czémán <barnabas.czeman@mainlining.org>
+
+diff --git a/arch/arm64/boot/dts/qcom/sm6125.dtsi b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+index 2442b2c1106a..20c7c984bfce 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+@@ -1266,8 +1266,12 @@
+ 
+ 		gpu: gpu@5900000 {
+ 			compatible = "qcom,adreno-610.0", "qcom,adreno";
+-			reg = <0x0 0x05900000 0x0 0x40000>;
+-			reg-names = "kgsl_3d0_reg_memory";
++			reg = <0x0 0x05900000 0x0 0x40000>,
++			      <0x0 0x0599e000 0x0 0x1000>,
++			      <0x0 0x05961000 0x0 0x800>;
++			reg-names = "kgsl_3d0_reg_memory",
++				    "cx_mem",
++				    "cx_dbgc";
+ 
+ 			clocks = <&gpucc GPU_CC_GX_GFX3D_CLK>,
+ 				 <&gpucc GPU_CC_AHB_CLK>,
+=== git show --format=fuller cdcfb13863fa (barni2000/7.3-develop ancestor: yes)
+commit cdcfb13863fac59edbd4dcc00e3acbeb0620be19
+Author:     Barnabás Czémán <barnabas.czeman@mainlining.org>
+AuthorDate: Wed Oct 28 23:18:31 2026 +0100
+Commit:     Barnabás Czémán <barnabas.czeman@mainlining.org>
+CommitDate: Thu Oct 29 18:15:47 2026 +0100
+
+    temp
+
+diff --git a/arch/arm64/boot/dts/qcom/sm6125-xiaomi-ginkgo-common.dtsi b/arch/arm64/boot/dts/qcom/sm6125-xiaomi-ginkgo-common.dtsi
+index 59042a593753..e6e0b24a5811 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125-xiaomi-ginkgo-common.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125-xiaomi-ginkgo-common.dtsi
+@@ -170,6 +170,10 @@
+ 	status = "okay";
+ };
+ 
++&remoteproc_mpss {
++	status = "okay";
++};
++
+ &rpm_requests {
+ 	regulators-0 {
+ 		compatible = "qcom,rpm-pm6125-regulators";
+@@ -369,3 +373,12 @@
+ &usb_dwc3_hs {
+ 	remote-endpoint = <&pmi632_hs_in>;
+ };
++
++&wifi {
++	vdd-0.8-cx-mx-supply = <&vreg_l8a>;
++	vdd-1.8-xo-supply = <&vreg_l16a>;
++	vdd-1.3-rfa-supply = <&vreg_l17a>;
++	vdd-3.3-ch0-supply = <&vreg_l23a>;
++
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/qcom/sm6125.dtsi b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+index 824ec615307d..732fb10ea894 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+@@ -9,6 +9,7 @@
+ #include <dt-bindings/clock/qcom,rpmcc.h>
+ #include <dt-bindings/clock/qcom,sm6125-gpucc.h>
+ #include <dt-bindings/dma/qcom-gpi.h>
++#include <dt-bindings/firmware/qcom,scm.h>
+ #include <dt-bindings/gpio/gpio.h>
+ #include <dt-bindings/interrupt-controller/arm-gic.h>
+ #include <dt-bindings/power/qcom-rpmpd.h>
+@@ -382,6 +383,87 @@
+ 			reg = <0x1 0x3fc00000 0x0 0x400000>;
+ 			no-map;
+ 		};
++
++		rmtfs_mem: memory@f4101000 {
++			compatible = "qcom,rmtfs-mem";
++			reg = <0x0 0xf4101000 0x0 0x200000>;
++			no-map;
++
++			qcom,client-id = <1>;
++			qcom,vmid = <QCOM_SCM_VMID_MSS_MSA>;
++		};
++	};
++
++	smp2p-adsp {
++		compatible = "qcom,smp2p";
++		qcom,smem = <443>, <429>;
++
++		interrupts = <GIC_SPI 393 IRQ_TYPE_EDGE_RISING>;
++
++		mboxes = <&apcs_glb 10>;
++
++		qcom,local-pid = <0>;
++		qcom,remote-pid = <2>;
++
++		adsp_smp2p_out: master-kernel {
++			qcom,entry-name = "master-kernel";
++			#qcom,smem-state-cells = <1>;
++		};
++
++		adsp_smp2p_in: slave-kernel {
++			qcom,entry-name = "slave-kernel";
++
++			interrupt-controller;
++			#interrupt-cells = <2>;
++		};
++	};
++
++	smp2p-cdsp {
++		compatible = "qcom,smp2p";
++		qcom,smem = <94>, <432>;
++
++		interrupts = <GIC_SPI 263 IRQ_TYPE_EDGE_RISING>;
++
++		mboxes = <&apcs_glb 30>;
++
++		qcom,local-pid = <0>;
++		qcom,remote-pid = <5>;
++
++		cdsp_smp2p_out: master-kernel {
++			qcom,entry-name = "master-kernel";
++			#qcom,smem-state-cells = <1>;
++		};
++
++		cdsp_smp2p_in: slave-kernel {
++			qcom,entry-name = "slave-kernel";
++
++			interrupt-controller;
++			#interrupt-cells = <2>;
++		};
++	};
++
++	smp2p-mpss {
++		compatible = "qcom,smp2p";
++		qcom,smem = <435>, <428>;
++
++		interrupts = <GIC_SPI 70 IRQ_TYPE_EDGE_RISING>;
++
++		mboxes = <&apcs_glb 14>;
++
++		qcom,local-pid = <0>;
++		qcom,remote-pid = <1>;
++
++		modem_smp2p_out: master-kernel {
++			qcom,entry-name = "master-kernel";
++			#qcom,smem-state-cells = <1>;
++		};
++
++		modem_smp2p_in: slave-kernel {
++			qcom,entry-name = "slave-kernel";
++
++			interrupt-controller;
++			#interrupt-cells = <2>;
++		};
+ 	};
+ 
+ 	smem: smem {
+@@ -1630,6 +1712,39 @@
+ 			status = "disabled";
+ 		};
+ 
++		remoteproc_mpss: remoteproc@6080000 {
++			compatible = "qcom,sm6125-mpss-pas", "qcom,sm6115-mpss-pas";
++			reg = <0x0 0x06080000 0x0 0x10000>;
++
++			interrupts-extended = <&intc GIC_SPI 307 IRQ_TYPE_EDGE_RISING>,
++					      <&modem_smp2p_in 0 IRQ_TYPE_EDGE_RISING>,
++					      <&modem_smp2p_in 1 IRQ_TYPE_EDGE_RISING>,
++					      <&modem_smp2p_in 2 IRQ_TYPE_EDGE_RISING>,
++					      <&modem_smp2p_in 3 IRQ_TYPE_EDGE_RISING>,
++					      <&modem_smp2p_in 7 IRQ_TYPE_EDGE_RISING>;
++			interrupt-names = "wdog", "fatal", "ready", "handover",
++					  "stop-ack", "shutdown-ack";
++
++			clocks = <&rpmcc RPM_SMD_XO_CLK_SRC>;
++			clock-names = "xo";
++
++			power-domains = <&rpmpd SM6125_VDDCX>;
++
++			memory-region = <&modem_mem>;
++
++			qcom,smem-states = <&modem_smp2p_out 0>;
++			qcom,smem-state-names = "stop";
++
++			status = "disabled";
++
++			glink-edge {
++				interrupts = <GIC_SPI 68 IRQ_TYPE_EDGE_RISING>;
++				label = "mpss";
++				qcom,remote-pid = <1>;
++				mboxes = <&apcs_glb 12>;
++			};
++		};
++
+ 		apps_smmu: iommu@c600000 {
+ 			compatible = "qcom,sm6125-smmu-500", "qcom,smmu-500", "arm,mmu-500";
+ 			reg = <0x0 0x0c600000 0x0 0x80000>;
+@@ -1703,6 +1818,30 @@
+ 			#iommu-cells = <2>;
+ 		};
+ 
++		wifi: wifi@c800000 {
++			compatible = "qcom,wcn3990-wifi";
++			reg = <0x0 0x0c800000 0x0 0x800000>;
++			reg-names = "membase";
++			memory-region = <&wlan_msa_mem>;
++			clock-names = "cxo_ref_clk_pin";
++			clocks = <&rpmcc RPM_SMD_RF_CLK2>;
++			interrupts = <GIC_SPI 358 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 359 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 360 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 361 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 362 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 363 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 364 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 365 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 366 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 367 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 368 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 369 IRQ_TYPE_LEVEL_HIGH>;
++			iommus = <&apps_smmu 0x80 0x1>;
++
++			status = "disabled";
++		};
++
+ 		apcs_glb: mailbox@f111000 {
+ 			compatible = "qcom,sm6125-apcs-hmss-global",
+ 				     "qcom,msm8994-apcs-kpss-global";

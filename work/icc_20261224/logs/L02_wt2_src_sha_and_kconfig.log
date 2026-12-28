@@ -1,0 +1,19 @@
+6905c6f8e779acb0fb8a3197fbc350600bb289b8dd3246d86ec84221e31c1069  drivers/interconnect/qcom/sm6125.c
+3038593df0ad059d868c25a06e637425cfc108bd61f4710df6e366f66135e063  include/dt-bindings/interconnect/qcom,sm6125.h
+299201b546f415708ae628a9c4611920914e1f7b95b85018fe7073926bf9623e  Documentation/devicetree/bindings/interconnect/qcom,sm6125.yaml
++config INTERCONNECT_QCOM_SM6125
++	tristate "Qualcomm SM6125 interconnect driver"
++	depends on INTERCONNECT_QCOM
++	depends on QCOM_SMD_RPM
++	select INTERCONNECT_QCOM_SMD_RPM
++	help
++	  This is a driver for the Qualcomm Network-on-Chip on sm6125-based
++	  platforms. The driver sets the NoC bus clock rates through the RPM
++	  from the bandwidth requests of the consumers. It also sets the
++	  static QoS configuration of the NoC ports that the AP owns.
++
++qnoc-sm6125-objs			:= sm6125.o
++obj-$(CONFIG_INTERCONNECT_QCOM_SM6125) += qnoc-sm6125.o
+6905c6f8e779acb0fb8a3197fbc350600bb289b8dd3246d86ec84221e31c1069  linux-6.18/drivers/interconnect/qcom/sm6125.c
+3038593df0ad059d868c25a06e637425cfc108bd61f4710df6e366f66135e063  linux-6.18/include/dt-bindings/interconnect/qcom,sm6125.h
+299201b546f415708ae628a9c4611920914e1f7b95b85018fe7073926bf9623e  linux-6.18/Documentation/devicetree/bindings/interconnect/qcom,sm6125.yaml

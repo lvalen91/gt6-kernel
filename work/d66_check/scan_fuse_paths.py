@@ -10,21 +10,28 @@ What it checks:
     work/fuse_guard/signatures.txt;
   - Android boot images (magic ANDROID!): the kernel and the ramdisk, also
     when they are gzip compressed;
-  - gzip files: the decompressed content;
+  - gzip, xz and bzip2 data: the unpacked content. Packed data that the check
+    cannot unpack (damaged, lz4 or zstd) is a finding;
   - kernel modules (.ko) and ELF objects: the undefined symbols against
     work/fuse_guard/import_rules.tsv (needs llvm-nm or nm).
+  - vmlinux, .ko and .o files: the symbol gate. Each symbol name that has an
+    object word and an action word of symbol_gate_words.tsv fails, unless
+    symbol_gate_filesystem.tsv or symbol_gate_allow.tsv has the exact name.
+A symbol tool error is a finding.
 
 Exit status: 0 = no finding, 1 = at least one finding, 2 = usage or read error.
 The patterns are data in work/fuse_guard/: this script holds no pattern text,
 so that it can be read and changed under the Claude Code fuse guard.
 """
-import gzip
+import bz2
+import lzma
 import os
 import re
 import shutil
 import struct
 import subprocess
 import sys
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.path.dirname(HERE), "fuse_guard")
@@ -45,8 +52,10 @@ def load_smc_words():
                 for top in (0x02000000, 0x42000000, 0xC2000000):
                     v = top | base
                     words[struct.pack("<I", v)] = "0x%08x" % v
-    except OSError:
-        pass
+    except OSError as e:
+        sys.exit("SMC ID list not readable: %s" % e)
+    if not words:
+        sys.exit("no SMC IDs in %s" % SMC_FILE)
     return words
 
 
@@ -96,7 +105,6 @@ def strings_of(data):
 def lzma_streams(data, limit=64):
     """EDK2 LZMA sections (as in an ABL MBN): props byte 0x5d, a power-of-two
     dictionary size and a 64-bit size field ("lzma alone" header)."""
-    import lzma
     out = []
     start = 0
     tried = 0
@@ -120,13 +128,43 @@ def lzma_streams(data, limit=64):
     return out
 
 
-def maybe_gunzip(data):
-    if data[:2] == b"\x1f\x8b":
-        try:
-            return gzip.decompress(data)
-        except Exception:
-            return None
-    return None
+def gunzip(data):
+    """All gzip members at the start of data. Data after the last member (for
+    example an appended DTB) stays in the outer file, which is also scanned."""
+    out = []
+    while data[:2] == b"\x1f\x8b":
+        d = zlib.decompressobj(31)
+        out.append(d.decompress(data))
+        if not d.eof:
+            raise ValueError("gzip data ends too early")
+        data = d.unused_data.lstrip(b"\0")
+    return b"".join(out)
+
+
+def unsupported(data):
+    raise ValueError("this check cannot unpack the format")
+
+
+# Magic number at the start of a file or of a boot image part.
+PACKED = (
+    (b"\x1f\x8b", "gunzip", gunzip),
+    (b"\xfd7zXZ\x00", "unxz", lzma.decompress),
+    (b"BZh", "bunzip2", bz2.decompress),
+    (b"\x02\x21\x4c\x18", "lz4-legacy", unsupported),
+    (b"\x04\x22\x4d\x18", "lz4", unsupported),
+    (b"\x28\xb5\x2f\xfd", "zstd", unsupported),
+)
+
+
+def unpack(data):
+    """(format, content, error) of packed data, or (None, None, None)."""
+    for magic, name, func in PACKED:
+        if data.startswith(magic):
+            try:
+                return name, func(data), None
+            except (ValueError, OSError, EOFError, zlib.error, lzma.LZMAError) as e:
+                return name, None, str(e)
+    return None, None, None
 
 
 def boot_image_parts(data):
@@ -167,11 +205,16 @@ def scan_blob(label, data, sig, findings, depth=0):
     # ELF files are checked by strings and symbols instead.
     if SMC_WORDS and not is_linux(data) and data[:8] != b"ANDROID!":
         scan_smc_words(label, data, SMC_WORDS, findings)
+    fmt, inner, error = unpack(data)
     if depth > 2:
+        if fmt:
+            findings.append((label, fmt, "0x0", "FAILED", "packed data is nested too deep"))
         return
-    inner = maybe_gunzip(data)
-    if inner is not None:
-        scan_blob(label + ":gunzip", inner, sig, findings, depth + 1)
+    if error is not None:
+        # Data that the check cannot read must not pass (D66).
+        findings.append((label, fmt, "0x0", "FAILED", error))
+    elif fmt:
+        scan_blob("%s:%s" % (label, fmt), inner, sig, findings, depth + 1)
     for name, part in boot_image_parts(data):
         scan_blob("%s:%s" % (label, name), part, sig, findings, depth + 1)
     if not is_linux(data) and data[:8] != b"ANDROID!":
@@ -194,6 +237,7 @@ def scan_imports(path, rules, findings):
         return
     r = subprocess.run([tool, "-u", path], capture_output=True, text=True)
     if r.returncode != 0:
+        findings.append((path, "imports", "-", "FAILED", nm_error(r)))
         return
     base = os.path.basename(path)
     for line in r.stdout.split("\n"):
@@ -203,15 +247,65 @@ def scan_imports(path, rules, findings):
             findings.append((path, "import", "-", sym, "module may not import this symbol"))
 
 
-def scan_symbols(path, sig, findings):
+def nm_error(r):
+    text = " ".join(r.stderr.split())
+    return ("symbol tool exit %d: %s" % (r.returncode, text))[:200]
+
+
+def read_rows(name):
+    """Data rows of a TSV file in this folder, without the header row. A
+    missing or empty file stops the check with an error (D66)."""
+    path = os.path.join(HERE, name)
+    with open(path, encoding="utf-8") as f:
+        rows = [line.rstrip("\n").split("\t") for line in f]
+    if not rows:
+        sys.exit("no header in %s" % path)
+    return [r for r in rows[1:] if r[0]]
+
+
+class SymbolGate:
+    """Select each kernel symbol whose name has an object word and an action
+    word (symbol_gate_words.tsv). A selected name fails the check, unless it
+    is an exact name of the Linux FUSE file system (symbol_gate_filesystem.tsv)
+    or an exact name with a reason, evidence and an owner approval
+    (symbol_gate_allow.tsv)."""
+
+    def __init__(self):
+        words = {"object": [], "action": [], "ignore": []}
+        for row in read_rows("symbol_gate_words.tsv"):
+            words[row[0]].append(re.escape(row[1]))
+        if not all(words.values()):
+            sys.exit("symbol_gate_words.tsv: a word list is empty")
+        self.obj, self.act, self.ign = (
+            re.compile("|".join(words[k]), re.IGNORECASE)
+            for k in ("object", "action", "ignore"))
+        self.known = {row[0] for row in read_rows("symbol_gate_filesystem.tsv")}
+        for row in read_rows("symbol_gate_allow.tsv"):
+            if len(row) != 4 or not all(c.strip() for c in row):
+                sys.exit("symbol_gate_allow.tsv: incomplete row for %s" % row[0])
+            self.known.add(row[0])
+
+    def selects(self, name):
+        # The ignored words hold an object word by chance (for example "otp").
+        return (self.act.search(name) is not None
+                and self.obj.search(self.ign.sub(" ", name)) is not None
+                and name not in self.known)
+
+
+def scan_symbols(path, sig, findings, gate=None):
     """All symbol names of an ELF file (kernel symbol names are compressed in
-    an Image, so the kernel must be checked as vmlinux or as .ko/.o files)."""
+    an Image, so the kernel must be checked as vmlinux or as .ko/.o files).
+    gate: the SymbolGate for a kernel file, None for other files."""
     tool = nm_tool()
     if not tool:
         findings.append((path, "symbols", "-", "NOT RUN", "no llvm-nm or nm found"))
         return
     r = subprocess.run([tool, path], capture_output=True, text=True)
     if r.returncode != 0:
+        findings.append((path, "symbols", "-", "FAILED", nm_error(r)))
+        return
+    if gate and not r.stdout.strip():
+        findings.append((path, "symbol-gate", "-", "FAILED", "kernel file has no symbols"))
         return
     for line in r.stdout.split("\n"):
         parts = line.split()
@@ -219,9 +313,11 @@ def scan_symbols(path, sig, findings):
         m = sig.search(name)
         if m:
             findings.append((path, "symbol", "-", m.group(0), line.strip()[:120]))
+        if gate and gate.selects(name):
+            findings.append((path, "symbol-gate", "-", name, "name is not reviewed"))
 
 
-def scan_file(path, sig, rules, findings):
+def scan_file(path, sig, rules, findings, gate):
     try:
         if os.path.getsize(path) > MAX_BYTES:
             # A file that the check cannot scan must not pass (D66).
@@ -234,8 +330,9 @@ def scan_file(path, sig, rules, findings):
         return
     scan_blob(path, data, sig, findings)
     if data[:4] == b"\x7fELF":
-        scan_symbols(path, sig, findings)
-        if path.endswith(".ko") or path.endswith(".o"):
+        is_object = path.endswith(".ko") or path.endswith(".o")
+        scan_symbols(path, sig, findings, gate if is_object or is_linux(data) else None)
+        if is_object:
             scan_imports(path, rules, findings)
 
 
@@ -245,16 +342,17 @@ def main(argv):
         return 2
     sig = load_patterns()
     rules = load_rules()
+    gate = SymbolGate()
     findings = []
     nfiles = 0
     for root in argv[1:]:
         if os.path.isdir(root):
             for dp, _, fs in os.walk(root):
                 for f in fs:
-                    scan_file(os.path.join(dp, f), sig, rules, findings)
+                    scan_file(os.path.join(dp, f), sig, rules, findings, gate)
                     nfiles += 1
         elif os.path.isfile(root):
-            scan_file(root, sig, rules, findings)
+            scan_file(root, sig, rules, findings, gate)
             nfiles += 1
         else:
             print("not found: %s" % root, file=sys.stderr)

@@ -1,0 +1,246 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Kamil=20Go=C5=82da?= <kamil.golda@protonmail.com>
+Date: Sat, 28 Jun 2025 11:53:07 +0200
+Subject: [PATCH 17/18] arm64: dts: qcom: sm6125: Add GPU
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add the Adreno 610 GPU to sm6125.dtsi: the GPU clock controller, the
+GPU node with its OPP table and zap shader region, the GMU wrapper and
+the Adreno SMMU. The SoC file sets the four nodes to "disabled". The
+AuCAR GT6-CAR board enables them and gives the zap shader path of
+project decision D37.
+
+The nodes are a port of three commits of the sm61x5-mainline tree
+(branch sm61x5/7.2.3): "arm64: dts: qcom: sm6125: Add GPU clock
+controller" and "arm64: dts: qcom: sm6125: Add GPU" by Kamil Gołda,
+and "arm64: dts: qcom: sm6125: set cx regs" by Barnabás Czémán.
+
+The values agree with the stock vendor device tree of the unit: the
+GPU, cx_dbgc, gpucc and SMMU register bases, GPU interrupt SPI 177,
+the nine SMMU interrupts, the clocks, GPU stream ID 0 with mask 1,
+PAS ID 13 and the GPU region at 0x57115000. The seven OPPs and their
+CX levels agree with the vendor gpucc-trinket.c table (CodeLinaro
+msm-4.14). SM6125 has no GPU speed bin, thus the GPU node has no
+nvmem cell.
+
+The stock DT has no "cx_mem" region. The GPU node keeps the "cx_mem"
+region of the sm61x5 and sm6115 nodes, because the Adreno 610 has it
+(see the gpu.yaml Link). The 6.18 driver does not map "cx_mem" on a
+GPU with a GMU wrapper. The gpu.yaml schema of Linux 6.18 has two
+reg-names rules that conflict for the Adreno 610. Thus dtbs_check
+gives two warnings for this node, as for the sm6115 boards of the same
+tree. Linux 7.0 removes the conflict.
+
+Changes to the sm61x5 nodes:
+- Use one address cell and one size cell, as sm6125.dtsi does.
+- Add no interconnects. The tree has no SM6125 interconnect provider.
+
+Link: https://codeberg.org/sm61x5-mainline/linux/commit/6f03a2f937eb94d56bd99bc085c068113ea6e0de
+Link: https://codeberg.org/sm61x5-mainline/linux/commit/24038d11dde96ea2f31c5046be1ad3f30b8d5ae8
+Link: https://codeberg.org/sm61x5-mainline/linux/commit/5a88d98fa3d282ec4155a91577da86229d6b33d1
+Link: https://patch.msgid.link/20251229-topic-6115_2290_gpu_dbgc-v1-1-4a24d196389c@oss.qualcomm.com
+Signed-off-by: Kamil Gołda <kamil.golda@protonmail.com>
+[fix reg]
+[disable gpu related nodes by default, fix regs]
+Signed-off-by: Barnabás Czémán <barnabas.czeman@mainlining.org>
+[GT6: squash the three commits; use one address and one size cell;
+ add the board nodes]
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+ arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts |  27 ++++++
+ arch/arm64/boot/dts/qcom/sm6125.dtsi          | 128 ++++++++++++++++++++++++++
+ 2 files changed, 155 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts b/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
+index 5a82aa7f6c46..8e22443bb706 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
++++ b/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
+@@ -9,6 +9,8 @@
+  * in sm6125.dtsi. The display bridge, camera and zxw-io nodes are
+  * not in this file. Do not enable a driver here that can change the
+  * display path. XBL keeps the eDP link and the splash scanout on.
++ *
++ * The Adreno 610 GPU is enabled. It does not drive the display.
+  */
+ 
+ /dts-v1/;
+@@ -89,6 +91,31 @@ ramoops@61600000 {
+ 	};
+ };
+ 
++&adreno_smmu {
++	status = "okay";
++};
++
++&gmu_wrapper {
++	status = "okay";
++};
++
++&gpu {
++	status = "okay";
++
++	/*
++	 * TZ loads the zap shader as PAS 13 (stock "qcom,kgsl-hyp").
++	 * Make the .mbn from the stock a610_zap.mdt and .b00-.b02 files
++	 * (decision D37).
++	 */
++	zap-shader {
++		firmware-name = "qcom/sm6125/AuCAR/GT6-CAR/a610_zap.mbn";
++	};
++};
++
++&gpucc {
++	status = "okay";
++};
++
+ &hsusb_phy1 {
+ 	/* Stock qusb_phy0 supplies: vdd L7A, vdda18 L10A, vdda33 L15A. */
+ 	vdd-supply = <&vreg_l7a>;
+diff --git a/arch/arm64/boot/dts/qcom/sm6125.dtsi b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+index 6e87ec25932f..86a89689cb73 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+@@ -7,6 +7,7 @@
+ #include <dt-bindings/clock/qcom,dsi-phy-28nm.h>
+ #include <dt-bindings/clock/qcom,gcc-sm6125.h>
+ #include <dt-bindings/clock/qcom,rpmcc.h>
++#include <dt-bindings/clock/qcom,sm6125-gpucc.h>
+ #include <dt-bindings/dma/qcom-gpi.h>
+ #include <dt-bindings/gpio/gpio.h>
+ #include <dt-bindings/interrupt-controller/arm-gic.h>
+@@ -1286,6 +1287,133 @@ sram@4690000 {
+ 			reg = <0x04690000 0x10000>;
+ 		};
+ 
++		gpu: gpu@5900000 {
++			compatible = "qcom,adreno-610.0", "qcom,adreno";
++			reg = <0x05900000 0x40000>,
++			      <0x0599e000 0x1000>,
++			      <0x05961000 0x800>;
++			reg-names = "kgsl_3d0_reg_memory",
++				    "cx_mem",
++				    "cx_dbgc";
++
++			clocks = <&gpucc GPU_CC_GX_GFX3D_CLK>,
++				 <&gpucc GPU_CC_AHB_CLK>,
++				 <&gcc GCC_BIMC_GPU_AXI_CLK>,
++				 <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
++				 <&gpucc GPU_CC_CX_GMU_CLK>,
++				 <&gpucc GPU_CC_CXO_CLK>;
++			clock-names = "core",
++				      "iface",
++				      "mem_iface",
++				      "alt_mem_iface",
++				      "gmu",
++				      "xo";
++
++			interrupts = <GIC_SPI 177 IRQ_TYPE_LEVEL_HIGH>;
++
++			iommus = <&adreno_smmu 0 1>;
++			operating-points-v2 = <&gpu_opp_table>;
++			power-domains = <&rpmpd SM6125_VDDCX>;
++			qcom,gmu = <&gmu_wrapper>;
++
++			#cooling-cells = <2>;
++
++			status = "disabled";
++
++			zap-shader {
++				memory-region = <&gpu_mem>;
++			};
++
++			gpu_opp_table: opp-table {
++				compatible = "operating-points-v2";
++
++				opp-320000000 {
++					opp-hz = /bits/ 64 <320000000>;
++					required-opps = <&rpmpd_opp_low_svs>;
++				};
++
++				opp-465000000 {
++					opp-hz = /bits/ 64 <465000000>;
++					required-opps = <&rpmpd_opp_svs>;
++				};
++
++				opp-600000000 {
++					opp-hz = /bits/ 64 <600000000>;
++					required-opps = <&rpmpd_opp_svs_plus>;
++				};
++
++				opp-745000000 {
++					opp-hz = /bits/ 64 <745000000>;
++					required-opps = <&rpmpd_opp_nom>;
++				};
++
++				opp-820000000 {
++					opp-hz = /bits/ 64 <820000000>;
++					required-opps = <&rpmpd_opp_nom_plus>;
++				};
++
++				opp-900000000 {
++					opp-hz = /bits/ 64 <900000000>;
++					required-opps = <&rpmpd_opp_turbo>;
++				};
++
++				opp-950000000 {
++					opp-hz = /bits/ 64 <950000000>;
++					required-opps = <&rpmpd_opp_turbo_no_cpr>;
++				};
++			};
++		};
++
++		gmu_wrapper: gmu@596a000 {
++			compatible = "qcom,adreno-gmu-wrapper";
++			reg = <0x0596a000 0x30000>;
++			reg-names = "gmu";
++			power-domains = <&gpucc GPU_CX_GDSC>,
++					<&gpucc GPU_GX_GDSC>;
++			power-domain-names = "cx", "gx";
++
++			status = "disabled";
++		};
++
++		gpucc: clock-controller@5990000 {
++			compatible = "qcom,sm6125-gpucc";
++			reg = <0x05990000 0x9000>;
++			clocks = <&rpmcc RPM_SMD_XO_CLK_SRC>,
++				 <&gcc GCC_GPU_GPLL0_CLK_SRC>;
++			#clock-cells = <1>;
++			#power-domain-cells = <1>;
++
++			status = "disabled";
++		};
++
++		adreno_smmu: iommu@59a0000 {
++			compatible = "qcom,sm6125-smmu-500", "qcom,adreno-smmu",
++				     "qcom,smmu-500", "arm,mmu-500";
++			reg = <0x059a0000 0x10000>;
++			interrupts = <GIC_SPI 163 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 167 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 168 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 169 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 170 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 171 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 172 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 173 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 174 IRQ_TYPE_LEVEL_HIGH>;
++
++			clocks = <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
++				 <&gpucc GPU_CC_HLOS1_VOTE_GPU_SMMU_CLK>,
++				 <&gcc GCC_GPU_SNOC_DVM_GFX_CLK>;
++			clock-names = "mem",
++				      "hlos",
++				      "iface";
++			power-domains = <&gpucc GPU_CX_GDSC>;
++
++			#global-interrupts = <1>;
++			#iommu-cells = <2>;
++
++			status = "disabled";
++		};
++
+ 		camss: camss@5c00020 {
+ 			compatible = "qcom,sm6125-camss";
+ 			reg = <0x05c00020 0x4>,

@@ -1,0 +1,59 @@
+# macpro ~/gt6_work/dt3 (R03 work of 2026-12-24, read only)
+--- ls --time-style=full-iso in/ logs/ (patches, scripts, final logs)
+2026-12-24 17:21:02.859204418 1872 in/0016-soc-qcom-pd-mapper-add-support-for-sm6125.patch
+2026-12-24 17:41:42.508747773 7901 in/0017-arm64-dts-qcom-sm6125-add-gpu.patch
+2026-12-24 17:41:43.344784563 6101 in/0018-arm64-dts-qcom-sm6125-add-wcn3990-wifi.patch
+2026-12-24 17:42:17.325281295 1812 in/final.sh
+2026-12-24 17:40:40.277009244 637 in/fix_gpu_reg.py
+2026-12-24 17:42:26.270675621 798 logs/F01_apply.log
+2026-12-24 17:50:40.914480181 2079 logs/F05_dtbs_check.log
+2026-12-24 17:57:02.904318804 2082 logs/F12_dtb_with_0014_0015.log
+2026-12-24 17:50:41.528507248 864 logs/final_rc.log
+--- sha256 in/0016-0018
+caf6518e0804cd51b37b2ae018c3e57792e5f9b0940cce4c2d9db9890072af0d  in/0016-soc-qcom-pd-mapper-add-support-for-sm6125.patch
+8f34886077106c0e9736e16b8ae6307911144cf9398899428c54c0fd37976fb1  in/0017-arm64-dts-qcom-sm6125-add-gpu.patch
+f22553710fba92bb6a9e68b2c1962bb2c9650a12208bae8b8833d7ea4374ad38  in/0018-arm64-dts-qcom-sm6125-add-wcn3990-wifi.patch
+--- find other copies of 0016-0018 patches under ~/gt6_work and /mnt/ram (name match)
+~/gt6_work/kleaf/ws/external/bazelbuild-bazel-central-registry/modules/llvm-project/17.0.3.bcr.3/patches/0016-extend-clang-test-timeout.patch
+~/gt6_work/kleaf/ws/external/bazelbuild-bazel-central-registry/modules/llvm-project/17.0.3.bcr.4/patches/0016-extend-clang-test-timeout.patch
+~/gt6_work/kleaf/ws/external/bazelbuild-bazel-central-registry/modules/llvm-project/17.0.3.bcr.4/patches/0017-Avoid-bazel-tools-constraints.patch
+~/gt6_work/kleaf/ws/external/zlib/patches/0016-minizip-parse-unicode-path-extra-field.patch
+~/gt6_work/kleaf/ws/external/zlib/patches/0017-deflate-move-zmemzero-after-null-check.patch
+~/gt6_work/kleaf/ws/external/zlib/patches/0018-support-prefixed-zip64.patch
+~/gt6_work/dt3/in/0016-soc-qcom-pd-mapper-add-support-for-sm6125.patch
+~/gt6_work/dt3/in/0017-arm64-dts-qcom-sm6125-add-gpu.patch
+~/gt6_work/dt3/in/0018-arm64-dts-qcom-sm6125-add-wcn3990-wifi.patch
+find rc=0
+--- in/final.sh
+#!/bin/bash
+# Final check: clean worktree + final patches, tree compare, build, W=1, dtbs_check.
+set -u
+W=$HOME/gt6_work/dt3
+S=$W/ack_clean
+O=$W/out_clean
+L=$W/logs
+R=$L/final_rc.log
+export OPENSSL_ENABLE_SHA1_SIGNATURES=1 KBUILD_BUILD_USER=gt6 KBUILD_BUILD_HOST=build
+export KBUILD_BUILD_TIMESTAMP="Tue Dec 15 00:00:00 UTC 2026"
+: > $R
+cd "$S" || exit 1
+git reset -q --hard HEAD
+echo "F00 reset HEAD=$(git rev-parse HEAD) status_lines=$(git status --short | wc -l)" >> $R
+for p in $W/in/00{01,02,03,04,05,06,07,08,09,10,11,12,13,16,17,18}-*.patch; do
+	if git apply --check "$p" 2>>$L/F01_apply.log; then git apply "$p"; echo "OK $(basename $p)"; else echo "FAIL $(basename $p)"; fi
+done > $L/F01_apply.log 2>&1
+echo "F01 apply: OK=$(grep -c ^OK $L/F01_apply.log) FAIL=$(grep -c ^FAIL $L/F01_apply.log)" >> $R
+git add -A
+echo "F02 tree clean=$(git write-tree) edit=$(cd $W/ack && git write-tree)" >> $R
+make O=$O ARCH=arm64 LLVM=1 -j46 Image modules dtbs > $L/F03_build.log 2>&1
+echo "F03 Image modules dtbs rc=$? warnings=$(grep -ciE 'warning:' $L/F03_build.log) errors=$(grep -ciE 'error:' $L/F03_build.log)" >> $R
+touch drivers/soc/qcom/qcom_pd_mapper.c
+make O=$O ARCH=arm64 LLVM=1 W=1 drivers/soc/qcom/qcom_pd_mapper.o > $L/F04_w1_qcom_pd_mapper.log 2>&1
+echo "F04 W=1 qcom_pd_mapper.o rc=$? warnings=$(grep -ciE 'warning' $L/F04_w1_qcom_pd_mapper.log)" >> $R
+make O=$O ARCH=arm64 LLVM=1 -j46 modules > $L/F04b_modules_relink.log 2>&1
+echo "F04b modules after W=1 object rc=$?" >> $R
+PATH=$W/venv/bin:$PATH make O=$O ARCH=arm64 LLVM=1 W=1 CHECK_DTBS=y -j16 qcom/sm6125-aucar-gt6.dtb > $L/F05_dtbs_check.log 2>&1
+echo "F05 dtbs_check W=1 rc=$?" >> $R
+sha256sum $O/arch/arm64/boot/Image $O/vmlinux $O/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dtb $O/drivers/soc/qcom/qcom_pd_mapper.ko >> $R
+echo ALLDONE >> $R
+diff -rq dt3/ack wtB rc=0 lines 0

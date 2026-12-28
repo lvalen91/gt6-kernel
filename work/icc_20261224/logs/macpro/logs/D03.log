@@ -1,0 +1,41 @@
+918:		interconnect@1880000 {
+919-			compatible = "qcom,sm6125-snoc";
+920-			reg = <0x1880000 0x60200>;
+921:			#interconnect-cells = <0x02>;
+924:			interconnect-qup {
+925-				compatible = "qcom,sm6125-qup-virt";
+926:				#interconnect-cells = <0x02>;
+930:			interconnect-mmnrt {
+931-				compatible = "qcom,sm6125-mmnrt-virt";
+932:				#interconnect-cells = <0x02>;
+936:			interconnect-mmrt {
+937-				compatible = "qcom,sm6125-mmrt-virt";
+938:				#interconnect-cells = <0x02>;
+942:			interconnect-gpu {
+943-				compatible = "qcom,sm6125-gpu-vert";
+944:				#interconnect-cells = <0x02>;
+949:		interconnect@1900000 {
+950-			compatible = "qcom,sm6125-cnoc";
+951-			reg = <0x1900000 0x8200>;
+952:			#interconnect-cells = <0x02>;
+1110:		interconnect@4480000 {
+1111-			compatible = "qcom,sm6125-bimc";
+1112-			reg = <0x4480000 0x80000>;
+1113:			#interconnect-cells = <0x02>;
+2384:		snoc = "/soc@0/interconnect@1880000";
+2385:		qup_virt = "/soc@0/interconnect@1880000/interconnect-qup";
+2386:		mmnrt_virt = "/soc@0/interconnect@1880000/interconnect-mmnrt";
+2387:		mmrt_virt = "/soc@0/interconnect@1880000/interconnect-mmrt";
+2388:		gpu_vert = "/soc@0/interconnect@1880000/interconnect-gpu";
+2389:		cnoc = "/soc@0/interconnect@1900000";
+2400:		bimc = "/soc@0/interconnect@4480000";
+== base
+base_grep_rc=1
+== neg
+neg.dtb: interconnect@1880000 (qcom,sm6125-snoc): interconnect-gpu:compatible:0: 'qcom,sm6125-gpu-virt' is not one of ['qcom,sm6125-gpu-vert', 'qcom,sm6125-mmnrt-virt', 'qcom,sm6125-mmrt-virt', 'qcom,sm6125-qup-virt']
+	from schema $id: http://devicetree.org/schemas/interconnect/qcom,sm6125.yaml
+neg.dtb: interconnect@1900000 (qcom,sm6125-cnoc): Unevaluated properties are not allowed ('qcom,test-property' was unexpected)
+	from schema $id: http://devicetree.org/schemas/interconnect/qcom,sm6125.yaml
+neg.dtb: interconnect@1900000 (qcom,sm6125-cnoc): qcom,test-property: b'\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+neg.dtb: geniqup@4ac0000 (qcom,geni-se-qup): #address-cells: 2 was expected

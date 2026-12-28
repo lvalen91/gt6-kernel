@@ -1,0 +1,1318 @@
+2d5f0cf8ff3d15b9f5fe7682d368e6ba8d10c8cba1e4dd37bb0ba1740cf6fbd1  /mnt/ram/gt6_r6/out_gt6net/sm6125-aucar-gt6.dtb
+=== r7a
+--- DTB nodes (dtc -I dtb): fuse, OTP, NVMEM, reboot-mode, PCIe, MTD, Amlogic
+grep rc=1
+--- __symbols__ node and uart4 label (ABL route, F265 overlay target)
+1
+		uart4 = "/soc@0/geniqup@4ac0000/serial@4a90000";
+--- root qcom,msm-id and qcom,board-id (round 6, r7a)
+	qcom,msm-id = <0x1d3 0x00>;
+	qcom,board-id = <0x22 0x00>;
+	qcom,msm-id = <0x1d3 0x00>;
+	qcom,board-id = <0x22 0x00>;
+--- interconnect providers (#interconnect-cells) and votes (interconnects)
+#interconnect-cells: 0, interconnects: 0
+--- GPU, gpucc, Wi-Fi nodes and their status
+		gpu@5900000 {
+			compatible = "qcom,adreno-610.0", "qcom,adreno";
+			status = "okay";
+				compatible = "operating-points-v2";
+		clock-controller@5990000 {
+			compatible = "qcom,sm6125-gpucc";
+			status = "okay";
+		wifi@c800000 {
+			compatible = "qcom,wcn3990-wifi";
+			status = "okay";
+		iommu@59a0000 {
+			compatible = "qcom,sm6125-smmu-500", "qcom,adreno-smmu", "qcom,smmu-500", "arm,mmu-500";
+			status = "okay";
+--- node list: added and removed against round 6
+added:
+/remoteproc/glink-edge/rpm-requests/regulators-0/l16
+/remoteproc/glink-edge/rpm-requests/regulators-0/l17
+/remoteproc/glink-edge/rpm-requests/regulators-0/l23
+/remoteproc/glink-edge/rpm-requests/regulators-0/l8
+/soc@0/clock-controller@5990000
+/soc@0/gmu@596a000
+/soc@0/gpu@5900000
+/soc@0/gpu@5900000/opp-table
+/soc@0/gpu@5900000/opp-table/opp-320000000
+/soc@0/gpu@5900000/opp-table/opp-465000000
+/soc@0/gpu@5900000/opp-table/opp-600000000
+/soc@0/gpu@5900000/opp-table/opp-745000000
+/soc@0/gpu@5900000/opp-table/opp-820000000
+/soc@0/gpu@5900000/opp-table/opp-900000000
+/soc@0/gpu@5900000/opp-table/opp-950000000
+/soc@0/gpu@5900000/zap-shader
+/soc@0/iommu@59a0000
+/soc@0/wifi@c800000
+removed:
+--- llvm-nm
+llvm-nm rc=0 lines 271883
+--- built objects in drivers/nvmem and drivers/power/reset (nvmem)
+drivers/nvmem/core.o
+drivers/nvmem/layouts.o
+drivers/nvmem/qcom-spmi-sdam.o
+drivers/nvmem/qfprom.o
+drivers/nvmem/rmem.o
+drivers/nvmem/sec-qfprom.o
+drivers/power/reset/nvmem-reboot-mode.o
+--- defined text symbols of qfprom.o and sec-qfprom.o
+drivers/nvmem/qfprom.o	t	qfprom_driver_exit
+drivers/nvmem/qfprom.o	t	qfprom_driver_init
+drivers/nvmem/qfprom.o	t	qfprom_fixup_dt_cell_info
+drivers/nvmem/qfprom.o	t	qfprom_probe
+drivers/nvmem/qfprom.o	t	qfprom_reg_read
+drivers/nvmem/qfprom.o	t	qfprom_runtime_disable
+drivers/nvmem/sec-qfprom.o	t	qfprom_driver_exit
+drivers/nvmem/sec-qfprom.o	t	qfprom_driver_init
+drivers/nvmem/sec-qfprom.o	t	sec_qfprom_probe
+drivers/nvmem/sec-qfprom.o	t	sec_qfprom_reg_read
+--- drivers/char/mem.o: /dev/mem and /dev/port functions
+read_port
+write_port
+--- MTD and Amlogic secure-monitor objects in the build dir (expected: 0)
+0
+--- built objects of the round 7 drivers
+BUILT drivers/soc/qcom/qcom_pd_mapper.o
+NOT-BUILT drivers/interconnect/qcom/sm6125.o
+BUILT drivers/interconnect/qcom/icc-rpm.o
+BUILT drivers/clk/qcom/gpucc-sm6125.o
+BUILT drivers/gpu/drm/msm/adreno/a6xx_gpu.o
+BUILT drivers/net/wireless/ath/ath10k/snoc.o
+=== r7b
+--- DTB nodes (dtc -I dtb): fuse, OTP, NVMEM, reboot-mode, PCIe, MTD, Amlogic
+grep rc=1
+--- __symbols__ node and uart4 label (ABL route, F265 overlay target)
+1
+		uart4 = "/soc@0/geniqup@4ac0000/serial@4a90000";
+--- root qcom,msm-id and qcom,board-id (round 6, r7b)
+	qcom,msm-id = <0x1d3 0x00>;
+	qcom,board-id = <0x22 0x00>;
+	qcom,msm-id = <0x1d3 0x00>;
+	qcom,board-id = <0x22 0x00>;
+--- interconnect providers (#interconnect-cells) and votes (interconnects)
+#interconnect-cells: 7, interconnects: 2
+			interconnects = <0x22 0x0f 0x03 0x23 0x06 0x03 0x23 0x00 0x03 0x24 0x1e 0x03>;
+			interconnect-names = "ufs-ddr", "cpu-ufs";
+--
+			interconnects = <0x22 0x10 0x03 0x23 0x06 0x03 0x23 0x00 0x03 0x24 0x1f 0x03>;
+			interconnect-names = "usb-ddr", "apps-usb";
+--- GPU, gpucc, Wi-Fi nodes and their status
+		gpu@5900000 {
+			compatible = "qcom,adreno-610.0", "qcom,adreno";
+			status = "okay";
+				compatible = "operating-points-v2";
+		clock-controller@5990000 {
+			compatible = "qcom,sm6125-gpucc";
+			status = "okay";
+		wifi@c800000 {
+			compatible = "qcom,wcn3990-wifi";
+			status = "okay";
+		iommu@59a0000 {
+			compatible = "qcom,sm6125-smmu-500", "qcom,adreno-smmu", "qcom,smmu-500", "arm,mmu-500";
+			status = "okay";
+--- node list: added and removed against round 6
+added:
+/remoteproc/glink-edge/rpm-requests/regulators-0/l16
+/remoteproc/glink-edge/rpm-requests/regulators-0/l17
+/remoteproc/glink-edge/rpm-requests/regulators-0/l23
+/remoteproc/glink-edge/rpm-requests/regulators-0/l8
+/soc@0/clock-controller@5990000
+/soc@0/gmu@596a000
+/soc@0/gpu@5900000
+/soc@0/gpu@5900000/opp-table
+/soc@0/gpu@5900000/opp-table/opp-320000000
+/soc@0/gpu@5900000/opp-table/opp-465000000
+/soc@0/gpu@5900000/opp-table/opp-600000000
+/soc@0/gpu@5900000/opp-table/opp-745000000
+/soc@0/gpu@5900000/opp-table/opp-820000000
+/soc@0/gpu@5900000/opp-table/opp-900000000
+/soc@0/gpu@5900000/opp-table/opp-950000000
+/soc@0/gpu@5900000/zap-shader
+/soc@0/interconnect@1880000
+/soc@0/interconnect@1880000/interconnect-gpu
+/soc@0/interconnect@1880000/interconnect-mmnrt
+/soc@0/interconnect@1880000/interconnect-mmrt
+/soc@0/interconnect@1880000/interconnect-qup
+/soc@0/interconnect@1900000
+/soc@0/interconnect@4480000
+/soc@0/iommu@59a0000
+/soc@0/wifi@c800000
+removed:
+--- llvm-nm
+llvm-nm rc=0 lines 272029
+--- built objects in drivers/nvmem and drivers/power/reset (nvmem)
+drivers/nvmem/core.o
+drivers/nvmem/layouts.o
+drivers/nvmem/qcom-spmi-sdam.o
+drivers/nvmem/qfprom.o
+drivers/nvmem/rmem.o
+drivers/nvmem/sec-qfprom.o
+drivers/power/reset/nvmem-reboot-mode.o
+--- defined text symbols of qfprom.o and sec-qfprom.o
+drivers/nvmem/qfprom.o	t	qfprom_driver_exit
+drivers/nvmem/qfprom.o	t	qfprom_driver_init
+drivers/nvmem/qfprom.o	t	qfprom_fixup_dt_cell_info
+drivers/nvmem/qfprom.o	t	qfprom_probe
+drivers/nvmem/qfprom.o	t	qfprom_reg_read
+drivers/nvmem/qfprom.o	t	qfprom_runtime_disable
+drivers/nvmem/sec-qfprom.o	t	qfprom_driver_exit
+drivers/nvmem/sec-qfprom.o	t	qfprom_driver_init
+drivers/nvmem/sec-qfprom.o	t	sec_qfprom_probe
+drivers/nvmem/sec-qfprom.o	t	sec_qfprom_reg_read
+--- drivers/char/mem.o: /dev/mem and /dev/port functions
+read_port
+write_port
+--- MTD and Amlogic secure-monitor objects in the build dir (expected: 0)
+0
+--- built objects of the round 7 drivers
+BUILT drivers/soc/qcom/qcom_pd_mapper.o
+BUILT drivers/interconnect/qcom/sm6125.o
+BUILT drivers/interconnect/qcom/icc-rpm.o
+BUILT drivers/clk/qcom/gpucc-sm6125.o
+BUILT drivers/gpu/drm/msm/adreno/a6xx_gpu.o
+BUILT drivers/net/wireless/ath/ath10k/snoc.o
+--- DTB r7a -> r7b: dtc listing diff
+27c27
+< 			phandle = <0x71>;
+---
+> 			phandle = <0x74>;
+218c218
+< 			phandle = <0x72>;
+---
+> 			phandle = <0x75>;
+239c239
+< 		phandle = <0x73>;
+---
+> 		phandle = <0x76>;
+250c250
+< 				phandle = <0x74>;
+---
+> 				phandle = <0x77>;
+272c272
+< 							phandle = <0x62>;
+---
+> 							phandle = <0x65>;
+277c277
+< 							phandle = <0x75>;
+---
+> 							phandle = <0x78>;
+282c282
+< 							phandle = <0x76>;
+---
+> 							phandle = <0x79>;
+287c287
+< 							phandle = <0x50>;
+---
+> 							phandle = <0x53>;
+292c292
+< 							phandle = <0x51>;
+---
+> 							phandle = <0x54>;
+297c297
+< 							phandle = <0x52>;
+---
+> 							phandle = <0x55>;
+302c302
+< 							phandle = <0x53>;
+---
+> 							phandle = <0x56>;
+307c307
+< 							phandle = <0x54>;
+---
+> 							phandle = <0x57>;
+312c312
+< 							phandle = <0x55>;
+---
+> 							phandle = <0x58>;
+317c317
+< 							phandle = <0x56>;
+---
+> 							phandle = <0x59>;
+329c329
+< 						phandle = <0x25>;
+---
+> 						phandle = <0x28>;
+343c343
+< 						phandle = <0x64>;
+---
+> 						phandle = <0x67>;
+357c357
+< 						phandle = <0x23>;
+---
+> 						phandle = <0x26>;
+371c371
+< 						phandle = <0x65>;
+---
+> 						phandle = <0x68>;
+378c378
+< 						phandle = <0x66>;
+---
+> 						phandle = <0x69>;
+385c385
+< 						phandle = <0x67>;
+---
+> 						phandle = <0x6a>;
+392c392
+< 						phandle = <0x22>;
+---
+> 						phandle = <0x25>;
+403c403
+< 		phandle = <0x77>;
+---
+> 		phandle = <0x7a>;
+408c408
+< 			phandle = <0x78>;
+---
+> 			phandle = <0x7b>;
+414c414
+< 			phandle = <0x79>;
+---
+> 			phandle = <0x7c>;
+420c420
+< 			phandle = <0x7a>;
+---
+> 			phandle = <0x7d>;
+432c432
+< 			phandle = <0x7b>;
+---
+> 			phandle = <0x7e>;
+438c438
+< 			phandle = <0x7c>;
+---
+> 			phandle = <0x7f>;
+444c444
+< 			phandle = <0x7d>;
+---
+> 			phandle = <0x80>;
+450c450
+< 			phandle = <0x7e>;
+---
+> 			phandle = <0x81>;
+456c456
+< 			phandle = <0x63>;
+---
+> 			phandle = <0x66>;
+462c462
+< 			phandle = <0x7f>;
+---
+> 			phandle = <0x82>;
+468c468
+< 			phandle = <0x80>;
+---
+> 			phandle = <0x83>;
+474c474
+< 			phandle = <0x81>;
+---
+> 			phandle = <0x84>;
+480c480
+< 			phandle = <0x82>;
+---
+> 			phandle = <0x85>;
+486c486
+< 			phandle = <0x4f>;
+---
+> 			phandle = <0x52>;
+498c498
+< 			phandle = <0x83>;
+---
+> 			phandle = <0x86>;
+504c504
+< 			phandle = <0x84>;
+---
+> 			phandle = <0x87>;
+510c510
+< 			phandle = <0x85>;
+---
+> 			phandle = <0x88>;
+516c516
+< 			phandle = <0x86>;
+---
+> 			phandle = <0x89>;
+522c522
+< 			phandle = <0x87>;
+---
+> 			phandle = <0x8a>;
+528c528
+< 			phandle = <0x88>;
+---
+> 			phandle = <0x8b>;
+544c544
+< 		phandle = <0x89>;
+---
+> 		phandle = <0x8c>;
+621c621
+< 				phandle = <0x57>;
+---
+> 				phandle = <0x5a>;
+629c629
+< 				phandle = <0x59>;
+---
+> 				phandle = <0x5c>;
+637c637
+< 				phandle = <0x58>;
+---
+> 				phandle = <0x5b>;
+645c645
+< 				phandle = <0x5a>;
+---
+> 				phandle = <0x5d>;
+653c653
+< 				phandle = <0x26>;
+---
+> 				phandle = <0x29>;
+661c661
+< 				phandle = <0x27>;
+---
+> 				phandle = <0x2a>;
+669c669
+< 				phandle = <0x2b>;
+---
+> 				phandle = <0x2e>;
+677c677
+< 				phandle = <0x2c>;
+---
+> 				phandle = <0x2f>;
+685c685
+< 				phandle = <0x2d>;
+---
+> 				phandle = <0x30>;
+693c693
+< 				phandle = <0x2e>;
+---
+> 				phandle = <0x31>;
+701c701
+< 				phandle = <0x31>;
+---
+> 				phandle = <0x34>;
+709c709
+< 				phandle = <0x32>;
+---
+> 				phandle = <0x35>;
+717c717
+< 				phandle = <0x33>;
+---
+> 				phandle = <0x36>;
+725c725
+< 				phandle = <0x34>;
+---
+> 				phandle = <0x37>;
+733c733
+< 				phandle = <0x37>;
+---
+> 				phandle = <0x3a>;
+741c741
+< 				phandle = <0x38>;
+---
+> 				phandle = <0x3b>;
+749c749
+< 				phandle = <0x3c>;
+---
+> 				phandle = <0x3f>;
+757c757
+< 				phandle = <0x3d>;
+---
+> 				phandle = <0x40>;
+765c765
+< 				phandle = <0x40>;
+---
+> 				phandle = <0x43>;
+773c773
+< 				phandle = <0x41>;
+---
+> 				phandle = <0x44>;
+781c781
+< 				phandle = <0x42>;
+---
+> 				phandle = <0x45>;
+789c789
+< 				phandle = <0x43>;
+---
+> 				phandle = <0x46>;
+797c797
+< 				phandle = <0x46>;
+---
+> 				phandle = <0x49>;
+805c805
+< 				phandle = <0x47>;
+---
+> 				phandle = <0x4a>;
+813c813
+< 				phandle = <0x29>;
+---
+> 				phandle = <0x2c>;
+821c821
+< 				phandle = <0x2a>;
+---
+> 				phandle = <0x2d>;
+829c829
+< 				phandle = <0x2f>;
+---
+> 				phandle = <0x32>;
+837c837
+< 				phandle = <0x30>;
+---
+> 				phandle = <0x33>;
+845c845
+< 				phandle = <0x3a>;
+---
+> 				phandle = <0x3d>;
+853c853
+< 				phandle = <0x3b>;
+---
+> 				phandle = <0x3e>;
+861c861
+< 				phandle = <0x3e>;
+---
+> 				phandle = <0x41>;
+869c869
+< 				phandle = <0x3f>;
+---
+> 				phandle = <0x42>;
+877c877
+< 				phandle = <0x44>;
+---
+> 				phandle = <0x47>;
+885c885
+< 				phandle = <0x45>;
+---
+> 				phandle = <0x48>;
+893c893
+< 				phandle = <0x48>;
+---
+> 				phandle = <0x4b>;
+901c901
+< 				phandle = <0x49>;
+---
+> 				phandle = <0x4c>;
+909c909
+< 				phandle = <0x35>;
+---
+> 				phandle = <0x38>;
+917c917
+< 				phandle = <0x36>;
+---
+> 				phandle = <0x39>;
+943c943,981
+< 			phandle = <0x4a>;
+---
+> 			phandle = <0x4d>;
+> 		};
+> 
+> 		interconnect@1880000 {
+> 			compatible = "qcom,sm6125-snoc";
+> 			reg = <0x1880000 0x60200>;
+> 			#interconnect-cells = <0x02>;
+> 			phandle = <0x22>;
+> 
+> 			interconnect-qup {
+> 				compatible = "qcom,sm6125-qup-virt";
+> 				#interconnect-cells = <0x02>;
+> 				phandle = <0x8d>;
+> 			};
+> 
+> 			interconnect-mmnrt {
+> 				compatible = "qcom,sm6125-mmnrt-virt";
+> 				#interconnect-cells = <0x02>;
+> 				phandle = <0x8e>;
+> 			};
+> 
+> 			interconnect-mmrt {
+> 				compatible = "qcom,sm6125-mmrt-virt";
+> 				#interconnect-cells = <0x02>;
+> 				phandle = <0x8f>;
+> 			};
+> 
+> 			interconnect-gpu {
+> 				compatible = "qcom,sm6125-gpu-vert";
+> 				#interconnect-cells = <0x02>;
+> 				phandle = <0x90>;
+> 			};
+> 		};
+> 
+> 		interconnect@1900000 {
+> 			compatible = "qcom,sm6125-cnoc";
+> 			reg = <0x1900000 0x8200>;
+> 			#interconnect-cells = <0x02>;
+> 			phandle = <0x24>;
+958c996
+< 			phandle = <0x8a>;
+---
+> 			phandle = <0x91>;
+972c1010
+< 					phandle = <0x8b>;
+---
+> 					phandle = <0x92>;
+981c1019
+< 						phandle = <0x8c>;
+---
+> 						phandle = <0x93>;
+990c1028
+< 						phandle = <0x8d>;
+---
+> 						phandle = <0x94>;
+1001c1039
+< 					phandle = <0x70>;
+---
+> 					phandle = <0x73>;
+1060c1098
+< 					phandle = <0x8e>;
+---
+> 					phandle = <0x95>;
+1069c1107
+< 					phandle = <0x8f>;
+---
+> 					phandle = <0x96>;
+1097c1135,1142
+< 			phandle = <0x68>;
+---
+> 			phandle = <0x6b>;
+> 		};
+> 
+> 		interconnect@4480000 {
+> 			compatible = "qcom,sm6125-bimc";
+> 			reg = <0x4480000 0x80000>;
+> 			#interconnect-cells = <0x02>;
+> 			phandle = <0x23>;
+1122c1167
+< 			phandle = <0x90>;
+---
+> 			phandle = <0x97>;
+1142c1187
+< 			phandle = <0x91>;
+---
+> 			phandle = <0x98>;
+1159a1205,1206
+> 			interconnects = <0x22 0x0f 0x03 0x23 0x06 0x03 0x23 0x00 0x03 0x24 0x1e 0x03>;
+> 			interconnect-names = "ufs-ddr", "cpu-ufs";
+1161c1208
+< 			vcc-supply = <0x22>;
+---
+> 			vcc-supply = <0x25>;
+1163c1210
+< 			vccq2-supply = <0x23>;
+---
+> 			vccq2-supply = <0x26>;
+1165c1212
+< 			phandle = <0x24>;
+---
+> 			phandle = <0x27>;
+1173c1220
+< 			resets = <0x24 0x00>;
+---
+> 			resets = <0x27 0x00>;
+1178c1225
+< 			vdda-phy-supply = <0x25>;
+---
+> 			vdda-phy-supply = <0x28>;
+1192c1239
+< 			phandle = <0x28>;
+---
+> 			phandle = <0x2b>;
+1205c1252
+< 			phandle = <0x92>;
+---
+> 			phandle = <0x99>;
+1213,1214c1260,1261
+< 				pinctrl-0 = <0x26>;
+< 				pinctrl-1 = <0x27>;
+---
+> 				pinctrl-0 = <0x29>;
+> 				pinctrl-1 = <0x2a>;
+1216c1263
+< 				dmas = <0x28 0x00 0x00 0x03 0x28 0x01 0x00 0x03>;
+---
+> 				dmas = <0x2b 0x00 0x00 0x03 0x2b 0x01 0x00 0x03>;
+1221c1268
+< 				phandle = <0x93>;
+---
+> 				phandle = <0x9a>;
+1230,1231c1277,1278
+< 				pinctrl-0 = <0x29>;
+< 				pinctrl-1 = <0x2a>;
+---
+> 				pinctrl-0 = <0x2c>;
+> 				pinctrl-1 = <0x2d>;
+1233c1280
+< 				dmas = <0x28 0x00 0x00 0x01 0x28 0x01 0x00 0x01>;
+---
+> 				dmas = <0x2b 0x00 0x00 0x01 0x2b 0x01 0x00 0x01>;
+1238c1285
+< 				phandle = <0x94>;
+---
+> 				phandle = <0x9b>;
+1247,1248c1294,1295
+< 				pinctrl-0 = <0x2b>;
+< 				pinctrl-1 = <0x2c>;
+---
+> 				pinctrl-0 = <0x2e>;
+> 				pinctrl-1 = <0x2f>;
+1250c1297
+< 				dmas = <0x28 0x00 0x01 0x03 0x28 0x01 0x01 0x03>;
+---
+> 				dmas = <0x2b 0x00 0x01 0x03 0x2b 0x01 0x01 0x03>;
+1255c1302
+< 				phandle = <0x95>;
+---
+> 				phandle = <0x9c>;
+1264,1265c1311,1312
+< 				pinctrl-0 = <0x2d>;
+< 				pinctrl-1 = <0x2e>;
+---
+> 				pinctrl-0 = <0x30>;
+> 				pinctrl-1 = <0x31>;
+1267c1314
+< 				dmas = <0x28 0x00 0x02 0x03 0x28 0x01 0x02 0x03>;
+---
+> 				dmas = <0x2b 0x00 0x02 0x03 0x2b 0x01 0x02 0x03>;
+1272c1319
+< 				phandle = <0x96>;
+---
+> 				phandle = <0x9d>;
+1281,1282c1328,1329
+< 				pinctrl-0 = <0x2f>;
+< 				pinctrl-1 = <0x30>;
+---
+> 				pinctrl-0 = <0x32>;
+> 				pinctrl-1 = <0x33>;
+1284c1331
+< 				dmas = <0x28 0x00 0x02 0x01 0x28 0x01 0x02 0x01>;
+---
+> 				dmas = <0x2b 0x00 0x02 0x01 0x2b 0x01 0x02 0x01>;
+1289c1336
+< 				phandle = <0x97>;
+---
+> 				phandle = <0x9e>;
+1298,1299c1345,1346
+< 				pinctrl-0 = <0x31>;
+< 				pinctrl-1 = <0x32>;
+---
+> 				pinctrl-0 = <0x34>;
+> 				pinctrl-1 = <0x35>;
+1301c1348
+< 				dmas = <0x28 0x00 0x03 0x03 0x28 0x01 0x03 0x03>;
+---
+> 				dmas = <0x2b 0x00 0x03 0x03 0x2b 0x01 0x03 0x03>;
+1306c1353
+< 				phandle = <0x98>;
+---
+> 				phandle = <0x9f>;
+1315,1316c1362,1363
+< 				pinctrl-0 = <0x33>;
+< 				pinctrl-1 = <0x34>;
+---
+> 				pinctrl-0 = <0x36>;
+> 				pinctrl-1 = <0x37>;
+1318c1365
+< 				dmas = <0x28 0x00 0x04 0x03 0x28 0x01 0x04 0x03>;
+---
+> 				dmas = <0x2b 0x00 0x04 0x03 0x2b 0x01 0x04 0x03>;
+1323c1370
+< 				phandle = <0x99>;
+---
+> 				phandle = <0xa0>;
+1332,1333c1379,1380
+< 				pinctrl-0 = <0x35>;
+< 				pinctrl-1 = <0x36>;
+---
+> 				pinctrl-0 = <0x38>;
+> 				pinctrl-1 = <0x39>;
+1335c1382
+< 				phandle = <0x9a>;
+---
+> 				phandle = <0xa1>;
+1348c1395
+< 			phandle = <0x39>;
+---
+> 			phandle = <0x3c>;
+1361c1408
+< 			phandle = <0x9b>;
+---
+> 			phandle = <0xa2>;
+1369,1370c1416,1417
+< 				pinctrl-0 = <0x37>;
+< 				pinctrl-1 = <0x38>;
+---
+> 				pinctrl-0 = <0x3a>;
+> 				pinctrl-1 = <0x3b>;
+1372c1419
+< 				dmas = <0x39 0x00 0x00 0x03 0x39 0x01 0x00 0x03>;
+---
+> 				dmas = <0x3c 0x00 0x00 0x03 0x3c 0x01 0x00 0x03>;
+1377c1424
+< 				phandle = <0x9c>;
+---
+> 				phandle = <0xa3>;
+1386,1387c1433,1434
+< 				pinctrl-0 = <0x3a>;
+< 				pinctrl-1 = <0x3b>;
+---
+> 				pinctrl-0 = <0x3d>;
+> 				pinctrl-1 = <0x3e>;
+1389c1436
+< 				dmas = <0x39 0x00 0x00 0x01 0x39 0x01 0x00 0x01>;
+---
+> 				dmas = <0x3c 0x00 0x00 0x01 0x3c 0x01 0x00 0x01>;
+1394c1441
+< 				phandle = <0x9d>;
+---
+> 				phandle = <0xa4>;
+1403,1404c1450,1451
+< 				pinctrl-0 = <0x3c>;
+< 				pinctrl-1 = <0x3d>;
+---
+> 				pinctrl-0 = <0x3f>;
+> 				pinctrl-1 = <0x40>;
+1406c1453
+< 				dmas = <0x39 0x00 0x01 0x03 0x39 0x01 0x01 0x03>;
+---
+> 				dmas = <0x3c 0x00 0x01 0x03 0x3c 0x01 0x01 0x03>;
+1411c1458
+< 				phandle = <0x9e>;
+---
+> 				phandle = <0xa5>;
+1420,1421c1467,1468
+< 				pinctrl-0 = <0x3e>;
+< 				pinctrl-1 = <0x3f>;
+---
+> 				pinctrl-0 = <0x41>;
+> 				pinctrl-1 = <0x42>;
+1423c1470
+< 				dmas = <0x39 0x00 0x01 0x01 0x39 0x01 0x01 0x01>;
+---
+> 				dmas = <0x3c 0x00 0x01 0x01 0x3c 0x01 0x01 0x01>;
+1428c1475
+< 				phandle = <0x9f>;
+---
+> 				phandle = <0xa6>;
+1437,1438c1484,1485
+< 				pinctrl-0 = <0x40>;
+< 				pinctrl-1 = <0x41>;
+---
+> 				pinctrl-0 = <0x43>;
+> 				pinctrl-1 = <0x44>;
+1440c1487
+< 				dmas = <0x39 0x00 0x02 0x03 0x39 0x01 0x02 0x03>;
+---
+> 				dmas = <0x3c 0x00 0x02 0x03 0x3c 0x01 0x02 0x03>;
+1445c1492
+< 				phandle = <0xa0>;
+---
+> 				phandle = <0xa7>;
+1454,1455c1501,1502
+< 				pinctrl-0 = <0x42>;
+< 				pinctrl-1 = <0x43>;
+---
+> 				pinctrl-0 = <0x45>;
+> 				pinctrl-1 = <0x46>;
+1457c1504
+< 				dmas = <0x39 0x00 0x03 0x03 0x39 0x01 0x03 0x03>;
+---
+> 				dmas = <0x3c 0x00 0x03 0x03 0x3c 0x01 0x03 0x03>;
+1462c1509
+< 				phandle = <0xa1>;
+---
+> 				phandle = <0xa8>;
+1471,1472c1518,1519
+< 				pinctrl-0 = <0x44>;
+< 				pinctrl-1 = <0x45>;
+---
+> 				pinctrl-0 = <0x47>;
+> 				pinctrl-1 = <0x48>;
+1474c1521
+< 				dmas = <0x39 0x00 0x03 0x01 0x39 0x01 0x03 0x01>;
+---
+> 				dmas = <0x3c 0x00 0x03 0x01 0x3c 0x01 0x03 0x01>;
+1479c1526
+< 				phandle = <0xa2>;
+---
+> 				phandle = <0xa9>;
+1488,1489c1535,1536
+< 				pinctrl-0 = <0x46>;
+< 				pinctrl-1 = <0x47>;
+---
+> 				pinctrl-0 = <0x49>;
+> 				pinctrl-1 = <0x4a>;
+1491c1538
+< 				dmas = <0x39 0x00 0x04 0x03 0x39 0x01 0x04 0x03>;
+---
+> 				dmas = <0x3c 0x00 0x04 0x03 0x3c 0x01 0x04 0x03>;
+1496c1543
+< 				phandle = <0xa3>;
+---
+> 				phandle = <0xaa>;
+1505,1506c1552,1553
+< 				pinctrl-0 = <0x48>;
+< 				pinctrl-1 = <0x49>;
+---
+> 				pinctrl-0 = <0x4b>;
+> 				pinctrl-1 = <0x4c>;
+1508c1555
+< 				dmas = <0x39 0x00 0x04 0x01 0x39 0x01 0x04 0x01>;
+---
+> 				dmas = <0x3c 0x00 0x04 0x01 0x3c 0x01 0x04 0x01>;
+1513c1560
+< 				phandle = <0xa4>;
+---
+> 				phandle = <0xab>;
+1530a1578,1579
+> 			interconnects = <0x22 0x10 0x03 0x23 0x06 0x03 0x23 0x00 0x03 0x24 0x1f 0x03>;
+> 			interconnect-names = "usb-ddr", "apps-usb";
+1532c1581
+< 			phandle = <0xa5>;
+---
+> 			phandle = <0xac>;
+1539c1588
+< 				phys = <0x4a>;
+---
+> 				phys = <0x4d>;
+1547c1596
+< 				phandle = <0xa6>;
+---
+> 				phandle = <0xad>;
+1560c1609
+< 			clocks = <0x4b 0x0b 0x4b 0x0d 0x17 0xcf 0x17 0x74 0x4b 0x05 0x4b 0x08>;
+---
+> 			clocks = <0x4e 0x0b 0x4e 0x0d 0x17 0xcf 0x17 0x74 0x4e 0x05 0x4e 0x08>;
+1563,1564c1612,1613
+< 			iommus = <0x4c 0x00 0x01>;
+< 			operating-points-v2 = <0x4d>;
+---
+> 			iommus = <0x4f 0x00 0x01>;
+> 			operating-points-v2 = <0x50>;
+1566c1615
+< 			qcom,gmu = <0x4e>;
+---
+> 			qcom,gmu = <0x51>;
+1569c1618
+< 			phandle = <0xa7>;
+---
+> 			phandle = <0xae>;
+1572c1621
+< 				memory-region = <0x4f>;
+---
+> 				memory-region = <0x52>;
+1578c1627
+< 				phandle = <0x4d>;
+---
+> 				phandle = <0x50>;
+1582c1631
+< 					required-opps = <0x50>;
+---
+> 					required-opps = <0x53>;
+1587c1636
+< 					required-opps = <0x51>;
+---
+> 					required-opps = <0x54>;
+1592c1641
+< 					required-opps = <0x52>;
+---
+> 					required-opps = <0x55>;
+1597c1646
+< 					required-opps = <0x53>;
+---
+> 					required-opps = <0x56>;
+1602c1651
+< 					required-opps = <0x54>;
+---
+> 					required-opps = <0x57>;
+1607c1656
+< 					required-opps = <0x55>;
+---
+> 					required-opps = <0x58>;
+1612c1661
+< 					required-opps = <0x56>;
+---
+> 					required-opps = <0x59>;
+1621c1670
+< 			power-domains = <0x4b 0x00 0x4b 0x01>;
+---
+> 			power-domains = <0x4e 0x00 0x4e 0x01>;
+1624c1673
+< 			phandle = <0x4e>;
+---
+> 			phandle = <0x51>;
+1634c1683
+< 			phandle = <0x4b>;
+---
+> 			phandle = <0x4e>;
+1641c1690
+< 			clocks = <0x17 0x74 0x4b 0x0e 0x17 0x75>;
+---
+> 			clocks = <0x17 0x74 0x4e 0x0e 0x17 0x75>;
+1643c1692
+< 			power-domains = <0x4b 0x00>;
+---
+> 			power-domains = <0x4e 0x00>;
+1647c1696
+< 			phandle = <0x4c>;
+---
+> 			phandle = <0x4f>;
+1662c1711
+< 			phandle = <0xa8>;
+---
+> 			phandle = <0xaf>;
+1679,1680c1728,1729
+< 			pinctrl-0 = <0x57 0x58>;
+< 			pinctrl-1 = <0x59 0x5a>;
+---
+> 			pinctrl-0 = <0x5a 0x5b>;
+> 			pinctrl-1 = <0x5c 0x5d>;
+1685c1734
+< 			phandle = <0xa9>;
+---
+> 			phandle = <0xb0>;
+1691c1740
+< 				phandle = <0xaa>;
+---
+> 				phandle = <0xb1>;
+1698c1747
+< 				phandle = <0xab>;
+---
+> 				phandle = <0xb2>;
+1709c1758
+< 			clocks = <0x17 0x66 0x5b 0x01 0x5b 0x11>;
+---
+> 			clocks = <0x17 0x66 0x5e 0x01 0x5e 0x11>;
+1711c1760
+< 			power-domains = <0x5b 0x00>;
+---
+> 			power-domains = <0x5e 0x00>;
+1717c1766
+< 			phandle = <0x5c>;
+---
+> 			phandle = <0x5f>;
+1723c1772
+< 				interrupt-parent = <0x5c>;
+---
+> 				interrupt-parent = <0x5f>;
+1725c1774
+< 				clocks = <0x17 0x68 0x5b 0x01 0x5b 0x17 0x5b 0x13 0x5b 0x11 0x5b 0x19 0x17 0x69>;
+---
+> 				clocks = <0x17 0x68 0x5e 0x01 0x5e 0x17 0x5e 0x13 0x5e 0x11 0x5e 0x19 0x17 0x69>;
+1727c1776
+< 				assigned-clocks = <0x5b 0x19>;
+---
+> 				assigned-clocks = <0x5e 0x19>;
+1729c1778
+< 				operating-points-v2 = <0x5d>;
+---
+> 				operating-points-v2 = <0x60>;
+1731c1780
+< 				phandle = <0xac>;
+---
+> 				phandle = <0xb3>;
+1741,1742c1790,1791
+< 							remote-endpoint = <0x5e>;
+< 							phandle = <0x61>;
+---
+> 							remote-endpoint = <0x61>;
+> 							phandle = <0x64>;
+1749c1798
+< 					phandle = <0x5d>;
+---
+> 					phandle = <0x60>;
+1753c1802
+< 						required-opps = <0x50>;
+---
+> 						required-opps = <0x53>;
+1758c1807
+< 						required-opps = <0x51>;
+---
+> 						required-opps = <0x54>;
+1763c1812
+< 						required-opps = <0x52>;
+---
+> 						required-opps = <0x55>;
+1768c1817
+< 						required-opps = <0x53>;
+---
+> 						required-opps = <0x56>;
+1773c1822
+< 						required-opps = <0x55>;
+---
+> 						required-opps = <0x58>;
+1782c1831
+< 				interrupt-parent = <0x5c>;
+---
+> 				interrupt-parent = <0x5f>;
+1784c1833
+< 				clocks = <0x5b 0x03 0x5b 0x05 0x5b 0x15 0x5b 0x0f 0x5b 0x01 0x17 0x68>;
+---
+> 				clocks = <0x5e 0x03 0x5e 0x05 0x5e 0x15 0x5e 0x0f 0x5e 0x01 0x17 0x68>;
+1786,1788c1835,1837
+< 				assigned-clocks = <0x5b 0x04 0x5b 0x16>;
+< 				assigned-clock-parents = <0x5f 0x00 0x5f 0x01>;
+< 				operating-points-v2 = <0x60>;
+---
+> 				assigned-clocks = <0x5e 0x04 0x5e 0x16>;
+> 				assigned-clock-parents = <0x62 0x00 0x62 0x01>;
+> 				operating-points-v2 = <0x63>;
+1790c1839
+< 				phys = <0x5f>;
+---
+> 				phys = <0x62>;
+1795c1844
+< 				phandle = <0xad>;
+---
+> 				phandle = <0xb4>;
+1805,1806c1854,1855
+< 							remote-endpoint = <0x61>;
+< 							phandle = <0x5e>;
+---
+> 							remote-endpoint = <0x64>;
+> 							phandle = <0x61>;
+1814c1863
+< 							phandle = <0xae>;
+---
+> 							phandle = <0xb5>;
+1821c1870
+< 					phandle = <0x60>;
+---
+> 					phandle = <0x63>;
+1825c1874
+< 						required-opps = <0x50>;
+---
+> 						required-opps = <0x53>;
+1830c1879
+< 						required-opps = <0x51>;
+---
+> 						required-opps = <0x54>;
+1841c1890
+< 				clocks = <0x5b 0x01 0x15 0x00>;
+---
+> 				clocks = <0x5e 0x01 0x15 0x00>;
+1843c1892
+< 				required-opps = <0x53>;
+---
+> 				required-opps = <0x56>;
+1846c1895
+< 				phandle = <0x5f>;
+---
+> 				phandle = <0x62>;
+1853c1902
+< 			clocks = <0x15 0x00 0x5f 0x00 0x5f 0x01 0x00 0x00 0x00 0x17 0x66 0x17 0x67>;
+---
+> 			clocks = <0x15 0x00 0x62 0x00 0x62 0x01 0x00 0x00 0x00 0x17 0x66 0x17 0x67>;
+1855c1904
+< 			required-opps = <0x62>;
+---
+> 			required-opps = <0x65>;
+1859c1908
+< 			phandle = <0x5b>;
+---
+> 			phandle = <0x5e>;
+1875c1924
+< 			memory-region = <0x63>;
+---
+> 			memory-region = <0x66>;
+1879,1882c1928,1931
+< 			vdd-0.8-cx-mx-supply = <0x64>;
+< 			vdd-1.8-xo-supply = <0x65>;
+< 			vdd-1.3-rfa-supply = <0x66>;
+< 			vdd-3.3-ch0-supply = <0x67>;
+---
+> 			vdd-0.8-cx-mx-supply = <0x67>;
+> 			vdd-1.8-xo-supply = <0x68>;
+> 			vdd-1.3-rfa-supply = <0x69>;
+> 			vdd-3.3-ch0-supply = <0x6a>;
+1884c1933
+< 			phandle = <0xaf>;
+---
+> 			phandle = <0xb6>;
+1985c2034
+< 			thermal-sensors = <0x68 0x00>;
+---
+> 			thermal-sensors = <0x6b 0x00>;
+1993c2042
+< 					phandle = <0xb0>;
+---
+> 					phandle = <0xb7>;
+2001c2050
+< 			thermal-sensors = <0x68 0x01>;
+---
+> 			thermal-sensors = <0x6b 0x01>;
+2009c2058
+< 					phandle = <0xb1>;
+---
+> 					phandle = <0xb8>;
+2017c2066
+< 			thermal-sensors = <0x68 0x02>;
+---
+> 			thermal-sensors = <0x6b 0x02>;
+2025c2074
+< 					phandle = <0xb2>;
+---
+> 					phandle = <0xb9>;
+2033c2082
+< 			thermal-sensors = <0x68 0x03>;
+---
+> 			thermal-sensors = <0x6b 0x03>;
+2041c2090
+< 					phandle = <0xb3>;
+---
+> 					phandle = <0xba>;
+2049c2098
+< 			thermal-sensors = <0x68 0x04>;
+---
+> 			thermal-sensors = <0x6b 0x04>;
+2057c2106
+< 					phandle = <0xb4>;
+---
+> 					phandle = <0xbb>;
+2065c2114
+< 			thermal-sensors = <0x68 0x06>;
+---
+> 			thermal-sensors = <0x6b 0x06>;
+2073c2122
+< 					phandle = <0x69>;
+---
+> 					phandle = <0x6c>;
+2080c2129
+< 					phandle = <0xb5>;
+---
+> 					phandle = <0xbc>;
+2087c2136
+< 					trip = <0x69>;
+---
+> 					trip = <0x6c>;
+2096c2145
+< 			thermal-sensors = <0x68 0x07>;
+---
+> 			thermal-sensors = <0x6b 0x07>;
+2104c2153
+< 					phandle = <0x6a>;
+---
+> 					phandle = <0x6d>;
+2111c2160
+< 					phandle = <0xb6>;
+---
+> 					phandle = <0xbd>;
+2118c2167
+< 					trip = <0x6a>;
+---
+> 					trip = <0x6d>;
+2127c2176
+< 			thermal-sensors = <0x68 0x08>;
+---
+> 			thermal-sensors = <0x6b 0x08>;
+2135c2184
+< 					phandle = <0x6b>;
+---
+> 					phandle = <0x6e>;
+2142c2191
+< 					phandle = <0xb7>;
+---
+> 					phandle = <0xbe>;
+2149c2198
+< 					trip = <0x6b>;
+---
+> 					trip = <0x6e>;
+2158c2207
+< 			thermal-sensors = <0x68 0x09>;
+---
+> 			thermal-sensors = <0x6b 0x09>;
+2166c2215
+< 					phandle = <0x6c>;
+---
+> 					phandle = <0x6f>;
+2173c2222
+< 					phandle = <0xb8>;
+---
+> 					phandle = <0xbf>;
+2180c2229
+< 					trip = <0x6c>;
+---
+> 					trip = <0x6f>;
+2189c2238
+< 			thermal-sensors = <0x68 0x0a>;
+---
+> 			thermal-sensors = <0x6b 0x0a>;
+2197c2246
+< 					phandle = <0x6d>;
+---
+> 					phandle = <0x70>;
+2204c2253
+< 					phandle = <0xb9>;
+---
+> 					phandle = <0xc0>;
+2211c2260
+< 					trip = <0x6d>;
+---
+> 					trip = <0x70>;
+2220c2269
+< 			thermal-sensors = <0x68 0x0b>;
+---
+> 			thermal-sensors = <0x6b 0x0b>;
+2228c2277
+< 					phandle = <0x6e>;
+---
+> 					phandle = <0x71>;
+2235c2284
+< 					phandle = <0xba>;
+---
+> 					phandle = <0xc1>;
+2242c2291
+< 					trip = <0x6e>;
+---
+> 					trip = <0x71>;
+2251c2300
+< 			thermal-sensors = <0x68 0x0c>;
+---
+> 			thermal-sensors = <0x6b 0x0c>;
+2259c2308
+< 					phandle = <0x6f>;
+---
+> 					phandle = <0x72>;
+2266c2315
+< 					phandle = <0xbb>;
+---
+> 					phandle = <0xc2>;
+2273c2322
+< 					trip = <0x6f>;
+---
+> 					trip = <0x72>;
+2282c2331
+< 			thermal-sensors = <0x68 0x0d>;
+---
+> 			thermal-sensors = <0x6b 0x0d>;
+2290c2339
+< 					phandle = <0xbc>;
+---
+> 					phandle = <0xc3>;
+2298c2347
+< 			thermal-sensors = <0x68 0x0e>;
+---
+> 			thermal-sensors = <0x6b 0x0e>;
+2306c2355
+< 					phandle = <0xbd>;
+---
+> 					phandle = <0xc4>;
+2314c2363
+< 			thermal-sensors = <0x68 0x0f>;
+---
+> 			thermal-sensors = <0x6b 0x0f>;
+2322c2371
+< 					phandle = <0xbe>;
+---
+> 					phandle = <0xc5>;
+2329c2378
+< 			thermal-sensors = <0x70>;
+---
+> 			thermal-sensors = <0x73>;
+2371c2420
+< 		phandle = <0xbf>;
+---
+> 		phandle = <0xc6>;
+2480a2530,2535
+> 		snoc = "/soc@0/interconnect@1880000";
+> 		qup_virt = "/soc@0/interconnect@1880000/interconnect-qup";
+> 		mmnrt_virt = "/soc@0/interconnect@1880000/interconnect-mmnrt";
+> 		mmrt_virt = "/soc@0/interconnect@1880000/interconnect-mmrt";
+> 		gpu_vert = "/soc@0/interconnect@1880000/interconnect-gpu";
+> 		cnoc = "/soc@0/interconnect@1900000";
+2490a2546
+> 		bimc = "/soc@0/interconnect@4480000";
+diff rc=1
+m9 done

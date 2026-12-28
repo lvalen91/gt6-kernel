@@ -1,0 +1,78 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 28 Dec 2026 07:45:00 +0000
+Subject: [PATCH 19/19] arm64: dts: qcom: sm6125: Add interconnect votes for UFS and USB
+
+Add the interconnects and interconnect-names properties to the UFS
+host controller node and to the USB3 node of sm6125.dtsi. The paths
+use the provider nodes of patch 0015 and the IDs of the binding header
+dt-bindings/interconnect/qcom,sm6125.h of patch 0014:
+
+- ufs-ddr: MASTER_UFS_MEM (snoc) to SLAVE_EBI_CH0 (bimc)
+- cpu-ufs: MASTER_AMPSS_M0 (bimc) to SLAVE_UFS_MEM_CFG (cnoc)
+- usb-ddr: MASTER_USB3 (snoc) to SLAVE_EBI_CH0 (bimc)
+- apps-usb: MASTER_AMPSS_M0 (bimc) to SLAVE_USB3 (cnoc)
+
+The USB paths follow the USB node of sm6115.dtsi, commit b3eaa47395b9
+("arm64: dts: qcom: sm6115: Hook up interconnects"). The UFS paths
+follow the UFS node of msm8996.dtsi, with the RPM_ALWAYS_TAG of
+sm6115.dtsi.
+
+When the provider is registered and no consumer votes, icc_sync_state
+removes the initial bus votes, and the bus clocks go to the floor
+rate. These votes keep a bandwidth request for UFS and USB (GT6
+decision D71; linux-6.18/soc_icc/open_items.tsv O.01 and O.20).
+
+With these properties, ufs-qcom and dwc3-qcom-legacy wait for the
+interconnect provider. Thus use this patch only together with
+CONFIG_INTERCONNECT_QCOM_SM6125=y (gt6_icc.fragment), and use that
+option only together with this patch (open item O.17).
+
+This patch applies after 0018: the context of the include hunk has the
+GPU clock include of patch 0017.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+ arch/arm64/boot/dts/qcom/sm6125.dtsi |   15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm6125.dtsi b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+index 977f40b4a292..f062e4e4f8ac 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+@@ -10,6 +10,8 @@
+ #include <dt-bindings/clock/qcom,sm6125-gpucc.h>
+ #include <dt-bindings/dma/qcom-gpi.h>
+ #include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/interconnect/qcom,rpm-icc.h>
++#include <dt-bindings/interconnect/qcom,sm6125.h>
+ #include <dt-bindings/interrupt-controller/arm-gic.h>
+ #include <dt-bindings/power/qcom-rpmpd.h>
+ #include <dt-bindings/thermal/thermal.h>
+@@ -909,6 +911,13 @@ ufs_mem_hc: ufshc@4804000 {
+ 
+ 			iommus = <&apps_smmu 0x200 0x0>;
+ 
++			interconnects = <&snoc MASTER_UFS_MEM RPM_ALWAYS_TAG
++					 &bimc SLAVE_EBI_CH0 RPM_ALWAYS_TAG>,
++					<&bimc MASTER_AMPSS_M0 RPM_ALWAYS_TAG
++					 &cnoc SLAVE_UFS_MEM_CFG RPM_ALWAYS_TAG>;
++			interconnect-names = "ufs-ddr",
++					     "cpu-ufs";
++
+ 			status = "disabled";
+ 		};
+ 
+@@ -1302,6 +1311,12 @@ usb3: usb@4ef8800 {
+ 
+ 			power-domains = <&gcc USB30_PRIM_GDSC>;
+ 			qcom,select-utmi-as-pipe-clk;
++			interconnects = <&snoc MASTER_USB3 RPM_ALWAYS_TAG
++					 &bimc SLAVE_EBI_CH0 RPM_ALWAYS_TAG>,
++					<&bimc MASTER_AMPSS_M0 RPM_ALWAYS_TAG
++					 &cnoc SLAVE_USB3 RPM_ALWAYS_TAG>;
++			interconnect-names = "usb-ddr",
++					     "apps-usb";
+ 			status = "disabled";
+ 
+ 			usb3_dwc3: usb@4e00000 {

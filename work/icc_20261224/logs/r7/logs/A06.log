@@ -1,0 +1,21 @@
+36:CONFIG_WERROR=y
+10050:CONFIG_INTERCONNECT_QCOM_SM6125=y
+config equal to the image build config
+=== W=1 drivers/interconnect/qcom/ (all objects of the directory)
+make W=1 drivers/interconnect/qcom/ rc=0
+  CC      drivers/interconnect/qcom/sm6125.o
+warning: lines 0, error: lines 0
+=== W=1 rebuild of sm6125.o only (V=1 shows the flags)
+make W=1 sm6125.o rc=0
+      2  -Werror 
+      2  -Wextra 
+      2  -Wmissing-declarations 
+      2  -Wunused 
+warning: lines 0, error: lines 0
+-rw-r--r--. 1 <user> <user> 195976 Dec 27 21:44 /mnt/ram/gt6_r7_icc/build-w1/drivers/interconnect/qcom/sm6125.o
+=== negative control: unused static variable
+make W=1 sm6125.o with the unused variable rc=2 (expected: not 0)
+/mnt/ram/gt6_r7_icc/wt/drivers/interconnect/qcom/sm6125.c:1612:12: error: unused variable 'gt6_w1_negative_control' [-Werror,-Wunused-variable]
+sm6125.c restored, equal to linux-6.18 source
+make W=1 sm6125.o after restore rc=0
+m5 done

@@ -1,0 +1,64 @@
+=== path check (BFS over the sm6125.c links)
+xm_ufs_mem -> ebi: xm_ufs_mem > slv_anoc_snoc > mas_anoc_snoc > slv_snoc_bimc > mas_snoc_bimc > ebi
+apps_proc -> qhs_ufs_mem_cfg: apps_proc > slv_bimc_snoc > mas_bimc_snoc > slv_snoc_cnoc > mas_snoc_cnoc > qhs_ufs_mem_cfg
+xm_usb3_0 -> ebi: xm_usb3_0 > slv_anoc_snoc > mas_anoc_snoc > slv_snoc_bimc > mas_snoc_bimc > ebi
+apps_proc -> qhs_usb3: apps_proc > slv_bimc_snoc > mas_bimc_snoc > slv_snoc_cnoc > mas_snoc_cnoc > qhs_usb3
+qup0_core_master -> qup0_core_slave: qup0_core_master > qup0_core_slave
+apps_proc -> qhs_qup0: apps_proc > slv_bimc_snoc > mas_bimc_snoc > slv_snoc_cnoc > mas_snoc_cnoc > qhs_qup0
+qxm_mdp0 -> ebi: qxm_mdp0 > slv_snoc_bimc_rt > mas_snoc_bimc_rt > ebi
+path check rc=0
+=== variant B1
+apply sm6125.dtsi diff rc=0
+dtbs_check B1 rc=0
+--- diff of normalized messages: with 0015 -> B1 (empty = no new message)
+diff rc=0
+--- consumers in the DTB
+1176-			iommus = <0x1d 0x200 0x00>;
+1177:			interconnects = <0x22 0x0f 0x03 0x23 0x06 0x03 0x23 0x00 0x03 0x24 0x1e 0x03>;
+1178-			interconnect-names = "ufs-ddr", "cpu-ufs";
+1549-			qcom,select-utmi-as-pipe-clk;
+1550:			interconnects = <0x22 0x10 0x03 0x23 0x06 0x03 0x23 0x00 0x03 0x24 0x1f 0x03>;
+1551-			interconnect-names = "usb-ddr", "apps-usb";
+1178:			interconnect-names = "ufs-ddr", "cpu-ufs";
+1179-			status = "okay";
+--
+1551:			interconnect-names = "usb-ddr", "apps-usb";
+1552-			status = "okay";
+reverse sm6125.dtsi diff rc=0
+sm6125.dtsi equal to the state before the test
+board DTS equal to linux-6.18 source
+=== variant B2
+apply sm6125.dtsi diff rc=0
+apply board DTS diff rc=0
+dtbs_check B2 rc=0
+--- diff of normalized messages: with 0015 -> B2 (empty = no new message)
+diff rc=0
+--- consumers in the DTB
+1176-			iommus = <0x1d 0x200 0x00>;
+1177:			interconnects = <0x22 0x0f 0x03 0x23 0x06 0x03 0x23 0x00 0x03 0x24 0x1e 0x03>;
+1178-			interconnect-names = "ufs-ddr", "cpu-ufs";
+1350-				interrupts = <0x00 0x14b 0x04>;
+1351:				interconnects = <0x38 0x00 0x03 0x38 0x02 0x03 0x23 0x00 0x03 0x24 0x15 0x03>;
+1352-				interconnect-names = "qup-core", "qup-config";
+1551-			qcom,select-utmi-as-pipe-clk;
+1552:			interconnects = <0x22 0x10 0x03 0x23 0x06 0x03 0x23 0x00 0x03 0x24 0x1f 0x03>;
+1553-			interconnect-names = "usb-ddr", "apps-usb";
+1178:			interconnect-names = "ufs-ddr", "cpu-ufs";
+1179-			status = "okay";
+--
+1352:				interconnect-names = "qup-core", "qup-config";
+1353-				pinctrl-0 = <0x39>;
+--
+1553:			interconnect-names = "usb-ddr", "apps-usb";
+1554-			status = "okay";
+reverse board DTS diff rc=0
+reverse sm6125.dtsi diff rc=0
+sm6125.dtsi equal to the state before the test
+board DTS equal to linux-6.18 source
+=== DTB rebuild without the proposal
+DTB equal to the DTB with 0015
+a39df19a56006a59059e0317457aba2284c32b95ab00d449faa220a699d0a827  /mnt/ram/gt6_r7_icc/sm6125-aucar-gt6_B1.dtb
+0e38ff9039c226b7a1b99ca1f2364ca9b726f84fc2d6e65270d7fc1ea3ecff22  /mnt/ram/gt6_r7_icc/sm6125-aucar-gt6_B2.dtb
+12b2a4340a5cceb56b2d9dc43875e702fadee0f39ccb4182a0078611ccde92eb  /mnt/ram/gt6_r7_icc/sm6125-aucar-gt6_with0015.dtb
+2d5f0cf8ff3d15b9f5fe7682d368e6ba8d10c8cba1e4dd37bb0ba1740cf6fbd1  /mnt/ram/gt6_r7_icc/sm6125-aucar-gt6_without0015.dtb
+m10 done

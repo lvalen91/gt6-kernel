@@ -1,0 +1,167 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Thu, 24 Dec 2026 12:00:00 -0900
+Subject: [PATCH 18/18] arm64: dts: qcom: sm6125: Add the WCN3990 Wi-Fi node
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add the WCN3990 Wi-Fi node (ath10k SNOC) to sm6125.dtsi. Enable it on
+the AuCAR GT6-CAR board with the four supplies of the stock icnss node.
+
+The SoC node is a port of the wifi node in the sm61x5-mainline commit
+"temp" by Barnabás Czémán <barnabas.czeman@mainlining.org> (branch
+barni2000/7.3-develop). That commit has no Signed-off-by line, thus
+this patch gives the credit here. The node also follows the sm6115
+node of commit 245bb9a37c16 ("arm64: dts: qcom: sm6115: Add WCN node").
+
+The values agree with the stock vendor device tree of the unit (node
+"qcom,icnss@C800000"): the register base 0x0c800000 with size
+0x800000, the CE interrupts SPI 358 to 369, apps_smmu stream ID 0x80
+with mask 0x1 and the wlan_msa_mem region at 0x53300000. The stock
+interrupts have no trigger type. The node uses level high, as the
+sm6115 node and the sm61x5 node do.
+
+Changes to the sm61x5 node:
+- Use one address cell and one size cell, as sm6125.dtsi does.
+- Remove the "cxo_ref_clk_pin" clock. The stock icnss node has no clock.
+
+The node has no "qcom,msa-fixed-perm", thus ath10k assigns the MSA
+memory with an SCM call. The vendor icnss driver (CodeLinaro msm-4.14)
+makes the same call when the DT has no "qcom,hyp_disabled", and the
+stock DT has no "qcom,hyp_disabled".
+
+The board voltages come from the stock DT: L8A 640 mV from
+"qcom,vdd-cx-mx-config", L23A 3.0 V to 3.312 V from
+"qcom,vdd-3.3-ch0-config", L16A from the stock regulator range, and
+L17A 1.304 V from the stock Bluetooth core level and the icnss default.
+The WLAN firmware reports board ID 0xff, thus the board sets a
+calibration variant for board-2.bin.
+
+The WLAN firmware runs on the modem. Wi-Fi also needs the modem
+remote processor, the pd-mapper SM6125 entry and a QRTR TFTP server
+for wlanmdsp.mbn.
+
+Link: https://codeberg.org/sm61x5-mainline/linux/commit/cdcfb13863fac59edbd4dcc00e3acbeb0620be19
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+ arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts | 47 ++++++++++++++++++++++++++-
+ arch/arm64/boot/dts/qcom/sm6125.dtsi          | 22 +++++++++++++
+ 2 files changed, 68 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts b/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
+index 8e22443bb706..cf14f8d4b65a 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
++++ b/arch/arm64/boot/dts/qcom/sm6125-aucar-gt6.dts
+@@ -11,6 +11,7 @@
+  * display path. XBL keeps the eDP link and the splash scanout on.
+  *
+  * The Adreno 610 GPU is enabled. It does not drive the display.
++ * The WCN3990 WLAN is enabled. Its firmware runs on the modem.
+  */
+ 
+ /dts-v1/;
+@@ -156,7 +157,7 @@ uart4: serial@4a90000 {
+ 
+ &rpm_requests {
+ 	/*
+-	 * The UFS and QUSB2 PHY rails are here. The values are the stock
++	 * The UFS, QUSB2 PHY and WLAN rails are here. The values are the stock
+ 	 * values. Do not add L12 or L18 here: they supply the display path.
+ 	 */
+ 	regulators-0 {
+@@ -175,6 +176,13 @@ vreg_l7a: l7 {
+ 			regulator-allow-set-load;
+ 		};
+ 
++		/* WLAN vdd-0.8-cx-mx (stock icnss "qcom,vdd-cx-mx-config"). */
++		vreg_l8a: l8 {
++			regulator-min-microvolt = <640000>;
++			regulator-max-microvolt = <640000>;
++			regulator-allow-set-load;
++		};
++
+ 		vreg_l10a: l10 {
+ 			regulator-min-microvolt = <1800000>;
+ 			regulator-max-microvolt = <1896000>;
+@@ -194,6 +202,27 @@ vreg_l15a: l15 {
+ 			regulator-allow-set-load;
+ 		};
+ 
++		/* WLAN vdd-1.8-xo; the stock BT node also uses L16A. */
++		vreg_l16a: l16 {
++			regulator-min-microvolt = <1800000>;
++			regulator-max-microvolt = <1904000>;
++			regulator-allow-set-load;
++		};
++
++		/* WLAN vdd-1.3-rfa; stock BT and icnss use 1.304 V. */
++		vreg_l17a: l17 {
++			regulator-min-microvolt = <1304000>;
++			regulator-max-microvolt = <1304000>;
++			regulator-allow-set-load;
++		};
++
++		/* WLAN vdd-3.3-ch0 (stock icnss "qcom,vdd-3.3-ch0-config"). */
++		vreg_l23a: l23 {
++			regulator-min-microvolt = <3000000>;
++			regulator-max-microvolt = <3312000>;
++			regulator-allow-set-load;
++		};
++
+ 		vreg_l24a: l24 {
+ 			regulator-min-microvolt = <2944000>;
+ 			regulator-max-microvolt = <3304000>;
+@@ -260,3 +289,19 @@ &usb3 {
+ &usb3_dwc3 {
+ 	dr_mode = "peripheral";
+ };
++
++/*
++ * The stock icnss node uses these four supplies and no clock. The WLAN
++ * firmware reports board ID 0xff, thus a calibration variant selects
++ * the board data in board-2.bin.
++ */
++&wifi {
++	vdd-0.8-cx-mx-supply = <&vreg_l8a>;
++	vdd-1.8-xo-supply = <&vreg_l16a>;
++	vdd-1.3-rfa-supply = <&vreg_l17a>;
++	vdd-3.3-ch0-supply = <&vreg_l23a>;
++
++	qcom,calibration-variant = "AuCAR_GT6-CAR";
++
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/qcom/sm6125.dtsi b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+index 86a89689cb73..5a18a4b8c0af 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+@@ -1898,6 +1898,28 @@ apps_smmu: iommu@c600000 {
+ 			#iommu-cells = <2>;
+ 		};
+ 
++		wifi: wifi@c800000 {
++			compatible = "qcom,wcn3990-wifi";
++			reg = <0x0c800000 0x800000>;
++			reg-names = "membase";
++			memory-region = <&wlan_msa_mem>;
++			interrupts = <GIC_SPI 358 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 359 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 360 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 361 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 362 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 363 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 364 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 365 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 366 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 367 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 368 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 369 IRQ_TYPE_LEVEL_HIGH>;
++			iommus = <&apps_smmu 0x80 0x1>;
++
++			status = "disabled";
++		};
++
+ 		apcs_glb: mailbox@f111000 {
+ 			compatible = "qcom,sm6125-apcs-hmss-global",
+ 				     "qcom,msm8994-apcs-kpss-global";

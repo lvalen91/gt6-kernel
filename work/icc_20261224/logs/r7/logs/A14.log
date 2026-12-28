@@ -1,0 +1,241 @@
+HEAD 58e1a36bc54cdd07a88ad6196c92340ba2797a9f; status lines: 0
+=== drivers/interconnect/core.c:290-299
+   290			}
+   291			p->aggregate(node, r->tag, avg_bw, peak_bw,
+   292				     &node->avg_bw, &node->peak_bw);
+   293	
+   294			/* during boot use the initial bandwidth as a floor value */
+   295			if (!synced_state) {
+   296				node->avg_bw = max(node->avg_bw, node->init_avg);
+   297				node->peak_bw = max(node->peak_bw, node->init_peak);
+   298			}
+   299		}
+=== drivers/interconnect/core.c:377-381
+   377	struct icc_node_data *of_icc_get_from_provider(const struct of_phandle_args *spec)
+   378	{
+   379		struct icc_node *node = ERR_PTR(-EPROBE_DEFER);
+   380		struct icc_node_data *data = NULL;
+   381		struct icc_provider *provider;
+=== drivers/interconnect/core.c:1058-1082
+  1058	
+  1059		/* get the initial bandwidth values and sync them with hardware */
+  1060		if (provider->get_bw) {
+  1061			provider->get_bw(node, &node->init_avg, &node->init_peak);
+  1062		} else {
+  1063			node->init_avg = INT_MAX;
+  1064			node->init_peak = INT_MAX;
+  1065		}
+  1066		node->avg_bw = node->init_avg;
+  1067		node->peak_bw = node->init_peak;
+  1068	
+  1069		if (node->avg_bw || node->peak_bw) {
+  1070			if (provider->pre_aggregate)
+  1071				provider->pre_aggregate(node);
+  1072	
+  1073			if (provider->aggregate)
+  1074				provider->aggregate(node, 0, node->init_avg, node->init_peak,
+  1075						    &node->avg_bw, &node->peak_bw);
+  1076			if (provider->set)
+  1077				provider->set(node, node);
+  1078		}
+  1079	
+  1080		node->avg_bw = 0;
+  1081		node->peak_bw = 0;
+  1082	
+=== drivers/interconnect/core.c:1182-1222
+  1182	static int of_count_icc_providers(struct device_node *np)
+  1183	{
+  1184		struct device_node *child;
+  1185		int count = 0;
+  1186	
+  1187		for_each_available_child_of_node(np, child) {
+  1188			if (of_property_present(child, "#interconnect-cells") &&
+  1189			    likely(!of_match_node(ignore_list, child)))
+  1190				count++;
+  1191			count += of_count_icc_providers(child);
+  1192		}
+  1193	
+  1194		return count;
+  1195	}
+  1196	
+  1197	void icc_sync_state(struct device *dev)
+  1198	{
+  1199		struct icc_provider *p;
+  1200		struct icc_node *n;
+  1201		static int count;
+  1202	
+  1203		count++;
+  1204	
+  1205		if (count < providers_count)
+  1206			return;
+  1207	
+  1208		mutex_lock(&icc_lock);
+  1209		mutex_lock(&icc_bw_lock);
+  1210		synced_state = true;
+  1211		list_for_each_entry(p, &icc_providers, provider_list) {
+  1212			dev_dbg(p->dev, "interconnect provider is in synced state\n");
+  1213			list_for_each_entry(n, &p->nodes, node_list) {
+  1214				if (n->init_avg || n->init_peak) {
+  1215					n->init_avg = 0;
+  1216					n->init_peak = 0;
+  1217					aggregate_requests(n);
+  1218					p->set(n, n);
+  1219				}
+  1220			}
+  1221		}
+  1222		mutex_unlock(&icc_bw_lock);
+=== drivers/interconnect/core.c:1240-1241
+  1240	
+  1241		icc_debugfs_dir = debugfs_create_dir("interconnect", NULL);
+=== drivers/interconnect/qcom/icc-rpm.c:51-51
+    51	#define ICC_BUS_CLK_MIN_RATE		19200ULL /* kHz */
+=== drivers/interconnect/qcom/icc-rpm.c:378-384
+   378		/*
+   379		 * Downstream checks whether the requested rate is zero, but it makes little sense
+   380		 * to vote for a value that's below the lower threshold, so let's not do so.
+   381		 */
+   382		if (qp->keep_alive)
+   383			active_rate = max(ICC_BUS_CLK_MIN_RATE, active_rate);
+   384	
+=== drivers/interconnect/qcom/icc-rpm.c:460-464
+   460	
+   461		/* wait for the RPM proxy */
+   462		if (!qcom_icc_rpm_smd_available())
+   463			return -EPROBE_DEFER;
+   464	
+=== drivers/interconnect/qcom/icc-rpm.c:586-597
+   586				icc_link_create(node, qnodes[i]->links[j]);
+   587	
+   588			/* Set QoS registers (we only need to do it once, generally) */
+   589			if (qnodes[i]->qos.ap_owned &&
+   590			    qnodes[i]->qos.qos_mode != NOC_QOS_MODE_INVALID) {
+   591				ret = qcom_icc_qos_set(node);
+   592				if (ret) {
+   593					clk_bulk_disable_unprepare(qp->num_intf_clks,
+   594								   qp->intf_clks);
+   595					goto err_remove_nodes;
+   596				}
+   597			}
+=== drivers/clk/qcom/clk-smd-rpm.c:190-197
+   190	static int clk_smd_rpm_handoff(const struct clk_smd_rpm *r)
+   191	{
+   192		int ret;
+   193		struct clk_smd_rpm_req req = {
+   194			.key = cpu_to_le32(r->rpm_key),
+   195			.nbytes = cpu_to_le32(sizeof(u32)),
+   196			.value = cpu_to_le32(r->branch ? 1 : INT_MAX),
+   197		};
+=== drivers/clk/qcom/clk-smd-rpm.c:564-571
+   564	static const struct clk_smd_rpm *sm_qnoc_icc_clks[] = {
+   565		&clk_smd_rpm_bimc_clk,
+   566		&clk_smd_rpm_bus_1_cnoc_clk,
+   567		&clk_smd_rpm_mmnrt_clk,
+   568		&clk_smd_rpm_mmrt_clk,
+   569		&clk_smd_rpm_qup_clk,
+   570		&clk_smd_rpm_bus_2_snoc_clk,
+   571	};
+=== drivers/clk/qcom/clk-smd-rpm.c:1193-1198
+  1193	static const struct rpm_smd_clk_desc rpm_clk_sm6125 = {
+  1194		.clks = sm6125_clks,
+  1195		.num_clks = ARRAY_SIZE(sm6125_clks),
+  1196		.icc_clks = sm_qnoc_icc_clks,
+  1197		.num_icc_clks = ARRAY_SIZE(sm_qnoc_icc_clks)
+  1198	};
+=== drivers/clk/qcom/clk-smd-rpm.c:1376-1383
+  1376		for (i = 0; i < desc->num_icc_clks; i++) {
+  1377			if (!desc->icc_clks[i])
+  1378				continue;
+  1379	
+  1380			ret = clk_smd_rpm_handoff(desc->icc_clks[i]);
+  1381			if (ret)
+  1382				goto err;
+  1383		}
+=== drivers/clk/qcom/clk-smd-rpm.c:1404-1406
+  1404	
+  1405		icc_pdev = platform_device_register_data(pdev->dev.parent,
+  1406							 "icc_smd_rpm", -1, NULL, 0);
+=== drivers/base/core.c:1681-1688
+  1681	#define FW_DEVLINK_SYNC_STATE_STRICT	0
+  1682	#define FW_DEVLINK_SYNC_STATE_TIMEOUT	1
+  1683	
+  1684	#ifndef CONFIG_FW_DEVLINK_SYNC_STATE_TIMEOUT
+  1685	static int fw_devlink_sync_state;
+  1686	#else
+  1687	static int fw_devlink_sync_state = FW_DEVLINK_SYNC_STATE_TIMEOUT;
+  1688	#endif
+=== drivers/base/dd.c:259-263
+   259	
+   260	#ifdef CONFIG_MODULES
+   261	static int driver_deferred_probe_timeout = 10;
+   262	#else
+   263	static int driver_deferred_probe_timeout;
+=== drivers/of/property.c:1382-1382
+  1382	DEFINE_SIMPLE_PROP(interconnects, "interconnects", "#interconnect-cells")
+=== drivers/ufs/host/ufs-qcom.c:1471-1489
+  1471		host->icc_ddr = devm_of_icc_get(dev, "ufs-ddr");
+  1472		if (IS_ERR(host->icc_ddr))
+  1473			return dev_err_probe(dev, PTR_ERR(host->icc_ddr),
+  1474					    "failed to acquire interconnect path\n");
+  1475	
+  1476		host->icc_cpu = devm_of_icc_get(dev, "cpu-ufs");
+  1477		if (IS_ERR(host->icc_cpu))
+  1478			return dev_err_probe(dev, PTR_ERR(host->icc_cpu),
+  1479					    "failed to acquire interconnect path\n");
+  1480	
+  1481		/*
+  1482		 * Set Maximum bandwidth vote before initializing the UFS controller and
+  1483		 * device. Ideally, a minimal interconnect vote would suffice for the
+  1484		 * initialization, but a max vote would allow faster initialization.
+  1485		 */
+  1486		ret = ufs_qcom_icc_set_bw(host, ufs_qcom_bw_table[MODE_MAX][0][0].mem_bw,
+  1487					  ufs_qcom_bw_table[MODE_MAX][0][0].cfg_bw);
+  1488		if (ret < 0)
+  1489			return dev_err_probe(dev, ret, "failed to set bandwidth request\n");
+=== drivers/usb/dwc3/dwc3-qcom-legacy.c:48-53
+    48	#define USB_MEMORY_AVG_HS_BW MBps_to_icc(240)
+    49	#define USB_MEMORY_PEAK_HS_BW MBps_to_icc(700)
+    50	#define USB_MEMORY_AVG_SS_BW  MBps_to_icc(1000)
+    51	#define USB_MEMORY_PEAK_SS_BW MBps_to_icc(2500)
+    52	#define APPS_USB_AVG_BW 0
+    53	#define APPS_USB_PEAK_BW MBps_to_icc(40)
+=== drivers/usb/dwc3/dwc3-qcom-legacy.c:250-273
+   250		qcom->icc_path_ddr = of_icc_get(dev, "usb-ddr");
+   251		if (IS_ERR(qcom->icc_path_ddr)) {
+   252			return dev_err_probe(dev, PTR_ERR(qcom->icc_path_ddr),
+   253					     "failed to get usb-ddr path\n");
+   254		}
+   255	
+   256		qcom->icc_path_apps = of_icc_get(dev, "apps-usb");
+   257		if (IS_ERR(qcom->icc_path_apps)) {
+   258			ret = dev_err_probe(dev, PTR_ERR(qcom->icc_path_apps),
+   259					    "failed to get apps-usb path\n");
+   260			goto put_path_ddr;
+   261		}
+   262	
+   263		max_speed = usb_get_maximum_speed(&qcom->dwc3->dev);
+   264		if (max_speed >= USB_SPEED_SUPER || max_speed == USB_SPEED_UNKNOWN) {
+   265			ret = icc_set_bw(qcom->icc_path_ddr,
+   266					USB_MEMORY_AVG_SS_BW, USB_MEMORY_PEAK_SS_BW);
+   267		} else {
+   268			ret = icc_set_bw(qcom->icc_path_ddr,
+   269					USB_MEMORY_AVG_HS_BW, USB_MEMORY_PEAK_HS_BW);
+   270		}
+   271		if (ret) {
+   272			dev_err(dev, "failed to set bandwidth for usb-ddr path: %d\n", ret);
+   273			goto put_path_apps;
+=== drivers/usb/dwc3/dwc3-qcom-legacy.c:822-824
+   822		pm_runtime_set_active(dev);
+   823		pm_runtime_enable(dev);
+   824		pm_runtime_forbid(dev);
+=== drivers/tty/serial/qcom_geni_serial.c:1627-1632
+  1627		ret = geni_icc_get(&port->se, NULL);
+  1628		if (ret)
+  1629			return ret;
+  1630	
+  1631		port->se.icc_paths[GENI_TO_CORE].avg_bw = GENI_DEFAULT_BW;
+  1632		port->se.icc_paths[CPU_TO_GENI].avg_bw = GENI_DEFAULT_BW;
+=== absence: git grep -n -i -E 'interconnect|icc_' -- drivers/video/fbdev/simplefb.c drivers/gpu/drm/sysfb/ drivers/firmware/sysfb.c
+git grep rc=1 (1 = no match)
+=== absence: bwmon in sm6125.dtsi
+git grep rc=1 (1 = no match)
+m12 done

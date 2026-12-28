@@ -1,0 +1,111 @@
+# Image 2 round 7 (DECISIONS.md D71): the kernel items for patches
+# 0016-0018. Merge this fragment after gt6_minimal.fragment and
+# gt6_net_thermal.fragment with scripts/kconfig/merge_config.sh -m,
+# then run olddefconfig.
+
+# Adreno 610 GPU, render only. The display stays on the XBL splash
+# framebuffer: no MSM display driver is built. gt6_minimal.fragment sets
+# DRM and SM_GPUCC_6125 off; these lines set them on for image 2.
+# No display driver is the component master of the GPU. Thus the image 2
+# round 7 command line has msm.separate_gpu_kms=1 (make_image.sh).
+CONFIG_DRM=y
+CONFIG_DRM_MSM=y
+# CONFIG_DRM_MSM_MDP4 is not set
+# CONFIG_DRM_MSM_MDP5 is not set
+# CONFIG_DRM_MSM_DPU is not set
+CONFIG_SM_GPUCC_6125=y
+
+# The defconfig sets these display, GPU and USB-C drivers to =m. MODULES
+# is not set, thus Kconfig makes them =y when DRM=y. This board has no
+# node for them.
+# CONFIG_DRM_ANALOGIX_ANX7625 is not set
+# CONFIG_DRM_CDNS_DSI is not set
+# CONFIG_DRM_CDNS_MHDP8546 is not set
+# CONFIG_DRM_DISPLAY_CONNECTOR is not set
+# CONFIG_DRM_DW_HDMI_AHB_AUDIO is not set
+# CONFIG_DRM_DW_HDMI_CEC is not set
+# CONFIG_DRM_ETNAVIV is not set
+# CONFIG_DRM_EXYNOS is not set
+# CONFIG_DRM_FSL_LDB is not set
+# CONFIG_DRM_HDLCD is not set
+# CONFIG_DRM_HISI_HIBMC is not set
+# CONFIG_DRM_HISI_KIRIN is not set
+# CONFIG_DRM_I2C_ADV7511 is not set
+# CONFIG_DRM_I2C_NXP_TDA998X is not set
+# CONFIG_DRM_IMX8MP_DW_HDMI_BRIDGE is not set
+# CONFIG_DRM_IMX8MP_HDMI_PVI is not set
+# CONFIG_DRM_IMX_DCSS is not set
+# CONFIG_DRM_IMX_LCDIF is not set
+# CONFIG_DRM_ITE_IT6263 is not set
+# CONFIG_DRM_ITE_IT66121 is not set
+# CONFIG_DRM_KOMEDA is not set
+# CONFIG_DRM_LIMA is not set
+# CONFIG_DRM_LONTIUM_LT8912B is not set
+# CONFIG_DRM_LONTIUM_LT9611UXC is not set
+# CONFIG_DRM_LONTIUM_LT9611 is not set
+# CONFIG_DRM_MALI_DISPLAY is not set
+# CONFIG_DRM_MEDIATEK is not set
+# CONFIG_DRM_MESON is not set
+# CONFIG_DRM_MXSFB is not set
+# CONFIG_DRM_NOUVEAU is not set
+# CONFIG_DRM_NWL_MIPI_DSI is not set
+# CONFIG_DRM_PANEL_BOE_TV101WUM_NL6 is not set
+# CONFIG_DRM_PANEL_EDP is not set
+# CONFIG_DRM_PANEL_HIMAX_HX8279 is not set
+# CONFIG_DRM_PANEL_ILITEK_ILI9882T is not set
+# CONFIG_DRM_PANEL_KHADAS_TS050 is not set
+# CONFIG_DRM_PANEL_LVDS is not set
+# CONFIG_DRM_PANEL_MANTIX_MLAF057WE51 is not set
+# CONFIG_DRM_PANEL_NOVATEK_NT36672E is not set
+# CONFIG_DRM_PANEL_RAYDIUM_RM67191 is not set
+# CONFIG_DRM_PANEL_SAMSUNG_ATNA33XC20 is not set
+# CONFIG_DRM_PANEL_SIMPLE is not set
+# CONFIG_DRM_PANEL_SITRONIX_ST7703 is not set
+# CONFIG_DRM_PANEL_STARTEK_KD070FHFID015 is not set
+# CONFIG_DRM_PANEL_TRULY_NT35597_WQXGA is not set
+# CONFIG_DRM_PANEL_VISIONOX_VTDR6130 is not set
+# CONFIG_DRM_PANFROST is not set
+# CONFIG_DRM_PANTHOR is not set
+# CONFIG_DRM_PARADE_PS8640 is not set
+# CONFIG_DRM_PL111 is not set
+# CONFIG_DRM_POWERVR is not set
+# CONFIG_DRM_RCAR_DU is not set
+# CONFIG_DRM_RCAR_DW_HDMI is not set
+# CONFIG_DRM_RCAR_MIPI_DSI is not set
+# CONFIG_DRM_ROCKCHIP is not set
+# CONFIG_DRM_RZG2L_DU is not set
+# CONFIG_DRM_RZG2L_MIPI_DSI is not set
+# CONFIG_DRM_SAMSUNG_DSIM is not set
+# CONFIG_DRM_SII902X is not set
+# CONFIG_DRM_SIMPLE_BRIDGE is not set
+# CONFIG_DRM_SUN4I is not set
+# CONFIG_DRM_TEGRA is not set
+# CONFIG_DRM_THINE_THC63LVD1024 is not set
+# CONFIG_DRM_TIDSS is not set
+# CONFIG_DRM_TI_SN65DSI83 is not set
+# CONFIG_DRM_TI_SN65DSI86 is not set
+# CONFIG_DRM_TI_TFP410 is not set
+# CONFIG_DRM_TOSHIBA_TC358767 is not set
+# CONFIG_DRM_TOSHIBA_TC358768 is not set
+# CONFIG_DRM_V3D is not set
+# CONFIG_DRM_VC4 is not set
+# CONFIG_QCOM_PMIC_GLINK is not set
+# CONFIG_TYPEC_DP_ALTMODE is not set
+
+# Remote processors, QRTR and the in-kernel protection domain mapper.
+# Round 6 already has them as =y through the defconfig "=m" items
+# (MODULES is not set). These lines make them explicit.
+CONFIG_REMOTEPROC=y
+CONFIG_QCOM_Q6V5_PAS=y
+CONFIG_QCOM_SYSMON=y
+CONFIG_QCOM_PD_MAPPER=y
+CONFIG_QCOM_RMTFS_MEM=y
+CONFIG_QRTR=y
+CONFIG_QRTR_SMD=y
+
+# WCN3990 Wi-Fi (ath10k over SNOC). The firmware runs on the modem.
+# Round 6 also has these items as =y.
+CONFIG_CFG80211=y
+CONFIG_MAC80211=y
+CONFIG_ATH10K=y
+CONFIG_ATH10K_SNOC=y

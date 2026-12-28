@@ -1,0 +1,86 @@
+=== dt_binding_check interconnect/qcom,sm6125.yaml
+dt_binding_check rc=0
+make[1]: Entering directory '/mnt/ram/gt6_r7_icc/build-dtcheck'
+  HOSTCC  scripts/basic/fixdep
+  HOSTCC  scripts/dtc/dtc.o
+  HOSTCC  scripts/dtc/flattree.o
+  HOSTCC  scripts/dtc/fstree.o
+  HOSTCC  scripts/dtc/data.o
+  HOSTCC  scripts/dtc/livetree.o
+  HOSTCC  scripts/dtc/treesource.o
+  HOSTCC  scripts/dtc/srcpos.o
+  HOSTCC  scripts/dtc/checks.o
+  HOSTCC  scripts/dtc/util.o
+  LEX     scripts/dtc/dtc-lexer.lex.c
+  YACC    scripts/dtc/dtc-parser.tab.[ch]
+  HOSTCC  scripts/dtc/dtc-lexer.lex.o
+  HOSTCC  scripts/dtc/dtc-parser.tab.o
+  HOSTLD  scripts/dtc/dtc
+  SCHEMA  Documentation/devicetree/bindings/processed-schema.json
+/mnt/ram/gt6_r7_icc/wt/Documentation/devicetree/bindings/firmware/gunyah-cma-mem.yaml: ignoring, error parsing file
+  CHKDT   /mnt/ram/gt6_r7_icc/wt/Documentation/devicetree/bindings
+  LINT    /mnt/ram/gt6_r7_icc/wt/Documentation/devicetree/bindings
+  DTEX    Documentation/devicetree/bindings/interconnect/qcom,sm6125.example.dts
+  DTC [C] Documentation/devicetree/bindings/interconnect/qcom,sm6125.example.dtb
+make[1]: Leaving directory '/mnt/ram/gt6_r7_icc/build-dtcheck'
+=== dtbs_check with 0015
+dtbs_check with 0015 rc=0
+=== dtbs_check without 0015 (baseline)
+dtbs_check without 0015 rc=0
+0015 applied again; worktree status of sm6125.dtsi:  M arch/arm64/boot/dts/qcom/sm6125.dtsi
+rebuilt DTB equal to the DTB with 0015
+=== warning and schema lines: with 0015 / without 0015
+  11 /mnt/ram/gt6_r7_icc/logs/dtbs_with.sorted
+  10 /mnt/ram/gt6_r7_icc/logs/dtbs_without.sorted
+  21 total
+--- diff without -> with (empty = 0015 adds no message)
+5,6c5,7
+< arch/arm64/boot/dts/qcom/sm6125.dtsi:1537.11-1547.7: Warning (graph_child_address): /soc@0/display-subsystem@5e00000/display-controller@5e01000/ports: graph node has single child node 'port@0', #address-cells/#size-cells are not necessary
+< arch/arm64/boot/dts/qcom/sm6125.dtsi:1579.27-1646.6: Warning (avoid_unnecessary_addr_size): /soc@0/display-subsystem@5e00000/dsi@5e94000: unnecessary #address-cells/#size-cells without "ranges", "dma-ranges" or child "reg" or "ranges" property
+---
+> arch/arm64/boot/dts/qcom/sm6125.dtsi:1575.11-1585.7: Warning (graph_child_address): /soc@0/display-subsystem@5e00000/display-controller@5e01000/ports: graph node has single child node 'port@0', #address-cells/#size-cells are not necessary
+> arch/arm64/boot/dts/qcom/sm6125.dtsi:1617.27-1684.6: Warning (avoid_unnecessary_addr_size): /soc@0/display-subsystem@5e00000/dsi@5e94000: unnecessary #address-cells/#size-cells without "ranges", "dma-ranges" or child "reg" or "ranges" property
+> Documentation/devicetree/bindings/firmware/gunyah-cma-mem.yaml: ignoring, error parsing file
+diff rc=1
+grep interconnect in dtbs_check with 0015 rc=1
+=== DTB nodes with #interconnect-cells (with 0015)
+918-		interconnect@1880000 {
+919-			compatible = "qcom,sm6125-snoc";
+920-			reg = <0x1880000 0x60200>;
+921:			#interconnect-cells = <0x02>;
+924-			interconnect-qup {
+925-				compatible = "qcom,sm6125-qup-virt";
+926:				#interconnect-cells = <0x02>;
+930-			interconnect-mmnrt {
+931-				compatible = "qcom,sm6125-mmnrt-virt";
+932:				#interconnect-cells = <0x02>;
+936-			interconnect-mmrt {
+937-				compatible = "qcom,sm6125-mmrt-virt";
+938:				#interconnect-cells = <0x02>;
+942-			interconnect-gpu {
+943-				compatible = "qcom,sm6125-gpu-vert";
+944:				#interconnect-cells = <0x02>;
+949-		interconnect@1900000 {
+950-			compatible = "qcom,sm6125-cnoc";
+951-			reg = <0x1900000 0x8200>;
+952:			#interconnect-cells = <0x02>;
+1110-		interconnect@4480000 {
+1111-			compatible = "qcom,sm6125-bimc";
+1112-			reg = <0x4480000 0x80000>;
+1113:			#interconnect-cells = <0x02>;
+nodes with #interconnect-cells: 7
+interconnects properties (consumers): 0
+without 0015: nodes with #interconnect-cells: 0
+=== negative control for the binding (as D03 of 2026-12-24)
+--- base
+base grep interconnect rc=1 (1 = no message)
+--- neg
+/mnt/ram/gt6_r7_icc/neg.dtb: interconnect@1880000 (qcom,sm6125-snoc): interconnect-gpu:compatible:0: 'qcom,sm6125-gpu-virt' is not one of ['qcom,sm6125-gpu-vert', 'qcom,sm6125-mmnrt-virt', 'qcom,sm6125-mmrt-virt', 'qcom,sm6125-qup-virt']
+	from schema $id: http://devicetree.org/schemas/interconnect/qcom,sm6125.yaml
+/mnt/ram/gt6_r7_icc/neg.dtb: interconnect@1900000 (qcom,sm6125-cnoc): Unevaluated properties are not allowed ('qcom,test-property' was unexpected)
+	from schema $id: http://devicetree.org/schemas/interconnect/qcom,sm6125.yaml
+/mnt/ram/gt6_r7_icc/neg.dtb: interconnect@1900000 (qcom,sm6125-cnoc): qcom,test-property: b'\x00\x00\x00\x01' is not of type 'object', 'integer', 'array', 'boolean', 'null'
+	from schema $id: http://devicetree.org/schemas/dt-core.yaml
+/mnt/ram/gt6_r7_icc/neg.dtb: geniqup@4ac0000 (qcom,geni-se-qup): #address-cells: 2 was expected
+neg grep interconnect rc=0 (0 = messages found)
+m7 done

@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Thu, 24 Dec 2026 18:05:00 -0900
+Subject: [PATCH 15/15] arm64: dts: qcom: sm6125: Add interconnect provider nodes
+
+Add the BIMC, CNOC and SNOC interconnect provider nodes to sm6125.dtsi,
+with the four child providers of the SNOC. The register ranges come
+from the vendor device tree of the GT6-CAR head unit.
+
+This patch adds no interconnects property to a consumer node.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+ arch/arm64/boot/dts/qcom/sm6125.dtsi |   38 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 38 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm6125.dtsi b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+index 6e87ec25932f..d615e906d0a9 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+@@ -739,6 +739,38 @@
+ 			status = "disabled";
+ 		};
+ 
++		snoc: interconnect@1880000 {
++			compatible = "qcom,sm6125-snoc";
++			reg = <0x01880000 0x60200>;
++			#interconnect-cells = <2>;
++
++			qup_virt: interconnect-qup {
++				compatible = "qcom,sm6125-qup-virt";
++				#interconnect-cells = <2>;
++			};
++
++			mmnrt_virt: interconnect-mmnrt {
++				compatible = "qcom,sm6125-mmnrt-virt";
++				#interconnect-cells = <2>;
++			};
++
++			mmrt_virt: interconnect-mmrt {
++				compatible = "qcom,sm6125-mmrt-virt";
++				#interconnect-cells = <2>;
++			};
++
++			gpu_vert: interconnect-gpu {
++				compatible = "qcom,sm6125-gpu-vert";
++				#interconnect-cells = <2>;
++			};
++		};
++
++		cnoc: interconnect@1900000 {
++			compatible = "qcom,sm6125-cnoc";
++			reg = <0x01900000 0x8200>;
++			#interconnect-cells = <2>;
++		};
++
+ 		spmi_bus: spmi@1c40000 {
+ 			compatible = "qcom,spmi-pmic-arb";
+ 			reg = <0x01c40000 0x1100>,
+@@ -768,6 +800,12 @@
+ 			#thermal-sensor-cells = <1>;
+ 		};
+ 
++		bimc: interconnect@4480000 {
++			compatible = "qcom,sm6125-bimc";
++			reg = <0x04480000 0x80000>;
++			#interconnect-cells = <2>;
++		};
++
+ 		rpm_msg_ram: sram@45f0000 {
+ 			compatible = "qcom,rpm-msg-ram";
+ 			reg = <0x045f0000 0x7000>;

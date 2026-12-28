@@ -1,0 +1,83 @@
+# msi ~/prior_art_v5/next.git (linux-next); master = 742bc5bf1c12d4ca86de3d45fc3347781332dd54 Add linux-next specific files for 20261221
+tag next-20261221 -> 742bc5bf1c12d4ca86de3d45fc3347781332dd54
+=== git format-patch -1 --stdout 932e8a6405bd
+From 932e8a6405bd4818a646d58ee152403670826069 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Barnab=C3=A1s=20Cz=C3=A9m=C3=A1n?=
+ <barnabas.czeman@mainlining.org>
+Date: Wed, 28 Oct 2026 21:20:41 +0100
+Subject: [PATCH] soc: qcom: pd-mapper: Add support for SM6125
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add support for the Qualcomm SM6125 SoC to the protection
+domain mapper. SM6125 shares the same protection domain
+configuration as SM6115.
+
+Signed-off-by: Barnabás Czémán <barnabas.czeman@mainlining.org>
+Reviewed-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
+Reviewed-by: Abel Vesa <abel.vesa@oss.qualcomm.com>
+Link: https://patch.msgid.link/20261028-sm6125-pd-mapper-v1-1-af9a645b4b8a@mainlining.org
+Signed-off-by: Bjorn Andersson <andersson@kernel.org>
+---
+ drivers/soc/qcom/qcom_pd_mapper.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/soc/qcom/qcom_pd_mapper.c b/drivers/soc/qcom/qcom_pd_mapper.c
+index 64ca99d7fad9..c1b7438541da 100644
+--- a/drivers/soc/qcom/qcom_pd_mapper.c
++++ b/drivers/soc/qcom/qcom_pd_mapper.c
+@@ -652,6 +652,7 @@ static const struct of_device_id qcom_pdm_domains[] __maybe_unused = {
+ 	{ .compatible = "qcom,sdm845", .data = sdm845_domains, },
+ 	{ .compatible = "qcom,sm4250", .data = sm6115_domains, },
+ 	{ .compatible = "qcom,sm6115", .data = sm6115_domains, },
++	{ .compatible = "qcom,sm6125", .data = sm6115_domains, },
+ 	{ .compatible = "qcom,sm6350", .data = sm6350_domains, },
+ 	{ .compatible = "qcom,sm7150", .data = sm7150_domains, },
+ 	{ .compatible = "qcom,sm7225", .data = sm6350_domains, },
+-- 
+2.98.0
+
+describe --contains 932e8a6405bd: next-20261110~119^2^9~20
+is-ancestor of next-20261221: yes
+=== git log --all --grep=20251229-topic-6115_2290_gpu_dbgc
+78c13dac18cf0e6f6cbc6ea85d4f967e6cca9562|Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>|Mon Dec 29 21:47:41 2025 +0100|arm64: dts: qcom: sm6115: Add CX_MEM/DBGC GPU regions
+0fdcc948929a6d673bd0f90631dd6e42090c3dbd|Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>|Mon Dec 29 21:47:40 2025 +0100|arm64: dts: qcom: agatti: Add CX_MEM/DBGC GPU regions
+ae26b4d513347aa247772a26f374b66d30af550e|Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>|Mon Dec 29 21:47:39 2025 +0100|dt-bindings: display/msm/gpu: Straighten out reg-names on A619L/610/702
+=== git show ae26b4d51334
+commit ae26b4d513347aa247772a26f374b66d30af550e
+Author:     Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
+AuthorDate: Mon Dec 29 21:47:39 2025 +0100
+Commit:     Rob Clark <robin.clark@oss.qualcomm.com>
+CommitDate: Sun Jan 18 07:15:56 2026 -0800
+
+    dt-bindings: display/msm/gpu: Straighten out reg-names on A619L/610/702
+    
+    These GPUs have physically have the same regions as the base case
+    ("main" + "cx_mem" + "cx_dbgc"). Remove the specific override.
+    
+    Signed-off-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
+    Acked-by: Rob Herring (Arm) <robh@kernel.org>
+    Patchwork: https://patchwork.freedesktop.org/patch/696547/
+    Message-ID: <20251229-topic-6115_2290_gpu_dbgc-v1-1-4a24d196389c@oss.qualcomm.com>
+    Signed-off-by: Rob Clark <robin.clark@oss.qualcomm.com>
+
+diff --git a/Documentation/devicetree/bindings/display/msm/gpu.yaml b/Documentation/devicetree/bindings/display/msm/gpu.yaml
+index ba895ddc948a..74a947254f4d 100644
+--- a/Documentation/devicetree/bindings/display/msm/gpu.yaml
++++ b/Documentation/devicetree/bindings/display/msm/gpu.yaml
+@@ -379,12 +379,6 @@ allOf:
+             - const: xo
+               description: GPUCC clocksource clock
+ 
+-        reg-names:
+-          minItems: 1
+-          items:
+-            - const: kgsl_3d0_reg_memory
+-            - const: cx_dbgc
+-
+       required:
+         - clocks
+         - clock-names
+describe --contains ae26b4d51334: v7.0-rc1~148^2~9^2~26
+first release tags: v7.0 v7.0-rc1 

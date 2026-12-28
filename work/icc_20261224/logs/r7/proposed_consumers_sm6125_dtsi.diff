@@ -1,0 +1,38 @@
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+@@ -9,6 +9,8 @@
+ #include <dt-bindings/clock/qcom,rpmcc.h>
+ #include <dt-bindings/dma/qcom-gpi.h>
+ #include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/interconnect/qcom,rpm-icc.h>
++#include <dt-bindings/interconnect/qcom,sm6125.h>
+ #include <dt-bindings/interrupt-controller/arm-gic.h>
+ #include <dt-bindings/power/qcom-rpmpd.h>
+ #include <dt-bindings/thermal/thermal.h>
+@@ -908,6 +910,13 @@
+ 
+ 			iommus = <&apps_smmu 0x200 0x0>;
+ 
++			interconnects = <&snoc MASTER_UFS_MEM RPM_ALWAYS_TAG
++					 &bimc SLAVE_EBI_CH0 RPM_ALWAYS_TAG>,
++					<&bimc MASTER_AMPSS_M0 RPM_ALWAYS_TAG
++					 &cnoc SLAVE_UFS_MEM_CFG RPM_ALWAYS_TAG>;
++			interconnect-names = "ufs-ddr",
++					     "cpu-ufs";
++
+ 			status = "disabled";
+ 		};
+ 
+@@ -1301,6 +1310,12 @@
+ 
+ 			power-domains = <&gcc USB30_PRIM_GDSC>;
+ 			qcom,select-utmi-as-pipe-clk;
++			interconnects = <&snoc MASTER_USB3 RPM_ALWAYS_TAG
++					 &bimc SLAVE_EBI_CH0 RPM_ALWAYS_TAG>,
++					<&bimc MASTER_AMPSS_M0 RPM_ALWAYS_TAG
++					 &cnoc SLAVE_USB3 RPM_ALWAYS_TAG>;
++			interconnect-names = "usb-ddr",
++					     "apps-usb";
+ 			status = "disabled";
+ 
+ 			usb3_dwc3: usb@4e00000 {

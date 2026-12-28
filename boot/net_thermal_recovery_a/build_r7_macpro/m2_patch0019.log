@@ -1,0 +1,61 @@
+error: patch failed: arch/arm64/boot/dts/qcom/sm6125.dtsi:9
+error: arch/arm64/boot/dts/qcom/sm6125.dtsi: patch does not apply
+git apply --check (full context) rc=1
+Context reduced to (2/2) to apply fragment at 11
+git apply --check -C2 rc=0
+Context reduced to (2/2) to apply fragment at 11
+git apply -C2 rc=0
+git diff --no-index rc=1 (1 = files differ)
+diff --git a/arch/arm64/boot/dts/qcom/sm6125.dtsi b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+index 977f40b4a292..f062e4e4f8ac 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+--- added lines: proposed diff vs body
+added lines EQUAL (14 lines)
+--- removed lines in body: 0
+ arch/arm64/boot/dts/qcom/sm6125.dtsi |   15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+766ef364849688ea3af212f475995e37855faa3d61b1c2cd38c83ef14954f269  pre/arch/arm64/boot/dts/qcom/sm6125.dtsi
+612ff9640dc7554d86641e3032ea2fbe661976b1209dcb6b06eb1e883f98872e  post/arch/arm64/boot/dts/qcom/sm6125.dtsi
+553e2bec819be0127e292255f432a1a1d10812d1f1d4dace7f1c8cd2fcef0447  body.diff
+diff --git a/arch/arm64/boot/dts/qcom/sm6125.dtsi b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+index 977f40b4a292..f062e4e4f8ac 100644
+--- a/arch/arm64/boot/dts/qcom/sm6125.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm6125.dtsi
+@@ -10,6 +10,8 @@
+ #include <dt-bindings/clock/qcom,sm6125-gpucc.h>
+ #include <dt-bindings/dma/qcom-gpi.h>
+ #include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/interconnect/qcom,rpm-icc.h>
++#include <dt-bindings/interconnect/qcom,sm6125.h>
+ #include <dt-bindings/interrupt-controller/arm-gic.h>
+ #include <dt-bindings/power/qcom-rpmpd.h>
+ #include <dt-bindings/thermal/thermal.h>
+@@ -909,6 +911,13 @@ ufs_mem_hc: ufshc@4804000 {
+ 
+ 			iommus = <&apps_smmu 0x200 0x0>;
+ 
++			interconnects = <&snoc MASTER_UFS_MEM RPM_ALWAYS_TAG
++					 &bimc SLAVE_EBI_CH0 RPM_ALWAYS_TAG>,
++					<&bimc MASTER_AMPSS_M0 RPM_ALWAYS_TAG
++					 &cnoc SLAVE_UFS_MEM_CFG RPM_ALWAYS_TAG>;
++			interconnect-names = "ufs-ddr",
++					     "cpu-ufs";
++
+ 			status = "disabled";
+ 		};
+ 
+@@ -1302,6 +1311,12 @@ usb3: usb@4ef8800 {
+ 
+ 			power-domains = <&gcc USB30_PRIM_GDSC>;
+ 			qcom,select-utmi-as-pipe-clk;
++			interconnects = <&snoc MASTER_USB3 RPM_ALWAYS_TAG
++					 &bimc SLAVE_EBI_CH0 RPM_ALWAYS_TAG>,
++					<&bimc MASTER_AMPSS_M0 RPM_ALWAYS_TAG
++					 &cnoc SLAVE_USB3 RPM_ALWAYS_TAG>;
++			interconnect-names = "usb-ddr",
++					     "apps-usb";
+ 			status = "disabled";
+ 
+ 			usb3_dwc3: usb@4e00000 {
+m2 done

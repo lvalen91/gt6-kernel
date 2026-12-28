@@ -1,0 +1,776 @@
+# ACK HEAD 58e1a36bc54cdd07a88ad6196c92340ba2797a9f; status lines 0
+# blob HEAD:drivers/soc/qcom/qcom_pd_mapper.c 6384f271953d40614fec87c04f84464d3c9c6a86
+--- drivers/soc/qcom/qcom_pd_mapper.c:254-260
+254	static const struct qcom_pdm_domain_data adsp_audio_pd = {
+255		.domain = "msm/adsp/audio_pd",
+256		.instance_id = 74,
+257		.services = {
+258			"avs/audio",
+259			NULL,
+260		},
+--- drivers/soc/qcom/qcom_pd_mapper.c:353-360
+353	static const struct qcom_pdm_domain_data mpss_wlan_pd = {
+354		.domain = "msm/modem/wlan_pd",
+355		.instance_id = 180,
+356		.services = {
+357			"kernel/elf_loader",
+358			"wlan/fw",
+359			NULL,
+360		},
+--- drivers/soc/qcom/qcom_pd_mapper.c:472-480
+472	static const struct qcom_pdm_domain_data *sm6115_domains[] = {
+473		&adsp_audio_pd,
+474		&adsp_root_pd,
+475		&adsp_sensor_pd,
+476		&cdsp_root_pd,
+477		&mpss_root_pd_gps,
+478		&mpss_wlan_pd,
+479		NULL,
+480	};
+--- drivers/soc/qcom/qcom_pd_mapper.c:572-580
+572		{ .compatible = "qcom,sdm660", .data = sdm660_domains, },
+573		{ .compatible = "qcom,sdm670", .data = sdm670_domains, },
+574		{ .compatible = "qcom,sdm845", .data = sdm845_domains, },
+575		{ .compatible = "qcom,sm4250", .data = sm6115_domains, },
+576		{ .compatible = "qcom,sm6115", .data = sm6115_domains, },
+577		{ .compatible = "qcom,sm6350", .data = sm6350_domains, },
+578		{ .compatible = "qcom,sm7150", .data = sm7150_domains, },
+579		{ .compatible = "qcom,sm7225", .data = sm6350_domains, },
+580		{ .compatible = "qcom,sm7325", .data = sc7280_domains, },
+--- drivers/soc/qcom/qcom_pd_mapper.c:610-622
+610	
+611		root = of_find_node_by_path("/");
+612		if (!root)
+613			return ERR_PTR(-ENODEV);
+614	
+615		match = of_match_node(qcom_pdm_domains, root);
+616		of_node_put(root);
+617		if (!match) {
+618			pr_notice("PDM: no support for the platform, userspace daemon might be required.\n");
+619			return ERR_PTR(-ENODEV);
+620		}
+621	
+622		domains = match->data;
+--- drivers/gpu/drm/msm/adreno/a6xx_catalog.c:673-706
+673	static const struct adreno_info a6xx_gpus[] = {
+674		{
+675			.chip_ids = ADRENO_CHIP_IDS(0x06010000),
+676			.family = ADRENO_6XX_GEN1,
+677			.revn = 610,
+678			.fw = {
+679				[ADRENO_FW_SQE] = "a630_sqe.fw",
+680			},
+681			.gmem = (SZ_128K + SZ_4K),
+682			.quirks = ADRENO_QUIRK_4GB_VA,
+683			.inactive_period = DRM_MSM_INACTIVE_PERIOD,
+684			.init = a6xx_gpu_init,
+685			.zapfw = "a610_zap.mdt",
+686			.a6xx = &(const struct a6xx_info) {
+687				.hwcg = a612_hwcg,
+688				.protect = &a630_protect,
+689				.gmu_cgc_mode = 0x00020202,
+690				.prim_fifo_threshold = 0x00080000,
+691			},
+692			/*
+693			 * There are (at least) three SoCs implementing A610: SM6125
+694			 * (trinket), SM6115 (bengal) and SM6225 (khaje). Trinket does
+695			 * not have speedbinning, as only a single SKU exists and we
+696			 * don't support khaje upstream yet.  Hence, this matching
+697			 * table is only valid for bengal.
+698			 */
+699			.speedbins = ADRENO_SPEEDBINS(
+700				{ 0,   0 },
+701				{ 206, 1 },
+702				{ 200, 2 },
+703				{ 157, 3 },
+704				{ 127, 4 },
+705			),
+706		}, {
+--- drivers/gpu/drm/msm/adreno/a6xx_gpu.c:1476-1502
+1476		 * Try to load a zap shader into the secure world. If successful
+1477		 * we can use the CP to switch out of secure mode. If not then we
+1478		 * have no resource but to try to switch ourselves out manually. If we
+1479		 * guessed wrong then access to the RBBM_SECVID_TRUST_CNTL register will
+1480		 * be blocked and a permissions violation will soon follow.
+1481		 */
+1482		ret = a6xx_zap_shader_init(gpu);
+1483		if (!ret) {
+1484			OUT_PKT7(gpu->rb[0], CP_SET_SECURE_MODE, 1);
+1485			OUT_RING(gpu->rb[0], 0x00000000);
+1486	
+1487			a6xx_flush(gpu, gpu->rb[0]);
+1488			if (!a6xx_idle(gpu, gpu->rb[0]))
+1489				return -EINVAL;
+1490		} else if (ret == -ENODEV) {
+1491			/*
+1492			 * This device does not use zap shader (but print a warning
+1493			 * just in case someone got their dt wrong.. hopefully they
+1494			 * have a debug UART to realize the error of their ways...
+1495			 * if you mess this up you are about to crash horribly)
+1496			 */
+1497			dev_warn_once(gpu->dev->dev,
+1498				"Zap shader not enabled - using SECVID_TRUST_CNTL instead\n");
+1499			gpu_write(gpu, REG_A6XX_RBBM_SECVID_TRUST_CNTL, 0x0);
+1500			ret = 0;
+1501		} else {
+1502			return ret;
+--- drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2050-2070
+2050	
+2051		/* No LLCC on non-RPMh (and by extension, non-GMU) SoCs */
+2052		if (adreno_has_gmu_wrapper(&a6xx_gpu->base))
+2053			return;
+2054	
+2055		/*
+2056		 * There is a different programming path for A6xx targets with an
+2057		 * mmu500 attached, so detect if that is the case
+2058		 */
+2059		phandle = of_parse_phandle(pdev->dev.of_node, "iommus", 0);
+2060		a6xx_gpu->have_mmu500 = (phandle &&
+2061			of_device_is_compatible(phandle, "arm,mmu-500"));
+2062		of_node_put(phandle);
+2063	
+2064		if (is_a7xx || !a6xx_gpu->have_mmu500)
+2065			a6xx_gpu->llc_mmio = msm_ioremap(pdev, "cx_mem");
+2066		else
+2067			a6xx_gpu->llc_mmio = NULL;
+2068	
+2069		a6xx_gpu->llc_slice = llcc_slice_getd(LLCC_GPU);
+2070		a6xx_gpu->htw_llc_slice = llcc_slice_getd(LLCC_GPUHTW);
+--- drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2503-2530
+2503	static int a6xx_set_supported_hw(struct device *dev, const struct adreno_info *info)
+2504	{
+2505		u32 supp_hw;
+2506		u32 speedbin;
+2507		int ret;
+2508	
+2509		ret = adreno_read_speedbin(dev, &speedbin);
+2510		/*
+2511		 * -ENOENT means that the platform doesn't support speedbin which is
+2512		 * fine
+2513		 */
+2514		if (ret == -ENOENT) {
+2515			return 0;
+2516		} else if (ret) {
+2517			dev_err_probe(dev, ret,
+2518				      "failed to read speed-bin. Some OPPs may not be supported by hardware\n");
+2519			return ret;
+2520		}
+2521	
+2522		supp_hw = fuse_to_supp_hw(info, speedbin);
+2523	
+2524		if (supp_hw == UINT_MAX) {
+2525			DRM_DEV_ERROR(dev,
+2526				"missing support for speed-bin: %u. Some OPPs may not be supported by hardware\n",
+2527				speedbin);
+2528			supp_hw = BIT(0); /* Default */
+2529		}
+2530	
+--- drivers/gpu/drm/msm/adreno/a6xx_gpu.c:2700-2716
+2700		if (adreno_has_gmu_wrapper(adreno_gpu))
+2701			ret = a6xx_gmu_wrapper_init(a6xx_gpu, node);
+2702		else
+2703			ret = a6xx_gmu_init(a6xx_gpu, node);
+2704		of_node_put(node);
+2705		if (ret) {
+2706			a6xx_destroy(&(a6xx_gpu->base.base));
+2707			return ERR_PTR(ret);
+2708		}
+2709	
+2710		if (adreno_is_a7xx(adreno_gpu)) {
+2711			ret = a7xx_cx_mem_init(a6xx_gpu);
+2712			if (ret) {
+2713				a6xx_destroy(&(a6xx_gpu->base.base));
+2714				return ERR_PTR(ret);
+2715			}
+2716		}
+--- drivers/gpu/drm/msm/adreno/adreno_gpu.c:518-540
+518	adreno_request_fw(struct adreno_gpu *adreno_gpu, const char *fwname)
+519	{
+520		struct drm_device *drm = adreno_gpu->base.dev;
+521		const struct firmware *fw = NULL;
+522		char *newname;
+523		int ret;
+524	
+525		newname = kasprintf(GFP_KERNEL, "qcom/%s", fwname);
+526		if (!newname)
+527			return ERR_PTR(-ENOMEM);
+528	
+529		/*
+530		 * Try first to load from qcom/$fwfile using a direct load (to avoid
+531		 * a potential timeout waiting for usermode helper)
+532		 */
+533		if ((adreno_gpu->fwloc == FW_LOCATION_UNKNOWN) ||
+534		    (adreno_gpu->fwloc == FW_LOCATION_NEW)) {
+535	
+536			ret = request_firmware_direct(&fw, newname, drm->dev);
+537			if (!ret) {
+538				DRM_DEV_INFO(drm->dev, "loaded %s from new location\n",
+539					newname);
+540				adreno_gpu->fwloc = FW_LOCATION_NEW;
+--- drivers/gpu/drm/msm/adreno/adreno_gpu.c:591-596
+591		DRM_DEV_ERROR(drm->dev, "failed to load %s\n", fwname);
+592		fw = ERR_PTR(-ENOENT);
+593	out:
+594		kfree(newname);
+595		return fw;
+596	}
+--- drivers/gpu/drm/msm/adreno/adreno_device.c:270-277
+270	static int adreno_probe(struct platform_device *pdev)
+271	{
+272		if (of_device_is_compatible(pdev->dev.of_node, "amd,imageon") ||
+273		    msm_gpu_no_components())
+274			return msm_gpu_probe(pdev, &a3xx_ops);
+275	
+276		return component_add(&pdev->dev, &a3xx_ops);
+277	}
+--- drivers/gpu/drm/msm/msm_drv.c:52-67
+52	
+53	static bool modeset = true;
+54	MODULE_PARM_DESC(modeset, "Use kernel modesetting [KMS] (1=on (default), 0=disable)");
+55	module_param(modeset, bool, 0600);
+56	
+57	static bool separate_gpu_kms;
+58	MODULE_PARM_DESC(separate_gpu_drm, "Use separate DRM device for the GPU (0=single DRM device for both GPU and display (default), 1=two DRM devices)");
+59	module_param(separate_gpu_kms, bool, 0400);
+60	
+61	DECLARE_FAULT_ATTR(fail_gem_alloc);
+62	DECLARE_FAULT_ATTR(fail_gem_iova);
+63	
+64	bool msm_gpu_no_components(void)
+65	{
+66		return separate_gpu_kms;
+67	}
+--- drivers/gpu/drm/msm/msm_drv.c:200-211
+200	static void load_gpu(struct drm_device *dev)
+201	{
+202		static DEFINE_MUTEX(init_lock);
+203		struct msm_drm_private *priv = dev->dev_private;
+204	
+205		mutex_lock(&init_lock);
+206	
+207		if (!priv->gpu)
+208			priv->gpu = adreno_load_gpu(dev);
+209	
+210		mutex_unlock(&init_lock);
+211	}
+--- drivers/gpu/drm/msm/msm_drv.c:1042-1069
+1042	int msm_drv_probe(struct device *master_dev,
+1043		int (*kms_init)(struct drm_device *dev),
+1044		struct msm_kms *kms)
+1045	{
+1046		struct msm_drm_private *priv;
+1047		struct component_match *match = NULL;
+1048		int ret;
+1049	
+1050		priv = devm_kzalloc(master_dev, sizeof(*priv), GFP_KERNEL);
+1051		if (!priv)
+1052			return -ENOMEM;
+1053	
+1054		priv->kms = kms;
+1055		priv->kms_init = kms_init;
+1056		dev_set_drvdata(master_dev, priv);
+1057	
+1058		/* Add mdp components if we have KMS. */
+1059		if (kms_init) {
+1060			ret = add_mdp_components(master_dev, &match);
+1061			if (ret)
+1062				return ret;
+1063		}
+1064	
+1065		if (!msm_gpu_no_components()) {
+1066			ret = add_gpu_components(master_dev, &match);
+1067			if (ret)
+1068				return ret;
+1069		}
+--- drivers/gpu/drm/msm/msm_drv.c:1085-1105
+1085	int msm_gpu_probe(struct platform_device *pdev,
+1086			  const struct component_ops *ops)
+1087	{
+1088		struct msm_drm_private *priv;
+1089		int ret;
+1090	
+1091		priv = devm_kzalloc(&pdev->dev, sizeof(*priv), GFP_KERNEL);
+1092		if (!priv)
+1093			return -ENOMEM;
+1094	
+1095		platform_set_drvdata(pdev, priv);
+1096	
+1097		/* on all devices that I am aware of, iommu's which can map
+1098		 * any address the cpu can see are used:
+1099		 */
+1100		ret = dma_set_mask_and_coherent(&pdev->dev, ~0);
+1101		if (ret)
+1102			return ret;
+1103	
+1104		return msm_drm_init(&pdev->dev, &msm_gpu_driver, ops);
+1105	}
+--- drivers/gpu/drm/msm/Kconfig:61-70
+61	config DRM_MSM_KMS
+62		def_bool n
+63		depends on DRM_MSM
+64		select DRM_BRIDGE
+65		select DRM_BRIDGE_CONNECTOR
+66		select DRM_CLIENT_SELECTION
+67		select DRM_DISPLAY_HELPER
+68		select DRM_KMS_HELPER
+69		select DRM_PANEL
+70		select DRM_PANEL_BRIDGE
+--- Documentation/devicetree/bindings/display/msm/gpu.yaml:55-66
+55	  reg:
+56	    minItems: 1
+57	    maxItems: 3
+58	
+59	  reg-names:
+60	    minItems: 1
+61	    items:
+62	      - const: kgsl_3d0_reg_memory
+63	      - const: cx_mem
+64	      - const: cx_dbgc
+65	
+66	  interrupts:
+--- Documentation/devicetree/bindings/display/msm/gpu.yaml:353-390
+353	  - if:
+354	      properties:
+355	        compatible:
+356	          contains:
+357	            enum:
+358	              - qcom,adreno-610.0
+359	              - qcom,adreno-619.1
+360	              - qcom,adreno-07000200
+361	    then:
+362	      properties:
+363	        clocks:
+364	          minItems: 6
+365	          maxItems: 6
+366	
+367	        clock-names:
+368	          items:
+369	            - const: core
+370	              description: GPU Core clock
+371	            - const: iface
+372	              description: GPU Interface clock
+373	            - const: mem_iface
+374	              description: GPU Memory Interface clock
+375	            - const: alt_mem_iface
+376	              description: GPU Alternative Memory Interface clock
+377	            - const: gmu
+378	              description: CX GMU clock
+379	            - const: xo
+380	              description: GPUCC clocksource clock
+381	
+382	        reg-names:
+383	          minItems: 1
+384	          items:
+385	            - const: kgsl_3d0_reg_memory
+386	            - const: cx_dbgc
+387	
+388	      required:
+389	        - clocks
+390	        - clock-names
+--- drivers/regulator/qcom_smd-regulator.c:633-660
+633	static const struct regulator_desc pm660_ht_lvpldo = {
+634		.linear_ranges = (struct linear_range[]) {
+635			REGULATOR_LINEAR_RANGE(1504000, 0, 62, 8000),
+636		},
+637		.n_linear_ranges = 1,
+638		.n_voltages = 63,
+639		.ops = &rpm_smps_ldo_ops,
+640	};
+641	
+642	static const struct regulator_desc pm660_nldo660 = {
+643		.linear_ranges = (struct linear_range[]) {
+644			REGULATOR_LINEAR_RANGE(320000, 0, 123, 8000),
+645		},
+646		.n_linear_ranges = 1,
+647		.n_voltages = 124,
+648		.ops = &rpm_smps_ldo_ops,
+649	};
+650	
+651	static const struct regulator_desc pm660_pldo660 = {
+652		.linear_ranges = (struct linear_range[]) {
+653			REGULATOR_LINEAR_RANGE(1504000, 0, 255, 8000),
+654		},
+655		.n_linear_ranges = 1,
+656		.n_voltages = 256,
+657		.ops = &rpm_smps_ldo_ops,
+658	};
+659	
+660	static const struct regulator_desc pm660l_bob = {
+--- drivers/regulator/qcom_smd-regulator.c:841-864
+841		{ "l1", QCOM_SMD_RPM_LDOA, 1, &pm660_nldo660, "vdd_l1_l7_l17_l18" },
+842		{ "l2", QCOM_SMD_RPM_LDOA, 2, &pm660_nldo660, "vdd_l2_l3_l4" },
+843		{ "l3", QCOM_SMD_RPM_LDOA, 3, &pm660_nldo660, "vdd_l2_l3_l4" },
+844		{ "l4", QCOM_SMD_RPM_LDOA, 4, &pm660_nldo660, "vdd_l2_l3_l4" },
+845		{ "l5", QCOM_SMD_RPM_LDOA, 5, &pm660_pldo660, "vdd_l5_l15_l19_l20_l21_l22" },
+846		{ "l6", QCOM_SMD_RPM_LDOA, 6, &pm660_nldo660, "vdd_l6_l8" },
+847		{ "l7", QCOM_SMD_RPM_LDOA, 7, &pm660_nldo660, "vdd_l1_l7_l17_l18" },
+848		{ "l8", QCOM_SMD_RPM_LDOA, 8, &pm660_nldo660, "vdd_l6_l8" },
+849		{ "l9", QCOM_SMD_RPM_LDOA, 9, &pm660_ht_lvpldo, "vdd_l9_l11" },
+850		{ "l10", QCOM_SMD_RPM_LDOA, 10, &pm660_ht_lvpldo, "vdd_l10_l13_l14" },
+851		{ "l11", QCOM_SMD_RPM_LDOA, 11, &pm660_ht_lvpldo, "vdd_l9_l11" },
+852		{ "l12", QCOM_SMD_RPM_LDOA, 12, &pm660_ht_lvpldo, "vdd_l12_l16" },
+853		{ "l13", QCOM_SMD_RPM_LDOA, 13, &pm660_ht_lvpldo, "vdd_l10_l13_l14" },
+854		{ "l14", QCOM_SMD_RPM_LDOA, 14, &pm660_ht_lvpldo, "vdd_l10_l13_l14" },
+855		{ "l15", QCOM_SMD_RPM_LDOA, 15, &pm660_pldo660, "vdd_l5_l15_l19_l20_l21_l22" },
+856		{ "l16", QCOM_SMD_RPM_LDOA, 16, &pm660_ht_lvpldo, "vdd_l12_l16" },
+857		{ "l17", QCOM_SMD_RPM_LDOA, 17, &pm660_nldo660, "vdd_l1_l7_l17_l18" },
+858		{ "l18", QCOM_SMD_RPM_LDOA, 18, &pm660_nldo660, "vdd_l1_l7_l17_l18" },
+859		{ "l19", QCOM_SMD_RPM_LDOA, 19, &pm660_pldo660, "vdd_l5_l15_l19_l20_l21_l22" },
+860		{ "l20", QCOM_SMD_RPM_LDOA, 20, &pm660_pldo660, "vdd_l5_l15_l19_l20_l21_l22" },
+861		{ "l21", QCOM_SMD_RPM_LDOA, 21, &pm660_pldo660, "vdd_l5_l15_l19_l20_l21_l22" },
+862		{ "l22", QCOM_SMD_RPM_LDOA, 22, &pm660_pldo660, "vdd_l5_l15_l19_l20_l21_l22" },
+863		{ "l23", QCOM_SMD_RPM_LDOA, 23, &pm660_pldo660, "vdd_l23_l24" },
+864		{ "l24", QCOM_SMD_RPM_LDOA, 24, &pm660_pldo660, "vdd_l23_l24" },
+--- include/dt-bindings/power/qcom-rpmpd.h:203-212
+203	#define RPM_SMD_LEVEL_RETENTION_PLUS  32
+204	#define RPM_SMD_LEVEL_MIN_SVS         48
+205	#define RPM_SMD_LEVEL_LOW_SVS         64
+206	#define RPM_SMD_LEVEL_SVS             128
+207	#define RPM_SMD_LEVEL_SVS_PLUS        192
+208	#define RPM_SMD_LEVEL_NOM             256
+209	#define RPM_SMD_LEVEL_NOM_PLUS        320
+210	#define RPM_SMD_LEVEL_TURBO           384
+211	#define RPM_SMD_LEVEL_TURBO_NO_CPR    416
+212	#define RPM_SMD_LEVEL_TURBO_HIGH      448
+--- arch/arm64/boot/dts/qcom/sm6125.dtsi:222-254
+222							rpmpd_opp_min_svs: opp3 {
+223								opp-level = <RPM_SMD_LEVEL_MIN_SVS>;
+224							};
+225	
+226							rpmpd_opp_low_svs: opp4 {
+227								opp-level = <RPM_SMD_LEVEL_LOW_SVS>;
+228							};
+229	
+230							rpmpd_opp_svs: opp5 {
+231								opp-level = <RPM_SMD_LEVEL_SVS>;
+232							};
+233	
+234							rpmpd_opp_svs_plus: opp6 {
+235								opp-level = <RPM_SMD_LEVEL_SVS_PLUS>;
+236							};
+237	
+238							rpmpd_opp_nom: opp7 {
+239								opp-level = <RPM_SMD_LEVEL_NOM>;
+240							};
+241	
+242							rpmpd_opp_nom_plus: opp8 {
+243								opp-level = <RPM_SMD_LEVEL_NOM_PLUS>;
+244							};
+245	
+246							rpmpd_opp_turbo: opp9 {
+247								opp-level = <RPM_SMD_LEVEL_TURBO>;
+248							};
+249	
+250							rpmpd_opp_turbo_no_cpr: opp10 {
+251								opp-level = <RPM_SMD_LEVEL_TURBO_NO_CPR>;
+252							};
+253						};
+254					};
+--- arch/arm64/boot/dts/qcom/sm6125.dtsi:304-307
+304			wlan_msa_mem: memory@53300000 {
+305				reg = <0x0 0x53300000 0x0 0x200000>;
+306				no-map;
+307			};
+--- arch/arm64/boot/dts/qcom/sm6125.dtsi:329-332
+329			gpu_mem: memory@57115000 {
+330				reg = <0x0 0x57115000 0x0 0x2000>;
+331				no-map;
+332			};
+--- arch/arm64/boot/dts/qcom/sm6115.dtsi:2999-3020
+2999			wifi: wifi@c800000 {
+3000				compatible = "qcom,wcn3990-wifi";
+3001				reg = <0x0 0x0c800000 0x0 0x800000>;
+3002				reg-names = "membase";
+3003				memory-region = <&wlan_msa_mem>;
+3004				interrupts = <GIC_SPI 358 IRQ_TYPE_LEVEL_HIGH>,
+3005					     <GIC_SPI 359 IRQ_TYPE_LEVEL_HIGH>,
+3006					     <GIC_SPI 360 IRQ_TYPE_LEVEL_HIGH>,
+3007					     <GIC_SPI 361 IRQ_TYPE_LEVEL_HIGH>,
+3008					     <GIC_SPI 362 IRQ_TYPE_LEVEL_HIGH>,
+3009					     <GIC_SPI 363 IRQ_TYPE_LEVEL_HIGH>,
+3010					     <GIC_SPI 364 IRQ_TYPE_LEVEL_HIGH>,
+3011					     <GIC_SPI 365 IRQ_TYPE_LEVEL_HIGH>,
+3012					     <GIC_SPI 366 IRQ_TYPE_LEVEL_HIGH>,
+3013					     <GIC_SPI 367 IRQ_TYPE_LEVEL_HIGH>,
+3014					     <GIC_SPI 368 IRQ_TYPE_LEVEL_HIGH>,
+3015					     <GIC_SPI 369 IRQ_TYPE_LEVEL_HIGH>;
+3016				iommus = <&apps_smmu 0x1a0 0x1>;
+3017				qcom,msa-fixed-perm;
+3018				status = "disabled";
+3019			};
+3020	
+--- drivers/net/wireless/ath/ath10k/snoc.c:44-56
+44	
+45	static const char * const ath10k_regulators[] = {
+46		"vdd-0.8-cx-mx",
+47		"vdd-1.8-xo",
+48		"vdd-1.3-rfa",
+49		"vdd-3.3-ch0",
+50		"vdd-3.3-ch1",
+51	};
+52	
+53	static const char * const ath10k_clocks[] = {
+54		"cxo_ref_clk_pin", "qdss",
+55	};
+56	
+--- drivers/net/wireless/ath/ath10k/snoc.c:1076-1090
+1076	static int ath10k_snoc_hif_power_up(struct ath10k *ar,
+1077					    enum ath10k_firmware_mode fw_mode)
+1078	{
+1079		int ret;
+1080	
+1081		ath10k_dbg(ar, ATH10K_DBG_SNOC, "%s:WCN3990 driver state = %d\n",
+1082			   __func__, ar->state);
+1083	
+1084		ret = ath10k_hw_power_on(ar);
+1085		if (ret) {
+1086			ath10k_err(ar, "failed to power on device: %d\n", ret);
+1087			return ret;
+1088		}
+1089	
+1090		ret = ath10k_snoc_wlan_enable(ar, fw_mode);
+--- drivers/net/wireless/ath/ath10k/snoc.c:1355-1372
+1355		int ret;
+1356	
+1357		if (test_bit(ATH10K_SNOC_FLAG_UNREGISTERING, &ar_snoc->flags))
+1358			return 0;
+1359	
+1360		switch (type) {
+1361		case ATH10K_QMI_EVENT_FW_READY_IND:
+1362			if (test_bit(ATH10K_SNOC_FLAG_REGISTERED, &ar_snoc->flags)) {
+1363				ath10k_core_start_recovery(ar);
+1364				break;
+1365			}
+1366	
+1367			bus_params.dev_type = ATH10K_DEV_TYPE_LL;
+1368			bus_params.chip_id = ar_snoc->target_info.soc_version;
+1369			ret = ath10k_core_register(ar, &bus_params);
+1370			if (ret) {
+1371				ath10k_err(ar, "Failed to register driver core: %d\n",
+1372					   ret);
+--- drivers/net/wireless/ath/ath10k/snoc.c:1529-1540
+1529	static int ath10k_modem_init(struct ath10k *ar)
+1530	{
+1531		struct ath10k_snoc *ar_snoc = ath10k_snoc_priv(ar);
+1532		void *notifier;
+1533		int ret;
+1534	
+1535		ar_snoc->nb.notifier_call = ath10k_snoc_modem_notify;
+1536	
+1537		notifier = qcom_register_ssr_notifier("mpss", &ar_snoc->nb);
+1538		if (IS_ERR(notifier)) {
+1539			ret = PTR_ERR(notifier);
+1540			ath10k_err(ar, "failed to initialize modem notifier: %d\n", ret);
+--- drivers/net/wireless/ath/ath10k/snoc.c:1796-1820
+1796		ret = ath10k_setup_msa_resources(ar, msa_size);
+1797		if (ret) {
+1798			ath10k_warn(ar, "failed to setup msa resources: %d\n", ret);
+1799			goto err_free_irq;
+1800		}
+1801	
+1802		ret = ath10k_fw_init(ar);
+1803		if (ret) {
+1804			ath10k_err(ar, "failed to initialize firmware: %d\n", ret);
+1805			goto err_free_irq;
+1806		}
+1807	
+1808		ret = ath10k_qmi_init(ar, msa_size);
+1809		if (ret) {
+1810			ath10k_warn(ar, "failed to register wlfw qmi client: %d\n", ret);
+1811			goto err_fw_deinit;
+1812		}
+1813	
+1814		ret = ath10k_modem_init(ar);
+1815		if (ret)
+1816			goto err_qmi_deinit;
+1817	
+1818		ath10k_dbg(ar, ATH10K_DBG_SNOC, "snoc probe\n");
+1819	
+1820		return 0;
+--- drivers/net/wireless/ath/ath10k/qmi.c:50-60
+50		} else {
+51			dst_perms[2].vmid = QCOM_SCM_VMID_WLAN_CE;
+52			dst_perms[2].perm = QCOM_SCM_PERM_RW;
+53			perm_count = 3;
+54		}
+55	
+56		ret = qcom_scm_assign_mem(mem_info->addr, mem_info->size,
+57					  &src_perms, dst_perms, perm_count);
+58		if (ret < 0)
+59			ath10k_err(ar, "failed to assign msa map permissions: %d\n", ret);
+60	
+--- drivers/net/wireless/ath/ath10k/qmi.c:88-96
+88	static int ath10k_qmi_setup_msa_permissions(struct ath10k_qmi *qmi)
+89	{
+90		int ret;
+91		int i;
+92	
+93		if (qmi->msa_fixed_perm)
+94			return 0;
+95	
+96		for (i = 0; i < qmi->nr_mem_region; i++) {
+--- drivers/net/wireless/ath/ath10k/qmi.c:1080-1090
+1080			return -ENOMEM;
+1081	
+1082		qmi->ar = ar;
+1083		ar_snoc->qmi = qmi;
+1084	
+1085		if (of_property_read_bool(dev->of_node, "qcom,msa-fixed-perm"))
+1086			qmi->msa_fixed_perm = true;
+1087	
+1088		if (of_property_read_bool(dev->of_node, "qcom,no-msa-ready-indicator"))
+1089			qmi->no_msa_ready_indicator = true;
+1090	
+--- drivers/net/wireless/ath/ath10k/core.c:1160-1180
+1160		struct device_node *node;
+1161		const char *variant = NULL;
+1162	
+1163		node = ar->dev->of_node;
+1164		if (!node)
+1165			return -ENOENT;
+1166	
+1167		of_property_read_string(node, "qcom,calibration-variant",
+1168					&variant);
+1169		if (!variant)
+1170			of_property_read_string(node, "qcom,ath10k-calibration-variant",
+1171						&variant);
+1172		if (!variant)
+1173			return -ENODATA;
+1174	
+1175		if (strscpy(ar->id.bdf_ext, variant, sizeof(ar->id.bdf_ext)) < 0)
+1176			ath10k_dbg(ar, ATH10K_DBG_BOOT,
+1177				   "bdf variant string is longer than the buffer can accommodate (variant: %s)\n",
+1178				    variant);
+1179	
+1180		return 0;
+--- drivers/net/wireless/ath/ath10k/core.c:1562-1596
+1562	static int ath10k_core_create_board_name(struct ath10k *ar, char *name,
+1563						 size_t name_len, bool with_variant,
+1564						 bool with_chip_id)
+1565	{
+1566		/* strlen(',variant=') + strlen(ar->id.bdf_ext) */
+1567		char variant[9 + ATH10K_SMBIOS_BDF_EXT_STR_LENGTH] = {};
+1568	
+1569		if (with_variant && ar->id.bdf_ext[0] != '\0')
+1570			scnprintf(variant, sizeof(variant), ",variant=%s",
+1571				  ar->id.bdf_ext);
+1572	
+1573		if (ar->id.bmi_ids_valid) {
+1574			scnprintf(name, name_len,
+1575				  "bus=%s,bmi-chip-id=%d,bmi-board-id=%d%s",
+1576				  ath10k_bus_str(ar->hif.bus),
+1577				  ar->id.bmi_chip_id,
+1578				  ar->id.bmi_board_id, variant);
+1579			goto out;
+1580		}
+1581	
+1582		if (ar->id.qmi_ids_valid) {
+1583			if (with_chip_id)
+1584				scnprintf(name, name_len,
+1585					  "bus=%s,qmi-board-id=%x,qmi-chip-id=%x%s",
+1586					  ath10k_bus_str(ar->hif.bus),
+1587					  ar->id.qmi_board_id, ar->id.qmi_chip_id,
+1588					  variant);
+1589			else
+1590				scnprintf(name, name_len,
+1591					  "bus=%s,qmi-board-id=%x",
+1592					  ath10k_bus_str(ar->hif.bus),
+1593					  ar->id.qmi_board_id);
+1594			goto out;
+1595		}
+1596	
+--- drivers/net/wireless/ath/ath10k/core.c:1625-1658
+1625	int ath10k_core_fetch_board_file(struct ath10k *ar, int bd_ie_type)
+1626	{
+1627		char boardname[100], fallback_boardname1[100], fallback_boardname2[100];
+1628		int ret;
+1629	
+1630		if (bd_ie_type == ATH10K_BD_IE_BOARD) {
+1631			/* With variant and chip id */
+1632			ret = ath10k_core_create_board_name(ar, boardname,
+1633							    sizeof(boardname), true,
+1634							    true);
+1635			if (ret) {
+1636				ath10k_err(ar, "failed to create board name: %d", ret);
+1637				return ret;
+1638			}
+1639	
+1640			/* Without variant and only chip-id */
+1641			ret = ath10k_core_create_board_name(ar, fallback_boardname1,
+1642							    sizeof(boardname), false,
+1643							    true);
+1644			if (ret) {
+1645				ath10k_err(ar, "failed to create 1st fallback board name: %d",
+1646					   ret);
+1647				return ret;
+1648			}
+1649	
+1650			/* Without variant and without chip-id */
+1651			ret = ath10k_core_create_board_name(ar, fallback_boardname2,
+1652							    sizeof(boardname), false,
+1653							    false);
+1654			if (ret) {
+1655				ath10k_err(ar, "failed to create 2nd fallback board name: %d",
+1656					   ret);
+1657				return ret;
+1658			}
+--- drivers/net/wireless/ath/ath10k/core.c:1676-1684
+1676	fallback:
+1677		ar->bd_api = 1;
+1678		ret = ath10k_core_fetch_board_data_api_1(ar, bd_ie_type);
+1679		if (ret) {
+1680			ath10k_err(ar, "failed to fetch board-2.bin or board.bin from %s\n",
+1681				   ar->hw_params.fw.dir);
+1682			return ret;
+1683		}
+1684	
+--- drivers/net/wireless/ath/ath10k/core.c:2206-2232
+2206	static int ath10k_core_fetch_firmware_files(struct ath10k *ar)
+2207	{
+2208		int ret, i;
+2209		char fw_name[100];
+2210	
+2211		/* calibration file is optional, don't check for any errors */
+2212		ath10k_fetch_cal_file(ar);
+2213	
+2214		for (i = ATH10K_FW_API_MAX; i >= ATH10K_FW_API_MIN; i--) {
+2215			ar->fw_api = i;
+2216			ath10k_dbg(ar, ATH10K_DBG_BOOT, "trying fw api %d\n",
+2217				   ar->fw_api);
+2218	
+2219			ath10k_core_get_fw_name(ar, fw_name, sizeof(fw_name), ar->fw_api);
+2220			ret = ath10k_core_fetch_firmware_api_n(ar, fw_name,
+2221							       &ar->normal_mode_fw.fw_file);
+2222			if (!ret)
+2223				goto success;
+2224		}
+2225	
+2226		/* we end up here if we couldn't fetch any firmware */
+2227	
+2228		ath10k_err(ar, "Failed to find firmware-N.bin (N between %d and %d) from %s: %d",
+2229			   ATH10K_FW_API_MIN, ATH10K_FW_API_MAX, ar->hw_params.fw.dir,
+2230			   ret);
+2231	
+2232		return ret;
+--- drivers/net/wireless/ath/ath10k/hw.h:123-126
+123	/* WCN3990 1.0 definitions */
+124	#define WCN3990_HW_1_0_DEV_VERSION	ATH10K_HW_WCN3990
+125	#define WCN3990_HW_1_0_FW_DIR		ATH10K_FW_DIR "/WCN3990/hw1.0"
+126	
+--- drivers/remoteproc/qcom_q6v5_pas.c:1490-1500
+1490		{ .compatible = "qcom,sdm660-adsp-pas", .data = &adsp_resource_init},
+1491		{ .compatible = "qcom,sdm845-adsp-pas", .data = &sdm845_adsp_resource_init},
+1492		{ .compatible = "qcom,sdm845-cdsp-pas", .data = &sdm845_cdsp_resource_init},
+1493		{ .compatible = "qcom,sdm845-slpi-pas", .data = &sdm845_slpi_resource_init},
+1494		{ .compatible = "qcom,sdx55-mpss-pas", .data = &sdx55_mpss_resource},
+1495		{ .compatible = "qcom,sdx75-mpss-pas", .data = &sm8650_mpss_resource},
+1496		{ .compatible = "qcom,sm6115-adsp-pas", .data = &adsp_resource_init},
+1497		{ .compatible = "qcom,sm6115-cdsp-pas", .data = &cdsp_resource_init},
+1498		{ .compatible = "qcom,sm6115-mpss-pas", .data = &sc8180x_mpss_resource},
+1499		{ .compatible = "qcom,sm6350-adsp-pas", .data = &sm6350_adsp_resource},
+1500		{ .compatible = "qcom,sm6350-cdsp-pas", .data = &sm6350_cdsp_resource},
+--- drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c:715-718
+715		{ .compatible = "qcom,sdm845-smmu-500", .data = &sdm845_smmu_500_data },
+716		{ .compatible = "qcom,sm6115-smmu-500", .data = &qcom_smmu_500_impl0_data},
+717		{ .compatible = "qcom,sm6125-smmu-500", .data = &qcom_smmu_500_impl0_data },
+718		{ .compatible = "qcom,sm6350-smmu-v2", .data = &qcom_smmu_v2_data },
