@@ -1,0 +1,33 @@
+## 1 CFI type symbols: value of the symbol and the type word before the function of the same name
+__kcfi_typeid_fuse_fileattr_set	value=00d4bee0 type=W	fuse_fileattr_set=ffffffc0808d3c8c	words before it: 12140d08 7140111f 1a9f17e4 97ffcde7 2a1603e0 17ffff4a 942bc4ed 00d4bee0	MATCH
+__kcfi_typeid_fuse_set_acl	value=170644d0 type=W	fuse_set_acl=ffffffc0808d1ee8	words before it: 12000043 aa0803e1 2a0903e2 97ffff8f a8c17bfd d50323bf d65f03c0 170644d0	MATCH
+__kcfi_typeid_fuse_write_inode	value=d182b674 type=W	fuse_write_inode=ffffffc080381d0c	words before it: 8b08014a c80b7d2a 35ffffab 17fffff0 d53cd048 d53cd048 d53cd04a d182b674	MATCH
+objects in fs/fuse and kernel/bpf with these type symbols:
+fs/fuse/dir.o	0000000000d4bee0 W __kcfi_typeid_fuse_fileattr_set
+fs/fuse/dir.o	00000000170644d0 W __kcfi_typeid_fuse_set_acl
+fs/fuse/inode.o	00000000d182b674 W __kcfi_typeid_fuse_write_inode
+## 2 other token pasting with a fuse word
+# fuse_?##|##_?fuse|FUSE_?##|##_?FUSE: exit 0
+arch/arm/boot/dts/aspeed/aspeed-bmc-delta-ahe50dc.dts:8:	efuse##n {					\
+arch/arm/boot/dts/aspeed/aspeed-bmc-delta-ahe50dc.dts:10:		vout-supply = <&efuse##n>;		\
+arch/arm/boot/dts/aspeed/aspeed-bmc-delta-ahe50dc.dts:21:			efuse##num: vout {					\
+arch/arm/boot/dts/aspeed/aspeed-bmc-delta-ahe50dc.dts:22:				regulator-name = __stringify(efuse##num##-reg);	\
+tools/testing/selftests/filesystems/fuse/test_fuse.h:296:	struct fuse_##name##_in *name##_in =				\
+tools/testing/selftests/filesystems/fuse/test_fuse.h:297:		(struct fuse_##name##_in *)				\
+tools/testing/selftests/filesystems/fuse/test_fuse.h:301:	struct fuse_##name##_in *name##_in __maybe_unused;		\
+tools/testing/selftests/filesystems/fuse/test_fuse.h:302:	struct fuse_##name##_out *name##_out __maybe_unused
+# TRACE_DEFINE_ENUM\(\s*FUSE: exit 1
+
+# STM32 file: exit 0
+58e1a36bc54cdd07a88ad6196c92340ba2797a9f:drivers/nvmem/stm32-bsec-optee-ta.c:8:#include <linux/tee_drv.h>
+58e1a36bc54cdd07a88ad6196c92340ba2797a9f:drivers/nvmem/stm32-bsec-optee-ta.c:10:#include "stm32-bsec-optee-ta.h"
+58e1a36bc54cdd07a88ad6196c92340ba2797a9f:drivers/nvmem/stm32-bsec-optee-ta.c:44:#define FUSE_ACCESS	1
+58e1a36bc54cdd07a88ad6196c92340ba2797a9f:drivers/nvmem/stm32-bsec-optee-ta.c:231:	param[0].u.value.b = FUSE_ACCESS;
+
+# STM32 options: exit 0
+~/gt6_work/kleaf/out/gki_gt6/dist/kernel_aarch64_dot_config:# CONFIG_ARCH_STM32 is not set
+~/gt6_work/kleaf/out/gt6/dist/gt6_aarch64_dot_config:# CONFIG_ARCH_STM32 is not set
+
+## 3 exact names in the modules
+# gki_gt6/dist: 111 modules, 0 symbols with an exact name
+# gt6/dist: 128 modules, 0 symbols with an exact name

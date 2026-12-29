@@ -1,0 +1,1431 @@
+=== fuse_dev_splice_write fs/fuse/dev.c:2387
+2387	static ssize_t fuse_dev_splice_write(struct pipe_inode_info *pipe,
+2388					     struct file *out, loff_t *ppos,
+2389					     size_t len, unsigned int flags)
+2390	{
+2391		unsigned int head, tail, count;
+2392		unsigned nbuf;
+2393		unsigned idx;
+2394		struct pipe_buffer *bufs;
+2395		struct fuse_copy_state cs;
+2396		struct fuse_dev *fud = __fuse_get_dev(out);
+2397		size_t rem;
+2398		ssize_t ret;
+2399	
+2400		if (!fud)
+2401			return -EPERM;
+2402	
+2403		pipe_lock(pipe);
+2404	
+2405		head = pipe->head;
+2406		tail = pipe->tail;
+2407		count = pipe_occupancy(head, tail);
+2408	
+2409		bufs = kvmalloc_array(count, sizeof(struct pipe_buffer), GFP_KERNEL);
+2410		if (!bufs) {
+2411			pipe_unlock(pipe);
+2412			return -ENOMEM;
+2413		}
+2414	
+2415		nbuf = 0;
+2416		rem = 0;
+2417		for (idx = tail; !pipe_empty(head, idx) && rem < len; idx++)
+2418			rem += pipe_buf(pipe, idx)->len;
+2419	
+2420		ret = -EINVAL;
+2421		if (rem < len)
+2422			goto out_free;
+2423	
+2424		rem = len;
+2425		while (rem) {
+2426			struct pipe_buffer *ibuf;
+2427			struct pipe_buffer *obuf;
+2428	
+2429			if (WARN_ON(nbuf >= count || pipe_empty(head, tail)))
+2430				goto out_free;
+2431	
+2432			ibuf = pipe_buf(pipe, tail);
+2433			obuf = &bufs[nbuf];
+2434	
+2435			if (rem >= ibuf->len) {
+2436				*obuf = *ibuf;
+2437				ibuf->ops = NULL;
+2438				tail++;
+2439				pipe->tail = tail;
+2440			} else {
+2441				if (!pipe_buf_get(pipe, ibuf))
+2442					goto out_free;
+2443	
+2444				*obuf = *ibuf;
+2445				obuf->flags &= ~PIPE_BUF_FLAG_GIFT;
+2446				obuf->len = rem;
+2447				ibuf->offset += obuf->len;
+2448				ibuf->len -= obuf->len;
+2449			}
+2450			nbuf++;
+2451			rem -= obuf->len;
+2452		}
+2453		pipe_unlock(pipe);
+2454	
+2455		fuse_copy_init(&cs, false, NULL);
+2456		cs.pipebufs = bufs;
+2457		cs.nr_segs = nbuf;
+2458		cs.pipe = pipe;
+2459	
+2460		if (flags & SPLICE_F_MOVE)
+2461			cs.move_folios = true;
+2462	
+2463		ret = fuse_dev_do_write(fud, &cs, len);
+2464	
+2465		pipe_lock(pipe);
+2466	out_free:
+2467		for (idx = 0; idx < nbuf; idx++) {
+2468			struct pipe_buffer *buf = &bufs[idx];
+2469	
+2470			if (buf->ops)
+2471				pipe_buf_release(pipe, buf);
+2472		}
+2473		pipe_unlock(pipe);
+2474	
+2475		kvfree(bufs);
+2476		return ret;
+2477	}
+=== fuse_set_initialized fs/fuse/dev.c:168
+168	void fuse_set_initialized(struct fuse_conn *fc)
+169	{
+170		/* Make sure stores before this are seen on another CPU */
+171		smp_wmb();
+172		fc->initialized = 1;
+173	}
+=== fuse_dev_write fs/fuse/dev.c:2371
+2371	static ssize_t fuse_dev_write(struct kiocb *iocb, struct iov_iter *from)
+2372	{
+2373		struct fuse_copy_state cs;
+2374		struct fuse_dev *fud = __fuse_get_dev(iocb->ki_filp);
+2375	
+2376		if (!fud)
+2377			return -EPERM;
+2378	
+2379		if (!user_backed_iter(from))
+2380			return -EINVAL;
+2381	
+2382		fuse_copy_init(&cs, false, from);
+2383	
+2384		return fuse_dev_do_write(fud, &cs, iov_iter_count(from));
+2385	}
+=== fuse_dev_do_write fs/fuse/dev.c:2237
+2237	static ssize_t fuse_dev_do_write(struct fuse_dev *fud,
+2238					 struct fuse_copy_state *cs, size_t nbytes)
+2239	{
+2240		int err;
+2241		struct fuse_conn *fc = fud->fc;
+2242		struct fuse_pqueue *fpq = &fud->pq;
+2243		struct fuse_req *req;
+2244		struct fuse_out_header oh;
+2245	
+2246		err = -EINVAL;
+2247		if (nbytes < sizeof(struct fuse_out_header))
+2248			goto out;
+2249	
+2250		err = fuse_copy_one(cs, &oh, sizeof(oh));
+2251		if (err)
+2252			goto copy_finish;
+2253	
+2254		err = -EINVAL;
+2255		if (oh.len != nbytes)
+2256			goto copy_finish;
+2257	
+2258		/*
+2259		 * Zero oh.unique indicates unsolicited notification message
+2260		 * and error contains notification code.
+2261		 */
+2262		if (!oh.unique) {
+2263			err = fuse_notify(fc, oh.error, nbytes - sizeof(oh), cs);
+2264			goto copy_finish;
+2265		}
+2266	
+2267		err = -EINVAL;
+2268		if (oh.error <= -512 || oh.error > 0)
+2269			goto copy_finish;
+2270	
+2271		spin_lock(&fpq->lock);
+2272		req = NULL;
+2273		if (fpq->connected)
+2274			req = fuse_request_find(fpq, oh.unique & ~FUSE_INT_REQ_BIT);
+2275	
+2276		err = -ENOENT;
+2277		if (!req) {
+2278			spin_unlock(&fpq->lock);
+2279			goto copy_finish;
+2280		}
+2281	
+2282		/* Is it an interrupt reply ID? */
+2283		if (oh.unique & FUSE_INT_REQ_BIT) {
+2284			__fuse_get_request(req);
+2285			spin_unlock(&fpq->lock);
+2286	
+2287			err = 0;
+2288			if (nbytes != sizeof(struct fuse_out_header))
+2289				err = -EINVAL;
+2290			else if (oh.error == -ENOSYS)
+2291				fc->no_interrupt = 1;
+2292			else if (oh.error == -EAGAIN)
+2293				err = queue_interrupt(req);
+2294	
+2295			fuse_put_request(req);
+2296	
+2297			goto copy_finish;
+2298		}
+2299	
+2300		clear_bit(FR_SENT, &req->flags);
+2301		list_move(&req->list, &fpq->io);
+2302		req->out.h = oh;
+2303		set_bit(FR_LOCKED, &req->flags);
+2304		spin_unlock(&fpq->lock);
+2305		cs->req = req;
+2306		if (!req->args->page_replace)
+2307			cs->move_folios = false;
+2308	
+2309		if (oh.error)
+2310			err = nbytes != sizeof(oh) ? -EINVAL : 0;
+2311		else
+2312			err = fuse_copy_out_args(cs, req->args, nbytes);
+2313		fuse_copy_finish(cs);
+2314	
+2315		if (!err && req->in.h.opcode == FUSE_CANONICAL_PATH && !oh.error) {
+2316			char *path = (char *)req->args->out_args[0].value;
+2317	
+2318			if (req->args->out_args[0].size == 0) {
+2319				req->out.h.error = -EBADMSG;
+2320			} else {
+2321				/* NUL-terminate inside the page; size<=PATH_MAX by construction */
+2322				path[min_t(unsigned int, req->args->out_args[0].size, PATH_MAX) - 1] = 0;
+2323				req->out.h.error =
+2324					kern_path(path, 0, req->args->canonical_path);
+2325			}
+2326		}
+2327	
+2328		if (!err && !oh.error && (req->in.h.opcode == FUSE_LOOKUP ||
+2329			     req->in.h.opcode == (FUSE_LOOKUP | FUSE_POSTFILTER)) &&
+2330			req->args->out_args[1].size == sizeof(struct fuse_entry_bpf_out)) {
+2331			struct fuse_entry_bpf_out *febo = (struct fuse_entry_bpf_out *)
+2332					req->args->out_args[1].value;
+2333			struct fuse_entry_bpf *feb = container_of(febo, struct fuse_entry_bpf, out);
+2334	
+2335			if (febo->backing_action == FUSE_ACTION_REPLACE) {
+2336				struct file *bf = fget(febo->backing_fd);
+2337	
+2338				if (bf) {
+2339					if (bf->f_inode->i_sb->s_magic == FUSE_SUPER_MAGIC ||
+2340					    bf->f_inode->i_sb->s_stack_depth >=
+2341							FILESYSTEM_MAX_STACK_DEPTH) {
+2342						fput(bf);
+2343						bf = ERR_PTR(-ELOOP);
+2344					}
+2345				}
+2346				feb->backing_file = bf;
+2347			}
+2348			if (febo->bpf_action == FUSE_ACTION_REPLACE)
+2349				feb->bpf_file = fget(febo->bpf_fd);
+2350		}
+2351	
+2352		spin_lock(&fpq->lock);
+2353		clear_bit(FR_LOCKED, &req->flags);
+2354		if (!fpq->connected)
+2355			err = -ENOENT;
+2356		else if (err)
+2357			req->out.h.error = -EIO;
+2358		if (!test_bit(FR_PRIVATE, &req->flags))
+2359			list_del_init(&req->list);
+2360		spin_unlock(&fpq->lock);
+2361	
+2362		fuse_request_end(req);
+2363	out:
+2364		return err ? err : nbytes;
+2365	
+2366	copy_finish:
+2367		fuse_copy_finish(cs);
+2368		goto out;
+2369	}
+=== fuse_set_nowrite fs/fuse/dir.c:2142
+2142	void fuse_set_nowrite(struct inode *inode)
+2143	{
+2144		struct fuse_inode *fi = get_fuse_inode(inode);
+2145	
+2146		BUG_ON(!inode_is_locked(inode));
+2147	
+2148		spin_lock(&fi->lock);
+2149		BUG_ON(fi->writectr < 0);
+2150		fi->writectr += FUSE_NOWRITE;
+2151		spin_unlock(&fi->lock);
+2152		wait_event(fi->page_waitq, fi->writectr == FUSE_NOWRITE);
+2153	}
+=== fuse_release_nowrite fs/fuse/dir.c:2170
+2170	void fuse_release_nowrite(struct inode *inode)
+2171	{
+2172		struct fuse_inode *fi = get_fuse_inode(inode);
+2173	
+2174		spin_lock(&fi->lock);
+2175		__fuse_release_nowrite(inode);
+2176		spin_unlock(&fi->lock);
+2177	}
+=== fuse_do_setattr fs/fuse/dir.c:2232
+2232	int fuse_do_setattr(struct mnt_idmap *idmap, struct dentry *dentry,
+2233			    struct iattr *attr, struct file *file)
+2234	{
+2235		struct inode *inode = d_inode(dentry);
+2236		struct fuse_mount *fm = get_fuse_mount(inode);
+2237		struct fuse_conn *fc = fm->fc;
+2238		struct fuse_inode *fi = get_fuse_inode(inode);
+2239		struct address_space *mapping = inode->i_mapping;
+2240		FUSE_ARGS(args);
+2241		struct fuse_setattr_in inarg;
+2242		struct fuse_attr_out outarg;
+2243		bool is_truncate = false;
+2244		bool is_wb = fc->writeback_cache && S_ISREG(inode->i_mode);
+2245		loff_t oldsize;
+2246		int err;
+2247		bool trust_local_cmtime = is_wb;
+2248		bool fault_blocked = false;
+2249		u64 attr_version;
+2250	
+2251	#ifdef CONFIG_FUSE_BPF
+2252		struct fuse_err_ret fer;
+2253	
+2254		fer = fuse_bpf_backing(inode, struct fuse_setattr_io,
+2255				       fuse_setattr_initialize, fuse_setattr_backing,
+2256				       fuse_setattr_finalize, dentry, attr, file);
+2257		if (fer.ret)
+2258			return PTR_ERR(fer.result);
+2259	#endif
+2260	
+2261		if (!fc->default_permissions)
+2262			attr->ia_valid |= ATTR_FORCE;
+2263	
+2264		err = setattr_prepare(idmap, dentry, attr);
+2265		if (err)
+2266			return err;
+2267	
+2268		if (attr->ia_valid & ATTR_SIZE) {
+2269			if (WARN_ON(!S_ISREG(inode->i_mode)))
+2270				return -EIO;
+2271			is_truncate = true;
+2272		}
+2273	
+2274		if (FUSE_IS_DAX(inode) && is_truncate) {
+2275			filemap_invalidate_lock(mapping);
+2276			fault_blocked = true;
+2277			err = fuse_dax_break_layouts(inode, 0, -1);
+2278			if (err) {
+2279				filemap_invalidate_unlock(mapping);
+2280				return err;
+2281			}
+2282		}
+2283	
+2284		if (attr->ia_valid & ATTR_OPEN) {
+2285			/* This is coming from open(..., ... | O_TRUNC); */
+2286			WARN_ON(!(attr->ia_valid & ATTR_SIZE));
+2287			WARN_ON(attr->ia_size != 0);
+2288			if (fc->atomic_o_trunc) {
+2289				/*
+2290				 * No need to send request to userspace, since actual
+2291				 * truncation has already been done by OPEN.  But still
+2292				 * need to truncate page cache.
+2293				 */
+2294				i_size_write(inode, 0);
+2295				truncate_pagecache(inode, 0);
+2296				goto out;
+2297			}
+2298			file = NULL;
+2299		}
+2300	
+2301		/* Flush dirty data/metadata before non-truncate SETATTR */
+2302		if (is_wb &&
+2303		    attr->ia_valid &
+2304				(ATTR_MODE | ATTR_UID | ATTR_GID | ATTR_MTIME_SET |
+2305				 ATTR_TIMES_SET)) {
+2306			err = write_inode_now(inode, true);
+2307			if (err)
+2308				return err;
+2309	
+2310			fuse_set_nowrite(inode);
+2311			fuse_release_nowrite(inode);
+2312		}
+2313	
+2314		if (is_truncate) {
+2315			fuse_set_nowrite(inode);
+2316			set_bit(FUSE_I_SIZE_UNSTABLE, &fi->state);
+2317			if (trust_local_cmtime && attr->ia_size != inode->i_size)
+2318				attr->ia_valid |= ATTR_MTIME | ATTR_CTIME;
+2319		}
+2320	
+2321		memset(&inarg, 0, sizeof(inarg));
+2322		memset(&outarg, 0, sizeof(outarg));
+2323		iattr_to_fattr(idmap, fc, attr, &inarg, trust_local_cmtime);
+2324		if (file) {
+2325			struct fuse_file *ff = file->private_data;
+2326			inarg.valid |= FATTR_FH;
+2327			inarg.fh = ff->fh;
+2328		}
+2329	
+2330		/* Kill suid/sgid for non-directory chown unconditionally */
+2331		if (fc->handle_killpriv_v2 && !S_ISDIR(inode->i_mode) &&
+2332		    attr->ia_valid & (ATTR_UID | ATTR_GID))
+2333			inarg.valid |= FATTR_KILL_SUIDGID;
+2334	
+2335		if (attr->ia_valid & ATTR_SIZE) {
+2336			/* For mandatory locking in truncate */
+2337			inarg.valid |= FATTR_LOCKOWNER;
+2338			inarg.lock_owner = fuse_lock_owner_id(fc, current->files);
+2339	
+2340			/* Kill suid/sgid for truncate only if no CAP_FSETID */
+2341			if (fc->handle_killpriv_v2 && !capable(CAP_FSETID))
+2342				inarg.valid |= FATTR_KILL_SUIDGID;
+2343		}
+2344	
+2345		attr_version = fuse_get_attr_version(fm->fc);
+2346		fuse_setattr_fill(fc, &args, inode, &inarg, &outarg);
+2347		err = fuse_simple_request(fm, &args);
+2348		if (err) {
+2349			if (err == -EINTR)
+2350				fuse_invalidate_attr(inode);
+2351			goto error;
+2352		}
+2353	
+2354		if (fuse_invalid_attr(&outarg.attr) ||
+2355		    inode_wrong_type(inode, outarg.attr.mode)) {
+2356			fuse_make_bad(inode);
+2357			err = -EIO;
+2358			goto error;
+2359		}
+2360	
+2361		spin_lock(&fi->lock);
+2362		/* the kernel maintains i_mtime locally */
+2363		if (trust_local_cmtime) {
+2364			if (attr->ia_valid & ATTR_MTIME)
+2365				inode_set_mtime_to_ts(inode, attr->ia_mtime);
+2366			if (attr->ia_valid & ATTR_CTIME)
+2367				inode_set_ctime_to_ts(inode, attr->ia_ctime);
+2368			/* FIXME: clear I_DIRTY_SYNC? */
+2369		}
+2370	
+2371		if (fi->attr_version > attr_version) {
+2372			/*
+2373			 * Apply attributes, for example for fsnotify_change(), but set
+2374			 * attribute timeout to zero.
+2375			 */
+2376			outarg.attr_valid = outarg.attr_valid_nsec = 0;
+2377		}
+2378	
+2379		fuse_change_attributes_common(inode, &outarg.attr, NULL,
+2380					      ATTR_TIMEOUT(&outarg),
+2381					      fuse_get_cache_mask(inode), 0);
+2382		oldsize = inode->i_size;
+2383		/* see the comment in fuse_change_attributes() */
+2384		if (!is_wb || is_truncate)
+2385			i_size_write(inode, outarg.attr.size);
+2386	
+2387		if (is_truncate) {
+2388			/* NOTE: this may release/reacquire fi->lock */
+2389			__fuse_release_nowrite(inode);
+2390		}
+2391		spin_unlock(&fi->lock);
+2392	
+2393		/*
+2394		 * Only call invalidate_inode_pages2() after removing
+2395		 * FUSE_NOWRITE, otherwise fuse_launder_folio() would deadlock.
+2396		 */
+2397		if ((is_truncate || !is_wb) &&
+2398		    S_ISREG(inode->i_mode) && oldsize != outarg.attr.size) {
+2399			truncate_pagecache(inode, outarg.attr.size);
+2400			invalidate_inode_pages2(mapping);
+2401		}
+2402	
+2403		clear_bit(FUSE_I_SIZE_UNSTABLE, &fi->state);
+2404	out:
+2405		if (fault_blocked)
+2406			filemap_invalidate_unlock(mapping);
+2407	
+2408		return 0;
+2409	
+2410	error:
+2411		if (is_truncate)
+2412			fuse_release_nowrite(inode);
+2413	
+2414		clear_bit(FUSE_I_SIZE_UNSTABLE, &fi->state);
+2415	
+2416		if (fault_blocked)
+2417			filemap_invalidate_unlock(mapping);
+2418		return err;
+2419	}
+=== fuse_setattr fs/fuse/dir.c:2421
+2421	static int fuse_setattr(struct mnt_idmap *idmap, struct dentry *entry,
+2422				struct iattr *attr)
+2423	{
+2424		struct inode *inode = d_inode(entry);
+2425		struct fuse_conn *fc = get_fuse_conn(inode);
+2426		struct file *file = (attr->ia_valid & ATTR_FILE) ? attr->ia_file : NULL;
+2427		int ret;
+2428	
+2429		if (fuse_is_bad(inode))
+2430			return -EIO;
+2431	
+2432		if (!fuse_allow_current_process(get_fuse_conn(inode)))
+2433			return -EACCES;
+2434	
+2435		if (attr->ia_valid & (ATTR_KILL_SUID | ATTR_KILL_SGID)) {
+2436			attr->ia_valid &= ~(ATTR_KILL_SUID | ATTR_KILL_SGID |
+2437					    ATTR_MODE);
+2438	
+2439			/*
+2440			 * The only sane way to reliably kill suid/sgid is to do it in
+2441			 * the userspace filesystem
+2442			 *
+2443			 * This should be done on write(), truncate() and chown().
+2444			 */
+2445			if (!fc->handle_killpriv && !fc->handle_killpriv_v2) {
+2446	#ifdef CONFIG_FUSE_BPF
+2447				struct fuse_err_ret fer;
+2448	
+2449				/*
+2450				 * ia_mode calculation may have used stale i_mode.
+2451				 * Refresh and recalculate.
+2452				 */
+2453				fer = fuse_bpf_backing(inode, struct fuse_getattr_io,
+2454						       fuse_getattr_initialize,	fuse_getattr_backing,
+2455						       fuse_getattr_finalize,
+2456						       entry, NULL, 0, 0);
+2457				if (fer.ret)
+2458					ret = PTR_ERR(fer.result);
+2459				else
+2460	#endif
+2461					ret = fuse_do_getattr(idmap, inode, NULL, file);
+2462				if (ret)
+2463					return ret;
+2464	
+2465				attr->ia_mode = inode->i_mode;
+2466				if (inode->i_mode & S_ISUID) {
+2467					attr->ia_valid |= ATTR_MODE;
+2468					attr->ia_mode &= ~S_ISUID;
+2469				}
+2470				if ((inode->i_mode & (S_ISGID | S_IXGRP)) == (S_ISGID | S_IXGRP)) {
+2471					attr->ia_valid |= ATTR_MODE;
+2472					attr->ia_mode &= ~S_ISGID;
+2473				}
+2474			}
+2475		}
+2476		if (!attr->ia_valid)
+2477			return 0;
+2478	
+2479		ret = fuse_do_setattr(idmap, entry, attr, file);
+2480		if (!ret) {
+2481			/*
+2482			 * If filesystem supports acls it may have updated acl xattrs in
+2483			 * the filesystem, so forget cached acls for the inode.
+2484			 */
+2485			if (fc->posix_acl)
+2486				forget_all_cached_acls(inode);
+2487	
+2488			/* Directory mode changed, may need to revalidate access */
+2489			if (d_is_dir(entry) && (attr->ia_valid & ATTR_MODE))
+2490				fuse_invalidate_entry_cache(entry);
+2491		}
+2492		return ret;
+2493	}
+=== fuse_iomap_write_ops fs/fuse/file.c:1481
+1481	static const struct iomap_write_ops fuse_iomap_write_ops = {
+1482		.read_folio_range = fuse_iomap_read_folio_range,
+1483	};
+=== fuse_writeback_ops fs/fuse/file.c:2344
+2344	static const struct iomap_writeback_ops fuse_writeback_ops = {
+2345		.writeback_range	= fuse_iomap_writeback_range,
+2346		.writeback_submit	= fuse_iomap_writeback_submit,
+2347	};
+=== fuse_lock_owner_id fs/fuse/file.c:448
+448	u64 fuse_lock_owner_id(struct fuse_conn *fc, fl_owner_t id)
+449	{
+450		u32 *k = fc->scramble_key;
+451		u64 v = (unsigned long) id;
+452		u32 v0 = v;
+453		u32 v1 = v >> 32;
+454		u32 sum = 0;
+455		int i;
+456	
+457		for (i = 0; i < 32; i++) {
+458			v0 += ((v1 << 4 ^ v1 >> 5) + v1) ^ (sum + k[sum & 3]);
+459			sum += 0x9E3779B9;
+460			v1 += ((v0 << 4 ^ v0 >> 5) + v0) ^ (sum + k[sum>>11 & 3]);
+461		}
+462	
+463		return (u64) v0 + ((u64) v1 << 32);
+464	}
+=== fuse_flush_writepages fs/fuse/file.c:2036
+2036	void fuse_flush_writepages(struct inode *inode)
+2037	__releases(fi->lock)
+2038	__acquires(fi->lock)
+2039	{
+2040		struct fuse_mount *fm = get_fuse_mount(inode);
+2041		struct fuse_inode *fi = get_fuse_inode(inode);
+2042		loff_t crop = i_size_read(inode);
+2043		struct fuse_writepage_args *wpa;
+2044	
+2045		while (fi->writectr >= 0 && !list_empty(&fi->queued_writes)) {
+2046			wpa = list_entry(fi->queued_writes.next,
+2047					 struct fuse_writepage_args, queue_entry);
+2048			list_del_init(&wpa->queue_entry);
+2049			fuse_send_writepage(fm, wpa, crop);
+2050		}
+2051	}
+=== fuse_writepage_free fs/fuse/file.c:1948
+1948	static void fuse_writepage_free(struct fuse_writepage_args *wpa)
+1949	{
+1950		struct fuse_args_pages *ap = &wpa->ia.ap;
+1951	
+1952		if (wpa->bucket)
+1953			fuse_sync_bucket_dec(wpa->bucket);
+1954	
+1955		fuse_file_put(wpa->inode, wpa->ia.ff, false);
+1956	
+1957		kfree(ap->folios);
+1958		kfree(wpa);
+1959	}
+=== fuse_write_inode fs/fuse/file.c:2099
+2099	int fuse_write_inode(struct inode *inode, struct writeback_control *wbc)
+2100	{
+2101		struct fuse_inode *fi = get_fuse_inode(inode);
+2102		struct fuse_file *ff;
+2103		int err;
+2104	
+2105		/**
+2106		 * TODO - fully understand why this is necessary
+2107		 *
+2108		 * With fuse-bpf, fsstress fails if rename is enabled without this
+2109		 *
+2110		 * We are getting writes here on directory inodes, which do not have an
+2111		 * initialized file list so crash.
+2112		 *
+2113		 * The question is why we are getting those writes
+2114		 */
+2115		if (!S_ISREG(inode->i_mode))
+2116			return 0;
+2117	
+2118		ff = __fuse_write_file_get(fi);
+2119		err = fuse_flush_times(inode, ff);
+2120		if (ff)
+2121			fuse_file_put(inode, ff, false);
+2122	
+2123		return err;
+2124	}
+=== fuse_file_write_iter fs/fuse/file.c:1873
+1873	static ssize_t fuse_file_write_iter(struct kiocb *iocb, struct iov_iter *from)
+1874	{
+1875		struct file *file = iocb->ki_filp;
+1876		struct fuse_file *ff = file->private_data;
+1877		struct inode *inode = file_inode(file);
+1878	
+1879		if (fuse_is_bad(inode))
+1880			return -EIO;
+1881	
+1882		if (iocb->ki_flags & IOCB_DONTCACHE)
+1883			return -EOPNOTSUPP;
+1884	
+1885		if (FUSE_IS_DAX(inode))
+1886			return fuse_dax_write_iter(iocb, from);
+1887	
+1888	#ifdef CONFIG_FUSE_BPF
+1889		{
+1890			struct fuse_err_ret fer;
+1891	
+1892			fer = fuse_bpf_backing(inode, struct fuse_file_write_iter_io,
+1893					       fuse_file_write_iter_initialize,
+1894					       fuse_file_write_iter_backing,
+1895					       fuse_file_write_iter_finalize,
+1896					       iocb, from);
+1897			if (fer.ret)
+1898				return PTR_ERR(fer.result);
+1899		}
+1900	#endif
+1901	
+1902		/* FOPEN_DIRECT_IO overrides FOPEN_PASSTHROUGH */
+1903		if (ff->open_flags & FOPEN_DIRECT_IO)
+1904			return fuse_direct_write_iter(iocb, from);
+1905		else if (fuse_file_passthrough(ff))
+1906			return fuse_passthrough_write_iter(iocb, from);
+1907		else
+1908			return fuse_cache_write_iter(iocb, from);
+1909	}
+=== fuse_file_lock fs/fuse/file.c:2620
+2620	static int fuse_file_lock(struct file *file, int cmd, struct file_lock *fl)
+2621	{
+2622		struct inode *inode = file_inode(file);
+2623		struct fuse_conn *fc = get_fuse_conn(inode);
+2624		int err;
+2625	
+2626		if (cmd == F_CANCELLK) {
+2627			err = 0;
+2628		} else if (cmd == F_GETLK) {
+2629			if (fc->no_lock) {
+2630				posix_test_lock(file, fl);
+2631				err = 0;
+2632			} else
+2633				err = fuse_getlk(file, fl);
+2634		} else {
+2635			if (fc->no_lock)
+2636				err = posix_lock_file(file, fl, NULL);
+2637			else
+2638				err = fuse_setlk(file, fl, 0);
+2639		}
+2640		return err;
+2641	}
+=== fuse_setlk fs/fuse/file.c:2594
+2594	static int fuse_setlk(struct file *file, struct file_lock *fl, int flock)
+2595	{
+2596		struct inode *inode = file_inode(file);
+2597		struct fuse_mount *fm = get_fuse_mount(inode);
+2598		FUSE_ARGS(args);
+2599		struct fuse_lk_in inarg;
+2600		int opcode = (fl->c.flc_flags & FL_SLEEP) ? FUSE_SETLKW : FUSE_SETLK;
+2601		struct pid *pid = fl->c.flc_type != F_UNLCK ? task_tgid(current) : NULL;
+2602		pid_t pid_nr = pid_nr_ns(pid, fm->fc->pid_ns);
+2603		int err;
+2604	
+2605		if (fl->fl_lmops && fl->fl_lmops->lm_grant) {
+2606			/* NLM needs asynchronous locks, which we don't support yet */
+2607			return -ENOLCK;
+2608		}
+2609	
+2610		fuse_lk_fill(&args, file, fl, opcode, pid_nr, flock, &inarg);
+2611		err = fuse_simple_request(fm, &args);
+2612	
+2613		/* locking is restartable */
+2614		if (err == -EINTR)
+2615			err = -ERESTARTSYS;
+2616	
+2617		return err;
+2618	}
+=== fuse_file_flock fs/fuse/file.c:2643
+2643	static int fuse_file_flock(struct file *file, int cmd, struct file_lock *fl)
+2644	{
+2645		struct inode *inode = file_inode(file);
+2646		struct fuse_conn *fc = get_fuse_conn(inode);
+2647		struct fuse_file *ff = file->private_data;
+2648		int err;
+2649	
+2650	#ifdef CONFIG_FUSE_BPF
+2651		/* TODO - this is simply passthrough, not a proper BPF filter */
+2652		if (ff->backing_file)
+2653			return fuse_file_flock_backing(file, cmd, fl);
+2654	#endif
+2655	
+2656		if (fc->no_flock) {
+2657			err = locks_lock_file_wait(file, fl);
+2658		} else {
+2659	
+2660			/* emulate flock with POSIX locks */
+2661			ff->flock = true;
+2662			err = fuse_setlk(file, fl, 1);
+2663		}
+2664	
+2665		return err;
+2666	}
+=== fuse_splice_write fs/fuse/file.c:1930
+1930	static ssize_t fuse_splice_write(struct pipe_inode_info *pipe, struct file *out,
+1931					 loff_t *ppos, size_t len, unsigned int flags)
+1932	{
+1933		struct fuse_file *ff = out->private_data;
+1934	
+1935	#ifdef CONFIG_FUSE_BPF
+1936		/* TODO - this is simply passthrough, not a proper BPF filter */
+1937		if (ff->backing_file)
+1938			return fuse_splice_write_backing(pipe, out, ppos, len, flags);
+1939	#endif
+1940	
+1941		/* FOPEN_DIRECT_IO overrides FOPEN_PASSTHROUGH */
+1942		if (fuse_file_passthrough(ff) && !(ff->open_flags & FOPEN_DIRECT_IO))
+1943			return fuse_passthrough_splice_write(pipe, out, ppos, len, flags);
+1944		else
+1945			return iter_file_splice_write(pipe, out, ppos, len, flags);
+1946	}
+=== fuse_write_update_attr fs/fuse/file.c:1183
+1183	bool fuse_write_update_attr(struct inode *inode, loff_t pos, ssize_t written)
+1184	{
+1185		struct fuse_conn *fc = get_fuse_conn(inode);
+1186		struct fuse_inode *fi = get_fuse_inode(inode);
+1187		bool ret = false;
+1188	
+1189		spin_lock(&fi->lock);
+1190		fi->attr_version = atomic64_inc_return(&fc->attr_version);
+1191		if (written > 0 && pos > inode->i_size) {
+1192			i_size_write(inode, pos);
+1193			ret = true;
+1194		}
+1195		spin_unlock(&fi->lock);
+1196	
+1197		fuse_invalidate_attr_mask(inode, FUSE_STATX_MODSIZE);
+1198	
+1199		return ret;
+1200	}
+=== fuse_perform_write fs/fuse/file.c:1346
+1346	static ssize_t fuse_perform_write(struct kiocb *iocb, struct iov_iter *ii)
+1347	{
+1348		struct address_space *mapping = iocb->ki_filp->f_mapping;
+1349		struct inode *inode = mapping->host;
+1350		struct fuse_conn *fc = get_fuse_conn(inode);
+1351		struct fuse_inode *fi = get_fuse_inode(inode);
+1352		loff_t pos = iocb->ki_pos;
+1353		int err = 0;
+1354		ssize_t res = 0;
+1355	
+1356		if (inode->i_size < pos + iov_iter_count(ii))
+1357			set_bit(FUSE_I_SIZE_UNSTABLE, &fi->state);
+1358	
+1359		do {
+1360			ssize_t count;
+1361			struct fuse_io_args ia = {};
+1362			struct fuse_args_pages *ap = &ia.ap;
+1363			unsigned int nr_pages = fuse_wr_pages(pos, iov_iter_count(ii),
+1364							      fc->max_pages);
+1365	
+1366			ap->folios = fuse_folios_alloc(nr_pages, GFP_KERNEL, &ap->descs);
+1367			if (!ap->folios) {
+1368				err = -ENOMEM;
+1369				break;
+1370			}
+1371	
+1372			count = fuse_fill_write_pages(&ia, mapping, ii, pos, nr_pages);
+1373			if (count <= 0) {
+1374				err = count;
+1375			} else {
+1376				err = fuse_send_write_pages(&ia, iocb, inode,
+1377							    pos, count);
+1378				if (!err) {
+1379					size_t num_written = ia.write.out.size;
+1380	
+1381					res += num_written;
+1382					pos += num_written;
+1383	
+1384					/* break out of the loop on short write */
+1385					if (num_written != count)
+1386						err = -EIO;
+1387				}
+1388			}
+1389			kfree(ap->folios);
+1390		} while (!err && iov_iter_count(ii));
+1391	
+1392		fuse_write_update_attr(inode, pos, res);
+1393		clear_bit(FUSE_I_SIZE_UNSTABLE, &fi->state);
+1394	
+1395		if (!res)
+1396			return err;
+1397		iocb->ki_pos += res;
+1398		return res;
+1399	}
+=== fuse_page_mkwrite fs/fuse/file.c:2420
+2420	static vm_fault_t fuse_page_mkwrite(struct vm_fault *vmf)
+2421	{
+2422		struct folio *folio = page_folio(vmf->page);
+2423		struct inode *inode = file_inode(vmf->vma->vm_file);
+2424	
+2425		file_update_time(vmf->vma->vm_file);
+2426		folio_lock(folio);
+2427		if (folio->mapping != inode->i_mapping) {
+2428			folio_unlock(folio);
+2429			return VM_FAULT_NOPAGE;
+2430		}
+2431	
+2432		folio_wait_writeback(folio);
+2433		return VM_FAULT_LOCKED;
+2434	}
+=== fuse_writepages fs/fuse/file.c:2349
+2349	static int fuse_writepages(struct address_space *mapping,
+2350				   struct writeback_control *wbc)
+2351	{
+2352		struct inode *inode = mapping->host;
+2353		struct fuse_conn *fc = get_fuse_conn(inode);
+2354		struct fuse_fill_wb_data data = {};
+2355		struct iomap_writepage_ctx wpc = {
+2356			.inode = inode,
+2357			.iomap.type = IOMAP_MAPPED,
+2358			.wbc = wbc,
+2359			.ops = &fuse_writeback_ops,
+2360			.wb_ctx	= &data,
+2361		};
+2362	
+2363		if (fuse_is_bad(inode))
+2364			return -EIO;
+2365	
+2366		if (wbc->sync_mode == WB_SYNC_NONE &&
+2367		    fc->num_background >= fc->congestion_threshold)
+2368			return 0;
+2369	
+2370		return iomap_writepages(&wpc);
+2371	}
+=== fuse_iomap_writeback_submit fs/fuse/file.c:2326
+2326	static int fuse_iomap_writeback_submit(struct iomap_writepage_ctx *wpc,
+2327					       int error)
+2328	{
+2329		struct fuse_fill_wb_data *data = wpc->wb_ctx;
+2330	
+2331		WARN_ON_ONCE(!data);
+2332	
+2333		if (data->wpa) {
+2334			WARN_ON(!data->wpa->ia.ap.num_folios);
+2335			fuse_writepages_send(wpc->inode, data);
+2336		}
+2337	
+2338		if (data->ff)
+2339			fuse_file_put(wpc->inode, data->ff, false);
+2340	
+2341		return error;
+2342	}
+=== fuse_iomap_writeback_range fs/fuse/file.c:2279
+2279	static ssize_t fuse_iomap_writeback_range(struct iomap_writepage_ctx *wpc,
+2280						  struct folio *folio, u64 pos,
+2281						  unsigned len, u64 end_pos)
+2282	{
+2283		struct fuse_fill_wb_data *data = wpc->wb_ctx;
+2284		struct fuse_writepage_args *wpa = data->wpa;
+2285		struct fuse_args_pages *ap = &wpa->ia.ap;
+2286		struct inode *inode = wpc->inode;
+2287		struct fuse_inode *fi = get_fuse_inode(inode);
+2288		struct fuse_conn *fc = get_fuse_conn(inode);
+2289		loff_t offset = offset_in_folio(folio, pos);
+2290	
+2291		WARN_ON_ONCE(!data);
+2292	
+2293		if (!data->ff) {
+2294			data->ff = fuse_write_file_get(fi);
+2295			if (!data->ff)
+2296				return -EIO;
+2297		}
+2298	
+2299		if (wpa && fuse_writepage_need_send(fc, pos, len, ap, data)) {
+2300			fuse_writepages_send(inode, data);
+2301			data->wpa = NULL;
+2302			data->nr_bytes = 0;
+2303		}
+2304	
+2305		if (data->wpa == NULL) {
+2306			wpa = fuse_writepage_args_setup(folio, offset, data->ff);
+2307			if (!wpa)
+2308				return -ENOMEM;
+2309			fuse_file_get(wpa->ia.ff);
+2310			data->max_folios = 1;
+2311			ap = &wpa->ia.ap;
+2312		}
+2313	
+2314		iomap_start_folio_write(inode, folio, 1);
+2315		fuse_writepage_args_page_fill(wpa, folio, ap->num_folios,
+2316					      offset, len);
+2317		data->nr_bytes += len;
+2318	
+2319		ap->num_folios++;
+2320		if (!data->wpa)
+2321			data->wpa = wpa;
+2322	
+2323		return len;
+2324	}
+=== fuse_writepage_end fs/fuse/file.c:2053
+2053	static void fuse_writepage_end(struct fuse_mount *fm, struct fuse_args *args,
+2054				       int error)
+2055	{
+2056		struct fuse_writepage_args *wpa =
+2057			container_of(args, typeof(*wpa), ia.ap.args);
+2058		struct inode *inode = wpa->inode;
+2059		struct fuse_inode *fi = get_fuse_inode(inode);
+2060		struct fuse_conn *fc = get_fuse_conn(inode);
+2061	
+2062		mapping_set_error(inode->i_mapping, error);
+2063		/*
+2064		 * A writeback finished and this might have updated mtime/ctime on
+2065		 * server making local mtime/ctime stale.  Hence invalidate attrs.
+2066		 * Do this only if writeback_cache is not enabled.  If writeback_cache
+2067		 * is enabled, we trust local ctime/mtime.
+2068		 */
+2069		if (!fc->writeback_cache)
+2070			fuse_invalidate_attr_mask(inode, FUSE_STATX_MODIFY);
+2071		spin_lock(&fi->lock);
+2072		fi->writectr--;
+2073		fuse_writepage_finish(wpa);
+2074		spin_unlock(&fi->lock);
+2075		fuse_writepage_free(wpa);
+2076	}
+=== fuse_inode_bpf_backing_set fs/fuse/inode.c:539
+539	static int fuse_inode_bpf_backing_set(struct inode *inode, void *_nodeidp)
+540	{
+541		struct fuse_inode_identifier *fii =
+542			(struct fuse_inode_identifier *) _nodeidp;
+543		struct fuse_inode *fi = get_fuse_inode(inode);
+544	
+545		fi->nodeid = fii->nodeid;
+546	#ifdef CONFIG_FUSE_BPF
+547		fi->backing_inode = fii->backing_inode;
+548		if (fi->backing_inode)
+549			ihold(fi->backing_inode);
+550	#endif
+551	
+552		return 0;
+553	}
+=== fuse_inode_set fs/fuse/inode.c:528
+528	static int fuse_inode_set(struct inode *inode, void *_nodeidp)
+529	{
+530		struct fuse_inode_identifier *fii =
+531			(struct fuse_inode_identifier *) _nodeidp;
+532		struct fuse_inode *fi = get_fuse_inode(inode);
+533	
+534		fi->nodeid = fii->nodeid;
+535	
+536		return 0;
+537	}
+=== fuse_lock_inode fs/fuse/inode.c:733
+733	bool fuse_lock_inode(struct inode *inode)
+734	{
+735		bool locked = false;
+736	
+737		if (!get_fuse_conn(inode)->parallel_dirops) {
+738			mutex_lock(&get_fuse_inode(inode)->mutex);
+739			locked = true;
+740		}
+741	
+742		return locked;
+743	}
+=== fuse_unlock_inode fs/fuse/inode.c:745
+745	void fuse_unlock_inode(struct inode *inode, bool locked)
+746	{
+747		if (locked)
+748			mutex_unlock(&get_fuse_inode(inode)->mutex);
+749	}
+=== fuse_set_no_super fs/fuse/inode.c:2147
+2147	static int fuse_set_no_super(struct super_block *sb, struct fs_context *fsc)
+2148	{
+2149		return -ENOTCONN;
+2150	}
+=== fuse_conn_abort_write fs/fuse/control.c:35
+35	static ssize_t fuse_conn_abort_write(struct file *file, const char __user *buf,
+36					     size_t count, loff_t *ppos)
+37	{
+38		struct fuse_conn *fc = fuse_ctl_file_conn_get(file);
+39		if (fc) {
+40			if (fc->abort_err)
+41				fc->aborted = true;
+42			fuse_abort_conn(fc);
+43			fuse_conn_put(fc);
+44		}
+45		return count;
+46	}
+=== fuse_conn_max_background_write fs/fuse/control.c:120
+120	static ssize_t fuse_conn_max_background_write(struct file *file,
+121						      const char __user *buf,
+122						      size_t count, loff_t *ppos)
+123	{
+124		unsigned int val = 0;
+125		ssize_t ret;
+126	
+127		ret = fuse_conn_limit_write(file, buf, count, ppos, &val,
+128					    max_user_bgreq);
+129		if (ret > 0) {
+130			struct fuse_conn *fc = fuse_ctl_file_conn_get(file);
+131			if (fc) {
+132				spin_lock(&fc->bg_lock);
+133				fc->max_background = val;
+134				fc->blocked = fc->num_background >= fc->max_background;
+135				if (!fc->blocked)
+136					wake_up(&fc->blocked_waitq);
+137				spin_unlock(&fc->bg_lock);
+138				fuse_conn_put(fc);
+139			}
+140		}
+141	
+142		return ret;
+143	}
+=== fuse_conn_congestion_threshold_write fs/fuse/control.c:162
+162	static ssize_t fuse_conn_congestion_threshold_write(struct file *file,
+163							    const char __user *buf,
+164							    size_t count, loff_t *ppos)
+165	{
+166		unsigned int val = 0;
+167		struct fuse_conn *fc;
+168		ssize_t ret;
+169	
+170		ret = fuse_conn_limit_write(file, buf, count, ppos, &val,
+171					    max_user_congthresh);
+172		if (ret <= 0)
+173			goto out;
+174		fc = fuse_ctl_file_conn_get(file);
+175		if (!fc)
+176			goto out;
+177	
+178		WRITE_ONCE(fc->congestion_threshold, val);
+179		fuse_conn_put(fc);
+180	out:
+181		return ret;
+182	}
+=== fuse_setxattr fs/fuse/xattr.c:14
+14	int fuse_setxattr(struct inode *inode, const char *name, const void *value,
+15			  size_t size, int flags, unsigned int extra_flags)
+16	{
+17		struct fuse_mount *fm = get_fuse_mount(inode);
+18		FUSE_ARGS(args);
+19		struct fuse_setxattr_in inarg;
+20		int err;
+21	
+22		if (fm->fc->no_setxattr)
+23			return -EOPNOTSUPP;
+24	
+25		memset(&inarg, 0, sizeof(inarg));
+26		inarg.size = size;
+27		inarg.flags = flags;
+28		inarg.setxattr_flags = extra_flags;
+29	
+30		args.opcode = FUSE_SETXATTR;
+31		args.nodeid = get_node_id(inode);
+32		args.in_numargs = 3;
+33		args.in_args[0].size = fm->fc->setxattr_ext ?
+34			sizeof(inarg) : FUSE_COMPAT_SETXATTR_IN_SIZE;
+35		args.in_args[0].value = &inarg;
+36		args.in_args[1].size = strlen(name) + 1;
+37		args.in_args[1].value = name;
+38		args.in_args[2].size = size;
+39		args.in_args[2].value = value;
+40		err = fuse_simple_request(fm, &args);
+41		if (err == -ENOSYS) {
+42			fm->fc->no_setxattr = 1;
+43			err = -EOPNOTSUPP;
+44		}
+45		if (!err)
+46			fuse_update_ctime(inode);
+47	
+48		return err;
+49	}
+=== fuse_xattr_set fs/fuse/xattr.c:214
+214	static int fuse_xattr_set(const struct xattr_handler *handler,
+215				  struct mnt_idmap *idmap,
+216				  struct dentry *dentry, struct inode *inode,
+217				  const char *name, const void *value, size_t size,
+218				  int flags)
+219	{
+220	#ifdef CONFIG_FUSE_BPF
+221		struct fuse_err_ret fer;
+222	
+223		if (value)
+224			fer = fuse_bpf_backing(inode, struct fuse_setxattr_in,
+225				       fuse_setxattr_initialize, fuse_setxattr_backing,
+226				       fuse_setxattr_finalize, dentry, name, value,
+227				       size, flags);
+228		else
+229			fer = fuse_bpf_backing(inode, struct fuse_dummy_io,
+230					       fuse_removexattr_initialize,
+231					       fuse_removexattr_backing,
+232					       fuse_removexattr_finalize,
+233					       dentry, name);
+234		if (fer.ret)
+235			return PTR_ERR(fer.result);
+236	#endif
+237	
+238		if (fuse_is_bad(inode))
+239			return -EIO;
+240	
+241		if (!value)
+242			return fuse_removexattr(inode, name);
+243	
+244		return fuse_setxattr(inode, name, value, size, flags, 0);
+245	}
+=== fuse_set_acl fs/fuse/acl.c:95
+95	int fuse_set_acl(struct mnt_idmap *idmap, struct dentry *dentry,
+96			 struct posix_acl *acl, int type)
+97	{
+98		struct inode *inode = d_inode(dentry);
+99		struct fuse_conn *fc = get_fuse_conn(inode);
+100		const char *name;
+101		int ret;
+102	
+103		if (fuse_is_bad(inode))
+104			return -EIO;
+105	
+106		if (fc->no_setxattr || fuse_no_acl(fc, inode))
+107			return -EOPNOTSUPP;
+108	
+109		if (type == ACL_TYPE_ACCESS)
+110			name = XATTR_NAME_POSIX_ACL_ACCESS;
+111		else if (type == ACL_TYPE_DEFAULT)
+112			name = XATTR_NAME_POSIX_ACL_DEFAULT;
+113		else
+114			return -EINVAL;
+115	
+116		if (acl) {
+117			unsigned int extra_flags = 0;
+118			/*
+119			 * Fuse userspace is responsible for updating access
+120			 * permissions in the inode, if needed. fuse_setxattr
+121			 * invalidates the inode attributes, which will force
+122			 * them to be refreshed the next time they are used,
+123			 * and it also updates i_ctime.
+124			 */
+125			size_t size = posix_acl_xattr_size(acl->a_count);
+126			void *value;
+127	
+128			if (size > PAGE_SIZE)
+129				return -E2BIG;
+130	
+131			value = kmalloc(size, GFP_KERNEL);
+132			if (!value)
+133				return -ENOMEM;
+134	
+135			ret = posix_acl_to_xattr(fc->user_ns, acl, value, size);
+136			if (ret < 0) {
+137				kfree(value);
+138				return ret;
+139			}
+140	
+141			/*
+142			 * Fuse daemons without FUSE_POSIX_ACL never changed the passed
+143			 * through POSIX ACLs. Such daemons don't expect setgid bits to
+144			 * be stripped.
+145			 */
+146			if (fc->posix_acl &&
+147			    !in_group_or_capable(idmap, inode,
+148						 i_gid_into_vfsgid(idmap, inode)))
+149				extra_flags |= FUSE_SETXATTR_ACL_KILL_SGID;
+150	
+151			ret = fuse_setxattr(inode, name, value, size, 0, extra_flags);
+152			kfree(value);
+153		} else {
+154			ret = fuse_removexattr(inode, name);
+155		}
+156	
+157		if (fc->posix_acl) {
+158			/*
+159			 * Fuse daemons without FUSE_POSIX_ACL never cached POSIX ACLs
+160			 * and didn't invalidate attributes. Retain that behavior.
+161			 */
+162			forget_all_cached_acls(inode);
+163			fuse_invalidate_attr(inode);
+164		}
+165	
+166		return ret;
+167	}
+=== fuse_fileattr_set fs/fuse/ioctl.c:551
+551	int fuse_fileattr_set(struct mnt_idmap *idmap,
+552			      struct dentry *dentry, struct file_kattr *fa)
+553	{
+554		struct inode *inode = d_inode(dentry);
+555		struct fuse_file *ff;
+556		unsigned int flags = fa->flags;
+557		struct fsxattr xfa;
+558		int err;
+559	
+560		ff = fuse_priv_ioctl_prepare(inode);
+561		if (IS_ERR(ff))
+562			return PTR_ERR(ff);
+563	
+564		if (fa->flags_valid) {
+565			err = fuse_priv_ioctl(inode, ff, FS_IOC_SETFLAGS,
+566					      &flags, sizeof(flags));
+567			if (err)
+568				goto cleanup;
+569		} else {
+570			memset(&xfa, 0, sizeof(xfa));
+571			xfa.fsx_xflags = fa->fsx_xflags;
+572			xfa.fsx_extsize = fa->fsx_extsize;
+573			xfa.fsx_nextents = fa->fsx_nextents;
+574			xfa.fsx_projid = fa->fsx_projid;
+575			xfa.fsx_cowextsize = fa->fsx_cowextsize;
+576	
+577			err = fuse_priv_ioctl(inode, ff, FS_IOC_FSSETXATTR,
+578					      &xfa, sizeof(xfa));
+579		}
+580	
+581	cleanup:
+582		fuse_priv_ioctl_cleanup(inode, ff);
+583	
+584		return err;
+585	}
+=== fuse_file_accessed fs/fuse/passthrough.c:15
+15	static void fuse_file_accessed(struct file *file)
+16	{
+17		struct inode *inode = file_inode(file);
+18	
+19		fuse_invalidate_atime(inode);
+20	}
+=== fuse_passthrough_write_iter fs/fuse/passthrough.c:71
+71	ssize_t fuse_passthrough_write_iter(struct kiocb *iocb,
+72					    struct iov_iter *iter)
+73	{
+74		struct file *file = iocb->ki_filp;
+75		struct inode *inode = file_inode(file);
+76		struct fuse_file *ff = file->private_data;
+77		struct file *backing_file = fuse_file_passthrough(ff);
+78		size_t count = iov_iter_count(iter);
+79		ssize_t ret;
+80		struct backing_file_ctx ctx = {
+81			.cred = ff->cred,
+82			.end_write = fuse_passthrough_end_write,
+83		};
+84	
+85		pr_debug("%s: backing_file=0x%p, pos=%lld, len=%zu\n", __func__,
+86			 backing_file, iocb->ki_pos, count);
+87	
+88		if (!count)
+89			return 0;
+90	
+91		inode_lock(inode);
+92		ret = backing_file_write_iter(backing_file, iter, iocb, iocb->ki_flags,
+93					      &ctx);
+94		inode_unlock(inode);
+95	
+96		return ret;
+97	}
+=== fuse_passthrough_end_write fs/fuse/passthrough.c:22
+22	static void fuse_passthrough_end_write(struct kiocb *iocb, ssize_t ret)
+23	{
+24		struct inode *inode = file_inode(iocb->ki_filp);
+25		struct fuse_conn *fc = get_fuse_conn(inode);
+26		struct fuse_file *ff = iocb->ki_filp->private_data;
+27		struct file *backing_file = fuse_file_passthrough(ff);
+28		struct inode *backing_inode = file_inode(backing_file);
+29	
+30		if (!fc->writeback_cache) {
+31			fuse_write_update_attr(inode, iocb->ki_pos, ret);
+32		} else {
+33			inode_set_mtime_to_ts(inode, inode_get_mtime(backing_inode));
+34			inode_set_ctime_to_ts(inode, inode_get_ctime(backing_inode));
+35			inode->i_blocks = backing_inode->i_blocks;
+36			i_size_write(inode, i_size_read(backing_inode));
+37		}
+38		if (ret > 0) {
+39			invalidate_inode_pages2_range(inode->i_mapping,
+40					(iocb->ki_pos - ret) >> PAGE_SHIFT, iocb->ki_pos >> PAGE_SHIFT);
+41		}
+42	}
+=== fuse_passthrough_splice_write fs/fuse/passthrough.c:126
+126	ssize_t fuse_passthrough_splice_write(struct pipe_inode_info *pipe,
+127					      struct file *out, loff_t *ppos,
+128					      size_t len, unsigned int flags)
+129	{
+130		struct fuse_file *ff = out->private_data;
+131		struct file *backing_file = fuse_file_passthrough(ff);
+132		struct inode *inode = file_inode(out);
+133		ssize_t ret;
+134		struct backing_file_ctx ctx = {
+135			.cred = ff->cred,
+136			.end_write = fuse_passthrough_end_write,
+137		};
+138		struct kiocb iocb;
+139	
+140		pr_debug("%s: backing_file=0x%p, pos=%lld, len=%zu, flags=0x%x\n", __func__,
+141			 backing_file, *ppos, len, flags);
+142	
+143		inode_lock(inode);
+144		init_sync_kiocb(&iocb, out);
+145		iocb.ki_pos = *ppos;
+146		ret = backing_file_splice_write(pipe, backing_file, &iocb, len, flags, &ctx);
+147		*ppos = iocb.ki_pos;
+148		inode_unlock(inode);
+149	
+150		return ret;
+151	}
+=== fuse_uring_commit_fetch fs/fuse/dev_uring.c:894
+894	static int fuse_uring_commit_fetch(struct io_uring_cmd *cmd, int issue_flags,
+895					   struct fuse_conn *fc)
+896	{
+897		const struct fuse_uring_cmd_req *cmd_req = io_uring_sqe_cmd(cmd->sqe);
+898		struct fuse_ring_ent *ent;
+899		int err;
+900		struct fuse_ring *ring = fc->ring;
+901		struct fuse_ring_queue *queue;
+902		uint64_t commit_id = READ_ONCE(cmd_req->commit_id);
+903		unsigned int qid = READ_ONCE(cmd_req->qid);
+904		struct fuse_pqueue *fpq;
+905		struct fuse_req *req;
+906	
+907		err = -ENOTCONN;
+908		if (!ring)
+909			return err;
+910	
+911		if (qid >= ring->nr_queues)
+912			return -EINVAL;
+913	
+914		queue = ring->queues[qid];
+915		if (!queue)
+916			return err;
+917		fpq = &queue->fpq;
+918	
+919		if (!READ_ONCE(fc->connected))
+920			return err;
+921	
+922		spin_lock(&queue->lock);
+923		if (unlikely(queue->stopped)) {
+924			spin_unlock(&queue->lock);
+925			return err;
+926		}
+927	
+928		/* Find a request based on the unique ID of the fuse request
+929		 * This should get revised, as it needs a hash calculation and list
+930		 * search. And full struct fuse_pqueue is needed (memory overhead).
+931		 * As well as the link from req to ring_ent.
+932		 */
+933		req = fuse_request_find(fpq, commit_id);
+934		err = -ENOENT;
+935		if (!req) {
+936			pr_info("qid=%d commit_id %llu not found\n", queue->qid,
+937				commit_id);
+938			spin_unlock(&queue->lock);
+939			return err;
+940		}
+941		list_del_init(&req->list);
+942		ent = req->ring_entry;
+943		req->ring_entry = NULL;
+944	
+945		err = fuse_ring_ent_set_commit(ent);
+946		if (err != 0) {
+947			pr_info_ratelimited("qid=%d commit_id %llu state %d",
+948					    queue->qid, commit_id, ent->state);
+949			spin_unlock(&queue->lock);
+950			req->out.h.error = err;
+951			clear_bit(FR_SENT, &req->flags);
+952			fuse_request_end(req);
+953			return err;
+954		}
+955	
+956		ent->cmd = cmd;
+957		spin_unlock(&queue->lock);
+958	
+959		/* without the queue lock, as other locks are taken */
+960		fuse_uring_prepare_cancel(cmd, issue_flags, ent);
+961		fuse_uring_commit(ent, req, issue_flags);
+962	
+963		/*
+964		 * Fetching the next request is absolutely required as queued
+965		 * fuse requests would otherwise not get processed - committing
+966		 * and fetching is done in one step vs legacy fuse, which has separated
+967		 * read (fetch request) and write (commit result).
+968		 */
+969		fuse_uring_next_fuse_req(ent, queue, issue_flags);
+970		return 0;
+971	}
+=== fuse_file_accessed fs/fuse/fuse_bpf_backing.c:42
+42	static void fuse_file_accessed(struct file *dst_file, struct file *src_file)
+43	{
+44		struct inode *dst_inode;
+45		struct inode *src_inode;
+46		struct timespec64 dst_ctime, src_ctime, dst_mtime, src_mtime;
+47	
+48		if (dst_file->f_flags & O_NOATIME)
+49			return;
+50	
+51		dst_inode = file_inode(dst_file);
+52		src_inode = file_inode(src_file);
+53	
+54		dst_ctime = inode_get_ctime(dst_inode);
+55		src_ctime = inode_get_ctime(src_inode);
+56		dst_mtime = inode_get_mtime(dst_inode);
+57		src_mtime = inode_get_mtime(src_inode);
+58		if (!timespec64_equal(&dst_mtime, &src_mtime) ||
+59		    !timespec64_equal(&dst_ctime, &src_ctime)) {
+60			// Why not just call these two unconditionally?
+61			inode_set_mtime_to_ts(dst_inode, inode_get_mtime(src_inode));
+62			inode_set_ctime_to_ts(dst_inode, inode_get_ctime(src_inode));
+63		}
+64	
+65		touch_atime(&dst_file->f_path);
+66	}

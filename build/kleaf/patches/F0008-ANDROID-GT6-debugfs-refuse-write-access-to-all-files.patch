@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 28 Dec 2026 15:00:00 -0900
+Subject: [PATCH F0008] ANDROID: GT6: debugfs: Refuse write access to all files
+
+Some debugfs files write clocks, registers or firmware messages. The
+project does not permit write access to the hardware through debug files
+(project decisions D73 and D74).
+
+Refuse each open of a debugfs file that has write mode. All debugfs open
+functions that call the open function of a file use this check. Read
+access does not change. tracefs is a different file system and does not
+change.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+ fs/debugfs/file.c |    4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/fs/debugfs/file.c b/fs/debugfs/file.c
+index 880a8a9deacf..1cdab29cc298 100644
+--- a/fs/debugfs/file.c
++++ b/fs/debugfs/file.c
+@@ -268,6 +268,10 @@ static int debugfs_locked_down(struct inode *inode,
+ 			       struct file *filp,
+ 			       const struct file_operations *real_fops)
+ {
++	/* Some files write hardware registers. Permit read access only. */
++	if (filp->f_mode & FMODE_WRITE)
++		return -EPERM;
++
+ 	if ((inode->i_mode & 07777 & ~0444) == 0 &&
+ 	    !(filp->f_mode & FMODE_WRITE) &&
+ 	    (!real_fops ||
+-- 
+2.51.0

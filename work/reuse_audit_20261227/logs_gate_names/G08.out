@@ -1,0 +1,751 @@
+=== fuse_prog_ops kernel/bpf/bpf_fuse.c:72
+72	const struct bpf_prog_ops fuse_prog_ops = {
+73	};
+=== fuse_prog_func_proto kernel/bpf/bpf_fuse.c:8
+7	static const struct bpf_func_proto *
+8	fuse_prog_func_proto(enum bpf_func_id func_id, const struct bpf_prog *prog)
+9	{
+10		switch (func_id) {
+11		case BPF_FUNC_trace_printk:
+12				return bpf_get_trace_printk_proto();
+13	
+14		case BPF_FUNC_get_current_uid_gid:
+15				return &bpf_get_current_uid_gid_proto;
+16	
+17		case BPF_FUNC_get_current_pid_tgid:
+18				return &bpf_get_current_pid_tgid_proto;
+19	
+20		case BPF_FUNC_map_lookup_elem:
+21			return &bpf_map_lookup_elem_proto;
+22	
+23		case BPF_FUNC_map_update_elem:
+24			return &bpf_map_update_elem_proto;
+25	
+26		default:
+27			pr_debug("Invalid fuse bpf func %d\n", func_id);
+28			return NULL;
+29		}
+30	}
+=== fuse_prog_is_valid_access kernel/bpf/bpf_fuse.c:32
+32	static bool fuse_prog_is_valid_access(int off, int size,
+33					enum bpf_access_type type,
+34					const struct bpf_prog *prog,
+35					struct bpf_insn_access_aux *info)
+36	{
+37		int i;
+38	
+39		if (off < 0 || off > offsetofend(struct fuse_bpf_args, out_args))
+40			return false;
+41	
+42		/* TODO This is garbage. Do it properly */
+43		for (i = 0; i < 5; i++) {
+44			if (off == offsetof(struct fuse_bpf_args, in_args[i].value)) {
+45				info->reg_type = PTR_TO_BUF;
+46				info->ctx_field_size = 256;
+47				if (type != BPF_READ)
+48					return false;
+49				return true;
+50			}
+51		}
+52		for (i = 0; i < 3; i++) {
+53			if (off == offsetof(struct fuse_bpf_args, out_args[i].value)) {
+54				info->reg_type = PTR_TO_BUF;
+55				info->ctx_field_size = 256;
+56				if (type != BPF_READ)
+57					return false;
+58				return true;
+59			}
+60		}
+61		if (type != BPF_READ)
+62			return false;
+63	
+64		return true;
+65	}
+=== fuse_get_bpf_prog kernel/bpf/bpf_fuse.c:75
+75	struct bpf_prog *fuse_get_bpf_prog(struct file *file)
+76	{
+77		struct bpf_prog *bpf_prog = ERR_PTR(-EINVAL);
+78	
+79		if (!file || IS_ERR(file))
+80			return bpf_prog;
+81		/**
+82		 * Two ways of getting a bpf prog from another task's fd, since
+83		 * bpf_prog_get_type_dev only works with an fd
+84		 *
+85		 * 1) Duplicate a little of the needed code. Requires access to
+86		 *    bpf_prog_fops for validation, which is not exported for modules
+87		 * 2) Insert the bpf_file object into a fd from the current task
+88		 *    Stupidly complex, but I think OK, as security checks are not run
+89		 *    during the existence of the handle
+90		 *
+91		 * Best would be to upstream 1) into kernel/bpf/syscall.c and export it
+92		 * for use here. Failing that, we have to use 2, since fuse must be
+93		 * compilable as a module.
+94		 */
+95	#if 1
+96		if (file->f_op != &bpf_prog_fops)
+97			goto out;
+98	
+99		bpf_prog = file->private_data;
+100		if (bpf_prog->type == BPF_PROG_TYPE_FUSE)
+101			bpf_prog_inc(bpf_prog);
+102		else
+103			bpf_prog = ERR_PTR(-EINVAL);
+104	
+105	#else
+106		{
+107			int task_fd = get_unused_fd_flags(file->f_flags);
+108	
+109			if (task_fd < 0)
+110				goto out;
+111	
+112			fd_install(task_fd, file);
+113	
+114			bpf_prog = bpf_prog_get_type_dev(task_fd, BPF_PROG_TYPE_FUSE,
+115							 false);
+116	
+117			/* Close the fd, which also closes the file */
+118			__close_fd(current->files, task_fd);
+119			file = NULL;
+120		}
+121	#endif
+122	
+123	out:
+124		if (file)
+125			fput(file);
+126		return bpf_prog;
+127	}
+=== __TRACE_SYSTEM_FUSE_SETATTR fs/fuse/fuse_trace.h:72: OPCODES
+=== TRACE_SYSTEM_FUSE_SETATTR fs/fuse/fuse_trace.h:72: OPCODES
+=== __TRACE_SYSTEM_FUSE_WRITE fs/fuse/fuse_trace.h:72: OPCODES
+=== TRACE_SYSTEM_FUSE_WRITE fs/fuse/fuse_trace.h:72: OPCODES
+=== __TRACE_SYSTEM_FUSE_SETXATTR fs/fuse/fuse_trace.h:72: OPCODES
+=== TRACE_SYSTEM_FUSE_SETXATTR fs/fuse/fuse_trace.h:72: OPCODES
+=== __TRACE_SYSTEM_FUSE_SETLK fs/fuse/fuse_trace.h:72: OPCODES
+=== TRACE_SYSTEM_FUSE_SETLK fs/fuse/fuse_trace.h:72: OPCODES
+=== __TRACE_SYSTEM_FUSE_SETLKW fs/fuse/fuse_trace.h:72: OPCODES
+=== TRACE_SYSTEM_FUSE_SETLKW fs/fuse/fuse_trace.h:72: OPCODES
+=== __TRACE_SYSTEM_FUSE_ACCESS fs/fuse/fuse_trace.h:72: OPCODES
+=== TRACE_SYSTEM_FUSE_ACCESS fs/fuse/fuse_trace.h:72: OPCODES
+=== __TRACE_SYSTEM_FUSE_SETUPMAPPING fs/fuse/fuse_trace.h:72: OPCODES
+=== TRACE_SYSTEM_FUSE_SETUPMAPPING fs/fuse/fuse_trace.h:72: OPCODES
+=== fuse_dev_splice_write fs/fuse/dev.c:2387
+2387	static ssize_t fuse_dev_splice_write(struct pipe_inode_info *pipe,
+2388					     struct file *out, loff_t *ppos,
+2389					     size_t len, unsigned int flags)
+2390	{
+2391		unsigned int head, tail, count;
+2392		unsigned nbuf;
+2393		unsigned idx;
+2394		struct pipe_buffer *bufs;
+2395		struct fuse_copy_state cs;
+2396		struct fuse_dev *fud = __fuse_get_dev(out);
+2397		size_t rem;
+2398		ssize_t ret;
+2399	
+2400		if (!fud)
+2401			return -EPERM;
+2402	
+2403		pipe_lock(pipe);
+2404	
+2405		head = pipe->head;
+2406		tail = pipe->tail;
+2407		count = pipe_occupancy(head, tail);
+2408	
+2409		bufs = kvmalloc_array(count, sizeof(struct pipe_buffer), GFP_KERNEL);
+2410		if (!bufs) {
+2411			pipe_unlock(pipe);
+2412			return -ENOMEM;
+2413		}
+2414	
+2415		nbuf = 0;
+2416		rem = 0;
+2417		for (idx = tail; !pipe_empty(head, idx) && rem < len; idx++)
+2418			rem += pipe_buf(pipe, idx)->len;
+2419	
+2420		ret = -EINVAL;
+2421		if (rem < len)
+2422			goto out_free;
+2423	
+2424		rem = len;
+2425		while (rem) {
+2426			struct pipe_buffer *ibuf;
+2427			struct pipe_buffer *obuf;
+2428	
+2429			if (WARN_ON(nbuf >= count || pipe_empty(head, tail)))
+2430				goto out_free;
+2431	
+2432			ibuf = pipe_buf(pipe, tail);
+2433			obuf = &bufs[nbuf];
+2434	
+2435			if (rem >= ibuf->len) {
+2436				*obuf = *ibuf;
+2437				ibuf->ops = NULL;
+2438				tail++;
+2439				pipe->tail = tail;
+2440			} else {
+2441				if (!pipe_buf_get(pipe, ibuf))
+2442					goto out_free;
+2443	
+2444				*obuf = *ibuf;
+2445				obuf->flags &= ~PIPE_BUF_FLAG_GIFT;
+2446				obuf->len = rem;
+2447				ibuf->offset += obuf->len;
+2448				ibuf->len -= obuf->len;
+2449			}
+2450			nbuf++;
+2451			rem -= obuf->len;
+2452		}
+2453		pipe_unlock(pipe);
+2454	
+2455		fuse_copy_init(&cs, false, NULL);
+2456		cs.pipebufs = bufs;
+2457		cs.nr_segs = nbuf;
+2458		cs.pipe = pipe;
+2459	
+2460		if (flags & SPLICE_F_MOVE)
+2461			cs.move_folios = true;
+2462	
+2463		ret = fuse_dev_do_write(fud, &cs, len);
+2464	
+2465		pipe_lock(pipe);
+2466	out_free:
+2467		for (idx = 0; idx < nbuf; idx++) {
+2468			struct pipe_buffer *buf = &bufs[idx];
+2469	
+2470			if (buf->ops)
+2471				pipe_buf_release(pipe, buf);
+2472		}
+2473		pipe_unlock(pipe);
+2474	
+2475		kvfree(bufs);
+2476		return ret;
+2477	}
+=== fuse_block_alloc fs/fuse/dev.c:175
+175	static bool fuse_block_alloc(struct fuse_conn *fc, bool for_background)
+176	{
+177		return !fc->initialized || (for_background && fc->blocked) ||
+178		       (fc->io_uring && fc->connected && !fuse_uring_ready(fc));
+179	}
+=== fuse_writepage_args_alloc fs/fuse/file.c:2126
+2126	static struct fuse_writepage_args *fuse_writepage_args_alloc(void)
+2127	{
+2128		struct fuse_writepage_args *wpa;
+2129		struct fuse_args_pages *ap;
+2130	
+2131		wpa = kzalloc(sizeof(*wpa), GFP_NOFS);
+2132		if (wpa) {
+2133			ap = &wpa->ia.ap;
+2134			ap->num_folios = 0;
+2135			ap->folios = fuse_folios_alloc(1, GFP_NOFS, &ap->descs);
+2136			if (!ap->folios) {
+2137				kfree(wpa);
+2138				wpa = NULL;
+2139			}
+2140		}
+2141		return wpa;
+2142	
+2143	}
+=== fuse_cache_write_iter fs/fuse/file.c:1499
+1499	static ssize_t fuse_cache_write_iter(struct kiocb *iocb, struct iov_iter *from)
+1500	{
+1501		struct file *file = iocb->ki_filp;
+1502		struct mnt_idmap *idmap = file_mnt_idmap(file);
+1503		struct address_space *mapping = file->f_mapping;
+1504		ssize_t written = 0;
+1505		struct inode *inode = mapping->host;
+1506		ssize_t err, count;
+1507		struct fuse_conn *fc = get_fuse_conn(inode);
+1508		bool writeback = false;
+1509	
+1510		if (fc->writeback_cache) {
+1511			/* Update size (EOF optimization) and mode (SUID clearing) */
+1512			err = fuse_update_attributes(mapping->host, file,
+1513						     STATX_SIZE | STATX_MODE);
+1514			if (err)
+1515				return err;
+1516	
+1517			if (!fc->handle_killpriv_v2 ||
+1518			    !setattr_should_drop_suidgid(idmap, file_inode(file)))
+1519				writeback = true;
+1520		}
+1521	
+1522		inode_lock(inode);
+1523	
+1524		err = count = generic_write_checks(iocb, from);
+1525		if (err <= 0)
+1526			goto out;
+1527	
+1528		task_io_account_write(count);
+1529	
+1530		err = kiocb_modified(iocb);
+1531		if (err)
+1532			goto out;
+1533	
+1534		if (iocb->ki_flags & IOCB_DIRECT) {
+1535			written = generic_file_direct_write(iocb, from);
+1536			if (written < 0 || !iov_iter_count(from))
+1537				goto out;
+1538			written = direct_write_fallback(iocb, from, written,
+1539					fuse_perform_write(iocb, from));
+1540		} else if (writeback) {
+1541			/*
+1542			 * Use iomap so that we can do granular uptodate reads
+1543			 * and granular dirty tracking for large folios.
+1544			 */
+1545			written = iomap_file_buffered_write(iocb, from,
+1546							    &fuse_iomap_ops,
+1547							    &fuse_iomap_write_ops,
+1548							    file);
+1549		} else {
+1550			written = fuse_perform_write(iocb, from);
+1551		}
+1552	out:
+1553		inode_unlock(inode);
+1554		if (written > 0)
+1555			written = generic_write_sync(iocb, written);
+1556	
+1557		return written ? written : err;
+1558	}
+=== fuse_direct_write_iter fs/fuse/file.c:1813
+1813	static ssize_t fuse_direct_write_iter(struct kiocb *iocb, struct iov_iter *from)
+1814	{
+1815		struct inode *inode = file_inode(iocb->ki_filp);
+1816		ssize_t res;
+1817		bool exclusive;
+1818	
+1819		fuse_dio_lock(iocb, from, &exclusive);
+1820		res = generic_write_checks(iocb, from);
+1821		if (res > 0) {
+1822			task_io_account_write(res);
+1823			if (!is_sync_kiocb(iocb)) {
+1824				res = fuse_direct_IO(iocb, from);
+1825			} else {
+1826				struct fuse_io_priv io = FUSE_IO_PRIV_SYNC(iocb);
+1827	
+1828				res = fuse_direct_io(&io, from, &iocb->ki_pos,
+1829						     FUSE_DIO_WRITE);
+1830				fuse_write_update_attr(inode, iocb->ki_pos, res);
+1831			}
+1832		}
+1833		fuse_dio_unlock(iocb, exclusive);
+1834	
+1835		return res;
+1836	}
+=== fuse_writeback_range fs/fuse/file.c:3018
+3018	static int fuse_writeback_range(struct inode *inode, loff_t start, loff_t end)
+3019	{
+3020		int err = filemap_write_and_wait_range(inode->i_mapping, start, LLONG_MAX);
+3021	
+3022		if (!err)
+3023			fuse_sync_writes(inode);
+3024	
+3025		return err;
+3026	}
+=== fuse_writepages_send fs/fuse/file.c:2233
+2233	static void fuse_writepages_send(struct inode *inode,
+2234					 struct fuse_fill_wb_data *data)
+2235	{
+2236		struct fuse_writepage_args *wpa = data->wpa;
+2237		struct fuse_inode *fi = get_fuse_inode(inode);
+2238	
+2239		spin_lock(&fi->lock);
+2240		list_add_tail(&wpa->queue_entry, &fi->queued_writes);
+2241		fuse_flush_writepages(inode);
+2242		spin_unlock(&fi->lock);
+2243	}
+=== bpf_prog_type_fuse_attr fs/fuse/inode.c:2470
+2470	static struct kobj_attribute bpf_prog_type_fuse_attr =
+2471			__ATTR_RO(bpf_prog_type_fuse);
+2472	#endif
+2473	
+2474	static struct attribute *bpf_attributes[] = {
+2475	#ifdef CONFIG_FUSE_BPF
+2476		&bpf_prog_type_fuse_attr.attr,
+2477	#endif
+2478		NULL,
+2479	};
+=== bpf_prog_type_fuse_show fs/fuse/inode.c:2464
+2464	static ssize_t bpf_prog_type_fuse_show(struct kobject *kobj,
+2465					       struct kobj_attribute *attr, char *buff)
+2466	{
+2467		return sysfs_emit(buff, "%d\n", BPF_PROG_TYPE_FUSE);
+2468	}
+=== fuse_set_acl fs/fuse/acl.c:95
+95	int fuse_set_acl(struct mnt_idmap *idmap, struct dentry *dentry,
+96			 struct posix_acl *acl, int type)
+97	{
+98		struct inode *inode = d_inode(dentry);
+99		struct fuse_conn *fc = get_fuse_conn(inode);
+100		const char *name;
+101		int ret;
+102	
+103		if (fuse_is_bad(inode))
+104			return -EIO;
+105	
+106		if (fc->no_setxattr || fuse_no_acl(fc, inode))
+107			return -EOPNOTSUPP;
+108	
+109		if (type == ACL_TYPE_ACCESS)
+110			name = XATTR_NAME_POSIX_ACL_ACCESS;
+111		else if (type == ACL_TYPE_DEFAULT)
+112			name = XATTR_NAME_POSIX_ACL_DEFAULT;
+113		else
+114			return -EINVAL;
+115	
+116		if (acl) {
+117			unsigned int extra_flags = 0;
+118			/*
+119			 * Fuse userspace is responsible for updating access
+120			 * permissions in the inode, if needed. fuse_setxattr
+121			 * invalidates the inode attributes, which will force
+122			 * them to be refreshed the next time they are used,
+123			 * and it also updates i_ctime.
+124			 */
+125			size_t size = posix_acl_xattr_size(acl->a_count);
+126			void *value;
+127	
+128			if (size > PAGE_SIZE)
+129				return -E2BIG;
+130	
+131			value = kmalloc(size, GFP_KERNEL);
+132			if (!value)
+133				return -ENOMEM;
+134	
+135			ret = posix_acl_to_xattr(fc->user_ns, acl, value, size);
+136			if (ret < 0) {
+137				kfree(value);
+138				return ret;
+139			}
+140	
+141			/*
+142			 * Fuse daemons without FUSE_POSIX_ACL never changed the passed
+143			 * through POSIX ACLs. Such daemons don't expect setgid bits to
+144			 * be stripped.
+145			 */
+146			if (fc->posix_acl &&
+147			    !in_group_or_capable(idmap, inode,
+148						 i_gid_into_vfsgid(idmap, inode)))
+149				extra_flags |= FUSE_SETXATTR_ACL_KILL_SGID;
+150	
+151			ret = fuse_setxattr(inode, name, value, size, 0, extra_flags);
+152			kfree(value);
+153		} else {
+154			ret = fuse_removexattr(inode, name);
+155		}
+156	
+157		if (fc->posix_acl) {
+158			/*
+159			 * Fuse daemons without FUSE_POSIX_ACL never cached POSIX ACLs
+160			 * and didn't invalidate attributes. Retain that behavior.
+161			 */
+162			forget_all_cached_acls(inode);
+163			fuse_invalidate_attr(inode);
+164		}
+165	
+166		return ret;
+167	}
+=== fuse_file_write_iter_backing fs/fuse/fuse_bpf_backing.c:924
+924	int fuse_file_write_iter_backing(struct fuse_bpf_args *fa,
+925			struct kiocb *iocb, struct iov_iter *from)
+926	{
+927		struct file *file = iocb->ki_filp;
+928		struct fuse_file *ff = file->private_data;
+929		struct fuse_write_iter_out *fwio = fa->out_args[0].value;
+930		ssize_t ret;
+931	
+932		if (!iov_iter_count(from))
+933			return 0;
+934	
+935		/* TODO This just plain ignores any change to fuse_write_in */
+936		/* TODO uint32_t seems smaller than ssize_t.... right? */
+937		inode_lock(file_inode(file));
+938	
+939		fuse_copyattr(file, ff->backing_file);
+940	
+941		if (is_sync_kiocb(iocb)) {
+942			ret = vfs_iter_write(ff->backing_file, from, &iocb->ki_pos,
+943						   iocb->ki_flags & FUSE_BPF_IOCB_MASK);
+944	
+945			/* Must reflect change in size of backing file to upper file */
+946			if (ret > 0)
+947				fuse_copyattr(file, ff->backing_file);
+948		} else {
+949			struct fuse_bpf_aio_req *aio_req;
+950	
+951			ret = -ENOMEM;
+952			aio_req = kmem_cache_zalloc(fuse_bpf_aio_request_cachep, GFP_KERNEL);
+953			if (!aio_req)
+954				goto out;
+955	
+956			aio_req->iocb_orig = iocb;
+957			kiocb_clone(&aio_req->iocb, iocb, ff->backing_file);
+958			aio_req->iocb.ki_complete = fuse_bpf_aio_rw_complete;
+959			refcount_set(&aio_req->ref, 2);
+960			ret = vfs_iocb_iter_write(ff->backing_file, &aio_req->iocb, from);
+961			fuse_bpf_aio_put(aio_req);
+962			if (ret != -EIOCBQUEUED)
+963				fuse_bpf_aio_cleanup_handler(aio_req);
+964		}
+965	
+966	out:
+967		inode_unlock(file_inode(file));
+968		fwio->ret = ret;
+969		if (ret < 0)
+970			return ret;
+971		return 0;
+972	}
+=== fuse_setxattr_initialize fs/fuse/fuse_bpf_backing.c:697
+697	int fuse_setxattr_initialize(struct fuse_bpf_args *fa,
+698				     struct fuse_setxattr_in *fsxi,
+699				     struct dentry *dentry, const char *name,
+700				     const void *value, size_t size, int flags)
+701	{
+702		*fsxi = (struct fuse_setxattr_in) {
+703			.size = size,
+704			.flags = flags,
+705		};
+706	
+707		*fa = (struct fuse_bpf_args) {
+708			.nodeid = get_fuse_inode(dentry->d_inode)->nodeid,
+709			.opcode = FUSE_SETXATTR,
+710			.in_numargs = 3,
+711			.in_args[0] = (struct fuse_bpf_in_arg) {
+712				.size = sizeof(*fsxi),
+713				.value = fsxi,
+714			},
+715			.in_args[1] = (struct fuse_bpf_in_arg) {
+716				.size = strlen(name) + 1,
+717				.value = name,
+718			},
+719			.in_args[2] = (struct fuse_bpf_in_arg) {
+720				.size = size,
+721				.value = value,
+722			},
+723		};
+724	
+725		return 0;
+726	}
+=== fuse_setxattr_backing fs/fuse/fuse_bpf_backing.c:728
+728	int fuse_setxattr_backing(struct fuse_bpf_args *fa, struct dentry *dentry,
+729				  const char *name, const void *value, size_t size,
+730				  int flags)
+731	{
+732		return vfs_setxattr(&nop_mnt_idmap,
+733				    get_fuse_dentry(dentry)->backing_path.dentry, name,
+734				    value, size, flags);
+735	}
+=== fuse_setxattr_finalize fs/fuse/fuse_bpf_backing.c:737
+737	void *fuse_setxattr_finalize(struct fuse_bpf_args *fa, struct dentry *dentry,
+738				     const char *name, const void *value, size_t size,
+739				     int flags)
+740	{
+741		return NULL;
+742	}
+=== fuse_file_write_iter_initialize fs/fuse/fuse_bpf_backing.c:893
+893	int fuse_file_write_iter_initialize(
+894			struct fuse_bpf_args *fa, struct fuse_file_write_iter_io *fwio,
+895			struct kiocb *iocb, struct iov_iter *from)
+896	{
+897		struct file *file = iocb->ki_filp;
+898		struct fuse_file *ff = file->private_data;
+899	
+900		*fwio = (struct fuse_file_write_iter_io) {
+901			.fwi.fh = ff->fh,
+902			.fwi.offset = iocb->ki_pos,
+903			.fwi.size = from->count,
+904		};
+905	
+906		/* TODO we can't assume 'from' is a kvec */
+907		*fa = (struct fuse_bpf_args) {
+908			.opcode = FUSE_WRITE,
+909			.nodeid = ff->nodeid,
+910			.in_numargs = 2,
+911			.in_args[0].size = sizeof(fwio->fwi),
+912			.in_args[0].value = &fwio->fwi,
+913			.in_args[1].size = fwio->fwi.size,
+914			.in_args[1].value = iov_iter_is_kvec(from)
+915				? from->kvec->iov_base : NULL,
+916			.out_numargs = 1,
+917			.out_args[0].size = sizeof(fwio->fwio),
+918			.out_args[0].value = &fwio->fwio,
+919		};
+920	
+921		return 0;
+922	}
+=== fuse_file_write_iter_finalize fs/fuse/fuse_bpf_backing.c:974
+974	void *fuse_file_write_iter_finalize(struct fuse_bpf_args *fa,
+975			struct kiocb *iocb, struct iov_iter *from)
+976	{
+977		struct fuse_write_iter_out *fwio = fa->out_args[0].value;
+978	
+979		return ERR_PTR(fwio->ret);
+980	}
+=== fuse_splice_write_backing fs/fuse/fuse_bpf_backing.c:994
+994	ssize_t fuse_splice_write_backing(struct pipe_inode_info *pipe,
+995			struct file *out, loff_t *ppos, size_t len, unsigned long flags)
+996	{
+997		ssize_t ret;
+998		struct fuse_file *ff = out->private_data;
+999	
+1000		inode_lock(file_inode(out));
+1001		file_start_write(ff->backing_file);
+1002		ret = iter_file_splice_write(pipe, ff->backing_file, ppos, len, flags);
+1003		file_end_write(ff->backing_file);
+1004		if (ret > 0)
+1005			fuse_copyattr(out, ff->backing_file);
+1006		inode_unlock(file_inode(out));
+1007		return ret;
+1008	}
+=== fuse_file_flock_backing fs/fuse/fuse_bpf_backing.c:1028
+1028	int fuse_file_flock_backing(struct file *file, int cmd, struct file_lock *fl)
+1029	{
+1030		struct fuse_file *ff = file->private_data;
+1031		struct file *backing_file = ff->backing_file;
+1032		int error;
+1033	
+1034		fl->c.flc_file = backing_file;
+1035		if (backing_file->f_op->flock)
+1036			error = backing_file->f_op->flock(backing_file, cmd, fl);
+1037		else
+1038			error = locks_lock_file_wait(backing_file, fl);
+1039		return error;
+1040	}
+=== fuse_handle_bpf_prog fs/fuse/fuse_bpf_backing.c:1254
+1254	int fuse_handle_bpf_prog(struct fuse_entry_bpf *feb, struct inode *parent,
+1255				 struct bpf_prog **bpf)
+1256	{
+1257		struct bpf_prog *new_bpf = NULL;
+1258	
+1259		switch (feb->out.bpf_action) {
+1260		case FUSE_ACTION_KEEP: {
+1261			/* Parent isn't presented, but we want to keep
+1262			 * Don't touch bpf program at all in this case
+1263			 */
+1264			if (!parent)
+1265				return 0;
+1266	
+1267			new_bpf = get_fuse_inode(parent)->bpf;
+1268			if (new_bpf)
+1269				bpf_prog_inc(new_bpf);
+1270			break;
+1271		}
+1272	
+1273		case FUSE_ACTION_REMOVE:
+1274			break;
+1275	
+1276		case FUSE_ACTION_REPLACE: {
+1277			struct file *bpf_file = feb->bpf_file;
+1278	
+1279			if (!bpf_file)
+1280				return -EINVAL;
+1281			if (IS_ERR(bpf_file))
+1282				return PTR_ERR(bpf_file);
+1283	
+1284			feb->bpf_file = NULL;
+1285			new_bpf = fuse_get_bpf_prog(bpf_file);
+1286			if (IS_ERR(new_bpf))
+1287				return PTR_ERR(new_bpf);
+1288			break;
+1289		}
+1290	
+1291		default:
+1292			return -EINVAL;
+1293		}
+1294	
+1295		/* Cannot change existing program */
+1296		if (*bpf) {
+1297			if (new_bpf)
+1298				bpf_prog_put(new_bpf);
+1299			return new_bpf == *bpf ? 0 : -EINVAL;
+1300		}
+1301	
+1302		*bpf = new_bpf;
+1303		return 0;
+1304	}
+=== fuse_setattr_initialize fs/fuse/fuse_bpf_backing.c:2128
+2128	int fuse_setattr_initialize(struct fuse_bpf_args *fa, struct fuse_setattr_io *fsio,
+2129			struct dentry *dentry, struct iattr *attr, struct file *file)
+2130	{
+2131		struct fuse_conn *fc = get_fuse_conn(dentry->d_inode);
+2132	
+2133		*fsio = (struct fuse_setattr_io) {0};
+2134		iattr_to_fattr(&nop_mnt_idmap, fc, attr, &fsio->fsi, true);
+2135	
+2136		*fa = (struct fuse_bpf_args) {
+2137			.opcode = FUSE_SETATTR,
+2138			.nodeid = get_node_id(dentry->d_inode),
+2139			.in_numargs = 1,
+2140			.in_args[0].size = sizeof(fsio->fsi),
+2141			.in_args[0].value = &fsio->fsi,
+2142			.out_numargs = 1,
+2143			.out_args[0].size = sizeof(fsio->fao),
+2144			.out_args[0].value = &fsio->fao,
+2145		};
+2146	
+2147		return 0;
+2148	}
+=== fuse_setattr_backing fs/fuse/fuse_bpf_backing.c:2150
+2150	int fuse_setattr_backing(struct fuse_bpf_args *fa,
+2151			struct dentry *dentry, struct iattr *attr, struct file *file)
+2152	{
+2153		struct fuse_conn *fc = get_fuse_conn(dentry->d_inode);
+2154		const struct fuse_setattr_in *fsi = fa->in_args[0].value;
+2155		struct iattr new_attr = {0};
+2156		struct path *backing_path = &get_fuse_dentry(dentry)->backing_path;
+2157		int res;
+2158	
+2159		fattr_to_iattr(fc, fsi, &new_attr);
+2160		/* TODO: Some info doesn't get saved by the attr->fattr->attr transition
+2161		 * When we actually allow the bpf to change these, we may have to consider
+2162		 * the extra flags more, or pass more info into the bpf. Until then we can
+2163		 * keep everything except for ATTR_FILE, since we'd need a file on the
+2164		 * lower fs. For what it's worth, neither f2fs nor ext4 make use of that
+2165		 * even if it is present.
+2166		 */
+2167		new_attr.ia_valid = attr->ia_valid & ~ATTR_FILE;
+2168		inode_lock(d_inode(backing_path->dentry));
+2169		res = notify_change(&nop_mnt_idmap, backing_path->dentry, &new_attr, NULL);
+2170		inode_unlock(d_inode(backing_path->dentry));
+2171	
+2172		if (res == 0 && (new_attr.ia_valid & ATTR_SIZE))
+2173			i_size_write(dentry->d_inode, new_attr.ia_size);
+2174		return res;
+2175	}
+=== fuse_setattr_finalize fs/fuse/fuse_bpf_backing.c:2177
+2177	void *fuse_setattr_finalize(struct fuse_bpf_args *fa,
+2178			struct dentry *dentry, struct iattr *attr, struct file *file)
+2179	{
+2180		return NULL;
+2181	}
+=== fuse_access_initialize fs/fuse/fuse_bpf_backing.c:2530
+2530	int fuse_access_initialize(struct fuse_bpf_args *fa, struct fuse_access_in *fai,
+2531				    struct inode *inode, int mask)
+2532	{
+2533		*fai = (struct fuse_access_in) {
+2534			.mask = mask,
+2535		};
+2536	
+2537		*fa = (struct fuse_bpf_args) {
+2538			.opcode = FUSE_ACCESS,
+2539			.nodeid = get_node_id(inode),
+2540			.in_numargs = 1,
+2541			.in_args[0].size = sizeof(*fai),
+2542			.in_args[0].value = fai,
+2543		};
+2544	
+2545		return 0;
+2546	}
+=== fuse_access_backing fs/fuse/fuse_bpf_backing.c:2548
+2548	int fuse_access_backing(struct fuse_bpf_args *fa, struct inode *inode, int mask)
+2549	{
+2550		struct fuse_inode *fi = get_fuse_inode(inode);
+2551		const struct fuse_access_in *fai = fa->in_args[0].value;
+2552	
+2553		return inode_permission(&nop_mnt_idmap, fi->backing_inode, fai->mask);
+2554	}
+=== fuse_access_finalize fs/fuse/fuse_bpf_backing.c:2556
+2556	void *fuse_access_finalize(struct fuse_bpf_args *fa, struct inode *inode, int mask)
+2557	{
+2558		return NULL;
+2559	}

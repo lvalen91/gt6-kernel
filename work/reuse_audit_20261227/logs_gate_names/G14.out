@@ -1,0 +1,295 @@
+## places that set backing_file
+58e1a36bc54c:fs/fuse/dev.c:2346:			feb->backing_file = bf;
+58e1a36bc54c:fs/fuse/dir.c:92:		fuse_dentry->backing_path = backing_dir->f_path;
+58e1a36bc54c:fs/fuse/dir.c:533:		backing_file = bpf_arg.backing_file;
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:133:	backing_file = dentry_open(&fd->backing_path,
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:142:	ff->backing_file = backing_file;
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:212:	backing_file = dentry_open(&fuse_dentry->backing_path, file->f_flags,
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:219:	fuse_file->backing_file = backing_file;
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:268:	fuse_entry->backing_path = (struct path) {
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:382:	struct file *backing_file = fuse_file->backing_file;
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:424:	struct file *backing_file = fuse_file->backing_file;
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:543:	struct file *backing_file = fuse_file->backing_file;
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:764:	struct path *backing_path =
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:1031:	struct file *backing_file = ff->backing_file;
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:1047:	struct file *backing_file = ff->backing_file;
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:1176:	fuse_entry->backing_path = (struct path) {
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:1201:	fuse_entry->backing_path = (struct path) { };
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:1220:		*backing_path = (struct path) { };
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:1225:		struct file *backing_file = feb->backing_file;
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:1242:		*backing_path = backing_file->f_path;
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:1450:	struct path backing_path = {};
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:1528:	struct path backing_path = {};
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:1608:	struct path backing_path = {};
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:1849:	struct path backing_path = {};
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:2051:	struct path *backing_path =
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:2156:	struct path *backing_path = &get_fuse_dentry(dentry)->backing_path;
+58e1a36bc54c:fs/fuse/fuse_bpf_backing.c:2330:	struct path backing_path = {};
+58e1a36bc54c:fs/fuse/fuse_i.h:1973:		feb->backing_file = NULL;
+58e1a36bc54c:fs/fuse/passthrough.c:27:	struct file *backing_file = fuse_file_passthrough(ff);
+58e1a36bc54c:fs/fuse/passthrough.c:48:	struct file *backing_file = fuse_file_passthrough(ff);
+58e1a36bc54c:fs/fuse/passthrough.c:57:	pr_debug("%s: backing_file=0x%p, pos=%lld, len=%zu\n", __func__,
+58e1a36bc54c:fs/fuse/passthrough.c:77:	struct file *backing_file = fuse_file_passthrough(ff);
+58e1a36bc54c:fs/fuse/passthrough.c:85:	pr_debug("%s: backing_file=0x%p, pos=%lld, len=%zu\n", __func__,
+58e1a36bc54c:fs/fuse/passthrough.c:104:	struct file *backing_file = fuse_file_passthrough(ff);
+58e1a36bc54c:fs/fuse/passthrough.c:112:	pr_debug("%s: backing_file=0x%p, pos=%lld, len=%zu, flags=0x%x\n", __func__,
+58e1a36bc54c:fs/fuse/passthrough.c:131:	struct file *backing_file = fuse_file_passthrough(ff);
+58e1a36bc54c:fs/fuse/passthrough.c:140:	pr_debug("%s: backing_file=0x%p, pos=%lld, len=%zu, flags=0x%x\n", __func__,
+58e1a36bc54c:fs/fuse/passthrough.c:156:	struct file *backing_file = fuse_file_passthrough(ff);
+58e1a36bc54c:fs/fuse/passthrough.c:162:	pr_debug("%s: backing_file=0x%p, start=%lu, end=%lu\n", __func__,
+58e1a36bc54c:fs/fuse/passthrough.c:170:	struct file *backing_file = fuse_file_passthrough(ff);
+58e1a36bc54c:fs/fuse/passthrough.c:204:	backing_file = backing_file_open(&file->f_path, file->f_flags,
+58e1a36bc54c:fs/fuse/passthrough.c:216:	pr_debug("%s: backing_id=%d, fb=0x%p, backing_file=0x%p, err=%i\n", __func__,
+58e1a36bc54c:fs/fuse/passthrough.c:224:	pr_debug("%s: fb=0x%p, backing_file=0x%p\n", __func__,
+## fuse_backing_open
+82	int fuse_backing_open(struct fuse_conn *fc, struct fuse_backing_map *map)
+83	{
+84		struct file *file;
+85		struct super_block *backing_sb;
+86		struct fuse_backing *fb = NULL;
+87		int res;
+88	
+89		pr_debug("%s: fd=%d flags=0x%x\n", __func__, map->fd, map->flags);
+90	
+91		/* TODO: relax CAP_SYS_ADMIN once backing files are visible to lsof */
+92		/* Android already restricts access here, and we don't want to grant extra
+93		 * Permissions to the daemon */
+94	#if 0
+95		res = -EPERM;
+96		if (!fc->passthrough || !capable(CAP_SYS_ADMIN))
+97			goto out;
+98	#endif
+99	
+100		res = -EINVAL;
+101		if (map->flags || map->padding)
+102			goto out;
+103	
+104		file = fget_raw(map->fd);
+105		res = -EBADF;
+106		if (!file)
+107			goto out;
+108	
+109		/* read/write/splice/mmap passthrough only relevant for regular files */
+110		res = d_is_dir(file->f_path.dentry) ? -EISDIR : -EINVAL;
+111		if (!d_is_reg(file->f_path.dentry))
+112			goto out_fput;
+113	
+114		backing_sb = file_inode(file)->i_sb;
+115		res = -ELOOP;
+116		if (backing_sb->s_stack_depth >= fc->max_stack_depth)
+117			goto out_fput;
+118	
+119		fb = kmalloc(sizeof(struct fuse_backing), GFP_KERNEL);
+120		res = -ENOMEM;
+121		if (!fb)
+122			goto out_fput;
+123	
+124		fb->file = file;
+125		fb->cred = prepare_creds();
+126		refcount_set(&fb->count, 1);
+127	
+128		res = fuse_backing_id_alloc(fc, fb);
+129		if (res < 0) {
+130			fuse_backing_free(fb);
+131			fb = NULL;
+132		}
+133	
+134	out:
+135		pr_debug("%s: fb=0x%p, ret=%i\n", __func__, fb, res);
+136	
+137		return res;
+138	
+139	out_fput:
+140		fput(file);
+141		goto out;
+142	}
+143	
+144	int fuse_backing_close(struct fuse_conn *fc, int backing_id)
+145	{
+146		struct fuse_backing *fb = NULL;
+147		int err;
+## fuse_open_backing
+95	int fuse_open_backing(struct fuse_bpf_args *fa,
+96			      struct inode *inode, struct file *file, bool isdir)
+97	{
+98		struct fuse_mount *fm = get_fuse_mount(inode);
+99		const struct fuse_open_in *foi = fa->in_args[0].value;
+100		struct fuse_file *ff;
+101		int retval;
+102		int mask;
+103		struct fuse_dentry *fd = get_fuse_dentry(file->f_path.dentry);
+104		struct file *backing_file;
+105	
+106		ff = fuse_file_alloc(fm, true);
+107		if (!ff)
+108			return -ENOMEM;
+109		file->private_data = ff;
+110	
+111		switch (foi->flags & O_ACCMODE) {
+112		case O_RDONLY:
+113			mask = MAY_READ;
+114			break;
+115	
+116		case O_WRONLY:
+117			mask = MAY_WRITE;
+118			break;
+119	
+120		case O_RDWR:
+121			mask = MAY_READ | MAY_WRITE;
+122			break;
+123	
+124		default:
+125			return -EINVAL;
+126		}
+127	
+128		retval = inode_permission(&nop_mnt_idmap,
+129					  get_fuse_inode(inode)->backing_inode, mask);
+130		if (retval)
+131			return retval;
+132	
+133		backing_file = dentry_open(&fd->backing_path,
+134					   foi->flags,
+135					   current_cred());
+136	
+137		if (IS_ERR(backing_file)) {
+138			fuse_file_free(ff);
+139			file->private_data = NULL;
+140			return PTR_ERR(backing_file);
+141		}
+142		ff->backing_file = backing_file;
+143	
+144		return 0;
+145	}
+## fuse_handle_backing
+1205	int fuse_handle_backing(struct fuse_entry_bpf *feb, struct inode **backing_inode,
+1206				struct path *backing_path)
+1207	{
+1208		switch (feb->out.backing_action) {
+1209		case FUSE_ACTION_KEEP:
+1210			/* backing inode/path are added in fuse_lookup_backing */
+1211			break;
+1212	
+1213		case FUSE_ACTION_REMOVE: {
+1214			struct inode *old_inode = NULL;
+1215	
+1216			if (backing_inode)
+1217				old_inode = xchg(backing_inode, NULL);
+1218			iput(old_inode);
+1219			path_put(backing_path);
+1220			*backing_path = (struct path) { };
+1221			break;
+1222		}
+1223	
+1224		case FUSE_ACTION_REPLACE: {
+1225			struct file *backing_file = feb->backing_file;
+1226			struct inode *new_inode;
+1227			struct inode *old_inode = NULL;
+1228	
+1229			if (!backing_file)
+1230				return -EINVAL;
+1231			if (IS_ERR(backing_file))
+1232				return PTR_ERR(backing_file);
+1233	
+1234			new_inode = backing_file->f_inode;
+1235			if (backing_inode) {
+1236				ihold(new_inode);
+1237				old_inode = xchg(backing_inode, new_inode);
+1238				iput(old_inode);
+1239			}
+1240	
+1241			path_put(backing_path);
+1242			*backing_path = backing_file->f_path;
+1243			path_get(backing_path);
+1244			break;
+1245		}
+1246	
+1247		default:
+1248			return -EINVAL;
+1249		}
+1250	
+1251		return 0;
+1252	}
+1253	
+1254	int fuse_handle_bpf_prog(struct fuse_entry_bpf *feb, struct inode *parent,
+1255				 struct bpf_prog **bpf)
+## vfs_iter_write
+970	ssize_t vfs_iter_write(struct file *file, struct iov_iter *iter, loff_t *ppos,
+971			       rwf_t flags)
+972	{
+973		size_t tot_len;
+974		ssize_t ret;
+975	
+976		if (!(file->f_mode & FMODE_WRITE))
+977			return -EBADF;
+978		if (!(file->f_mode & FMODE_CAN_WRITE))
+979			return -EINVAL;
+980		if (!file->f_op->write_iter)
+981			return -EINVAL;
+982	
+983		tot_len = iov_iter_count(iter);
+984		if (!tot_len)
+985			return 0;
+986	
+987		ret = rw_verify_area(WRITE, file, ppos, tot_len);
+988		if (ret < 0)
+989			return ret;
+990	
+991		file_start_write(file);
+992		ret = do_iter_readv_writev(file, iter, ppos, WRITE, flags);
+993		if (ret > 0)
+994			fsnotify_modify(file);
+995		file_end_write(file);
+996	
+997		return ret;
+998	}
+999	EXPORT_SYMBOL(vfs_iter_write);
+1000	
+1001	static ssize_t vfs_readv(struct file *file, const struct iovec __user *vec,
+1002				 unsigned long vlen, loff_t *pos, rwf_t flags)
+1003	{
+1004		struct iovec iovstack[UIO_FASTIOV];
+1005		struct iovec *iov = iovstack;
+1006		struct iov_iter iter;
+1007		size_t tot_len;
+1008		ssize_t ret = 0;
+1009	
+1010		if (!(file->f_mode & FMODE_READ))
+1011			return -EBADF;
+1012		if (!(file->f_mode & FMODE_CAN_READ))
+1013			return -EINVAL;
+1014	
+1015		ret = import_iovec(ITER_DEST, vec, vlen, ARRAY_SIZE(iovstack), &iov,
+## nvmem sysfs write attribute
+58e1a36bc54c:drivers/nvmem/core.c:64:static int __nvmem_reg_write(struct nvmem_device *nvmem, unsigned int offset,
+58e1a36bc54c:drivers/nvmem/core.c:69:	if (nvmem->reg_write) {
+58e1a36bc54c:drivers/nvmem/core.c:71:		ret = nvmem->reg_write(nvmem->priv, offset, val, bytes);
+58e1a36bc54c:drivers/nvmem/core.c:103:				rc = __nvmem_reg_write(nvmem, offset, val, ksize);
+58e1a36bc54c:drivers/nvmem/core.c:135:			return __nvmem_reg_write(nvmem, offset, val, ksize);
+58e1a36bc54c:drivers/nvmem/core.c:152:static int nvmem_reg_write(struct nvmem_device *nvmem, unsigned int offset,
+58e1a36bc54c:drivers/nvmem/core.c:156:		return __nvmem_reg_write(nvmem, offset, val, bytes);
+58e1a36bc54c:drivers/nvmem/core.c:245:static ssize_t bin_attr_nvmem_write(struct file *filp, struct kobject *kobj,
+58e1a36bc54c:drivers/nvmem/core.c:267:	if (!nvmem->reg_write || nvmem->read_only)
+58e1a36bc54c:drivers/nvmem/core.c:270:	rc = nvmem_reg_write(nvmem, pos, buf, count);
+58e1a36bc54c:drivers/nvmem/core.c:282:	if (!nvmem->root_only)
+58e1a36bc54c:drivers/nvmem/core.c:288:	if (!nvmem->reg_write)
+58e1a36bc54c:drivers/nvmem/core.c:324:	 * If the device has no .reg_write operation, do not allow
+58e1a36bc54c:drivers/nvmem/core.c:330:	if (attr == &dev_attr_force_ro.attr && !nvmem->reg_write)
+58e1a36bc54c:drivers/nvmem/core.c:380:	.write	= bin_attr_nvmem_write,
+58e1a36bc54c:drivers/nvmem/core.c:406:	.write	= bin_attr_nvmem_write,
+58e1a36bc54c:drivers/nvmem/core.c:912:	if (!config->reg_read && !config->reg_write)
+58e1a36bc54c:drivers/nvmem/core.c:952:	nvmem->root_only = config->root_only;
+58e1a36bc54c:drivers/nvmem/core.c:956:	nvmem->reg_write = config->reg_write;
+58e1a36bc54c:drivers/nvmem/core.c:982:			   config->read_only || !nvmem->reg_write;
+58e1a36bc54c:drivers/nvmem/core.c:1784:	rc = nvmem_reg_write(nvmem, cell->offset, buf, cell->bytes);
+58e1a36bc54c:drivers/nvmem/core.c:2101:	rc = nvmem_reg_write(nvmem, offset, buf, bytes);
+## NVMEM options
+CONFIG_RTC_NVMEM=y
+CONFIG_NVMEM=y
+CONFIG_NVMEM_SYSFS=y
+CONFIG_NVMEM_LAYOUTS=y
+CONFIG_NVMEM_REBOOT_MODE=m
+CONFIG_RTC_NVMEM=y
+CONFIG_NVMEM=y
+CONFIG_NVMEM_SYSFS=y
+CONFIG_NVMEM_LAYOUTS=y
+CONFIG_NVMEM_QCOM_QFPROM=m

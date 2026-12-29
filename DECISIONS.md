@@ -291,6 +291,7 @@ The owner answered "i accept all recommendations" to a list of six items. Items 
 |---|---|
 | D75 | (1) Build the 6.18 test kernel with the D74 removals, then have it checked independently. No radio write is part of this. (2) The build check can accept the 51 FUSE file system names of the GKI vmlinux, but only after an independent check of each name. (3) CONFIG_ARCH_TEGRA stays off in GKI. (4) The D74 removals apply to GKI also. |
 | D75 open | Item 5 (how to record the three blocked tables of build/kleaf) and item 6 (reuse of Google and Qualcomm code in the thin ABL) wait for the owner. |
+| D75 result (2026-12-28) | (1) Round 8 is built with the D74 removals. Result: FAIL. The build check gives one finding in both vmlinux files: iwl_init_otp_access (Intel Wi-Fi driver, drivers/net/wireless/intel/iwlwifi/dvm/eeprom.c). The independent verification is NOT RUN (boot/net_thermal_recovery_a/build_log.tsv R8.00-R8.21). Round 8 is not cleared for the unit. (2) An independent check of the 51 names gives FILE SYSTEM for each name (work/reuse_audit_20261227/gate_names_verify.tsv). The names are in work/d66_check/symbol_gate_filesystem.tsv; the GKI vmlinux then gives 0 findings. (4) The removals are not applied to GKI yet. |
 
 ## D76 (owner, 2026-12-28): reduced record table and code reuse in the thin ABL
 

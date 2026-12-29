@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 28 Dec 2026 15:00:00 -0900
+Subject: [PATCH F0007] ANDROID: GT6: scsi: scsi_ioctl: Apply the command filter to root
+
+The filter for raw SCSI commands from userspace permits each command for
+a process with CAP_SYS_RAWIO. On a UFS device such a command can set a
+permanent lock or the RPMB key. The project does not permit a path to a
+permanent write (project decisions D66, D73 and D74).
+
+Delete the exception. The filter then refuses each command that is not
+in its list, also for root. The list does not have the SECURITY PROTOCOL
+OUT and WRITE BUFFER commands. Block reads and writes do not use this
+filter and do not change. Root tools that send other raw commands, for
+example firmware update tools, stop.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+ drivers/scsi/scsi_ioctl.c |    8 ++------
+ 1 file changed, 2 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/scsi/scsi_ioctl.c b/drivers/scsi/scsi_ioctl.c
+index 0ddc95bafc71..261bed992dec 100644
+--- a/drivers/scsi/scsi_ioctl.c
++++ b/drivers/scsi/scsi_ioctl.c
+@@ -259,17 +259,13 @@ static int scsi_send_start_stop(struct scsi_device *sdev, int data)
+  * @cmd:            SCSI command to check
+  * @open_for_write: is the file / block device opened for writing?
+  *
+- * Only a subset of commands are allowed for unprivileged users. Commands used
+- * to format the media, update the firmware, etc. are not permitted.
++ * Only a subset of commands are allowed, also for root. Commands used to
++ * format the media, update the firmware, etc. are not permitted.
+  *
+  * Return: %true if the cmd is allowed, otherwise @false.
+  */
+ bool scsi_cmd_allowed(unsigned char *cmd, bool open_for_write)
+ {
+-	/* root can do any command. */
+-	if (capable(CAP_SYS_RAWIO))
+-		return true;
+-
+ 	/* Anybody who can open the device can do a read-safe command */
+ 	switch (cmd[0]) {
+ 	/* Basic read-only commands */
+-- 
+2.51.0

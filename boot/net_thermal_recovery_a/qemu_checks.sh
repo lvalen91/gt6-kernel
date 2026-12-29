@@ -1,20 +1,21 @@
 #!/bin/bash
-# QEMU checks of test image 2 round 7 (no radio; kernels built on macpro), as build_log.tsv R2.03, R3.05, R3.06, R4.12, R5.08, R6.13.
-# Usage: R=r7a qemu_checks.sh <test>, R=r7b qemu_checks.sh <test>
+# QEMU checks of test image 2 rounds 7 and 8 (no radio; kernels built on macpro), as build_log.tsv R2.03, R3.05, R3.06, R4.12, R5.08, R6.13, R7.22.
+# Usage: R=r7a qemu_checks.sh <test>, R=r7b, R=r8a or R=r8b (round 8: S=~/gt6_r8_mp)
 #   tests: bcb_net dummyhcd_gadget gadget_noudc restart_sbin_reboot restart_sigterm restart_gt6_reboot
+#          debugfs_ro (round 8, patch F0008: each open for writing gives an error, reads work)
 # Kernels: $S/out_$R/Image (image kernel), $S/out_${R}_qemu/Image (same config + USB_DUMMY_HCD,
 # QEMU only). Round 6 used S=~/gt6_r6_mp, out_gt6net/, out_gt6net_qemu/, OUT=$S/qemu and R=r6.
 # Round 5 used S=~/gt6_r5 and R=r5. Round 4 used S=~/gt6_img2_r4, out/, out_qemu/, initramfs.cpio.gz and R=r4.
 set -u
 R=${R:-r7a}
 case "$R" in
-r7a | r7b) ;;
+r7a | r7b) S=$HOME/gt6_r7_mp ;;
+r8a | r8b) S=$HOME/gt6_r8_mp ;;
 *)
 	echo "unknown R: $R"
 	exit 2
 	;;
 esac
-S=$HOME/gt6_r7_mp
 K_REAL=$S/out_$R/Image
 K_QEMU=$S/out_${R}_qemu/Image
 INITRD=$S/initramfs_gt6net.cpio.gz
@@ -146,6 +147,21 @@ gadget_noudc)
 		-drive if=none,format=raw,file="$OUT/disk_noudc.img",id=d0 -device virtio-blk-device,drive=d0
 	wait_count "$L" "usb0 not found after" 1 180
 	sleep 3
+	stop_qemu
+	;;
+debugfs_ro)
+	mkdisk "$OUT/disk_debugfs.img" ""
+	L=$OUT/qemu_${R}_debugfs_ro.log
+	qemu_start "$K_REAL" "console=ttyAMA0 panic=10 loglevel=7 gt6.netif=eth0" "$L" "${NET[@]}" \
+		-drive if=none,format=raw,file="$OUT/disk_debugfs.img",id=d0 -device virtio-blk-device,drive=d0
+	wait_count "$L" "httpd on" 1 120
+	sleep 2
+	telnet_run "$OUT/qemu_${R}_debugfs_ro_telnet.log" 20 \
+		'cd /sys/kernel/debug; find . -type f -perm -200 | wc -l' \
+		'n=0; ok=0; for f in $(find . -type f -perm -200); do n=$((n+1)); if (: >> $f) 2>/dev/null; then ok=$((ok+1)); echo OPENED $f; fi; done; echo files=$n opened_for_write=$ok' \
+		'F=$(find . -type f -perm -200 | head -1); echo F=$F; : >> $F' \
+		'head -3 clk/clk_summary; ls regmap | head -3; head -2 gpio; echo read_rc=$?' \
+		'ls /dev/sg* /dev/bsg /dev/mem /dev/tee* /dev/rpmb* 2>&1; ls -d /sys/kernel/kexec* 2>&1'
 	stop_qemu
 	;;
 restart_sbin_reboot | restart_sigterm | restart_gt6_reboot)

@@ -1,0 +1,195 @@
+## fuse_trace.h
+     1	/* SPDX-License-Identifier: GPL-2.0 */
+     2	#undef TRACE_SYSTEM
+     3	#define TRACE_SYSTEM fuse
+     4	
+     5	#if !defined(_TRACE_FUSE_H) || defined(TRACE_HEADER_MULTI_READ)
+     6	#define _TRACE_FUSE_H
+     7	
+     8	#include <linux/tracepoint.h>
+     9	
+    10	#define OPCODES							\
+    11		EM( FUSE_LOOKUP,		"FUSE_LOOKUP")		\
+    12		EM( FUSE_FORGET,		"FUSE_FORGET")		\
+    13		EM( FUSE_GETATTR,		"FUSE_GETATTR")		\
+    14		EM( FUSE_SETATTR,		"FUSE_SETATTR")		\
+    15		EM( FUSE_READLINK,		"FUSE_READLINK")	\
+    16		EM( FUSE_SYMLINK,		"FUSE_SYMLINK")		\
+    17		EM( FUSE_MKNOD,			"FUSE_MKNOD")		\
+    18		EM( FUSE_MKDIR,			"FUSE_MKDIR")		\
+    19		EM( FUSE_UNLINK,		"FUSE_UNLINK")		\
+    20		EM( FUSE_RMDIR,			"FUSE_RMDIR")		\
+    21		EM( FUSE_RENAME,		"FUSE_RENAME")		\
+    22		EM( FUSE_LINK,			"FUSE_LINK")		\
+    23		EM( FUSE_OPEN,			"FUSE_OPEN")		\
+    24		EM( FUSE_READ,			"FUSE_READ")		\
+    25		EM( FUSE_WRITE,			"FUSE_WRITE")		\
+    26		EM( FUSE_STATFS,		"FUSE_STATFS")		\
+    27		EM( FUSE_RELEASE,		"FUSE_RELEASE")		\
+    28		EM( FUSE_FSYNC,			"FUSE_FSYNC")		\
+    29		EM( FUSE_SETXATTR,		"FUSE_SETXATTR")	\
+    30		EM( FUSE_GETXATTR,		"FUSE_GETXATTR")	\
+    31		EM( FUSE_LISTXATTR,		"FUSE_LISTXATTR")	\
+    32		EM( FUSE_REMOVEXATTR,		"FUSE_REMOVEXATTR")	\
+    33		EM( FUSE_FLUSH,			"FUSE_FLUSH")		\
+    34		EM( FUSE_INIT,			"FUSE_INIT")		\
+    35		EM( FUSE_OPENDIR,		"FUSE_OPENDIR")		\
+    36		EM( FUSE_READDIR,		"FUSE_READDIR")		\
+    37		EM( FUSE_RELEASEDIR,		"FUSE_RELEASEDIR")	\
+    38		EM( FUSE_FSYNCDIR,		"FUSE_FSYNCDIR")	\
+    39		EM( FUSE_GETLK,			"FUSE_GETLK")		\
+    40		EM( FUSE_SETLK,			"FUSE_SETLK")		\
+    41		EM( FUSE_SETLKW,		"FUSE_SETLKW")		\
+    42		EM( FUSE_ACCESS,		"FUSE_ACCESS")		\
+    43		EM( FUSE_CREATE,		"FUSE_CREATE")		\
+    44		EM( FUSE_INTERRUPT,		"FUSE_INTERRUPT")	\
+    45		EM( FUSE_BMAP,			"FUSE_BMAP")		\
+    46		EM( FUSE_DESTROY,		"FUSE_DESTROY")		\
+    47		EM( FUSE_IOCTL,			"FUSE_IOCTL")		\
+    48		EM( FUSE_POLL,			"FUSE_POLL")		\
+    49		EM( FUSE_NOTIFY_REPLY,		"FUSE_NOTIFY_REPLY")	\
+    50		EM( FUSE_BATCH_FORGET,		"FUSE_BATCH_FORGET")	\
+    51		EM( FUSE_FALLOCATE,		"FUSE_FALLOCATE")	\
+    52		EM( FUSE_READDIRPLUS,		"FUSE_READDIRPLUS")	\
+    53		EM( FUSE_RENAME2,		"FUSE_RENAME2")		\
+    54		EM( FUSE_LSEEK,			"FUSE_LSEEK")		\
+    55		EM( FUSE_COPY_FILE_RANGE,	"FUSE_COPY_FILE_RANGE")	\
+    56		EM( FUSE_SETUPMAPPING,		"FUSE_SETUPMAPPING")	\
+    57		EM( FUSE_REMOVEMAPPING,		"FUSE_REMOVEMAPPING")	\
+    58		EM( FUSE_SYNCFS,		"FUSE_SYNCFS")		\
+    59		EM( FUSE_TMPFILE,		"FUSE_TMPFILE")		\
+    60		EM( FUSE_STATX,			"FUSE_STATX")		\
+    61		EMe(CUSE_INIT,			"CUSE_INIT")
+    62	
+    63	/*
+    64	 * This will turn the above table into TRACE_DEFINE_ENUM() for each of the
+    65	 * entries.
+    66	 */
+    67	#undef EM
+    68	#undef EMe
+    69	#define EM(a, b)	TRACE_DEFINE_ENUM(a);
+    70	#define EMe(a, b)	TRACE_DEFINE_ENUM(a);
+    71	
+    72	OPCODES
+    73	
+    74	/* Now we redfine it with the table that __print_symbolic needs. */
+    75	#undef EM
+    76	#undef EMe
+    77	#define EM(a, b)	{a, b},
+    78	#define EMe(a, b)	{a, b}
+    79	
+    80	TRACE_EVENT(fuse_request_send,
+    81		TP_PROTO(const struct fuse_req *req),
+    82	
+    83		TP_ARGS(req),
+    84	
+    85		TP_STRUCT__entry(
+## TRACE_DEFINE_ENUM
+58e1a36bc54c:include/trace/stages/init.h:14:#define TRACE_DEFINE_ENUM(a)				\
+58e1a36bc54c:include/trace/stages/init.h-15-	static struct trace_eval_map __used __initdata	\
+58e1a36bc54c:include/trace/stages/init.h-16-	__##TRACE_SYSTEM##_##a =			\
+58e1a36bc54c:include/trace/stages/init.h-17-	{						\
+58e1a36bc54c:include/trace/stages/init.h-18-		.system = TRACE_SYSTEM_STRING,		\
+58e1a36bc54c:include/trace/stages/init.h-19-		.eval_string = #a,			\
+58e1a36bc54c:include/trace/stages/init.h-20-		.eval_value = a				\
+58e1a36bc54c:include/trace/stages/init.h-21-	};						\
+58e1a36bc54c:include/trace/stages/init.h-22-	static struct trace_eval_map __used		\
+58e1a36bc54c:include/trace/stages/init.h-23-	__section("_ftrace_eval_map")			\
+58e1a36bc54c:include/trace/stages/init.h-24-	*TRACE_SYSTEM##_##a = &__##TRACE_SYSTEM##_##a
+58e1a36bc54c:include/trace/stages/init.h-25-
+58e1a36bc54c:include/trace/stages/init.h-26-#undef TRACE_DEFINE_SIZEOF
+--
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h:6:#define TRACE_DEFINE_ENUM(a)
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h-7-
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h-8-#undef TRACE_DEFINE_SIZEOF
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h-9-#define TRACE_DEFINE_SIZEOF(a)
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h-10-
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h-11-#undef __field
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h-12-#define __field(type, item)
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h-13-
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h-14-#undef __field_ext
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h-15-#define __field_ext(type, item, filter_type)
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h-16-
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h-17-#undef __field_struct
+58e1a36bc54c:include/trace/stages/stage2_data_offsets.h-18-#define __field_struct(type, item)
+## who includes fuse_trace.h with CREATE_TRACE_POINTS
+58e1a36bc54c:fs/fuse/dev.c:30:#include "fuse_trace.h"
+58e1a36bc54c:fs/fuse/dev_uring.c:10:#include "fuse_trace.h"
+58e1a36bc54c:fs/fuse/trace.c:12:#define CREATE_TRACE_POINTS
+58e1a36bc54c:fs/fuse/trace.c:13:#include "fuse_trace.h"
+## alloc tag
+58e1a36bc54c:include/linux/alloc_tag.h:100:	static struct alloc_tag _alloc_tag __used __aligned(8)			\
+58e1a36bc54c:include/linux/alloc_tag.h:110:	static struct alloc_tag _alloc_tag __used __aligned(8)			\
+58e1a36bc54c:include/linux/alloc_tag.h:118:	static DEFINE_PER_CPU(struct alloc_tag_counters, _alloc_tag_cntr);	\
+58e1a36bc54c:include/linux/alloc_tag.h:119:	static struct alloc_tag _alloc_tag __used __aligned(8)			\
+58e1a36bc54c:include/linux/alloc_tag.h:122:		.counters = &_alloc_tag_cntr };
+## CFI type
+58e1a36bc54c:include/linux/cfi_types.h:13: * Use the __kcfi_typeid_<function> type identifier symbol to
+58e1a36bc54c:include/linux/cfi_types.h:20:	.4byte __kcfi_typeid_##name
+58e1a36bc54c:include/linux/cfi_types.h:50:	 * __kcfi_typeid_<func>.						\
+58e1a36bc54c:include/linux/cfi_types.h:53:	/* u32 name __ro_after_init = __kcfi_typeid_<func> */			\
+58e1a36bc54c:include/linux/cfi_types.h:61:	"	.4byte	__kcfi_typeid_" #func "				\n"	\
+58e1a36bc54c:scripts/mksysmap:49:/ __kcfi_typeid_/d
+58e1a36bc54c:scripts/mksysmap:50:/ __kvm_nvhe___kcfi_typeid_/d
+58e1a36bc54c:scripts/mksysmap:51:/ __pi___kcfi_typeid_/d
+## BPF type
+58e1a36bc54c:fs/fuse/inode.c:1035:						BPF_PROG_TYPE_FUSE, false);
+58e1a36bc54c:fs/fuse/inode.c:2461: * bpf_prog_type_fuse exports the bpf_prog_type_fuse 'constant', which cannot be
+58e1a36bc54c:fs/fuse/inode.c:2464:static ssize_t bpf_prog_type_fuse_show(struct kobject *kobj,
+58e1a36bc54c:fs/fuse/inode.c:2467:	return sysfs_emit(buff, "%d\n", BPF_PROG_TYPE_FUSE);
+58e1a36bc54c:fs/fuse/inode.c:2470:static struct kobj_attribute bpf_prog_type_fuse_attr =
+58e1a36bc54c:fs/fuse/inode.c:2471:		__ATTR_RO(bpf_prog_type_fuse);
+58e1a36bc54c:fs/fuse/inode.c:2476:	&bpf_prog_type_fuse_attr.attr,
+58e1a36bc54c:gki/aarch64/abi.stg:315555:      name: "BPF_PROG_TYPE_FUSE"
+58e1a36bc54c:gki/x86_64/abi.stg:258298:      name: "BPF_PROG_TYPE_FUSE"
+58e1a36bc54c:include/linux/bpf_types.h:89:BPF_PROG_TYPE(BPF_PROG_TYPE_FUSE, fuse, struct fuse_bpf_args, struct fuse_bpf_args)
+58e1a36bc54c:include/uapi/linux/bpf.h:1079:	 * read the value from /sys/fs/fuse/bpf_prog_type_fuse
+58e1a36bc54c:include/uapi/linux/bpf.h:1083:	BPF_PROG_TYPE_FUSE,
+58e1a36bc54c:kernel/bpf/bpf_fuse.c:100:	if (bpf_prog->type == BPF_PROG_TYPE_FUSE)
+58e1a36bc54c:kernel/bpf/bpf_fuse.c:114:		bpf_prog = bpf_prog_get_type_dev(task_fd, BPF_PROG_TYPE_FUSE,
+58e1a36bc54c:microdroid/aarch64/abi.stg:104214:      name: "BPF_PROG_TYPE_FUSE"
+58e1a36bc54c:include/linux/bpf_types.h:89:BPF_PROG_TYPE(BPF_PROG_TYPE_FUSE, fuse, struct fuse_bpf_args, struct fuse_bpf_args)
+58e1a36bc54c:include/linux/bpf_types.h-90-#endif
+58e1a36bc54c:include/linux/bpf_types.h-91-
+58e1a36bc54c:include/linux/bpf_types.h-92-BPF_MAP_TYPE(BPF_MAP_TYPE_ARRAY, array_map_ops)
+58e1a36bc54c:include/linux/bpf.h:1073:struct bpf_prog_ops {
+58e1a36bc54c:include/linux/bpf.h:1679:	const struct bpf_prog_ops *ops;
+58e1a36bc54c:include/linux/bpf.h:2432:	extern const struct bpf_prog_ops _name ## _prog_ops; \
+58e1a36bc54c:include/linux/bpf.h:2442:extern const struct bpf_prog_ops bpf_offload_prog_ops;
+58e1a36bc54c:kernel/bpf/syscall.c:2281:static const struct bpf_prog_ops * const bpf_prog_types[] = {
+58e1a36bc54c:kernel/bpf/syscall.c:2283:	[_id] = & _name ## _prog_ops,
+58e1a36bc54c:kernel/bpf/syscall.c:2294:	const struct bpf_prog_ops *ops;
+58e1a36bc54c:kernel/bpf/syscall.c:2306:		prog->aux->ops = &bpf_offload_prog_ops;
+58e1a36bc54c:kernel/bpf/syscall.c:6481:const struct bpf_prog_ops bpf_syscall_prog_ops = {
+## __ATTR_RO
+241:#define __ATTR_RO(_name) {						\
+242-	.attr	= { .name = __stringify(_name), .mode = 0444 },		\
+243-	.show	= _name##_show,						\
+244-}
+245-
+246-#define __ATTR_RO_MODE(_name, _mode) {					\
+## ratelimit
+40:#define DEFINE_RATELIMIT_STATE(name, interval_init, burst_init)		\
+41-									\
+42-	struct ratelimit_state name =					\
+43-		RATELIMIT_STATE_INIT(name, interval_init, burst_init)	\
+699:#define printk_ratelimited(fmt, ...)					\
+700-({									\
+701-	static DEFINE_RATELIMIT_STATE(_rs,				\
+702-				      DEFAULT_RATELIMIT_INTERVAL,	\
+703-				      DEFAULT_RATELIMIT_BURST);		\
+704-									\
+705-	if (__ratelimit(&_rs))						\
+706-		printk(fmt, ##__VA_ARGS__);				\
+707-})
+708-#else
+709:#define printk_ratelimited(fmt, ...)					\
+710-	no_printk(fmt, ##__VA_ARGS__)
+711-#endif
+712-
+713-#define pr_emerg_ratelimited(fmt, ...)					\
+714-	printk_ratelimited(KERN_EMERG pr_fmt(fmt), ##__VA_ARGS__)
+715-#define pr_alert_ratelimited(fmt, ...)					\
+716-	printk_ratelimited(KERN_ALERT pr_fmt(fmt), ##__VA_ARGS__)
+717-#define pr_crit_ratelimited(fmt, ...)					\
+718-	printk_ratelimited(KERN_CRIT pr_fmt(fmt), ##__VA_ARGS__)

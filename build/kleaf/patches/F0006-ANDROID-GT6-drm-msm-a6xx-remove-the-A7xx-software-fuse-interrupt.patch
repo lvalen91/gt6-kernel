@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: GT6 Port Maintainer <gt6-port@example.org>
+Date: Mon, 28 Dec 2026 15:00:00 -0900
+Subject: [PATCH F0006] ANDROID: GT6: drm/msm/a6xx: Remove the A7xx software fuse interrupt
+
+On an A7xx GPU the driver turns on an interrupt for a violation of the
+software fuse. The handler writes the interrupt mask register of the
+software fuse. The project does not permit code that writes a register
+of a fuse of any kind (project decisions D66, D73 and D74).
+
+Delete the handler and its call. Delete the interrupt from the A7xx
+interrupt mask too. Thus the GPU does not raise it, and it cannot repeat
+without a handler.
+
+The GPU of the SM6125 is an Adreno A610. The driver gives it
+A6XX_INT_MASK, which does not have this interrupt. On an A7xx GPU, a job
+that uses a disabled function now stops at the hangcheck timer.
+
+Signed-off-by: GT6 Port Maintainer <gt6-port@example.org>
+---
+ drivers/gpu/drm/msm/adreno/a6xx_gpu.c |   27 +--------------------------
+ 1 file changed, 1 insertion(+), 26 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gpu.c b/drivers/gpu/drm/msm/adreno/a6xx_gpu.c
+index 890243335420..1a35bdfe6c09 100644
+--- a/drivers/gpu/drm/msm/adreno/a6xx_gpu.c
++++ b/drivers/gpu/drm/msm/adreno/a6xx_gpu.c
+@@ -1152,8 +1152,7 @@ static int a6xx_zap_shader_init(struct msm_gpu *gpu)
+ 		       A6XX_RBBM_INT_0_MASK_RBBM_HANG_DETECT | \
+ 		       A6XX_RBBM_INT_0_MASK_UCHE_OOB_ACCESS | \
+ 		       A6XX_RBBM_INT_0_MASK_UCHE_TRAP_INTR | \
+-		       A6XX_RBBM_INT_0_MASK_TSBWRITEERROR | \
+-		       A6XX_RBBM_INT_0_MASK_SWFUSEVIOLATION)
++		       A6XX_RBBM_INT_0_MASK_TSBWRITEERROR)
+ 
+ #define A7XX_APRIV_MASK (A6XX_CP_APRIV_CNTL_ICACHE | \
+ 			 A6XX_CP_APRIV_CNTL_RBFETCH | \
+@@ -1831,27 +1830,6 @@ static void a6xx_fault_detect_irq(struct msm_gpu *gpu)
+ 	kthread_queue_work(gpu->worker, &gpu->recover_work);
+ }
+ 
+-static void a7xx_sw_fuse_violation_irq(struct msm_gpu *gpu)
+-{
+-	u32 status;
+-
+-	status = gpu_read(gpu, REG_A7XX_RBBM_SW_FUSE_INT_STATUS);
+-	gpu_write(gpu, REG_A7XX_RBBM_SW_FUSE_INT_MASK, 0);
+-
+-	dev_err_ratelimited(&gpu->pdev->dev, "SW fuse violation status=%8.8x\n", status);
+-
+-	/*
+-	 * Ignore FASTBLEND violations, because the HW will silently fall back
+-	 * to legacy blending.
+-	 */
+-	if (status & (A7XX_CX_MISC_SW_FUSE_VALUE_RAYTRACING |
+-		      A7XX_CX_MISC_SW_FUSE_VALUE_LPAC)) {
+-		timer_delete(&gpu->hangcheck_timer);
+-
+-		kthread_queue_work(gpu->worker, &gpu->recover_work);
+-	}
+-}
+-
+ static void a6xx_gpu_keepalive_vote(struct msm_gpu *gpu, bool on)
+ {
+ 	struct adreno_gpu *adreno_gpu = to_adreno_gpu(gpu);
+@@ -1920,9 +1898,6 @@ static irqreturn_t a6xx_irq(struct msm_gpu *gpu)
+ 	if (status & A6XX_RBBM_INT_0_MASK_UCHE_OOB_ACCESS)
+ 		dev_err_ratelimited(&gpu->pdev->dev, "UCHE | Out of bounds access\n");
+ 
+-	if (status & A6XX_RBBM_INT_0_MASK_SWFUSEVIOLATION)
+-		a7xx_sw_fuse_violation_irq(gpu);
+-
+ 	if (status & A6XX_RBBM_INT_0_MASK_CP_CACHE_FLUSH_TS) {
+ 		msm_gpu_retire(gpu);
+ 		a6xx_preempt_trigger(gpu);
+-- 
+2.51.0

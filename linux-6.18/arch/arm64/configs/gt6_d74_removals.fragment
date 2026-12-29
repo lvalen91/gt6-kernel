@@ -1,0 +1,136 @@
+# Image 2 round 8 (DECISIONS.md D74, D75): removals from the test kernels.
+# Merge this fragment last (after gt6_minimal, gt6_net_thermal, gt6_gpu_wlan
+# and gt6_icc) with scripts/kconfig/merge_config.sh -m, then run olddefconfig.
+# The row numbers are those of work/fuse_audit_20261227/removal_list.tsv.
+# CAUTION: Do not turn off CONFIG_NVMEM_QCOM_QFPROM here (row T9). Patch 0013
+# makes that driver read-only, and QCOM_TSENS depends on it. Without tsens
+# the kernel has no thermal protection.
+
+# T1, T3: USB Ethernet adapters. The radio uses the USB device role.
+# CONFIG_USB_LAN78XX is not set
+# CONFIG_USB_NET_AX88179_178A is not set
+
+# T2: each platform except ARCH_QCOM. ARCH_BCM and ARCH_NXP are menus.
+# CONFIG_ARCH_ACTIONS is not set
+# CONFIG_ARCH_AIROHA is not set
+# CONFIG_ARCH_ALPINE is not set
+# CONFIG_ARCH_APPLE is not set
+# CONFIG_ARCH_ARTPEC is not set
+# CONFIG_ARCH_AXIADO is not set
+# CONFIG_ARCH_BCM is not set
+# CONFIG_ARCH_BERLIN is not set
+# CONFIG_ARCH_BITMAIN is not set
+# CONFIG_ARCH_BLAIZE is not set
+# CONFIG_ARCH_CIX is not set
+# CONFIG_ARCH_EXYNOS is not set
+# CONFIG_ARCH_HISI is not set
+# CONFIG_ARCH_INTEL_SOCFPGA is not set
+# CONFIG_ARCH_K3 is not set
+# CONFIG_ARCH_KEEMBAY is not set
+# CONFIG_ARCH_LAN969X is not set
+# CONFIG_ARCH_LG1K is not set
+# CONFIG_ARCH_MA35 is not set
+# CONFIG_ARCH_MEDIATEK is not set
+# CONFIG_ARCH_MESON is not set
+# CONFIG_ARCH_MICROCHIP is not set
+# CONFIG_ARCH_MMP is not set
+# CONFIG_ARCH_MVEBU is not set
+# CONFIG_ARCH_NPCM is not set
+# CONFIG_ARCH_NXP is not set
+# CONFIG_ARCH_PENSANDO is not set
+# CONFIG_ARCH_REALTEK is not set
+# CONFIG_ARCH_RENESAS is not set
+# CONFIG_ARCH_ROCKCHIP is not set
+# CONFIG_ARCH_SEATTLE is not set
+# CONFIG_ARCH_SOPHGO is not set
+# CONFIG_ARCH_SPARX5 is not set
+# CONFIG_ARCH_SPRD is not set
+# CONFIG_ARCH_STM32 is not set
+# CONFIG_ARCH_SUNXI is not set
+# CONFIG_ARCH_SYNQUACER is not set
+# CONFIG_ARCH_TEGRA is not set
+# CONFIG_ARCH_TESLA_FSD is not set
+# CONFIG_ARCH_THUNDER is not set
+# CONFIG_ARCH_THUNDER2 is not set
+# CONFIG_ARCH_UNIPHIER is not set
+# CONFIG_ARCH_VEXPRESS is not set
+# CONFIG_ARCH_VISCONTI is not set
+# CONFIG_ARCH_XGENE is not set
+# CONFIG_ARCH_ZYNQMP is not set
+
+# T4: PCIe Wi-Fi drivers of other chips. The radio uses ath10k over SNOC.
+# CONFIG_ATH11K is not set
+# CONFIG_ATH12K is not set
+
+# T5: sm6125 uses the PAS remote processor driver (D35).
+# CONFIG_QCOM_Q6V5_ADSP is not set
+
+# T6, T7: audio codecs that the radio does not have.
+# CONFIG_SND_SOC_WCD938X_SDW is not set
+# CONFIG_SND_SOC_WCD939X_SDW is not set
+# CONFIG_SND_SOC_WCD9335 is not set
+# CONFIG_SND_SOC_WCD934X is not set
+# CONFIG_SND_SOC_RT1011 is not set
+# CONFIG_SND_SOC_NAU8825 is not set
+# The sound card driver of SC7280 turns the WCD938x codec on again.
+# CONFIG_SND_SOC_SC7280 is not set
+
+# T8: Realtek Ethernet drivers.
+# CONFIG_R8169 is not set
+# CONFIG_USB_RTL8152 is not set
+
+# T11, T12, T13: drivers that are off now. These lines keep them off.
+# CONFIG_NVMEM_SPRD_EFUSE is not set
+# CONFIG_NVMEM_STM32_ROMEM is not set
+# CONFIG_NVMEM_LAN9662_OTPC is not set
+# CONFIG_GP_PCI1XXXX is not set
+# CONFIG_LAN743X is not set
+# CONFIG_RTL_CARDS is not set
+# CONFIG_AD525X_DPOT is not set
+# CONFIG_NFC_FDP is not set
+# CONFIG_BMP280 is not set
+# CONFIG_MELLANOX_PLATFORM is not set
+# CONFIG_ATH10K_DEBUGFS is not set
+# CONFIG_NL80211_TESTMODE is not set
+# CONFIG_BATTERY_BQ27XXX_DT_UPDATES_NVM is not set
+
+# T14, T15, T16: raw UFS and SCSI command nodes. The SAS host drivers
+# select the SAS transport class, thus they are also off. The bsg helper
+# library keeps the value of the defconfig step, thus it has its own line.
+# CONFIG_SCSI_UFS_BSG is not set
+# CONFIG_BLK_DEV_BSG is not set
+# CONFIG_BLK_DEV_BSGLIB is not set
+# CONFIG_CHR_DEV_SG is not set
+# CONFIG_CHR_DEV_ST is not set
+# CONFIG_SCSI_SAS_ATTRS is not set
+# CONFIG_SCSI_FC_ATTRS is not set
+# CONFIG_SCSI_ISCSI_ATTRS is not set
+# CONFIG_SCSI_SAS_LIBSAS is not set
+# CONFIG_SCSI_HISI_SAS is not set
+# CONFIG_SCSI_MPT3SAS is not set
+
+# T17: lock commands for self-encrypting disks.
+# CONFIG_BLK_SED_OPAL is not set
+
+# T18: raw MMC commands and RPMB.
+# CAUTION: With these lines an SD card gives no block device.
+# CONFIG_MMC_BLOCK is not set
+# CONFIG_MMC_TEST is not set
+# CONFIG_RPMB is not set
+
+# T19: NVMe and SCSI targets. The radio has UFS storage only.
+# CONFIG_BLK_DEV_NVME is not set
+# CONFIG_NVME_TCP is not set
+# CONFIG_NVME_FC is not set
+# CONFIG_NVME_RDMA is not set
+# CONFIG_NVME_TARGET is not set
+# CONFIG_TARGET_CORE is not set
+
+# T20: no start of a different kernel.
+# CONFIG_KEXEC is not set
+# CONFIG_KEXEC_FILE is not set
+# CONFIG_KEXEC_HANDOVER is not set
+
+# T21: no secure application drivers. QCOM_SCM and QCOM_TZMEM stay.
+# CONFIG_TEE is not set
+# CONFIG_QCOM_QSEECOM is not set
